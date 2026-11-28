@@ -21,6 +21,7 @@ jobs:
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
       - run: node tests/today-v250-precision.cjs
+      - run: TODAY_GAP_COMPACT_CAPTURE=1 node tests/today-gap-compact.cjs
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
@@ -98,6 +99,7 @@ jobs:
             docs/design/today/current/v1-rich-populated-*.png
             docs/design/today/current/v1-timer-clearance-*.png
             docs/design/today/current/v1-detail-evidence-*.png
+            docs/design/today/current/v1-gap-compact-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
             docs/design/today/current/v1-activity-averages-*.png
             docs/design/today/current/v1-routine-checklist-*.png

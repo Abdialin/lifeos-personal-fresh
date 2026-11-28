@@ -41,6 +41,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
  const nav=v=>page.locator('#lifeosNavigation [data-view="'+v+'"]').click();
  const close=()=>page.locator('#loCADialog [data-ca-close]').last().click();
  const confirmSave=async name=>{await page.locator('#caPastName').fill(name);await page.locator('[data-ca-save-past]').click();await page.getByText('Activity saved',{exact:true}).waitFor({state:'visible'});};
+ const expandGap=async()=>{const advanced=page.locator('#caGapAdvanced');if(await advanced.count()&&!(await advanced.evaluate(node=>node.open)))await advanced.locator('summary').click()};
  try{
   await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot);
   let d=await snap();
@@ -70,7 +71,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   assert((await page.locator('#caDialogBody').innerText()).includes('Unlogged / unknown'));await page.locator('#loCADialog [data-ca-gap]').click();
   assert.equal(await page.locator('#caPastStart').evaluate(e=>new Date(e.value).getTime()),gap.a);
   assert((await page.locator('#caGapContext').innerText()).includes('Study with pause'));
-  await page.locator('#caPastName').fill('Invalid gap entry');await page.locator('#caPastStart').fill(await page.evaluate(local,gap.a-60000));
+  await page.locator('#caPastName').fill('Invalid gap entry');await expandGap();await page.locator('#caPastStart').fill(await page.evaluate(local,gap.a-60000));
   await page.locator('[data-ca-save-past]').click();assert((await page.locator('#caPastError').innerText()).includes('outside'));
   await page.locator('#caPastStart').fill(await page.evaluate(local,gap.a));
   await page.locator('#caPastEnd').fill(await page.evaluate(local,gap.a+1800000));

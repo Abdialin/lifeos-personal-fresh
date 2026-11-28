@@ -30,6 +30,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions, events: [], schedule, todos: [] }));
   });
   const close = async () => { await page.locator('#loCADialog [data-ca-close]').last().click(); await page.locator('#loCADialog').waitFor({ state: 'hidden' }); };
+  const expandGap = async () => { const advanced=page.locator('#caGapAdvanced');if(await advanced.count()&&!(await advanced.evaluate(node=>node.open)))await advanced.locator('summary').click(); };
   const selectTab = async name => { await page.locator('#caDialogBody [data-ca-today-tab="' + name + '"]').click(); };
   const revealNotes = async expected => {
     await selectTab('notes');
@@ -150,6 +151,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       assert((await page.locator('#caDialogBody').innerText()).includes('Existing activities cannot be overlapped'));
       assert((await page.locator('#caGapSummary').innerText()).includes('Remaining unlogged'));
       assert.equal(await page.locator('#caPastCategory').inputValue(), '', 'No category is assigned before an explicit choice');
+      await expandGap();
       assert(await page.locator('#caPastStart').isEditable()); assert(await page.locator('#caPastEnd').isEditable());
       await page.locator('#loCADialog .ca-x').focus(); await page.keyboard.press('Shift+Tab');
       assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-ca-save-past')), true, 'Shift+Tab remains inside the gap sheet');
@@ -180,9 +182,12 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
         assert(calls.some(x => x.target === 'caPastEnd'), 'The current focused input is brought into view');
         assert(calls.every(x => x.target === x.active), 'A delayed scroll must not act on an input that lost focus: ' + JSON.stringify(calls));
       }
-      await assertSheetSizes(['#caPastName', '#caPastStart', '#caPastEnd', '#caPastCategory', '#caPastNotes', '[data-ca-save-past]'], theme + ' gap');
+      const compactTimes=await page.locator('#caGapStartTime').count()?['#caGapStartTime','#caGapEndTime']:[];
+      await assertSheetSizes(['#caPastName', '#caPastStart', '#caPastEnd', ...compactTimes, '#caPastCategory', '#caPastNotes', '[data-ca-save-past]'], theme + ' gap');
+      if(await page.locator('#caGapAdvanced').count())await page.locator('#caGapAdvanced summary').click();
       await capture('gap-' + theme);
       if (theme === 'light') {
+        await expandGap();
         await page.locator('#caPastName').fill('Synthetic attempt'); await page.locator('#caPastEnd').fill(await page.locator('#caPastStart').inputValue());
         await page.locator('[data-ca-save-past]').click(); assert((await page.locator('#caPastError').innerText()).includes('valid past'));
         await assertContrast([['#caPastError', '#loCADialog .ca-sheet']]);
@@ -202,6 +207,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.locator('#apPage1 svg [data-ap-detail="gap"]').first().click(); await page.locator('#loCADialog [data-ca-gap]').click();
     await page.locator('#caPastName').fill('Synthetic partial entry');
     await page.locator('#caPastCategory').selectOption({ label: 'Fitness' });
+    await expandGap();
     const startMs = await page.locator('#caPastStart').evaluate(el => new Date(el.value).getTime());
     const endLocal = await page.evaluate(ms => { const d = new Date(ms); return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }, startMs + 30 * 60000);
     await page.locator('#caPastEnd').fill(endLocal);
@@ -228,6 +234,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.locator('#loCADialog [data-ca-gap]').click();
     assert.equal(await page.locator('#caPastCategory').inputValue(), '', 'A remaining gap starts without inheriting a previous category');
     await page.locator('#caPastName').fill('Gym'); await page.locator('#caPastCategory').selectOption({ label: 'Other / review' });
+    await expandGap();
     const nextStart = await page.locator('#caPastStart').evaluate(el => new Date(el.value).getTime());
     const nextEnd = await page.evaluate(ms => { const d = new Date(ms); return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }, nextStart + 10 * 60000);
     await page.locator('#caPastEnd').fill(nextEnd); await page.locator('[data-ca-save-past]').click();

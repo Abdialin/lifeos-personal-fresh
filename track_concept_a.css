@@ -660,6 +660,13 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="gap"] #caPastNotes{min-height:44px}
 #loCADialog[data-ca-context="gap"] .ca-editor-footnote:not(#caGapContext){background:none;border:0;padding:0;margin:6px 0;font-size:11px}
 #loCADialog[data-ca-context="gap"] .ca-gap-summary{margin-top:5px}
+#loCADialog[data-ca-context="gap"] .ca-gap-advanced{margin:8px 0 2px}
+#loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #405d70;border-radius:12px;background:#101f34;color:#e6f6f6;cursor:pointer;font-size:13px;list-style:none}
+#loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary::-webkit-details-marker{display:none}
+#loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
+#loCADialog[data-ca-context="gap"] .ca-gap-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#loCADialog[data-ca-context="gap"] .ca-gap-times label{display:grid;gap:4px;margin-top:9px;color:#c6d7df;font-size:13px}
+#loCADialog[data-ca-context="gap"] .ca-gap-times .ca-input{min-width:0;padding:0 8px;font-size:14px}
 /* The Today detail and gap sheets follow the shared theme without changing
    the separate Track dialogs or their stored data. */
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]){color:#173246}
@@ -677,6 +684,8 @@ html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-record-detail{border-color:#d2e4df}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-editor-footnote{background:#e8f5f1;border-color:#b6d8ca;color:#35586b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-editor-footnote:not(#caGapContext){background:none;border:0}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary{background:#fff;border-color:#a9c9c5;color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-times label{color:#405f73}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-sheet-primary{background:#08745f;color:#fff}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-sheet-secondary{background:#e7f4f1;border-color:#a9c9c5;color:#124c45}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-inline-error:not(:empty){color:#a12638}

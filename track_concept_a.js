@@ -37,6 +37,21 @@ function gapInputTime(id){
  const input=$(id);if(!input?.value)return NaN;
  return !input.dataset.gapEdited&&input.value===input.dataset.gapInitial?Number(input.dataset.gapExact):new Date(input.value).getTime();
 }
+function syncGapTime(input){
+ if(!selectedGap)return false;
+ const fullId=input.id==='caGapStartTime'?'caPastStart':input.id==='caGapEndTime'?'caPastEnd':null;
+ if(fullId){
+  const full=$(fullId);if(!full)return true;
+  const date=full.value.slice(0,10)||selectedGap.simpleDate;
+  full.value=input.value?date+'T'+input.value:'';full.dataset.gapEdited='1';updateGapSummary();return true;
+ }
+ const compactId=input.id==='caPastStart'?'caGapStartTime':input.id==='caPastEnd'?'caGapEndTime':null;
+ if(compactId){
+  const compact=$(compactId);if(compact)compact.value=input.value.split('T')[1]||'';
+  input.dataset.gapEdited='1';updateGapSummary();return true;
+ }
+ return false;
+}
 function updateGapSummary(){
  const summary=$('caGapSummary');if(!selectedGap||!summary)return;
  const a=gapInputTime('caPastStart'),b=gapInputTime('caPastEnd');
@@ -211,7 +226,7 @@ function build(){
  });
  dialog.addEventListener('click',handleDialogClick);
  dialog.addEventListener('input',event=>{
-  if(selectedGap&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';updateGapSummary()}
+  if(syncGapTime(event.target))return;
   if(event.target.id==='caExpectedMinutes'){updateTimerSave();return}
   if(event.target.id==='caDistractionTrigger'){updateDistractionSave();return}
   if(event.target.id!=='caStartSearch')return;
@@ -221,7 +236,7 @@ function build(){
   }
  });
  dialog.addEventListener('change',event=>{
-  if(selectedGap&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';updateGapSummary();return}
+  if(syncGapTime(event.target))return;
   if(event.target.id==='caLimitActivity'){syncTimerForm();return}
   if(event.target.id==='caLimitAction'){updateTimerSave();return}
   if(event.target.id==='caProfileType'){syncProfileForm();return}
@@ -875,13 +890,30 @@ window.lifeosTrackOpenGap=function(gap){
   const input=$(id);input.step=precision===19?'1':'60';input.value=localInput(value).slice(0,precision);
   input.dataset.gapInitial=input.value;input.dataset.gapExact=String(value);
  }
+ // Compact time controls are safe when both boundaries belong to the same
+ // local date and UTC offset, and parsing them selects the same occurrence.
+ // Midnight and clock-change intervals retain the full date/time controls.
+ const startLocal=localInput(gap.a),endLocal=localInput(gap.b),sameOccurrence=value=>Math.floor(new Date(localInput(value).slice(0,19)).getTime()/1000)===Math.floor(value/1000);
+ const offset=new Date(gap.a).getTimezoneOffset();let stableOffset=new Date(gap.b).getTimezoneOffset()===offset;
+ for(let at=gap.a+60000;stableOffset&&at<gap.b;at+=60000)stableOffset=new Date(at).getTimezoneOffset()===offset;
+ const compact=startLocal.slice(0,10)===endLocal.slice(0,10)&&stableOffset&&sameOccurrence(gap.a)&&sameOccurrence(gap.b);
+ let summaryAnchor=$('caPastEnd');
+ if(compact){
+  selectedGap.simpleDate=startLocal.slice(0,10);
+  const start=$('caPastStart'),end=$('caPastEnd'),startLabel=dialogBody.querySelector('label[for="caPastStart"]'),endLabel=dialogBody.querySelector('label[for="caPastEnd"]');
+  const advanced=e('details','ca-gap-advanced');advanced.id='caGapAdvanced';
+  const date=e('summary');date.textContent='Date · '+new Date(gap.a).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · Adjust';advanced.append(date);
+  const times=e('div','ca-gap-times');times.innerHTML='<label>Start time<input type="time" id="caGapStartTime" class="ca-input" required></label><label>End time<input type="time" id="caGapEndTime" class="ca-input" required></label>';
+  startLabel.before(advanced,times);startLabel.textContent='Start date and time';endLabel.textContent='End date and time';advanced.append(startLabel,start,endLabel,end);
+  $('caGapStartTime').step=start.step;$('caGapEndTime').step=end.step;$('caGapStartTime').value=start.value.split('T')[1];$('caGapEndTime').value=end.value.split('T')[1];summaryAnchor=times;
+ }
  const categoryLabel=e('label','ca-form-label');categoryLabel.htmlFor='caPastCategory';categoryLabel.textContent='Category (optional)';
  const category=e('select','ca-input');category.id='caPastCategory';
  category.add(new Option('Automatic / review',''));
  for(const name of activityCategories())category.add(new Option(name,name));
  const notesLabel=dialogBody.querySelector('label[for="caPastNotes"]');notesLabel.before(categoryLabel,category);
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
- $('caPastEnd').after(summary);$('caPastNotes').rows=2;updateGapSummary();
+ summaryAnchor.after(summary);$('caPastNotes').rows=2;updateGapSummary();
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
  return true;
 };

@@ -257,6 +257,7 @@ async function main() {
     assert(gap, 'Fixture must have an unlogged interval for partial recording');
     await page.locator('svg [data-ap-detail="gap"][data-ap-key="' + gap.a + ':' + gap.b + '"]').click();
     await page.locator('#loCADialog [data-ca-gap]').click();
+    if (await page.locator('#caGapAdvanced').count()) await page.locator('#caGapAdvanced summary').click();
     await page.locator('#caPastName').fill('Synthetic reading break');
     await page.locator('#caPastStart').fill('2026-11-26T14:00');
     await page.locator('#caPastEnd').fill('2026-11-26T14:30');
