@@ -30,6 +30,7 @@ function actionReview(plan,action,time=Date.now()){
  }
  return p;
 }
+function revisionFor(plans,id){const matches=(plans||[]).filter(p=>p&&p.id!=null&&String(p.id)===String(id));return matches.length===1?JSON.stringify(matches[0]):null}
 function mount(){
  const plan=document.getElementById('scheduleEditorPanel'),tabs=document.getElementById('lifeosNavigation');
  if(!plan||document.getElementById('lo76-activation'))return;
@@ -43,23 +44,23 @@ function mount(){
  function choosePlans(){
   const current=picker.value,plans=(get()?.schedule||[]).filter(p=>p&&p.status==='planned'&&!p.sessionId&&p.endAt>Date.now()-86400000).sort((a,b)=>a.startAt-b.startAt);
   picker.replaceChildren(new Option('Select a plan',''));
-  for(const p of plans)picker.add(new Option(String(p.name)+' · '+new Date(p.startAt).toLocaleString(),String(p.id)));
+  for(const p of plans){const option=new Option(String(p.name)+' · '+new Date(p.startAt).toLocaleString(),String(p.id));option.dataset.revision=JSON.stringify(p);picker.add(option)}
   picker.value=[...picker.options].some(o=>o.value===current)?current:'';
   const chosen=plans.find(p=>String(p.id)===picker.value);
   select.value=mode(chosen);
  }
  function scan(){
-  const now=Date.now(),pending=evaluate(get()?.schedule,now);
+  const now=Date.now(),plans=get()?.schedule||[],pending=evaluate(plans,now);
   // Automatic mode is provisional only and never starts tracked time without consent.
   // When the browser is suspended this is noticed on return, not backdated as actual activity.
   for(const item of pending){
    if(item.mode==='automatic'&&item.phase==='due'&&!item.provisional){
-    const detail={type:'provisional',id:item.id,result:{ok:false}};
+    const detail={type:'provisional',id:item.id,expected:revisionFor(plans,item.id),result:{ok:false}};
     root.dispatchEvent(new CustomEvent('lifeos-v76-activation',{detail}));
     break;
    }
   }
-  active=evaluate(get()?.schedule,Date.now())[0]||null;
+  const latest=get()?.schedule||[];active=evaluate(latest,Date.now())[0]||null;if(active)active.revision=revisionFor(latest,active.id);
   if(!active){dock.hidden=true;previousKey='';return}
   dock.hidden=false;
   dock.querySelector('#lo76-dock-name').textContent=active.name+(active.provisional?' · provisional start proposed':'');
@@ -70,7 +71,7 @@ function mount(){
  }
  picker.addEventListener('change',()=>{const p=(get()?.schedule||[]).find(x=>String(x.id)===picker.value);select.value=mode(p)});
  panel.querySelector('#lo76-save-mode').addEventListener('click',()=>{
-  const detail={type:'mode',id:picker.value,value:select.value,result:{ok:false}};
+  const detail={type:'mode',id:picker.value,value:select.value,expected:picker.selectedOptions[0]?.dataset.revision,result:{ok:false}};
   root.dispatchEvent(new CustomEvent('lifeos-v76-activation',{detail}));
   panel.querySelector('#lo76-mode-status').textContent=detail.result?.message||'No change saved.';
   choosePlans();scan();
@@ -81,7 +82,7 @@ function mount(){
   const action=button.dataset.v76,planId=active.id;
   const feedback=dock.querySelector('#lo76-dock-feedback');
   button.disabled=true;
-  const detail={type:action,id:planId,result:{ok:false,message:'The action was not confirmed.'}};
+  const detail={type:action,id:planId,expected:active.revision,result:{ok:false,message:'The action was not confirmed.'}};
   try{root.dispatchEvent(new CustomEvent('lifeos-v76-activation',{detail}))}
   catch(error){detail.result={ok:false,message:'Action failed: '+String(error?.message||error)}}
   button.disabled=false;
