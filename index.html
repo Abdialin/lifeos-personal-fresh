@@ -5922,6 +5922,31 @@ const clock=v=>new Date(v).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-
 const timer=v=>{let n=Math.floor(Math.max(0,v)/1000);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')};
 const card=(t,b,c='')=>'<section class="ap-card '+c+'"><h3>'+t+'</h3>'+b+'</section>',row=(a,b)=>'<div class="ap-row"><span>'+a+'</span><strong>'+b+'</strong></div>',item=(a,b)=>'<div class="ap-item"><strong>'+a+'</strong><small>'+b+'</small></div>',metric=(a,b)=>'<div><strong>'+a+'</strong><small>'+b+'</small></div>',grid=(a,c='')=>'<div class="ap-grid '+c+'">'+a.join('')+'</div>',link=(a,i)=>'<button class="ap-link" data-ap-tab="'+i+'">'+a+' →</button>',nav=(a,v)=>'<button class="ap-link" data-ap-live-nav="'+v+'">'+a+' →</button>';
 const colors={'Sleep':'#829ab5','Work & business':'#65b8ee','University':'#65dfc0','Study':'#65dfc0','Quran & Arabic':'#a99aeb','Prayer':'#b89ae5','Nutrition':'#e7bd54','Fitness':'#6bd7a0','Distraction':'#e38d8d','Other / review':'#a6bcd0'};
+let timelineTextContext=null;try{timelineTextContext=document.createElement('canvas').getContext('2d')}catch(_){}
+let timelineSegments=null;try{if(typeof Intl.Segmenter==='function')timelineSegments=new Intl.Segmenter(undefined,{granularity:'grapheme'})}catch(_){}
+// Preserve common combining marks, emoji modifiers and joined emoji when an
+// older WebView does not provide Intl.Segmenter.
+function* timelineFallbackClusters(value){
+ let cluster='',join=false,regionalCount=0;
+ for(const part of value){
+  const cp=part.codePointAt(0),regional=cp>=0x1f1e6&&cp<=0x1f1ff;
+  const mark=(cp>=0x0300&&cp<=0x036f)||(cp>=0x0610&&cp<=0x061a)||(cp>=0x064b&&cp<=0x065f)||cp===0x0670||(cp>=0x06d6&&cp<=0x06ed)||(cp>=0x1ab0&&cp<=0x1aff)||(cp>=0x1dc0&&cp<=0x1dff)||(cp>=0x20d0&&cp<=0x20ff)||(cp>=0xfe00&&cp<=0xfe0f)||(cp>=0xfe20&&cp<=0xfe2f)||(cp>=0xe0100&&cp<=0xe01ef)||(cp>=0x1f3fb&&cp<=0x1f3ff);
+  const attach=cluster&&(join||cp===0x200d||mark||(regional&&regionalCount===1));
+  if(!attach&&cluster){yield cluster;cluster=''}cluster+=part;
+  regionalCount=regional?(regionalCount+1)%2:0;join=cp===0x200d;
+ }
+ if(cluster)yield cluster;
+}
+function fitTimelineName(value,width,fontFamily){
+ const name=String(value),characters=[];let more=false;
+ for(const part of timelineSegments?timelineSegments.segment(name):timelineFallbackClusters(name)){if(characters.length===64){more=true;break}characters.push(timelineSegments?part.segment:part)}
+ if(!timelineTextContext){const count=Math.floor(width/24);return count<2?'':more||characters.length>count?characters.slice(0,count-1).join('')+'…':name}
+ timelineTextContext.font='600 11px '+fontFamily;
+ if(!more&&timelineTextContext.measureText(name).width<=width)return name;
+ if(timelineTextContext.measureText('…').width>width)return '';
+ let low=0,high=characters.length;while(low<high){const mid=Math.ceil((low+high)/2);if(timelineTextContext.measureText(characters.slice(0,mid).join('')+'…').width<=width)low=mid;else high=mid-1}
+ return characters.slice(0,low).join('')+'…';
+}
 let period=null,timelineDayAt=null,part=([3,0,1,2][Math.floor(new Date().getHours()/6)]),day=0,selected='',free=true,last='',habitMessage='',routineMessage='',routineMessageOk=false,snapshot;
 const pct=(a,b)=>b>0?Math.round(a/b*100):0;
 let navigationIntent=0;
@@ -6050,8 +6075,9 @@ function render(force=false){
  const pos=t=>Math.max(0,Math.min(320,(t-d.start)/(d.end-d.start)*320));
  const mini='<svg viewBox="0 0 320 42" aria-label="24-hour overview"><rect y="4" width="320" height="16" rx="4" fill="#304155"/>'+d.gaps.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="#d6ac62"/>').join('')+d.recorded.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="'+(colors[g.category]||'#a6bcd0')+'"/>').join('')+'<rect x="'+pos(left)+'" y="2" width="'+(pos(right)-pos(left))+'" height="20" rx="3" fill="none" stroke="currentColor"/>'+(timelineDayAt===null?'<line x1="'+pos(d.at)+'" x2="'+pos(d.at)+'" y1="0" y2="24" stroke="#d6ac62" stroke-width="2"/>':'')+bounds.map((v,i)=>'<text x="'+Math.max(4,Math.min(316,pos(v)))+'" y="36" font-size="9" fill="currentColor" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+String(i*6).padStart(2,'0')+'</text>').join('')+'</svg>';
  let svg='<svg class="ap-v1-timeline-map" viewBox="0 0 320 300"><text x="120" y="15" fill="currentColor" font-size="11" text-anchor="middle">ACTUAL</text><text x="255" y="15" fill="currentColor" font-size="11" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="27" width="145" height="256" rx="5" fill="var(--ap-inset)"/><rect x="201" y="27" width="109" height="256" rx="5" fill="var(--ap-inset)"/>';
+ const timelineFont=getComputedStyle(root).fontFamily;
  const ticks=[];for(let t=left;t<right;t+=3600000)ticks.push(t);ticks.push(right);
- for(const t of ticks){const y=27+(t-left)/span*256;svg+='<line x1="48" x2="310" y1="'+y+'" y2="'+y+'" stroke="#52657a" opacity=".5"/><text x="40" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="var(--ap-muted)">'+(t===d.end?'24:00':clock(t))+'</text>'}
+ for(const t of ticks){const y=27+(t-left)/span*256;svg+='<line x1="48" x2="310" y1="'+y+'" y2="'+y+'" stroke="#52657a" opacity=".5"/><text x="40" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--ap-muted)">'+(t===d.end?'24:00':clock(t))+'</text>'}
  let blockIndex=0;
  function block(n,l,r,x,w,c,o,kind,key,at){
   const from=l,to=r;if(r<=left||l>=right)return;
@@ -6059,7 +6085,7 @@ function render(force=false){
   const label=String(n)+' · '+clock(from)+'–'+clock(to)+' · '+dur(to-from);
   const ink=kind==='plan'?'#edf6ff':'#07131b',fill=kind==='plan'?'#12334a':c,outline=kind==='plan'?' stroke="#78b8ef" stroke-dasharray="3 2"':'';
   svg+='<g role="button" tabindex="0" data-ap-detail="'+kind+'" data-ap-key="'+esc(key)+'" data-ap-at="'+(at??'')+'" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+z+'" rx="3" fill="'+fill+'" opacity="'+o+'"'+outline+'/>';
-  const count=Math.floor((w-6)/5.8),clip='ap-timeline-clip-'+(blockIndex++);if(z>=15&&count>=4){svg+='<defs><clipPath id="'+clip+'"><rect x="'+(x+2)+'" y="'+y+'" width="'+Math.max(0,w-4)+'" height="'+z+'"/></clipPath></defs><text x="'+(x+3)+'" y="'+(y+12)+'" font-size="10" font-weight="600" fill="'+ink+'" pointer-events="none" clip-path="url(#'+clip+')">'+esc(String(n).length>count?String(n).slice(0,count-1)+'…':n)+'</text>';if(z>=29&&count>=10)svg+='<text x="'+(x+3)+'" y="'+(y+23)+'" font-size="8" fill="'+ink+'" pointer-events="none" clip-path="url(#'+clip+')">'+clock(Math.max(l,left))+'–'+(Math.min(r,right)===d.end?'24:00':clock(Math.min(r,right)))+'</text>'}
+  const labelText=fitTimelineName(n,Math.max(0,w-6),timelineFont),clip='ap-timeline-clip-'+(blockIndex++);if(z>=16&&labelText){svg+='<defs><clipPath id="'+clip+'"><rect x="'+(x+2)+'" y="'+y+'" width="'+Math.max(0,w-4)+'" height="'+z+'"/></clipPath></defs><text x="'+(x+3)+'" y="'+(y+12)+'" font-size="11" font-weight="600" fill="'+ink+'" pointer-events="none" clip-path="url(#'+clip+')">'+esc(labelText)+'</text>';const sub=clock(Math.max(l,left))+'–'+(Math.min(r,right)===d.end?'24:00':clock(Math.min(r,right)));if(timelineTextContext)timelineTextContext.font='400 9px '+timelineFont;if(z>=30&&(timelineTextContext?timelineTextContext.measureText(sub).width<=w-6:w>=65))svg+='<text x="'+(x+3)+'" y="'+(y+24)+'" font-size="9" fill="'+ink+'" pointer-events="none" clip-path="url(#'+clip+')">'+sub+'</text>'}
   svg+='</g>';
  }
  d.gaps.forEach(g=>block('Unlogged',g.a,g.b,51,139,'#d6ac62',.6,'gap',g.a+':'+g.b));
