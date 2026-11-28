@@ -20,6 +20,7 @@ jobs:
       - run: node tests/today-v250.cjs
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
+      - run: node tests/today-category-stale.cjs
       - run: node tests/today-v250-precision.cjs
       - run: TODAY_GAP_COMPACT_CAPTURE=1 node tests/today-gap-compact.cjs
       - run: node tests/today-v250-volume.cjs

@@ -18,6 +18,8 @@ A separate loopback PostgreSQL rehearsal also exercises certificate and hostname
 
 ## Current isolated follow-up
 
+A synthetic test reproduced a stale category form overwriting a newer correction. Today details and Track History now recheck the displayed activity revision before using the existing review save and audit path; stale and ambiguous records fail closed. Successful corrections refresh the form revision. This is local browser evidence, not deployed Preview or native verification.
+
 The latest local Today follow-up shows six category shares on a regular-width Overview (four with an overflow count at 320 pixels), and places the expandable live timer beside the map title on wider phones. The six-hour Timeline map now fits above navigation in the 393 × 780 synthetic capture while preserving proportional intervals; accounting still requires scrolling. The Overview and Timeline visual gates remain partial.
 
 The Overview progress card now shows separate task, weekly goal, approved-routine and commitment progress using existing records. Weekly goals reuse the Goals evidence engine; marked examples and invalid targets are excluded, and unavailable evidence is not treated as zero. Routine confirmations remain distinct from tracked time, and duplicate routine identifiers require review. The category chart itself is an accessible link to distribution. Synthetic dark/light comparisons show improved density, but the Overview visual gate remains partial.

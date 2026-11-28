@@ -1004,8 +1004,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  }else{
   const locked=original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
   const categories=activityCategories(x.category);
-  content+='<label class="ca-form-label" for="caTodayCategory">Review category</label><select id="caTodayCategory" class="ca-input" '+(locked?'disabled':'')+'>'+categories.map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
-  content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-category-save="'+htmlEscape(x.id)+'">Save category</button><p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
+  content+='<label class="ca-form-label" for="caTodayCategory">Review category</label><select id="caTodayCategory" class="ca-input" '+(locked||!original?'disabled':'')+'>'+categories.map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
+  content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save category</button><p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'">'+(status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
  }
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
@@ -1105,7 +1105,7 @@ function sheet(type,id,dayKey){
   if(source){
    const locked=source.seedBatch||['development-starter','assumed-demo'].includes(source.source);
    content+='<details class="ca-history-category"><summary>Correct category</summary><label class="ca-form-label" for="caHistoryCategory">Category</label><select id="caHistoryCategory" class="ca-input" data-ca-saved-category="'+htmlEscape(category)+'" '+(locked?'disabled':'')+'>'+activityCategories(category).map(c=>'<option '+(c===category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
-   content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-history-category-save="'+htmlEscape(rec.id)+'" disabled>Save category</button><p id="caHistoryCategoryMessage" class="ca-history-category-status" role="status"></p>';
+   content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-history-category-save="'+htmlEscape(rec.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(source))+'" disabled>Save category</button><p id="caHistoryCategoryMessage" class="ca-history-category-status" role="status"></p>';
    content+='</details>';
    const kinds=window.LifeOSAccountabilityV74?.CATEGORIES;
    if(category==='Distraction'&&Array.isArray(kinds)){
@@ -1296,23 +1296,25 @@ async function handleDialogClick(event){
  if(todayItem){window.lifeosTrackOpenTodayItem(todayItem.dataset.caTodayKind,todayItem.dataset.caTodayId,Number(todayItem.dataset.caTodayAt));return}
  const category=event.target.closest('[data-ca-category-save]');
  if(category){
-  const detail={id:category.dataset.caCategorySave,fields:{category:$('caTodayCategory')?.value}};
+  const detail={id:category.dataset.caCategorySave,fields:{category:$('caTodayCategory')?.value},expected:category.dataset.caCategoryRevision};
   window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));
   $('caCategoryMessage').textContent=detail.result?.message||'Category could not be saved.';
   if(detail.result?.ok){
    const saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
    const value=saved&&window.lifeosActivityClassification?.(saved)?.group;
+   if(saved)category.dataset.caCategoryRevision=JSON.stringify(saved);
    if(value){const row=[...dialogBody.querySelectorAll('.ca-record-detail')].find(x=>x.querySelector('span')?.textContent==='Category');if(row?.querySelector('strong'))row.querySelector('strong').textContent=value;const icon=dialogBody.querySelector('.ca-today-identity-icon');if(icon)icon.innerHTML=categoryGlyph(value)}
   }
   return;
  }
  const historyCategory=event.target.closest('button[data-ca-history-category-save]');
  if(historyCategory){
-  const detail={id:historyCategory.dataset.caHistoryCategorySave,fields:{category:$('caHistoryCategory')?.value}};
+  const detail={id:historyCategory.dataset.caHistoryCategorySave,fields:{category:$('caHistoryCategory')?.value},expected:historyCategory.dataset.caCategoryRevision};
   window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));
   const message=$('caHistoryCategoryMessage');if(message){message.textContent=detail.result?.message||'Category could not be saved.';message.classList.toggle('ca-history-category-error',!detail.result?.ok)}
   if(detail.result?.ok){
-   const value=$('caHistoryCategory')?.value||'Other / review';
+   const value=$('caHistoryCategory')?.value||'Other / review',saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
+   if(saved)historyCategory.dataset.caCategoryRevision=JSON.stringify(saved);
    if($('caHistoryCategory'))$('caHistoryCategory').dataset.caSavedCategory=value;historyCategory.disabled=true;
    const categoryText=dialogBody.querySelector('[data-ca-record-category]'),hero=dialogBody.querySelector('[data-ca-record-hero-category]'),icon=dialogBody.querySelector('.ca-record-icon');
    if(categoryText)categoryText.textContent=value;if(hero)hero.textContent=value;if(icon)icon.innerHTML=categoryGlyph(value);
@@ -1428,13 +1430,14 @@ async function handleDialogClick(event){
  if(saveDistraction){
   if(saveDistraction.disabled)return;
   const id=saveDistraction.dataset.caSaveDistraction,category=$('caDistractionCategory')?.value||'',trigger=$('caDistractionTrigger')?.value.trim()||'',message=$('caDistractionMessage'),source=timerSession(id);
+  const categoryForm=dialogBody.querySelector('[data-ca-history-category-save]'),categoryFormCurrent=!!source&&categoryForm?.dataset.caCategoryRevision===JSON.stringify(source);
   const show=(text,error)=>{if(message){message.textContent=text;message.classList.toggle('ca-history-category-error',error)}};
   if(distractionFingerprint(source)!==saveDistraction.dataset.caFingerprint){saveDistraction.dataset.caConflict='true';updateDistractionSave();show('This activity changed. Reopen it before saving.',true);return}
   const detail={id,category,trigger,result:{ok:false,message:'Distraction details were not saved.'}};
   try{
    saveDistraction.disabled=true;window.dispatchEvent(new CustomEvent('lifeos-v74-classify-distraction',{detail}));
    show(detail.result?.message||'Distraction details were not saved.',!detail.result?.ok);
-   if(detail.result?.ok){saveDistraction.dataset.caSavedCategory=category;saveDistraction.dataset.caSavedTrigger=trigger;saveDistraction.dataset.caFingerprint=distractionFingerprint(timerSession(id));state.lastHistory=0;state.lastReview=0}
+   if(detail.result?.ok){const updated=timerSession(id);saveDistraction.dataset.caSavedCategory=category;saveDistraction.dataset.caSavedTrigger=trigger;saveDistraction.dataset.caFingerprint=distractionFingerprint(updated);if(categoryFormCurrent&&updated)categoryForm.dataset.caCategoryRevision=JSON.stringify(updated);state.lastHistory=0;state.lastReview=0}
   }catch(error){show('Could not save distraction details: '+String(error?.message||error),true)}
   finally{if(saveDistraction.isConnected)updateDistractionSave()}
   return;
