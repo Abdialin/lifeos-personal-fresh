@@ -18,14 +18,20 @@ jobs:
       - run: node tests/today-a-plus-browser.cjs
       - run: node tests/today-a-plus-integration.cjs
       - run: node tests/today-v250.cjs
+      - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
       - run: node tests/today-v250-precision.cjs
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
+      - run: TODAY_RICH_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: node tests/today-compact-header.cjs
+      - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
       - run: TODAY_DETAIL_CAPTURE=1 node tests/today-detail-evidence.cjs
       - run: TODAY_REVIEW_SHORTCUT_CAPTURE=1 node tests/today-review-shortcuts.cjs
+      - run: TODAY_AVERAGE_CAPTURE=1 node tests/today-activity-averages.cjs
+      - run: TODAY_ROUTINE_CHECK_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_THEME_CAPTURE=1 node tests/today-theme-sync.cjs
       - run: node tests/today-review-categories.cjs
       - run: TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
@@ -89,9 +95,12 @@ jobs:
             docs/design/today/current/release-*.png
             docs/design/today/current/v1-overview-acceptance-*.png
             docs/design/today/current/v1-section-acceptance-*.png
+            docs/design/today/current/v1-rich-populated-*.png
             docs/design/today/current/v1-timer-clearance-*.png
             docs/design/today/current/v1-detail-evidence-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
+            docs/design/today/current/v1-activity-averages-*.png
+            docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-timeline-inline-*.png
             docs/design/track/current/v1-*.png
             docs/design/my-life/current/v1-subsection-*.png

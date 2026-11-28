@@ -30,9 +30,12 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions, events: [], schedule, todos: [] }));
   });
   const close = async () => { await page.locator('#loCADialog [data-ca-close]').last().click(); await page.locator('#loCADialog').waitFor({ state: 'hidden' }); };
+  const selectTab = async name => { await page.locator('#caDialogBody [data-ca-today-tab="' + name + '"]').click(); };
   const revealNotes = async expected => {
+    await selectTab('notes');
     const notes = page.locator('#caDialogBody .ca-today-notes'); assert.equal(await notes.count(), 1);
-    await notes.locator('summary').focus(); await page.keyboard.press('Enter');
+    assert(await notes.evaluate(node => node.open), 'Saved notes are readable on opening the Notes tab');
+    await notes.locator('summary').focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
     assert.equal(await notes.locator('p').textContent(), expected);
     assert.equal(await notes.locator('p img, p script').count(), 0, 'Saved notes must be displayed as text');
   };
@@ -55,7 +58,11 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     for (const size of [{ width: 360, height: 650 }, { width: 393, height: 460 }, { width: 412, height: 780 }]) {
       await page.setViewportSize(size);
       await page.waitForFunction(height => { const r = document.querySelector('#loCADialog .ca-sheet')?.getBoundingClientRect(); return window.visualViewport?.height === height && r && r.top >= -1 && r.bottom <= height + 1; }, size.height);
+      const sheet = await page.locator('#loCADialog .ca-sheet').boundingBox();
+      assert(sheet && sheet.x <= 1 && sheet.y <= 1 && sheet.width >= size.width - 2 && sheet.height >= size.height - 2, 'Today details and gap entry use the mobile viewport: ' + JSON.stringify({theme,size,sheet}));
       for (const selector of selectors) {
+        if (selector.includes('ca-today-notes')) await selectTab('notes');
+        else if (selector.includes('data-ca-today-id')) await selectTab('overlap');
         const control = page.locator(selector); await control.scrollIntoViewIfNeeded(); await control.focus();
         const geometry = await control.evaluate(node => {
           const r = node.getBoundingClientRect(), sheet = node.closest('.ca-sheet').getBoundingClientRect();
@@ -72,17 +79,28 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosTodayAPlusSnapshot);
     const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
     await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
+    const detailsTab = page.locator('#caDialogBody [data-ca-today-tab="details"]');
+    assert.equal(await detailsTab.getAttribute('aria-selected'), 'true');
+    await capture('active-dark');
+    await detailsTab.focus(); await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.caTodayTab), 'notes');
+    assert.equal(await page.locator('#caTodayPanel-notes').isVisible(), true);
+    await page.keyboard.press('End'); assert.equal(await page.evaluate(() => document.activeElement?.dataset.caTodayTab), 'overlap');
+    await page.keyboard.press('Home'); assert.equal(await page.evaluate(() => document.activeElement?.dataset.caTodayTab), 'details');
     await revealNotes('Outline research\nReview findings and references');
+    await capture('notes-dark'); await selectTab('overlap');
     let overlap = page.locator('#caDialogBody [data-ca-today-id="pair"]');
     assert.equal(await overlap.count(), 1, 'Paused segments of one concurrent session appear once');
     assert((await overlap.innerText()).includes('5m'), 'Concurrent elapsed time must sum both separate intersections');
     assert((await page.locator('#caDialogBody [data-ca-today-id="split"]').innerText()).includes('1m'), 'The one-minute warning threshold uses the complete session intersection');
     assert.equal(await page.locator('#caDialogBody [data-ca-today-id="short"]').count(), 0, 'An overlap shorter than one minute is not warned about');
-    await capture('active-dark');
+    await capture('overlap-dark');
     await overlap.click(); assert((await page.locator('#caDialogBody').innerText()).includes('Review with colleague'));
     await revealNotes('Private note <img src=x><script>unsafe()</script>');
     const row = label => page.locator('#caDialogBody .ca-record-detail').filter({ has: page.locator('span', { hasText: label }) }).locator('strong');
+    await selectTab('details');
     assert.equal(await row('Interval duration').innerText(), '2m'); assert.equal(await row('Full duration').innerText(), '5m');
+    await selectTab('overlap');
     assert((await page.locator('#caDialogBody [data-ca-today-id="main"]').innerText()).includes('5m'), 'Concurrent elapsed time covers all segments on the selected day');
     await close();
     await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
@@ -95,19 +113,21 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.locator('svg [data-ap-detail="plan"][data-ap-key="plan"]').click();
     const detail = await page.locator('#caDialogBody').innerText();
     assert(detail.includes('Fitness'), 'The saved explicit category uses the shared classifier');
-    assert(detail.includes('Concurrent plan') && !detail.includes('Cancelled plan'), 'Cancelled plans are not current conflicts');
     await revealNotes('Bring equipment\nReview plan');
+    await selectTab('overlap');
+    assert((await page.locator('#caDialogBody').innerText()).includes('Concurrent plan') && !(await page.locator('#caDialogBody').innerText()).includes('Cancelled plan'), 'Cancelled plans are not current conflicts');
     assert((await page.locator('#caDialogBody [data-ca-today-id="parallel"]').innerText()).includes('30m'));
-    await assertContrast([['#loCADialog .ca-sheet-head h2', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-record-detail span', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-record-detail strong', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-today-notes p', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary']]);
+    await assertContrast([['#loCADialog .ca-sheet-head h2', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-record-detail span', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-record-detail strong', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-today-notes p', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary'], ['#caTodayTab-overlap', '#caTodayTab-overlap'], ['#caTodayTab-details', '#caDialogBody .ca-today-tabs']]);
     await assertSheetSizes(['#loCADialog .ca-x', '#caDialogBody .ca-today-notes summary', '#caDialogBody [data-ca-today-id="parallel"]', '#caDialogBody [data-ca-today-nav="schedule"]'], 'dark details');
     await capture('plan-dark'); await close();
     await page.locator('#todayAPlus .ap-header button').click();
     await page.locator('#apTab0').click(); await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
-    await revealNotes('Outline research\nReview findings and references'); await capture('active-light'); await close();
+    await capture('active-light'); await revealNotes('Outline research\nReview findings and references'); await capture('notes-light'); await close();
     await page.locator('#apTab1').click(); await page.locator('#apPage1 [data-ap-live-period="2"]').click();
     await page.locator('svg [data-ap-detail="plan"][data-ap-key="plan"]').click();
     await revealNotes('Bring equipment\nReview plan');
-    await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail span', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail strong', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-today-notes p', '#caDialogBody .ca-today-notes'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary']]);
+    await selectTab('overlap');
+    await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail span', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail strong', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-today-notes p', '#caDialogBody .ca-today-notes'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary'], ['#caTodayTab-overlap', '#caTodayTab-overlap'], ['#caTodayTab-details', '#caDialogBody .ca-today-tabs']]);
     await assertSheetSizes(['#loCADialog .ca-x', '#caDialogBody .ca-today-notes summary', '#caDialogBody [data-ca-today-id="parallel"]', '#caDialogBody [data-ca-today-nav="schedule"]'], 'light details');
     await capture('plan-light'); await close();
     await page.locator('svg [data-ap-detail="plan"][data-ap-key="parallel"]').click();

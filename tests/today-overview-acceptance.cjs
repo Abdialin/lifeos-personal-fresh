@@ -210,7 +210,13 @@ const serve = route => {
           assert(labels.length >= 2 && labels.every(label => !label.clipped && (label.text !== 'University' || label.lines === 1)), 'Category names must remain readable without splitting words: ' + JSON.stringify(labels));
           for (const selector of ['#apPage0 .ap-v1-live-detail', '#apPage0 .ap-v1-live-action[data-ap-live-action="pause"]', '#apPage0 .ap-v1-live-action[data-ap-live-action="finish"]', '#apPage0 .ap-v1-live-action[data-ap-live-action="focus"]', '#apPage0 .ap-v1-active-detail', '#apPage0 .ap-v1-overview-next [data-ap-key="next"]']) {
             const rect = await page.locator(selector).boundingBox();
-            assert(rect && rect.height >= 44 && rect.width >= 44, 'Usable touch target: ' + selector + ' at ' + JSON.stringify(size));
+            let state = null;
+            if (!rect) state = await page.evaluate(selector => {
+              const node = document.querySelector(selector), panel = document.getElementById('apPage0');
+              const box = node?.getBoundingClientRect();
+              return { count: document.querySelectorAll(selector).length, connected: node?.isConnected, nodeHidden: node ? getComputedStyle(node).display === 'none' : null, panelHidden: panel?.hidden, selected: document.getElementById('apTab0')?.getAttribute('aria-selected'), view: document.body.dataset.lifeosView, box: box?.toJSON() };
+            }, selector);
+            assert(rect && rect.height >= 44 && rect.width >= 44, 'Usable touch target: ' + selector + ' at ' + JSON.stringify(size) + (state ? ' · diagnostic: ' + JSON.stringify(state) : ''));
           }
         }
         assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Read-only inspection must not change records');

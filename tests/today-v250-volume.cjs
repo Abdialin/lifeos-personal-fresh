@@ -27,7 +27,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
   assert.equal(d.metrics.unique+d.metrics.unlogged+d.metrics.remaining,d.metrics.dayLength);
   await page.locator('#apTab1').click();await page.locator('[data-ap-live-period="1"]').click();
   const shortHeight=Number(await page.locator('svg [data-ap-detail="record"][data-ap-key="short-70"] > rect').getAttribute('height'));
-  assert(Math.abs(shortHeight-30/21600*336)<1e-9,'Short blocks must remain proportional to their duration');
+  const mapHeight=Number(await page.locator('#apPage1 [data-ap-map-lane="actual"]').getAttribute('height'));assert(Math.abs(shortHeight/mapHeight-30/21600)<1e-9,'Short blocks must remain proportional to their duration');
   await page.locator('[data-ap-live-period="1"]').scrollIntoViewIfNeeded();
   if(process.env.LIFEOS_CAPTURE_VOLUME==='1'){
    fs.mkdirSync('today-verification',{recursive:true});await page.screenshot({path:'today-verification/high-volume.png'});

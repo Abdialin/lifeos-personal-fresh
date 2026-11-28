@@ -36,7 +36,7 @@ const serve=route=>{const req=route.request(),u=new URL(req.url()),file=path.res
   const accounting=await page.locator('#apPage1 .ap-v1-period-accounting').innerText();for(const text of ['06:00–12:00','3h 36m','1h 30m','2h 06m','239%','not a completion measure'])assert(accounting.includes(text),text);
   const study=page.locator('svg [data-ap-detail="record"][data-ap-key="study"]').first(),work=page.locator('svg [data-ap-detail="record"][data-ap-key="work"]');
   const sr=study.locator(':scope > rect'),wr=work.locator(':scope > rect');
-  assert(Math.abs(Number(await sr.getAttribute('height'))-84)<0.01,'90 minute block remains proportional to six-hour window');
+  const mapHeight=Number(await page.locator('#apPage1 [data-ap-map-lane="actual"]').getAttribute('height'));assert(Math.abs(Number(await sr.getAttribute('height'))/mapHeight-0.25)<1e-9,'90 minute block remains proportional to six-hour window');
   assert.notEqual(await sr.getAttribute('x'),await wr.getAttribute('x'),'Concurrent activities occupy separate lanes');
   assert((await study.getAttribute('aria-label')).includes('University lecture on software development'));
   const legend=page.locator('#apPage1 .ap-v1-legend [data-ap-live-cat="University"]');assert.equal(await legend.getAttribute('aria-pressed'),'false');await legend.click();assert.equal(await legend.getAttribute('aria-pressed'),'true');await legend.click();

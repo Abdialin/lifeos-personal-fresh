@@ -48,6 +48,13 @@ assert.match(m.debtReport({sessions:[],schedule:[{...schedule[0],id:null}]},now)
 assert.match(m.debtReport({sessions:[],schedule:[{...schedule[0],id:12}]},now).error,/unsupported identifier/,'A non-string plan ID cannot be safely selected for recovery');
 assert.equal(m.debtReport({sessions:[],schedule:[schedule[0],schedule[3],{...schedule[3]}]},now).confirmedCount,1,'Unrelated future duplicates do not block past-plan review');
 assert.equal(m.debtReport({sessions:[],schedule:[schedule[0],{...schedule[0],id:null,startAt:now-9*24*h,endAt:now-9*24*h+h}]},now).confirmedCount,1,'An unrelated old plan without an ID does not block current review');
+const manual={...schedule[1],id:'manual-routine',status:'completed',idealProposalId:'approved-routine',sessionId:null,planOutcomeAuditV1:[{action:'routine-confirm',at:now-1,previousStatus:'planned',originalStartAt:schedule[1].startAt,originalEndAt:schedule[1].endAt,idealProposalId:'approved-routine'}]};
+const manualReport=m.debtReport({sessions:[],schedule:[manual]},now);
+assert.equal(manualReport.unverifiedCount,0);assert.equal(manualReport.confirmedCount,0);assert.equal(manualReport.manualConfirmedCount,1);assert.equal(manualReport.manualConfirmed[0].reason,'user-confirmed-no-tracked-time');
+assert.equal(m.debtReport({sessions:[],schedule:[{...manual,status:'planned',planOutcomeAuditV1:[...manual.planOutcomeAuditV1,{action:'routine-reopen',at:now,previousStatus:'completed'}]}]},now).unverifiedCount,1,'Undo restores the unverified state without inventing a missed activity');
+assert.equal(m.debtReport({sessions:[],schedule:[{...manual,planOutcomeAuditV1:[]}]},now).unverifiedCount,1,'Unsupported completion data does not count as a manual confirmation');
+assert.equal(m.debtReport({sessions:[],schedule:[{...manual,startAt:manual.startAt-60000}]},now).unverifiedCount,1,'A changed routine time must not reuse an old confirmation');
+assert.equal(m.debtReport({sessions:[],schedule:[{...manual,planOutcomeAuditV1:[{...manual.planOutcomeAuditV1[0],at:now+1}]}]},now).unverifiedCount,1,'A future-dated confirmation cannot prove an earlier outcome');
 assert.equal(m.debtReport({sessions:[],schedule:[schedule[1]]},now).confirmedCount,0);
 assert.equal(m.duration({status:'running',segments:[{start:base,end:null}]},now),2*h);
 assert.equal(m.fmt(3660000),'1h 01m');

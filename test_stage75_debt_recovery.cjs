@@ -15,6 +15,7 @@ function workspace(){
 let w=workspace(),report=v75.outstanding(w,now);
 const duplicate=workspace();duplicate.schedule.push({...duplicate.schedule[1],name:'Duplicate gym'});assert.match(v75.outstanding(duplicate,now).error,/share an identifier/);assert.match(v75.review(duplicate,{id:'gym',action:'forgive'},now).reason,/share an identifier/);
 assert.equal(report.open.length,2);assert.equal(report.unverified.length,1);
+const confirmedRoutine=workspace();confirmedRoutine.schedule.push({id:'manual-routine',name:'Routine',startAt:now-4*H,endAt:now-3*H,status:'completed',sessionId:null,idealProposalId:'approved-routine',planOutcomeAuditV1:[{action:'routine-confirm',at:now-1,previousStatus:'planned',originalStartAt:now-4*H,originalEndAt:now-3*H,idealProposalId:'approved-routine'}]});const manualReport=v75.outstanding(confirmedRoutine,now);assert.equal(manualReport.manualConfirmed.length,1);assert(!manualReport.unverified.some(x=>x.id==='manual-routine'));assert.equal(manualReport.recoveredMs,0,'Manual confirmation must not create tracked recovery time');
 assert.equal(report.openMs,2*H);
 const short=report.open.find(x=>x.id==='study');
 const suggestion=v75.suggest(w,short,now);

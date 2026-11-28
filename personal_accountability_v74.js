@@ -45,10 +45,10 @@ function distractionReport(workspace,at=Date.now(),days=28){
  return {count:entries.length,totalMs:entries.reduce((a,b)=>a+b.ms,0),ranking,byDuration,mostFrequent:ranking[0]||null,mostTimeConsuming:byDuration[0]||null,peakHour:[...hours.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]??null,entries};
 }
 function debtReport(workspace,at=Date.now(),days=7){
- const start=at-days*86400000,records=[],pending=[];
+ const start=at-days*86400000,records=[],pending=[],manual=[];
  const plans=Array.isArray(workspace?.schedule)?workspace.schedule:[],ids=new Map();
  for(const p of plans){if(!p||p.id==null||!String(p.id).trim())continue;const id=String(p.id);ids.set(id,(ids.get(id)||0)+1)}
- const sessionMap=eligibleSessions(workspace?.sessions,at);
+ const sessionMap=eligibleSessions(workspace?.sessions,at),analytics=root.LifeOSUnifiedAnalytics||(typeof module==='object'&&module.exports?require('./lifeos_unified_analytics.js'):null);
  for(const p of plans){
   if(!p||sample(p)||!Number.isFinite(p.endAt)||!Number.isFinite(p.startAt)||p.endAt<=p.startAt||p.endAt>at||p.endAt<start||p.status==='cancelled'||p.source==='debt-recovery-v75')continue;
   if(typeof p.id!=='string'||!p.id.trim())return {confirmed:[],totalMs:0,unverified:[],confirmedCount:0,unverifiedCount:0,error:'A plan has no identifier or has an unsupported identifier. Export a recovery backup and review the record before making recovery decisions.'};
@@ -58,12 +58,15 @@ function debtReport(workspace,at=Date.now(),days=7){
   if(p.status==='skipped'){
    records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned,reason:'explicitly-skipped',plannedMs:planned,actualMs:0});continue;
   }
+  // A deliberate routine confirmation is an outcome, not recorded duration.
+  // Keep it separate from linked-timer evidence and from unverified plans.
+  if(!linked&&!p.sessionId&&analytics?.routineConfirmationState?.(p,at)==='confirmed'){manual.push({id:p.id,name:p.name||'Routine',reason:'user-confirmed-no-tracked-time'});continue}
   if(linked){
    if(linked.status==='finished'&&actual<planned)records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned-actual,reason:'tracked-shortfall',plannedMs:planned,actualMs:actual});
    else if(linked.status!=='finished')pending.push({id:p.id,name:p.name||'Planned activity',reason:'still-tracking'});
   }else pending.push({id:p.id,name:p.name||'Planned activity',reason:'completion-unverified'});
  }
- return {confirmed:records,totalMs:records.reduce((a,b)=>a+b.outstandingMs,0),unverified:pending,confirmedCount:records.length,unverifiedCount:pending.length};
+ return {confirmed:records,totalMs:records.reduce((a,b)=>a+b.outstandingMs,0),unverified:pending,manualConfirmed:manual,confirmedCount:records.length,unverifiedCount:pending.length,manualConfirmedCount:manual.length};
 }
 function fmt(ms){const m=Math.round(Math.max(0,ms)/60000);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'}
 function mount(){

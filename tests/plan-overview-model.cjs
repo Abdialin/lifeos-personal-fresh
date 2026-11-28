@@ -16,5 +16,10 @@ assert.equal(m.confirmed,0,'An unlinked matching recording is not assumed to com
 assert.deepEqual(m.habits,{total:1,checked:0},'Future habit checks are not counted as current progress');
 assert.equal(m.deadlines.length,1,'Invalid dates do not become deadlines');assert.deepEqual(data,snapshot,'Overview calculations are read-only');
 const finished=build({...data,schedule:[{...p,sessionId:'night'}]},at,analytics);assert.equal(finished.confirmed,1,'An explicit link to a finished session is confirmed');
+const routine={...p,id:'routine',status:'completed',idealProposalId:'approved-routine',planOutcomeAuditV1:[{action:'routine-confirm',at:at-1,previousStatus:'planned',originalStartAt:p.startAt,originalEndAt:p.endAt,idealProposalId:'approved-routine'}]};
+assert.equal(build({...data,schedule:[routine]},at,analytics).confirmed,1,'A user-confirmed routine is a confirmed plan, not tracked time');
+assert.equal(build({...data,schedule:[{...routine,startAt:routine.startAt+60000}]},at,analytics).confirmed,0,'A changed routine occurrence must not reuse a prior confirmation');
+const withoutRoutineCheck={...analytics};delete withoutRoutineCheck.routineConfirmationState;
+assert.equal(build({...data,schedule:[routine]},at,withoutRoutineCheck).confirmed,0,'An unavailable confirmation validator must not silently certify a routine');
 const many=Array.from({length:120},(_,i)=>({...p,id:'p'+i}));assert.equal(build({...data,schedule:many},at,analytics).conflicts.length,7140,'Every overlapping pair is counted in a high-volume day');
 console.log('PASS: Plan Overview local-day boundaries, pauses, explicit evidence and read-only calculations');

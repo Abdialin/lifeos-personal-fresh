@@ -243,7 +243,13 @@ function build(){
  dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog()});
  dialog.addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeDialog();return}
-  if(event.key==='Tab'){const focusable=Array.from(dialog.querySelectorAll('button,input,select,textarea')).filter(x=>!x.disabled&&x.getClientRects().length);if(focusable.length){if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus()}else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus()}}}
+  const tab=event.target.closest('[data-ca-today-tab]');
+  if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
+   const tabs=Array.from(dialog.querySelectorAll('[data-ca-today-tab]')),current=tabs.indexOf(tab);
+   const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+   event.preventDefault();selectTodayDetailTab(tabs[next].dataset.caTodayTab);tabs[next].focus();return;
+  }
+  if(event.key==='Tab'){const focusable=Array.from(dialog.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex]')).filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);if(focusable.length){if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus()}else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus()}}}
  });
  updateHistorySource();chooseTab('live');renderLive();renderHistory();renderReview();
  const historyEl=$('history');
@@ -617,9 +623,16 @@ function renderReview(){
  const records=readHistory().filter(x=>matchesPeriod(x,state.reviewPeriod));
  const workspace=window.lifeosReadOnlyWorkspace?.(),originals=new Map((workspace?.sessions||[]).map(s=>[String(s.id),s]));
  for(const record of records)record.category=window.lifeosActivityClassification?.(originals.get(String(record.id))||{name:record.name})?.group||'Other / review';
- const signature=state.reviewPeriod+'|'+state.reviewGrouping+'|'+localKey(new Date())+'|'+records.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.name,x.category].join(':')).join('|')+'|'+stats.unique+'|'+stats.overlap+'|'+stats.distraction+'|'+Math.round((today?.total||0)/60000);
+ const at=Date.now(),begin=new Date(at);begin.setHours(0,0,0,0);
+ if(state.reviewPeriod==='week')begin.setDate(begin.getDate()-(begin.getDay()+6)%7);
+ else if(state.reviewPeriod==='month')begin.setDate(1);
+ const averageStart=state.reviewPeriod==='all'?-8640000000000000:begin.getTime();
+ let averageReport=null;
+ try{if(state.reviewGrouping==='activity')averageReport=window.LifeOSUnifiedAnalytics?.activityAverages?.(workspace,{start:averageStart,end:at,now:at})||null}catch(error){console.warn('Activity averages unavailable',error)}
+ const signature=state.reviewPeriod+'|'+state.reviewGrouping+'|'+localKey(new Date())+'|'+records.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.name,x.category].join(':')).join('|')+'|'+stats.unique+'|'+stats.overlap+'|'+stats.distraction+'|'+Math.round((today?.total||0)/60000)+'|'+JSON.stringify(averageReport);
  if(target.dataset.caSignature===signature){state.lastReview=Date.now();return}
  const moreOpen=Boolean(target.querySelector('.ca-review-more')?.open);
+ const averageMoreOpen=Boolean(target.querySelector('.ca-average-more')?.open);
  const groups=new Map(),activityGroups=new Map(),dates=new Map(),ids=new Set();
  let recordedMs=0;
  for(const x of records){
@@ -669,7 +682,21 @@ function renderReview(){
   if(top.length>5)page+='<details class="ca-review-more" '+(moreOpen?'open':'')+'><summary><span class="ca-review-show">Show</span><span class="ca-review-hide">Hide</span> '+(top.length-5)+' more</summary>'+top.slice(5).map((item,i)=>legend(item,i+5)).join('')+'</details>';
   page+='</div></div>';
  }
- page+='</div><div class="ca-panel"><h3 class="ca-card-heading">Recorded time by day</h3>';
+ page+='</div>';
+ if(state.reviewGrouping==='activity'){
+  page+='<section class="ca-panel ca-activity-averages"><h3 class="ca-card-heading">Activity averages</h3><p>Finished sessions · '+htmlEscape(scope)+'. Grouped by saved name. Only time within this period is counted; paused time is excluded.</p>';
+  if(!averageReport)page+='<div class="ca-empty">Activity averages are unavailable.</div>';
+  else if(!averageReport.activities.length)page+='<div class="ca-empty">No eligible finished activities in this period.</div>';
+  else{
+   const avgLabel=ms=>ms<60000?exactDuration(ms):durationLabel(ms);
+   const avgRow=x=>'<button type="button" class="ca-average-row" data-ca-review-drill="'+htmlEscape(x.name)+'" aria-label="'+htmlEscape('Review '+x.name+', average '+avgLabel(x.averageMs)+' over '+x.sessions+' finished '+(x.sessions===1?'session':'sessions'))+'"><span><strong>'+htmlEscape(x.name)+'</strong><small>'+x.sessions+' finished '+(x.sessions===1?'session':'sessions')+'</small></span><b>'+htmlEscape(avgLabel(x.averageMs))+' <small>avg</small></b></button>';
+   page+=averageReport.activities.slice(0,5).map(avgRow).join('');
+   if(averageReport.activities.length>5){const remaining=averageReport.activities.length-5;page+='<details class="ca-average-more" '+(averageMoreOpen?'open':'')+'><summary><span class="ca-average-show">Show</span><span class="ca-average-hide">Hide</span> '+remaining+' more '+(remaining===1?'activity':'activities')+'</summary>'+averageReport.activities.slice(5).map(avgRow).join('')+'</details>'}
+  }
+  if(averageReport?.excluded)page+='<p>Some sessions were excluded because their identifiers or segment timings need review.</p>';
+  page+='<p>Examples and active sessions are not included. Select an activity to inspect its history.</p></section>';
+ }
+ page+='<div class="ca-panel"><h3 class="ca-card-heading">Recorded time by day</h3>';
  const current=new Date(),count=state.reviewPeriod==='today'?1:state.reviewPeriod==='week'?(current.getDay()+6)%7+1:state.reviewPeriod==='month'?Math.min(current.getDate(),14):14;
  let days=[];
  for(let i=count-1;i>=0;i--){
@@ -872,6 +899,10 @@ function todayConcurrentSessions(own,recorded,id){
  });
  return [...groups.values()].map(group=>({z:group.z,ms:intersect(own,group.intervals)})).filter(x=>x.ms>=60000).sort((a,b)=>b.ms-a.ms);
 }
+function selectTodayDetailTab(name){
+ for(const tab of dialog.querySelectorAll('[data-ca-today-tab]')){const selected=tab.dataset.caTodayTab===name;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1}
+ for(const panel of dialog.querySelectorAll('[data-ca-today-panel]'))panel.hidden=panel.dataset.caTodayPanel!==name;
+}
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();
@@ -880,8 +911,15 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const d=window.lifeosTodayAPlusSnapshot(Date.now(),Number.isFinite(selectionAt)?selectionAt:Date.now());
  const time=(v,seconds=false)=>new Date(v).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})});
  const line=(label,value)=>'<div class="ca-record-detail"><span>'+htmlEscape(label)+'</span><strong>'+htmlEscape(value)+'</strong></div>';
- const notes=value=>typeof value==='string'&&value.trim()?'<details class="ca-today-notes"><summary>Notes</summary><p>'+htmlEscape(value)+'</p></details>':'';
+ const notes=value=>typeof value==='string'&&value.trim()?'<details class="ca-today-notes" open><summary>Notes</summary><p>'+htmlEscape(value)+'</p></details>':'<p class="ca-editor-footnote">No notes saved for this activity.</p>';
  const concurrent=(items,noun)=>items===null?'<p class="ca-editor-footnote">Concurrent details are unavailable.</p>':items.length?items.map(({z,ms})=>z.id==null?'<p class="ca-editor-footnote">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+' · Details unavailable</p>':'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="record" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.a+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent '+noun+' of one minute or longer.</p>';
+ const timeOnly=value=>new Date(value).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ const tabbed=(name,category,summary,details,noteContent,overlap,actions)=>{
+  const identity='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(summary)+'</small></div></div>';
+  const tabs='<div class="ca-today-tabs" role="tablist" aria-label="Activity information">'+[['details','Details'],['notes','Notes'],['overlap','Overlap']].map(([id,label],i)=>'<button type="button" id="caTodayTab-'+id+'" role="tab" data-ca-today-tab="'+id+'" aria-selected="'+(i===0)+'" aria-controls="caTodayPanel-'+id+'" tabindex="'+(i===0?'0':'-1')+'">'+label+'</button>').join('')+'</div>';
+  const panel=(id,html)=>'<section id="caTodayPanel-'+id+'" role="tabpanel" aria-labelledby="caTodayTab-'+id+'" data-ca-today-panel="'+id+'" '+(id==='details'?'':'hidden')+'>'+html+'</section>';
+  return identity+tabs+panel('details',details)+panel('notes',noteContent)+panel('overlap',overlap)+'<div class="ca-today-actions">'+actions+'</div>';
+ };
  let content='';
  if(kind==='gap'){
   const [a,b]=String(key).split(':').map(Number);
@@ -898,11 +936,12 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const lastEnd=original.segments?.at(-1)?.end;
   const endLabel=active.status==='running'?'In progress':Number.isFinite(lastEnd)?time(lastEnd):'Paused';
   const category=window.lifeosActivityClassification?.(original)?.group||'Other / review';
-  content=line('Activity',active.name)+line('Category',category)+line('Start',time(active.startAt))+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Status',active.status==='paused'?'Paused':'Running')+notes(original.notes);
+  const details=line('Activity',active.name)+line('Category',category)+line('Start',time(active.startAt))+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Status',active.status==='paused'?'Paused':'Running');
   const own=d.recorded.filter(z=>String(z.id)===String(active.id));
   const overlaps=todayConcurrentSessions(own.map(z=>({start:z.a,end:z.b})),d.recorded,active.id);
-  content+='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
-  content+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(active.id)+'" data-ca-today-status="'+htmlEscape(active.status)+'">Open in Track</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
+  const overlap='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
+  const actions='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(active.id)+'" data-ca-today-status="'+htmlEscape(active.status)+'">Open in Track</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
+  content=tabbed(active.name,category,timeOnly(active.startAt)+' · '+exactDuration(active.elapsedMs)+' · '+(active.status==='paused'?'Paused':'Running'),details,notes(original.notes),overlap,actions);
   openDialog('Activity in progress','Recorded activity details',content);dialog.dataset.caContext='details';return true;
  }
  const planned=kind==='plan';
@@ -911,7 +950,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;
  const workspace=window.lifeosReadOnlyWorkspace?.()||{},source=planned?workspace.schedule:workspace.sessions,original=Array.isArray(source)?source.find(z=>String(z.id)===String(x.id)):null;
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
- const statusLabel=status.charAt(0).toUpperCase()+status.slice(1);
+ const statusLabel=planned&&x.routineConfirmation==='stale'?'Confirmation needs review':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
  content=line('Activity',x.name)+line('Category',category)+line(planned?'Start':'Interval start',time(a,b-a<60000))+line(planned?'End':'Interval end',time(b,b-a<60000))+line(planned?'Duration':'Interval duration',exactDuration(b-a))+line('Status',statusLabel);
  if(!planned&&original){
@@ -919,24 +958,26 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   if(different){const fullEnd=original.status==='running'?'In progress':original.status==='paused'?'Paused':Number.isFinite(facts.end)?time(facts.end):'Unavailable';
    content+=line('Full start',Number.isFinite(facts.start)?time(facts.start):'Unavailable')+line('Full end',fullEnd)+line('Full duration',exactDuration(facts.recorded));}
  }
- content+=notes(original?.notes);
+ let overlap='';
  if(planned){
   const others=d.plans.filter(z=>String(z.id)!==String(x.id)&&!['cancelled','skipped'].includes(z.status)).map(z=>({z,ms:Math.max(0,Math.min(b,z.endAt)-Math.max(a,z.startAt))})).filter(z=>z.ms>=60000);
-  content+='<h3 class="ca-detail-heading">Concurrent commitments</h3>'+(others.length?others.map(({z,ms})=>'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="plan" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.startAt+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent commitments of one minute or longer.</p>');
+  overlap='<h3 class="ca-detail-heading">Concurrent commitments</h3>'+(others.length?others.map(({z,ms})=>'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="plan" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.startAt+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent commitments of one minute or longer.</p>');
  }else{
   const own=d.recorded.filter(z=>String(z.id)===String(x.id)).map(z=>({start:z.a,end:z.b}));
-  content+='<h3 class="ca-detail-heading">Concurrent activities on this day</h3>'+concurrent(todayConcurrentSessions(own,d.recorded,x.id),'activities');
+  overlap='<h3 class="ca-detail-heading">Concurrent activities on this day</h3>'+concurrent(todayConcurrentSessions(own,d.recorded,x.id),'activities');
  }
+ let actions='';
  if(planned){
-  content+='<button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open planning</button>';
+  actions+='<button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open planning</button>';
  }else{
   const locked=original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
   const categories=activityCategories(x.category);
   content+='<label class="ca-form-label" for="caTodayCategory">Review category</label><select id="caTodayCategory" class="ca-input" '+(locked?'disabled':'')+'>'+categories.map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
   content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-category-save="'+htmlEscape(x.id)+'">Save category</button><p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
-  content+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'">'+(status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
+  actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'">'+(status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
  }
- content+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
+ actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
+ content=tabbed(x.name,category,timeOnly(a)+'–'+timeOnly(b)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions);
  openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';return true;
 };
 function historyRecordFacts(id){
@@ -1217,6 +1258,8 @@ function handleClick(event){
  const open=event.target.closest('[data-ca-sheet]');if(open)sheet(open.dataset.caSheet,open.dataset.caId,open.dataset.caDayKey);
 }
 async function handleDialogClick(event){
+ const todayTab=event.target.closest('[data-ca-today-tab]');
+ if(todayTab){selectTodayDetailTab(todayTab.dataset.caTodayTab);return}
  const todayItem=event.target.closest('[data-ca-today-kind]');
  if(todayItem){window.lifeosTrackOpenTodayItem(todayItem.dataset.caTodayKind,todayItem.dataset.caTodayId,Number(todayItem.dataset.caTodayAt));return}
  const category=event.target.closest('[data-ca-category-save]');
@@ -1224,6 +1267,11 @@ async function handleDialogClick(event){
   const detail={id:category.dataset.caCategorySave,fields:{category:$('caTodayCategory')?.value}};
   window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));
   $('caCategoryMessage').textContent=detail.result?.message||'Category could not be saved.';
+  if(detail.result?.ok){
+   const saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
+   const value=saved&&window.lifeosActivityClassification?.(saved)?.group;
+   if(value){const row=[...dialogBody.querySelectorAll('.ca-record-detail')].find(x=>x.querySelector('span')?.textContent==='Category');if(row?.querySelector('strong'))row.querySelector('strong').textContent=value;const icon=dialogBody.querySelector('.ca-today-identity-icon');if(icon)icon.innerHTML=categoryGlyph(value)}
+  }
   return;
  }
  const historyCategory=event.target.closest('button[data-ca-history-category-save]');

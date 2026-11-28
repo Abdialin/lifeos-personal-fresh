@@ -45,7 +45,41 @@ function summarize(workspace,{start,end,now=Date.now()}={}){
  const summedPlannedMs=planned.reduce((n,x)=>n+x.end-x.start,0);
  return {start,end,now,recorded,planned,summedRecordedMs,uniqueRecordedMs,overlapRecordedMs:summedRecordedMs-uniqueRecordedMs,summedPlannedMs,uniquePlannedMs:unionDuration(planned),recordedDuringPlannedMs:intersectionDuration(recorded,planned),plannedOverlapMs:summedPlannedMs-unionDuration(planned)};
 }
+// A checklist confirmation applies only to the occurrence whose schedule was
+// reviewed. A later edit must not silently confirm the changed occurrence.
+function routineConfirmationState(plan,now=Date.now()){
+ const audit=Array.isArray(plan?.planOutcomeAuditV1)?plan.planOutcomeAuditV1:[],last=audit.at(-1);
+ if(last?.action!=='routine-confirm')return null;
+ return plan.status==='completed'&&typeof plan.idealProposalId==='string'&&!!plan.idealProposalId.trim()&&last.previousStatus==='planned'&&good(last.at)&&good(now)&&last.at<=now&&last.originalStartAt===plan.startAt&&last.originalEndAt===plan.endAt&&last.idealProposalId===plan.idealProposalId?'confirmed':'stale';
+}
+// Per-name averages use unrounded finished-session portions in the requested
+// period. A session is counted once even when it spans days or has pauses.
+// Ambiguous identifiers and malformed overlapping segments are not guessed.
+function activityAverages(workspace,{start,end,now=Date.now()}={}){
+ if(!good(start)||!good(end)||!good(now)||end<start)throw new RangeError('Invalid activity-average window');
+ const sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],counts=new Map(),groups=new Map();
+ for(const session of sessions){const id=session?.id;if(id!==null&&id!==undefined&&String(id).trim()){const key=String(id);counts.set(key,(counts.get(key)||0)+1)}}
+ let excluded=0;
+ for(const session of sessions){
+  if(!session||session.status!=='finished')continue;
+  const finished=ms(session.endAt??session.end??session.endedAt);
+  if(!good(finished)||finished>now)continue;
+  if(session.seedBatch||session.assumed||session.isExample||session.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(session.source)||session.notes==='Synthetic Preview test record')continue;
+  const raw=intervals(session,now).slice().sort((a,b)=>a.start-b.start);
+  const touching=raw.some(x=>x.end>start&&x.start<end&&x.start<now);
+  if(!touching)continue;
+  const id=session.id===null||session.id===undefined?'':String(session.id);
+  if(!id.trim()||counts.get(id)!==1||(Array.isArray(session.segments)&&raw.length!==session.segments.length)||raw.some((x,i)=>x.end>finished||(i>0&&x.start<raw[i-1].end))){excluded++;continue}
+  const value=raw.reduce((sum,x)=>sum+Math.max(0,Math.min(x.end,end,now)-Math.max(x.start,start)),0);
+  if(!good(value)||value<=0){if(!good(value))excluded++;continue}
+  const name=String(session.name??session.activity??session.label??'').trim()||'Unnamed activity';
+  const group=groups.get(name)||{name,totalMs:0,sessions:0};
+  group.totalMs+=value;group.sessions++;groups.set(name,group);
+ }
+ const activities=[...groups.values()].map(group=>({...group,averageMs:group.totalMs/group.sessions})).sort((a,b)=>b.totalMs-a.totalMs||a.name.localeCompare(b.name));
+ return {activities,excluded};
+}
 function localDayBounds(year,month,day){return {start:new Date(year,month-1,day).getTime(),end:new Date(year,month-1,day+1).getTime()};}
 function daily(workspace,{year,month,day,now=Date.now()}){return summarize(workspace,{...localDayBounds(year,month,day),now});}
-return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals});
+return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,routineConfirmationState});
 });

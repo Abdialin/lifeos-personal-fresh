@@ -12,8 +12,9 @@ const serve = route => {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, timezoneId: 'Europe/Stockholm' });
   const page = await context.newPage(), errors = [], dialogs = [];
+  let acceptStart = false;
   page.on('pageerror', error => errors.push(error.message));
-  page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
+  page.on('dialog', dialog => { dialogs.push(dialog.message()); if (acceptStart && dialog.type() === 'confirm') dialog.accept(); else dialog.dismiss(); });
   await page.route('**/*', serve);
   const fixed = new Date('2026-11-24T16:00:00+01:00');
   await page.clock.install({ time: fixed }); await page.clock.setFixedTime(fixed);
@@ -126,6 +127,10 @@ const serve = route => {
       const item = agenda.locator('[data-ap-key="ongoing"]'); await item.scrollIntoViewIfNeeded();
       const box = await item.boundingBox(); assert(box.height >= 44, 'Commitment detail needs a usable touch target at ' + JSON.stringify(size));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal overflow at ' + JSON.stringify(size));
+      const more=nextCard.locator('.ap-v1-next-actions');await more.locator('summary').scrollIntoViewIfNeeded();await more.locator('summary').click();
+      for(const name of ['Start now','Remind me']){const control=more.getByRole('button',{name});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Next commitment actions remain reachable: '+JSON.stringify({size,name,geometry}));}
+      await more.locator('summary').click();
+      for(const name of ['Add task','Open Plan']){const control=agenda.getByRole('button',{name,exact:true});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Agenda header action remains reachable: '+JSON.stringify({size,name,geometry}));}
     }
     await page.setViewportSize({ width: 393, height: 780 });
     await page.locator('#todayAPlus .ap-header button').click();
@@ -133,10 +138,15 @@ const serve = route => {
       const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
       return cards.map(card => { const a = luminance(getComputedStyle(card.querySelector('.ap-v1-agenda-count')).color), b = luminance(getComputedStyle(card).backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); });
     });
-    assert(countContrast.length === 2 && countContrast.every(value => value >= 4.5), 'Inline completion counts need readable light-mode contrast: ' + JSON.stringify(countContrast));
+    assert(countContrast.length === 3 && countContrast.every(value => value >= 4.5), 'Inline completion counts need readable light-mode contrast: ' + JSON.stringify(countContrast));
     await page.evaluate(() => window.scrollTo(0, 0)); await capture('top-light');
     await agenda.locator('[data-ap-unscheduled-start]').first().scrollIntoViewIfNeeded(); await capture('journey-light');
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Viewing Agenda does not change records');
+    await agenda.getByRole('button',{name:'Add task',exact:true}).click();await page.locator('#paTaskSheet').waitFor({state:'visible'});await page.locator('#paTaskSheet [data-task-close]').click();
+    await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apTab2').click();
+    await agenda.getByRole('button',{name:'Open Plan',exact:true}).click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='schedule');
+    await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apTab2').click();
+    assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Header navigation does not change records');
     await page.reload(); await page.waitForFunction(() => window.lifeosTodayAPlusSnapshot);
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Agenda inspection preserves records after reload');
     await page.locator('#apTab2').click();
@@ -175,6 +185,20 @@ const serve = route => {
         assert.equal((range[0][1] - range[0][0]) / 3600000, example.hours);
       } finally { await empty.close(); }
     }
+    // The compact disclosure preserves both existing commitment actions and
+    // their persistence, tested only against this intercepted synthetic workspace.
+    await page.setViewportSize({width:393,height:780});await page.locator('#apTab2').click();
+    await nextCard.locator('.ap-v1-next-actions summary').click();
+    await nextCard.getByRole('button',{name:'Remind me'}).click();
+    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='adjacent')?.reminder===true);
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.length),1,'Reminder does not start an activity');
+    if(!(await nextCard.locator('.ap-v1-next-actions').evaluate(node=>node.open)))await nextCard.locator('.ap-v1-next-actions summary').click();acceptStart=true;
+    await nextCard.getByRole('button',{name:'Start now'}).click();
+    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='adjacent')?.status==='started');
+    const startedPlan=await page.evaluate(()=>{const w=window.lifeosReadOnlyWorkspace(),p=w.schedule.find(x=>x.id==='adjacent');return {p,matching:w.sessions.filter(s=>s.id===p.sessionId)}});
+    assert.equal(startedPlan.matching.length,1,'Starting creates exactly one linked activity');
+    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().schedule.find(x=>x.id==='adjacent')?.status==='started');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(s=>s.plannedId==='adjacent').length),1,'Started activity survives reload without duplication');
     console.log('PASS: Agenda windows exclude ongoing, overlapping and overnight commitments without inferring attendance');
   } finally { await context.close(); await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

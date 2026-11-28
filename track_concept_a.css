@@ -633,6 +633,18 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="details"] .ca-today-notes summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 #loCADialog[data-ca-context="details"] .ca-today-notes summary:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
 #loCADialog[data-ca-context="details"] .ca-today-notes p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+#loCADialog[data-ca-context="details"] .ca-today-identity{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:1px solid #345f6c;border-radius:13px;background:#102f3d}
+#loCADialog[data-ca-context="details"] .ca-today-identity-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:#075643;color:#8cf3ca}
+#loCADialog[data-ca-context="details"] .ca-today-identity-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}
+#loCADialog[data-ca-context="details"] .ca-today-identity>div:last-child{display:grid;gap:4px;min-width:0}
+#loCADialog[data-ca-context="details"] .ca-today-identity strong{font-size:15px;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-today-identity small{font-size:12px;color:#bed6df;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-today-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:8px 0;border:1px solid #345f6c;border-radius:13px;background:#102939;padding:3px}
+#loCADialog[data-ca-context="details"] .ca-today-tabs button{min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;color:#d7ebf1;font-weight:700}
+#loCADialog[data-ca-context="details"] .ca-today-tabs button[aria-selected="true"]{background:#78efb9;color:#092923}
+#loCADialog[data-ca-context="details"] [data-ca-today-panel][hidden]{display:none!important}
+#loCADialog[data-ca-context="details"] .ca-today-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#loCADialog[data-ca-context="details"] .ca-today-actions button{min-width:0;min-height:48px;margin:0;font-size:13px}
 #loCADialog[data-ca-context="details"] .ca-form-label,
 #loCADialog[data-ca-context="gap"] .ca-form-label{margin:9px 0 4px}
 #loCADialog[data-ca-context="details"] .ca-editor-footnote,
@@ -655,6 +667,12 @@ html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(.ca-sheet-head h2,.ca-record-detail strong,.ca-detail-heading,.ca-form-label){color:#173246}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(.ca-sheet-head p,.ca-record-detail span){color:#405f73}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(.ca-x,.ca-input,.ca-today-notes){background:#fff;border-color:#a9c9c5;color:#173246;color-scheme:light}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity{background:#e6f5ee;border-color:#b6d8ca}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity strong{color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity small{color:#405f73}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-tabs{background:#e7f4f1;border-color:#a9c9c5}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-tabs button{color:#173f4b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-tabs button[aria-selected="true"]{background:#08745f;color:#fff}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-input::placeholder{color:#526e80;opacity:1}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-record-detail{border-color:#d2e4df}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-editor-footnote{background:#e8f5f1;border-color:#b6d8ca;color:#35586b}
@@ -955,3 +973,18 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="distraction-review"
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="distraction-review"] .ca-focus-hero{background:#e6f5ee;border-color:#b6d8ca}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="distraction-review"] :is(.ca-focus-icon,.ca-distraction-row strong){color:#087d69}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="distraction-review"] .ca-sheet-primary{background:#087d69;color:#fff}
+
+/* Read-only per-activity averages, using the existing Review/History drill-down. */
+#loTrackConceptA #caReview .ca-activity-averages>p{font-size:12px;line-height:1.4;margin:6px 0;color:#b3c9d6}
+#loTrackConceptA #caReview .ca-average-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 2px;text-align:left;border:0;border-bottom:1px solid #2c4857;background:transparent;color:#e6ffff}
+#loTrackConceptA #caReview .ca-average-row>span{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+#loTrackConceptA #caReview .ca-average-row small{font-size:11px;color:#b3c9d6}
+#loTrackConceptA #caReview .ca-average-row>b{flex:none;white-space:nowrap}
+#loTrackConceptA #caReview .ca-average-row:focus-visible{outline:2px solid #76e4d0;outline-offset:2px}
+#loTrackConceptA #caReview .ca-average-more>summary{cursor:pointer;min-height:44px;padding:12px 3px;color:#a6f3d6;font-size:12px;font-weight:700}
+#loTrackConceptA #caReview .ca-average-more .ca-average-hide,#loTrackConceptA #caReview .ca-average-more[open] .ca-average-show{display:none}
+#loTrackConceptA #caReview .ca-average-more[open] .ca-average-hide{display:inline}
+#loTrackConceptA #caReview .ca-average-more>summary:focus-visible{outline:2px solid #76e4d0;outline-offset:2px}
+html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-average-row{color:#173246;border-color:#d1e2e1}
+html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-activity-averages>p,html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-average-row small{color:#405f73}
+html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-average-more>summary{color:#075e4f}

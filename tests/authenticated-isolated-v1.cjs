@@ -54,6 +54,7 @@ function fixture() {
     createdAt: t('2026-11-23T08:00:00'), status: 'planned', sessionId: null, reminder: false, notes: '', ...extra });
   const schedule = [
     plan('fixture-linked', 'University study', '2026-11-26T09:00:00', '2026-11-26T10:00:00', { status: 'started', sessionId: 'fixture-study' }),
+    plan('fixture-approved-routine', 'Morning routine', '2026-11-26T07:15:00', '2026-11-26T07:30:00', { idealProposalId: 'approved-fixture-2026-11-26' }),
     plan('fixture-gym-plan', 'Gym session', '2026-11-26T18:00:00', '2026-11-26T19:00:00'),
     plan('fixture-meeting', 'Project meeting', '2026-11-26T18:30:00', '2026-11-26T19:30:00'),
     plan('fixture-lecture', 'University lecture', '2026-11-27T09:00:00', '2026-11-27T10:30:00'),
@@ -245,7 +246,9 @@ async function main() {
     await page.locator('[data-ap-live-period="1"]').click();
     await page.locator('svg [data-ap-detail="record"][data-ap-key="fixture-study"]').first().click();
     const details = await page.locator('#caDialogBody').innerText();
-    assert(details.includes('University study') && details.includes('University') && details.includes('Work project'));
+    assert(details.includes('University study') && details.includes('University'));
+    await page.locator('#caDialogBody [data-ca-today-tab="overlap"]').click();
+    assert((await page.locator('#caDialogBody').innerText()).includes('Work project'), 'The overlapping record remains accessible');
     await page.locator('#loCADialog [data-ca-close]').last().click();
     await page.locator('[data-ap-live-period="2"]').click();
     const beforeGap = await page.evaluate(() => window.lifeosTodayAPlusSnapshot());
@@ -276,7 +279,15 @@ async function main() {
     assert((await page.locator('#caDialogBody').innerText()).includes('Study'));
     await page.locator('#loCADialog [data-ca-close]').last().click();
 
-    // Change a synthetic task and verify both edits reached the real server.
+    // A checklist decision updates only the explicitly approved routine plan.
+    await nav('dashboard'); await page.locator('#apTab2').click();
+    const routineBefore=await page.evaluate(()=>({sessions:JSON.stringify(window.lifeosReadOnlyWorkspace().sessions),metrics:window.lifeosTodayAPlusSnapshot().metrics}));
+    await page.locator('#apPage2 [data-ap-live-routine="fixture-approved-routine"]').check();
+    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(p=>p.id==='fixture-approved-routine')?.status==='completed');
+    assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace().sessions)),routineBefore.sessions);
+    assert.deepEqual(await page.evaluate(()=>window.lifeosTodayAPlusSnapshot().metrics),routineBefore.metrics);
+
+    // Change a synthetic task and verify all edits reached the real server.
     await nav('schedule');
     await page.locator('#v136Workspace [data-v136-tab="overview"]:visible').first().click();
     await page.locator('#lifeosPlanOverview [data-pov-todo="fixture-task"]').check();
@@ -286,10 +297,13 @@ async function main() {
     const remote = await saved.json();
     assert(remote.revision > 1, 'A task change must be sent to the isolated server');
     assert.equal(remote.data.todos.find(x => x.id === 'fixture-task').done, true);
+    assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.status,'completed','The explicit routine confirmation reaches the isolated server');
+    assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category, 'Study', 'The explicit category reaches the isolated server');
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');
 
     // Simulate a restarted service reporting an empty server while the device
     // retains an acknowledged, populated workspace. Never modify the real

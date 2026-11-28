@@ -28,7 +28,11 @@ function build(workspace,now,analytics,habitData={}){
  const weekly=analytics.summarize(normalized,{start:b.start,end:b.end,now});
  const days=b.days.slice(0,7).map((start,i)=>({start,end:b.days[i+1],...analytics.summarize(normalized,{start,end:b.days[i+1],now})}));
  const linked=new Set(sessions.filter(s=>s.status==='finished').map(s=>String(s.id)));
- const confirmed=weekPlans.filter(p=>['completed','finished'].includes(p.status)||(p.sessionId&&linked.has(String(p.sessionId)))).length;
+ const confirmed=weekPlans.filter(p=>{
+  const state=analytics.routineConfirmationState?.(p,now),last=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1.at(-1):null;
+  const unknownManual=typeof analytics.routineConfirmationState!=='function'&&last?.action==='routine-confirm';
+  return (['completed','finished'].includes(p.status)&&state!=='stale'&&!unknownManual)||(p.sessionId&&linked.has(String(p.sessionId)));
+ }).length;
  const definitions=(Array.isArray(habitData.habitDefinitions)?habitData.habitDefinitions:[]).filter(Boolean),checks=(Array.isArray(habitData.habitChecks)?habitData.habitChecks:[]).filter(Boolean);
  const weekStart=key(b.start),weekEnd=key(b.end),todayKey=key(now);
  const checked=new Set(checks.filter(c=>c.done&&c.date>=weekStart&&c.date<weekEnd&&c.date<=todayKey).map(c=>String(c.habitId)));

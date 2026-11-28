@@ -58,6 +58,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   for(const key of ['Enter','Space']){await keyboardBlock.focus();await page.keyboard.press(key);assert((await page.locator('#caDialogBody').innerText()).includes('Study with pause'));await close()}
   await page.locator('svg [data-ap-detail="record"][data-ap-key="paused"]').first().click();
   assert((await page.locator('#caDialogBody').innerText()).includes('Study with pause'));
+  await page.locator('#caDialogBody [data-ca-today-tab="overlap"]').click();
   assert((await page.locator('#caDialogBody').innerText()).includes('Reading together'));
   assert(!(await page.locator('#caDialogBody').innerText()).includes('Brief interval'));
   await page.locator('[data-ca-today-id="concurrent"]').click();assert((await page.locator('#caDialogBody').innerText()).includes('Reading together'));await close();
@@ -137,7 +138,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   // Six-hour map windows follow local clock time on both daylight-saving transitions.
   await blank.clock.setFixedTime(new Date('2026-03-29T06:30:00+02:00'));await blank.goto(origin+'/');await blank.waitForFunction(()=>window.lifeosTodayAPlusSnapshot);await blank.locator('#apTab1').click();
   assert((await blank.locator('[data-ap-live-period="1"]').getAttribute('class')).includes('ap-selected'));
-  const springBlock=blank.locator('#apPage1 svg [data-ap-detail="record"]').first();assert(Math.abs(Number(await springBlock.locator('rect').first().getAttribute('height'))-28)<0.1);
+  const springBlock=blank.locator('#apPage1 svg [data-ap-detail="record"]').first(),springHeight=Number(await blank.locator('#apPage1 [data-ap-map-lane="actual"]').getAttribute('height'));assert(Math.abs(Number(await springBlock.locator('rect').first().getAttribute('height'))/springHeight-1/12)<1e-9,'The half-hour block occupies one twelfth of the actual six-hour window');
   await blank.clock.setFixedTime(new Date('2026-10-25T05:30:00+01:00'));await blank.goto(origin+'/');await blank.waitForFunction(()=>window.lifeosTodayAPlusSnapshot);await blank.locator('#apTab1').click();
   assert.equal((await blank.evaluate(()=>window.lifeosTodayAPlusSnapshot())).metrics.dayLength,25*3600000);assert((await blank.locator('[data-ap-live-period="0"]').getAttribute('class')).includes('ap-selected'));
   assert.equal((await blank.locator('#apPage1 svg').nth(1).locator('text').allTextContents()).filter(x=>x==='02:00').length,2);

@@ -43,7 +43,7 @@ function outstanding(workspace,at=Date.now(),engine=root.LifeOSAccountabilityV74
   if(remainingMs===0)resolved.push({...item,decision:history[history.length-1],reservedMs});
   else open.push({...item,outstandingMs:remainingMs,originalOutstandingMs:item.outstandingMs,reservedMs});
  }
- return {open,resolved,unverified:report.unverified,openMs:open.reduce((a,x)=>a+x.outstandingMs,0),scheduledMs,recoveredMs,originalConfirmedMs,error:null};
+ return {open,resolved,unverified:report.unverified,manualConfirmed:report.manualConfirmed||[],openMs:open.reduce((a,x)=>a+x.outstandingMs,0),scheduledMs,recoveredMs,originalConfirmedMs,error:null};
 }
 function conflicts(workspace,startAt,endAt){
  return (workspace?.schedule||[]).some(p=>p&&p.status!=='skipped'&&p.status!=='cancelled'&&Number.isFinite(p.startAt)&&Number.isFinite(p.endAt)&&p.startAt<endAt&&startAt<p.endAt);

@@ -3,7 +3,7 @@
 
 The supplied reference data is illustrative. Current screenshots come from the
 offline synthetic browser fixture; neither is a real user's activity history.
-Requires Pillow and the captures from tests/today-overview-acceptance.cjs.
+Requires Pillow and the populated, detail and inline-timer fixture captures.
 """
 
 from pathlib import Path
@@ -15,11 +15,11 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
-    "overview": ("reference/Overview.png", None, "v1-overview-acceptance-dark-393.png", "v1-overview-acceptance-light-393.png"),
-    "timeline": ("reference/Timeline.png", None, "v1-section-acceptance-timeline-dark-393.png", "v1-section-acceptance-timeline-light-393.png"),
+    "overview": ("reference/Overview.png", None, "v1-rich-populated-overview-dark.png", "v1-rich-populated-overview-light.png"),
+    "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     # Crop only the relevant phone from the user-supplied full section board.
-    "agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-section-acceptance-agenda-dark-393.png", "v1-section-acceptance-agenda-light-393.png"),
-    "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-section-acceptance-review-dark-393.png", "v1-section-acceptance-review-light-393.png"),
+    "agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-rich-populated-agenda-dark.png", "v1-rich-populated-agenda-light.png"),
+    "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-rich-populated-review-dark.png", "v1-rich-populated-review-light.png"),
     "timeline-compact": ("reference/Timeline.png", None, "v1-timeline-inline-dark.png", "v1-timeline-inline-light.png"),
     "activity-details": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-evidence-active-dark.png", "v1-detail-evidence-active-light.png"),
     "gap-entry": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-detail-evidence-gap-dark.png", "v1-detail-evidence-gap-light.png"),
