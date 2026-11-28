@@ -15,10 +15,12 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
   const plan=(id,name,start,end,extra={})=>({id,name,status:'planned',startAt:t(start),endAt:t(end),sessionId:null,reminder:false,...extra});
   const schedule=[plan('morning-routine','Morning routine','07:10','07:40',{idealProposalId:'approved-morning'}),plan('next','University seminar','16:30','17:30'),plan('evening-routine','Evening routine','19:00','19:30',{idealProposalId:'approved-evening'}),plan('dinner','Dinner with family','20:00','20:30')];
   const todos=[{id:'task1',name:'Prepare lecture notes',due:'2026-11-26',priority:'high',done:false},{id:'task2',name:'Review weekly priorities',due:'2026-11-26',priority:'normal',done:true},{id:'task3',name:'Plan next study session',due:'2026-11-26',priority:'normal',done:false}];
-  localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[],schedule,todos}));
+  const goals=[{id:'goal-work',name:'Work four hours',category:'sessions',match:'Work',unit:'hours',target:4}];
+  localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[],schedule,todos,goals}));
  });
  try{
-  await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot);
+  await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot&&window.LifeOSGoalEvidenceV175?.measure);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#apPage0 .ap-v1-progress-row')].some(x=>x.getAttribute('aria-label')==='0 of 1 weekly goals with valid targets and supported measurements reached; marked examples excluded'));
   const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace()));
   const snapshot=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());
   for(const name of ['Sleep','Prayer','Nutrition','University','Work & business','Fitness','Quran & Arabic'])assert(snapshot.categories.some(x=>x.name===name),'Synthetic fixture should include '+name);

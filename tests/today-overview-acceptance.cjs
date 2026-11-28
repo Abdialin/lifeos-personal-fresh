@@ -164,7 +164,7 @@ const serve = route => {
         await page.waitForFunction(() => document.body.dataset.lifeosView === 'tracking');
         assert((await page.locator('#caLive').innerText()).includes('Parallel paused activity'));
         await goToday(page);
-        await page.locator('#apPage0 .ap-v1-distribution').locator('xpath=ancestor::section[1]').locator('[data-ap-tab="1"]').click();
+        const distribution=page.locator('#apPage0 .ap-v1-distribution');assert((await distribution.getAttribute('aria-label')).includes('University'));assert((await distribution.boundingBox()).height>=44);await distribution.focus();await page.keyboard.press('Enter');
         assert.equal(await page.locator('#apTab1').getAttribute('aria-selected'), 'true');
         const timelineLive = page.locator('#apTimelineLiveDetails');
         await verifyTimelineContrast(page);
