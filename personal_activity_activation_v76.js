@@ -63,7 +63,8 @@ function mount(){
   if(!active){dock.hidden=true;previousKey='';return}
   dock.hidden=false;
   dock.querySelector('#lo76-dock-name').textContent=active.name+(active.provisional?' · provisional start proposed':'');
-  dock.querySelector('#lo76-dock-time').textContent=active.phase==='upcoming'?'Starting '+new Date(active.startAt).toLocaleTimeString():'Scheduled '+new Date(active.startAt).toLocaleTimeString();
+  const scheduledTime=new Date(active.startAt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+  dock.querySelector('#lo76-dock-time').textContent=active.phase==='upcoming'?'Starting '+scheduledTime:'Scheduled '+scheduledTime;
   const key=active.id+'|'+active.phase;
   if(key!==previousKey){previousKey=key;dock.setAttribute('aria-live','polite')}
  }

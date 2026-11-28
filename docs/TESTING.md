@@ -35,6 +35,7 @@ TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
 TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
 TODAY_ROUTINES_CAPTURE=1 node tests/today-agenda-routines.cjs
 TODAY_AGENDA_COVERAGE_CAPTURE=1 node tests/today-agenda-coverage.cjs
+TODAY_AGENDA_CURRENT_CAPTURE=1 node tests/today-agenda-current.cjs
 node tests/today-history-date.cjs
 TRACK_PERIOD_CAPTURE=1 node tests/track-calendar-periods.cjs
 node tests/track-live-controls.cjs
@@ -90,6 +91,8 @@ The shared-theme test changes the preference from Today and Plan, navigates all 
 `tests/today-overview-progress.cjs` exercises the four progress rows with synthetic goals, overlapping finished sessions, tasks and approved routine occurrences. It compares weekly unique-duration evidence with Goals, excludes explicitly marked examples, invalid targets and unsupported or incomplete goal measurements, handles an unavailable evidence engine, checks a goal saved in Goals is reflected on return and that in-app goal and earlier-day activity saves refresh Today while it remains visible, verifies routine confirmation does not add recorded time, rejects ambiguous duplicate routine identifiers, reloads, and checks progress and summary labels and values for clipping or overlap in both themes, fallback fonts and widths from 320 to 412 pixels including short heights. The populated visual fixture includes a synthetic goal. These checks do not establish complete Overview acceptance.
 
 `tests/today-review-categories.cjs` also checks compact contiguous category rows in both themes at 320–412 pixels and reduced heights, their minimum target size and hit testing after scrolling, keyboard activation, full accessible labels, raw-duration bar shares, overflow categories and the empty state. These are browser checks, not native Android verification.
+
+`tests/today-agenda-current.cjs` checks unverified current plans, linked running/paused activities, future-day labels, access to later plans, explicit start and reminder actions, stale displayed revisions, duplicate or unusable identifiers, failed-checkpoint rollback, no duplicate sessions, and persistence. Its synthetic prompt checks local minute-level time display, light/dark text contrast and position-only navigation changes plus viewport resizing; the previous inset handler fails the position-change regression. The prompt remains visible and its actions are preserved. Browser viewport simulation does not verify Android system bars, native notification delivery or keyboard behavior.
 
 `tests/today-gap-compact.cjs` exercises the paired time inputs with exact fractional-second boundaries, partial and consecutive saves, category selection, invalid and stale intervals, advanced-field synchronization, reload, themes, contrast and 320–412-pixel mobile widths. It checks that midnight, a clock transition and an ambiguous repeated-hour interval keep the existing full date/time controls and preserve untouched exact boundaries. It uses intercepted synthetic records; `TODAY_GAP_COMPACT_CAPTURE=1` saves dark and light browser screenshots.
 

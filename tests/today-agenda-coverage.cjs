@@ -70,18 +70,20 @@ const serve = route => {
     const ongoing = agenda.locator('[data-ap-detail="plan"][data-ap-key="ongoing"]');
     assert((await ongoing.innerText()).includes('unverified'), 'An untracked ongoing commitment is not assumed to have been attended or missed');
     assert.equal(await ongoing.locator('xpath=..').getAttribute('data-ap-journey-overlap'), 'false', 'A commitment started before now is not automatically an overlap');
-    assert.equal(await agenda.locator('[data-ap-detail="plan"][data-ap-key="started"]').locator('xpath=..').getAttribute('data-ap-journey-overlap'), 'true');
+    assert.equal(await agenda.locator('.ap-journey [data-ap-detail="plan"][data-ap-key="started"]').locator('xpath=..').getAttribute('data-ap-journey-overlap'), 'true');
     assert.equal(await agenda.locator('.ap-journey [data-ap-detail="plan"][data-ap-key="adjacent"]').locator('xpath=..').getAttribute('data-ap-journey-overlap'), 'false');
     assert.equal(await agenda.locator('[data-ap-detail="plan"][data-ap-key="cancelled"]').count(), 0);
     assert.equal(await agenda.locator('[data-ap-detail="plan"][data-ap-key="skipped"]').count(), 0);
     assert((await agenda.locator('[data-ap-key="overnight"]').innerText()).includes('ends 25 Nov'));
     const nextCard = agenda.locator('.ap-v1-next-card');
+    assert((await nextCard.locator('h3').innerText()).includes('Commitments'));
+    assert((await nextCard.locator('[data-ap-key="started"]').innerText()).includes('Running · scheduled 16:15–16:45'),'An explicitly linked live timer appears as running even when started before its scheduled time');
     assert((await nextCard.locator('[data-ap-key="adjacent"]').innerText()).includes('Review notes'));
-    assert((await nextCard.locator('[data-ap-key="future"]').innerText()).includes('<Dinner>'));
+    assert((await agenda.locator('.ap-journey [data-ap-key="future"]').innerText()).includes('<Dinner>'),'Later commitments remain available in the journey');
     assert.equal(await agenda.locator('.ap-v1-agenda-compact h3').first().locator('.ap-v1-agenda-count').getAttribute('aria-label'), '1 of 2 tasks completed');
     assert.equal(await agenda.locator('.ap-v1-agenda-compact h3').last().locator('.ap-v1-agenda-count').getAttribute('aria-label'), '1 of 2 habits completed');
-    for (const [id, name] of [['adjacent', 'Review notes'], ['future', '<Dinner>']]) {
-      const button = nextCard.locator('[data-ap-key="' + id + '"]');
+    for (const [id, name, scope] of [['started', 'Work commitment', nextCard], ['adjacent', 'Review notes', nextCard], ['future', '<Dinner>', agenda.locator('.ap-journey')]]) {
+      const button = scope.locator('[data-ap-key="' + id + '"]');
       assert((await button.boundingBox()).height >= 44, 'Upcoming commitment details need a usable touch target');
       await button.click();
       assert((await page.locator('#caDialogBody').innerText()).includes(name));
@@ -117,8 +119,8 @@ const serve = route => {
     await agenda.locator('[data-ap-live-day="0"]').click();
     for (const size of [{ width: 360, height: 650 }, { width: 393, height: 460 }, { width: 412, height: 780 }]) {
       await page.setViewportSize(size);
-      for (const id of ['adjacent', 'future']) {
-        const button = nextCard.locator('[data-ap-key="' + id + '"]');
+      for (const [id,scope] of [['started',nextCard],['adjacent',nextCard],['future',agenda.locator('.ap-journey')]]) {
+        const button = scope.locator('[data-ap-key="' + id + '"]');
         await button.scrollIntoViewIfNeeded();
         await button.click({ timeout: 7000 });
         assert(await page.locator('#loCADialog').isVisible(), 'Upcoming commitment details remain reachable at ' + JSON.stringify(size));

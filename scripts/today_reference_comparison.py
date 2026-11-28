@@ -19,6 +19,7 @@ SECTIONS = {
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     # Crop only the relevant phone from the user-supplied full section board.
     "agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-rich-populated-agenda-dark.png", "v1-rich-populated-agenda-light.png"),
+    "agenda-current": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-current-dark.png", "v1-agenda-current-light.png"),
     "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-rich-populated-review-dark.png", "v1-rich-populated-review-light.png"),
     "timeline-compact": ("reference/Timeline.png", None, "v1-timeline-inline-dark.png", "v1-timeline-inline-light.png"),
     "activity-details": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-evidence-active-dark.png", "v1-detail-evidence-active-light.png"),
