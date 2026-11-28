@@ -977,10 +977,19 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   openDialog('Activity in progress','Recorded activity details',content);dialog.dataset.caContext='details';return true;
  }
  const planned=kind==='plan';
- const x=planned?d.plans.find(z=>String(z.id)===String(key)):d.recorded.find(z=>String(z.id)===String(key)&&z.a===Number(at));
- if(!x)return false;
+ const workspace=window.lifeosReadOnlyWorkspace?.()||{};
+ const unavailable=message=>{openDialog('Commitment needs review','No saved records were changed.','<p class="ca-editor-footnote">'+htmlEscape(message)+'</p><button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open Plan</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';return true};
+ let planSource=null;
+ if(planned){
+  const matches=(Array.isArray(workspace.schedule)?workspace.schedule:[]).filter(z=>z&&z.id!=null&&String(z.id)===String(key));
+  const id=matches[0]?.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
+  if(matches.length!==1||!usable)return unavailable('This commitment has a missing or shared identifier. Review the saved plans before making changes.');
+  planSource=matches[0];
+ }
+ const x=planned?d.plans.find(z=>String(z.id)===String(key)&&z.startAt===Number(at)):d.recorded.find(z=>String(z.id)===String(key)&&z.a===Number(at));
+ if(!x)return planned?unavailable('This commitment changed or is no longer available. Review the current plan.'):false;
  const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;
- const workspace=window.lifeosReadOnlyWorkspace?.()||{},source=planned?workspace.schedule:workspace.sessions,original=Array.isArray(source)?source.find(z=>String(z.id)===String(x.id)):null;
+ const source=workspace.sessions,original=planned?planSource:Array.isArray(source)?source.find(z=>String(z.id)===String(x.id)):null;
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
  const statusLabel=planned&&x.routineConfirmation==='stale'?'Confirmation needs review':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;

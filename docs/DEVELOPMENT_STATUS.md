@@ -18,6 +18,10 @@ A separate loopback PostgreSQL rehearsal also exercises certificate and hostname
 
 ## Current isolated follow-up
 
+A synthetic duplicate-plan test showed that selecting the second Timeline block could open the first plan’s details. The details workflow now checks plan identity and selected start time; ambiguous, missing or stale plans open a review message and do not alter records. Normal planned activity details remain available.
+
+A synthetic Today check found that a deleted plan and a differently capitalized skipped plan could enter the daily map or totals. The Today read-only model now excludes those terminal states, and the routine checklist excludes deleted as well. Other unrecognized status spellings do not acquire canonical actions, and missing or boolean timestamps cannot create epoch-spanning plans. Stored records are retained; the complete cross-section status audit remains open.
+
 Review’s day summary now uses compact category-independent icons, and Key takeaways show selected-day recording coverage, the longest unlogged interval and qualifying overlap or unverified-commitment evidence. Short overlaps remain in the raw total without a takeaway warning. The [scrolled comparison](design/today/current/v1-comparison-review-takeaways.png) is synthetic browser evidence; Review remains visually and functionally partial.
 
 A synthetic test reproduced a stale category form overwriting a newer correction. Today details and Track History now recheck the displayed activity revision before using the existing review save and audit path; stale and ambiguous records fail closed. Successful corrections refresh the form revision. This is local browser evidence, not deployed Preview or native verification.
