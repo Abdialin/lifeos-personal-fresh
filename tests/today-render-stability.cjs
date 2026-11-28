@@ -12,10 +12,21 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
   await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot);await page.waitForTimeout(400);
   const original=await page.locator('#apPage0 [data-ap-live-action="pause"]').elementHandle();
   const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace()));
+  const initial=await page.evaluate(()=>({checkpoint:localStorage.getItem('lifeos-v4-stage21-atomic'),engineReady:!!window.LifeOSGoalEvidenceV175?.measure,clock:document.getElementById('apClock')?.textContent}));
   await page.locator('#lifeosNavigation [data-view="tracking"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='tracking');
   await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.waitForTimeout(250);
-  assert.equal(await original.evaluate(node=>node.isConnected&&node===document.querySelector('#apPage0 [data-ap-live-action="pause"]')),true,'Read-only return to Today must not replace an unchanged activity control');
+  const unchanged=await original.evaluate(node=>node.isConnected&&node===document.querySelector('#apPage0 [data-ap-live-action="pause"]'));const afterReturn=await page.evaluate(()=>({checkpoint:localStorage.getItem('lifeos-v4-stage21-atomic'),engineReady:!!window.LifeOSGoalEvidenceV175?.measure,clock:document.getElementById('apClock')?.textContent}));
+  assert.equal(unchanged,true,'Read-only return to Today must not replace an unchanged activity control: '+JSON.stringify({checkpointChanged:initial.checkpoint!==afterReturn.checkpoint,engineBefore:initial.engineReady,engineAfter:afterReturn.engineReady,clockBefore:initial.clock,clockAfter:afterReturn.clock}));
   assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Read-only navigation must not change records');
+  // Simulate bookkeeping-only checkpoint changes without changing the in-memory
+  // synthetic workspace. Restore the exact checkpoint before any actual save.
+  await page.evaluate(()=>{const key='lifeos-v4-stage21-atomic';window.__checkpointBeforeMeta=localStorage.getItem(key);const parsed=window.__checkpointBeforeMeta?JSON.parse(window.__checkpointBeforeMeta):{};parsed.__syntheticMetadataOnly='changed';localStorage.setItem(key,JSON.stringify(parsed))});await page.waitForTimeout(1200);
+  assert.equal(await original.evaluate(node=>node.isConnected),true,'Checkpoint metadata alone must not replace an unchanged control');
+  await page.evaluate(()=>{const key='lifeos-v4-stage21-atomic';if(window.__checkpointBeforeMeta===null)localStorage.removeItem(key);else localStorage.setItem(key,window.__checkpointBeforeMeta);delete window.__checkpointBeforeMeta});await page.waitForTimeout(1200);
+  assert.equal(await original.evaluate(node=>node.isConnected),true,'Restoring identical checkpoint data must not redraw');
+  await page.waitForFunction(()=>!!window.LifeOSGoalEvidenceV175?.measure);await page.evaluate(()=>{window.__goalEngineBefore=window.LifeOSGoalEvidenceV175;delete window.LifeOSGoalEvidenceV175});await page.waitForTimeout(1200);
+  assert.equal(await original.evaluate(node=>node.isConnected),true,'Goal engine readiness cannot redraw an empty goals card');await page.evaluate(()=>{window.LifeOSGoalEvidenceV175=window.__goalEngineBefore;delete window.__goalEngineBefore});await page.waitForTimeout(1200);
+  assert.equal(await original.evaluate(node=>node.isConnected),true,'Loading goal evidence with no goals cannot redraw unchanged controls');
   await page.locator('#apPage0 [data-ap-live-action="pause"]').focus();
   await page.clock.setFixedTime(new Date('2026-11-26T16:01:00+01:00'));
   await page.waitForFunction(()=>document.getElementById('apClock')?.textContent.includes('16:01'));
