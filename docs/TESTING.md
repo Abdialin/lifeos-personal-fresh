@@ -23,7 +23,7 @@ node tests/today-v250-precision.cjs
 node tests/today-v250-volume.cjs
 TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
 TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
-node tests/today-overview-progress.cjs
+TODAY_OVERVIEW_PROGRESS_CAPTURE=1 node tests/today-overview-progress.cjs
 TODAY_RICH_CAPTURE=1 node tests/today-populated-visual.cjs
 TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
 TODAY_DETAIL_CAPTURE=1 node tests/today-detail-evidence.cjs
@@ -88,6 +88,8 @@ The shared-theme test changes the preference from Today and Plan, navigates all 
 `tests/today-render-stability.cjs` verifies that a read-only return to Today retains existing controls, while a changed timer still causes a refresh. The old forced delayed redraw failed this check and could detach a control during the Overview geometry test; the fixture retains the original 44-pixel assertions and logs DOM state on any future null measurement.
 
 `tests/today-overview-progress.cjs` exercises the four progress rows with synthetic goals, overlapping finished sessions, tasks and approved routine occurrences. It compares weekly unique-duration evidence with Goals, excludes explicitly marked examples, invalid targets and unsupported or incomplete goal measurements, handles an unavailable evidence engine, checks a goal saved in Goals is reflected on return and that an in-app save refreshes Today while it remains visible, verifies routine confirmation does not add recorded time, rejects ambiguous duplicate routine identifiers, reloads, and checks label fit in both themes from 320 to 412 pixels including short heights. The populated visual fixture includes a synthetic goal. These checks do not establish complete Overview acceptance.
+
+`tests/today-review-categories.cjs` also checks compact contiguous category rows in both themes at 320–412 pixels and reduced heights, their minimum target size and hit testing after scrolling, keyboard activation, full accessible labels, raw-duration bar shares, overflow categories and the empty state. These are browser checks, not native Android verification.
 
 `tests/today-gap-compact.cjs` exercises the paired time inputs with exact fractional-second boundaries, partial and consecutive saves, category selection, invalid and stale intervals, advanced-field synchronization, reload, themes, contrast and 320–412-pixel mobile widths. It checks that midnight, a clock transition and an ambiguous repeated-hour interval keep the existing full date/time controls and preserve untouched exact boundaries. It uses intercepted synthetic records; `TODAY_GAP_COMPACT_CAPTURE=1` saves dark and light browser screenshots.
 
