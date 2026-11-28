@@ -42,6 +42,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
   };
   const capture = async name => {
     if (!process.env.TODAY_DETAIL_CAPTURE) return;
+    await page.waitForFunction(() => {const sheet=document.querySelector('#loCADialog .ca-sheet')?.getBoundingClientRect(),nav=document.querySelector('#loCADialog #lifeosNavigation')?.getBoundingClientRect(),v=window.visualViewport;return sheet&&nav&&Math.abs(nav.bottom-((v?.offsetTop||0)+(v?.height||innerHeight)))<2&&sheet.bottom<=nav.top+1});
     fs.mkdirSync('docs/design/today/current', { recursive: true });
     await page.screenshot({ path: 'docs/design/today/current/v1-detail-evidence-' + name + '.png' });
   };
@@ -58,9 +59,9 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
   const assertSheetSizes = async (selectors, theme) => {
     for (const size of [{ width: 360, height: 650 }, { width: 393, height: 460 }, { width: 412, height: 780 }]) {
       await page.setViewportSize(size);
-      await page.waitForFunction(height => { const r = document.querySelector('#loCADialog .ca-sheet')?.getBoundingClientRect(); return window.visualViewport?.height === height && r && r.top >= -1 && r.bottom <= height + 1; }, size.height);
+      await page.waitForFunction(height => { const r = document.querySelector('#loCADialog .ca-sheet')?.getBoundingClientRect(),nav=document.querySelector('#loCADialog #lifeosNavigation')?.getBoundingClientRect(); return window.visualViewport?.height === height && r && nav && r.top >= -1 && Math.abs(r.bottom-nav.top)<=2 && Math.abs(nav.bottom-height)<=2; }, size.height);
       const sheet = await page.locator('#loCADialog .ca-sheet').boundingBox();
-      assert(sheet && sheet.x <= 1 && sheet.y <= 1 && sheet.width >= size.width - 2 && sheet.height >= size.height - 2, 'Today details and gap entry use the mobile viewport: ' + JSON.stringify({theme,size,sheet}));
+      const navigation=await page.locator('#loCADialog #lifeosNavigation').boundingBox();assert(sheet && navigation && sheet.x <= 1 && sheet.y <= 1 && sheet.width >= size.width - 2 && Math.abs(sheet.y+sheet.height-navigation.y)<=2 && Math.abs(navigation.y+navigation.height-size.height)<=2, 'Today details and gap entry occupy the viewport above navigation: ' + JSON.stringify({theme,size,sheet,navigation}));
       for (const selector of selectors) {
         if (selector.includes('ca-today-notes')) await selectTab('notes');
         else if (selector.includes('data-ca-today-id')) await selectTab('overlap');
@@ -154,7 +155,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       await expandGap();
       assert(await page.locator('#caPastStart').isEditable()); assert(await page.locator('#caPastEnd').isEditable());
       await page.locator('#loCADialog .ca-x').focus(); await page.keyboard.press('Shift+Tab');
-      assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-ca-save-past')), true, 'Shift+Tab remains inside the gap sheet');
+      assert.equal(await page.evaluate(() => document.activeElement?.dataset.view), 'life', 'Shift+Tab reaches the last navigation item inside the gap dialog');
       await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('ca-x')), true, 'Tab wraps to the sheet close control');
       if (theme === 'light') await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caGapContext', '#caGapContext'], ['#caDialogBody .ca-form-label', '#loCADialog .ca-sheet'], ['#caPastName', '#caPastName'], ['#caPastName', '#caPastName', '::placeholder'], ['#caPastCategory', '#caPastCategory'], ['#caGapSummary', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary']]);
       else await assertContrast([['#loCADialog .ca-sheet-head h2', 'literal:rgb(26,48,70)'], ['#caGapContext', '#caGapContext'], ['#caDialogBody .ca-form-label', 'literal:rgb(26,48,70)'], ['#caPastName', '#caPastName'], ['#caPastName', '#caPastName', '::placeholder'], ['#caPastCategory', '#caPastCategory'], ['#caGapSummary', 'literal:rgb(26,48,70)'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary']]);

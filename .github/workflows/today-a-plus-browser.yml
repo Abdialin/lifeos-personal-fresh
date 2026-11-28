@@ -34,6 +34,8 @@ jobs:
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
       - run: TODAY_DETAIL_CAPTURE=1 node tests/today-detail-evidence.cjs
+      - run: TODAY_MODAL_NAV_CAPTURE=1 node tests/today-modal-navigation.cjs
+      - run: TODAY_MODAL_ORIGIN=http://lifeos.local node tests/today-modal-navigation.cjs
       - run: TODAY_REVIEW_SHORTCUT_CAPTURE=1 node tests/today-review-shortcuts.cjs
       - run: TODAY_AVERAGE_CAPTURE=1 node tests/today-activity-averages.cjs
       - run: TODAY_ROUTINE_CHECK_CAPTURE=1 node tests/today-scheduled-routines.cjs
@@ -105,6 +107,7 @@ jobs:
             docs/design/today/current/v1-rich-populated-*.png
             docs/design/today/current/v1-timer-clearance-*.png
             docs/design/today/current/v1-detail-evidence-*.png
+            docs/design/today/current/v1-modal-nav-*.png
             docs/design/today/current/v1-gap-compact-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
             docs/design/today/current/v1-review-takeaways-*.png

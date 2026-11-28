@@ -12,7 +12,7 @@ const e=(tag,cls,textValue)=>{
  return node;
 };
 const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
-let shell,dialog,dialogBody,previousFocus,selectedGap=null;
+let shell,dialog,dialogBody,previousFocus,selectedGap=null,navAnchor=null,gapDraftBaseline=null,dialogVersion=0,transitionPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
 function htmlEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -204,6 +204,14 @@ function build(){
  dialog=e('div');dialog.id='loCADialog';dialog.hidden=true;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','caDialogTitle');
  dialog.innerHTML='<div class="ca-sheet" role="document"><div class="ca-sheet-head"><div><h2 id="caDialogTitle">Details</h2><p id="caDialogSubtitle"></p></div><button type="button" class="ca-x" data-ca-close aria-label="Close">×</button></div><div id="caDialogBody"></div></div>';
  document.body.append(dialog);dialogBody=$('caDialogBody');
+ nav.addEventListener('click',event=>{
+  if(!dialog.contains(nav))return;
+  const button=event.target.closest('button[data-view]');if(!button||!nav.contains(button))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  requestTodayTransition(()=>{closeDialog();if(button.isConnected)button.click()});
+ },true);
+ window.addEventListener('resize',syncTodayModalNavigation);
+ new ResizeObserver(()=>updateTodayModalNavHeight(nav)).observe(nav);
  shell.addEventListener('click',handleClick);
  // Handle manual entry before legacy document-level bubbling handlers.
  shell.addEventListener('click',event=>{const button=event.target.closest('[data-ca-sheet="past"]');if(!button)return;event.preventDefault();event.stopImmediatePropagation();sheet('past');},true);
@@ -842,6 +850,7 @@ function refresh(){
  updateRealFocusScreen();
 }
 function openDialog(title,subtitle,content){
+ restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
@@ -855,12 +864,47 @@ function openDialog(title,subtitle,content){
 }
 function closeDialog(){
  selectedGap=null;
+ restoreTodayModalNavigation();gapDraftBaseline=null;dialogVersion++;
  if(!dialog)return;dialog.hidden=true;document.body.classList.remove('lo-ca-modal-open');
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
+}
+function restoreTodayModalNavigation(){
+ const nav=$('lifeosNavigation');if(!navAnchor)return;
+ if(nav&&navAnchor.parentNode)navAnchor.parentNode.insertBefore(nav,navAnchor);
+ navAnchor.remove();navAnchor=null;
+}
+function updateTodayModalNavHeight(nav){
+ if(!dialog?.contains(nav))return;
+ const height=nav.getBoundingClientRect().height;
+ if(height>0){const value=height+'px';if(dialog.style.getPropertyValue('--ca-modal-nav-height')!==value)dialog.style.setProperty('--ca-modal-nav-height',value)}
+}
+function syncTodayModalNavigation(){
+ const nav=$('lifeosNavigation'),eligible=dialog&&!dialog.hidden&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard'&&window.matchMedia('(max-width:750px)').matches;
+ if(!eligible||!nav){restoreTodayModalNavigation();return}
+ if(!dialog.contains(nav)){if(!nav.parentNode)return;navAnchor=document.createComment('LifeOS navigation position');nav.parentNode.insertBefore(navAnchor,nav);dialog.append(nav)}
+ updateTodayModalNavHeight(nav);
+}
+function gapDraft(){return JSON.stringify(['caPastName','caPastStart','caPastEnd','caPastNotes','caPastCategory','caGapStartTime','caGapEndTime'].map(id=>$(id)?.value??null))}
+function todayDraftDirty(){
+ if(!dialog||dialog.hidden)return false;
+ if(dialog.dataset.caContext==='gap'&&gapDraftBaseline!==null&&$('caPastName'))return gapDraft()!==gapDraftBaseline;
+ const category=dialog.dataset.caContext==='details'?$('caTodayCategory'):null;
+ return !!category&&!category.disabled&&category.value!==category.dataset.caSavedCategory;
+}
+function requestTodayTransition(action){
+ if(transitionPending)return;
+ if(!todayDraftDirty()){action();return}
+ const confirm=window.lifeosConfirmDiscardTodayDraft;
+ if(typeof confirm!=='function'){
+  let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}
+  message.textContent='Save or close this entry before navigating.';return;
+ }
+ const version=dialogVersion,focus=document.activeElement;transitionPending=true;
+ Promise.resolve().then(()=>confirm()).then(allowed=>{if(version!==dialogVersion||dialog.hidden)return;if(allowed)action();else if(focus?.isConnected)focus.focus({preventScroll:true})}).catch(()=>{if(version===dialogVersion&&!dialog.hidden){let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}message.textContent='Could not open confirmation. Your entry is still here.'}}).finally(()=>{transitionPending=false});
 }
 function gapContext(gap,day){
  let before=day.recorded.filter(x=>x.b<=gap.a).sort((x,y)=>y.b-x.b)[0];
@@ -915,6 +959,7 @@ window.lifeosTrackOpenGap=function(gap){
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
  summaryAnchor.after(summary);$('caPastNotes').rows=2;updateGapSummary();
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
+ gapDraftBaseline=gapDraft();syncTodayModalNavigation();
  return true;
 };
 // A concurrent session may have several pause/resume segments. Summarize its
@@ -959,7 +1004,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const {before,after}=gapContext({a,b},d);
   content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',time(a,b-a<60000))+line('End',time(b,b-a<60000))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
-  openDialog('Unlogged interval','Review this time without assigning a category.',content);dialog.dataset.caContext='details';return true;
+  openDialog('Unlogged interval','Review this time without assigning a category.',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
  if(kind==='active'){
   const active=d.active.find(z=>String(z.id)===String(key));
@@ -974,11 +1019,11 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const overlap='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
   const actions='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(active.id)+'" data-ca-today-status="'+htmlEscape(active.status)+'">Open in Track</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
   content=tabbed(active.name,category,timeOnly(active.startAt)+' · '+exactDuration(active.elapsedMs)+' · '+(active.status==='paused'?'Paused':'Running'),details,notes(original.notes),overlap,actions);
-  openDialog('Activity in progress','Recorded activity details',content);dialog.dataset.caContext='details';return true;
+  openDialog('Activity in progress','Recorded activity details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
  const planned=kind==='plan';
  const workspace=window.lifeosReadOnlyWorkspace?.()||{};
- const unavailable=message=>{openDialog('Commitment needs review','No saved records were changed.','<p class="ca-editor-footnote">'+htmlEscape(message)+'</p><button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open Plan</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';return true};
+ const unavailable=message=>{openDialog('Commitment needs review','No saved records were changed.','<p class="ca-editor-footnote">'+htmlEscape(message)+'</p><button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open Plan</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';syncTodayModalNavigation();return true};
  let planSource=null;
  if(planned){
   const matches=(Array.isArray(workspace.schedule)?workspace.schedule:[]).filter(z=>z&&z.id!=null&&String(z.id)===String(key));
@@ -1013,13 +1058,13 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  }else{
   const locked=original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
   const categories=activityCategories(x.category);
-  content+='<label class="ca-form-label" for="caTodayCategory">Review category</label><select id="caTodayCategory" class="ca-input" '+(locked||!original?'disabled':'')+'>'+categories.map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
+  content+='<label class="ca-form-label" for="caTodayCategory">Review category</label><select id="caTodayCategory" class="ca-input" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+categories.map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
   content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save category</button><p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'">'+(status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
  }
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
  content=tabbed(x.name,category,timeOnly(a)+'–'+timeOnly(b)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions);
- openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';return true;
+ openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
 };
 function historyRecordFacts(id){
  const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],session=sessions.find(s=>String(s.id)===String(id)),engine=window.LifeOSUnifiedAnalytics;
@@ -1302,7 +1347,7 @@ async function handleDialogClick(event){
  const todayTab=event.target.closest('[data-ca-today-tab]');
  if(todayTab){selectTodayDetailTab(todayTab.dataset.caTodayTab);return}
  const todayItem=event.target.closest('[data-ca-today-kind]');
- if(todayItem){window.lifeosTrackOpenTodayItem(todayItem.dataset.caTodayKind,todayItem.dataset.caTodayId,Number(todayItem.dataset.caTodayAt));return}
+ if(todayItem){const {caTodayKind,caTodayId,caTodayAt}=todayItem.dataset;requestTodayTransition(()=>window.lifeosTrackOpenTodayItem(caTodayKind,caTodayId,Number(caTodayAt)));return}
  const category=event.target.closest('[data-ca-category-save]');
  if(category){
   const detail={id:category.dataset.caCategorySave,fields:{category:$('caTodayCategory')?.value},expected:category.dataset.caCategoryRevision};
@@ -1312,6 +1357,7 @@ async function handleDialogClick(event){
    const saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
    const value=saved&&window.lifeosActivityClassification?.(saved)?.group;
    if(saved)category.dataset.caCategoryRevision=JSON.stringify(saved);
+   if($('caTodayCategory'))$('caTodayCategory').dataset.caSavedCategory=$('caTodayCategory').value;
    if(value){const row=[...dialogBody.querySelectorAll('.ca-record-detail')].find(x=>x.querySelector('span')?.textContent==='Category');if(row?.querySelector('strong'))row.querySelector('strong').textContent=value;const icon=dialogBody.querySelector('.ca-today-identity-icon');if(icon)icon.innerHTML=categoryGlyph(value)}
   }
   return;
@@ -1334,13 +1380,13 @@ async function handleDialogClick(event){
   return;
  }
  const todayNav=event.target.closest('[data-ca-today-nav]');
- if(todayNav){const view=todayNav.dataset.caTodayNav;closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click();return}
+ if(todayNav){const view=todayNav.dataset.caTodayNav;requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click()});return}
  const todayRecord=event.target.closest('[data-ca-today-record]');
  if(todayRecord){
   const id=todayRecord.dataset.caTodayRecord,status=todayRecord.dataset.caTodayStatus,dayKey=todayRecord.dataset.caTodayDay;
-  closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();
-  if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();sheet('record',id,dayKey)}
-  else{chooseTab('live');sheet('activity',id)}
+  requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();
+   if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();sheet('record',id,dayKey)}
+   else{chooseTab('live');sheet('activity',id)}});
   return;
  }
  const gapButton=event.target.closest('[data-ca-gap]');
