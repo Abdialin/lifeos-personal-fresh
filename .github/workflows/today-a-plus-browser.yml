@@ -37,7 +37,7 @@ jobs:
       - run: TODAY_AVERAGE_CAPTURE=1 node tests/today-activity-averages.cjs
       - run: TODAY_ROUTINE_CHECK_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_THEME_CAPTURE=1 node tests/today-theme-sync.cjs
-      - run: node tests/today-review-categories.cjs
+      - run: TODAY_REVIEW_TAKEAWAYS_CAPTURE=1 node tests/today-review-categories.cjs
       - run: TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 node tests/today-agenda-coverage.cjs
@@ -106,6 +106,7 @@ jobs:
             docs/design/today/current/v1-detail-evidence-*.png
             docs/design/today/current/v1-gap-compact-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
+            docs/design/today/current/v1-review-takeaways-*.png
             docs/design/today/current/v1-activity-averages-*.png
             docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-timeline-inline-*.png

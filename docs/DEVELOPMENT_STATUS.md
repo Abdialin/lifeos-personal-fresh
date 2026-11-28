@@ -18,6 +18,8 @@ A separate loopback PostgreSQL rehearsal also exercises certificate and hostname
 
 ## Current isolated follow-up
 
+Review’s day summary now uses compact category-independent icons, and Key takeaways show selected-day recording coverage, the longest unlogged interval and qualifying overlap or unverified-commitment evidence. Short overlaps remain in the raw total without a takeaway warning. The [scrolled comparison](design/today/current/v1-comparison-review-takeaways.png) is synthetic browser evidence; Review remains visually and functionally partial.
+
 A synthetic test reproduced a stale category form overwriting a newer correction. Today details and Track History now recheck the displayed activity revision before using the existing review save and audit path; stale and ambiguous records fail closed. Successful corrections refresh the form revision. This is local browser evidence, not deployed Preview or native verification.
 
 The latest local Today follow-up shows six category shares on a regular-width Overview (four with an overflow count at 320 pixels), and places the expandable live timer beside the map title on wider phones. The six-hour Timeline map now fits above navigation in the 393 × 780 synthetic capture while preserving proportional intervals; accounting still requires scrolling. The Overview and Timeline visual gates remain partial.
