@@ -6366,7 +6366,9 @@ function render(force=false){
  const progress=card('Today’s plan progress','<div class="ap-v1-progress">'+progressLine('Tasks',doneTasks,todayTasks.length,'tasks due today completed')+progressLine('Goals · wk',goalSummary.met,goalSummary.total,'weekly goals with valid targets and supported measurements reached',goalSummary.unavailable,'marked examples excluded')+progressLine('Routines',doneRoutines,scheduledRoutines.length,'approved routine plans confirmed')+progressLine('Commitments',confirmedPlans,todayPlans.length,'commitments confirmed')+'</div>'+nav('Plan','schedule')+nav('Goals','goals'),'ap-v1-progress-card');
  const categoryTime=name=>{const value=d.categories.find(c=>c.name===name)?.durationMs;return value?dur(value):'—'};
  const lifeAreas=card('Life areas <button type="button" data-ap-live-nav="life" aria-label="Open My Life" title="Open My Life">›</button>',row('Fitness activity',categoryTime('Fitness'))+row('Nutrition activity',categoryTime('Nutrition'))+row('Habits checked',String(habitChecks.size))+row('Routine logs',String((workspace.personalLogs||[]).filter(x=>x.date===todayKey).length)),'ap-v1-life-areas');
- const dailyIntel=card('Key takeaways','<small>Daily intelligence</small><div class="ap-v1-takeaway">'+(longest?'Unlogged: '+displayRange(longest.a,longest.b)+(longest.b-longest.a<60000?' · '+esc(displayDuration(longest.b-longest.a)):''):'No unlogged intervals detected')+'</div>'+(longest&&repeatedRange(longest.a,longest.b)?repeatedClockNote:'')+(m.overlap?'<div class="ap-v1-takeaway">'+dur(m.overlap)+' additional overlap</div>':'')+'<div class="ap-v1-intel-actions">'+(longest?action('Log longest interval','gap',longest.a+':'+longest.b):'')+link('Review your day',3)+'</div>','ap-v1-overview-intelligence');
+ const overviewGapLabel=longest?'Unlogged: '+displayRange(longest.a,longest.b)+(longest.b-longest.a<60000?' · '+displayDuration(longest.b-longest.a):''):'';
+ const overviewGap=longest?'<button type="button" class="ap-v1-intel-gap" data-ap-live-action="gap" data-ap-live-id="'+esc(longest.a+':'+longest.b)+'" aria-label="'+esc('Log longest interval. '+overviewGapLabel)+'"><span>Unlogged: <span class="ap-v1-intel-time">'+esc(displayRange(longest.a,longest.b))+'</span>'+(longest.b-longest.a<60000?' · '+esc(displayDuration(longest.b-longest.a)):'')+'</span><strong aria-hidden="true">Log ›</strong></button>':'<div class="ap-v1-takeaway">No unlogged intervals detected</div>';
+ const dailyIntel=card('Key takeaways','<button type="button" class="ap-v1-intel-review" data-ap-tab="3" aria-label="Review your day" title="Review your day">›</button><small class="ap-v1-sr-only">Daily intelligence</small>'+overviewGap+(longest&&repeatedRange(longest.a,longest.b)?repeatedClockNote:'')+(m.overlap?'<div class="ap-v1-takeaway">'+dur(m.overlap)+' additional overlap</div>':''),'ap-v1-overview-intelligence');
  const quickGlyph=path=>'<span aria-hidden="true"><svg viewBox="0 0 24 24">'+path+'</svg></span>';
  const quick='<section class="ap-card ap-v1-quick"><h3>Quick actions</h3><div><button type="button" data-ap-live-nav="tracking" aria-label="Start tracking">'+quickGlyph('<path d="m8 5 11 7-11 7z"/>')+'Track now</button><button type="button" data-ap-live-quick="past">'+quickGlyph('<path d="M12 4v16M4 12h16"/>')+'Log activity</button><button type="button" data-ap-live-quick="task">'+quickGlyph('<rect x="4" y="4" width="16" height="17" rx="2"/><path d="m8 12 2.5 2.5L16 9"/>')+'Add task</button><button type="button" data-ap-live-quick="plan">'+quickGlyph('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M12 13v5m-2.5-2.5h5"/>')+'Add plan</button><button type="button" data-ap-live-quick="routine">'+quickGlyph('<path d="m3 8 9-5 9 5-9 5-9-5zm0 4 9 5 9-5M3 16l9 5 9-5"/>')+'Log routine</button><button type="button" data-ap-live-quick="goal">'+quickGlyph('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 7-7m-3 0h3v3"/>')+'Add goal</button><button type="button" data-ap-live-nav="analytics">'+quickGlyph('<path d="M4 20V12m5 8V7m5 13V4m5 16v-9M2 20h20"/>')+'Insights</button></div></section>';
  const agendaKey=new Date(agendaSnapshot.start).toLocaleDateString('sv-SE'),agendaIsToday=agendaDayAt===null,agendaTasksForDay=d.todos.filter(t=>String(t.due||'').slice(0,10)===agendaKey),agendaDoneTasks=agendaTasksForDay.filter(t=>t.done).length;
@@ -6659,10 +6661,16 @@ body.ap-today #todayAPlus .ap-v1-distribution-more-narrow{display:none}
 body.ap-today #todayAPlus :is(.ap-v1-distribution-more-narrow,.ap-v1-distribution-more-wide){font-size:11px;line-height:1.2}
 body.ap-today #todayAPlus .ap-v1-pair .ap-link{font-size:12px;text-align:left;min-height:44px}
 body.ap-today #todayAPlus .ap-v1-takeaway{font-size:12px;line-height:1.3;padding:4px 0}
-body.ap-today #todayAPlus .ap-v1-intel-actions{display:grid;gap:3px}
-body.ap-today #todayAPlus .ap-v1-intel-actions>button{box-sizing:border-box;min-width:44px;min-height:44px;padding:3px 2px;font-size:12px;line-height:1.2;overflow-wrap:normal;word-break:normal}
-body.ap-today #todayAPlus .ap-v1-intel-actions>button:focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}
-@media(min-width:390px) and (max-width:750px){body.ap-today #todayAPlus .ap-v1-intel-actions:has(>button:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.ap-today #todayAPlus .ap-v1-overview-intelligence{position:relative}
+body.ap-today #todayAPlus .ap-v1-overview-intelligence>h3{display:flex;align-items:center;min-height:32px;padding-right:44px}
+body.ap-today #todayAPlus .ap-v1-intel-review{position:absolute;top:0;right:4px;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ap-accent);font-size:22px;line-height:1}
+body.ap-today #todayAPlus .ap-v1-intel-gap{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px;min-width:44px;min-height:44px;padding:4px 5px;text-align:left;font-size:12px;line-height:1.3}
+body.ap-today #todayAPlus .ap-v1-intel-gap>span{flex:1 1 auto;min-width:min-content}
+body.ap-today #todayAPlus .ap-v1-intel-time{white-space:nowrap}
+body.ap-today #todayAPlus .ap-v1-intel-gap>strong{flex:none;color:var(--ap-accent);font-size:12px}
+body.ap-today #todayAPlus.ap-light .ap-v1-intel-gap>strong{color:#006659}
+body.ap-today #todayAPlus :is(.ap-v1-intel-review,.ap-v1-intel-gap):focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}
+@media(max-width:375px){body.ap-today #todayAPlus .ap-v1-intel-time{white-space:normal}}
 body.ap-today #todayAPlus .ap-v1-pair [data-ap-live-action="gap"]{font-size:12px;line-height:1.2}
 body.ap-today #todayAPlus .ap-v1-quick>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 body.ap-today #todayAPlus .ap-v1-quick button{min-height:48px;padding:5px 2px;font-size:12px;line-height:1.15;background:var(--ap-inset);border-radius:9px}
@@ -6682,16 +6690,16 @@ body.ap-today #todayAPlus .ap-v1-sr-only{position:absolute;width:1px;height:1px;
 body.ap-today #todayAPlus .ap-v1-timeline-heading{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:6px}
 body.ap-today #todayAPlus .ap-v1-timeline-title{min-width:0}
 body.ap-today #todayAPlus .ap-v1-timeline-title small{display:block;font-size:12px;line-height:1.2;white-space:nowrap}
-body.ap-today #todayAPlus .ap-v1-section-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+body.ap-today #todayAPlus .ap-v1-section-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 body.ap-today #todayAPlus .ap-v1-section-heading>h3{flex:none}
 body.ap-today #todayAPlus .ap-v1-section-heading:has(.ap-v1-section-live[open]){display:grid;grid-template-columns:minmax(0,1fr)}
-body.ap-today #todayAPlus .ap-v1-section-live{min-width:0;max-width:100%;border:1px solid #397982;border-radius:10px;background:var(--ap-card)}
+body.ap-today #todayAPlus .ap-v1-section-live{flex:1 1 200px;min-width:min(100%,200px);max-width:100%;border:1px solid #397982;border-radius:10px;background:var(--ap-card)}
 body.ap-today #todayAPlus.ap-light .ap-v1-section-live{border-color:#a9c9c5}
 body.ap-today #todayAPlus .ap-v1-section-live>summary{display:flex;align-items:center;gap:5px;min-width:0;min-height:44px;padding:3px 6px;cursor:pointer;list-style:none;font-size:12px;line-height:1.2}
 body.ap-today #todayAPlus .ap-v1-section-live>summary::-webkit-details-marker{display:none}
 body.ap-today #todayAPlus .ap-v1-section-live>summary:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px;border-radius:8px}
 body.ap-today #todayAPlus .ap-v1-section-live-kicker{flex:none;color:var(--ap-accent);font-weight:700;white-space:nowrap}
-body.ap-today #todayAPlus .ap-v1-section-live-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.ap-today #todayAPlus .ap-v1-section-live-name{flex:1 1 auto;min-width:1.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.ap-today #todayAPlus .ap-v1-section-live-clock{flex:none;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 body.ap-today #todayAPlus .ap-v1-section-live-count{flex:none;white-space:nowrap}
 body.ap-today #todayAPlus .ap-v1-section-live-list{display:grid;gap:4px;padding:4px}

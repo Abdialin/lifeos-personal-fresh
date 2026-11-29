@@ -185,7 +185,7 @@ const serve = route => {
         await page.locator('#apTab0').click();
         await page.locator('#apPage0 [data-ap-live-action="gap"]').click();
         assert(await page.locator('#caGapContext').isVisible()); await closeDetails(page);
-        await page.locator('#apPage0 .ap-v1-takeaway').locator('xpath=ancestor::section[1]').locator('[data-ap-tab="3"]').click();
+        await page.locator('#apPage0 .ap-v1-overview-intelligence [data-ap-tab="3"]').click();
         assert.equal(await page.locator('#apTab3').getAttribute('aria-selected'), 'true');
         assert.equal(await page.locator('#apPage3 h2').innerText(), 'Review your day', 'The compact Review retains its accessible heading');
         assert((await page.locator('#apPage3 .ap-v1-review-date').boundingBox()).height >= 44);
