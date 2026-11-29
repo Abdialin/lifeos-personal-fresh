@@ -716,6 +716,15 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] :is(.ca-past-
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(button,input,textarea,select,summary):focus-visible{outline:2px solid #08745f;outline-offset:2px}
 #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-x{min-width:44px;min-height:44px}
 
+/* Match the V1 Today reference without restyling Track's independent sheets. */
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-sheet{background:#031b24;color:#effffc;border-color:#11636c}
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(.ca-x,.ca-input){background:#041f29;border-color:#1a6269;color:#effffc}
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(.ca-today-identity,.ca-today-date,.ca-today-tabs,.ca-gap-modes,.ca-gap-plan-option,#caGapContext){background:#092c36;border-color:#145d65}
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary{background:#041f29;border-color:#1a6269;color:#e6f6f6}
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-sheet-secondary{background:#0a3440;border-color:#1a6269;color:#c3f6e2}
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-sheet-primary{background:#2af0bb;color:#082b26}
+html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog[data-ca-context="details"] .ca-today-tabs button[aria-selected="true"],html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog[data-ca-context="gap"] .ca-gap-modes button[aria-pressed="true"]{background:#2af0bb;color:#082b26}
+
 /* V1 Track Live: compact evidence summary and actions backed by existing timers. */
 #loTrackConceptA .ca-brand{margin-bottom:10px}
 #loTrackConceptA .ca-heading{font-size:27px}
