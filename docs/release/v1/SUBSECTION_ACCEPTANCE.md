@@ -12,6 +12,8 @@ A subsection is **fully implemented and browser-verified** when its Visual, Func
 
 The latest populated 393 × 780 synthetic comparisons are [Overview](../../design/today/current/v1-comparison-overview-shell.png), [Timeline](../../design/today/current/v1-comparison-timeline-shell.png), [Agenda](../../design/today/current/v1-comparison-agenda-shell.png) and [Review](../../design/today/current/v1-comparison-review-compact-current.png). Review aligns its category bars and values and lets long names wrap; tighter spacing brings three factual takeaways above navigation in this fixture. The gap action, later information and other visual differences remain. These comparisons do not pass a complete gate.
 
+Responsive comparisons using a separate long-name, running-and-paused synthetic fixture are available for [Overview](../../design/today/current/v1-width-comparison-overview.png), [Timeline](../../design/today/current/v1-width-comparison-timeline.png), [Agenda](../../design/today/current/v1-width-comparison-agenda.png) and [Review](../../design/today/current/v1-width-comparison-review.png). They cover both themes at 360 × 650, 412 × 780 and 393 × 460 browser pixels. The short and narrow views need scrolling and do not establish native Android or complete visual acceptance.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

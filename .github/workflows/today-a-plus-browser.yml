@@ -210,6 +210,7 @@ jobs:
             docs/design/today/current/v1-comparison-timeline-shell.png
             docs/design/today/current/v1-comparison-agenda-shell.png
             docs/design/today/current/v1-comparison-review-compact-current.png
+            docs/design/today/current/v1-width-comparison-*.png
             docs/design/today/current/v1-review-empty-full-width-*.png
             docs/design/today/current/v1-comparison-overview-current.png
             docs/design/today/current/v1-comparison-timeline-current.png
