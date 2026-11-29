@@ -26,6 +26,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       activity('ambiguous-link', '10', { plannedId: 'first-plan' }),
       activity('duplicate-plan', '11', { plannedId: 'duplicate-plan-id' }),
       activity('conflicting-focus', '12', { activityDetails: { focusLevel: 'High' }, activityDetailsV252: { studyFocus: 'Low' } }),
+      activity('short', '04', { startAt: t('04:00:10'), endAt: t('04:00:40'), createdAt: t('04:00:10'), segments: [{ start: t('04:00:10'), end: t('04:00:40') }] }),
       activity('unlinked', '13'), activity('focus-withheld', '06', { activityDetails: { focusLevel: 'High' }, activityDetailsV252: { studyFocus: 'Not specified' } }), activity('invalid-plan', '07', { plannedId: 'invalid-plan-id' }), activity('escaped-focus', '05', { activityDetailsV252: { studyFocus: '<script>unsafe()</script>' } }),
       { id: 'running-linked', name: 'Ongoing study', status: 'running', startAt: t('14:00:00'), endAt: null, createdAt: t('14:00:00'), segments: [{ start: t('14:00:00'), end: null }], plannedId: 'running-plan', activityDetailsV252: { studyFocus: 'medium' } }
     ];
@@ -40,25 +41,31 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
     const read = async (id, hour) => {
       assert(await page.evaluate(([key, value]) => window.lifeosTrackOpenTodayItem('record', key, Date.parse('2026-11-26T' + value + ':00:00+01:00')), [id, hour]));
-      return page.locator('#caDialogBody .ca-record-detail').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('span')?.textContent, row.querySelector('strong')?.textContent])));
+      return page.locator('#caDialogBody .ca-record-detail').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('span')?.textContent, row.querySelector('select')?.value ?? row.querySelector('strong')?.textContent])));
     };
     const close = () => page.locator('#loCADialog [data-ca-close]').last().click();
     const narrowEvidence = async () => {
       await page.setViewportSize({ width: 320, height: 600 });
-      const facts = await page.locator('#caDialogBody .ca-today-facts .ca-record-detail').evaluateAll(items => items.map(row => { const label = row.querySelector('span'), value = row.querySelector('strong'), a = label.getBoundingClientRect(), b = value.getBoundingClientRect(); return { label: label.textContent, overlap: a.right > b.left + 1, clipped: label.scrollWidth > label.clientWidth + 1 || value.scrollWidth > value.clientWidth + 1 }; }));
+      const facts = await page.locator('#caDialogBody .ca-today-facts .ca-record-detail').evaluateAll(items => items.map(row => { const label = row.querySelector('span'), value = row.querySelector('strong, select'), a = label.getBoundingClientRect(), b = value.getBoundingClientRect(); return { label: label.textContent, overlap: a.right > b.left + 1, clipped: label.scrollWidth > label.clientWidth + 1 || value.scrollWidth > value.clientWidth + 1 }; }));
       assert(facts.length >= 7 && facts.every(row => !row.overlap && !row.clipped), 'Saved evidence remains readable at a narrow width: ' + JSON.stringify(facts));
+      const category = page.getByRole('combobox', {name:'Review category'});const contrast = await category.evaluate(node => {const s=getComputedStyle(node),luminance=value=>{const rgb=value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722},a=luminance(s.color),b=luminance(s.backgroundColor),r=node.getBoundingClientRect();return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),width:r.width,height:r.height}});assert(contrast.ratio>=4.5&&contrast.width>=120&&contrast.height>=44,'The inline category stays readable and touch accessible: '+JSON.stringify(contrast));
       await page.setViewportSize({ width: 393, height: 780 });
+      await page.waitForFunction(() => {const n=document.querySelector('#loCADialog #lifeosNavigation'),v=window.visualViewport;if(!n||!v||v.height!==780)return false;return Math.abs(n.getBoundingClientRect().bottom-(v.offsetTop+v.height))<2});
+      await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});const initial=await page.evaluate(()=>{const nav=document.querySelector('#loCADialog #lifeosNavigation').getBoundingClientRect();return [...document.querySelectorAll('#caDialogBody [data-ca-category-save], #caDialogBody [data-ca-today-record="linked"]')].map(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {name:node.textContent.trim(),bottom:r.bottom,navTop:nav.top,hit:hit===node||node.contains(hit)}})});assert(initial.length===2&&initial.every(item=>item.bottom<=item.navTop+1&&item.hit),'The main actions fit above browser navigation: '+JSON.stringify(initial));
     };
     let rows = await read('linked', '08');
     assert.equal(rows['Current planned time'], '1h 30m', 'Show the exact duration of an explicitly linked, unique plan');
     assert.equal(rows['Focus level'], 'High', 'Show a focus level that the user actually saved');
+    assert.equal(rows.Category, 'University', 'The category is visible as an editable fact');
+    assert.equal(rows['Interval start'], '08:00', 'A same-day time uses the date already shown above');
+    assert((await page.locator('#caDialogBody .ca-record-detail').filter({hasText:'Interval start'}).locator('strong').getAttribute('title')).includes('2026'), 'The full date and time remain available');
     await narrowEvidence();
-    if (process.env.TODAY_LINKED_DETAIL_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/v1-detail-linked-dark.png' }); }
+    if (process.env.TODAY_LINKED_DETAIL_CAPTURE || process.env.TODAY_DETAIL_CATEGORY_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/' + (process.env.TODAY_DETAIL_CATEGORY_CAPTURE ? 'v1-detail-category-inline-dark.png' : 'v1-detail-linked-dark.png') }); }
     for (const selector of ['[data-ca-today-edit]', '#caTodayCategory', '[data-ca-category-save]', '[data-ca-today-record="linked"]']) {
       const control = page.locator(selector); await control.scrollIntoViewIfNeeded();
       assert(await control.evaluate(node => { const r = node.getBoundingClientRect(), sheet = node.closest('.ca-sheet').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 44 && r.top >= sheet.top - 1 && r.bottom <= sheet.bottom + 1 && (hit === node || node.contains(hit)); }), selector + ' remains reachable with saved evidence');
     }
-    await close(); rows = await read('plan-only', '09'); assert.equal(rows['Current planned time'], '1h 15m'); assert.equal(rows['Focus level'], undefined); await close();
+    await close(); assert(await page.evaluate(() => window.lifeosTrackOpenTodayItem('record', 'short', Date.parse('2026-11-26T04:00:10+01:00'))));const shortFacts=await page.locator('#caDialogBody .ca-record-detail').evaluateAll(items=>Object.fromEntries(items.map(row=>[row.querySelector('span')?.textContent,row.querySelector('strong')?.textContent])));assert.equal(shortFacts['Interval start'],'04:00:10');assert.equal(shortFacts['Interval end'],'04:00:40');assert((await page.locator('#caDialogBody .ca-today-identity small').innerText()).includes('04:00:10–04:00:40'),'Short intervals show useful seconds');await close(); rows = await read('plan-only', '09'); assert.equal(rows['Current planned time'], '1h 15m'); assert.equal(rows['Focus level'], undefined); await close();
     for (const [id, hour] of [['ambiguous-link', '10'], ['duplicate-plan', '11'], ['unlinked', '13'], ['invalid-plan', '07']]) { rows = await read(id, hour); assert.equal(rows['Current planned time'], undefined, id + ' must not acquire guessed plan evidence'); await close(); }
     rows = await read('conflicting-focus', '12'); assert.equal(rows['Focus level'], undefined, 'Conflicting saved focus entries are not guessed'); await close();
     rows = await read('focus-withheld', '06'); assert.equal(rows['Focus level'], undefined, 'An explicit unspecified value is not overridden by a conflicting older value'); await close();
@@ -68,7 +75,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert.equal(rows['Current planned time'], '3h'); assert.equal(rows['Focus level'], 'Medium'); assert.equal(rows.Status, 'Running'); await close();
     await page.locator('#todayAPlus .ap-header button').click(); rows = await read('linked', '08'); assert.equal(rows['Current planned time'], '1h 30m'); assert.equal(rows['Focus level'], 'High');
     await narrowEvidence();
-    if (process.env.TODAY_LINKED_DETAIL_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/v1-detail-linked-light.png' }); }
+    if (process.env.TODAY_LINKED_DETAIL_CAPTURE || process.env.TODAY_DETAIL_CATEGORY_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/' + (process.env.TODAY_DETAIL_CATEGORY_CAPTURE ? 'v1-detail-category-inline-light.png' : 'v1-detail-linked-light.png') }); }
     await close();
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Inspection does not modify sessions or plans');
     const autumn = await browser.newContext({ viewport: { width: 393, height: 780 }, timezoneId: 'Europe/Stockholm' });
@@ -79,13 +86,15 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
         const start = Date.parse('2026-10-25T03:30:00+01:00'), end = Date.parse('2026-10-25T04:00:00+01:00');
         const session = { id: 'dst-session', name: 'DST synthetic activity', status: 'finished', startAt: start, endAt: end, createdAt: start, segments: [{ start, end }], plannedId: 'dst-plan' };
         const plan = { id: 'dst-plan', sessionId: 'dst-session', name: 'DST synthetic plan', startAt: Date.parse('2026-10-25T01:30:00+02:00'), endAt: Date.parse('2026-10-25T03:30:00+01:00'), status: 'planned' };
-        localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions: [session], schedule: [plan], events: [], todos: [] }));
+        const a=Date.parse('2026-10-25T02:10:00+02:00'),b=Date.parse('2026-10-25T02:10:00+01:00'),repeat={id:'dst-repeat',name:'Repeated clock time',status:'finished',startAt:a,endAt:b,createdAt:a,segments:[{start:a,end:b}]};
+        localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions: [session,repeat], schedule: [plan], events: [], todos: [] }));
       });
       await dst.goto(origin + '/'); await dst.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosTrackOpenTodayItem);
       const beforeDst = await dst.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
       assert(await dst.evaluate(() => window.lifeosTrackOpenTodayItem('record', 'dst-session', Date.parse('2026-10-25T03:30:00+01:00'))));
       const facts = await dst.locator('#caDialogBody .ca-record-detail').evaluateAll(items => Object.fromEntries(items.map(row => [row.querySelector('span')?.textContent, row.querySelector('strong')?.textContent])));
       assert.equal(facts['Current planned time'], '3h', 'A linked plan across the autumn clock change uses elapsed milliseconds');
+      await dst.locator('#loCADialog [data-ca-close]').last().click();assert(await dst.evaluate(() => window.lifeosTrackOpenTodayItem('record','dst-repeat',Date.parse('2026-10-25T02:10:00+02:00'))));const repeated=await dst.locator('#caDialogBody .ca-record-detail').evaluateAll(items=>Object.fromEntries(items.map(row=>[row.querySelector('span')?.textContent,row.querySelector('strong')?.textContent])));assert(repeated['Interval start'].includes('UTC+02:00'));assert(repeated['Interval end'].includes('UTC+01:00'));assert((await dst.locator('.ca-today-identity small').innerText()).includes('UTC+02:00–02:10 UTC+01:00'),'Repeated clock times are distinguished');
       assert.equal(await dst.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), beforeDst);
     } finally { await autumn.close(); }
     assert.deepEqual(errors, []); console.log('Today activity details show only unambiguous saved plan and focus evidence');

@@ -26,6 +26,7 @@ SECTIONS = {
     "timeline-compact": ("reference/Timeline.png", None, "v1-timeline-inline-dark.png", "v1-timeline-inline-light.png"),
     "activity-details": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-date-dark.png", "v1-detail-date-light.png"),
     "activity-details-linked": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-linked-dark.png", "v1-detail-linked-light.png"),
+    "activity-details-category": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-category-inline-dark.png", "v1-detail-category-inline-light.png"),
     "gap-entry": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-detail-evidence-gap-dark.png", "v1-detail-evidence-gap-light.png"),
 }
 

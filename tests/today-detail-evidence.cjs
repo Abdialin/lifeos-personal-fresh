@@ -80,7 +80,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
   const assertFactLayout = async theme => {
     await page.setViewportSize({ width: 320, height: 600 });
     const rows = await page.locator('#caDialogBody .ca-today-facts .ca-record-detail').evaluateAll(nodes => nodes.map(node => {
-      const label = node.querySelector('span'), value = node.querySelector('strong'), left = label.getBoundingClientRect(), right = value.getBoundingClientRect(), container = node.getBoundingClientRect();
+      const label = node.querySelector('span'), value = node.querySelector('strong, select'), left = label.getBoundingClientRect(), right = value.getBoundingClientRect(), container = node.getBoundingClientRect();
       return { label: label.textContent, overlap: left.right > right.left + 1, clipped: value.scrollWidth > value.clientWidth + 1 || value.scrollHeight > value.clientHeight + 1, outside: left.left < container.left - 1 || right.right > container.right + 1 };
     }));
     assert(rows.length >= 5 && rows.every(row => !row.overlap && !row.clipped && !row.outside), 'Activity facts stay readable at narrow width: ' + JSON.stringify({ theme, rows }));

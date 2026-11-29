@@ -626,10 +626,14 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 /* Compact Today details and gap entry; the underlying Track sheets retain their design. */
 #loCADialog[data-ca-context="details"] .ca-sheet-head,
 #loCADialog[data-ca-context="gap"] .ca-sheet-head{margin-bottom:8px}
-#loCADialog[data-ca-context="details"] .ca-record-detail{padding:7px 3px}
+#loCADialog[data-ca-context="details"] .ca-record-detail{padding:9px 3px;font-size:14px}
 #loCADialog[data-ca-context="details"] .ca-record-detail strong{line-height:1.3}
 #loCADialog[data-ca-context="details"] .ca-today-facts{margin:8px 0;padding:0 9px;border:1px solid #145d65;border-radius:12px;background:#092c36}
 #loCADialog[data-ca-context="details"] .ca-today-facts .ca-record-detail:last-child{border-bottom:0}
+#loCADialog[data-ca-context="details"] .ca-today-category-row{align-items:center;padding:2px 3px}
+#loCADialog[data-ca-context="details"] .ca-today-category-inline{box-sizing:border-box;width:min(60%,205px);min-width:0;min-height:44px;padding:0 8px;border:1px solid #397982;border-radius:9px;background:#041f29;color:#effffc;color-scheme:dark;font-size:14px;font-weight:660}
+#loCADialog[data-ca-context="details"] .ca-today-category-inline:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
+#loCADialog[data-ca-context="details"] .ca-today-category-inline:disabled{opacity:.7}
 #loCADialog[data-ca-context="details"] .ca-detail-heading{margin:12px 0 6px;font-size:14px}
 #loCADialog[data-ca-context="details"] .ca-today-notes{margin:7px 0;border:1px solid #426176;border-radius:10px;padding:0 10px}
 #loCADialog[data-ca-context="details"] .ca-today-notes summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
@@ -695,6 +699,7 @@ html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(.ca-x,.ca-input,.ca-today-notes){background:#fff;border-color:#a9c9c5;color:#173246;color-scheme:light}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity{background:#e6f5ee;border-color:#b6d8ca}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-facts{background:#e7f4f1;border-color:#a9c9c5}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-category-inline{background:#fff;border-color:#82b4a6;color:#173246;color-scheme:light}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-date{background:#e7f4f1;border-color:#a9c9c5}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-date button{color:#173f4b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity strong{color:#173246}

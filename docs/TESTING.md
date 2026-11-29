@@ -14,6 +14,8 @@ The Today detail-date fixture checks the direct edit icon and the History-to-edi
 
 `tests/today-linked-detail-evidence.cjs` uses intercepted synthetic records to check planned time and focus from explicit saved fields in finished and active details. It rejects conflicting links, duplicate plan IDs and conflicting or unspecified focus values; checks that looking up evidence changes no records; checks control reachability when both facts are present; and verifies a plan across the autumn daylight-saving transition using elapsed milliseconds. Captured [dark/light comparisons](design/today/current/v1-comparison-activity-details-linked.png) are browser evidence only.
 
+The same fixture checks the inline category control's accessible name, contrast and 44-pixel height in both themes, verifies that its save and History actions are reachable above the settled browser navigation, and checks compact same-day times, useful seconds and distinct UTC offsets for repeated clock times. `tests/today-detail-date-navigation.cjs` checks that an overnight timer retains its actual start date. The updated synthetic [side-by-side comparison](design/today/current/v1-comparison-activity-details-category.png) shows the visual changes; native insets and Android keyboard behavior are not established by these browser checks.
+
 `tests/today-overlap-grouping.cjs` uses synthetic paused sessions to verify one Review entry per pair, summation of separate sub-minute intersections, the exact one-minute threshold and suppression one millisecond below it. It checks raw recorded/unique/overlap totals, human-readable pair and active-session durations, local-midnight clipping, both themes, individual detail links and unchanged history. Captures: [dark](design/today/current/v1-review-overlap-grouped-dark.png) and [light](design/today/current/v1-review-overlap-grouped-light.png). This does not certify all Review scenarios or native behavior.
 
 `tests/today-task-identity.cjs` uses intercepted synthetic data to check task completion in Today and Plan, stale actions, duplicate and missing identifiers, numeric/string collisions, the literal `null` ID, the legacy task manager, failed and unverified checkpoints, reload and mobile reachability. It verifies that ambiguous records stay intact, a uniquely identified numeric task remains usable, and deletion of a literal `null` ID does not remove a record whose ID is actually missing. [Dark](design/today/current/v1-agenda-task-review-dark.png) and [light](design/today/current/v1-agenda-task-review-light.png) show the exceptional review state. These checks do not provide an identifier-repair workflow, prove every task path or verify native Android.
@@ -50,6 +52,7 @@ TODAY_OVERVIEW_PROGRESS_CAPTURE=1 node tests/today-overview-progress.cjs
 TODAY_RICH_CAPTURE=1 node tests/today-populated-visual.cjs
 TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
 TODAY_DETAIL_CAPTURE=1 node tests/today-detail-evidence.cjs
+TODAY_DETAIL_CATEGORY_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
 TODAY_DETAIL_DATE_CAPTURE=1 node tests/today-detail-date-navigation.cjs
 TODAY_MODAL_NAV_CAPTURE=1 node tests/today-modal-navigation.cjs
 TODAY_MODAL_ORIGIN=http://lifeos.local node tests/today-modal-navigation.cjs
