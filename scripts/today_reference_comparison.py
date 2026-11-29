@@ -17,6 +17,7 @@ BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
     "overview": ("reference/Overview.png", None, "v1-rich-populated-overview-dark.png", "v1-rich-populated-overview-light.png"),
     "overview-live-category": ("reference/Overview.png", None, "v1-overview-live-category-dark.png", "v1-overview-live-category-light.png"),
+    "overview-live-plan": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
     "overview-quick": ("reference/Overview.png", None, "v1-overview-quick-dark.png", "v1-overview-quick-light.png"),
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),

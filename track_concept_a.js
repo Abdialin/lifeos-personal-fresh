@@ -1029,20 +1029,21 @@ function todayActivityEvidence(session,workspace){
  const key=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
  const present=value=>value!==null&&value!==undefined&&value!=='';
  const id=key(session?.id),planned=key(session?.plannedId),plans=Array.isArray(workspace?.schedule)?workspace.schedule:[];
- let plannedMs=null;
+ let plannedMs=null,plannedStatus=null;
  if(id&&(!present(session?.plannedId)||planned)){
   const linked=plans.filter(plan=>plan&&((key(plan.sessionId)===id)||(planned&&key(plan.id)===planned)));
   if(linked.length===1){
    const plan=linked[0],planId=key(plan.id),sessionId=key(plan.sessionId);
    const stamp=value=>(typeof value==='number'||typeof value==='string'&&!!value.trim())&&Number.isFinite(Number(value))?Number(value):NaN;
    const start=stamp(plan.startAt),end=stamp(plan.endAt);
-   if(planId&&plans.filter(p=>p&&key(p.id)===planId).length===1&&(!planned||planned===planId)&&(!present(plan.sessionId)||sessionId===id)&&Number.isFinite(start)&&Number.isFinite(end)&&Math.abs(start)<=Number.MAX_SAFE_INTEGER&&Math.abs(end)<=Number.MAX_SAFE_INTEGER&&end>start&&end-start<=Number.MAX_SAFE_INTEGER)plannedMs=end-start;
+   if(planId&&plans.filter(p=>p&&key(p.id)===planId).length===1&&(!planned||planned===planId)&&(!present(plan.sessionId)||sessionId===id)&&Number.isFinite(start)&&Number.isFinite(end)&&Math.abs(start)<=Number.MAX_SAFE_INTEGER&&Math.abs(end)<=Number.MAX_SAFE_INTEGER&&end>start&&end-start<=Number.MAX_SAFE_INTEGER){plannedMs=end-start;plannedStatus=plan.status}
   }
  }
  const focus=[session?.activityDetailsV252?.studyFocus,session?.activityDetails?.focusLevel].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim());
  const value=focus.length&&!/^not specified$/i.test(focus[0])&&focus.every(item=>item.toLocaleLowerCase()===focus[0].toLocaleLowerCase())?focus[0]:null;
- return {plannedMs,focus:value?value[0].toLocaleUpperCase()+value.slice(1):null};
+ return {plannedMs,plannedStatus,focus:value?value[0].toLocaleUpperCase()+value.slice(1):null};
 }
+window.lifeosTodayActivityEvidence=todayActivityEvidence;
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();

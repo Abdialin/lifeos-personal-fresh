@@ -22,6 +22,8 @@ The same fixture checks the inline category control's accessible name, contrast 
 
 `tests/today-overview-live-category.cjs` checks an explicitly classified running activity against Track’s icon, a paused overnight unknown activity, an explicit category correction, icon stroke contrast, mobile widths, reduced height and both themes. Captures wait for the duplicate floating timer to clear; the [comparison](design/today/current/v1-comparison-overview-live-category.png) remains partial against the supplied Overview. Inspection is read-only; the category change is an explicit synthetic test action.
 
+`tests/today-overview-live-plan.cjs` checks the live card's recorded-time comparison only for a uniquely linked, valid planned or started commitment. It covers paused time, elapsed time beyond the plan, missing evidence, duplicate or conflicting links, invalid times, other commitment statuses, synthetic record preservation, both themes and several browser widths and heights. The [comparison](design/today/current/v1-comparison-overview-live-plan.png) does not establish complete Overview visual acceptance or native Android behavior.
+
 `tests/today-overlap-grouping.cjs` uses synthetic paused sessions to verify one Review entry per pair, summation of separate sub-minute intersections, the exact one-minute threshold and suppression one millisecond below it. It checks raw recorded/unique/overlap totals, human-readable pair and active-session durations, local-midnight clipping, both themes, individual detail links and unchanged history. Captures: [dark](design/today/current/v1-review-overlap-grouped-dark.png) and [light](design/today/current/v1-review-overlap-grouped-light.png). This does not certify all Review scenarios or native behavior.
 
 `tests/today-task-identity.cjs` uses intercepted synthetic data to check task completion in Today and Plan, stale actions, duplicate and missing identifiers, numeric/string collisions, the literal `null` ID, the legacy task manager, failed and unverified checkpoints, reload and mobile reachability. It verifies that ambiguous records stay intact, a uniquely identified numeric task remains usable, and deletion of a literal `null` ID does not remove a record whose ID is actually missing. [Dark](design/today/current/v1-agenda-task-review-dark.png) and [light](design/today/current/v1-agenda-task-review-light.png) show the exceptional review state. These checks do not provide an identifier-repair workflow, prove every task path or verify native Android.
@@ -57,6 +59,7 @@ TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
 TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
 TODAY_OVERVIEW_PROGRESS_CAPTURE=1 node tests/today-overview-progress.cjs
 TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
+TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
 TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
 TODAY_RICH_CAPTURE=1 node tests/today-populated-visual.cjs
 TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
