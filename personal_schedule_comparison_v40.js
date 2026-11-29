@@ -29,7 +29,7 @@ function analyze(w,now=Date.now()){
  const unresolvedPast=pastPlans.filter(p=>!p.sessionId&&p.endAt<now);
  const futureMinutes=futurePlans.reduce((total,p)=>total+Math.max(0,Number(p.endAt)-Number(p.startAt)),0);
  const reviewed=window.LifeOSIdealPlanning?.reviewable?.(w.idealRoutines)||{items:[],rejected:1},ideal=reviewed.items;
- const ideals=[];
+ const ideals=[];let clockIssues=0;
  for(let i=0;i<7;i++){
   const d=new Date(today);d.setDate(d.getDate()+i);
   for(const item of ideal.filter(x=>Number(x.dayOfWeek)===d.getDay())){
@@ -37,15 +37,18 @@ function analyze(w,now=Date.now()){
    if(!parts)continue;
    const start=new Date(d);start.setHours(Number(parts[1]),Number(parts[2]),0,0);
    const end=start.getTime()+Number(item.durationMinutes)*60000;
-   ideals.push({name:item.name||'Ideal routine',startAt:start.getTime(),endAt:end});
+   const occurrence={name:item.name||'Ideal routine',startAt:start.getTime(),endAt:end};let issue;
+   try{issue=typeof window.LifeOSIdealPlanning?.clockIssue==='function'?window.LifeOSIdealPlanning.clockIssue(item,occurrence):'Routine time review unavailable'}catch(_){issue='Routine time review unavailable'}
+   if(issue){clockIssues++;continue}ideals.push(occurrence);
   }
  }
  const idealMinutes=ideals.reduce((n,x)=>n+x.endAt-x.startAt,0);
  const overlap=(items)=>{let count=0;for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)if(items[i].startAt<items[j].endAt&&items[j].startAt<items[i].endAt)count++;return count};
  const idealPlanConflicts=ideals.filter(ideal=>futurePlans.some(plan=>plan.startAt<ideal.endAt&&plan.endAt>ideal.startAt)).length;
+ const incomplete=reviewed.rejected>0||clockIssues>0;
  return {past:{sessions,verified,assumed,minutes:realMinutes,planned:pastPlans,completed:completedPast,unresolved:unresolvedPast},
   future:{plans:futurePlans,minutes:futureMinutes,overlap:overlap(futurePlans)},
-  ideal:{items:ideals,minutes:idealMinutes,overlaps:overlap(ideals),conflicts:idealPlanConflicts,rejected:reviewed.rejected},
+  ideal:{items:ideals,minutes:incomplete?null:idealMinutes,overlaps:incomplete?null:overlap(ideals),conflicts:incomplete?null:idealPlanConflicts,rejected:reviewed.rejected,clockIssues,incomplete},
   dates:{from:local(past.getTime()),today:local(today.getTime()),through:local(future.getTime())}};
 }
 function entry(x,status){return '<div class="lo40-item"><strong>'+esc(x.name||'Activity')+'</strong><small>'+esc(dateTime(x.startAt))+(status?' · '+status:'')+'</small></div>'}
@@ -63,13 +66,13 @@ function render(){
    rows:stats.future.plans.slice().sort((a,b)=>a.startAt-b.startAt).slice(0,6).map(x=>entry(x,'planned')).join(''),
    foot:'Plans are commitments, not proof of actual activity. No missing time is labeled available.'},
   ideal:{title:'My Ideal Schedule',description:'Your configured recurring preferences projected into the coming 7 days. These do not become commitments until explicitly approved.',counts:[
-   [stats.ideal.items.length,'Preferred routine instances'],[min(stats.ideal.minutes)+' min','Summed preferred time'],[stats.ideal.overlaps,'Overlapping preferences'],[stats.ideal.conflicts,'Preferences overlapping plans']],
+   [stats.ideal.incomplete?'—':stats.ideal.items.length,'Preferred routine instances'],[stats.ideal.minutes===null?'—':min(stats.ideal.minutes)+' min','Summed preferred time'],[stats.ideal.overlaps===null?'—':stats.ideal.overlaps,'Overlapping preferences'],[stats.ideal.conflicts===null?'—':stats.ideal.conflicts,'Preferences overlapping plans']],
    rows:stats.ideal.items.slice().sort((a,b)=>a.startAt-b.startAt).slice(0,6).map(x=>entry(x,'preference')).join(''),
    foot:'Ideal preferences are neither predictions nor booked activities. Review collisions before proposing a schedule.'}
  };
  const pane=statsView[selected]||statsView.reality;
  root.innerHTML='<details id="lo40Details" '+(wasOpen?'open':'')+'><summary>Reality ↔ Predicted ↔ Ideal <small>· schedule comparison</small></summary>'+
- (stats.ideal.rejected?'<p class="lo40-sub" role="status">Some routine preferences need review and were excluded. Saved records are unchanged; ideal comparisons are incomplete.</p>':'')+
+ (stats.ideal.incomplete?'<p class="lo40-sub" role="status">Some routine preferences or clock-change times need review and were excluded. Saved records are unchanged; ideal comparisons are incomplete.</p>':'')+
  '<p class="lo40-sub">See how recorded activity, saved future commitments and preferred routines differ. Each view has a distinct evidence basis.</p>'+
  '<div class="lo40-tabs" role="group" aria-label="Compare planning views">'+
  [['reality','Reality'],['predicted','Predicted'],['ideal','Ideal']].map(([k,label])=>'<button type="button" data-lo40-tab="'+k+'" aria-pressed="'+(selected===k)+'">'+label+'</button>').join('')+'</div>'+

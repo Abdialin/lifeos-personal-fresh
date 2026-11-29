@@ -125,9 +125,19 @@ const cases = [
         assert(comparison.idealUnavailable && comparison.idealIssue.includes('clock-change'));
         assert.equal(comparison.totals.ideal, null); assert(comparison.series.every(day => day.ideal === null));
         assert(comparison.idealRows.every(row => row.name === 'Ordinary routine'), 'Uncertain ideal times do not enter the comparison');
-        await page.waitForFunction(() => window.LifeOSThreeViewV57 && window.LifeOSPredictivePreviewV56 && window.LifeOSPersonalPlanner && window.LifeOSActivityTimelineV54);
+        await page.waitForFunction(() => window.LifeOSThreeViewV57 && window.LifeOSPredictivePreviewV56 && window.LifeOSPersonalPlanner && window.LifeOSActivityTimelineV54 && window.lifeosScheduleComparisonV40?.analyze);
         const legacy = await page.evaluate(() => window.LifeOSThreeViewV57.compare(window.lifeosReadOnlyWorkspace(), Date.now(), window.LifeOSPredictivePreviewV56, window.LifeOSPersonalPlanner, window.LifeOSActivityTimelineV54));
         assert(legacy.error && legacy.error.includes('clock-change or recovery review'), 'Legacy comparison cannot issue incomplete conflict evidence');
+        const v40 = await page.evaluate(() => window.lifeosScheduleComparisonV40.analyze(window.lifeosReadOnlyWorkspace(), Date.now()));
+        assert(v40.ideal.incomplete && v40.ideal.clockIssues > 0);
+        assert.equal(v40.ideal.minutes, null); assert.equal(v40.ideal.overlaps, null); assert.equal(v40.ideal.conflicts, null);
+        assert(v40.ideal.items.every(row => row.name === 'Ordinary routine'), 'Legacy ideal comparison excludes uncertain times');
+        if (scenario.slug === 'spring' && theme === 'dark') {
+          await page.waitForFunction(() => document.querySelector('#lo40Compare [data-lo40-tab="ideal"]'));
+          await page.evaluate(() => document.querySelector('#lo40Compare [data-lo40-tab="ideal"]').click());
+          const oldView = await page.locator('#lo40Compare').textContent();
+          assert(oldView.includes('ideal comparisons are incomplete') && oldView.includes('—'), 'The legacy view discloses incomplete totals');
+        }
         await page.locator('#lifeosNavigation [data-view="schedule"]').click();
         await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
         await page.locator('[data-v136-tab="compare"]:visible').first().click();
