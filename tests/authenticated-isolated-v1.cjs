@@ -280,6 +280,14 @@ async function main() {
     assert((await page.locator('#caDialogBody').innerText()).includes('Study'));
     await page.locator('#loCADialog [data-ca-close]').last().click();
 
+    // Move the synthetic single-interval record through the real Today sheet.
+    // This uses the temporary server and keeps all other records unchanged.
+    await nav('dashboard');await page.locator('#apTab1').click();await page.locator('[data-ap-live-period="2"]').click();
+    const beforeMove=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),moveRecord=beforeMove.sessions.find(s=>s.name==='Synthetic reading break');
+    await page.locator('svg [data-ap-detail="record"][data-ap-key="'+moveRecord.id+'"]').click();await page.locator('[data-ca-today-move]').click();await page.locator('#caMoveStart').fill('2026-11-26T14:30');await page.locator('[data-ca-move-save]').click();
+    const moveConsent=page.getByRole('dialog',{name:'Move this activity?'});await moveConsent.waitFor({state:'visible'});await moveConsent.getByRole('button',{name:'Move activity'}).click();await page.getByRole('heading',{name:'Activity moved'}).waitFor({state:'visible'});await page.locator('#loCADialog [data-ca-close]').last().click();
+    const afterMove=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),moved=afterMove.sessions.find(s=>s.id===moveRecord.id),movedStart=Date.parse('2026-11-26T14:30:00+01:00');assert.equal(moved.startAt,movedStart);assert.equal(moved.endAt,movedStart+30*60000);assert.deepEqual(afterMove.sessions.filter(s=>s.id!==moveRecord.id),beforeMove.sessions.filter(s=>s.id!==moveRecord.id));assert.deepEqual(afterMove.schedule,beforeMove.schedule);assert(afterMove.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt));
+
     // A checklist decision updates only the explicitly approved routine plan.
     await nav('dashboard'); await page.locator('#apTab2').click();
     const routineBefore=await page.evaluate(()=>({sessions:JSON.stringify(window.lifeosReadOnlyWorkspace().sessions),metrics:window.lifeosTodayAPlusSnapshot().metrics}));
@@ -301,9 +309,12 @@ async function main() {
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.status,'completed','The explicit routine confirmation reaches the isolated server');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category, 'Study', 'The explicit category reaches the isolated server');
+    assert.equal(remote.data.sessions.find(x => x.id === moveRecord.id)?.startAt, movedStart, 'The confirmed move reaches the isolated server');
+    assert(remote.data.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt),'The previous time remains in the synced audit');
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
+    assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');
 
     // Simulate a restarted service reporting an empty server while the device

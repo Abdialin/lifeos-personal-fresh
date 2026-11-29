@@ -12,7 +12,7 @@ const e=(tag,cls,textValue)=>{
  return node;
 };
 const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
-let shell,dialog,dialogBody,previousFocus,selectedGap=null,navAnchor=null,gapDraftBaseline=null,dialogVersion=0,transitionPending=false;
+let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,dialogVersion=0,transitionPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
 function htmlEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -87,6 +87,77 @@ function gapInputTime(id){
  if(!untouched)return selected;
  const original=Number(input.dataset.gapExact),originalChoice=options.find(value=>new Date(value).getTimezoneOffset()===new Date(original).getTimezoneOffset());
  return Number.isFinite(original)&&originalChoice!==undefined?original+selected-originalChoice:NaN;
+}
+// Move is limited to a finished, uninterrupted record. Complex pause histories
+// stay in the existing detailed editor rather than being flattened or guessed.
+function movableTodayRecord(record){
+ if(!record||record.status!=='finished'||record.seedBatch||['development-starter','assumed-demo'].includes(record.source)||!Array.isArray(record.segments)||record.segments.length!==1)return false;
+ const segment=record.segments[0],start=record.startAt,end=record.endAt;
+ return Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=946684800000&&end>start&&end<=Date.now()&&end-start<=36*3600000&&segment?.start===start&&segment?.end===end;
+}
+function moveDateTime(at){return new Date(at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:at%60000?'medium':'short'})+' '+gapOffsetLabel(at)}
+function moveLinkedIssue(workspace,id){
+ let checks;try{checks=window.lifeosSocialHabitBridge?.read?.()?.habitChecks}catch(_){checks=null}
+ if(!Array.isArray(workspace?.workouts)||!Array.isArray(workspace?.meals)||!Array.isArray(checks))return 'Linked-record review is unavailable. No activity was changed.';
+ const linked=workspace.workouts.some(x=>x?.sessionId!=null&&String(x.sessionId)===id)||workspace.meals.some(x=>x?.sessionId!=null&&String(x.sessionId)===id)||checks.some(x=>x?.evidenceSourceId!=null&&String(x.evidenceSourceId)===id);
+ return linked?'This activity is linked to a workout, meal or habit. Review the linked records before correcting its time. No activity was changed.':'';
+}
+function moveDraft(){return JSON.stringify([$('caMoveStart')?.value??null,$('caMoveOccurrence')?.value??null])}
+function moveStart(){
+ const input=$('caMoveStart');if(!selectedMove||!input?.value)return NaN;
+ const candidates=gapLocalOccurrences(input.value);if(!candidates.length)return NaN;
+ const sameVisible=input.value===input.dataset.moveInitial;
+ if(candidates.length===1)return sameVisible?selectedMove.start:candidates[0];
+ const choice=$('caMoveOccurrence')?.value,at=choice?Number(choice):NaN;if(!candidates.includes(at))return NaN;
+ if(!sameVisible)return at;
+ const originalChoice=candidates.find(value=>new Date(value).getTimezoneOffset()===new Date(selectedMove.start).getTimezoneOffset());
+ return originalChoice===undefined?NaN:selectedMove.start+at-originalChoice;
+}
+function moveEvidence(start,end){
+ const workspace=window.lifeosReadOnlyWorkspace?.(),engine=window.LifeOSUnifiedAnalytics;
+ if(!workspace||!Array.isArray(workspace.sessions)||typeof engine?.sessionIntervals!=='function'||typeof engine?.intersectionDuration!=='function')throw Error('Activity timing is unavailable. No changes were made.');
+ const matches=workspace.sessions.filter(x=>x&&String(x.id)===selectedMove.id);
+ if(matches.length!==1||JSON.stringify(matches[0])!==selectedMove.expected||!movableTodayRecord(matches[0]))throw Error('This activity changed. Reopen it before moving.');
+ const linkedIssue=moveLinkedIssue(workspace,selectedMove.id);if(linkedIssue)throw Error(linkedIssue);
+ const overlaps=[];
+ for(const other of workspace.sessions){
+  if(other===matches[0])continue;
+  if(!other||typeof other!=='object'||(other.segments!==undefined&&(!Array.isArray(other.segments)||!other.segments.length)))throw Error('Some activity timing needs review before overlaps can be checked. No changes were made.');
+  const parse=value=>typeof value==='number'?value:typeof value==='string'&&value.trim()?(Number.isFinite(Number(value))?Number(value):Date.parse(value)):NaN;
+  const raw=Array.isArray(other.segments)?other.segments:[{start:other.startAt??other.start??other.startedAt,end:other.endAt??other.end??other.endedAt}];let expected=0;
+  for(const part of raw){if(!part||typeof part!=='object')throw Error('Some activity timing needs review before overlaps can be checked. No changes were made.');const a=parse(part.start??part.startAt),b=part.end==null&&part.endAt==null&&other.status==='running'?Date.now():parse(part.end??part.endAt);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a)throw Error('Some activity timing needs review before overlaps can be checked. No changes were made.');if(b>a)expected++}
+  const intervals=engine.sessionIntervals(other,Date.now());if(intervals.length!==expected)throw Error('Some activity timing needs review before overlaps can be checked. No changes were made.');
+  const ms=engine.intersectionDuration([{start,end}],intervals);
+  if(ms>0)overlaps.push({id:String(other.id??''),name:String(other.name||'Unnamed activity'),ms});
+ }
+ overlaps.sort((a,b)=>a.id.localeCompare(b.id)||a.name.localeCompare(b.name)||a.ms-b.ms);
+ return {overlaps,signature:JSON.stringify(overlaps)};
+}
+function refreshTodayMove(resetChoice=false){
+ if(!selectedMove)return;const input=$('caMoveStart'),wrap=$('caMoveOccurrenceWrap'),select=$('caMoveOccurrence'),status=$('caMovePreview'),save=dialogBody.querySelector('[data-ca-move-save]');if(!input||!wrap||!select||!status||!save)return;
+ const candidates=gapLocalOccurrences(input.value),oldChoice=select.value;
+ if(resetChoice||select.dataset.localValue!==input.value){
+  select.replaceChildren(new Option('Choose an occurrence',''));candidates.forEach((at,index)=>select.add(new Option((index===0?'First occurrence':index===1?'Second occurrence':'Occurrence '+(index+1))+' · '+gapOffsetLabel(at),String(at))));select.dataset.localValue=input.value;select.value='';
+  if(!input.dataset.moveEdited&&input.value===input.dataset.moveInitial){const match=candidates.find(at=>new Date(at).getTimezoneOffset()===new Date(selectedMove.start).getTimezoneOffset());if(match!==undefined)select.value=String(match)}
+ }else select.value=oldChoice;
+ wrap.hidden=candidates.length<2;const start=moveStart(),end=start+selectedMove.duration;
+ if(!candidates.length){status.textContent='Choose an existing local date and time.';save.disabled=true;return}
+ if(!Number.isSafeInteger(start)){status.textContent='Choose which occurrence of this repeated local time you mean.';save.disabled=true;return}
+ if(start<946684800000||!Number.isSafeInteger(end)||end>Date.now()){status.textContent='Choose a past time with a finish no later than now.';save.disabled=true;return}
+ if(start===selectedMove.start){status.textContent='Choose a different start time. Recorded duration stays '+exactDuration(selectedMove.duration)+'.';save.disabled=true;return}
+ try{const evidence=moveEvidence(start,end);status.textContent='New time: '+moveDateTime(start)+' – '+moveDateTime(end)+' · '+exactDuration(selectedMove.duration)+'. '+(evidence.overlaps.length?'Overlaps: '+evidence.overlaps.map(x=>x.name+' ('+exactDuration(x.ms)+')').join(', ')+'.':'No overlapping recorded activities found.');save.disabled=false}catch(error){status.textContent=String(error?.message||error);save.disabled=true}
+}
+function openTodayMove(id,expected){
+ const workspace=window.lifeosReadOnlyWorkspace?.(),matches=Array.isArray(workspace?.sessions)?workspace.sessions.filter(x=>x&&String(x.id)===String(id)):[],record=matches[0];
+ if(matches.length!==1||JSON.stringify(record)!==expected||!movableTodayRecord(record)){openDialog('Move unavailable','No saved records were changed.','<p class="ca-editor-footnote ca-move-note">This activity changed or needs detailed review. Open it in Track History before correcting its time.</p><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';syncTodayModalNavigation();return}
+ const linkedIssue=moveLinkedIssue(workspace,String(id));if(linkedIssue){openDialog('Move unavailable','No saved records were changed.','<p class="ca-editor-footnote ca-move-note">'+htmlEscape(linkedIssue)+'</p><button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(id)+'" data-ca-today-status="finished" data-ca-today-day="'+htmlEscape(localKey(new Date(record.startAt)))+'">Open in History</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';syncTodayModalNavigation();return}
+ const initial=localInput(record.startAt).slice(0,16),original=moveDateTime(record.startAt);
+ const body='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">◷</div><div><strong>'+htmlEscape(record.name)+'</strong><small>Currently starts '+htmlEscape(original)+' · '+htmlEscape(exactDuration(record.endAt-record.startAt))+'</small></div></div>'
+  +'<label class="ca-form-label" for="caMoveStart">New start date and time</label><input type="datetime-local" step="60" id="caMoveStart" class="ca-input" value="'+htmlEscape(initial)+'" required>'
+  +'<div id="caMoveOccurrenceWrap" hidden><label class="ca-form-label" for="caMoveOccurrence">Repeated time occurrence</label><select id="caMoveOccurrence" class="ca-input"></select></div>'
+  +'<p id="caMovePreview" class="ca-editor-footnote ca-move-note" role="status"></p><p class="ca-editor-footnote ca-move-note">Duration and activity identity stay the same. The correction is recorded in the audit; no activity is deleted. Plans are not rescheduled. Review overlaps before confirming.</p>'
+  +'<div class="ca-today-actions"><button type="button" class="ca-sheet-primary" data-ca-move-save disabled>Review move</button><button type="button" class="ca-sheet-secondary" data-ca-close>Cancel</button></div>';
+ openDialog('Move activity','Correct the time of this recorded activity.',body);selectedMove={id:String(record.id),name:String(record.name||'Activity'),start:record.startAt,end:record.endAt,duration:record.endAt-record.startAt,expected};dialog.dataset.caContext='details';$('caMoveStart').dataset.moveInitial=initial;refreshTodayMove(true);moveDraftBaseline=moveDraft();syncTodayModalNavigation();
 }
 function syncGapTime(input){
  if(!selectedGap)return false;
@@ -291,6 +362,7 @@ function build(){
  dialog.addEventListener('click',handleDialogClick);
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
+  if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
   if(event.target.id==='caExpectedMinutes'){updateTimerSave();return}
   if(event.target.id==='caDistractionTrigger'){updateDistractionSave();return}
   if(event.target.id!=='caStartSearch')return;
@@ -301,6 +373,7 @@ function build(){
  });
  dialog.addEventListener('change',event=>{
   if(syncGapTime(event.target))return;
+  if(event.target.id==='caMoveOccurrence'){refreshTodayMove();return}
   if(event.target.id==='caLimitActivity'){syncTimerForm();return}
   if(event.target.id==='caLimitAction'){updateTimerSave();return}
   if(event.target.id==='caProfileType'){syncProfileForm();return}
@@ -914,7 +987,7 @@ function refresh(){
  updateRealFocusScreen();
 }
 function openDialog(title,subtitle,content){
- restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;
+ restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
@@ -929,7 +1002,7 @@ function openDialog(title,subtitle,content){
  dialog.querySelector('.ca-x').focus();
 }
 function closeDialog(){
- selectedGap=null;
+ selectedGap=null;selectedMove=null;moveDraftBaseline=null;
  restoreTodayModalNavigation();gapDraftBaseline=null;dialogVersion++;
  if(!dialog)return;dialog.hidden=true;document.body.classList.remove('lo-ca-modal-open');
  delete dialog.dataset.caFocusLive;
@@ -959,6 +1032,7 @@ function gapDraft(){return JSON.stringify(['caPastName','caPastStart','caPastEnd
 function todayDraftDirty(){
  if(!dialog||dialog.hidden)return false;
  if(dialog.dataset.caContext==='gap'&&gapDraftBaseline!==null&&$('caPastName'))return gapDraft()!==gapDraftBaseline;
+ if(dialog.dataset.caContext==='details'&&selectedMove&&moveDraftBaseline!==null&&$('caMoveStart'))return moveDraft()!==moveDraftBaseline;
  const category=dialog.dataset.caContext==='details'?$('caTodayCategory'):null;
  return !!category&&!category.disabled&&category.value!==category.dataset.caSavedCategory;
 }
@@ -1210,7 +1284,9 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open planning</button>';
  }else{
   content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save category</button><p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
-  actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'">'+(status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
+  const canMove=movableTodayRecord(original);
+  actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" '+(canMove?'aria-label="Open in History / edit"':'')+'>'+(canMove?'History':status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
+  if(canMove)actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-move="'+htmlEscape(x.id)+'" data-ca-move-revision="'+htmlEscape(JSON.stringify(original))+'">Move</button>';
  }
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
  const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
@@ -1518,7 +1594,7 @@ async function handleDialogClick(event){
   if(detail.result?.ok){
    const saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
    const value=saved&&window.lifeosActivityClassification?.(saved)?.group;
-   if(saved)category.dataset.caCategoryRevision=JSON.stringify(saved);
+   if(saved){category.dataset.caCategoryRevision=JSON.stringify(saved);const move=dialogBody.querySelector('[data-ca-today-move]');if(move){if(movableTodayRecord(saved))move.dataset.caMoveRevision=JSON.stringify(saved);else move.remove()}}
    if($('caTodayCategory'))$('caTodayCategory').dataset.caSavedCategory=$('caTodayCategory').value;
    if(value){const icon=dialogBody.querySelector('.ca-today-identity-icon');if(icon)icon.innerHTML=categoryGlyph(value)}
   }
@@ -1543,6 +1619,28 @@ async function handleDialogClick(event){
  }
  const todayNav=event.target.closest('[data-ca-today-nav]');
  if(todayNav){const view=todayNav.dataset.caTodayNav;requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click()});return}
+ const todayMove=event.target.closest('[data-ca-today-move]');
+ if(todayMove){const id=todayMove.dataset.caTodayMove,revision=todayMove.dataset.caMoveRevision;requestTodayTransition(()=>openTodayMove(id,revision));return}
+ const saveMove=event.target.closest('[data-ca-move-save]');
+ if(saveMove){
+  if(saveMove.disabled||!selectedMove)return;const choice=moveStart(),end=choice+selectedMove.duration,status=$('caMovePreview'),version=dialogVersion,draft=moveDraft(),moving=selectedMove;let evidence;
+  try{if(!Number.isSafeInteger(choice)||!Number.isSafeInteger(end)||choice===moving.start||choice<946684800000||end>Date.now())throw Error('Choose a different valid past time.');evidence=moveEvidence(choice,end)}catch(error){if(status)status.textContent=String(error?.message||error);return}
+  if(typeof window.lifeosConfirmTodayMove!=='function'){if(status)status.textContent='Move confirmation is unavailable. No changes were made.';return}
+  const from=moveDateTime(moving.start)+' – '+moveDateTime(moving.end),to=moveDateTime(choice)+' – '+moveDateTime(end),overlap=evidence.overlaps.length?'Known overlaps: '+evidence.overlaps.map(x=>x.name+' ('+exactDuration(x.ms)+')').join(', ')+'.':'No overlapping recorded activities were found.';
+  saveMove.disabled=true;let preventRetry=false;
+  try{
+   const approved=await window.lifeosConfirmTodayMove(moving.name,from,to,overlap);
+   if(version!==dialogVersion||dialog.hidden||selectedMove!==moving)return;
+   if(!approved){if(status)status.textContent='Cancelled. No activity was changed.';return}
+   if(draft!==moveDraft()||moveStart()!==choice)throw Error('The selected time changed. Review it again before moving.');
+   const fresh=moveEvidence(choice,end);if(fresh.signature!==evidence.signature)throw Error('Overlapping activities changed. Review the new details before moving.');
+   const detail={id:moving.id,expected:moving.expected,fields:{},correction:{startAt:choice,endAt:end,reason:'User confirmed move from Today'}};window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));
+   if(!detail.result?.ok){const current=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===moving.id);if(JSON.stringify(current)!==moving.expected){preventRetry=true;if(status)status.textContent='The result could not be verified. Open Track History and preserve your backup before trying again.';return}throw Error(detail.result?.message||'The activity could not be saved. No changes were made.')}
+   openDialog('Activity moved','The corrected time was saved.','<p class="ca-editor-footnote">'+htmlEscape(moving.name)+' · '+htmlEscape(to)+' · '+htmlEscape(exactDuration(moving.duration))+'</p><button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(moving.id)+'" data-ca-today-status="finished" data-ca-today-day="'+htmlEscape(localKey(new Date(choice)))+'">Open in History</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';syncTodayModalNavigation();
+  }catch(error){if(status?.isConnected)status.textContent=String(error?.message||error)}
+  finally{if(saveMove.isConnected){const next=moveStart(),nextEnd=next+moving.duration;saveMove.disabled=preventRetry||!Number.isSafeInteger(next)||!Number.isSafeInteger(nextEnd)||next===moving.start||next<946684800000||nextEnd>Date.now();if(!saveMove.disabled)saveMove.focus({preventScroll:true})}}
+  return;
+ }
  const todayEdit=event.target.closest('[data-ca-today-edit]');
  if(todayEdit){
   const id=todayEdit.dataset.caTodayEdit;

@@ -54,6 +54,7 @@ SECTIONS = {
     "activity-details-linked": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-linked-dark.png", "v1-detail-linked-light.png"),
     "activity-details-category": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-category-inline-dark.png", "v1-detail-category-inline-light.png"),
     "activity-details-status": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-status-dark.png", "v1-detail-status-light.png"),
+    "activity-details-move": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-move-dark.png", "v1-detail-move-light.png"),
     "gap-entry": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-detail-evidence-gap-dark.png", "v1-detail-evidence-gap-light.png"),
 }
 
