@@ -77,12 +77,26 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.setViewportSize({ width: 393, height: 780 }); await page.waitForFunction(() => window.visualViewport?.height === 780);
     await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; });
   };
+  const assertFactLayout = async theme => {
+    await page.setViewportSize({ width: 320, height: 600 });
+    const rows = await page.locator('#caDialogBody .ca-today-facts .ca-record-detail').evaluateAll(nodes => nodes.map(node => {
+      const label = node.querySelector('span'), value = node.querySelector('strong'), left = label.getBoundingClientRect(), right = value.getBoundingClientRect(), container = node.getBoundingClientRect();
+      return { label: label.textContent, overlap: left.right > right.left + 1, clipped: value.scrollWidth > value.clientWidth + 1 || value.scrollHeight > value.clientHeight + 1, outside: left.left < container.left - 1 || right.right > container.right + 1 };
+    }));
+    assert(rows.length >= 5 && rows.every(row => !row.overlap && !row.clipped && !row.outside), 'Activity facts stay readable at narrow width: ' + JSON.stringify({ theme, rows }));
+    if (process.env.TODAY_DETAIL_CAPTURE) await page.screenshot({ path: 'docs/design/today/current/v1-detail-facts-' + theme + '-320.png' });
+    await page.setViewportSize({ width: 393, height: 780 });
+    await page.waitForFunction(() => window.visualViewport?.height === 780);
+  };
   try {
     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosTodayAPlusSnapshot);
     const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
     await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
     const detailsTab = page.locator('#caDialogBody [data-ca-today-tab="details"]');
     assert.equal(await detailsTab.getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#caDialogBody .ca-today-identity strong').innerText(), 'Ongoing study', 'The complete activity name remains available in the identity card');
+    assert.equal(await page.getByRole('group', { name: 'Activity timing and status' }).count(), 1);
+    await assertFactLayout('dark');
     await capture('active-dark');
     await detailsTab.focus(); await page.keyboard.press('ArrowRight');
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.caTodayTab), 'notes');
@@ -119,17 +133,17 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await selectTab('overlap');
     assert((await page.locator('#caDialogBody').innerText()).includes('Concurrent plan') && !(await page.locator('#caDialogBody').innerText()).includes('Cancelled plan'), 'Cancelled plans are not current conflicts');
     assert((await page.locator('#caDialogBody [data-ca-today-id="parallel"]').innerText()).includes('30m'));
-    await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail span', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail strong', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-today-notes p', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary'], ['#caTodayTab-overlap', '#caTodayTab-overlap'], ['#caTodayTab-details', '#caDialogBody .ca-today-tabs']]);
+    await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail span', '#caDialogBody .ca-today-facts'], ['#caDialogBody .ca-record-detail strong', '#caDialogBody .ca-today-facts'], ['#caDialogBody .ca-today-notes p', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary'], ['#caTodayTab-overlap', '#caTodayTab-overlap'], ['#caTodayTab-details', '#caDialogBody .ca-today-tabs']]);
     await assertSheetSizes(['#loCADialog .ca-x', '#caDialogBody .ca-today-notes summary', '#caDialogBody [data-ca-today-id="parallel"]', '#caDialogBody [data-ca-today-nav="schedule"]'], 'dark details');
     await capture('plan-dark'); await close();
     await page.locator('#todayAPlus .ap-header button').click();
     await page.locator('#apTab0').click(); await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
-    await capture('active-light'); await revealNotes('Outline research\nReview findings and references'); await capture('notes-light'); await close();
+    await assertFactLayout('light'); await capture('active-light'); await revealNotes('Outline research\nReview findings and references'); await capture('notes-light'); await close();
     await page.locator('#apTab1').click(); await page.locator('#apPage1 [data-ap-live-period="2"]').click();
     await page.locator('svg [data-ap-detail="plan"][data-ap-key="plan"]').click();
     await revealNotes('Bring equipment\nReview plan');
     await selectTab('overlap');
-    await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail span', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail strong', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-today-notes p', '#caDialogBody .ca-today-notes'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary'], ['#caTodayTab-overlap', '#caTodayTab-overlap'], ['#caTodayTab-details', '#caDialogBody .ca-today-tabs']]);
+    await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-record-detail span', '#caDialogBody .ca-today-facts'], ['#caDialogBody .ca-record-detail strong', '#caDialogBody .ca-today-facts'], ['#caDialogBody .ca-today-notes p', '#caDialogBody .ca-today-notes'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary'], ['#caDialogBody .ca-sheet-secondary', '#caDialogBody .ca-sheet-secondary'], ['#caTodayTab-overlap', '#caTodayTab-overlap'], ['#caTodayTab-details', '#caDialogBody .ca-today-tabs']]);
     await assertSheetSizes(['#loCADialog .ca-x', '#caDialogBody .ca-today-notes summary', '#caDialogBody [data-ca-today-id="parallel"]', '#caDialogBody [data-ca-today-nav="schedule"]'], 'light details');
     await capture('plan-light'); await close();
     await page.locator('svg [data-ap-detail="plan"][data-ap-key="parallel"]').click();
@@ -157,8 +171,8 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       await page.locator('#loCADialog .ca-x').focus(); await page.keyboard.press('Shift+Tab');
       assert.equal(await page.evaluate(() => document.activeElement?.dataset.view), 'life', 'Shift+Tab reaches the last navigation item inside the gap dialog');
       await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('ca-x')), true, 'Tab wraps to the sheet close control');
-      if (theme === 'light') await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caGapContext', '#caGapContext'], ['#caDialogBody .ca-form-label', '#loCADialog .ca-sheet'], ['#caPastName', '#caPastName'], ['#caPastName', '#caPastName', '::placeholder'], ['#caPastCategory', '#caPastCategory'], ['#caGapSummary', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary']]);
-      else await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caGapContext', '#caGapContext'], ['#caDialogBody .ca-form-label', '#loCADialog .ca-sheet'], ['#caPastName', '#caPastName'], ['#caPastName', '#caPastName', '::placeholder'], ['#caPastCategory', '#caPastCategory'], ['#caGapSummary', '#loCADialog .ca-sheet'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary']]);
+      if (theme === 'light') await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caGapContext', '#caGapContext'], ['#caDialogBody .ca-form-label', '#loCADialog .ca-sheet'], ['#caPastName', '#caPastName'], ['#caPastName', '#caPastName', '::placeholder'], ['#caPastCategory', '#caPastCategory'], ['#caGapSummary', '#caGapSummary'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary']]);
+      else await assertContrast([['#loCADialog .ca-sheet-head h2', '#loCADialog .ca-sheet'], ['#caGapContext', '#caGapContext'], ['#caDialogBody .ca-form-label', '#loCADialog .ca-sheet'], ['#caPastName', '#caPastName'], ['#caPastName', '#caPastName', '::placeholder'], ['#caPastCategory', '#caPastCategory'], ['#caGapSummary', '#caGapSummary'], ['#caDialogBody .ca-sheet-primary', '#caDialogBody .ca-sheet-primary']]);
       if (theme === 'dark') {
         // Moving focus quickly must not let an older delayed keyboard scroll move
         // the newly focused control out of the sheet's visible area.

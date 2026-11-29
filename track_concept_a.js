@@ -991,7 +991,7 @@ window.lifeosTrackOpenGap=function(gap){
  for(const name of activityCategories())category.add(new Option(name,name));
  const notesLabel=dialogBody.querySelector('label[for="caPastNotes"]');notesLabel.before(categoryLabel,category);
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
- summaryAnchor.after(summary);$('caPastNotes').rows=2;updateGapSummary();
+ summaryAnchor.after(summary);$('caPastNotes').rows=1;updateGapSummary();
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
  addGapModes();
  gapDraftBaseline=gapDraft();syncTodayModalNavigation();
@@ -1052,7 +1052,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const lastEnd=original.segments?.at(-1)?.end;
   const endLabel=active.status==='running'?'In progress':Number.isFinite(lastEnd)?time(lastEnd):'Paused';
   const category=window.lifeosActivityClassification?.(original)?.group||'Other / review';
-  const details=line('Activity',active.name)+line('Category',category)+line('Start',time(active.startAt))+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Status',active.status==='paused'?'Paused':'Running');
+  const details='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+line('Start',time(active.startAt))+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Category',category)+line('Status',active.status==='paused'?'Paused':'Running')+'</div>';
   const own=d.recorded.filter(z=>String(z.id)===String(active.id));
   const overlaps=todayConcurrentSessions(own.map(z=>({start:z.a,end:z.b})),d.recorded,active.id);
   const overlap='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
@@ -1077,12 +1077,13 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
  const statusLabel=planned&&x.routineConfirmation==='stale'?'Confirmation needs review':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
- content=line('Activity',x.name)+line('Category',category)+line(planned?'Start':'Interval start',time(a,b-a<60000))+line(planned?'End':'Interval end',time(b,b-a<60000))+line(planned?'Duration':'Interval duration',exactDuration(b-a))+line('Status',statusLabel);
+ content=(planned?line('Activity',x.name):'')+line(planned?'Start':'Interval start',time(a,b-a<60000))+line(planned?'End':'Interval end',time(b,b-a<60000))+line(planned?'Duration':'Interval duration',exactDuration(b-a))+line('Category',category)+line('Status',statusLabel);
  if(!planned&&original){
   const facts=historyRecordFacts(x.id),different=facts.intervals.length&&(facts.start!==a||facts.end!==b||facts.recorded!==b-a);
   if(different){const fullEnd=original.status==='running'?'In progress':original.status==='paused'?'Paused':Number.isFinite(facts.end)?time(facts.end):'Unavailable';
    content+=line('Full start',Number.isFinite(facts.start)?time(facts.start):'Unavailable')+line('Full end',fullEnd)+line('Full duration',exactDuration(facts.recorded));}
  }
+ content='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+content+'</div>';
  let overlap='';
  if(planned){
   const others=d.plans.filter(z=>String(z.id)!==String(x.id)&&!['cancelled','skipped'].includes(z.status)).map(z=>({z,ms:Math.max(0,Math.min(b,z.endAt)-Math.max(a,z.startAt))})).filter(z=>z.ms>=60000);
