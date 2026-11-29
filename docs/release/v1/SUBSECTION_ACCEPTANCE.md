@@ -26,6 +26,8 @@ Agenda’s Start now action has a guarded in-app confirmation and rechecks the p
 
 The [Agenda commitment comparison](../../design/today/current/v1-comparison-agenda-commitments.png) shows the selected-day count and View all control from the reference, with a compact live timer. Browser tests cover dates, empty and 60-plan states, accessible focus and the preserved next-plan actions. Other visual and functional criteria remain open; no gate is newly marked passed.
 
+The [Agenda task comparison](../../design/today/current/v1-comparison-agenda-tasks.png) adds the reference's task count and View all heading action. Completion status, add and individual edit controls remain available; the action opens the existing Plan task list. The updated browser fixture checks target geometry, light-mode contrast, date selection, data preservation and navigation, while a populated fixture checks the first two routine rows remain reachable above browser navigation. Full Agenda visual, functional and browser gates remain partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

@@ -80,6 +80,8 @@ const serve = route => {
     assert((await nextCard.locator('[data-ap-key="adjacent"]').innerText()).includes('Review notes'));
     assert((await agenda.locator('.ap-journey [data-ap-key="future"]').innerText()).includes('<Dinner>'),'Later commitments remain available in the journey');
     assert.equal(await agenda.locator('.ap-v1-agenda-compact h3').first().locator('.ap-v1-agenda-count').getAttribute('aria-label'), '1 of 2 tasks completed');
+    assert((await agenda.locator('.ap-v1-agenda-tasks h3').innerText()).startsWith('Tasks (2)'), 'The task heading reports the selected day count');
+    assert.equal(await agenda.getByRole('button',{name:'View all tasks'}).count(),1,'The task-list action is available in the heading');
     assert.equal(await agenda.locator('.ap-v1-agenda-compact h3').last().locator('.ap-v1-agenda-count').getAttribute('aria-label'), '1 of 2 habits completed');
     for (const [id, name, scope] of [['started', 'Work commitment', nextCard], ['adjacent', 'Review notes', nextCard], ['future', '<Dinner>', agenda.locator('.ap-journey')]]) {
       const button = scope.locator('[data-ap-key="' + id + '"]');
@@ -91,6 +93,7 @@ const serve = route => {
     assert.equal(await agenda.locator('svg dinner, dinner').count(), 0, 'Names must remain text');
     assert((await agenda.innerText()).includes('Work · Running'));
     await page.evaluate(() => window.scrollTo(0, 0)); await capture('top-dark');
+    if(process.env.TODAY_AGENDA_TASKS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-tasks-dark.png'})}
     await agenda.locator('[data-ap-unscheduled-start]').first().scrollIntoViewIfNeeded(); await capture('journey-dark');
     const earlier = agenda.locator('summary', { hasText: 'earlier commitment' });
     assert.equal(await earlier.innerText(), 'Show 1 earlier commitment');
@@ -137,18 +140,28 @@ const serve = route => {
       const more=nextCard.locator('.ap-v1-next-actions');await more.locator('summary').scrollIntoViewIfNeeded();await more.locator('summary').click();
       for(const name of ['Start now','Remind me']){const control=more.getByRole('button',{name});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Next commitment actions remain reachable: '+JSON.stringify({size,name,geometry}));}
       await more.locator('summary').click();
-      for(const name of ['Add task','Manage routines']){const control=agenda.getByRole('button',{name,exact:true});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Agenda header action remains reachable: '+JSON.stringify({size,name,geometry}));}
-      const headings=await agenda.locator('.ap-v1-agenda-compact h3:has(>button)').evaluateAll(nodes=>nodes.map(node=>{const card=node.closest('.ap-card').getBoundingClientRect(),label=document.createRange();label.selectNodeContents(node.childNodes[0]);const rects=[label.getBoundingClientRect(),node.querySelector('.ap-v1-agenda-count').getBoundingClientRect(),node.querySelector('button').getBoundingClientRect()],overlap=rects.some((a,i)=>rects.some((b,j)=>i<j&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1));return {name:node.textContent.trim(),outside:rects.some(r=>r.top<card.top-1||r.left<card.left-1||r.right>card.right+1),overlap}}));assert(headings.length===2&&headings.every(x=>!x.outside&&!x.overlap),'Compact Agenda headings must not clip or overlap: '+JSON.stringify({size,headings}));
+      for(const name of ['Add task','View all tasks','Manage routines']){const control=agenda.getByRole('button',{name,exact:true});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Agenda header action remains reachable: '+JSON.stringify({size,name,geometry}));}
+      const headings=await agenda.locator('.ap-v1-agenda-compact h3:has(>button)').evaluateAll(nodes=>nodes.map(node=>{const card=node.closest('.ap-card').getBoundingClientRect(),label=document.createRange();label.selectNodeContents(node.childNodes[0]);const rects=[label.getBoundingClientRect(),node.querySelector('.ap-v1-agenda-count').getBoundingClientRect(),...[...node.querySelectorAll('button')].map(button=>button.getBoundingClientRect())],overlap=rects.some((a,i)=>rects.some((b,j)=>i<j&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1));return {name:node.textContent.trim(),outside:rects.some(r=>r.top<card.top-1||r.left<card.left-1||r.right>card.right+1),overlap}}));assert(headings.length===2&&headings.every(x=>!x.outside&&!x.overlap),'Compact Agenda headings must not clip or overlap: '+JSON.stringify({size,headings}));
     }
     await page.setViewportSize({ width: 393, height: 780 });
     await page.locator('#todayAPlus .ap-header button').click();
     await checkRoutineLink('light');
+    for(const size of [{width:320,height:600},{width:393,height:460},{width:412,height:780}]){
+      await page.setViewportSize(size);
+      for(const name of ['Add task','View all tasks']){
+        const control=agenda.getByRole('button',{name,exact:true});await control.scrollIntoViewIfNeeded();
+        const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2),style=getComputedStyle(node),back=getComputedStyle(node.closest('.ap-card')),lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0),a=lum(style.color),b=lum(back.backgroundColor);return {height:r.height,width:r.width,font:parseFloat(style.fontSize),clipped:node.scrollWidth>node.clientWidth+1,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),hit:hit===node||node.contains(hit)}});
+        assert(geometry.height>=44&&geometry.width>=44&&geometry.font>=12&&!geometry.clipped&&geometry.contrast>=4.5&&geometry.hit,'Light-theme task actions remain legible and reachable: '+JSON.stringify({size,name,geometry}));
+      }
+    }
+    await page.setViewportSize({width:393,height:780});
     const countContrast = await agenda.locator('.ap-v1-agenda-compact').evaluateAll(cards => {
       const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
       return cards.map(card => { const a = luminance(getComputedStyle(card.querySelector('.ap-v1-agenda-count')).color), b = luminance(getComputedStyle(card).backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); });
     });
     assert(countContrast.length === 3 && countContrast.every(value => value >= 4.5), 'Inline completion counts need readable light-mode contrast: ' + JSON.stringify(countContrast));
     await page.evaluate(() => window.scrollTo(0, 0)); await capture('top-light');
+    if(process.env.TODAY_AGENDA_TASKS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-tasks-light.png'})}
     await agenda.locator('[data-ap-unscheduled-start]').first().scrollIntoViewIfNeeded(); await capture('journey-light');
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Viewing Agenda does not change records');
     await agenda.getByRole('button',{name:'Add task',exact:true}).click();await page.locator('#paTaskSheet').waitFor({state:'visible'});await page.locator('#paTaskSheet [data-task-close]').click();
