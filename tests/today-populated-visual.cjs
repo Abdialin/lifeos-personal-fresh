@@ -73,6 +73,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
      assert((await page.locator('#apPage3').innerText()).includes('Sleep'));const takeaways=page.locator('#apPage3 .ap-v1-review-takeaways');assert((await takeaways.innerText()).includes(Math.round(snapshot.metrics.unique/snapshot.metrics.elapsed*100)+'% of elapsed time tracked'));assert((await takeaways.innerText()).includes('30m additional recorded overlap'));assert((await takeaways.innerText()).includes('Longest unlogged:'));assert.equal(await page.getByRole('heading',{name:'Key takeaways · Daily intelligence'}).count(),1);
     }
     await page.evaluate(()=>window.scrollTo(0,0));
+    if(section==='agenda'&&process.env.TODAY_AGENDA_ICON_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-icons-'+theme+'.png'})}
     if(process.env.TODAY_RICH_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-rich-populated-'+section+'-'+theme+'.png'});await page.screenshot({path:'docs/design/today/current/v1-rich-populated-'+section+'-'+theme+'-full.png',fullPage:true})}
    }
   }
