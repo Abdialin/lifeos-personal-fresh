@@ -24,11 +24,14 @@ const server=http.createServer((req,res)=>{
  const nav=page.locator('#lifeosNavigation');
  assert.equal(await nav.locator('button[data-view]').count(),6);
  await page.locator('#todayAPlus').waitFor({state:'visible'});
+ await page.waitForFunction(()=>typeof window.lifeosReadOnlyWorkspace==='function'&&document.body.classList.contains('lo-ca-ready'));
+ const originalWorkspace=JSON.stringify(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()));
  for(let i=0;i<4;i++){
  await page.locator('#apTab'+i).click();
  assert.equal(await page.locator('.ap-page:visible').count(),1);
  assert(!(await page.locator('#todayOverview').isVisible()));
  assert.equal(await page.locator('#loTrackConceptA:visible,#loTrackWorkspaces:visible').count(),0);
+ for(const selector of ['#quick','#sessions','#tracked','#scheduleForm'])assert(!(await page.locator(selector).first().isVisible()),'Legacy tracking or planning controls must not duplicate Today: '+selector);
  await page.screenshot({path:'today-verification/integration/'+width+'-tab-'+i+'-top.png'});
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await page.screenshot({path:'today-verification/integration/'+width+'-tab-'+i+'-bottom.png'});
@@ -50,8 +53,19 @@ const server=http.createServer((req,res)=>{
  if(view==='tracking'){
  await page.screenshot({path:'today-verification/integration/'+width+'-track.png'});
  assert(await page.locator('#loTrackConceptA:visible,#loTrackWorkspaces:visible,#trackActivePanel:visible').count(),'No Track content visible');
+ await page.locator('#loTrackConceptA [data-ca-tab="live"]').waitFor({state:'visible'});
+ await page.locator('#caLive [data-ca-sheet="start"]').first().waitFor({state:'visible'});
+ await page.locator('#loTrackConceptA [data-ca-tab="history"]').click();
+ await page.locator('#caHistory').waitFor({state:'visible'});
+ const beforeTrack=JSON.stringify(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()));
+ await page.locator('#caHistory [data-ca-sheet="past"]').click();
+ await page.locator('#caPastName').waitFor({state:'visible'});
+ await page.locator('#loCADialog .ca-x').click();
+ assert.equal(JSON.stringify(await page.evaluate(()=>window.lifeosReadOnlyWorkspace())),beforeTrack,'Opening and closing manual entry must not change records');
  }
  }
+ assert.equal(JSON.stringify(await page.evaluate(()=>window.lifeosReadOnlyWorkspace())),originalWorkspace,'Viewing the six sections must not alter synthetic records');
+ assert.deepEqual(errors,[],'No browser exceptions during Today and six-section navigation');
  fs.writeFileSync('today-verification/integration/'+width+'-errors.json',JSON.stringify(errors,null,2));
  await page.close();
  }
