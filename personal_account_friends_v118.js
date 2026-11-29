@@ -34,10 +34,15 @@ function mount(){
  const input=id=>$(id).value.trim();
  function session(){return active&&token&&Date.now()<expiryAt}
  function reset(message){
-  root.LifeOSMigrationV119?.clear?.();
-  epoch++;token=null;username='';expiryAt=0;active=false;$('lo118-pass').value='';
-  $('lo118-logged').hidden=true;$('lo118-auth').hidden=false;social.hidden=true;$('lo118-invites').replaceChildren();$('lo118-rows').replaceChildren();
-  status.textContent=message||'Not signed in. Legacy LifeOS records are unaffected.';
+  // Clear the in-memory account session even if a panel has already detached
+  // during navigation or page teardown. Detached nodes remain owned by these
+  // components; document.getElementById no longer finds them.
+  epoch++;token=null;username='';expiryAt=0;active=false;
+  try{root.LifeOSMigrationV119?.clear?.()}catch(_){/* Session is already cleared. */}
+  const password=pane.querySelector('#lo118-pass'),logged=pane.querySelector('#lo118-logged'),auth=pane.querySelector('#lo118-auth');
+  if(password)password.value='';if(logged)logged.hidden=true;if(auth)auth.hidden=false;social.hidden=true;
+  social.querySelector('#lo118-invites')?.replaceChildren();social.querySelector('#lo118-rows')?.replaceChildren();
+  if(status)status.textContent=message||'Not signed in. Legacy LifeOS records are unaffected.';
  }
  async function request(path,method='GET',data=null,withToken=true){
   if(withToken&&!session())throw Error('Account session expired. Sign in again.');

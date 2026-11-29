@@ -269,15 +269,24 @@ function safeShare(input){
  const nums=['workoutDays','habitDays'];for(const k of nums)if(!Number.isInteger(input[k])||input[k]<0||input[k]>7)return null;
  return {type:'lifeos-progress-card-v1',periodStart:input.periodStart,periodEnd:input.periodEnd,workoutDays:input.workoutDays,habitDays:input.habitDays};
 }
-function friendsUI(){
- const host=$('lo32FriendHub');if(!host)return;const b=bridge()?.read()||{},people=b.friendShares||[];
+function friendsUI(options={}){
+ const host=$('lo32FriendHub');if(!host)return;
+ // Other Friends modules own siblings in this hub; refreshing the local card
+ // must not replace their panels, handlers, or unfinished forms.
+ let content=host.querySelector('#lo32FriendContent');
+ if(!content){content=document.createElement('div');content.id='lo32FriendContent';host.prepend(content)}
+ if(!options.force&&content.contains(document.activeElement))return;
+ const form=content.querySelector('#lo32FriendImport');
+ const draft=!options.clearDraft&&form?{name:form.elements.namedItem('name').value,card:form.elements.namedItem('card').value}:null;
+ const b=bridge()?.read()||{},people=b.friendShares||[];
  const yours=ownShare(),sorted=people.map(p=>({name:p.name,card:p.card,id:p.id})).concat([{name:'You',card:yours,id:'you'}]).sort((a,b)=>(b.card.workoutDays+b.card.habitDays)-(a.card.workoutDays+a.card.habitDays));
- host.innerHTML='<h3>Friends & progress sharing</h3><p class="lo32-muted">Private by default. Export only a weekly count summary, then import a card your friend chooses to share. No names, prayer records, notes, locations, or individual activities are sent automatically.</p>'+
+ content.innerHTML='<h3>Friends & progress sharing</h3><p class="lo32-muted">Private by default. Export only a weekly count summary, then import a card your friend chooses to share. No names, prayer records, notes, locations, or individual activities are sent automatically.</p>'+
  '<div class="lo32-own-share"><strong>My optional weekly progress card</strong><p>'+yours.workoutDays+' workout days · '+yours.habitDays+' habit-completion days (last 7 days)</p><button type="button" class="btn outline" id="lo32ExportShare">Download progress card</button></div>'+
  '<form id="lo32FriendImport"><label>Friend display name<input name="name" maxlength="60" required placeholder="Friend nickname"></label><label>Paste their shared progress-card JSON<textarea name="card" rows="3" maxlength="2000" required placeholder="Progress card shared by your friend"></textarea></label><button type="submit" class="btn primary">Add / update shared card</button></form>'+
  '<h4>Local leaderboard · self-reported shares</h4>'+
  '<div class="lo32-board">'+sorted.map((p,i)=>'<div class="lo32-board-row"><span>'+esc(String(i+1))+'. '+esc(p.name)+'</span><small>'+p.card.workoutDays+' workout days · '+p.card.habitDays+' habit days</small>'+(p.id==='you'?'':'<button type="button" data-lo32-friend-remove="'+esc(p.id)+'">Remove</button>')+'</div>').join('')+'</div>'+
  '<p class="lo32-muted">These cards are not verified and are not live synchronized. A real friends network with invitations, consent, account separation and revocation needs dedicated authentication and backend permissions.</p>';
+ if(draft){const next=content.querySelector('#lo32FriendImport');next.elements.namedItem('name').value=draft.name;next.elements.namedItem('card').value=draft.card}
 }
 function exportShare(){
  const payload=JSON.stringify(ownShare(),null,2),blob=new Blob([payload],{type:'application/json'});
@@ -291,7 +300,7 @@ function importShare(form){
  const friends=bridge()?.read().friendShares||[],same=friends.find(x=>x.name.toLowerCase()===name.toLowerCase());
  const item={id:same?.id||id(),name,card,updatedAt:Date.now()};
  if(!bridge()?.mutate('friendShares','upsert',item))return alert('Friend card could not be saved.');
- friendsUI();
+ friendsUI({force:true,clearDraft:true});
 }
 function setup(){
  const routines=$('personalActivityPanel');
@@ -379,7 +388,7 @@ function setup(){
    if(e.target.id==='lo32ExportShare')exportShare();
    const button=e.target.closest('[data-lo32-friend-remove]');if(button){
     const entry=bridge()?.read().friendShares.find(p=>p.id===button.dataset.lo32FriendRemove);
-    if(entry&&confirm('Remove this shared progress card?')&&bridge()?.mutate('friendShares','remove',entry))friendsUI();
+    if(entry&&confirm('Remove this shared progress card?')&&bridge()?.mutate('friendShares','remove',entry))friendsUI({force:true});
    }
   });
   box.addEventListener('submit',e=>{if(e.target.id==='lo32FriendImport'){e.preventDefault();importShare(e.target)}});
