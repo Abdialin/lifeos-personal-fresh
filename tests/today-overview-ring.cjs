@@ -13,16 +13,16 @@ const serve = route => {
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const [scenario, expected] of [['empty', '0m'], ['late', '0m'], ['minute', '1m'], ['hour', '1h'], ['mixed', '14h 20m'], ['high', '1120h']]) {
+    for (const [scenario, expected] of [['empty', '0m'], ['late', '0m'], ['late-long', '0m'], ['minute', '1m'], ['hour', '1h'], ['mixed', '14h 20m'], ['high', '1120h']]) {
       const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, timezoneId: 'Europe/Stockholm' });
       const page = await context.newPage(), errors = [];
       try {
         page.on('pageerror', error => errors.push(error.message)); await page.route('**/*', serve);
-        const fixed = new Date(scenario === 'late' ? '2026-11-26T23:59:59+01:00' : '2026-11-26T16:00:00+01:00'); await page.clock.install({ time: fixed }); await page.clock.setFixedTime(fixed);
+        const fixed = new Date(scenario === 'late' ? '2026-11-26T23:59:59+01:00' : scenario === 'late-long' ? '2026-11-26T23:58:00+01:00' : '2026-11-26T16:00:00+01:00'); await page.clock.install({ time: fixed }); await page.clock.setFixedTime(fixed);
         await page.addInitScript(kind => {
           const time = value => Date.parse('2026-11-26T' + value + '+01:00');
           const entry = (id, start, end) => ({ id, name: 'Synthetic study ' + id, category: 'University', status: 'finished', createdAt: time(start), startAt: time(start), endAt: time(end), segments: [{ start: time(start), end: time(end) }] });
-          const sessions = ['empty','late'].includes(kind) ? [] : kind === 'minute' ? [entry('one', '15:59:00', '16:00:00')] : kind === 'hour' ? [entry('one', '15:00:00', '16:00:00')] : kind === 'mixed' ? [entry('one', '00:00:00', '14:20:00')] : Array.from({ length: 70 }, (_, i) => entry(String(i), '00:00:00', '16:00:00'));
+          const sessions = ['empty','late','late-long'].includes(kind) ? [] : kind === 'minute' ? [entry('one', '15:59:00', '16:00:00')] : kind === 'hour' ? [entry('one', '15:00:00', '16:00:00')] : kind === 'mixed' ? [entry('one', '00:00:00', '14:20:00')] : Array.from({ length: 70 }, (_, i) => entry(String(i), '00:00:00', '16:00:00'));
           localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions, events: [], schedule: [], todos: [] }));
         }, scenario);
         await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosTodayAPlusSnapshot);
@@ -32,9 +32,10 @@ const serve = route => {
           const ring = page.locator('#apPage0 .ap-v1-distribution-ring'), svg = ring.locator('svg');
           assert((await svg.getAttribute('aria-label')).endsWith(expected), 'The accessible recorded total must be exact for the displayed rounding');
           assert((await page.locator('#apPage0 .ap-v1-distribution').getAttribute('aria-label')).includes('Recorded time '+expected+'.'), 'The button name includes the recorded total for screen-reader users');
+          assert.equal(await page.locator('#apPage0 .ap-v1-day-summary .ap-v1-sr-only').textContent(),'Remaining','The complete remaining-time label remains available to assistive technology');
           for (const size of [{ width: 320, height: 600 }, { width: 360, height: 650 }, { width: 393, height: 460 }, { width: 393, height: 780 }, { width: 412, height: 780 }]) {
             await page.setViewportSize(size);
-            for (const font of ['', 'Arial, sans-serif', 'monospace']) {
+            for (const font of ['', 'Arial, sans-serif', 'sans-serif', 'serif', 'monospace', 'DejaVu Sans, sans-serif', 'Liberation Sans, sans-serif']) {
               await page.locator('#todayAPlus').evaluate((node, value) => { node.style.fontFamily = value; }, font);
               const state = await ring.evaluate(node => {
                 const svg = node.querySelector('svg'), circle = svg.querySelector('circle'), bounds = svg.getBoundingClientRect(), caption = node.querySelector('small').getBoundingClientRect();
@@ -54,9 +55,15 @@ const serve = route => {
               const day = await page.locator('#apPage0 .ap-v1-day-summary').evaluate(node => {
                 const indicator=node.querySelector('.ap-v1-day-indicator'),svg=indicator.querySelector('svg'),circle=svg.querySelector('circle'),box=svg.getBoundingClientRect(),value=svg.querySelector('text'),text=value.getBoundingClientRect(),scale=box.width/120,cx=box.left+60*scale,cy=box.top+60*scale,inner=(Number(circle.getAttribute('r'))-Number(circle.getAttribute('stroke-width'))/2)*scale,caption=indicator.querySelector('small'),metrics=node.querySelector(':scope > div'),parent=node.getBoundingClientRect(),a=indicator.getBoundingClientRect(),b=metrics.getBoundingClientRect();
                 const l=v=>v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),bg=l(getComputedStyle(node.closest('.ap-card')).backgroundColor),contrast=v=>{const fg=l(v);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)};
-                return {font:parseFloat(getComputedStyle(value).fontSize)*scale,contrast:contrast(getComputedStyle(value).fill),outside:[[text.left,text.top],[text.left,text.bottom],[text.right,text.top],[text.right,text.bottom]].some(([x,y])=>Math.hypot(x-cx,y-cy)>inner+1),captionFont:parseFloat(getComputedStyle(caption).fontSize),captionContrast:contrast(getComputedStyle(caption).color),captionClipped:caption.scrollWidth>caption.clientWidth+1||caption.scrollHeight>caption.clientHeight+1,overlap:a.right>b.left+1,overflow:a.left<parent.left-1||b.right>parent.right+1,metrics:[...metrics.querySelectorAll('strong,small')].map(item=>({font:parseFloat(getComputedStyle(item).fontSize),clipped:item.scrollWidth>item.clientWidth+1||item.scrollHeight>item.clientHeight+1,contrast:contrast(getComputedStyle(item).color)}))};
+                return {font:parseFloat(getComputedStyle(value).fontSize)*scale,contrast:contrast(getComputedStyle(value).fill),outside:[[text.left,text.top],[text.left,text.bottom],[text.right,text.top],[text.right,text.bottom]].some(([x,y])=>Math.hypot(x-cx,y-cy)>inner+1),captionFont:parseFloat(getComputedStyle(caption).fontSize),captionContrast:contrast(getComputedStyle(caption).color),captionClipped:caption.scrollWidth>caption.clientWidth+1||caption.scrollHeight>caption.clientHeight+1,overlap:a.right>b.left+1,overflow:a.left<parent.left-1||b.right>parent.right+1,metrics:[...metrics.querySelectorAll('strong,small')].map(item=>({font:parseFloat(getComputedStyle(item).fontSize),clipped:item.scrollWidth>item.clientWidth+1||item.scrollHeight>item.clientHeight+1,contrast:contrast(getComputedStyle(item).color)})),labels:[...metrics.querySelectorAll('small')].map(item=>{const visible=[...item.querySelectorAll('.ap-v1-day-remaining-wide,.ap-v1-day-remaining-narrow')].find(x=>getComputedStyle(x).display!=='none')||item,range=document.createRange();range.selectNodeContents(visible);return {text:visible.innerText,lines:range.getClientRects().length}})};
               });
               assert(day.font>=12&&day.contrast>=4.5&&!day.outside&&day.captionFont>=12&&day.captionContrast>=4.5&&!day.captionClipped&&!day.overlap&&!day.overflow&&day.metrics.every(item=>item.font>=12&&!item.clipped&&item.contrast>=4.5),'Day progress remains legible: '+JSON.stringify({scenario,theme,size,font,day}));
+              assert(day.labels.every(label=>label.lines===1),'Elapsed and remaining labels are not split across lines: '+JSON.stringify({scenario,theme,size,font,day}));
+              assert.equal(day.labels[1].text,size.width<=375?'Left':'Remaining');
+              if (scenario==='late' && size.width===320 && size.height===600 && !font && process.env.TODAY_OVERVIEW_MIDNIGHT_CAPTURE) {
+                fs.mkdirSync('docs/design/today/current',{recursive:true});
+                await page.screenshot({path:'docs/design/today/current/v1-overview-midnight-'+theme+'-320.png'});
+              }
             }
           }
           await page.locator('#todayAPlus').evaluate(node => { node.style.fontFamily = ''; });
