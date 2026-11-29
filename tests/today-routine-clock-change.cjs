@@ -125,6 +125,9 @@ const cases = [
         assert(comparison.idealUnavailable && comparison.idealIssue.includes('clock-change'));
         assert.equal(comparison.totals.ideal, null); assert(comparison.series.every(day => day.ideal === null));
         assert(comparison.idealRows.every(row => row.name === 'Ordinary routine'), 'Uncertain ideal times do not enter the comparison');
+        await page.waitForFunction(() => window.LifeOSThreeViewV57 && window.LifeOSPredictivePreviewV56 && window.LifeOSPersonalPlanner && window.LifeOSActivityTimelineV54);
+        const legacy = await page.evaluate(() => window.LifeOSThreeViewV57.compare(window.lifeosReadOnlyWorkspace(), Date.now(), window.LifeOSPredictivePreviewV56, window.LifeOSPersonalPlanner, window.LifeOSActivityTimelineV54));
+        assert(legacy.error && legacy.error.includes('clock-change or recovery review'), 'Legacy comparison cannot issue incomplete conflict evidence');
         await page.locator('#lifeosNavigation [data-view="schedule"]').click();
         await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
         await page.locator('[data-v136-tab="compare"]:visible').first().click();

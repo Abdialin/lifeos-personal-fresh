@@ -18,4 +18,23 @@ assert.ok(result.predictions.some(p=>p.idealConflicts.length>0));
 const blank=three.compare({sessions:[],schedule:[],idealRoutines:[]},anchor,predictor,planner,timeline);
 assert.equal(blank.predictions.length,0);
 assert.equal(blank.ideals.length,0);
+// A partial ideal set must not be treated as complete conflict evidence by
+// comparison or by downstream recommendations and approvals.
+for(const scenario of [
+ {zone:'Europe/Stockholm',date:'2026-03-29',start:'02:30',duration:30},
+ {zone:'Europe/Stockholm',date:'2026-10-25',start:'02:30',duration:30},
+ {zone:'Australia/Lord_Howe',date:'2026-04-05',start:'01:40',duration:30},
+ {zone:'America/New_York',date:'2026-11-01',start:'01:30',duration:30}
+]){
+ process.env.TZ=scenario.zone;const from=new Date(scenario.date+'T00:00:00').getTime(),next=new Date(from);next.setDate(next.getDate()+1);const beforeDay=new Date(from);beforeDay.setDate(beforeDay.getDate()-1);beforeDay.setHours(12,0,0,0);
+ const workspace={sessions:[],schedule:[],idealRoutines:[{id:'uncertain',name:'Uncertain',dayOfWeek:0,start:scenario.start,durationMinutes:scenario.duration},{id:'safe',name:'Safe',dayOfWeek:0,start:'05:00',durationMinutes:30}]},before=JSON.stringify(workspace),issues=[];
+ const ideal=three.idealOccurrences(workspace,from,next.getTime(),issues);assert.deepEqual(ideal.map(x=>x.name),['Safe']);assert.equal(issues.length,1);
+ const report=three.compare(workspace,beforeDay.getTime(),predictor,planner,timeline);assert.match(report.error,/clock-change or recovery review/);
+ const improvement=require('./personal_schedule_improvement_v59.js').summarize(workspace,beforeDay.getTime(),{timeline,intelligence:{},comparison:three,predictor,planner});assert.match(improvement.error,/clock-change or recovery review/);assert.deepEqual(improvement.recommendations,[]);
+ assert.equal(JSON.stringify(workspace),before,'Review does not change any saved records');
+ const following=new Date(beforeDay);following.setDate(following.getDate()+7);assert.equal(three.compare(workspace,following.getTime(),predictor,planner,timeline).error,null,'An ordinary following week remains available');
+}
+process.env.TZ='Europe/Stockholm';
+{const engine=require('./ideal_planning.js'),saved=engine.clockIssue;delete engine.clockIssue;try{const issues=[],from=new Date('2026-11-15T00:00:00').getTime(),end=new Date('2026-11-16T00:00:00').getTime();assert.deepEqual(three.idealOccurrences(state,from,end,issues),[]);assert(issues.length,'Missing validation must not produce an unchecked ideal')}finally{engine.clockIssue=saved}}
+{const malformed={sessions:[],schedule:[],idealRoutines:null},before=JSON.stringify(malformed);assert.match(three.compare(malformed,anchor,predictor,planner,timeline).error,/recovery review/);assert.equal(JSON.stringify(malformed),before)}
 console.log('V57 comparison checks passed');

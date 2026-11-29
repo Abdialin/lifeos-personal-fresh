@@ -8,9 +8,15 @@
 const KEY='lifeos-live-v1';
 const valid=x=>Number.isFinite(x?.startAt)&&Number.isFinite(x?.endAt)&&x.endAt>x.startAt;
 const intersect=(a,b)=>a.startAt<b.endAt&&b.startAt<a.endAt;
+const idealPlanning=root.LifeOSIdealPlanning||(typeof module==='object'&&module.exports?require('./ideal_planning.js'):null);
 function localDate(t){const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function idealOccurrences(workspace,from,to){
- const out=[],source=Array.isArray(workspace?.idealRoutines)?workspace.idealRoutines:[];
+function idealOccurrences(workspace,from,to,issues=[]){
+ const out=[],raw=workspace?.idealRoutines;
+ if(raw===undefined)return out;
+ if(!Array.isArray(raw)){issues.push('Routine preferences need recovery review.');return out}
+ if(!raw.length)return out;
+ if(typeof idealPlanning?.reviewable!=='function'||typeof idealPlanning?.clockIssue!=='function'){issues.push('Routine time review is unavailable.');return out}
+ const reviewed=idealPlanning.reviewable(raw),source=reviewed.items;if(reviewed.rejected)issues.push('Routine preferences need recovery review.');
  for(let t=new Date(from);t.getTime()<to;t.setDate(t.getDate()+1)){
   const day=t.getDay(),dayStamp=localDate(t);
   for(const routine of source){
@@ -20,7 +26,7 @@ function idealOccurrences(workspace,from,to){
    if(!match||!Number.isFinite(duration)||duration<=0||duration>1440)continue;
    const start=new Date(dayStamp+'T00:00:00');start.setHours(+match[1],+match[2],0,0);
    const occurrence={name:String(routine.name||'Ideal routine'),startAt:start.getTime(),endAt:start.getTime()+duration*60000,sourceId:String(routine.id||'')};
-   if(valid(occurrence)&&occurrence.startAt>=from&&occurrence.endAt<=to)out.push(occurrence);
+   if(valid(occurrence)&&occurrence.startAt>=from&&occurrence.endAt<=to){let issue;try{issue=idealPlanning.clockIssue(routine,occurrence)}catch(_){issue='Routine time review is unavailable.'}if(issue)issues.push(issue);else out.push(occurrence)}
   }
  }
  return out.sort((a,b)=>a.startAt-b.startAt);
@@ -31,7 +37,10 @@ function compare(workspace,anchor,predictor,planner,timeline){
  if(prediction.error)return {error:prediction.error};
  const {from,to}=prediction.range;
  const plans=(workspace?.schedule||[]).filter(p=>p&&p.status!=='skipped'&&p.status!=='cancelled'&&valid(p)&&p.startAt<to&&p.endAt>from);
- const ideals=idealOccurrences(workspace,from,to);
+ const issues=[],ideals=idealOccurrences(workspace,from,to,issues);
+ // Downstream planning and approval use these ideals for conflict checks.
+ // Do not present partial conflicts or suggestions as complete evidence.
+ if(issues.length)return {error:'Routine preferences need clock-change or recovery review. No comparisons or suggestions were generated.'};
  const proposals=prediction.suggestions.map(p=>{
   const planConflicts=plans.filter(x=>intersect(p,x));
   const idealConflicts=ideals.filter(x=>intersect(p,x));
