@@ -30,6 +30,15 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
   for(const scenario of [{zone:'Europe/Stockholm',now:'2026-03-29T05:30:00+02:00',start:'2026-03-29T01:10:00+01:00',end:'2026-03-29T03:10:00+02:00',hours:23},{zone:'Europe/Stockholm',now:'2026-11-26T05:30:00+01:00',start:'2026-11-26T01:10:00+01:00',end:'2026-11-26T02:10:00+01:00',hours:24}]){
    const {context,page,errors}=await setup(scenario);try{const snapshot=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(snapshot.metrics.dayLength,scenario.hours*3600000);const labels=await page.locator('#apPage1 .ap-v1-timeline-map text').allTextContents();assert(!labels.some(x=>/^\d\d:\d\d[ab]$/.test(x)),'Ordinary or skipped times must not acquire an occurrence suffix');if(scenario.hours===23){assert(!labels.includes('02:00'),'The nonexistent hour must not be invented');assert((await page.locator('#apPage1').innerText()).includes('Clock change'))}else assert(!(await page.locator('#apPage1').innerText()).includes('Clock change'));assert.deepEqual(errors,[])}finally{await context.close()}
   }
-  console.log('PASS: Today timeline distinguishes repeated hours, preserves geometry and handles 23-, 24-, 24.5- and 25-hour days');
+  for(const scenario of [
+   {zone:'Europe/Stockholm',now:'2026-10-25T05:30:00+01:00',start:'2026-10-25T02:10:00+02:00',end:'2026-10-25T02:10:30+02:00',range:'02:10:00a–02:10:30a · 30s'},
+   {zone:'Europe/Stockholm',now:'2026-10-25T05:30:00+01:00',start:'2026-10-25T02:59:50+02:00',end:'2026-10-25T02:00:10+01:00',range:'02:59:50a–02:00:10b · 20s'}
+  ]){
+   const {context,page,errors}=await setup(scenario);try{for(const kind of ['record','plan']){const selector='[data-ap-detail="'+kind+'"]',key=kind==='record'?'repeat':'plan',label=await page.locator('#apPage1 svg '+selector+'[data-ap-key="'+key+'"]').getAttribute('aria-label');assert(label.includes(scenario.range),'A short interval must distinguish seconds and repeated clock occurrences: '+JSON.stringify({scenario,label}))}await page.locator('#apPage1 .ap-v250-access summary').click();for(const key of ['repeat','plan'])assert((await page.locator('#apPage1 .ap-v250-access [data-ap-key="'+key+'"]').innerText()).includes(scenario.range));assert.deepEqual(errors,[])}finally{await context.close()}
+  }
+  {
+   const {context,page,errors}=await setup({zone:'Europe/Stockholm',now:'2026-11-26T05:30:00+01:00',start:'2026-11-25T23:59:40+01:00',end:'2026-11-26T00:00:00+01:00'});try{await page.locator('#apPage1 [data-ap-live-date="-1"]').click();await page.locator('#apPage1 [data-ap-live-period="3"]').click();for(const key of ['repeat','plan'])assert((await page.locator('#apPage1 svg [data-ap-key="'+key+'"]').getAttribute('aria-label')).includes('23:59:40–24:00:00 · 20s'));await page.locator('#apPage1 .ap-v250-access summary').click();for(const key of ['repeat','plan'])assert((await page.locator('#apPage1 .ap-v250-access [data-ap-key="'+key+'"]').innerText()).includes('23:59:40–24:00:00 · 20s'));assert.deepEqual(errors,[])}finally{await context.close()}
+  }
+  console.log('PASS: Today timeline distinguishes repeated hours and short intervals, preserves geometry and handles 23-, 24-, 24.5- and 25-hour days');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
