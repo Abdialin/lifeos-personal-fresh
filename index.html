@@ -6135,8 +6135,9 @@ function render(force=false){
  const planIdCounts=new Map();for(const x of workspace.schedule||[])if(x?.id!=null&&String(x.id).trim())planIdCounts.set(String(x.id),(planIdCounts.get(String(x.id))||0)+1);
  const uniquePlan=x=>{const id=x?.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;return usable&&planIdCounts.get(String(id))===1};
  const uniqueRoutine=x=>typeof x?.id==='string'&&uniquePlan(x);
+ const confirmedPlan=(plan,records)=>(!plan.routineRevision||uniqueRoutine(plan))&&((['completed','finished'].includes(plan.status)&&plan.routineConfirmation!=='stale')||(plan.sessionId&&records.some(s=>String(s.id)===String(plan.sessionId)&&s.status==='finished')));
  const todayPlans=d.plans.filter(x=>x.startAt<d.end&&x.endAt>d.start&&!['cancelled','skipped'].includes(x.status));
- const confirmedPlans=todayPlans.filter(x=>(!x.routineRevision||uniqueRoutine(x))&&((['completed','finished'].includes(x.status)&&x.routineConfirmation!=='stale')||(x.sessionId&&d.recorded.some(s=>String(s.id)===String(x.sessionId)&&s.status==='finished')))).length;
+ const confirmedPlans=todayPlans.filter(x=>confirmedPlan(x,d.recorded)).length;
  const dayRing='<svg class="ap-v1-day-ring" viewBox="0 0 120 120" role="img" aria-label="'+elapsed+' percent of the local day has elapsed"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ap-inset)" stroke-width="12"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ap-accent)" stroke-width="12" pathLength="100" stroke-dasharray="'+elapsed+' '+(100-elapsed)+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">'+elapsed+'%</text><text x="60" y="78" text-anchor="middle" font-size="16" fill="var(--ap-muted)">Day elapsed</text></svg>';
  const glance=card('Today at a glance',row('Unique tracked',dur(m.unique))+row('Unlogged',dur(m.unlogged))+row('Upcoming commitments',String(future.length))+row('Open tasks',String(tasks.length)),'ap-v1-glance');
  const compactTotal=dur(m.total),compactFont=compactTotal.length>8?10:compactTotal.length>6?13:16;
@@ -6271,7 +6272,8 @@ function render(force=false){
  const longest=d.gaps.reduce((a,b)=>!a||b.b-b.a>a.b-a.a?b:a,null),long=d.gaps.filter(g=>g.b-g.a>=45*60000);
  const earlier=d.plans.filter(x=>x.endAt<=d.at&&x.endAt>d.start&&(!['completed','finished','cancelled','skipped'].includes(x.status)||(x.status==='completed'&&x.routineConfirmation==='stale'))&&!x.sessionId);
  const todayPlans=d.plans.filter(x=>x.startAt<d.end&&x.endAt>d.start&&!['cancelled','skipped'].includes(x.status));
- const confirmedPlans=todayPlans.filter(x=>(['completed','finished'].includes(x.status)&&x.routineConfirmation!=='stale')||(x.sessionId&&d.recorded.some(s=>String(s.id)===String(x.sessionId)&&s.status==='finished'))).length;
+ const confirmedPlans=todayPlans.filter(x=>confirmedPlan(x,d.recorded)).length;
+ const ambiguousRoutines=todayPlans.filter(x=>x.routineRevision&&!uniqueRoutine(x)).length;
  // A pair can overlap across several pause/resume segments. Add its raw
  // intersections before applying the one-minute warning threshold.
  const pairTotals=new Map();for(let i=0;i<d.recorded.length;i++)for(let j=i+1;j<d.recorded.length;j++){const x=d.recorded[i],y=d.recorded[j],ms=Math.min(x.b,y.b)-Math.max(x.a,y.a);if(ms<=0||String(x.id)===String(y.id))continue;const key=JSON.stringify([String(x.id),String(y.id)].sort()),pair=pairTotals.get(key)||{x,y,ms:0};pair.ms+=ms;pairTotals.set(key,pair)}
@@ -6284,7 +6286,8 @@ function render(force=false){
  const activityCount=new Set(d.recorded.map(x=>String(x.id))).size;
  const summaryIcon={tracked:'<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6M12 2v3"/>',activities:'<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',plans:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 6-6M17 3h3v3"/>'};
  const summaryMetric=(value,label,icon)=>'<div class="ap-v1-review-metric"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+summaryIcon[icon]+'</svg><strong>'+esc(value)+'</strong><small>'+esc(label)+'</small></div>';
- const reviewSummary=card('Day summary',grid([summaryMetric(dur(m.unique),'Unique tracked','tracked'),summaryMetric(String(activityCount),'Activities','activities'),summaryMetric(todayPlans.length?confirmedPlans+' / '+todayPlans.length:'—','Confirmed plans','plans')]),'ap-v1-review-summary');
+ const routineWarning=ambiguousRoutines?'<div class="ap-v1-review-identity"><strong>'+ambiguousRoutines+' routine plan'+(ambiguousRoutines===1?' needs':'s need')+' review</strong><small>Shared or missing identifiers; confirmations are not counted.</small>'+nav('Open Plan','schedule')+'</div>':'';
+ const reviewSummary=card('Day summary',grid([summaryMetric(dur(m.unique),'Unique tracked','tracked'),summaryMetric(String(activityCount),'Activities','activities'),summaryMetric(todayPlans.length?confirmedPlans+' / '+todayPlans.length:'—','Confirmed plans','plans')])+routineWarning,'ap-v1-review-summary');
  const takeawayRow=(text,kind)=>'<div class="ap-v1-review-takeaway"><span aria-hidden="true" class="ap-v1-review-takeaway-icon '+(kind||'')+'">'+(kind==='attention'?'!':'✓')+'</span><span>'+esc(text)+'</span></div>';
  const takeaways=takeawayRow(m.elapsed?q+'% of elapsed time tracked · '+dur(m.unique):'The selected day has no elapsed time yet')+takeawayRow(intelligence,longest?'attention':'')+(pairs.length?takeawayRow(dur(m.overlap)+' additional recorded overlap','attention'):earlier.length?takeawayRow(earlier.length+' earlier commitment'+(earlier.length===1?'':'s')+' unverified','attention'):'');
  const reviewIcons={
@@ -6465,6 +6468,9 @@ body.ap-today #todayAPlus .ap-v1-review-summary .ap-v1-review-metric{display:gri
 body.ap-today #todayAPlus .ap-v1-review-summary .ap-v1-review-metric svg{width:19px;height:19px;fill:none;stroke:var(--ap-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-review-summary .ap-v1-review-metric strong{max-width:100%;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
 body.ap-today #todayAPlus .ap-v1-review-summary .ap-v1-review-metric small{font-size:10px;line-height:1.2}
+body.ap-today #todayAPlus .ap-v1-review-identity{display:grid;gap:3px;border-left:3px solid #d6ac62;padding:6px 8px;min-width:0}
+body.ap-today #todayAPlus .ap-v1-review-identity strong{font-size:13px}
+body.ap-today #todayAPlus .ap-v1-review-identity small{font-size:12px;line-height:1.3;color:var(--ap-muted)}
 body.ap-today #todayAPlus .ap-v1-review-takeaways{display:grid;gap:5px}
 body.ap-today #todayAPlus .ap-v1-review-takeaway{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.35}
 body.ap-today #todayAPlus .ap-v1-review-takeaway-icon{display:grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;background:#a7f2d7;color:#073c35;font-size:11px;font-weight:800}

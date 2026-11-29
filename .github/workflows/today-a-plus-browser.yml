@@ -32,7 +32,7 @@ jobs:
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
-      - run: TODAY_OVERVIEW_PROGRESS_CAPTURE=1 node tests/today-overview-progress.cjs
+      - run: TODAY_OVERVIEW_PROGRESS_CAPTURE=1 TODAY_DUPLICATE_REVIEW_CAPTURE=1 node tests/today-overview-progress.cjs
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
@@ -134,6 +134,7 @@ jobs:
             docs/design/today/current/v1-gap-modes-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
             docs/design/today/current/v1-review-takeaways-*.png
+            docs/design/today/current/v1-review-routine-identity-*.png
             docs/design/today/current/v1-review-overlap-grouped-*.png
             docs/design/today/current/v1-activity-averages-*.png
             docs/design/today/current/v1-routine-checklist-*.png
