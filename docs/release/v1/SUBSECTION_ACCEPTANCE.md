@@ -22,6 +22,8 @@ An uncertain timer or plan checkpoint now pauses further saves and sync and expo
 
 Agenda’s Start now action has a guarded in-app confirmation and rechecks the planned record and end time. Its synthetic tests cover cancellation, stale and expired plans, failed and uncertain saves, concurrent timers and reload. [Dark](../../design/today/current/v1-start-plan-consent-dark.png) · [light](../../design/today/current/v1-start-plan-consent-light.png). This targeted evidence does not pass the broader Agenda gates.
 
+The [Agenda commitment comparison](../../design/today/current/v1-comparison-agenda-commitments.png) shows the selected-day count and View all control from the reference, with a compact live timer. Browser tests cover dates, empty and 60-plan states, accessible focus and the preserved next-plan actions. Other visual and functional criteria remain open; no gate is newly marked passed.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

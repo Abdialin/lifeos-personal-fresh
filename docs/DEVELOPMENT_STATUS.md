@@ -10,6 +10,8 @@ Today’s Finish action now uses the existing in-app confirmation instead of rel
 
 Agenda’s Start now action now uses the same in-app confirmation pattern, rechecking the plan and its end time after consent while preserving other timers. [Dark](design/today/current/v1-start-plan-consent-dark.png) and [light](design/today/current/v1-start-plan-consent-light.png) synthetic captures and focused tests cover this action. The broader Agenda visual, functional and browser gates remain partial.
 
+Agenda now shows the selected day’s actual commitment count and a View all control, closer to the supplied reference. The expanded list keeps the next plan’s actions and a compact, readable live-timer disclosure. See the [dark/light comparison](design/today/current/v1-comparison-agenda-commitments.png); other layout, density and device requirements remain open.
+
 ## 29 November: Today routines and secondary recovery
 
 Agenda now opens a compact weekly-preference form in Today. A saved preference is not a scheduled occurrence or an activity; selected-day occurrences can be individually reviewed and approved in Today using the same checks as the existing planning tools. Editing and removal remain in those tools. Synthetic dark/light captures and tests are recorded in the [Today comparison](design/today/COMPARISON.md). Complete in-place management and full reference fidelity remain open, so no additional Today acceptance gate is marked passed.
