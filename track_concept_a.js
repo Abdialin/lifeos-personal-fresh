@@ -38,6 +38,11 @@ function gapOffsetLabel(value){
  return 'UTC'+sign+String(Math.floor(absolute/60)).padStart(2,'0')+':'+String(absolute%60).padStart(2,'0');
 }
 function gapClockChangeDay(day){return !!day&&(day.end-day.start!==86400000||new Date(day.start).getTimezoneOffset()!==new Date(day.end-1).getTimezoneOffset())}
+function clockChangeAt(value){
+ if(!Number.isFinite(value))return false;
+ const start=new Date(value);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
+ return gapClockChangeDay({start:start.getTime(),end:end.getTime()});
+}
 function gapClock(value,seconds,showOffset){return new Date(value).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})})+(showOffset?' '+gapOffsetLabel(value):'')}
 // A local datetime can occur twice when clocks go back, or not at all when
 // they go forward. Never silently substitute the browser's preferred offset.
@@ -1282,7 +1287,8 @@ function sheet(type,id,dayKey){
   const history=readHistory(),rec=history.find(x=>x.id===id&&(!dayKey||x.dateKey===dayKey))||history.find(x=>x.id===id);if(!rec)return;
   const facts=historyRecordFacts(id),source=facts.session,label=(rec.time||'').includes('Development example')?'Development example':(rec.time||'').includes('Estimated')?'Estimated':'Recorded';
   const category=source?(window.lifeosActivityClassification?.(source)?.group||'Other / review'):'Unavailable';
-  const stamp=value=>Number.isFinite(value)?new Date(value).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'Unavailable';
+  const spansOffsets=Number.isFinite(facts.start)&&Number.isFinite(facts.end)&&new Date(facts.start).getTimezoneOffset()!==new Date(facts.end).getTimezoneOffset();
+  const stamp=value=>Number.isFinite(value)?new Date(value).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+(spansOffsets||clockChangeAt(value)?' · '+gapOffsetLabel(value):''):'Unavailable';
   const line=(name,value,attribute='')=>'<div class="ca-record-detail"><span>'+htmlEscape(name)+'</span><strong '+attribute+'>'+htmlEscape(value)+'</strong></div>';
   const dayDuration=Number.isFinite(rec.rawDurationMs)?exactDuration(rec.rawDurationMs):rec.duration;
   let content='<div class="ca-record-hero"><div class="ca-record-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><h3>'+htmlEscape(rec.name)+'</h3><p><span data-ca-record-hero-category>'+htmlEscape(category)+'</span> · '+htmlEscape(label)+'</p></div></div>';
