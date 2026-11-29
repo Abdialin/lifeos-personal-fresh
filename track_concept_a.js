@@ -1021,6 +1021,26 @@ function selectTodayDetailTab(name){
  for(const tab of dialog.querySelectorAll('[data-ca-today-tab]')){const selected=tab.dataset.caTodayTab===name;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1}
  for(const panel of dialog.querySelectorAll('[data-ca-today-panel]'))panel.hidden=panel.dataset.caTodayPanel!==name;
 }
+// Only show plan and focus facts explicitly saved for this session. Conflicting
+// links or disagreeing focus fields are left for review instead of guessed.
+function todayActivityEvidence(session,workspace){
+ const key=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
+ const present=value=>value!==null&&value!==undefined&&value!=='';
+ const id=key(session?.id),planned=key(session?.plannedId),plans=Array.isArray(workspace?.schedule)?workspace.schedule:[];
+ let plannedMs=null;
+ if(id&&(!present(session?.plannedId)||planned)){
+  const linked=plans.filter(plan=>plan&&((key(plan.sessionId)===id)||(planned&&key(plan.id)===planned)));
+  if(linked.length===1){
+   const plan=linked[0],planId=key(plan.id),sessionId=key(plan.sessionId);
+   const stamp=value=>(typeof value==='number'||typeof value==='string'&&!!value.trim())&&Number.isFinite(Number(value))?Number(value):NaN;
+   const start=stamp(plan.startAt),end=stamp(plan.endAt);
+   if(planId&&plans.filter(p=>p&&key(p.id)===planId).length===1&&(!planned||planned===planId)&&(!present(plan.sessionId)||sessionId===id)&&Number.isFinite(start)&&Number.isFinite(end)&&Math.abs(start)<=Number.MAX_SAFE_INTEGER&&Math.abs(end)<=Number.MAX_SAFE_INTEGER&&end>start&&end-start<=Number.MAX_SAFE_INTEGER)plannedMs=end-start;
+  }
+ }
+ const focus=[session?.activityDetailsV252?.studyFocus,session?.activityDetails?.focusLevel].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim());
+ const value=focus.length&&!/^not specified$/i.test(focus[0])&&focus.every(item=>item.toLocaleLowerCase()===focus[0].toLocaleLowerCase())?focus[0]:null;
+ return {plannedMs,focus:value?value[0].toLocaleUpperCase()+value.slice(1):null};
+}
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();
@@ -1051,14 +1071,16 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
   openDialog('Unlogged interval','Review this time without assigning a category.',dateNavigation+content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
+ const workspace=window.lifeosReadOnlyWorkspace?.()||{};
  if(kind==='active'){
   const active=d.active.find(z=>String(z.id)===String(key));
-  const original=window.lifeosReadOnlyWorkspace?.().sessions.find(z=>String(z.id)===String(key));
+  const original=(Array.isArray(workspace.sessions)?workspace.sessions:[]).find(z=>String(z.id)===String(key));
   if(!active||!original)return false;
   const lastEnd=original.segments?.at(-1)?.end;
   const endLabel=active.status==='running'?'In progress':Number.isFinite(lastEnd)?time(lastEnd):'Paused';
   const category=window.lifeosActivityClassification?.(original)?.group||'Other / review';
-  const details='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+line('Start',time(active.startAt))+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Category',category)+line('Status',active.status==='paused'?'Paused':'Running')+'</div>';
+  const evidence=todayActivityEvidence(original,workspace);
+  const details='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+line('Start',time(active.startAt))+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Category',category)+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+line('Status',active.status==='paused'?'Paused':'Running')+(evidence.focus?line('Focus level',evidence.focus):'')+'</div>';
   const own=d.recorded.filter(z=>String(z.id)===String(active.id));
   const overlaps=todayConcurrentSessions(own.map(z=>({start:z.a,end:z.b})),d.recorded,active.id);
   const overlap='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
@@ -1067,7 +1089,6 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   openDialog('Activity in progress','Recorded activity details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
  const planned=kind==='plan';
- const workspace=window.lifeosReadOnlyWorkspace?.()||{};
  const unavailable=message=>{openDialog('Commitment needs review','No saved records were changed.','<p class="ca-editor-footnote">'+htmlEscape(message)+'</p><button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open Plan</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';syncTodayModalNavigation();return true};
  let planSource=null;
  if(planned){
@@ -1083,7 +1104,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
  const statusLabel=planned&&x.routineConfirmation==='stale'?'Confirmation needs review':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
- content=(planned?line('Activity',x.name):'')+line(planned?'Start':'Interval start',time(a,b-a<60000))+line(planned?'End':'Interval end',time(b,b-a<60000))+line(planned?'Duration':'Interval duration',exactDuration(b-a))+line('Category',category)+line('Status',statusLabel);
+ const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
+ content=(planned?line('Activity',x.name):'')+line(planned?'Start':'Interval start',time(a,b-a<60000))+line(planned?'End':'Interval end',time(b,b-a<60000))+line(planned?'Duration':'Interval duration',exactDuration(b-a))+line('Category',category)+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+line('Status',statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
  if(!planned&&original){
   const facts=historyRecordFacts(x.id),different=facts.intervals.length&&(facts.start!==a||facts.end!==b||facts.recorded!==b-a);
   if(different){const fullEnd=original.status==='running'?'In progress':original.status==='paused'?'Paused':Number.isFinite(facts.end)?time(facts.end):'Unavailable';
