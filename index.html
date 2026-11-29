@@ -6406,10 +6406,10 @@ function render(force=false){
  const activity=x=>detail('<strong>'+esc(x.name)+'</strong><small>'+mapRange(x.a,x.b)+' · '+esc(mapDuration(x.b-x.a))+' · '+esc(x.category)+'</small>','record',x.id,x.a);
  const pos=t=>Math.max(0,Math.min(320,(t-d.start)/(d.end-d.start)*320));
  const mini='<svg viewBox="0 0 320 42" aria-label="24-hour overview"><rect y="4" width="320" height="16" rx="4" fill="#304155"/>'+d.gaps.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="#d6ac62"/>').join('')+d.recorded.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="'+(colors[g.category]||'#a6bcd0')+'"/>').join('')+'<rect x="'+pos(left)+'" y="2" width="'+(pos(right)-pos(left))+'" height="20" rx="3" fill="none" stroke="currentColor"/>'+(timelineDayAt===null?'<line x1="'+pos(d.at)+'" x2="'+pos(d.at)+'" y1="0" y2="24" stroke="#d6ac62" stroke-width="2"/>':'')+bounds.map((v,i)=>'<text x="'+Math.max(4,Math.min(316,pos(v)))+'" y="36" font-size="9" fill="currentColor" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+String(i*6).padStart(2,'0')+'</text>').join('')+'</svg>';
- const mapHeight=208;
- // Trim unused space beneath the final axis label. The lane height and every
- // timestamp's proportional position remain unchanged.
- let svg='<svg class="ap-v1-timeline-map" viewBox="0 0 320 244"><text x="120" y="15" fill="currentColor" font-size="11" text-anchor="middle">ACTUAL</text><text x="255" y="15" fill="currentColor" font-size="11" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="27" width="145" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/><rect x="201" y="27" width="109" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/>';
+ // Keep a half-hour block tall enough for a readable name while scaling every
+ // interval by the same elapsed-time factor. Shorter blocks remain in the list.
+ const mapHeight=192;
+ let svg='<svg class="ap-v1-timeline-map" viewBox="0 0 320 228"><text x="120" y="15" fill="currentColor" font-size="11" text-anchor="middle">ACTUAL</text><text x="255" y="15" fill="currentColor" font-size="11" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="27" width="145" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/><rect x="201" y="27" width="109" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/>';
  const timelineFont=getComputedStyle(root).fontFamily;
  const tickSet=new Set([right]);for(let t=left;t<right;t+=3600000){tickSet.add(t);const twin=clockTwin(t);if(twin!==null&&twin>=left&&twin<=right)tickSet.add(twin)}const ticks=[...tickSet].sort((a,b)=>a-b);
  const clockChangeNote=offsets.size>1||d.end-d.start!==86400000?'<small class="ap-v1-clock-change">'+(ticks.some(t=>clockTwin(t)!==null)?'Clock change: a is the first occurrence and b the second.':'Clock change: '+dur(d.end-d.start)+' local day; durations use elapsed time.')+'</small>':'';
