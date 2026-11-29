@@ -47,9 +47,10 @@ jobs:
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
+      - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
       - run: TODAY_LIFE_AREAS_NARROW_CAPTURE=1 node tests/today-overview-life-areas.cjs
-      - run: TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_AGENDA_SEPARATE_CAPTURE=1 TODAY_AGENDA_GROUP_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_REVIEW_DISTRIBUTION_CAPTURE=1 TODAY_REVIEW_HEADER_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 TODAY_LIFE_AREA_CAPTURE=1 TODAY_TIMELINE_PERIOD_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_AGENDA_SEPARATE_CAPTURE=1 TODAY_AGENDA_GROUP_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_REVIEW_DISTRIBUTION_CAPTURE=1 TODAY_REVIEW_HEADER_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 TODAY_LIFE_AREA_CAPTURE=1 TODAY_OVERVIEW_LEGIBILITY_CAPTURE=1 TODAY_TIMELINE_PERIOD_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: node tests/today-compact-preview-indicator.cjs
       - run: node tests/today-compact-header.cjs
       - run: node tests/today-render-stability.cjs
