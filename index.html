@@ -6749,6 +6749,12 @@ body.ap-today #todayAPlus .ap-v1-review-takeaway{display:flex;align-items:flex-s
 body.ap-today #todayAPlus .ap-v1-review-takeaway-icon{display:grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;background:#a7f2d7;color:#073c35;font-size:11px;font-weight:800}
 body.ap-today #todayAPlus .ap-v1-review-takeaway-icon.attention{background:#f3d894;color:#473108}
 body.ap-today #todayAPlus .ap-v1-review-distribution{padding:0;gap:4px;border:0;background:var(--ap-bg)}
+body.ap-today #todayAPlus .ap-v1-review-distribution>details>summary:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px;border-radius:6px}
+@media(min-width:390px) and (max-width:750px){
+ body.ap-today #todayAPlus .ap-v1-review-distribution:has(>details){position:relative}
+ body.ap-today #todayAPlus .ap-v1-review-distribution:has(>details)>h3{display:flex;align-items:center;min-height:44px;padding-right:150px}
+ body.ap-today #todayAPlus .ap-v1-review-distribution>details>summary{position:absolute;top:0;right:0;display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ap-accent);font-size:12px;line-height:1.2;white-space:nowrap;cursor:pointer}
+}
 body.ap-today #todayAPlus .ap-v1-review-categories{display:grid;gap:0}
 body.ap-today #todayAPlus button.ap-v1-review-category{display:grid;grid-template-columns:minmax(74px,1fr) minmax(36px,.8fr) auto;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #52657a55;border-radius:0;background:var(--ap-bg);color:inherit;text-align:left;font-size:12px}
 body.ap-today #todayAPlus button.ap-v1-review-category:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px}
