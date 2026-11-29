@@ -4036,7 +4036,53 @@ window.lifeosReadOnlyWorkspace=()=>JSON.parse(JSON.stringify({sessions:data.sess
 let idealReviewQueue=[];
 function renderIdealRoutines(){const el=$('idealRoutineList');if(!el)return;el.replaceChildren();for(const r of (data.idealRoutines||[])){const row=document.createElement('div');row.className='schedule-entry';const label=document.createElement('span');label.textContent=r.name+' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][r.dayOfWeek]+' '+r.start+' · '+r.durationMinutes+' min';const remove=document.createElement('button');remove.className='btn outline tiny';remove.textContent='Remove';remove.onclick=()=>{const old=data.idealRoutines;data.idealRoutines=old.filter(x=>x.id!==r.id);if(!persist())data.idealRoutines=old;idealReviewQueue=[];renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions again after changing routines.';};row.append(label,remove);el.append(row);}}
 $('idealRoutineForm').addEventListener('submit',e=>{e.preventDefault();const r={id:uid(),name:$('idealRoutineName').value.trim(),dayOfWeek:Number($('idealRoutineDay').value),start:$('idealRoutineTime').value,durationMinutes:Number($('idealRoutineMinutes').value)};try{window.LifeOSIdealPlanning.validateRoutine(r);}catch(err){alert(err.message);return;}const old=data.idealRoutines;data.idealRoutines=[...(old||[]),r];if(!persist()){data.idealRoutines=old;return;}idealReviewQueue=[];$('idealRoutineName').value='';renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions to approve individual schedule additions.';});
-$('idealReview').onclick=()=>{const start=new Date($('scheduleDay').value||localDate(now())+'T00:00:00').getTime(),end=new Date(start);end.setDate(end.getDate()+7);idealReviewQueue=window.LifeOSIdealPlanning.review(window.LifeOSIdealPlanning.project(data.idealRoutines||[],start,end.getTime()),data.schedule||[]).filter(p=>!(data.schedule||[]).some(s=>s.idealProposalId===p.id));const box=$('idealProposalList');box.replaceChildren();if(!idealReviewQueue.length){box.textContent='No new suggestions for this period.';return;}for(const proposal of idealReviewQueue){const row=document.createElement('div');row.className='schedule-entry';const label=document.createElement('span');label.textContent=proposal.name+' · '+scheduleDateTime(proposal.startAt)+' · '+proposal.conflicts.length+' existing overlap(s)';const btn=document.createElement('button');btn.className='btn outline tiny';btn.textContent='Approve to LifeOS schedule';btn.onclick=()=>{if(outboxCorrupt||atomicBlocked){alert('Resolve synchronization recovery before approving.');return;}if((data.schedule||[]).some(p=>p.idealProposalId===proposal.id)){alert('Already added.');return;}const fresh=window.LifeOSIdealPlanning.review([proposal],data.schedule||[])[0];if(fresh.conflicts.length){alert('This proposal now overlaps '+fresh.conflicts.length+' scheduled item(s). Resolve conflicts and review again before approving.');return;}const actualConflicts=(data.sessions||[]).filter(s=>s&&s.status!=='discarded'&&window.LifeOSUnifiedAnalytics.sessionIntervals(s,now()).some(x=>x.start<fresh.endAt&&fresh.startAt<x.end)).map(s=>String(s.id));if(actualConflicts.length){alert('This proposal overlaps '+actualConflicts.length+' tracked activity session(s). Review the recorded time before approving.');return;}if(!confirm('Add this proposed routine to your LifeOS schedule? It will not update Google Calendar.'))return;const plan=window.LifeOSPersonalPlanner.approve({...fresh,actualConflicts},data.schedule||[],uid(),now());data.schedule.push(plan);if(!persist()){data.schedule.pop();return;}btn.disabled=true;btn.textContent='Added';renderSmartSchedule();};row.append(label,btn);box.append(row);}};
+$('idealReview').onclick=()=>{
+ const box=$('idealProposalList');box.replaceChildren();
+ $('idealApprovalStatus')?.remove();
+ try{
+  const start=new Date($('scheduleDay').value||localDate(now())+'T00:00:00').getTime(),end=new Date(start);end.setDate(end.getDate()+7);
+  idealReviewQueue=window.LifeOSIdealPlanning.review(window.LifeOSIdealPlanning.project(data.idealRoutines||[],start,end.getTime()),data.schedule||[]).filter(p=>!(data.schedule||[]).some(s=>s.idealProposalId===p.id));
+ }catch(error){box.textContent='Routine suggestions could not be reviewed. Existing plans were not changed: '+String(error?.message||error);return}
+ if(!idealReviewQueue.length){box.textContent='No new suggestions for this period.';return}
+ for(const proposal of idealReviewQueue){
+  const definitions=(data.idealRoutines||[]).filter(r=>r&&String(r.id)===String(proposal.routineId));
+  const expected=definitions.length===1?JSON.stringify(definitions[0]):null;
+  const row=document.createElement('div');row.className='schedule-entry';
+  const label=document.createElement('span');label.textContent=proposal.name+' · '+scheduleDateTime(proposal.startAt)+' · '+proposal.conflicts.length+' existing overlap(s)';
+  const btn=document.createElement('button');btn.type='button';btn.className='btn outline tiny';btn.textContent='Approve to LifeOS schedule';
+  const message=document.createElement('small');message.setAttribute('role','status');
+  const announce=value=>{if(message.isConnected){message.textContent=value;return}let status=$('idealApprovalStatus');if(!status){status=document.createElement('p');status.id='idealApprovalStatus';status.setAttribute('role','status');box.before(status)}status.textContent=value};
+  if(!expected){btn.disabled=true;message.textContent='Routine identifier needs review. No plan was added.'}
+  const check=()=>{
+   if(outboxCorrupt||atomicBlocked)throw Error('Resolve synchronization recovery before approving.');
+   const matches=(data.idealRoutines||[]).filter(r=>r&&String(r.id)===String(proposal.routineId));
+   if(matches.length!==1||JSON.stringify(matches[0])!==expected)throw Error('This routine changed. Review suggestions again.');
+   const projected=window.LifeOSIdealPlanning.project([matches[0]],proposal.startAt,proposal.startAt+1).find(p=>p.id===proposal.id);
+   if(!projected||projected.name!==proposal.name||projected.startAt!==proposal.startAt||projected.endAt!==proposal.endAt)throw Error('This occurrence changed. Review suggestions again.');
+   if((data.schedule||[]).some(p=>p.idealProposalId===proposal.id))throw Error('This occurrence was already added.');
+   const fresh=window.LifeOSIdealPlanning.review([projected],data.schedule||[])[0];
+   if(fresh.conflicts.length)throw Error('This occurrence now overlaps a scheduled item. Review the conflict before approving.');
+   const actualConflicts=(data.sessions||[]).filter(s=>s&&s.status!=='discarded'&&window.LifeOSUnifiedAnalytics.sessionIntervals(s,now()).some(x=>x.start<fresh.endAt&&fresh.startAt<x.end)).map(s=>String(s.id));
+   if(actualConflicts.length)throw Error('This occurrence overlaps recorded activity. Review the conflict before approving.');
+   return {...fresh,actualConflicts};
+  };
+  btn.onclick=async()=>{
+   if(btn.disabled)return;btn.disabled=true;let added=false;
+   try{
+    check();
+    const approved=await lifeosRepairConsent('Add routine to plan?','Add '+proposal.name+' · '+scheduleDateTime(proposal.startAt)+' – '+scheduleDateTime(proposal.endAt)+'? This adds one planned commitment; it does not record activity time or update Google Calendar.','Add to plan',{zIndex:2147483004,light:document.documentElement.dataset.lifeosTheme==='light'});
+    if(!approved){announce('Cancelled. No plan was added.');return}
+    const fresh=check(),plan=window.LifeOSPersonalPlanner.approve(fresh,data.schedule||[],uid(),now());
+    if(!trackingCommit(()=>data.schedule.push(plan)))throw Error('The plan could not be saved. Existing records were retained.');
+    added=true;btn.textContent='Added';announce('Added to LifeOS. No tracked time was recorded.');
+    try{renderSmartSchedule()}catch(error){console.warn('Routine approved, optional planning refresh failed',error)}
+    window.dispatchEvent(new CustomEvent('lifeos-v65-plan-committed',{detail:{planId:String(plan.id),startAt:plan.startAt,endAt:plan.endAt}}));
+   }catch(error){announce(added?'The plan was saved, but the screen could not be refreshed. Review it before trying again.':String(error?.message||error)+' No plan was added.')}
+   finally{if(btn.isConnected&&!added){btn.disabled=false;btn.focus({preventScroll:true})}}
+  };
+  row.append(label,btn,message);box.append(row);
+ }
+};
 renderIdealRoutines();
 // Synthetic starter records are ordinary editable LifeOS records after
 // explicit confirmation. Existing sessions and their IDs remain unchanged.
