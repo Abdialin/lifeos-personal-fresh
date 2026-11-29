@@ -84,6 +84,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
      await page.locator('#todayAPlus').evaluate(node=>{node.style.fontFamily=''});
     }
     if(section==='agenda'&&process.env.TODAY_AGENDA_ICON_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-icons-'+theme+'.png'})}
+    if(section==='agenda'&&process.env.TODAY_AGENDA_SEPARATE_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-separate-date-'+theme+'.png'})}
     if(section==='review'&&process.env.TODAY_REVIEW_SUMMARY_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-summary-'+theme+'.png'})}
     if(process.env.TODAY_COMPACT_INDICATOR_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-compact-indicator-'+section+'-'+theme+'.png'})}
     if(section==='overview'&&process.env.TODAY_OVERVIEW_ACTIONS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-overview-actions-full-'+theme+'.png'})}

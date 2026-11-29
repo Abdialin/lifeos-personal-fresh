@@ -40,7 +40,7 @@ jobs:
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
-      - run: TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_AGENDA_SEPARATE_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: node tests/today-compact-preview-indicator.cjs
       - run: node tests/today-compact-header.cjs
       - run: node tests/today-render-stability.cjs
@@ -170,6 +170,8 @@ jobs:
             docs/design/today/current/v1-overview-actions-full-*.png
             docs/design/today/current/v1-comparison-overview-actions.png
             docs/design/today/current/v1-comparison-overview-intelligence-actions.png
+            docs/design/today/current/v1-agenda-separate-date-*.png
+            docs/design/today/current/v1-comparison-agenda-separate-date.png
             docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-timeline-inline-*.png
             docs/design/today/current/v1-timeline-accounting-*.png
