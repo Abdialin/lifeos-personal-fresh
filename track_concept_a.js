@@ -416,6 +416,7 @@ function build(){
   if(result?.ok){resetTodayRoutineEditor();renderTodayRoutinePreferences();renderTodayRoutineSuggestions()}
   else renderTodayRoutinePreferences();
  });
+ dialog.addEventListener('focusin',event=>{if(event.target.id==='caTodayCategory')revealTodayCategorySave()});
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
   if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
@@ -429,7 +430,7 @@ function build(){
  });
  dialog.addEventListener('change',event=>{
   if(syncGapTime(event.target))return;
-  if(event.target.id==='caTodayCategory'){syncTodayCategoryLayout();return}
+  if(event.target.id==='caTodayCategory'){revealTodayCategorySave();return}
   if(event.target.id==='caMoveOccurrence'){refreshTodayMove();return}
   if(event.target.id==='caLimitActivity'){syncTimerForm();return}
   if(event.target.id==='caLimitAction'){updateTimerSave();return}
@@ -1256,6 +1257,10 @@ function syncTodayCategoryLayout(){
  if(needed>select.clientWidth+1)row.classList.add('ca-today-category-wrap');
  if(needed>select.clientWidth+1)full.hidden=false;
 }
+function revealTodayCategorySave(){
+ const select=$('caTodayCategory'),save=select?.closest('.ca-today-category-row')?.querySelector('[data-ca-category-save]');
+ if(!select||select.disabled||!save)return;save.hidden=false;syncTodayCategoryLayout();
+}
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();
@@ -1334,7 +1339,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
  const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
- const categorySave=!planned&&original&&!locked?'<button type="button" class="ca-today-category-save" aria-label="Save category" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save</button>':'';
+ const categorySave=!planned&&original&&!locked?'<button type="button" class="ca-today-category-save" aria-label="Save category" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'" hidden>Save</button>':'';
  const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>'+categorySave+'<small id="caTodayCategoryFull" class="ca-today-category-full" aria-hidden="true" hidden></small></div>';
  const facts=!planned&&original?historyRecordFacts(x.id):null,intervalOnly=!planned&&(!facts?.intervals.length||facts.start!==a||facts.end!==b||facts.recorded!==b-a);
  content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':intervalOnly?'Interval start':'Start time',a,b-a<60000)+intervalLine(planned?'End':intervalOnly?'Interval end':'End time',b,b-a<60000)+line(planned?'Duration':intervalOnly?'Interval duration':'Duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
