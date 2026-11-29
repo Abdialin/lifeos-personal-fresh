@@ -35,7 +35,7 @@ assert.match(visual,/Observed weekday frequency, not a forecast/,'Observed patte
 assert.match(visual,/overlapping plan pair\(s\) this week/,'Weekly plan conflicts must be explained');
 assert.match(visual,/Recorded during planned time/,'Plan-reality alignment must be visible');
 assert.match(visual,/Overlapping planned hours/,'Plan overlaps must be visible');
-assert.match(visual,/planner\.build\(\{routines:ws\.idealRoutines\|\|\[\]/,'Ideal proposals should use the existing approval-only planner');
+assert.match(visual,/planner\.build\(\{routines:ws\.idealRoutines===undefined\?\[\]:ws\.idealRoutines/,'Ideal proposals should use the approval-only planner and preserve malformed preferences for review');
 assert.match(visual,/All require your approval in Plan/,'No visual proposal should imply automatic approval');
 assert.match(visual,/data-v4-review-ideal/,'Ideal cards must provide a review action');
 assert.match(visual,/button\.click\(\)/,'Ideal review must delegate to existing approval workflow');

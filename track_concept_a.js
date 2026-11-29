@@ -967,13 +967,13 @@ function requestTodayTransition(action){
  const confirm=window.lifeosConfirmDiscardTodayDraft;
  if(typeof confirm!=='function'){
   let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}
-  message.textContent='Save or close this entry before navigating.';return;
+  message.textContent='Save your changes or restore confirmation before leaving. Your entry is still here.';return;
  }
  const version=dialogVersion,focus=document.activeElement;transitionPending=true;
  Promise.resolve().then(()=>confirm()).then(allowed=>{if(version!==dialogVersion||dialog.hidden)return;if(allowed)action();else if(focus?.isConnected)focus.focus({preventScroll:true})}).catch(()=>{if(version===dialogVersion&&!dialog.hidden){let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}message.textContent='Could not open confirmation. Your entry is still here.'}}).finally(()=>{transitionPending=false});
 }
 function closeTodaySheetSafely(){
- if(dialog&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard'&&window.matchMedia('(max-width:750px)').matches)requestTodayTransition(()=>closeDialog());else closeDialog();
+ if(dialog&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard')requestTodayTransition(()=>closeDialog());else closeDialog();
 }
 function gapContext(gap,day){
  let before=day.recorded.filter(x=>x.b<=gap.a).sort((x,y)=>y.b-x.b)[0];
@@ -1119,6 +1119,9 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const d=window.lifeosTodayAPlusSnapshot(Date.now(),Number.isFinite(selectionAt)?selectionAt:Date.now());
  const time=(v,seconds=false)=>new Date(v).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})});
  const line=(label,value,title='')=>'<div class="ca-record-detail"><span>'+htmlEscape(label)+'</span><strong'+(title?' title="'+htmlEscape(title)+'"':'')+'>'+htmlEscape(value)+'</strong></div>';
+ // The status is a saved fact, not an editable completion control. Only
+ // recognized states receive a color; unknown states remain plain text.
+ const statusLine=value=>{const state=String(value).toLowerCase();if(!['finished','completed','running','paused'].includes(state))return line('Status',value);return '<div class="ca-record-detail"><span>Status</span><strong class="ca-today-status '+(state==='paused'?'ca-today-status-paused':'ca-today-status-positive')+'">'+htmlEscape(value)+'</strong></div>'};
  const notes=value=>typeof value==='string'&&value.trim()?'<details class="ca-today-notes" open><summary>Notes</summary><p>'+htmlEscape(value)+'</p></details>':'<p class="ca-editor-footnote">No notes saved for this activity.</p>';
  const concurrent=(items,noun)=>items===null?'<p class="ca-editor-footnote">Concurrent details are unavailable.</p>':items.length?items.map(({z,ms})=>z.id==null?'<p class="ca-editor-footnote">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+' · Details unavailable</p>':'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="record" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.a+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent '+noun+' of one minute or longer.</p>';
  const timeOnly=(value,seconds=false)=>new Date(value).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})});
@@ -1159,7 +1162,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const endLabel=active.status==='running'?'In progress':Number.isFinite(lastEnd)?time(lastEnd):'Paused';
   const category=window.lifeosActivityClassification?.(original)?.group||'Other / review';
   const evidence=todayActivityEvidence(original,workspace);
-  const details='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+intervalLine('Start',active.startAt)+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Category',category)+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+line('Status',active.status==='paused'?'Paused':'Running')+(evidence.focus?line('Focus level',evidence.focus):'')+'</div>';
+  const details='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+intervalLine('Start',active.startAt)+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Category',category)+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(active.status==='paused'?'Paused':'Running')+(evidence.focus?line('Focus level',evidence.focus):'')+'</div>';
   const own=d.recorded.filter(z=>String(z.id)===String(active.id));
   const overlaps=todayConcurrentSessions(own.map(z=>({start:z.a,end:z.b})),d.recorded,active.id);
   const overlap='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
@@ -1186,7 +1189,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
  const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select></div>';
- content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':'Interval start',a,b-a<60000)+intervalLine(planned?'End':'Interval end',b,b-a<60000)+line(planned?'Duration':'Interval duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+line('Status',statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
+ content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':'Interval start',a,b-a<60000)+intervalLine(planned?'End':'Interval end',b,b-a<60000)+line(planned?'Duration':'Interval duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
  if(!planned&&original){
   const facts=historyRecordFacts(x.id),different=facts.intervals.length&&(facts.start!==a||facts.end!==b||facts.recorded!==b-a);
   if(different){const fullEnd=original.status==='running'?'In progress':original.status==='paused'?'Paused':Number.isFinite(facts.end)?time(facts.end):'Unavailable';
@@ -1568,7 +1571,7 @@ async function handleDialogClick(event){
  }
  const gapButton=event.target.closest('[data-ca-gap]');
  if(gapButton){const [a,b]=gapButton.dataset.caGap.split(':').map(Number);if(!window.lifeosTrackOpenGap({a,b}))dialogBody.insertAdjacentHTML('beforeend','<p class="ca-inline-error">This interval changed. Select a remaining gap again.</p>');return}
- const close=event.target.closest('[data-ca-close]');if(close){if(close.classList.contains('ca-x'))closeTodaySheetSafely();else closeDialog();return}
+ const close=event.target.closest('[data-ca-close]');if(close){closeTodaySheetSafely();return}
  const sheetBack=event.target.closest('[data-ca-sheet]');
  if(sheetBack){sheet(sheetBack.dataset.caSheet,sheetBack.dataset.caId,sheetBack.dataset.caDayKey);return}
  if(event.target.closest('[data-ca-distraction-history]')){

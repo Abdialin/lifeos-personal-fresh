@@ -25,6 +25,7 @@ jobs:
       - run: TODAY_MIDNIGHT_CAPTURE=1 node tests/today-midnight-coverage.cjs
       - run: TODAY_OVERLAP_CAPTURE=1 node tests/today-overlap-grouping.cjs
       - run: TODAY_ATTENTION_CAPTURE=1 node tests/today-review-attention.cjs
+      - run: TODAY_REVIEW_GAP_STATES_CAPTURE=1 node tests/today-review-gap-states.cjs
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
       - run: node tests/today-category-stale.cjs
@@ -56,9 +57,10 @@ jobs:
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
       - run: TODAY_DETAIL_CAPTURE=1 node tests/today-detail-evidence.cjs
-      - run: TODAY_LINKED_DETAIL_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
+      - run: TODAY_LINKED_DETAIL_CAPTURE=1 TODAY_DETAIL_STATUS_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_DETAIL_DATE_CAPTURE=1 node tests/today-detail-date-navigation.cjs
       - run: TODAY_MODAL_NAV_CAPTURE=1 node tests/today-modal-navigation.cjs
+      - run: node tests/today-dismissal-safety.cjs
       - run: TODAY_MODAL_ORIGIN=http://lifeos.local node tests/today-modal-navigation.cjs
       - run: TODAY_REVIEW_SHORTCUT_CAPTURE=1 node tests/today-review-shortcuts.cjs
       - run: TODAY_AVERAGE_CAPTURE=1 node tests/today-activity-averages.cjs
@@ -168,6 +170,7 @@ jobs:
             docs/design/today/current/v1-detail-evidence-*.png
             docs/design/today/current/v1-detail-facts-*.png
             docs/design/today/current/v1-detail-linked-*.png
+            docs/design/today/current/v1-detail-status-*.png
             docs/design/today/current/v1-detail-date-*.png
             docs/design/today/current/v1-modal-nav-*.png
             docs/design/today/current/v1-gap-compact-*.png
@@ -179,6 +182,7 @@ jobs:
             docs/design/today/current/v1-review-routine-identity-*.png
             docs/design/today/current/v1-review-overlap-grouped-*.png
             docs/design/today/current/v1-review-attention-*.png
+            docs/design/today/current/v1-review-no-gaps-*.png
             docs/design/today/current/v1-improve-gap-*.png
             docs/design/today/current/v1-improve-clock-gap-*.png
             docs/design/today/current/v1-improve-clock-detail-*.png

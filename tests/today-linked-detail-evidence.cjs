@@ -28,7 +28,8 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       activity('conflicting-focus', '12', { activityDetails: { focusLevel: 'High' }, activityDetailsV252: { studyFocus: 'Low' } }),
       activity('short', '04', { startAt: t('04:00:10'), endAt: t('04:00:40'), createdAt: t('04:00:10'), segments: [{ start: t('04:00:10'), end: t('04:00:40') }] }),
       activity('unlinked', '13'), activity('focus-withheld', '06', { activityDetails: { focusLevel: 'High' }, activityDetailsV252: { studyFocus: 'Not specified' } }), activity('invalid-plan', '07', { plannedId: 'invalid-plan-id' }), activity('escaped-focus', '05', { activityDetailsV252: { studyFocus: '<script>unsafe()</script>' } }),
-      { id: 'running-linked', name: 'Ongoing study', status: 'running', startAt: t('14:00:00'), endAt: null, createdAt: t('14:00:00'), segments: [{ start: t('14:00:00'), end: null }], plannedId: 'running-plan', activityDetailsV252: { studyFocus: 'medium' } }
+      { id: 'running-linked', name: 'Ongoing study', status: 'running', startAt: t('14:00:00'), endAt: null, createdAt: t('14:00:00'), segments: [{ start: t('14:00:00'), end: null }], plannedId: 'running-plan', activityDetailsV252: { studyFocus: 'medium' } },
+      { id: 'paused', name: 'Paused reading', status: 'paused', startAt: t('15:00:00'), endAt: null, createdAt: t('15:00:00'), segments: [{ start: t('15:00:00'), end: t('15:15:00') }] }
     ];
     const schedule = [plan('linked-plan', 'linked', '08:00:00', '09:30:00'), plan('plan-only-id', null, '09:00:00', '10:15:00'),
       plan('first-plan', 'other-session', '10:00:00', '11:00:00'), plan('second-plan', 'ambiguous-link', '10:00:00', '10:45:00'),
@@ -44,6 +45,17 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       return page.locator('#caDialogBody .ca-record-detail').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.querySelector('span')?.textContent, row.querySelector('select')?.value ?? row.querySelector('strong')?.textContent])));
     };
     const close = () => page.locator('#loCADialog [data-ca-close]').last().click();
+    const checkStatus = async (label, kind) => {
+      const status = page.locator('#caDialogBody .ca-today-facts .ca-record-detail').filter({has:page.locator('span',{hasText:'Status'})}).locator('strong');
+      assert.equal(await status.innerText(), label);
+      assert(await status.evaluate((node,expected)=>node.classList.contains('ca-today-status-'+expected),kind));
+      for(const size of [{width:320,height:600},{width:393,height:460},{width:393,height:780}]){
+        await page.setViewportSize(size);
+        const state=await status.evaluate(node=>{const s=getComputedStyle(node),l=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),fg=l(s.color),bg=l(s.backgroundColor),card=l(getComputedStyle(node.closest('.ca-today-facts')).backgroundColor),r=node.getBoundingClientRect(),row=node.closest('.ca-record-detail').getBoundingClientRect();return {contrast:ratio(fg,bg),cardContrast:ratio(fg,card),clipped:node.scrollWidth>node.clientWidth+1||node.scrollHeight>node.clientHeight+1,outside:r.left<row.left-1||r.right>row.right+1}});
+        assert(state.contrast>=4.5&&state.cardContrast>=4.5&&!state.clipped&&!state.outside,'Status is readable in the activity facts: '+JSON.stringify({label,size,state}));
+      }
+      await page.setViewportSize({width:393,height:780});
+    };
     const narrowEvidence = async () => {
       await page.setViewportSize({ width: 320, height: 600 });
       const facts = await page.locator('#caDialogBody .ca-today-facts .ca-record-detail').evaluateAll(items => items.map(row => { const label = row.querySelector('span'), value = row.querySelector('strong, select'), a = label.getBoundingClientRect(), b = value.getBoundingClientRect(); return { label: label.textContent, overlap: a.right > b.left + 1, clipped: label.scrollWidth > label.clientWidth + 1 || value.scrollWidth > value.clientWidth + 1 }; }));
@@ -59,7 +71,9 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert.equal(rows.Category, 'University', 'The category is visible as an editable fact');
     assert.equal(rows['Interval start'], '08:00', 'A same-day time uses the date already shown above');
     assert((await page.locator('#caDialogBody .ca-record-detail').filter({hasText:'Interval start'}).locator('strong').getAttribute('title')).includes('2026'), 'The full date and time remain available');
+    await checkStatus('Finished','positive');
     await narrowEvidence();
+    if(process.env.TODAY_DETAIL_STATUS_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-status-dark.png'})}
     if (process.env.TODAY_LINKED_DETAIL_CAPTURE || process.env.TODAY_DETAIL_CATEGORY_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/' + (process.env.TODAY_DETAIL_CATEGORY_CAPTURE ? 'v1-detail-category-inline-dark.png' : 'v1-detail-linked-dark.png') }); }
     for (const selector of ['[data-ca-today-edit]', '#caTodayCategory', '[data-ca-category-save]', '[data-ca-today-record="linked"]']) {
       const control = page.locator(selector); await control.scrollIntoViewIfNeeded();
@@ -72,11 +86,15 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     rows = await read('escaped-focus', '05'); assert.equal(rows['Focus level'], '<script>unsafe()</script>'); assert.equal(await page.locator('#caDialogBody script').count(), 0, 'Saved focus text is never treated as markup'); await close();
     assert(await page.evaluate(() => window.lifeosTrackOpenTodayItem('active', 'running-linked', 0)));
     rows = await page.locator('#caDialogBody .ca-record-detail').evaluateAll(items => Object.fromEntries(items.map(row => [row.querySelector('span')?.textContent, row.querySelector('strong')?.textContent])));
-    assert.equal(rows['Current planned time'], '3h'); assert.equal(rows['Focus level'], 'Medium'); assert.equal(rows.Status, 'Running'); await close();
+    assert.equal(rows['Current planned time'], '3h'); assert.equal(rows['Focus level'], 'Medium'); assert.equal(rows.Status, 'Running'); await checkStatus('Running','positive'); await close();
+    assert(await page.evaluate(() => window.lifeosTrackOpenTodayItem('active', 'paused', 0)));await checkStatus('Paused','paused');await close();
     await page.locator('#todayAPlus .ap-header button').click(); rows = await read('linked', '08'); assert.equal(rows['Current planned time'], '1h 30m'); assert.equal(rows['Focus level'], 'High');
     await narrowEvidence();
+    await checkStatus('Finished','positive');
+    if(process.env.TODAY_DETAIL_STATUS_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-status-light.png'})}
     if (process.env.TODAY_LINKED_DETAIL_CAPTURE || process.env.TODAY_DETAIL_CATEGORY_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/' + (process.env.TODAY_DETAIL_CATEGORY_CAPTURE ? 'v1-detail-category-inline-light.png' : 'v1-detail-linked-light.png') }); }
-    await close();
+    await close();assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('active','running-linked',0)));await checkStatus('Running','positive');await close();assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('active','paused',0)));await checkStatus('Paused','paused');await close();
+    assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('plan','linked-plan',Date.parse('2026-11-26T08:00:00+01:00'))));const plannedStatus=page.locator('#caDialogBody .ca-record-detail').filter({has:page.locator('span',{hasText:'Status'})}).locator('strong');assert.equal(await plannedStatus.innerText(),'Planned');assert(!(await plannedStatus.evaluate(node=>node.classList.contains('ca-today-status'))),'A planned commitment is not presented as a completed record');await close();
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Inspection does not modify sessions or plans');
     const autumn = await browser.newContext({ viewport: { width: 393, height: 780 }, timezoneId: 'Europe/Stockholm' });
     try {
