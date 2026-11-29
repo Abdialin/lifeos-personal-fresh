@@ -1026,11 +1026,15 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const notes=value=>typeof value==='string'&&value.trim()?'<details class="ca-today-notes" open><summary>Notes</summary><p>'+htmlEscape(value)+'</p></details>':'<p class="ca-editor-footnote">No notes saved for this activity.</p>';
  const concurrent=(items,noun)=>items===null?'<p class="ca-editor-footnote">Concurrent details are unavailable.</p>':items.length?items.map(({z,ms})=>z.id==null?'<p class="ca-editor-footnote">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+' · Details unavailable</p>':'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="record" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.a+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent '+noun+' of one minute or longer.</p>';
  const timeOnly=value=>new Date(value).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ const selectedDay=new Date(d.start),today=new Date();today.setHours(0,0,0,0);
+ const shifted=amount=>{const date=new Date(selectedDay);date.setDate(date.getDate()+amount);return date};
+ const dateButton=(date,label,text,extra='')=>'<button type="button" data-ca-today-date="'+localKey(date)+'" '+extra+' aria-label="'+htmlEscape(label+' · '+date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'" '+(date.getTime()>today.getTime()?'disabled':'')+'>'+text+'</button>';
+ const dateNavigation='<nav class="ca-today-date" id="caTodayDateNavigation" aria-label="Open a Timeline day">'+dateButton(shifted(-1),'Open previous day in Timeline','‹')+dateButton(selectedDay,'Open this day in Timeline','<span aria-hidden="true">▦</span> Timeline · '+htmlEscape(selectedDay.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),'data-ca-today-date-current')+dateButton(shifted(1),'Open next day in Timeline','›','data-ca-today-next')+'</nav>';
  const tabbed=(name,category,summary,details,noteContent,overlap,actions)=>{
   const identity='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(summary)+'</small></div></div>';
   const tabs='<div class="ca-today-tabs" role="tablist" aria-label="Activity information">'+[['details','Details'],['notes','Notes'],['overlap','Overlap']].map(([id,label],i)=>'<button type="button" id="caTodayTab-'+id+'" role="tab" data-ca-today-tab="'+id+'" aria-selected="'+(i===0)+'" aria-controls="caTodayPanel-'+id+'" tabindex="'+(i===0?'0':'-1')+'">'+label+'</button>').join('')+'</div>';
   const panel=(id,html)=>'<section id="caTodayPanel-'+id+'" role="tabpanel" aria-labelledby="caTodayTab-'+id+'" data-ca-today-panel="'+id+'" '+(id==='details'?'':'hidden')+'>'+html+'</section>';
-  return identity+tabs+panel('details',details)+panel('notes',noteContent)+panel('overlap',overlap)+'<div class="ca-today-actions">'+actions+'</div>';
+  return dateNavigation+identity+tabs+panel('details',details)+panel('notes',noteContent)+panel('overlap',overlap)+'<div class="ca-today-actions">'+actions+'</div>';
  };
  let content='';
  if(kind==='gap'){
@@ -1039,7 +1043,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const {before,after}=gapContext({a,b},d);
   content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',time(a,b-a<60000))+line('End',time(b,b-a<60000))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
-  openDialog('Unlogged interval','Review this time without assigning a category.',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
+  openDialog('Unlogged interval','Review this time without assigning a category.',dateNavigation+content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
  if(kind==='active'){
   const active=d.active.find(z=>String(z.id)===String(key));
@@ -1383,6 +1387,12 @@ async function handleDialogClick(event){
  if(todayTab){selectTodayDetailTab(todayTab.dataset.caTodayTab);return}
  const todayItem=event.target.closest('[data-ca-today-kind]');
  if(todayItem){const {caTodayKind,caTodayId,caTodayAt}=todayItem.dataset;requestTodayTransition(()=>window.lifeosTrackOpenTodayItem(caTodayKind,caTodayId,Number(caTodayAt)));return}
+ const todayDate=event.target.closest('[data-ca-today-date]');
+ if(todayDate){
+  const key=todayDate.dataset.caTodayDate,parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(key||''),day=parts&&new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3])),today=new Date();today.setHours(0,0,0,0);
+  if(todayDate.disabled||!day||localKey(day)!==key||day.getTime()>today.getTime())return;
+  requestTodayTransition(()=>{const tab=$('apTab1'),input=document.querySelector('#apPage1 [data-ap-timeline-date]'),todayNav=document.querySelector('#lifeosNavigation [data-view="dashboard"]');if(!tab||!input||!todayNav){let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}message.textContent='Timeline is unavailable. Your entry is still here.';return}closeDialog();if(document.body.dataset.lifeosView!=='dashboard')todayNav.click();tab.click();const current=document.querySelector('#apPage1 [data-ap-timeline-date]');if(current){current.value=key;current.dispatchEvent(new Event('change',{bubbles:true}))}});return;
+ }
  const category=event.target.closest('[data-ca-category-save]');
  if(category){
   const detail={id:category.dataset.caCategorySave,fields:{category:$('caTodayCategory')?.value},expected:category.dataset.caCategoryRevision};

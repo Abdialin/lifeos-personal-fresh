@@ -30,6 +30,7 @@ TODAY_OVERVIEW_PROGRESS_CAPTURE=1 node tests/today-overview-progress.cjs
 TODAY_RICH_CAPTURE=1 node tests/today-populated-visual.cjs
 TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
 TODAY_DETAIL_CAPTURE=1 node tests/today-detail-evidence.cjs
+TODAY_DETAIL_DATE_CAPTURE=1 node tests/today-detail-date-navigation.cjs
 TODAY_MODAL_NAV_CAPTURE=1 node tests/today-modal-navigation.cjs
 TODAY_MODAL_ORIGIN=http://lifeos.local node tests/today-modal-navigation.cjs
 TODAY_TIMELINE_INLINE_CAPTURE=1 node tests/track-inline-timer.cjs
@@ -119,6 +120,8 @@ The Today release fixture checks that visible timeline labels fit their assigned
 `tests/today-agenda-activation.cjs` uses intercepted synthetic schedules to check that the existing scheduled-activity prompt is in Agenda's mobile content flow and that a planned reminder is in the Today flow. It checks light/dark contrast, hit targets, short browser heights, navigation, resizing, redraws, a reminder and activation prompt together, snooze/reload, and starting exactly one timer. A compact sticky control returns focus to a pending prompt after it has scrolled away, including a reminder arriving while already scrolled. The existing `tests/plan-reminder-skip.cjs` continues to verify simultaneous reminder controls at reduced height and stale or skipped plan handling. These checks do not verify Android notification delivery.
 
 `tests/today-gap-modes.cjs` checks the new entry options in both themes: a selected plan only supplies its name, preserves the interval and existing notes, and leaves plans unchanged; an existing name draft, duplicate identifiers, changed plans or gaps, and an unavailable reader fail closed. It covers empty and long plan lists, an overnight plan's date, focus after scrolling, guarded navigation to Track or Plan, partial save, History and reload. The underlying full/partial/consecutive and exact-boundary behavior remains covered by the existing gap fixtures. All records are synthetic.
+
+`tests/today-detail-date-navigation.cjs` checks that activity-detail date controls open the corresponding Timeline day without changing activity records. It covers an edited-category confirmation, unavailable Timeline controls, a future plan, an overnight active session, an unlogged interval, keyboard activation, mobile hit targets and selected light/dark contrasts, plus both daylight-saving transitions in Europe/Stockholm. Screenshots use synthetic records and do not verify an Android date picker or system insets.
 
 `test_focus_controls_v221_browser.py` tests visible Focus controls, simulated vibration, pause/break accounting, snooze and explicit alarm termination; changed alarm state and rejected storage writes cannot be silently overwritten. `TRACK_ALARM_CAPTURE=1` records the synthetic active-alarm sheet. `test_android_bridge_v222_browser.py` exercises a mocked receiver and checks allowed message fields; neither test verifies native hardware or background delivery.
 
