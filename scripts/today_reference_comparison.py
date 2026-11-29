@@ -33,6 +33,7 @@ SECTIONS = {
     "review-summary": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-summary-dark.png", "v1-review-summary-light.png"),
     "review-takeaways": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-takeaways-dark.png", "v1-review-takeaways-light.png"),
     "review-inline-averages": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-inline-averages-dark.png", "v1-review-inline-averages-light.png"),
+    "review-plan-duration": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-plan-duration-dark.png", "v1-review-plan-duration-light.png"),
     "timeline-compact": ("reference/Timeline.png", None, "v1-timeline-inline-dark.png", "v1-timeline-inline-light.png"),
     "activity-details": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-date-dark.png", "v1-detail-date-light.png"),
     "activity-details-linked": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-linked-dark.png", "v1-detail-linked-light.png"),
@@ -51,7 +52,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "review-takeaways", "review-inline-averages", "timeline-accounting"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "review-takeaways", "review-inline-averages", "review-plan-duration", "timeline-accounting"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:

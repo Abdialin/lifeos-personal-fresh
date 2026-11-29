@@ -51,6 +51,7 @@ jobs:
       - run: TODAY_REVIEW_SHORTCUT_CAPTURE=1 node tests/today-review-shortcuts.cjs
       - run: TODAY_AVERAGE_CAPTURE=1 node tests/today-activity-averages.cjs
       - run: TODAY_REVIEW_INLINE_AVERAGE_CAPTURE=1 node tests/today-review-inline-averages.cjs
+      - run: TODAY_REVIEW_DURATION_CAPTURE=1 node tests/today-review-plan-duration.cjs
       - run: TODAY_ROUTINE_CHECK_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_ROUTINE_APPROVAL_CAPTURE=1 node tests/today-routine-plan-integration.cjs
       - run: TODAY_ROUTINE_REMOVE_CAPTURE=1 node tests/today-routine-definition-safety.cjs
@@ -159,6 +160,8 @@ jobs:
             docs/design/today/current/v1-activity-averages-*.png
             docs/design/today/current/v1-review-inline-averages-*.png
             docs/design/today/current/v1-comparison-review-inline-averages.png
+            docs/design/today/current/v1-review-plan-duration-*.png
+            docs/design/today/current/v1-comparison-review-plan-duration.png
             docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-timeline-inline-*.png
             docs/design/today/current/v1-timeline-accounting-*.png
