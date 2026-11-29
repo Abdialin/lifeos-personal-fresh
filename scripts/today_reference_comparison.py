@@ -22,6 +22,8 @@ SECTIONS = {
     "overview-compact": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
     "overview-concurrent": ("reference/Overview.png", None, "v1-overview-concurrent-dark.png", "v1-overview-concurrent-light.png"),
     "overview-indicator": ("reference/Overview.png", None, "v1-compact-indicator-overview-dark.png", "v1-compact-indicator-overview-light.png"),
+    "overview-actions": ("reference/Overview.png", None, "v1-overview-actions-full-dark.png", "v1-overview-actions-full-light.png"),
+    "overview-intelligence-actions": ("reference/Overview.png", None, "v1-overview-intelligence-actions-dark.png", "v1-overview-intelligence-actions-light.png"),
     "overview-quick": ("reference/Overview.png", None, "v1-overview-quick-dark.png", "v1-overview-quick-light.png"),
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     "timeline-indicator": ("reference/Timeline.png", None, "v1-compact-indicator-timeline-dark.png", "v1-compact-indicator-timeline-light.png"),
@@ -56,7 +58,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "review-takeaways", "review-inline-averages", "review-plan-duration", "timeline-accounting"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "review-takeaways", "review-inline-averages", "review-plan-duration", "timeline-accounting"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:
