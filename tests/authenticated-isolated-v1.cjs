@@ -299,7 +299,12 @@ async function main() {
     // Explicitly approve one occurrence in Today; it is a plan, not a timer.
     await page.getByRole('button',{name:'Manage routines'}).click();await page.locator('#caRoutineSuggestions .schedule-entry').filter({hasText:'Synthetic weekly reading'}).getByRole('button',{name:/^Review /}).click();
     const routineApproval=page.getByRole('dialog',{name:'Add routine to plan?'});await routineApproval.waitFor({state:'visible'});await routineApproval.getByRole('button',{name:'Add to plan'}).click();
-    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.some(p=>p.name==='Synthetic weekly reading'&&p.idealProposalId));const afterRoutineApproval=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),newRoutinePlan=afterRoutineApproval.schedule.find(p=>p.name==='Synthetic weekly reading'&&p.idealProposalId);assert.deepEqual(afterRoutineApproval.sessions,afterPreference.sessions);assert.equal(afterRoutineApproval.schedule.length,afterPreference.schedule.length+1);await page.locator('#loCADialog .ca-x').click();
+    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.some(p=>p.name==='Synthetic weekly reading'&&p.idealProposalId));const afterRoutineApproval=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),newRoutinePlan=afterRoutineApproval.schedule.find(p=>p.name==='Synthetic weekly reading'&&p.idealProposalId);assert.deepEqual(afterRoutineApproval.sessions,afterPreference.sessions);assert.equal(afterRoutineApproval.schedule.length,afterPreference.schedule.length+1);
+    // Editing and removing preferences affects neither the approved occurrence
+    // nor activity records; the isolated server receives both changes.
+    await page.getByRole('button',{name:'Edit weekly preference Synthetic weekly reading'}).click();await page.locator('#caRoutineTime').fill('20:30');await page.locator('#caRoutineForm button[type="submit"]').click();await page.waitForFunction(()=>document.getElementById('caRoutineStatus')?.textContent.includes('updated'));
+    await page.getByRole('button',{name:'Remove weekly preference University study'}).click();await page.getByRole('dialog',{name:'Remove routine preference?'}).getByRole('button',{name:'Remove preference'}).click();await page.waitForFunction(()=>!window.lifeosReadOnlyWorkspace().idealRoutines.some(r=>r.id==='fixture-ideal'));
+    const afterRoutineChanges=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.equal(afterRoutineChanges.idealRoutines.find(r=>r.name==='Synthetic weekly reading').start,'20:30');assert.deepEqual(afterRoutineChanges.schedule,afterRoutineApproval.schedule);assert.deepEqual(afterRoutineChanges.sessions,afterRoutineApproval.sessions);await page.locator('#loCADialog .ca-x').click();
 
     // A checklist decision updates only the explicitly approved routine plan.
     await nav('dashboard'); await page.locator('#apTab2').click();
@@ -314,10 +319,11 @@ async function main() {
     await page.locator('#v136Workspace [data-v136-tab="overview"]:visible').first().click();
     await page.locator('#lifeosPlanOverview [data-pov-todo="fixture-task"]').check();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace().todos.find(x => x.id === 'fixture-task')?.done);
-    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id))break;await new Promise(resolve=>setTimeout(resolve,200))}
+    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')&&!remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id))break;await new Promise(resolve=>setTimeout(resolve,200))}
     assert(remote.revision > 1, 'A task change must be sent to the isolated server');
     assert.equal(remote.data.todos.find(x => x.id === 'fixture-task').done, true);
     assert.equal(remote.data.idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length,1,'The preference reaches the isolated server once');
+    assert.equal(remote.data.idealRoutines.find(x=>x.name==='Synthetic weekly reading').start,'20:30','The changed preference reaches the isolated server');assert(!remote.data.idealRoutines.some(x=>x.id==='fixture-ideal'),'The explicitly removed preference is absent from the isolated server');
     assert.equal(remote.data.schedule.filter(x=>x.id===newRoutinePlan.id).length,1,'The approved occurrence reaches the isolated server once');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.status,'completed','The explicit routine confirmation reaches the isolated server');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
@@ -330,6 +336,7 @@ async function main() {
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length),1,'The preference survives reload without duplication');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.find(x=>x.name==='Synthetic weekly reading')?.start),'20:30');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.some(x=>x.id==='fixture-ideal')),false);
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().schedule.filter(x=>x.id===id).length,newRoutinePlan.id),1,'The approved occurrence survives reload without duplication');
 
     // Simulate a restarted service reporting an empty server while the device

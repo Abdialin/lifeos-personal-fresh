@@ -98,7 +98,7 @@ function approve(e){
  if(start===draft.originalStart&&duration===draft.originalDuration)return;
  if(!confirm('Update only the ideal weekly preference for '+current.name+'?\n'+draft.originalStart+' / '+draft.originalDuration+' min → '+start+' / '+duration+' min\nNo tracked sessions or actual plans will change.'))return;
  const outcome=bridge()?.reviewIdealChange({...draft,start,durationMinutes:duration});
- if(!outcome?.ok){notice=outcome?.error||'Save failed';render();return}
+ if(!outcome?.ok){if(outcome?.uncertain)draft=null;notice=outcome?.error||'Save failed';render();return}
  draft=null;notice='Approved: ideal preference updated. Activity and plan history were preserved.';
  gap()?.render();render();
 }

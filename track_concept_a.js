@@ -12,7 +12,7 @@ const e=(tag,cls,textValue)=>{
  return node;
 };
 const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
-let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,routineDraftBaseline=null,dialogVersion=0,transitionPending=false;
+let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,routineDraftBaseline=null,routineEditing=null,routineShowAll=false,dialogVersion=0,transitionPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
 function htmlEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -169,8 +169,20 @@ function renderTodayRoutinePreferences(){
  if(!rows){list.innerHTML='<p class="ca-editor-footnote ca-move-note">Routine preferences need recovery review. Existing records were not changed.</p>';return}
  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  if(!rows.length){list.innerHTML='<p class="ca-routine-empty">No weekly preferences yet.</p>';return}
- list.innerHTML=rows.slice(0,3).map(row=>{if(!row||typeof row!=='object')return '<div class="ca-routine-row">Preference needs review.</div>';const day=days[row.dayOfWeek]||'Day unavailable',name=String(row.name||'Unnamed routine'),start=typeof row.start==='string'?row.start:'Time unavailable',minutes=Number.isFinite(row.durationMinutes)?row.durationMinutes+' min':'Duration unavailable';return '<div class="ca-routine-row"><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(day+' · '+start+' · '+minutes)+'</small></div>'}).join('')+(rows.length>3?'<p class="ca-routine-empty">'+(rows.length-3)+' more in planning tools</p>':'');
+ const item=row=>{
+  if(!row||typeof row!=='object')return '<div class="ca-routine-row">Preference needs review.</div>';
+  const day=days[row.dayOfWeek]||'Day unavailable',name=String(row.name||'Unnamed routine'),start=typeof row.start==='string'?row.start:'Time unavailable',minutes=Number.isFinite(row.durationMinutes)?row.durationMinutes+' min':'Duration unavailable',id=row.id;
+  let usable=typeof id==='string'&&!!id.trim()&&rows.filter(x=>x&&String(x.id)===id).length===1;
+  try{if(usable)window.LifeOSIdealPlanning.validateRoutine(row)}catch(_){usable=false}
+  const revision=htmlEscape(JSON.stringify(row)),attributes=' data-ca-routine-revision="'+revision+'" '+(usable?'':'disabled ');
+  return '<div class="ca-routine-row"><div class="ca-routine-summary"><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(day+' · '+start+' · '+minutes)+(usable?'':' · Needs review')+'</small></div><div class="ca-routine-buttons"><button type="button" data-ca-routine-edit="'+htmlEscape(id??'')+'"'+attributes+'aria-label="Edit weekly preference '+htmlEscape(name)+'">Edit</button><button type="button" data-ca-routine-remove="'+htmlEscape(id??'')+'"'+attributes+'aria-label="Remove weekly preference '+htmlEscape(name)+'">Remove</button></div></div>';
+ };
+ list.innerHTML=(routineShowAll?rows:rows.slice(0,3)).map(item).join('')+(rows.length>3?'<button type="button" class="ca-routine-show" data-ca-routine-show aria-expanded="'+routineShowAll+'">'+(routineShowAll?'Show fewer':'Show all '+rows.length+' preferences')+'</button>':'');
 }
+function resetTodayRoutineEditor(){
+ routineEditing=null;$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';$('caRoutineForm').querySelector('button[type="submit"]').textContent='Save weekly preference';$('caRoutineCancelEdit').hidden=true;routineDraftBaseline=todayRoutineDraft();
+}
+function disableTodayRoutineActions(){dialogBody.querySelectorAll('[data-ca-routine-edit],[data-ca-routine-remove],[data-ca-routine-show],#caRoutineForm button[type="submit"]').forEach(button=>button.disabled=true)}
 function renderTodayRoutineSuggestions(){
  const list=$('caRoutineSuggestions');if(!list)return;
  try{if(!window.lifeosTodayRenderRoutineSuggestions?.(Number(list.dataset.caRoutineAt),list))list.textContent='Routine suggestions are unavailable. Existing plans were not changed.'}
@@ -180,15 +192,15 @@ window.lifeosTrackOpenTodayRoutines=function(at){
  if(!dialog||document.body.dataset.lifeosView!=='dashboard')return false;
  requestTodayTransition(()=>{
   const supplied=new Date(Number(at)),date=Number.isFinite(supplied.getTime())?supplied:new Date(),weekday=date.getDay(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],available=!!todayRoutinePreferences();
-  const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Review and approve individual suggestions below.</p>'
+  const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Existing plans stay unchanged. Past ideal comparisons use current preferences.</p>'
    +'<h3 class="ca-detail-heading">Weekly preferences</h3><div id="caRoutinePreferences"></div>'
    +'<form id="caRoutineForm"><label class="ca-form-label" for="caRoutineName">Routine name</label><input class="ca-input" id="caRoutineName" maxlength="80" autocomplete="off" required>'
    +'<div class="ca-routine-grid"><div><label class="ca-form-label" for="caRoutineWeekday">Day</label><select class="ca-input" id="caRoutineWeekday">'+days.map((name,i)=>'<option value="'+i+'" '+(i===weekday?'selected':'')+'>'+name+'</option>').join('')+'</select></div><div><label class="ca-form-label" for="caRoutineTime">Start time</label><input class="ca-input" id="caRoutineTime" type="time" required></div></div>'
    +'<label class="ca-form-label" for="caRoutineMinutes">Duration in minutes</label><input class="ca-input" id="caRoutineMinutes" type="number" min="5" max="1440" step="1" inputmode="numeric" required>'
-   +'<button type="submit" class="ca-sheet-primary" '+(available?'':'disabled')+'>Save weekly preference</button><p id="caRoutineStatus" class="ca-editor-footnote ca-move-note" role="status"></p></form>'
+   +'<button type="submit" class="ca-sheet-primary" '+(available?'':'disabled')+'>Save weekly preference</button><button type="button" class="ca-sheet-secondary" id="caRoutineCancelEdit" data-ca-routine-cancel hidden>Cancel edit</button><p id="caRoutineStatus" class="ca-editor-footnote ca-move-note" role="status"></p></form>'
    +'<h3 class="ca-detail-heading">Suggestions for '+htmlEscape(date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</h3><p class="ca-routine-empty">Each occurrence requires your approval. No tracked time is added.</p><div id="caRoutineSuggestions" class="ca-routine-proposals" data-ca-routine-at="'+date.getTime()+'"></div>'
    +'<button type="button" class="ca-sheet-secondary" data-ca-routine-tools>More planning tools</button>';
-  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';renderTodayRoutinePreferences();renderTodayRoutineSuggestions();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
+  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';routineShowAll=false;renderTodayRoutinePreferences();renderTodayRoutineSuggestions();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
  });return true;
 };
 function syncGapTime(input){
@@ -395,12 +407,14 @@ function build(){
  dialog.addEventListener('click',handleDialogClick);
  dialog.addEventListener('submit',event=>{
   if(event.target.id!=='caRoutineForm')return;event.preventDefault();
-  const status=$('caRoutineStatus'),button=event.target.querySelector('button[type="submit"]'),save=window.lifeosCreateIdealRoutinePreference;
+  const status=$('caRoutineStatus'),button=event.target.querySelector('button[type="submit"]'),save=routineEditing?window.lifeosEditIdealRoutinePreference:window.lifeosCreateIdealRoutinePreference;
   if(!button||button.disabled)return;if(typeof save!=='function'){if(status)status.textContent='Routine saving is unavailable. No records were changed.';return}
-  let result;try{result=save({name:$('caRoutineName')?.value,dayOfWeek:$('caRoutineWeekday')?.value,start:$('caRoutineTime')?.value,durationMinutes:$('caRoutineMinutes')?.value})}catch(_){result={ok:false,uncertain:true,message:'The save could not be verified. Preserve your backup and review routines before trying again.'}}
+  const fields={name:$('caRoutineName')?.value,dayOfWeek:$('caRoutineWeekday')?.value,start:$('caRoutineTime')?.value,durationMinutes:$('caRoutineMinutes')?.value};
+  let result;try{result=routineEditing?save(routineEditing.id,routineEditing.expected,fields):save(fields)}catch(_){result={ok:false,uncertain:true,message:'The save could not be verified. Preserve your backup and review routines before trying again.'}}
   if(status)status.textContent=result?.message||'The preference could not be saved. Existing records were retained.';
-  if(result?.uncertain){button.disabled=true;return}
-  if(result?.ok){$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';routineDraftBaseline=todayRoutineDraft();renderTodayRoutinePreferences();renderTodayRoutineSuggestions()}
+  if(result?.uncertain){disableTodayRoutineActions();return}
+  if(result?.ok){resetTodayRoutineEditor();renderTodayRoutinePreferences();renderTodayRoutineSuggestions()}
+  else renderTodayRoutinePreferences();
  });
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
@@ -1030,7 +1044,7 @@ function refresh(){
  updateRealFocusScreen();
 }
 function openDialog(title,subtitle,content){
- restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;
+ restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
@@ -1680,6 +1694,34 @@ async function handleDialogClick(event){
  }
  const todayNav=event.target.closest('[data-ca-today-nav]');
  if(todayNav){const view=todayNav.dataset.caTodayNav;requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click()});return}
+ const routineShow=event.target.closest('[data-ca-routine-show]');
+ if(routineShow){routineShowAll=!routineShowAll;renderTodayRoutinePreferences();dialogBody.querySelector('[data-ca-routine-show]')?.focus({preventScroll:true});return}
+ const routineCancel=event.target.closest('[data-ca-routine-cancel]');
+ if(routineCancel){requestTodayTransition(()=>{resetTodayRoutineEditor();$('caRoutineStatus').textContent='Edit cancelled. No preference was changed.'});return}
+ const routineEdit=event.target.closest('[data-ca-routine-edit]');
+ if(routineEdit){
+  if(routineEdit.disabled)return;const id=routineEdit.dataset.caRoutineEdit,expected=routineEdit.dataset.caRoutineRevision;
+  requestTodayTransition(()=>{
+   const matches=(todayRoutinePreferences()||[]).filter(row=>row&&row.id!=null&&String(row.id)===id);
+   if(matches.length!==1||typeof matches[0].id!=='string'||JSON.stringify(matches[0])!==expected){$('caRoutineStatus').textContent='This routine changed. Review the current preferences before editing.';renderTodayRoutinePreferences();return}
+   const row=matches[0];routineEditing={id,expected};$('caRoutineName').value=row.name;$('caRoutineWeekday').value=String(row.dayOfWeek);$('caRoutineTime').value=row.start;$('caRoutineMinutes').value=String(row.durationMinutes);
+   $('caRoutineForm').querySelector('button[type="submit"]').textContent='Save changes';$('caRoutineCancelEdit').hidden=false;$('caRoutineStatus').textContent='Editing '+row.name+'. Existing plans will not change.';routineDraftBaseline=todayRoutineDraft();$('caRoutineName').focus({preventScroll:true});$('caRoutineName').scrollIntoView({block:'nearest'});
+  });return;
+ }
+ const routineRemove=event.target.closest('[data-ca-routine-remove]');
+ if(routineRemove){
+  if(routineRemove.disabled)return;const id=routineRemove.dataset.caRoutineRemove,expected=routineRemove.dataset.caRoutineRevision;
+  const remove=async()=>{
+   if(typeof window.lifeosRemoveIdealRoutinePreference!=='function'){$('caRoutineStatus').textContent='Routine removal is unavailable. No records were changed.';return}
+   routineRemove.disabled=true;let result;try{result=await window.lifeosRemoveIdealRoutinePreference(id,expected)}catch(_){result={ok:false,uncertain:true,message:'The removal could not be verified. Preserve a recovery backup before trying again.'}}
+   if(!$('caRoutineForm')||dialog.hidden)return;
+   $('caRoutineStatus').textContent=result?.message||'Routine removal is unavailable. No records were changed.';
+   if(result?.uncertain){disableTodayRoutineActions();return}
+   if(result?.ok){if(routineEditing?.id===id)resetTodayRoutineEditor();renderTodayRoutinePreferences();renderTodayRoutineSuggestions()}
+   else{renderTodayRoutinePreferences();const next=[...dialogBody.querySelectorAll('[data-ca-routine-remove]')].find(button=>button.dataset.caRoutineRemove===id);if(next&&!next.disabled)next.focus({preventScroll:true})}
+  };
+  if(routineEditing?.id===id)requestTodayTransition(()=>{void remove()});else void remove();return;
+ }
  const routineTools=event.target.closest('[data-ca-routine-tools]');
  if(routineTools){if(typeof window.lifeosTodayOpenRoutineTools!=='function'){if($('caRoutineStatus'))$('caRoutineStatus').textContent='Planning tools are unavailable. Your entry has not changed.';return}requestTodayTransition(()=>{closeDialog();window.lifeosTodayOpenRoutineTools()});return}
  const todayMove=event.target.closest('[data-ca-today-move]');
