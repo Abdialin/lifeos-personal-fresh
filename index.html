@@ -6385,19 +6385,19 @@ function render(force=false){
  const clockChangeNote=offsets.size>1||d.end-d.start!==86400000?'<small class="ap-v1-clock-change">'+(ticks.some(t=>clockTwin(t)!==null)?'Clock change: a is the first occurrence and b the second.':'Clock change: '+dur(d.end-d.start)+' local day; durations use elapsed time.')+'</small>':'';
  for(const t of ticks){const y=27+(t-left)/span*mapHeight;svg+='<line x1="48" x2="310" y1="'+y+'" y2="'+y+'" stroke="#52657a" opacity=".5"/><text x="40" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--ap-muted)">'+mapClock(t)+'</text>'}
  let blockIndex=0;
- function block(n,l,r,x,w,c,o,kind,key,at){
+ function block(n,l,r,x,w,c,o,kind,key,at,emphasized=false){
   const from=l,to=r;if(r<=left||l>=right)return;
   const y=27+(Math.max(l,left)-left)/span*mapHeight,z=(Math.min(r,right)-Math.max(l,left))/span*mapHeight;
   const label=String(n)+' · '+mapRange(from,to)+' · '+mapDuration(to-from);
-  const ink=kind==='plan'?'#edf6ff':'#07131b',fill=kind==='plan'?'#12334a':c,outline=kind==='plan'?' stroke="#78b8ef" stroke-dasharray="3 2"':'';
+  const ink=kind==='plan'?'#edf6ff':'#07131b',fill=kind==='plan'?'#12334a':c,outline=kind==='plan'?' stroke="#78b8ef" stroke-dasharray="3 2"':emphasized?' stroke="currentColor" stroke-width="1.5"':'';
   svg+='<g role="button" tabindex="0" data-ap-detail="'+kind+'" data-ap-key="'+esc(key)+'" data-ap-at="'+(at??'')+'" aria-label="'+esc(label)+'"><title>'+esc(label)+'</title><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+z+'" rx="3" fill="'+fill+'" opacity="'+o+'"'+outline+'/>';
   const labelText=fitTimelineName(n,Math.max(0,w-6),timelineFont),clip='ap-timeline-clip-'+(blockIndex++);if(z>=16&&labelText){svg+='<defs><clipPath id="'+clip+'"><rect x="'+(x+2)+'" y="'+y+'" width="'+Math.max(0,w-4)+'" height="'+z+'"/></clipPath></defs><text x="'+(x+3)+'" y="'+(y+12)+'" font-size="11" font-weight="600" fill="'+ink+'" pointer-events="none" clip-path="url(#'+clip+')">'+esc(labelText)+'</text>';const sub=mapClock(Math.max(l,left))+'–'+mapClock(Math.min(r,right));if(timelineTextContext)timelineTextContext.font='400 9px '+timelineFont;if(z>=30&&(timelineTextContext?timelineTextContext.measureText(sub).width<=w-6:w>=65))svg+='<text x="'+(x+3)+'" y="'+(y+24)+'" font-size="9" fill="'+ink+'" pointer-events="none" clip-path="url(#'+clip+')">'+sub+'</text>'}
   svg+='</g>';
  }
- d.gaps.forEach(g=>block('Unlogged',g.a,g.b,51,139,'#d6ac62',.6,'gap',g.a+':'+g.b));
+ d.gaps.forEach(g=>block('Unlogged',g.a,g.b,51,139,'#d6ac62',.7,'gap',g.a+':'+g.b));
  function lanesFor(items,planned){
   const groups=[];for(const x of items){const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;let g=groups[groups.length-1];if(!g||a>=g.end){g={end:b,items:[]};groups.push(g)}g.end=Math.max(g.end,b);g.items.push({x,a,b})}
-  for(const g of groups){const lanes=[],assigned=[];for(const item of g.items){let i=lanes.findIndex(v=>v<=item.a);if(i<0)i=lanes.length;lanes[i]=item.b;assigned.push([item,i])}const origin=planned?205:51,w=(planned?101:139)/lanes.length;for(const [{x,a,b},i] of assigned){let span=1;while(i+span<lanes.length&&!assigned.some(([other,j])=>j===i+span&&other.a<b&&a<other.b))span++;const c=x.category||'Other / review';block(x.name,a,b,origin+i*w,Math.max(1,w*span-2),planned?'#78b8ef':colors[c]||'#a6bcd0',planned?.8:!selected||selected===c?.9:.3,planned?'plan':'record',x.id,a)}}
+  for(const g of groups){const lanes=[],assigned=[];for(const item of g.items){let i=lanes.findIndex(v=>v<=item.a);if(i<0)i=lanes.length;lanes[i]=item.b;assigned.push([item,i])}const origin=planned?205:51,w=(planned?101:139)/lanes.length;for(const [{x,a,b},i] of assigned){let span=1;while(i+span<lanes.length&&!assigned.some(([other,j])=>j===i+span&&other.a<b&&a<other.b))span++;const c=x.category||'Other / review';block(x.name,a,b,origin+i*w,Math.max(1,w*span-2),planned?'#78b8ef':colors[c]||'#a6bcd0',planned?.8:!selected||selected===c?.9:.8,planned?'plan':'record',x.id,a,!planned&&selected===c)}}
  }
  lanesFor(d.recorded,false);lanesFor(d.plans.filter(x=>!['cancelled','skipped'].includes(x.status)),true);if(d.at>=left&&d.at<right){let y=27+(d.at-left)/span*mapHeight;svg+='<line x1="45" x2="310" y1="'+y+'" y2="'+y+'" stroke="#d6ac62" stroke-width="2"/>'}svg+='</svg>';
  const unionInPeriod=intervals=>{let total=0,end=left;for(const [a,b] of intervals.map(([a,b])=>[Math.max(left,a),Math.min(right,b)]).filter(([a,b])=>b>a).sort((x,y)=>x[0]-y[0])){total+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}return total};

@@ -50,6 +50,8 @@ The [Review distribution comparison](../../design/today/current/v1-comparison-re
 
 Timeline's short-interval alternative now displays seconds and a short duration for sub-minute records, plans and gaps, with no change to stored precision or map geometry. Its dedicated browser fixture covers 30-second and sub-second entries, live details, keyboard, contrast and reduced viewport heights in both themes; the clock-change fixture also checks repeated local times. [Dark](../../design/today/current/v1-timeline-short-items-dark.png) · [light](../../design/today/current/v1-timeline-short-items-light.png). This closes that specific browser evidence gap; the complete Timeline visual and browser gates remain partial.
 
+The [selected-category comparison](../../design/today/current/v1-comparison-timeline-selected.png) shows the corrected Timeline highlight. Browser checks measure the actual blended category, gap and plan label contrast in both themes and verify unchanged geometry; full Timeline visual and browser gates remain partial.
+
 ## Today
 
 | Subsection | Visual accuracy | Functional and integration state | Testing / acceptance still required |
