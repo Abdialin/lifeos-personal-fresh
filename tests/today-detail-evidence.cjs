@@ -163,6 +163,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       await page.locator('#apPage1 svg [data-ap-detail="gap"]').first().click();
       assert((await page.locator('#caDialogBody').innerText()).includes('Unlogged / unknown'));
       await page.locator('#loCADialog [data-ca-gap]').click();
+      assert.equal(await page.locator('#caDialogTitle').innerText(),'Add activity');assert.equal(await page.locator('[data-ca-save-past]').innerText(),'Save activity');
       assert((await page.locator('#caGapContext').innerText()).includes('Before:'));
       assert((await page.locator('#caDialogBody').innerText()).includes('Existing activities cannot be overlapped'));
       assert((await page.locator('#caGapSummary').innerText()).includes('Remaining unlogged'));
@@ -202,6 +203,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       await assertSheetSizes(['#caPastName', '#caPastStart', '#caPastEnd', ...compactTimes, '#caPastCategory', '#caPastNotes', '[data-ca-save-past]'], theme + ' gap');
       if(await page.locator('#caGapAdvanced').count())await page.locator('#caGapAdvanced summary').click();
       await capture('gap-' + theme);
+      if(process.env.TODAY_GAP_HEADING_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-gap-heading-'+theme+'.png'})}
       if (theme === 'light') {
         await expandGap();
         await page.locator('#caPastName').fill('Synthetic attempt'); await page.locator('#caPastEnd').fill(await page.locator('#caPastStart').inputValue());

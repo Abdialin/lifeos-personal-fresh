@@ -1181,6 +1181,7 @@ window.lifeosTrackOpenGap=function(gap){
  const notesLabel=dialogBody.querySelector('label[for="caPastNotes"]');notesLabel.before(categoryLabel,category);
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
  summaryAnchor.after(summary);$('caPastNotes').rows=1;refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'));updateGapSummary();
+ $('caDialogTitle').textContent='Add activity';dialogBody.querySelector('[data-ca-save-past]').textContent='Save activity';
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
  addGapModes();
  gapDraftBaseline=gapDraft();syncTodayModalNavigation();
