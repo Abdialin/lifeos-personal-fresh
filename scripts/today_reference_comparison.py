@@ -29,6 +29,7 @@ SECTIONS = {
     "agenda-current": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-current-dark.png", "v1-agenda-current-light.png"),
     "agenda-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-icons-dark.png", "v1-agenda-icons-light.png"),
     "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-rich-populated-review-dark.png", "v1-rich-populated-review-light.png"),
+    "review-summary": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-summary-dark.png", "v1-review-summary-light.png"),
     "review-takeaways": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-takeaways-dark.png", "v1-review-takeaways-light.png"),
     "timeline-compact": ("reference/Timeline.png", None, "v1-timeline-inline-dark.png", "v1-timeline-inline-light.png"),
     "activity-details": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-date-dark.png", "v1-detail-date-light.png"),

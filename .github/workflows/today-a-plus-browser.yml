@@ -38,7 +38,7 @@ jobs:
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
-      - run: TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: node tests/today-compact-header.cjs
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
@@ -122,6 +122,8 @@ jobs:
             docs/design/today/current/v1-comparison-overview-compact.png
             docs/design/today/current/v1-agenda-icons-*.png
             docs/design/today/current/v1-comparison-agenda-icons.png
+            docs/design/today/current/v1-review-summary-*.png
+            docs/design/today/current/v1-comparison-review-summary.png
             docs/design/today/current/v1-activity-identity-*.png
             docs/design/today/current/v1-agenda-current-*.png
             docs/design/today/current/v1-agenda-activation-*.png
