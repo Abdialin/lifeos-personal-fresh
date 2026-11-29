@@ -122,6 +122,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
     await page.locator('#caDialogBody [data-ca-today-record="main"]').click();
     await page.waitForFunction(() => document.body.dataset.lifeosView === 'tracking');
+    assert.equal(await page.locator('#loCADialog .ca-x').getAttribute('aria-label'),'Close','Track sheets retain their normal close control');
     assert((await page.locator('#caDialogBody').innerText()).includes('Ongoing study'));
     assert(await page.locator('#caDialogBody [data-ca-act="pause"][data-ca-id="main"]').isVisible(), 'The active detail leads to its own Track controls');
     await close(); await page.locator('#lifeosNavigation [data-view="dashboard"]').click();
@@ -208,7 +209,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
         await assertContrast([['#caPastError', '#loCADialog .ca-sheet']]);
       }
       if (theme === 'dark') { await page.keyboard.press('Escape'); await page.locator('#loCADialog').waitFor({ state: 'hidden' }); }
-      else await close();
+      else {await page.locator('#loCADialog .ca-x').click();const discard=page.getByRole('dialog',{name:'Discard unsaved changes?'});await discard.waitFor({state:'visible'});await discard.getByRole('button',{name:'Discard changes'}).click();await page.locator('#loCADialog').waitFor({state:'hidden'});}
       if (theme === 'light') await page.locator('#todayAPlus .ap-header button').click();
     }
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Inspection must not change records or notes');

@@ -264,9 +264,9 @@ function build(){
   else if(status)status.textContent='Alert settings saved.';
  });
 
- dialog.addEventListener('click',event=>{if(event.target===dialog)closeDialog()});
+ dialog.addEventListener('click',event=>{if(event.target===dialog)closeTodaySheetSafely()});
  dialog.addEventListener('keydown',event=>{
-  if(event.key==='Escape'){closeDialog();return}
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeTodaySheetSafely();return}
   const tab=event.target.closest('[data-ca-today-tab]');
   if(tab&&['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){
    const tabs=Array.from(dialog.querySelectorAll('[data-ca-today-tab]')),current=tabs.indexOf(tab);
@@ -867,8 +867,10 @@ function openDialog(title,subtitle,content){
  previousFocus=document.activeElement;
  $('caDialogTitle').textContent=title;
  $('caDialogSubtitle').textContent=subtitle||'';
+ if(subtitle)dialog.setAttribute('aria-describedby','caDialogSubtitle');else dialog.removeAttribute('aria-describedby');
  dialogBody.innerHTML=content;
  dialog.hidden=false;document.body.classList.add('lo-ca-modal-open');
+ dialog.querySelector('.ca-x').setAttribute('aria-label','Close');
  dialog.querySelector('.ca-x').focus();
 }
 function closeDialog(){
@@ -893,6 +895,7 @@ function updateTodayModalNavHeight(nav){
 }
 function syncTodayModalNavigation(){
  const nav=$('lifeosNavigation'),eligible=dialog&&!dialog.hidden&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard'&&window.matchMedia('(max-width:750px)').matches;
+ const back=dialog?.querySelector('.ca-x');if(back)back.setAttribute('aria-label',eligible?'Back to Today':'Close');
  if(!eligible||!nav){restoreTodayModalNavigation();return}
  if(!dialog.contains(nav)){if(!nav.parentNode)return;navAnchor=document.createComment('LifeOS navigation position');nav.parentNode.insertBefore(navAnchor,nav);dialog.append(nav)}
  updateTodayModalNavHeight(nav);
@@ -914,6 +917,9 @@ function requestTodayTransition(action){
  }
  const version=dialogVersion,focus=document.activeElement;transitionPending=true;
  Promise.resolve().then(()=>confirm()).then(allowed=>{if(version!==dialogVersion||dialog.hidden)return;if(allowed)action();else if(focus?.isConnected)focus.focus({preventScroll:true})}).catch(()=>{if(version===dialogVersion&&!dialog.hidden){let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}message.textContent='Could not open confirmation. Your entry is still here.'}}).finally(()=>{transitionPending=false});
+}
+function closeTodaySheetSafely(){
+ if(dialog&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard'&&window.matchMedia('(max-width:750px)').matches)requestTodayTransition(()=>closeDialog());else closeDialog();
 }
 function gapContext(gap,day){
  let before=day.recorded.filter(x=>x.b<=gap.a).sort((x,y)=>y.b-x.b)[0];
@@ -1505,7 +1511,7 @@ async function handleDialogClick(event){
  }
  const gapButton=event.target.closest('[data-ca-gap]');
  if(gapButton){const [a,b]=gapButton.dataset.caGap.split(':').map(Number);if(!window.lifeosTrackOpenGap({a,b}))dialogBody.insertAdjacentHTML('beforeend','<p class="ca-inline-error">This interval changed. Select a remaining gap again.</p>');return}
- if(event.target.closest('[data-ca-close]')){closeDialog();return}
+ const close=event.target.closest('[data-ca-close]');if(close){if(close.classList.contains('ca-x'))closeTodaySheetSafely();else closeDialog();return}
  const sheetBack=event.target.closest('[data-ca-sheet]');
  if(sheetBack){sheet(sheetBack.dataset.caSheet,sheetBack.dataset.caId,sheetBack.dataset.caDayKey);return}
  if(event.target.closest('[data-ca-distraction-history]')){

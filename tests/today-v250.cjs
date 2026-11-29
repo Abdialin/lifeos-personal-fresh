@@ -96,7 +96,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   assert(await page.evaluate(g=>window.lifeosTodayAPlusAction('gap',g.a+':'+g.b),selected));
   // Another manual entry consumes part of the selected interval while the form remains open.
   await page.evaluate(({a})=>{const f=document.getElementById('pastForm');const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};document.getElementById('pastName').value='Concurrent edit';document.getElementById('pastStart').value=local(a);document.getElementById('pastEnd').value=local(a+60000);f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));},selected);
-  await page.locator('#caPastName').fill('Stale attempt');await page.locator('[data-ca-save-past]').click();assert((await page.locator('#caPastError').innerText()).includes('changed'));await close();
+  await page.locator('#caPastName').fill('Stale attempt');await page.locator('[data-ca-save-past]').click();assert((await page.locator('#caPastError').innerText()).includes('changed'));await close();await page.getByRole('dialog',{name:'Discard unsaved changes?'}).getByRole('button',{name:'Discard changes'}).click();await page.locator('#loCADialog').waitFor({state:'hidden'});
   d=await snap();const full=d.gaps.find(g=>g.a===Date.parse('2026-11-24T12:01:00+01:00')&&g.b===Date.parse('2026-11-24T15:00:00+01:00'));assert(full);
   assert(await page.evaluate(g=>window.lifeosTodayAPlusAction('gap',g.a+':'+g.b),full));await confirmSave('Full interval');await close();
   await page.locator('#apTab1').click();await page.locator('[data-ap-live-period="1"]').click();
