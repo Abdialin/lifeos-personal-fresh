@@ -18,6 +18,8 @@ The same fixture checks the inline category control's accessible name, contrast 
 
 `tests/today-timeline-clock-change.cjs` checks intercepted synthetic activity and plan records on 23-, 24-, 24.5- and 25-hour local days. It covers first/second repeated clock labels, the accessible item list, individual details, proportional elapsed-time geometry, axis label spacing, the missing spring hour, read-only inspection and selected contrast/viewport checks in both themes. The synthetic [comparison](design/today/current/v1-comparison-timeline-clock-change.png) is browser evidence; it does not certify native Android behavior or the complete Timeline visual gate.
 
+`tests/today-midnight-coverage.cjs` opens empty and overnight-running synthetic workspaces at the exact start of ordinary, spring and autumn local days. It checks startup, six-section navigation, undefined elapsed-time coverage, the transition after one second, local-day reconciliation, the running session and reload without modifying saved records. [Empty dark](design/today/current/v1-midnight-coverage-dark.png) / [light](design/today/current/v1-midnight-coverage-light.png) and [overnight dark](design/today/current/v1-midnight-overnight-dark.png) / [light](design/today/current/v1-midnight-overnight-light.png) are browser captures, not native-device verification.
+
 `tests/today-overview-quick-layout.cjs` checks seven synthetic Overview shortcuts in dark and light themes at 320–412 browser pixels and a 460-pixel height. It verifies readable unsplit labels across several font fallbacks, icon and text contrast, 44-pixel targets, hit testing, visible keyboard focus, no horizontal overflow, compact row count and navigation from an icon without changing records. The [scrolled comparison](design/today/current/v1-comparison-overview-quick.png) and [320-pixel dark](design/today/current/v1-overview-quick-dark-320.png) / [light](design/today/current/v1-overview-quick-light-320.png) captures do not establish full Overview or native-device acceptance.
 
 `tests/today-overview-live-category.cjs` checks an explicitly classified running activity against Track’s icon, a paused overnight unknown activity, an explicit category correction, icon stroke contrast, mobile widths, reduced height and both themes. It checks the timer, running or paused status and actual start remain readable, and that an overnight start retains its date and accessible description. Captures wait for the duplicate floating timer to clear; the [comparison](design/today/current/v1-comparison-overview-live-category.png) remains partial against the supplied Overview. Inspection is read-only; the category change is an explicit synthetic test action.
@@ -55,6 +57,7 @@ node tests/today-a-plus-browser.cjs
 node tests/today-a-plus-integration.cjs
 node tests/today-v250.cjs
 TODAY_CLOCK_CHANGE_CAPTURE=1 node tests/today-timeline-clock-change.cjs
+TODAY_MIDNIGHT_CAPTURE=1 node tests/today-midnight-coverage.cjs
 node tests/today-v250-colors.cjs
 node tests/today-v250-precision.cjs
 TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
