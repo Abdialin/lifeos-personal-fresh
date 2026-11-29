@@ -33,29 +33,78 @@ function exactDuration(ms){
  if(ms>0&&n===0)return '<1s';
  return [hours?hours+'h':'',minutes?minutes+'m':'',seconds||(!hours&&!minutes)?String(seconds)+'s':''].filter(Boolean).join(' ');
 }
+function gapOffsetLabel(value){
+ const minutes=-new Date(value).getTimezoneOffset(),sign=minutes<0?'-':'+',absolute=Math.abs(minutes);
+ return 'UTC'+sign+String(Math.floor(absolute/60)).padStart(2,'0')+':'+String(absolute%60).padStart(2,'0');
+}
+function gapClockChangeDay(day){return !!day&&(day.end-day.start!==86400000||new Date(day.start).getTimezoneOffset()!==new Date(day.end-1).getTimezoneOffset())}
+function gapClock(value,seconds,showOffset){return new Date(value).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})})+(showOffset?' '+gapOffsetLabel(value):'')}
+// A local datetime can occur twice when clocks go back, or not at all when
+// they go forward. Never silently substitute the browser's preferred offset.
+function gapLocalOccurrences(value){
+ if(!value)return [];
+ const parsed=new Date(value),at=parsed.getTime();if(!Number.isFinite(at))return [];
+ try{if(!localInput(at).startsWith(value))return []}catch(_){return []}
+ const day=new Date(at);day.setHours(0,0,0,0);const offsets=new Set();
+ for(let n=-48;n<=96;n++)offsets.add(new Date(day.getTime()+n*1800000).getTimezoneOffset());
+ const current=parsed.getTimezoneOffset(),matches=[];
+ for(const offset of offsets){const candidate=at+(offset-current)*60000;try{if(localInput(candidate).startsWith(value))matches.push(candidate)}catch(_){}}
+ return [...new Set(matches)].sort((a,b)=>a-b);
+}
+function gapOccurrenceId(id){return id==='caPastStart'?'caGapStartOccurrence':'caGapEndOccurrence'}
+function refreshGapOccurrence(input){
+ if(!selectedGap||!input||!['caPastStart','caPastEnd'].includes(input.id))return;
+ const id=gapOccurrenceId(input.id),wrapperId=id+'Wrap',options=gapLocalOccurrences(input.value);let wrapper=$(wrapperId);
+ if(options.length<2){wrapper?.remove();return}
+ if(!wrapper){
+  wrapper=e('div','ca-gap-occurrence');wrapper.id=wrapperId;
+  const label=e('label','ca-form-label',input.id==='caPastStart'?'Start time occurrence':'End time occurrence');label.htmlFor=id;
+  const select=e('select','ca-input');select.id=id;select.required=true;
+  wrapper.append(label,select);input.after(wrapper);
+ }
+ const select=$(id);if(select.dataset.localValue===input.value)return;
+ select.replaceChildren();select.add(new Option('Choose an occurrence',''));
+ options.forEach((value,index)=>select.add(new Option((index===0?'First occurrence':index===1?'Second occurrence':'Occurrence '+(index+1))+' · '+gapOffsetLabel(value),String(value))));
+ select.dataset.localValue=input.value;select.value='';
+ if(!input.dataset.gapEdited&&input.value===input.dataset.gapInitial){
+  const original=Number(input.dataset.gapExact),match=options.find(value=>new Date(value).getTimezoneOffset()===new Date(original).getTimezoneOffset());
+  if(match!==undefined)select.value=String(match);
+ }
+}
+function missingGapOccurrence(){return ['caGapStartOccurrence','caGapEndOccurrence'].some(id=>$(id)&&!$(id).value)}
 function gapInputTime(id){
  const input=$(id);if(!input?.value)return NaN;
- return !input.dataset.gapEdited&&input.value===input.dataset.gapInitial?Number(input.dataset.gapExact):new Date(input.value).getTime();
+ const options=gapLocalOccurrences(input.value),untouched=!input.dataset.gapEdited&&input.value===input.dataset.gapInitial;
+ if(!options.length)return NaN;
+ if(options.length===1)return untouched?Number(input.dataset.gapExact):options[0];
+ const choice=$(gapOccurrenceId(id)),selected=choice?.value?Number(choice.value):NaN;
+ if(!Number.isFinite(selected)||!options.includes(selected))return NaN;
+ if(!untouched)return selected;
+ const original=Number(input.dataset.gapExact),originalChoice=options.find(value=>new Date(value).getTimezoneOffset()===new Date(original).getTimezoneOffset());
+ return Number.isFinite(original)&&originalChoice!==undefined?original+selected-originalChoice:NaN;
 }
 function syncGapTime(input){
  if(!selectedGap)return false;
+ if(['caGapStartOccurrence','caGapEndOccurrence'].includes(input.id)){updateGapSummary();return true}
  const fullId=input.id==='caGapStartTime'?'caPastStart':input.id==='caGapEndTime'?'caPastEnd':null;
  if(fullId){
   const full=$(fullId);if(!full)return true;
   const date=full.value.slice(0,10)||selectedGap.simpleDate;
-  full.value=input.value?date+'T'+input.value:'';full.dataset.gapEdited='1';updateGapSummary();return true;
+  full.value=input.value?date+'T'+input.value:'';full.dataset.gapEdited='1';refreshGapOccurrence(full);updateGapSummary();return true;
  }
  const compactId=input.id==='caPastStart'?'caGapStartTime':input.id==='caPastEnd'?'caGapEndTime':null;
  if(compactId){
   const compact=$(compactId);if(compact)compact.value=input.value.split('T')[1]||'';
-  input.dataset.gapEdited='1';updateGapSummary();return true;
+  input.dataset.gapEdited='1';refreshGapOccurrence(input);updateGapSummary();return true;
  }
  return false;
 }
 function updateGapSummary(){
  const summary=$('caGapSummary');if(!selectedGap||!summary)return;
  const a=gapInputTime('caPastStart'),b=gapInputTime('caPastEnd');
- if(!Number.isFinite(a)||!Number.isFinite(b)||a>=b||a<selectedGap.a||b>selectedGap.b){summary.textContent='Choose a start and end within the selected unlogged interval.';return}
+ if(missingGapOccurrence()){summary.textContent='This local time occurs twice. Choose its first or second occurrence.';return}
+ if(!Number.isFinite(a)||!Number.isFinite(b)){summary.textContent='Choose valid local times; some times do not exist when clocks change.';return}
+ if(a>=b||a<selectedGap.a||b>selectedGap.b){summary.textContent='Choose a start and end within the selected unlogged interval.';return}
  summary.textContent='Recording '+exactDuration(b-a)+' · Remaining unlogged '+exactDuration((selectedGap.b-selectedGap.a)-(b-a));
 }
 function activeSessions(){
@@ -900,7 +949,7 @@ function syncTodayModalNavigation(){
  if(!dialog.contains(nav)){if(!nav.parentNode)return;navAnchor=document.createComment('LifeOS navigation position');nav.parentNode.insertBefore(navAnchor,nav);dialog.append(nav)}
  updateTodayModalNavHeight(nav);
 }
-function gapDraft(){return JSON.stringify(['caPastName','caPastStart','caPastEnd','caPastNotes','caPastCategory','caGapStartTime','caGapEndTime'].map(id=>$(id)?.value??null))}
+function gapDraft(){return JSON.stringify(['caPastName','caPastStart','caPastEnd','caPastNotes','caPastCategory','caGapStartTime','caGapEndTime','caGapStartOccurrence','caGapEndOccurrence'].map(id=>$(id)?.value??null))}
 function todayDraftDirty(){
  if(!dialog||dialog.hidden)return false;
  if(dialog.dataset.caContext==='gap'&&gapDraftBaseline!==null&&$('caPastName'))return gapDraft()!==gapDraftBaseline;
@@ -973,7 +1022,8 @@ window.lifeosTrackOpenGap=function(gap){
  const d=window.lifeosTodayAPlusSnapshot(Date.now(),gap.a);
  const {before,after}=gapContext(gap,d);
  const context=e('p','ca-editor-footnote');context.id='caGapContext';
- const time=v=>new Date(v).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ const clockChangeDay=gapClockChangeDay(d);
+ const time=v=>gapClock(v,gap.b-gap.a<60000,clockChangeDay);
  context.textContent='Unlogged '+time(gap.a)+'–'+time(gap.b)+' · Before: '+(before?.name||'Start of day')+' · After: '+(after?.name||(gap.b>=d.end?'End of day':'Now'));
  const guidance=dialogBody.querySelector('.ca-editor-footnote');
  if(guidance)guidance.textContent='Choose times within this unlogged interval. Existing activities cannot be overlapped.';
@@ -989,7 +1039,7 @@ window.lifeosTrackOpenGap=function(gap){
  const startLocal=localInput(gap.a),endLocal=localInput(gap.b),sameOccurrence=value=>Math.floor(new Date(localInput(value).slice(0,19)).getTime()/1000)===Math.floor(value/1000);
  const offset=new Date(gap.a).getTimezoneOffset();let stableOffset=new Date(gap.b).getTimezoneOffset()===offset;
  for(let at=gap.a+60000;stableOffset&&at<gap.b;at+=60000)stableOffset=new Date(at).getTimezoneOffset()===offset;
- const compact=startLocal.slice(0,10)===endLocal.slice(0,10)&&stableOffset&&sameOccurrence(gap.a)&&sameOccurrence(gap.b);
+ const compact=!clockChangeDay&&startLocal.slice(0,10)===endLocal.slice(0,10)&&stableOffset&&sameOccurrence(gap.a)&&sameOccurrence(gap.b);
  let summaryAnchor=$('caPastEnd');
  if(compact){
   selectedGap.simpleDate=startLocal.slice(0,10);
@@ -1006,7 +1056,7 @@ window.lifeosTrackOpenGap=function(gap){
  for(const name of activityCategories())category.add(new Option(name,name));
  const notesLabel=dialogBody.querySelector('label[for="caPastNotes"]');notesLabel.before(categoryLabel,category);
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
- summaryAnchor.after(summary);$('caPastNotes').rows=1;updateGapSummary();
+ summaryAnchor.after(summary);$('caPastNotes').rows=1;refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'));updateGapSummary();
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
  addGapModes();
  gapDraftBaseline=gapDraft();syncTodayModalNavigation();
@@ -1086,7 +1136,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const [a,b]=String(key).split(':').map(Number);
   if(!window.lifeosTodayAPlusGapValid?.({a,b},a,b))return false;
   const {before,after}=gapContext({a,b},d);
-  content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',time(a,b-a<60000))+line('End',time(b,b-a<60000))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');
+  const gapTime=value=>time(value,b-a<60000)+(ordinaryDay?'':' · '+offset(value));
+  content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',gapTime(a))+line('End',gapTime(b))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
   openDialog('Unlogged interval','Review this time without assigning a category.',dateNavigation+content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
@@ -1643,6 +1694,12 @@ async function handleDialogClick(event){
   const original=$('pastForm'),name=$('caPastName')?.value.trim()||'';
   const startString=$('caPastStart')?.value||'',endString=$('caPastEnd')?.value||'';
   const start=selectedGap?gapInputTime('caPastStart'):new Date(startString).getTime(),end=selectedGap?gapInputTime('caPastEnd'):new Date(endString).getTime();
+  if(selectedGap&&missingGapOccurrence()){
+   if(error)error.textContent='This local time occurs twice. Choose its first or second occurrence.';return;
+  }
+  if(selectedGap&&(!Number.isFinite(start)||!Number.isFinite(end))){
+   if(error)error.textContent='Choose valid local times; some times do not exist when clocks change.';return;
+  }
   if(!name||name.length>80||!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end>Date.now()){
    if(error)error.textContent='Enter an activity name and valid past start/end times. The end must not be in the future.';
    return;
@@ -1684,10 +1741,13 @@ async function handleDialogClick(event){
    const hist=$('caHistory');if(hist)delete hist.dataset.caSignature;
    renderHistory();renderReview();
    const dateKey=localKey(new Date(start));
-   const remaining=selectedGap?window.lifeosTodayAPlusSnapshot(Date.now(),selectedGap.a).gaps.map(g=>({a:Math.max(g.a,selectedGap.a),b:Math.min(g.b,selectedGap.b)})).filter(g=>g.b>g.a):[];
-   dialogBody.innerHTML='<div class="ca-past-success"><span aria-hidden="true">✓</span><strong>Activity saved</strong><p>'+htmlEscape(name)+' · '+htmlEscape(durationLabel(end-start))+'</p></div>'
+   const remainingDay=selectedGap?window.lifeosTodayAPlusSnapshot(Date.now(),selectedGap.a):null;
+   const remaining=remainingDay?remainingDay.gaps.map(g=>({a:Math.max(g.a,selectedGap.a),b:Math.min(g.b,selectedGap.b)})).filter(g=>g.b>g.a):[];
+   const gapDuration=value=>value>0&&value<60000?exactDuration(value):durationLabel(value);
+   const remainingLabel=g=>{const seconds=g.b-g.a<60000,showOffset=gapClockChangeDay(remainingDay);return gapClock(g.a,seconds,showOffset)+'–'+gapClock(g.b,seconds,showOffset)+(seconds?' · '+gapDuration(g.b-g.a):'')};
+   dialogBody.innerHTML='<div class="ca-past-success"><span aria-hidden="true">✓</span><strong>Activity saved</strong><p>'+htmlEscape(name)+' · '+htmlEscape(gapDuration(end-start))+'</p></div>'
      +'<button type="button" class="ca-sheet-primary" data-ca-view-past="'+htmlEscape(dateKey)+'">View in History</button>'
-     +(remaining.length?'<p class="ca-editor-footnote">Remaining unlogged in the selected interval: '+htmlEscape(durationLabel(remaining.reduce((n,g)=>n+g.b-g.a,0)))+'</p>'+remaining.map(g=>'<button type="button" class="ca-sheet-secondary" data-ca-gap="'+g.a+':'+g.b+'">Log remaining '+htmlEscape(new Date(g.a).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))+'–'+htmlEscape(new Date(g.b).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}))+'</button>').join(''):'')
+     +(remaining.length?'<p class="ca-editor-footnote">Remaining unlogged in the selected interval: '+htmlEscape(gapDuration(remaining.reduce((n,g)=>n+g.b-g.a,0)))+'</p>'+remaining.map(g=>'<button type="button" class="ca-sheet-secondary" data-ca-gap="'+g.a+':'+g.b+'">Log remaining '+htmlEscape(remainingLabel(g))+'</button>').join(''):'')
      +'<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
   }catch(ex){
    if(error)error.textContent='Unable to confirm this activity was saved. '+String(ex?.message||ex);

@@ -24,6 +24,7 @@ jobs:
       - run: TODAY_CLOCK_CHANGE_CAPTURE=1 node tests/today-timeline-clock-change.cjs
       - run: TODAY_MIDNIGHT_CAPTURE=1 node tests/today-midnight-coverage.cjs
       - run: TODAY_OVERLAP_CAPTURE=1 node tests/today-overlap-grouping.cjs
+      - run: TODAY_ATTENTION_CAPTURE=1 node tests/today-review-attention.cjs
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
       - run: node tests/today-category-stale.cjs
@@ -31,12 +32,13 @@ jobs:
       - run: node tests/today-plan-status.cjs
       - run: node tests/today-v250-precision.cjs
       - run: TODAY_GAP_COMPACT_CAPTURE=1 node tests/today-gap-compact.cjs
+      - run: TODAY_GAP_DST_CAPTURE=1 node tests/today-gap-dst-choice.cjs
       - run: TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
       - run: node tests/today-timeline-now-hit.cjs
-      - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
+      - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
@@ -167,11 +169,16 @@ jobs:
             docs/design/today/current/v1-detail-date-*.png
             docs/design/today/current/v1-modal-nav-*.png
             docs/design/today/current/v1-gap-compact-*.png
+            docs/design/today/current/v1-gap-occurrence-*.png
             docs/design/today/current/v1-gap-modes-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
             docs/design/today/current/v1-review-takeaways-*.png
             docs/design/today/current/v1-review-routine-identity-*.png
             docs/design/today/current/v1-review-overlap-grouped-*.png
+            docs/design/today/current/v1-review-attention-*.png
+            docs/design/today/current/v1-improve-gap-*.png
+            docs/design/today/current/v1-improve-clock-gap-*.png
+            docs/design/today/current/v1-improve-clock-detail-*.png
             docs/design/today/current/v1-activity-averages-*.png
             docs/design/today/current/v1-review-inline-averages-*.png
             docs/design/today/current/v1-comparison-review-inline-averages.png
