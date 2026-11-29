@@ -1270,12 +1270,17 @@ function revealTodayCategorySave(){
  const select=$('caTodayCategory'),save=select?.closest('.ca-today-category-row')?.querySelector('[data-ca-category-save]');
  if(!select||select.disabled||!save)return;save.hidden=false;syncTodayCategoryLayout();
 }
+function showTodayGapUnavailable(){
+ openDialog('Unlogged interval unavailable','No activity was saved.','<p class="ca-editor-footnote" role="status">Unable to verify this interval. Try again after the Timeline refreshes. No activity was saved by this selection.</p><button type="button" class="ca-sheet-primary" data-ca-close>Close</button>');
+ dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
+}
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();
- if(!dialog||typeof window.lifeosTodayAPlusSnapshot!=='function')return false;
+ if(!dialog)return false;
+ if(typeof window.lifeosTodayAPlusSnapshot!=='function')return kind==='gap'?showTodayGapUnavailable():false;
  const selectionAt=kind==='gap'?Number(String(key).split(':')[0]):kind==='active'?Date.now():Number(at);
- const d=window.lifeosTodayAPlusSnapshot(Date.now(),Number.isFinite(selectionAt)?selectionAt:Date.now());
+ let d;try{d=window.lifeosTodayAPlusSnapshot(Date.now(),Number.isFinite(selectionAt)?selectionAt:Date.now())}catch(error){if(kind==='gap')return showTodayGapUnavailable();throw error}
  const time=(v,seconds=false)=>new Date(v).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})});
  const line=(label,value,title='')=>'<div class="ca-record-detail"><span>'+htmlEscape(label)+'</span><strong'+(title?' title="'+htmlEscape(title)+'"':'')+'>'+htmlEscape(value)+'</strong></div>';
  // The status is a saved fact, not an editable completion control. Only
@@ -1305,10 +1310,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const [a,b]=String(key).split(':').map(Number);
   let gapValid=null;
   try{if(typeof window.lifeosTodayAPlusGapValid==='function')gapValid=window.lifeosTodayAPlusGapValid({a,b},a,b)}catch(_){}
-  if(typeof gapValid!=='boolean'){
-   openDialog('Unlogged interval unavailable','No activity was saved.','<p class="ca-editor-footnote" role="status">Unable to verify this interval. Try again after the Timeline refreshes. No activity was saved by this selection.</p><button type="button" class="ca-sheet-primary" data-ca-close>Close</button>');
-   dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
-  }
+  if(typeof gapValid!=='boolean')return showTodayGapUnavailable();
   if(!gapValid){
    // Limit suggestions to the original selection and keep the exact bounds.
    // Opening any suggestion runs the same fresh-boundary check again.
