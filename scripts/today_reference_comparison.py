@@ -16,6 +16,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
     "overview": ("reference/Overview.png", None, "v1-rich-populated-overview-dark.png", "v1-rich-populated-overview-light.png"),
+    "overview-quick": ("reference/Overview.png", None, "v1-overview-quick-dark.png", "v1-overview-quick-light.png"),
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),
     "timeline-clock-change": ("reference/Timeline.png", None, "v1-timeline-clock-change-dark.png", "v1-timeline-clock-change-light.png"),
@@ -40,7 +41,7 @@ def main():
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"review-takeaways", "timeline-accounting"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "review-takeaways", "timeline-accounting"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:
