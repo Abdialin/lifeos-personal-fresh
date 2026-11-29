@@ -364,6 +364,7 @@ function build(){
   requestTodayTransition(()=>{closeDialog();if(button.isConnected)button.click()});
  },true);
  window.addEventListener('resize',syncTodayModalNavigation);
+ window.addEventListener('resize',syncTodayCategoryLayout);
  new ResizeObserver(()=>updateTodayModalNavHeight(nav)).observe(nav);
  shell.addEventListener('click',handleClick);
  // Handle manual entry before legacy document-level bubbling handlers.
@@ -408,6 +409,7 @@ function build(){
  });
  dialog.addEventListener('change',event=>{
   if(syncGapTime(event.target))return;
+  if(event.target.id==='caTodayCategory'){syncTodayCategoryLayout();return}
   if(event.target.id==='caMoveOccurrence'){refreshTodayMove();return}
   if(event.target.id==='caLimitActivity'){syncTimerForm();return}
   if(event.target.id==='caLimitAction'){updateTimerSave();return}
@@ -1222,6 +1224,17 @@ function showActivityIdentityReview(issue,context){
  dialog.dataset.caContext=context;
  if(context==='details')syncTodayModalNavigation();
 }
+function syncTodayCategoryLayout(){
+ const select=$('caTodayCategory'),row=select?.closest('.ca-today-category-row'),full=$('caTodayCategoryFull');
+ if(!select||!row||!full||!select.getClientRects().length)return;
+ const text=select.selectedOptions[0]?.textContent||'';full.textContent=text;full.hidden=true;row.classList.remove('ca-today-category-wrap');
+ const style=getComputedStyle(select),canvas=document.createElement('canvas'),context=canvas.getContext('2d');
+ if(!context){row.classList.add('ca-today-category-wrap');full.hidden=false;return}
+ context.font=[style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].join(' ');
+ const needed=context.measureText(text).width+(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0)+24;
+ if(needed>select.clientWidth+1)row.classList.add('ca-today-category-wrap');
+ if(needed>select.clientWidth+1)full.hidden=false;
+}
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();
@@ -1243,7 +1256,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const selectedDay=new Date(d.start),today=new Date();today.setHours(0,0,0,0);
  const shifted=amount=>{const date=new Date(selectedDay);date.setDate(date.getDate()+amount);return date};
  const dateButton=(date,label,text,extra='')=>'<button type="button" data-ca-today-date="'+localKey(date)+'" '+extra+' aria-label="'+htmlEscape(label+' · '+date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'" '+(date.getTime()>today.getTime()?'disabled':'')+'>'+text+'</button>';
- const dateNavigation='<nav class="ca-today-date" id="caTodayDateNavigation" aria-label="Open a Timeline day">'+dateButton(shifted(-1),'Open previous day in Timeline','‹')+dateButton(selectedDay,'Open this day in Timeline','<span aria-hidden="true">▦</span> Timeline · '+htmlEscape(selectedDay.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),'data-ca-today-date-current')+dateButton(shifted(1),'Open next day in Timeline','›','data-ca-today-next')+'</nav>';
+ const fullDay=htmlEscape(selectedDay.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),shortDay=htmlEscape(selectedDay.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
+ const dateNavigation='<nav class="ca-today-date" id="caTodayDateNavigation" aria-label="Open a Timeline day">'+dateButton(shifted(-1),'Open previous day in Timeline','‹')+dateButton(selectedDay,'Open this day in Timeline','<span aria-hidden="true">▦</span> <span class="ca-today-date-wide">Timeline · '+fullDay+'</span><span class="ca-today-date-narrow">Timeline · '+shortDay+'</span>','data-ca-today-date-current')+dateButton(shifted(1),'Open next day in Timeline','›','data-ca-today-next')+'</nav>';
  const tabbed=(name,category,summary,details,noteContent,overlap,actions,identityAction='')=>{
   const identity='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(summary)+'</small></div>'+identityAction+'</div>';
   const tabs='<div class="ca-today-tabs" role="tablist" aria-label="Activity information">'+[['details','Details'],['notes','Notes'],['overlap','Overlap']].map(([id,label],i)=>'<button type="button" id="caTodayTab-'+id+'" role="tab" data-ca-today-tab="'+id+'" aria-selected="'+(i===0)+'" aria-controls="caTodayPanel-'+id+'" tabindex="'+(i===0?'0':'-1')+'">'+label+'</button>').join('')+'</div>';
@@ -1300,7 +1314,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
  const categorySave=!planned&&original&&!locked?'<button type="button" class="ca-today-category-save" aria-label="Save category" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save</button>':'';
- const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>'+categorySave+'</div>';
+ const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>'+categorySave+'<small id="caTodayCategoryFull" class="ca-today-category-full" aria-hidden="true" hidden></small></div>';
  content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':'Interval start',a,b-a<60000)+intervalLine(planned?'End':'Interval end',b,b-a<60000)+line(planned?'Duration':'Interval duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
  if(!planned&&original){
   const facts=historyRecordFacts(x.id),different=facts.intervals.length&&(facts.start!==a||facts.end!==b||facts.recorded!==b-a);
@@ -1328,7 +1342,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
  const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
  content=tabbed(x.name,category,intervalClock(a,b-a<60000)+'–'+intervalClock(b,b-a<60000)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions,edit);
- openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
+ openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
 };
 function historyRecordFacts(id){
  const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],session=sessions.find(s=>String(s.id)===String(id)),engine=window.LifeOSUnifiedAnalytics;

@@ -182,6 +182,7 @@ jobs:
             docs/design/today/current/v1-detail-status-*.png
             docs/design/today/current/v1-detail-move-*.png
             docs/design/today/current/v1-detail-compact-category-*.png
+            docs/design/today/current/v1-detail-long-category-*.png
             docs/design/today/current/v1-overview-ring-*.png
             docs/design/today/current/v1-overview-density-*.png
             docs/design/today/current/v1-overview-midnight-*.png
