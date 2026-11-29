@@ -76,7 +76,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   await page.locator('#caPastStart').fill(await page.evaluate(local,gap.a));
   await page.locator('#caPastEnd').fill(await page.evaluate(local,gap.a+1800000));
   assert((await page.locator('#caGapSummary').innerText()).includes('Recording 30m · Remaining unlogged 30m'));
-  assert((await page.locator('#caDialogBody').innerText()).includes('cannot be overlapped'));
+  assert((await page.locator('#caDialogBody').innerText()).includes('Stay in this gap; do not overlap activities.'));
   await confirmSave('First partial');assert((await page.locator('#caDialogBody').innerText()).includes('Remaining unlogged'));
   await page.locator('#loCADialog [data-ca-gap]').click();await confirmSave('Second partial');await page.locator('[data-ca-view-past]').click();
   await page.waitForFunction(()=>document.body.dataset.lifeosView==='tracking');assert(await page.locator('#caHistory').isVisible());await nav('dashboard');await page.locator('#apTab1').click();

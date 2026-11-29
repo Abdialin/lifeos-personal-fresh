@@ -1046,6 +1046,7 @@ function refresh(){
 }
 function openDialog(title,subtitle,content){
  restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
+ dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
@@ -1064,6 +1065,7 @@ function closeDialog(){
  selectedGap=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;
  restoreTodayModalNavigation();gapDraftBaseline=null;dialogVersion++;
  if(!dialog)return;dialog.hidden=true;document.body.classList.remove('lo-ca-modal-open');
+ dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
@@ -1381,7 +1383,9 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
  content=tabbed(x.name,category,intervalClock(a,b-a<60000)+'–'+intervalClock(b,b-a<60000)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions,edit);
  const title=planned?'Planned commitment':timelineRecord?'Timeline – Details':'Activity details';
- openDialog(title,planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';if(compactActions)dialog.dataset.caCompactDetails='true';syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
+ openDialog(title,planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';
+ if(compactActions){dialog.dataset.caCompactDetails='true';const history=dialogBody.querySelector('[data-ca-today-record]');if(history){history.classList.add('ca-today-header-history');dialog.querySelector('.ca-sheet-head').append(history)}}
+ syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
 };
 function historyRecordFacts(id){
  const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],session=sessions.find(s=>String(s.id)===String(id)),engine=window.LifeOSUnifiedAnalytics;
