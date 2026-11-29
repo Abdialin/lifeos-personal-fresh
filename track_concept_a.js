@@ -325,6 +325,8 @@ function categoryGlyph(category){
  const source=({'University':'Studying','Study':'Studying','Work & business':'Work','Fitness':'Fitness','Nutrition':'Eating','Sleep':'Sleep','Prayer':'Prayer','Quran & Arabic':'Quran'})[category];
  return Array.from(document.querySelectorAll('#quick button[data-name]')).find(b=>b.dataset.name===source)?.querySelector('.lo-quick-glyph')?.innerHTML||'◷';
 }
+// Reuse the same trusted decorative glyphs in Today without changing records.
+window.lifeosTrackCategoryGlyph=categoryGlyph;
 function activityCategories(current){
  const categories=['Other / review','Prayer','University','Study','Fitness','Nutrition','Sleep','Quran & Arabic','Work & business','Distraction'];
  const coreIds=new Set(['prayer','study','fitness','nutrition','sleep','quran','work','distraction']);
