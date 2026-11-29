@@ -36,6 +36,7 @@ jobs:
       - run: TODAY_GAP_COMPACT_CAPTURE=1 TODAY_GAP_FIELDS_CAPTURE=1 node tests/today-gap-compact.cjs
       - run: TODAY_GAP_DST_CAPTURE=1 node tests/today-gap-dst-choice.cjs
       - run: TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
+      - run: TODAY_PAST_RECOVERY_CAPTURE=1 node tests/today-past-checkpoint-uncertain.cjs
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
@@ -215,6 +216,7 @@ jobs:
             docs/design/today/current/v1-stale-gap-*.png
             docs/design/today/current/v1-finish-consent-*.png
             docs/design/today/current/v1-tracking-recovery-*.png
+            docs/design/today/current/v1-past-recovery-*.png
             docs/design/today/current/v1-start-plan-consent-*.png
             docs/design/today/current/v1-agenda-commitments-*.png
             docs/design/today/current/v1-comparison-agenda-commitments.png

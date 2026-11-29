@@ -205,4 +205,8 @@ Plan Improve's duration checks now compare active duration with the median of 3â
 - Cross-section category behavior is checked for the core categories and fitness evidence. Generic keyword-based goal matching and the wider category catalog have not received a complete cross-section audit.
 - Preview persistence, the proposed separate database and staging expiry are documented in `docs/DEPLOYMENT.md`; no live migration or infrastructure changes have been made.
 
-Critical Today checks and focused device acceptance are distinct: the user has explicitly instructed Plan work to proceed while device acceptance remains open. Preserve Track Concept A; later sections need approved visual concepts where the brief requires them.
+Critical Today checks and focused device acceptance are distinct. Complete Today's visual, functional and browser gates before moving on to Track; native-device and user acceptance may remain pending during browser development. Preserve Track Concept A and the approved visual references.
+
+The manual past-activity and gap workflow now uses guarded checkpoint handling for uncertain saves. The form retains the draft, prevents a blind retry and offers the existing recovery export; local synthetic tests cover both ordinary and compact storage, unrelated records, export and reload. This correction does not complete a further Today gate. Hosted Preview deployment remains deferred until storage and recovery safety are established.
+
+A synthetic sync regression reproduced a false conflict when a delayed upload callback ran after its queue had already drained. The callback now exits without changing sync state when there is no work; the revision preflight remains mandatory for queued edits. The observed failure is consistent with a prior intermittent authenticated GitHub run, but that run did not record the preflight reason, so its exact cause is not established. The fix requires its own GitHub verification.

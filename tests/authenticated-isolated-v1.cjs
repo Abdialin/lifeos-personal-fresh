@@ -230,7 +230,14 @@ async function main() {
       await nav('life');
       for (const name of ['overview', 'routines', 'fitness', 'nutrition', 'friends']) {
         await page.locator('#loLifeSectionTabs [data-lo-life-section="' + name + '"]').click();
-        await page.waitForFunction(value => document.body.dataset.loLifeSection === value, name);
+        try { await page.waitForFunction(value => document.body.dataset.loLifeSection === value, name); }
+        catch (error) {
+          const state = await page.evaluate(() => ({ view: document.body.dataset.lifeosView, section: document.body.dataset.loLifeSection,
+            tabs: [...document.querySelectorAll('#loLifeSectionTabs [data-lo-life-section]')].map(tab => ({ name: tab.dataset.loLifeSection,
+              pressed: tab.getAttribute('aria-pressed'), selected: tab.getAttribute('aria-selected'), hidden: tab.hidden })) }));
+          console.error('My Life navigation did not settle:', JSON.stringify({ theme, requested: name, state, pageErrors: errors }));
+          throw error;
+        }
         if (name !== 'overview') assert(!(await page.locator('#lo182-life-hub').isVisible()));
         if (name === 'friends') await page.locator('#lo197-challenges').waitFor({ state: 'visible' });
         if (name === 'routines') {

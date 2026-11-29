@@ -10,7 +10,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     {id:'first',name:'Synthetic first task',due:'2026-11-26',priority:'normal',done:false},
     {id:'second',name:'Synthetic second task',due:'2026-11-26',priority:'normal',done:false}
   ]};
-  let remote = {revision:1,data:structuredClone(fixture)}, writes = 0, release, signal, held, gate, holdAt;
+  let remote = {revision:1,data:structuredClone(fixture)}, reads = 0, writes = 0, release, signal, held, gate, holdAt;
   const armHold = ordinal => { holdAt=ordinal;held=new Promise(resolve=>{signal=resolve});gate=new Promise(resolve=>{release=resolve}); };
   armHold(1);
   const browser = await chromium.launch({headless:true}), context = await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true});
@@ -20,7 +20,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
   await page.route('**/*', async route => {
     const request=route.request(),url=new URL(request.url());
     if(url.origin===origin&&url.pathname==='/api/state'){
-      if(request.method()==='GET')return route.fulfill({status:200,json:remote});
+      if(request.method()==='GET'){reads++;return route.fulfill({status:200,json:remote})}
       if(request.method()==='PUT'){
         const payload=request.postDataJSON();writes++;
         if(writes===holdAt){signal();await gate}
@@ -47,7 +47,9 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert((await toggle('first')).ok,'The first explicit edit is saved locally');
     let timeout;try{await Promise.race([held,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Synthetic first upload did not start')),15000)})])}finally{clearTimeout(timeout)}
     assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).uploading,true);
+    await page.evaluate(()=>{const original=window.setTimeout;window.setTimeout=function(callback,delay,...args){if(delay===150&&String(callback).includes('syncTimer=null;push()')){window.syntheticQueuedSyncCallback=callback;window.setTimeout=original}return original.call(this,callback,delay,...args)}});
     assert((await toggle('second')).ok,'A second edit is saved while the first upload is in flight');
+    assert.equal(await page.evaluate(()=>typeof window.syntheticQueuedSyncCallback),'function','The later edit scheduled a sync callback');
     const pending=await page.evaluate(()=>window.lifeosCloudStatusV47());assert.equal(pending.queuedOperations,2,'Both edits remain durably queued');
     await page.waitForTimeout(350); // Let the second edit's normal sync timer fire while the first upload is still held.
     assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).queuedOperations,2,'The in-flight upload must not discard the later edit');
@@ -57,6 +59,15 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert.equal(writes,2,'Each saved snapshot is uploaded exactly once');assert.equal(remote.revision,3);
     assert(remote.data.todos.every(task=>task.done),'Both independent edits reach the server');
     const checkpoint=await page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));assert(checkpoint.workspace.todos.every(task=>task.done),'The acknowledged checkpoint retains both task edits');
+
+    // A sync timer scheduled by an edit can run after the active upload has
+    // already drained its queue. A stale timer must be a harmless no-op.
+    const readsBeforeStaleTimer=reads;await page.evaluate(()=>window.syntheticQueuedSyncCallback());await page.waitForTimeout(400);
+    assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).connected,true,'An already-drained queue must not be reported as a conflict');
+    assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).queuedOperations,0);
+    assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).dirty,false,'An already-acknowledged workspace must not be marked dirty');
+    assert.equal(reads,readsBeforeStaleTimer,'An empty queue does not need a server preflight');
+    assert.equal(writes,2,'An empty queue must not create an upload');
 
     // A previous upload may still commit after a later local write becomes uncertain.
     // Keep its remote acknowledgement separate from the pending timer change.
@@ -69,7 +80,12 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='paused');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().todos.find(x=>x.id==='first').done),false);
     await page.evaluate(()=>{document.getElementById('syncToken').value='synthetic-local-token';document.getElementById('connectSync').click()});await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47();return state.connected&&!state.uploading&&state.queuedOperations===0&&!state.dirty},null,{timeout:15000});
     assert.equal(writes,4,'Explicit synthetic reconnection uploads the remaining change once');assert.equal(remote.revision,5);assert.equal(remote.data.sessions.find(x=>x.id==='timer').status,'paused');assert.equal(remote.data.todos.find(x=>x.id==='first').done,false);assert.equal(remote.data.todos.find(x=>x.id==='second').done,true);
-    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='paused');assert.deepEqual(errors,[]);
+    // A real external revision still stops the queue without overwriting either copy.
+    remote={revision:remote.revision+1,data:structuredClone(remote.data)};remote.data.todos.find(task=>task.id==='second').name='Changed on another device';
+    assert((await toggle('first',true)).ok);await page.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('SYNC CONFLICT'),null,{timeout:15000});
+    const conflict=await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47(),workspace:window.lifeosReadOnlyWorkspace(),checkpoint:JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))}));
+    assert.equal(conflict.cloud.connected,false);assert.equal(conflict.cloud.queuedOperations,1);assert.equal(writes,4,'A real revision conflict must not upload');assert.equal(remote.data.todos.find(task=>task.id==='second').name,'Changed on another device');assert.equal(remote.data.todos.find(task=>task.id==='first').done,false);assert.equal(conflict.workspace.todos.find(task=>task.id==='first').done,true);assert.equal(conflict.checkpoint.journal.length,1);
+    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='paused');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().todos.find(task=>task.id==='first').done),true,'The conflicting local edit survives reload');assert.deepEqual(errors,[]);
     console.log('PASS: concurrent uploads preserve later edits and reconcile an in-flight request after an uncertain synthetic checkpoint');
   }catch(error){
     console.error('Synthetic concurrency state:',JSON.stringify(await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47?.(),status:document.getElementById('syncStatus')?.textContent}))));

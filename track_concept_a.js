@@ -1945,7 +1945,9 @@ async function handleDialogClick(event){
   if(day){for(let p=day;p;p=p.parentElement?.closest('details'))p.open=true;day.scrollIntoView({block:'center',behavior:'smooth'})}
   return;
  }
- if(event.target.closest('[data-ca-save-past]')){
+ const savePastButton=event.target.closest('[data-ca-save-past]');
+ if(savePastButton){
+  if(savePastButton.disabled)return;
   const error=$('caPastError');
   const original=$('pastForm'),name=$('caPastName')?.value.trim()||'';
   const startString=$('caPastStart')?.value||'',endString=$('caPastEnd')?.value||'';
@@ -1987,6 +1989,16 @@ async function handleDialogClick(event){
    const gapGuard=selectedGap?{...selectedGap,startAt:start,endAt:end,category}:null;
    original.lifeosGapGuard=gapGuard;
    try{original.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{delete original.lifeosGapGuard}
+   if(window.lifeosTrackingCheckpointUnverified){
+    if(error)error.textContent='The activity save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved records before trying again.';
+    savePastButton.disabled=true;
+    if(!$('caPastRecoveryExport')){
+     const recovery=document.createElement('button'),status=document.createElement('p');recovery.type='button';recovery.id='caPastRecoveryExport';recovery.className='ca-sheet-secondary';recovery.textContent='Export recovery bundle';status.id='caPastRecoveryStatus';status.className='ca-editor-footnote';status.setAttribute('role','status');
+     recovery.addEventListener('click',async()=>{recovery.disabled=true;status.textContent='Requesting recovery export. Verify that the file is saved.';try{status.textContent=typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():'Recovery export is unavailable here. Keep the existing app data and use Settings recovery tools.'}catch(_){status.textContent='Recovery export could not be confirmed. Keep the existing app data.'}finally{if(recovery.isConnected)recovery.disabled=false}});
+     savePastButton.before(recovery,status);recovery.focus({preventScroll:true});
+    }
+    return;
+   }
    const after=window.lifeosReadOnlyWorkspace();
    const newRecord=(after.sessions||[]).find(x=>!oldIds.has(String(x.id))&&x.source==='manual-past-entry'&&x.name===name&&x.startAt===start&&x.endAt===end);
    if(!newRecord){
