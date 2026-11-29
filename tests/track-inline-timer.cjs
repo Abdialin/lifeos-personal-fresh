@@ -172,14 +172,32 @@ const serve = route => {
         sessions: [{ id: 'overnight', name: 'Overnight work', status: 'running', createdAt: start, startAt: start,
           endAt: null, segments: [{ start, end: null }], precision: 'measured', notes: '' }] }));
     });
-    await nightPage.goto(origin + '/'); await nightPage.waitForFunction(() => document.body.classList.contains('lo-ca-ready'));
+    await nightPage.goto(origin + '/'); await nightPage.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosReadOnlyWorkspace);
     assert(await nightPage.locator('#lo86-timer').isVisible(), 'Keep today\'s elapsed portion visible for an overnight activity');
+    assert.equal(await nightPage.locator('#lo86-day-label').count(),1,'The floating clock identifies its day-only duration');assert.equal(await nightPage.locator('#lo86-day-label').innerText(),'Today');assert.equal(await nightPage.locator('#lo86-clock').getAttribute('aria-label'),'Active time recorded today');
+    const nightBefore=JSON.stringify(await nightPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions));
+    for(const theme of ['dark','light']){
+      if(theme==='light')await nightPage.locator('#todayAPlus .ap-header button').click();
+      for(const size of [{width:320,height:600},{width:393,height:460},{width:393,height:780},{width:412,height:780}]){
+        await nightPage.setViewportSize(size);const geometry=await nightPage.locator('#lo86-timer').evaluate(box=>{const label=box.querySelector('#lo86-day-label'),clock=box.querySelector('#lo86-clock'),toggle=box.querySelector('#lo86-toggle'),a=label.getBoundingClientRect(),b=clock.getBoundingClientRect(),c=toggle.getBoundingClientRect(),hit=document.elementFromPoint((c.left+c.right)/2,(c.top+c.bottom)/2),style=getComputedStyle(label),lum=v=>v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),fg=lum(style.color),bg=lum(getComputedStyle(box).backgroundColor);return {font:parseFloat(style.fontSize),contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),clipped:label.scrollWidth>label.clientWidth+1||clock.scrollWidth>clock.clientWidth+1,overlap:a.right>b.left+1||b.right>c.left+1,width:c.width,height:c.height,hit:hit===toggle||toggle.contains(hit)}});assert(geometry.font>=12&&geometry.contrast>=4.5&&!geometry.clipped&&!geometry.overlap&&geometry.width>=44&&geometry.height>=44&&geometry.hit,'Today\'s floating clock is labelled, readable and operable: '+JSON.stringify({theme,size,geometry}));
+      }
+      if(process.env.TODAY_OVERNIGHT_TIMER_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await nightPage.setViewportSize({width:393,height:780});await nightPage.screenshot({path:'docs/design/today/current/v1-overnight-timer-'+theme+'.png'})}
+    }
+    assert.equal(JSON.stringify(await nightPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions)),nightBefore,'Label and theme inspection do not alter the overnight session');
     await nightPage.locator('#apTab1').click();
     assert(await nightPage.locator('#lo86-timer').isVisible(), 'Timeline retains a distinct day-portion clock for overnight activity');
     await nightPage.locator('#lifeosNavigation [data-view="tracking"]').click();
     await nightPage.locator('#caMainClock').waitFor({ state: 'visible' });
     assert(await nightPage.locator('#lo86-timer').isVisible(), 'Track must also retain the distinct overnight day-portion clock');
     assert.notEqual(await nightPage.locator('#caMainClock').innerText(), await nightPage.locator('#lo86-clock').innerText());
+    for(const theme of ['light','dark']){
+      if(theme==='dark'){await nightPage.locator('#lifeosNavigation [data-view="dashboard"]').click();await nightPage.locator('#todayAPlus .ap-header button').click()}
+      for(const view of ['goals','analytics','life','tracking']){
+        await nightPage.locator('#lifeosNavigation [data-view="'+view+'"]').click();await nightPage.waitForFunction(view=>document.body.dataset.lifeosView===view,view);await nightPage.locator('#lo86-timer').waitFor({state:'visible'});
+        for(const width of [320,393]){await nightPage.setViewportSize({width,height:650});const result=await nightPage.locator('#lo86-timer').evaluate(box=>{const name=box.querySelector('#lo86-name'),label=box.querySelector('#lo86-day-label'),clock=box.querySelector('#lo86-clock'),toggle=box.querySelector('#lo86-toggle'),n=name.getBoundingClientRect(),a=label.getBoundingClientRect(),b=clock.getBoundingClientRect(),c=toggle.getBoundingClientRect(),outer=box.getBoundingClientRect(),hit=document.elementFromPoint((c.left+c.right)/2,(c.top+c.bottom)/2),style=getComputedStyle(label),lum=v=>v.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),fg=lum(style.color),bg=lum(getComputedStyle(box).backgroundColor);return {nameWidth:n.width,accessibleName:box.getAttribute('aria-label'),font:parseFloat(style.fontSize),contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),clipped:label.scrollWidth>label.clientWidth+1||clock.scrollWidth>clock.clientWidth+1,overlap:n.right>a.left+1||a.right>b.left+1||b.right>c.left+1,outside:outer.left<0||outer.right>innerWidth+1,width:c.width,height:c.height,hit:hit===toggle||toggle.contains(hit)}});assert(result.accessibleName.includes('Overnight work')&&result.font>=12&&result.contrast>=4.5&&!result.clipped&&!result.overlap&&!result.outside&&result.width>=44&&result.height>=44&&result.hit,'The day label and timer stay readable across sections: '+JSON.stringify({theme,view,width,result}))}
+      }
+    }
+    assert.equal(JSON.stringify(await nightPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions)),nightBefore,'Navigating with the day label does not alter the overnight session');
     await overnight.close();
     assert.deepEqual(errors, []);
     console.log('PASS: Today and Track inline timers, floating fallback, concurrent and overnight sessions, reduced viewports');
