@@ -1427,9 +1427,17 @@ function analyticsMetrics(intervals){const total=intervals.reduce((n,x)=>n+x.b-x
 // These labels are part of the built-in Preview fixture, not classifications
 // inferred from an arbitrary activity name.
 const lifeosPreviewSampleRows=[['Sleep',0,.40,'Sleep'],['Prayer',.45,.52,'Prayer'],['University',.57,.76,'University'],['App development',.65,.82,'Work & business'],['Eating',.85,.91,'Nutrition']];
+// A day can look empty while older activity or other saved modules exist.
+// Never offer or add example records to such a workspace.
+window.lifeosTodayPreviewCanSeed=function(){
+ if(location.hostname!=='lifeos-today-aplus-preview.onrender.com'||window.lifeosRecoveryBlocked)return false;
+ const collections=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines'];
+ if(collections.some(key=>data[key]!==undefined&&(!Array.isArray(data[key])||data[key].length)))return false;
+ const settings=data.nutritionSettings;if(settings!==undefined&&(!settings||typeof settings!=='object'||Array.isArray(settings)||Object.keys(settings).length))return false;
+ return data.bodyGoal==null;
+};
 window.lifeosSeedTodayPreview=function(){
- if(location.hostname!=='lifeos-today-aplus-preview.onrender.com')return false;
- if((data.sessions||[]).length||(data.schedule||[]).length||(data.todos||[]).length)return false;
+ if(!window.lifeosTodayPreviewCanSeed())return false;
  const t=Date.now(),mid=new Date(t);mid.setHours(0,0,0,0);const elapsed=t-+mid;if(elapsed<600000)return false;
  const f=x=>Math.round(+mid+elapsed*x),id=()=>uid();
  return trackingCommit(()=>{data.sessions.push(...lifeosPreviewSampleRows.map(([name,a,b,category])=>({id:id(),name,status:'finished',createdAt:f(a),startAt:f(a),endAt:f(b),segments:[{start:f(a),end:f(b)}],notes:'Synthetic Preview test record',precision:'measured',activityDetailsV252:{category}})));
@@ -6022,7 +6030,7 @@ body.ap-today .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))
  const root=document.createElement('article');root.id='todayAPlus';root.setAttribute('aria-label','Today');
  const names=['Overview','Timeline','Agenda','Review'];
  const cards=[['NOW','Your day at a glance','Your day, in four parts','Next on your agenda','Your priorities','Daily intelligence'],['NOW','Daily time map','Activity distribution','Timeline intelligence','Recorded intervals'],['NEXT UP','Your upcoming journey','Needs your attention'],['Recording completeness','Daily intelligence','Unlogged intervals','Needs your attention','Improve tomorrow','Explore further']];
- root.innerHTML='<div class="ap-header"><div><h2>Today</h2><small id="apDate"></small></div><strong id="apClock"></strong></div><div class="ap-tabs" role="tablist" aria-label="Today sections">'+names.map((n,i)=>'<button type="button" role="tab" id="apTab'+i+'" aria-controls="apPage'+i+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?'0':'-1')+'" data-ap-tab="'+i+'">'+n+'</button>').join('')+'</div><p class="ap-note">Development scaffold · visual components pending</p>'+names.map((n,i)=>'<section class="ap-page" role="tabpanel" id="apPage'+i+'" aria-labelledby="apTab'+i+'" tabindex="0" '+(i?'hidden':'')+'>'+cards[i].map(t=>'<section class="ap-card"><h3>'+t+'</h3><small>Approved component pending implementation</small></section>').join('')+'</section>').join('');
+ root.innerHTML='<div class="ap-header"><div class="ap-header-title"><h2>Today</h2><small id="apDate"></small></div><strong id="apClock"></strong></div><div class="ap-tabs" role="tablist" aria-label="Today sections">'+names.map((n,i)=>'<button type="button" role="tab" id="apTab'+i+'" aria-controls="apPage'+i+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?'0':'-1')+'" data-ap-tab="'+i+'">'+n+'</button>').join('')+'</div><p class="ap-note">Development scaffold · visual components pending</p>'+names.map((n,i)=>'<section class="ap-page" role="tabpanel" id="apPage'+i+'" aria-labelledby="apTab'+i+'" tabindex="0" '+(i?'hidden':'')+'>'+cards[i].map(t=>'<section class="ap-card"><h3>'+t+'</h3><small>Approved component pending implementation</small></section>').join('')+'</section>').join('');
  wrap.insertBefore(root,nav.nextSibling);
  function sync(){const today=nav.querySelector('[data-view="dashboard"][aria-current="page"]');document.body.classList.toggle('ap-today',!!today);}
  root.addEventListener('click',e=>{const b=e.target.closest('[data-ap-tab]');if(!b)return;const i=Number(b.dataset.apTab);if(!Number.isInteger(i)||i<0||i>=names.length)return;names.forEach((n,j)=>{const tab=document.getElementById('apTab'+j);tab.setAttribute('aria-selected',String(i===j));tab.tabIndex=i===j?0:-1;document.getElementById('apPage'+j).hidden=i!==j;});});
@@ -6112,9 +6120,10 @@ body.ap-today:has(#todayAPlus.ap-light) .ap-compact-brand button{background:#e0f
 </style><style id="ap-v1-agenda-commitment-polish">#todayAPlus .ap-v1-unscheduled-toggle{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--ap-muted)}#todayAPlus .ap-v1-unscheduled-toggle input{width:18px;height:18px;accent-color:var(--ap-accent)}</style><script id="ap-live-integration">
 (function(){
 const root=document.getElementById('todayAPlus');if(!root)return;
-const note=root.querySelector('.ap-note'),demo=new URLSearchParams(location.search).get('todayDemo')==='1';
+const note=root.querySelector('.ap-note'),demo=new URLSearchParams(location.search).get('todayDemo')==='1',compactNoteMedia=window.matchMedia('(min-width:375px) and (max-width:750px)');let previewNoteMode=null;
 root.addEventListener('toggle',e=>{const summary=e.target.querySelector(':scope > summary');if(summary&&/^(Show|Hide) /.test(summary.textContent))summary.textContent=summary.textContent.replace(/^(Show|Hide) /,e.target.open?'Hide ':'Show ')},true);
 if(demo)return;
+if(compactNoteMedia.addEventListener)compactNoteMedia.addEventListener('change',()=>render());else compactNoteMedia.addListener?.(()=>render());
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dur=v=>{const m=Math.round(Math.max(0,v)/60000);return m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0')+'m':'')};
 const clock=v=>new Date(v).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -6229,11 +6238,23 @@ function openQuick(kind){
 }
 function render(force=false){
  if(!document.body.classList.contains('ap-today'))return;
- let d;try{d=window.lifeosTodayAPlusSnapshot()}catch(e){note.hidden=false;note.textContent='Live data unavailable. No records changed.';return}
- snapshot=d;note.hidden=location.hostname!=='lifeos-today-aplus-preview.onrender.com';if(!note.hidden){note.textContent='Isolated Preview · test records only';if(!window.lifeosRecoveryBlocked&&!d.recorded.length&&!d.active.length&&!d.plans.length&&!d.todos.length){const b=document.createElement('button');b.textContent='Load synthetic test records';b.onclick=()=>{if(confirm('Add synthetic records to this empty Preview?')&&window.lifeosSeedTodayPreview())render(true)};note.append(' ',b)}}root.dataset.apDataMode='live';
+ let d;try{d=window.lifeosTodayAPlusSnapshot()}catch(e){previewNoteMode=null;note.hidden=false;note.classList.remove('ap-compact-note');note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);note.textContent='Live data unavailable. No records changed.';return}
+ snapshot=d;
+ // Keep the isolated environment identifiable without spending a full mobile
+ // row when there is no sample-data action. The complete warning remains in
+ // the accessible text; an empty Preview retains its explicit seed control.
+ // Do not recreate that button on each clock tick and steal keyboard focus.
+ const preview=location.hostname==='lifeos-today-aplus-preview.onrender.com',canSeed=preview&&window.lifeosTodayPreviewCanSeed?.(),noteMode=!preview?'hidden':canSeed?'seed':compactNoteMedia.matches?'compact':'full';
+ if(noteMode!==previewNoteMode){
+  note.hidden=noteMode==='hidden';note.classList.toggle('ap-compact-note',noteMode==='compact');
+  if(noteMode==='compact'){note.innerHTML='<span aria-hidden="true">Test Preview</span><span class="ap-v1-sr-only">Isolated Preview · test records only</span>';note.title='Isolated Preview · test records only';const title=root.querySelector('.ap-header-title');if(note.parentElement!==title)title.append(note)}
+  else{note.textContent='Isolated Preview · test records only';note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);if(noteMode==='seed'){const b=document.createElement('button');b.textContent='Load synthetic test records';b.onclick=()=>{if(confirm('Add synthetic records to this empty Preview?')&&window.lifeosSeedTodayPreview())render(true)};note.append(' ',b)}}
+  previewNoteMode=noteMode;
+ }
+ root.dataset.apDataMode='live';
  if(timelineDayAt!==null&&timelineDayAt>=d.start)timelineDayAt=null;
  if(agendaDayAt!==null&&agendaDayAt===d.start)agendaDayAt=null;
- document.getElementById('apDate').textContent=new Date(d.at).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});document.getElementById('apClock').textContent=clock(d.at);
+ const currentDate=new Date(d.at),longDate=currentDate.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),shortDate=currentDate.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});document.getElementById('apDate').innerHTML='<span aria-hidden="true">'+esc(shortDate)+'</span><span class="ap-v1-sr-only">'+esc(longDate)+'</span>';document.getElementById('apClock').textContent=clock(d.at);
  const raw=d.metrics, m=raw,p=pct(raw.unique,raw.dayLength),q=pct(raw.unique,raw.elapsed),elapsed=pct(raw.elapsed,raw.dayLength),active=d.active,first=active[0],future=d.plans.filter(x=>x.startAt>d.at&&x.status==='planned'&&!x.sessionId),next=future[0],tasks=d.todos.filter(x=>!x.done).sort((a,b)=>(b.priority==='high')-(a.priority==='high')||String(a.due||'9999').localeCompare(String(b.due||'9999'))),longest=d.gaps.reduce((a,b)=>!a||b.b-b.a>a.b-a.a?b:a,null),earlier=d.plans.filter(x=>x.endAt<=d.at&&x.endAt>d.start&&(!['completed','finished','cancelled','skipped'].includes(x.status)||(x.status==='completed'&&x.routineConfirmation==='stale'))&&!x.sessionId);
  const timelineSnapshot=timelineDayAt!==null?window.lifeosTodayAPlusSnapshot(Date.now(),timelineDayAt):d;
  const agendaSnapshot=agendaDayAt!==null?window.lifeosTodayAPlusSnapshot(Date.now(),agendaDayAt):d;
@@ -6354,7 +6375,9 @@ function render(force=false){
  const pos=t=>Math.max(0,Math.min(320,(t-d.start)/(d.end-d.start)*320));
  const mini='<svg viewBox="0 0 320 42" aria-label="24-hour overview"><rect y="4" width="320" height="16" rx="4" fill="#304155"/>'+d.gaps.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="#d6ac62"/>').join('')+d.recorded.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="'+(colors[g.category]||'#a6bcd0')+'"/>').join('')+'<rect x="'+pos(left)+'" y="2" width="'+(pos(right)-pos(left))+'" height="20" rx="3" fill="none" stroke="currentColor"/>'+(timelineDayAt===null?'<line x1="'+pos(d.at)+'" x2="'+pos(d.at)+'" y1="0" y2="24" stroke="#d6ac62" stroke-width="2"/>':'')+bounds.map((v,i)=>'<text x="'+Math.max(4,Math.min(316,pos(v)))+'" y="36" font-size="9" fill="currentColor" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+String(i*6).padStart(2,'0')+'</text>').join('')+'</svg>';
  const mapHeight=208;
- let svg='<svg class="ap-v1-timeline-map" viewBox="0 0 320 252"><text x="120" y="15" fill="currentColor" font-size="11" text-anchor="middle">ACTUAL</text><text x="255" y="15" fill="currentColor" font-size="11" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="27" width="145" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/><rect x="201" y="27" width="109" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/>';
+ // Trim unused space beneath the final axis label. The lane height and every
+ // timestamp's proportional position remain unchanged.
+ let svg='<svg class="ap-v1-timeline-map" viewBox="0 0 320 244"><text x="120" y="15" fill="currentColor" font-size="11" text-anchor="middle">ACTUAL</text><text x="255" y="15" fill="currentColor" font-size="11" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="27" width="145" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/><rect x="201" y="27" width="109" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/>';
  const timelineFont=getComputedStyle(root).fontFamily;
  const tickSet=new Set([right]);for(let t=left;t<right;t+=3600000){tickSet.add(t);const twin=clockTwin(t);if(twin!==null&&twin>=left&&twin<=right)tickSet.add(twin)}const ticks=[...tickSet].sort((a,b)=>a-b);
  const clockChangeNote=offsets.size>1||d.end-d.start!==86400000?'<small class="ap-v1-clock-change">'+(ticks.some(t=>clockTwin(t)!==null)?'Clock change: a is the first occurrence and b the second.':'Clock change: '+dur(d.end-d.start)+' local day; durations use elapsed time.')+'</small>':'';
@@ -6758,6 +6781,10 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today:has(.wrap>#lo86-timer:not([hidden]):not(.lo86-inline-visible)) header.top:not(.ap-menu-open){top:calc(28px + var(--lo86-timer-height,54px))}
  body.ap-today #todayAPlus .ap-header{padding-right:100px;gap:4px}
  body.ap-today #todayAPlus .ap-header>div{min-width:0;flex:1}
+ body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note){display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:5px}
+ body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note)>h2{grid-column:1;grid-row:1}
+ body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note)>#apDate{grid-column:1/-1;grid-row:2}
+ body.ap-today #todayAPlus .ap-header-title>.ap-compact-note{grid-column:2;grid-row:1;justify-self:start;box-sizing:border-box;max-width:100%;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:11px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus .ap-header h2{font-size:22px;line-height:1.1}
  body.ap-today #todayAPlus .ap-header small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.ap-today #todayAPlus .ap-header strong{font-size:14px}
