@@ -79,6 +79,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     };
     await page.locator('#apTab1').click();let rows = await read('linked', '08');
     assert.equal(await page.locator('#caDialogTitle').innerText(),'Timeline – Details','The Timeline uses the reference heading for a recorded activity');
+    assert(!(await page.locator('[data-ca-today-date-current]').innerText()).includes('Timeline'),'The Timeline heading supplies context without repeating it in the date');assert((await page.locator('[data-ca-today-date-current]').getAttribute('aria-label')).includes('Open this day in Timeline'));
     assert.equal(rows['Current planned time'], '1h 30m', 'Show the exact duration of an explicitly linked, unique plan');
     assert.equal(rows['Focus level'], 'High', 'Show a focus level that the user actually saved');
     assert.equal(rows.Category, 'University', 'The category is visible as an editable fact');
@@ -87,6 +88,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await checkStatus('Finished','positive');
     if(process.env.TODAY_DETAIL_TITLE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-title-dark.png'})}
     if(process.env.TODAY_DETAIL_IDLE_CATEGORY_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-idle-category-dark.png'})}
+    if(process.env.TODAY_DETAIL_DATE_LABEL_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-date-label-dark.png'})}
     await narrowEvidence('dark');
     if(process.env.TODAY_DETAIL_MOVE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-move-dark.png'})}
     if(process.env.TODAY_DETAIL_ACTIONS_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-actions-dark.png'})}
@@ -109,6 +111,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await page.locator('#todayAPlus .ap-header button').click(); rows = await read('linked', '08'); assert.equal(rows['Current planned time'], '1h 30m'); assert.equal(rows['Focus level'], 'High');
     if(process.env.TODAY_DETAIL_TITLE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-title-light.png'})}
     if(process.env.TODAY_DETAIL_IDLE_CATEGORY_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-idle-category-light.png'})}
+    if(process.env.TODAY_DETAIL_DATE_LABEL_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-date-label-light.png'})}
     await narrowEvidence('light');
     await checkStatus('Finished','positive');
     if(process.env.TODAY_DETAIL_MOVE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-move-light.png'})}
@@ -117,7 +120,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     if(process.env.TODAY_DETAIL_STATUS_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-status-light.png'})}
     if (process.env.TODAY_LINKED_DETAIL_CAPTURE || process.env.TODAY_DETAIL_CATEGORY_CAPTURE) { await page.locator('#loCADialog .ca-sheet').evaluate(node => { node.scrollTop = 0; }); await page.screenshot({ path: 'docs/design/today/current/' + (process.env.TODAY_DETAIL_CATEGORY_CAPTURE ? 'v1-detail-category-inline-light.png' : 'v1-detail-linked-light.png') }); }
     await close();assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('active','running-linked',0)));await checkStatus('Running','positive');await close();assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('active','paused',0)));await checkStatus('Paused','paused');await close();
-    await page.locator('#apTab0').click();await read('linked','08');assert.equal(await page.locator('#caDialogTitle').innerText(),'Activity details','A detail opened from Overview is not mislabeled as Timeline');await close();
+    await page.locator('#apTab0').click();await read('linked','08');assert.equal(await page.locator('#caDialogTitle').innerText(),'Activity details','A detail opened from Overview is not mislabeled as Timeline');assert((await page.locator('[data-ca-today-date-current]').innerText()).includes('Timeline'),'Other tabs retain the visible Timeline destination');await close();
     assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('plan','linked-plan',Date.parse('2026-11-26T08:00:00+01:00'))));const plannedStatus=page.locator('#caDialogBody .ca-record-detail').filter({has:page.locator('span',{hasText:'Status'})}).locator('strong');assert.equal(await plannedStatus.innerText(),'Planned');assert(!(await plannedStatus.evaluate(node=>node.classList.contains('ca-today-status'))),'A planned commitment is not presented as a completed record');await close();
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Inspection does not modify sessions or plans');
     const autumn = await browser.newContext({ viewport: { width: 393, height: 780 }, timezoneId: 'Europe/Stockholm' });

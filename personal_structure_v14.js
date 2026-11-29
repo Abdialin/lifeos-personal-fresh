@@ -23,6 +23,7 @@ function settings(){
  // A link, rather than another primary bottom tab, keeps the six-tab mobile navigation uncluttered.
  const trigger=btn('Settings & data',()=>goto('settings'));trigger.id='lo14SettingsButton';trigger.setAttribute('aria-label','Open Settings and data');trigger.classList.add('lo14-settings-button');
  const header=document.querySelector('header.top');if(header)header.append(trigger);
+ window.dispatchEvent(new Event('lifeos-v14-settings-ready'));
 }
 function improveTrack(){
  const active=$('trackActivePanel'),quick=$('trackQuickPanel'),distraction=$('trackDistractionPanel'),history=$('trackHistoryPanel');

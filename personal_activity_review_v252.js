@@ -31,8 +31,22 @@ function inputField(doc,key,label,type,options,value){
  else{input=doc.createElement('input');input.type=type;input.placeholder=label;if(type==='number'){input.min='0';input.max='10000';input.step='1'}else input.maxLength=240;}
  input.className='field';input.style.margin='0';input.value=value===true?'true':value===false?'false':value??'';input.dataset.key=key;input.dataset.type=type;wrap.append(input);return wrap;
 }
+// Focus and Settings may initialize in either order. Move the existing controls
+// only after both exist, and make repeated readiness notifications harmless.
+function placeNativeSettings(){
+ const doc=root.document,settings=$('lo14SettingsHub'),nativeSettings=$('lo224-native-settings');
+ if(!doc||!settings||!nativeSettings)return;
+ let wrapper=$('lo252-android-settings');
+ if(!wrapper){
+  wrapper=doc.createElement('div');wrapper.id='lo252-android-settings';wrapper.className='panel';
+  const h=doc.createElement('h3');h.textContent='Android notifications and timer settings';wrapper.append(h);
+  const p=doc.createElement('p');p.className='sub';p.textContent='Manage native timer notifications, battery settings and alarm diagnostics here.';wrapper.append(p);
+ }
+ nativeSettings.hidden=false;if(nativeSettings.parentElement!==wrapper)wrapper.append(nativeSettings);if(wrapper.parentElement!==settings)settings.append(wrapper);
+}
 function mount(){
  const doc=root.document,host=$('trackDistractionPanel')||$('trackActivePanel');
+ placeNativeSettings();
  if(!host||$('lo252-review'))return;
  const card=doc.createElement('section');card.id='lo252-review';card.className='panel';card.style.cssText='border:1px solid #4f8394;background:#102539';
  const title=doc.createElement('h2');title.textContent='Review activity · edit details and time';card.append(title);
@@ -124,19 +138,13 @@ function mount(){
   active.prepend(bar);updateFocusChoices();root.addEventListener?.('lifeos-v77-tracking-changed',updateFocusChoices);
  }
  // Android settings shortcuts belong in Settings, not inside the focus timer.
- const settings=$('lo14SettingsHub'),nativeSettings=$('lo224-native-settings');
- if(settings&&nativeSettings&&!$('lo252-android-settings')){
-  const wrapper=doc.createElement('div');wrapper.id='lo252-android-settings';wrapper.className='panel';
-  const h=doc.createElement('h3');h.textContent='Android notifications and timer settings';wrapper.append(h);
-  const p=doc.createElement('p');p.className='sub';p.textContent='Manage native timer notifications, battery settings and alarm diagnostics here.';wrapper.append(p);
-  nativeSettings.hidden=false;wrapper.append(nativeSettings);settings.append(wrapper);
- }
+ placeNativeSettings();
 
 }
 if(root.document&&!root.document.getElementById('lo253-script')){
  const load=()=>{if(root.document.getElementById('lo253-script'))return;const el=root.document.createElement('script');el.id='lo253-script';el.src='/personal_activity_analytics_v253.js?v=250-followup';el.defer=true;root.document.head.appendChild(el)};
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',load,{once:true});else load();
 }
-if(root.document){const init=()=>{mount();root.setTimeout?.(mount,900)};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',init,{once:true});else init()}
+if(root.document){root.addEventListener('lifeos-v14-settings-ready',placeNativeSettings);root.addEventListener('lifeos-v207-focus-ready',placeNativeSettings);const init=()=>{mount();root.setTimeout?.(mount,900)};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',init,{once:true});else init()}
 return {category,mount};
 });

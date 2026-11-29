@@ -63,6 +63,7 @@ function init(){
     catch(_){status.textContent='Unable to open Android settings.'}};
   }
  }
+ root.dispatchEvent(new Event('lifeos-v207-focus-ready'));
  function save(s){
   try{
    if(!s)root.localStorage.removeItem(KEY);

@@ -660,6 +660,8 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="details"] .ca-today-date{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center;margin:8px 0;padding:3px;border:1px solid #345f6c;border-radius:12px;background:#102939}
 #loCADialog[data-ca-context="details"] .ca-today-date button{min-width:0;min-height:44px;padding:4px;border:0;border-radius:8px;background:transparent;color:#e3f5f1;font-size:20px}
 #loCADialog[data-ca-context="details"] .ca-today-date button[data-ca-today-date-current]{font-size:13px;font-weight:700}
+#loCADialog[data-ca-context="details"] .ca-today-date-icon{display:inline-flex;vertical-align:middle}
+#loCADialog[data-ca-context="details"] .ca-today-date-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #loCADialog[data-ca-context="details"] .ca-today-date-narrow{display:none}
 @media(max-width:375px){#loCADialog[data-ca-context="details"] .ca-today-date-wide{display:none}#loCADialog[data-ca-context="details"] .ca-today-date-narrow{display:inline}}
 #loCADialog[data-ca-context="details"] .ca-today-date button:disabled{opacity:.4}

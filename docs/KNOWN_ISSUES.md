@@ -6,6 +6,8 @@ The user's 25 November 2026 Android screenshots show the six-section bar floatin
 
 Next native investigation: collect device/API level, gesture versus three-button mode, keyboard state, WebView bounds, system-bar and IME insets, `innerHeight`, `visualViewport` height/offset, navigation bounds and final scroll clearance. Test both navigation modes, keyboard open/closed, all six sections and dialogs. Keep native changes for the later consolidated signed Preview release. Reduced-height browser tests are useful but cannot close this issue.
 
+An intermittent browser load-order race could leave the existing Android settings shortcuts in a hidden Track panel. The web initialization now retries their placement when Settings and Focus become ready, with deterministic mocked-bridge coverage; the correction still needs its own GitHub run and physical-device verification. One separate local delayed-load repetition also reported a `replaceChildren` null error without a stack trace; subsequent repeated runs did not reproduce it, so its cause remains open.
+
 ## V1 design comparisons
 
 The user supplied a V1 release package with individual Today Overview and Timeline targets, Track references, all five Plan targets, remaining-section references and supporting boards. They are indexed in `docs/design/release-v1/` and `docs/design/today/reference/`. Agenda and Review are represented on supporting boards rather than individual Today reference files. The original historical approval provenance remains unconfirmed. Reference availability does not establish visual or device acceptance; see `docs/design/today/COMPARISON.md` and the remaining sections’ comparisons.

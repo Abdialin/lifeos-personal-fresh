@@ -59,7 +59,7 @@ jobs:
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
       - run: TODAY_DETAIL_CAPTURE=1 TODAY_GAP_HEADING_CAPTURE=1 node tests/today-detail-evidence.cjs
-      - run: TODAY_LINKED_DETAIL_CAPTURE=1 TODAY_DETAIL_STATUS_CAPTURE=1 TODAY_DETAIL_MOVE_CAPTURE=1 TODAY_DETAIL_COMPACT_CATEGORY_CAPTURE=1 TODAY_DETAIL_ACTIONS_CAPTURE=1 TODAY_DETAIL_TITLE_CAPTURE=1 TODAY_DETAIL_IDLE_CATEGORY_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
+      - run: TODAY_LINKED_DETAIL_CAPTURE=1 TODAY_DETAIL_STATUS_CAPTURE=1 TODAY_DETAIL_MOVE_CAPTURE=1 TODAY_DETAIL_COMPACT_CATEGORY_CAPTURE=1 TODAY_DETAIL_ACTIONS_CAPTURE=1 TODAY_DETAIL_TITLE_CAPTURE=1 TODAY_DETAIL_IDLE_CATEGORY_CAPTURE=1 TODAY_DETAIL_DATE_LABEL_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_MOVE_CAPTURE=1 node tests/today-move-activity.cjs
       - run: node tests/today-move-clock-change.cjs
       - run: node tests/today-move-integration.cjs
@@ -90,6 +90,7 @@ jobs:
       - run: TODAY_AGENDA_CURRENT_CAPTURE=1 node tests/today-agenda-current.cjs
       - run: TODAY_ACTIVATION_CAPTURE=1 node tests/today-agenda-activation.cjs
       - run: node tests/scheduled-prompt-obstruction.cjs
+      - run: node tests/native-settings-load-order.cjs
       - run: SCHEDULED_PROMPT_CAPTURE=1 SCHEDULED_PROMPT_ORIGIN=https://lifeos-today-aplus-preview.onrender.com node tests/scheduled-prompt-obstruction.cjs
       - run: TODAY_ROUTINES_CAPTURE=1 node tests/today-agenda-routines.cjs
       - run: TODAY_HISTORY_CAPTURE=1 node tests/today-history-date.cjs
@@ -191,6 +192,8 @@ jobs:
             docs/design/today/current/v1-comparison-activity-details-title.png
             docs/design/today/current/v1-detail-idle-category-*.png
             docs/design/today/current/v1-comparison-activity-details-idle-category.png
+            docs/design/today/current/v1-detail-date-label-*.png
+            docs/design/today/current/v1-comparison-activity-details-date-label.png
             docs/design/today/current/v1-gap-heading-*.png
             docs/design/today/current/v1-detail-long-category-*.png
             docs/design/today/current/v1-overview-ring-*.png
