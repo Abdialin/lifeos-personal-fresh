@@ -66,6 +66,7 @@ jobs:
       - run: TODAY_REVIEW_DURATION_CAPTURE=1 node tests/today-review-plan-duration.cjs
       - run: TODAY_ROUTINE_CHECK_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_ROUTINE_APPROVAL_CAPTURE=1 node tests/today-routine-plan-integration.cjs
+      - run: TODAY_ROUTINE_CLOCK_CAPTURE=1 node tests/today-routine-clock-change.cjs
       - run: TODAY_ROUTINE_REMOVE_CAPTURE=1 node tests/today-routine-definition-safety.cjs
       - run: node tests/today-routine-invalid-collection.cjs
       - run: TODAY_THEME_CAPTURE=1 node tests/today-theme-sync.cjs

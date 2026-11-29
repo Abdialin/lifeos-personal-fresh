@@ -33,6 +33,20 @@ process.env.TZ='Europe/Stockholm';
 const day=api.day('2026-11-24'),sessions=[{id:'paused',name:'Study',status:'finished',startAt:day+9*3600000,endAt:day+11*3600000,segments:[{start:day+9*3600000,end:day+10*3600000},{start:day+10.5*3600000,end:day+11*3600000}]},{id:'overlap',name:'Work',status:'finished',startAt:day+9.5*3600000,endAt:day+10.5*3600000,segments:[{start:day+9.5*3600000,end:day+10.5*3600000}]}];
 const w={sessions,schedule:[{id:'p',name:'Study',startAt:day+12*3600000,endAt:day+13*3600000,status:'planned'}],idealRoutines:[]};
 const model=api.compareModel(w,api.week(now),7,now);assert.equal(model.totals.reality,2*3600000);assert.equal(model.totals.planned,3600000);assert.equal(model.totals.ideal,null);assert.equal(model.totals.predicted,null);assert.equal(model.series.at(-1).reality,null);
+// An uncertain recurring local time must not become a complete ideal total.
+for(const scenario of [
+ {zone:'Europe/Stockholm',date:'2026-03-29T12:00:00',start:'02:30',duration:30},
+ {zone:'Europe/Stockholm',date:'2026-10-25T12:00:00',start:'02:30',duration:30},
+ {zone:'Europe/Stockholm',date:'2026-10-25T12:00:00',start:'01:30',duration:60},
+ {zone:'Australia/Lord_Howe',date:'2026-04-05T12:00:00',start:'01:40',duration:30},
+ {zone:'America/New_York',date:'2026-11-01T12:00:00',start:'01:30',duration:30}
+]){
+ process.env.TZ=scenario.zone;const at=t(scenario.date),week=api.week(at),routines=[{id:'uncertain',name:'Uncertain',dayOfWeek:0,start:scenario.start,durationMinutes:scenario.duration},{id:'safe',name:'Safe',dayOfWeek:0,start:'05:00',durationMinutes:30}],workspace={sessions:[],schedule:[],idealRoutines:routines};
+ const before=JSON.stringify(workspace),m=api.compareModel(workspace,week,7,at);assert(m.idealUnavailable&&m.idealIssue.includes('clock-change'));assert.equal(m.totals.ideal,null);assert(m.series.every(d=>d.ideal===null));assert.deepEqual(m.idealRows.map(row=>row.name),['Safe']);assert.equal(JSON.stringify(workspace),before,'Clock review is read-only');
+ const following=api.compareModel(workspace,api.shift(week,7),7,api.shift(at,7));assert(!following.idealUnavailable);assert.equal(following.totals.ideal,(scenario.duration+30)*60000,'An ordinary week keeps its complete ideal');
+}
+process.env.TZ='Europe/Stockholm';
+{const engine=require('../ideal_planning.js'),saved=engine.clockIssue;delete engine.clockIssue;try{const r={id:'ordinary',name:'Ordinary',dayOfWeek:4,start:'09:00',durationMinutes:60},m=api.compareModel({sessions:[],schedule:[],idealRoutines:[r]},api.week(now),7,now);assert(m.idealUnavailable&&m.idealIssue.includes('validation is unavailable'));assert.equal(m.totals.ideal,null)}finally{engine.clockIssue=saved}}
 assert.deepEqual(api.chartScale([]).ticks,[1,0.75,0.5,0.25,0]);
 for(const h of [0.1,1,2,3.8,7,10,23,25]){const scale=api.chartScale([{reality:h*3600000}]);assert(scale.maxMs>=h*3600000);assert.equal(scale.ticks.length,5);assert.equal(scale.ticks[4],0);assert.equal(scale.ticks[0]*3600000,scale.maxMs)}
 const assigned=api.lanes([{start:0,end:20},{start:10,end:15},{start:20,end:30}]);assert.deepEqual(assigned.map(x=>x.lanes),[2,2,1]);assert.equal(assigned[0].end,20);

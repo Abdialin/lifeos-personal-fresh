@@ -100,10 +100,13 @@ function series(request,existing,now){
 }
 // Only stable, user-reviewed occurrence fields belong in the preview fingerprint.
 function seriesSignature(rows){return JSON.stringify(rows.map(r=>({id:r.id,name:r.name,startAt:r.startAt,endAt:r.endAt,reminder:r.reminder,notes:r.notes,seriesFrequency:r.seriesFrequency})))}
-function ideal(workspace,from,to){
+function ideal(workspace,from,to,issues=[]){
  const rows=[],routines=Array.isArray(workspace?.idealRoutines)?workspace.idealRoutines:[];for(let t=day(from);t<to;t=shift(t,1))for(const r of routines){
   if(!r||typeof r!=='object'||sample(r)||+r.dayOfWeek!==new Date(t).getDay())continue;const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(r.start||''));const minutes=+r.durationMinutes;if(!m||!Number.isFinite(minutes)||minutes<=0||minutes>1440)continue;
-  const d=new Date(t);d.setHours(+m[1],+m[2],0,0);const a=+d,b=a+minutes*60000;if(overlap(a,b,from,to))rows.push({name:r.name||'Ideal activity',startAt:a,endAt:b});
+  const d=new Date(t);d.setHours(+m[1],+m[2],0,0);const a=+d,b=a+minutes*60000;if(!overlap(a,b,from,to))continue;
+  const candidate={name:r.name||'Ideal activity',startAt:a,endAt:b};let issue;
+  try{issue=typeof idealPlanning?.clockIssue==='function'?idealPlanning.clockIssue(r,candidate):'Routine clock-change review is unavailable.'}catch(_){issue='Routine preference needs review.'}
+  if(issue){issues.push({id:r.id,issue});continue}rows.push(candidate);
  }return rows;
 }
 function forecasts(workspace,from,to,now){
@@ -115,13 +118,16 @@ function forecasts(workspace,from,to,now){
 }
 function compareModel(workspace,from,days,now){
  const reviewed=idealPlanning?.reviewable?idealPlanning.reviewable(workspace?.idealRoutines):{items:[],rejected:1};
- const end=shift(from,days),ws=normalized(workspace),forecast=forecasts(workspace,from,end,now),idealRows=ideal({...workspace,idealRoutines:reviewed.items},from,end),series=[];
+ const end=shift(from,days),ws=normalized(workspace),forecast=forecasts(workspace,from,end,now),clockIssues=[],idealRows=ideal({...workspace,idealRoutines:reviewed.items},from,end,clockIssues),idealUnavailable=reviewed.rejected>0||clockIssues.length>0,series=[];
  for(let a=from;a<end;a=shift(a,1)){const b=Math.min(shift(a,1),end),actual=a<now?sum(ws,a,b,now).uniqueRecordedMs:null,planned=sum(ws,a,b,now).uniquePlannedMs;
   const union=rows=>analytics().unionDuration(rows.map(x=>({start:Math.max(a,+x.startAt),end:Math.min(b,+x.endAt)})).filter(x=>x.end>x.start));
-  series.push({start:a,end:b,reality:actual,planned,predicted:forecast.available?union(forecast.rows):null,ideal:reviewed.rejected?null:idealRows.length?union(idealRows):null});
+  series.push({start:a,end:b,reality:actual,planned,predicted:forecast.available?union(forecast.rows):null,ideal:idealUnavailable?null:idealRows.length?union(idealRows):null});
  }
  const total=type=>series.some(d=>d[type]!==null)?series.reduce((n,d)=>n+(d[type]||0),0):null;
- return {from,end,series,forecast,idealRows,idealUnavailable:reviewed.rejected>0,totals:{reality:total('reality'),planned:total('planned'),predicted:total('predicted'),ideal:total('ideal')}};
+ const clockValidationUnavailable=clockIssues.some(x=>x.issue==='Routine clock-change review is unavailable.'||x.issue==='Routine preference needs review.');
+ const idealIssue=reviewed.rejected?'Routine preferences need recovery review. Saved records are unchanged and ideal comparisons are unavailable.':clockValidationUnavailable?'Routine time validation is unavailable. Ideal comparisons are unavailable for this period.':clockIssues.length?'A routine start or finish needs clock-change review. Ideal comparisons are unavailable for this period.':'';
+ const idealReason=reviewed.rejected?'Preferences need recovery review':clockValidationUnavailable?'Routine time validation unavailable':clockIssues.length?'Routine time needs review':'';
+ return {from,end,series,forecast,idealRows,idealUnavailable,idealIssue,idealReason,totals:{reality:total('reality'),planned:total('planned'),predicted:total('predicted'),ideal:total('ideal')}};
 }
 function chartScale(series){
  const hours=Math.max(1,...series.flatMap(d=>['reality','planned','predicted','ideal'].map(k=>(d[k]||0)/3600000))),raw=hours/4,power=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(n=>n*power>=raw)*power;
@@ -232,14 +238,14 @@ function compare(){
  const bars=m.series.map(d=>'<div class="pa-chart-day"><div class="pa-bar-group">'+Object.keys(colors).map(k=>'<i class="pa-'+k+'" style="height:'+((d[k]||0)/max*100)+'%" title="'+colors[k]+': '+(d[k]===null?'unavailable':hrs(d[k]))+'"></i>').join('')+'</div><small>'+new Date(d.start).toLocaleDateString(undefined,{weekday:state.compareDays===7?'short':'narrow',day:'numeric'})+'</small></div>').join('');
  const legend='<div class="pa-chart-legend">'+Object.keys(colors).map(k=>'<span><i class="pa-'+k+'"></i>'+colors[k]+'</span>').join('')+'</div>';
  const values='<details class="pa-data"><summary>Daily values</summary><div class="pa-data-scroll"><table><thead><tr><th>Day</th>'+Object.values(colors).map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+m.series.map(d=>'<tr><th>'+esc(date(d.start))+'</th>'+Object.keys(colors).map(k=>'<td>'+(d[k]===null?'—':hrs(d[k]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
- const totals=Object.keys(colors).map(k=>{const days=m.series.filter(d=>d[k]!==null).length,average=days?'<span class="pa-average">'+hrs(m.totals[k]/days)+' / '+(k==='reality'?'elapsed day':'day')+'</span>':'';return '<div class="pa-total pa-border-'+k+'"><small>'+colors[k]+'</small><strong>'+(m.totals[k]===null?'—':hrs(m.totals[k]))+'</strong>'+average+'<span>'+(k==='predicted'&&!m.forecast.available?esc(m.forecast.reason):k==='ideal'&&m.totals[k]===null?(m.idealUnavailable?'Preferences need recovery review':'No ideal routines'):k==='reality'?'Unique tracked time':k==='planned'?'Saved commitments':k==='ideal'?'Current ideal routines':'Evidence-based pattern')+'</span></div>'}).join('');
+ const totals=Object.keys(colors).map(k=>{const days=m.series.filter(d=>d[k]!==null).length,average=days?'<span class="pa-average">'+hrs(m.totals[k]/days)+' / '+(k==='reality'?'elapsed day':'day')+'</span>':'';return '<div class="pa-total pa-border-'+k+'"><small>'+colors[k]+'</small><strong>'+(m.totals[k]===null?'—':hrs(m.totals[k]))+'</strong>'+average+'<span>'+(k==='predicted'&&!m.forecast.available?esc(m.forecast.reason):k==='ideal'&&m.totals[k]===null?(m.idealUnavailable?esc(m.idealReason):'No ideal routines'):k==='reality'?'Unique tracked time':k==='planned'?'Saved commitments':k==='ideal'?'Current ideal routines':'Evidence-based pattern')+'</span></div>'}).join('');
  const completed=m.end<=at,ratios=Object.fromEntries(['reality','planned','predicted'].map(k=>[k,completed&&m.totals.ideal>0&&m.totals[k]!==null?Math.round(m.totals[k]/m.totals.ideal*100):null])),ratio=ratios.reality;
  const axis='<div class="pa-chart-axis">'+scale.ticks.map(n=>'<span>'+esc(n.toLocaleString(undefined,{maximumFractionDigits:2}))+'h</span>').join('')+'</div>';
- const comparison=card(title('Schedule comparison','<span class="pa-muted">daily hours</span>')+(m.idealUnavailable?'<p class="pa-footnote" role="status">Routine preferences need recovery review. Saved records are unchanged and ideal comparisons are unavailable.</p>':'')+'<div class="pa-chart-frame" aria-hidden="true">'+axis+'<div class="pa-chart-scroll"><div class="pa-chart" style="--pa-chart-days:'+m.series.length+'">'+bars+'</div></div></div>'+legend+'<div class="pa-totals">'+totals+'</div>'+(m.series.some(d=>d.start<=at&&at<d.end)?'<p class="pa-footnote">Recorded daily average includes today so far.</p>':'')+values);
+ const comparison=card(title('Schedule comparison','<span class="pa-muted">daily hours</span>')+(m.idealUnavailable?'<p class="pa-footnote" role="status">'+esc(m.idealIssue)+'</p>':'')+'<div class="pa-chart-frame" aria-hidden="true">'+axis+'<div class="pa-chart-scroll"><div class="pa-chart" style="--pa-chart-days:'+m.series.length+'">'+bars+'</div></div></div>'+legend+'<div class="pa-totals">'+totals+'</div>'+(m.series.some(d=>d.start<=at&&at<d.end)?'<p class="pa-footnote">Recorded daily average includes today so far.</p>':'')+values);
  const data=normalized(workspace),start=m.from,end=m.end,items=new Map();
  const add=(item,type,a,b)=>{const amount=Math.max(0,Math.min(b,end,type==='reality'?Date.now():end)-Math.max(a,start));if(!amount)return;const c=category(item),row=items.get(c.name)||{reality:0,planned:0,ideal:0};row[type]+=amount;items.set(c.name,row)};
  for(const s of data.sessions)for(const x of analytics().sessionIntervals(s,Date.now()))add(s,'reality',x.start,x.end);
- for(const p of data.schedule)add(p,'planned',+p.startAt,+p.endAt);for(const r of m.idealRows)add(r,'ideal',+r.startAt,+r.endAt);
+ for(const p of data.schedule)add(p,'planned',+p.startAt,+p.endAt);if(!m.idealUnavailable)for(const r of m.idealRows)add(r,'ideal',+r.startAt,+r.endAt);
  const top=[...items].sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y,0)-Object.values(a[1]).reduce((x,y)=>x+y,0)).slice(0,5),big=Math.max(1,...top.flatMap(x=>Object.values(x[1])));
  const cats=top.map(([name,v])=>'<div class="pa-category"><span>'+esc(name)+'</span><div class="pa-category-bars">'+['reality','planned','ideal'].map(k=>'<i><b class="pa-'+k+'" style="width:'+(v[k]/big*100)+'%"></b></i>').join('')+'</div><strong>'+(m.totals.reality===null?'—':hrs(v.reality))+' / '+hrs(v.planned)+' / '+(m.totals.ideal===null?'—':hrs(v.ideal))+'</strong></div>').join('');
  const categoryCard=card(title('By category','<span class="pa-muted">R / P / I</span>')+(cats||empty('No activity in this period.'))+'<p class="pa-footnote">Summed durations can include overlaps.</p>');

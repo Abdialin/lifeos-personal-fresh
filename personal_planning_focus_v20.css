@@ -15,4 +15,12 @@
 #scheduleEditorPanel .lo20-review{border:1px solid #344c68;border-radius:14px;padding:12px;margin:13px 0 20px;background:#101e33}
 #scheduleEditorPanel .lo20-review>summary{cursor:pointer;font-size:14px;font-weight:720;padding:6px 0}
 #scheduleEditorPanel .lo20-review #idealProposalList .schedule-entry{min-width:0;overflow-wrap:anywhere}
+/* Today links to this routine review in advanced Plan. Keep its explanatory
+   statuses legible, and use actual light surfaces when the light theme is on. */
+#v136Workspace #idealProposalList .schedule-entry small[role="status"]{display:block;font-size:12px;line-height:1.4;color:inherit}
+#v136Workspace .lo20-review :is(#idealReview,#idealProposalList button){min-height:44px}
+#v136Workspace .lo20-review #idealProposalList button{font-size:12px}
+html[data-lifeos-theme="light"] #v136Workspace [data-v136-screen="more"]>.v136-drawer{background:#edf4f7;color:#173246;border-color:#b3cbd3}
+html[data-lifeos-theme="light"] #v136Workspace [data-v136-screen="more"] .lo20-review{background:#fff;color:#173246;border-color:#b3cbd3}
+html[data-lifeos-theme="light"] #v136Workspace [data-v136-screen="more"] .lo20-review #idealReview{background:#edf4f7;color:#173246;border-color:#b3cbd3}
 @media(max-width:380px){#loUpcomingPlans .lo-plan-timetable-row{grid-template-columns:60px minmax(0,1fr) auto;gap:8px;padding-left:5px}#loUpcomingPlans .lo-plan-timetable-time strong{font-size:13px}#loUpcomingPlans .lo-plan-timetable-time small{font-size:11px}#loUpcomingPlans .lo-plan-arrow{font-size:11px}}
