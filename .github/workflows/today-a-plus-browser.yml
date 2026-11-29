@@ -35,6 +35,7 @@ jobs:
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
+      - run: TODAY_SHORT_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
@@ -185,6 +186,7 @@ jobs:
             docs/design/today/current/v1-comparison-agenda-grouped.png
             docs/design/today/current/v1-timeline-period-full-*.png
             docs/design/today/current/v1-timeline-short-items-*.png
+            docs/design/today/current/v1-short-gap-*.png
             docs/design/today/current/v1-timeline-selected-*.png
             docs/design/today/current/v1-timeline-legend-*.png
             docs/design/today/current/v1-comparison-timeline-selected.png
