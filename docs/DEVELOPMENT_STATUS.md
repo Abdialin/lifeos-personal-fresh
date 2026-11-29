@@ -12,6 +12,8 @@ The recovery-warning visibility rule initially hid an overnight timer while leav
 
 The compact category row now expands for names that would be clipped and displays unusually long selections in full; the narrow date label also stays on one line without losing its accessible full date or destination. Synthetic [dark](design/today/current/v1-detail-long-category-dark.png) and [light](design/today/current/v1-detail-long-category-light.png) captures illustrate the 320-pixel browser layout. Full Today visual and Android acceptance remain open.
 
+For eligible finished activities, [details now group Edit and Move](design/today/current/v1-comparison-activity-details-actions.png) like the supplied board and keep History and Close in a second row. The existing editor and unsaved-category protections remain in use. The extra actions and other visible differences keep the combined visual gate partial.
+
 ## 29 November: local recovery safeguard
 
 A synthetic test exposed a recovery risk: without a valid canonical checkpoint, an unreadable older device workspace could be rejected at startup and then overwritten when a new timer was saved. The local implementation now blocks saving and synchronization, retains the rejected device bytes, and offers a visible recovery export. It also retains a damaged mirror beside a readable checkpoint and includes unreadable checkpoint/mirror bytes in a flagged recovery bundle that ordinary restore paths refuse to mistake for complete data. See [data integrity](DATA_INTEGRITY.md) and [tests](TESTING.md). Recovery of malformed records and actual Android file-picker behavior remain unverified; no hosted deployment or personal data was involved.

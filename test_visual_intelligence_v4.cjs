@@ -39,10 +39,16 @@ assert.match(visual,/planner\.build\(\{routines:ws\.idealRoutines===undefined\?\
 assert.match(visual,/All require your approval in Plan/,'No visual proposal should imply automatic approval');
 assert.match(visual,/data-v4-review-ideal/,'Ideal cards must provide a review action');
 assert.match(visual,/button\.click\(\)/,'Ideal review must delegate to existing approval workflow');
-const routineApproval=html.slice(html.indexOf("$('idealReview').onclick="),html.indexOf('renderIdealRoutines();',html.indexOf("$('idealReview').onclick=")));
+const routineStart=html.indexOf('function renderIdealReview(box,start,end){'),routineEnd=html.indexOf("$('idealReview').onclick=",routineStart);
+assert(routineStart>=0&&routineEnd>routineStart,'The shared routine approval implementation must exist');
+const routineApproval=html.slice(routineStart,routineEnd),routineEntries=html.slice(routineEnd,html.indexOf('renderIdealRoutines();',routineEnd));
+assert.match(routineEntries,/renderIdealReview\(\$\('idealProposalList'\),start,end\.getTime\(\)\)/,'Plan must use the shared approval checks');
+assert.match(routineEntries,/lifeosTodayRenderRoutineSuggestions[\s\S]*?renderIdealReview\(box,start,date\.getTime\(\)\)/,'Today must use the same approval checks');
 assert.match(routineApproval,/LifeOSIdealPlanning\.project\(\[matches\[0\]\],proposal\.startAt,proposal\.startAt\+1\)/,'Approval must reproject the current routine definition');
 assert.match(routineApproval,/const fresh=window\.LifeOSIdealPlanning\.review\(\[projected\],data\.schedule\|\|\[\]\)\[0\]/,'Approval must recalculate conflicts against the current schedule');
 assert.match(routineApproval,/await lifeosRepairConsent[\s\S]*?const fresh=check\(\),plan=window\.LifeOSPersonalPlanner\.approve/,'Approval must recheck the occurrence after explicit consent');
+assert.match(routineApproval,/check\(\);\s*const approved=await lifeosRepairConsent/,'Approval must check the occurrence before consent as well');
+assert.match(routineApproval,/routinePlanCheckpointMatches\(\)[\s\S]*?routinePreferenceSaveUncertain\(\)/,'Unverified checkpoint results must pause further changes');
 assert.match(html,/LifeOSPersonalPlanner\.approve\(/,'Approval must use guarded planner method');
 assert.match(visual,/details\.open=true/,'Visual review must reveal collapsed approval controls');
 assert.match(html,/sessionIntervals\(s,now\(\)\)\.some/,'Approval must check actual recorded session intervals');

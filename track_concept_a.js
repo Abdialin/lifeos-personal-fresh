@@ -1342,8 +1342,11 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  }else{
   content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
   const canMove=movableTodayRecord(original);
+  if(canMove){
+   actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-edit-footer="'+htmlEscape(x.id)+'" aria-label="Open Track editor for '+htmlEscape(x.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg>Edit</button>';
+   actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-move="'+htmlEscape(x.id)+'" data-ca-move-revision="'+htmlEscape(JSON.stringify(original))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5h6m-3-3v6"/></svg>Move</button>';
+  }
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" '+(canMove?'aria-label="Open in History / edit"':'')+'>'+(canMove?'History':status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
-  if(canMove)actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-move="'+htmlEscape(x.id)+'" data-ca-move-revision="'+htmlEscape(JSON.stringify(original))+'">Move</button>';
  }
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
  const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
@@ -1700,9 +1703,9 @@ async function handleDialogClick(event){
   finally{if(saveMove.isConnected){const next=moveStart(),nextEnd=next+moving.duration;saveMove.disabled=preventRetry||!Number.isSafeInteger(next)||!Number.isSafeInteger(nextEnd)||next===moving.start||next<946684800000||nextEnd>Date.now();if(!saveMove.disabled)saveMove.focus({preventScroll:true})}}
   return;
  }
- const todayEdit=event.target.closest('[data-ca-today-edit]');
+ const todayEdit=event.target.closest('[data-ca-today-edit],[data-ca-today-edit-footer]');
  if(todayEdit){
-  const id=todayEdit.dataset.caTodayEdit;
+  const id=todayEdit.dataset.caTodayEdit||todayEdit.dataset.caTodayEditFooter;
   requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();updateHistorySource();chooseTab('history');renderHistory();
    const opened=withFullHistorySource(()=>originalHistory(id,'edit'));
    if(opened){const originalModal=$('editModal');if(originalModal)originalModal.hidden=true;sheet('editRecord',id)}
