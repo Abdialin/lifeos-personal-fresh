@@ -108,8 +108,15 @@ async function main() {
     // Local requests reach the actual server; block all other network requests.
     await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
-    const errors = [];
+    const errors = [], syncReplies = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      const url = new URL(response.url());
+      if (url.origin === origin && (url.pathname === '/api/state' || url.pathname === '/api/calendar/commit')) {
+        syncReplies.push({ path: url.pathname, method: response.request().method(), status: response.status() });
+        if (syncReplies.length > 30) syncReplies.shift();
+      }
+    });
     page.on('dialog', dialog => dialog.accept());
     await page.clock.install({ time: fixed });
     await page.clock.setFixedTime(fixed);
@@ -320,6 +327,10 @@ async function main() {
     await page.locator('#lifeosPlanOverview [data-pov-todo="fixture-task"]').check();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace().todos.find(x => x.id === 'fixture-task')?.done);
     let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')&&!remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id))break;await new Promise(resolve=>setTimeout(resolve,200))}
+    if(!remote.data?.todos?.find(x=>x.id==='fixture-task')?.done||!remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')||remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')||!remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)){
+      const diagnostics=await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47?.(),status:document.getElementById('syncStatus')?.textContent,localTaskDone:window.lifeosReadOnlyWorkspace()?.todos?.find(x=>x.id==='fixture-task')?.done,visible:document.visibilityState,online:navigator.onLine}));
+      console.error('Disposable authenticated sync did not converge within 15 seconds:',JSON.stringify({diagnostics,remoteRevision:remote.revision,syncReplies}));
+    }
     assert(remote.revision > 1, 'A task change must be sent to the isolated server');
     assert.equal(remote.data.todos.find(x => x.id === 'fixture-task').done, true);
     assert.equal(remote.data.idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length,1,'The preference reaches the isolated server once');

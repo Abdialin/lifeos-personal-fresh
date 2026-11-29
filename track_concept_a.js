@@ -257,6 +257,7 @@ function finishActivity(id){
  const control=Array.from(document.querySelectorAll('#sessions [data-act="finish"]')).find(b=>b.dataset.id===id);
  if(!control)return {ok:false,pending:false};
  control.click();
+ if(window.lifeosTrackingCheckpointUnverified){finishPending.delete(String(id));return {ok:false,pending:false}}
  const saved=window.lifeosReadOnlyWorkspace?.()?.sessions?.find(s=>String(s.id)===String(id));
  const finished=!!saved&&saved.status==='finished',pending=!finished&&/tap again to finish/i.test(control.textContent||'');
  if(pending)finishPending.set(String(id),Date.now()+15000);else finishPending.delete(String(id));
@@ -1684,7 +1685,7 @@ function handleClick(event){
   if(act.dataset.caAct==='break'){sheet('break',act.dataset.caId);return}
   if(act.dataset.caAct==='finish'){
    const result=finishActivity(act.dataset.caId);
-   if(!result.ok){act.textContent='Unable to finish; try again';return}
+   if(!result.ok){act.textContent=window.lifeosTrackingCheckpointUnverified?'Save needs review':'Unable to finish; try again';if(window.lifeosTrackingCheckpointUnverified)act.disabled=true;return}
    renderLive();return;
   }
   originalAction(act.dataset.caId,act.dataset.caAct);setTimeout(refresh,60);return;
@@ -1835,7 +1836,7 @@ async function handleDialogClick(event){
  if(act){
   if(act.dataset.caAct==='finish'){
    const result=finishActivity(act.dataset.caId);
-   if(!result.ok){act.textContent='Unable to finish; try again';return}
+   if(!result.ok){act.textContent=window.lifeosTrackingCheckpointUnverified?'Save needs review':'Unable to finish; try again';if(window.lifeosTrackingCheckpointUnverified)act.disabled=true;return}
    if(result.pending){
     act.textContent='Confirm finish';
     let note=dialogBody.querySelector('.ca-finish-confirmation');if(!note){note=e('p','ca-editor-footnote ca-finish-confirmation');note.setAttribute('role','status');act.before(note)}
@@ -1927,6 +1928,7 @@ async function handleDialogClick(event){
   if(!quick){if(message)message.textContent='Starting a distraction is unavailable.';return}
   const before=new Set((window.lifeosReadOnlyWorkspace?.()?.sessions||[]).map(s=>String(s.id)));quick.click();
   const created=(window.lifeosReadOnlyWorkspace?.()?.sessions||[]).some(s=>!before.has(String(s.id))&&s.name==='Distraction'&&s.status==='running');
+  if(window.lifeosTrackingCheckpointUnverified){if(message)message.textContent='The save could not be verified. Export a recovery bundle before trying again.';return}
   if(!created){if(message)message.textContent='The distraction was not saved. Existing timers were retained.';return}
   closeDialog();setTimeout(refresh,100);return;
  }

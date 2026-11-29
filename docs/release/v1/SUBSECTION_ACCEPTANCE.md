@@ -18,6 +18,8 @@ A stale unlogged-interval selection now explains the change and offers current r
 
 Today’s Finish action has an in-app confirmation with a fresh selected-record check; cancellation, save failure, concurrent changes and reload are covered by a synthetic browser regression. [Dark](../../design/today/current/v1-finish-consent-dark.png) · [light](../../design/today/current/v1-finish-consent-light.png). This targeted evidence does not pass an additional gate.
 
+An uncertain timer or plan checkpoint now pauses further saves and sync and exposes recovery export, with targeted synthetic prewrite, postwrite and mismatch checks. [Dark](../../design/today/current/v1-tracking-recovery-dark.png) · [light](../../design/today/current/v1-tracking-recovery-light.png). This is not native recovery verification or an additional complete subsection gate.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

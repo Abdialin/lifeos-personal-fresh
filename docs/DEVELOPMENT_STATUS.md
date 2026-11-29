@@ -2,6 +2,10 @@
 
 Last reviewed: 29 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+One authenticated disposable-server workflow failed while waiting for a synthetic task update to sync; four local reruns passed and the cause is still open. The fixture now records bounded sync diagnostics on failure. See the [verification record](release/v1/VERIFICATION_2026-11-27.md) for the run and its limits.
+
+An injected exception after a timer checkpoint write reproduced a conflicting state: the checkpoint held a finished activity while the screen reported it unsaved. Timer and schedule transactions now retain uncertain candidates, pause saves and sync and show a recovery-export warning instead of blindly rolling back. [Dark](design/today/current/v1-tracking-recovery-dark.png) and [light](design/today/current/v1-tracking-recovery-light.png) synthetic captures show that exception state. Native recovery and the complete Today gates remain unverified.
+
 Today’s Finish action now uses the existing in-app confirmation instead of relying on a browser confirmation. The selected timer is rechecked after consent and an independent concurrent timer is retained. [Dark](design/today/current/v1-finish-consent-dark.png) and [light](design/today/current/v1-finish-consent-light.png) synthetic browser captures and targeted regression checks are available; the full Overview and native-device gates remain open.
 
 ## 29 November: Today routines and secondary recovery
