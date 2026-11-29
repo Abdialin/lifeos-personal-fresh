@@ -28,6 +28,8 @@ The [Agenda commitment comparison](../../design/today/current/v1-comparison-agen
 
 The [Agenda task comparison](../../design/today/current/v1-comparison-agenda-tasks.png) adds the reference's task count and View all heading action. Completion status, add and individual edit controls remain available; the action opens the existing Plan task list. The updated browser fixture checks target geometry, light-mode contrast, date selection, data preservation and navigation, while a populated fixture checks the first two routine rows remain reachable above browser navigation. Full Agenda visual, functional and browser gates remain partial.
 
+The new Overview day-parts regression checks all four boundaries and individual clipped durations for overnight, paused and running synthetic activities, including Stockholm's spring-forward and fall-back days, in both browser themes. This strengthens accounting evidence without passing the whole Overview gates.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
