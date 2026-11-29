@@ -2,6 +2,12 @@
 
 Last reviewed: 29 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+## 29 November: Today routines and secondary recovery
+
+Agenda now opens a compact weekly-preference form in Today. A saved preference is not a scheduled occurrence or an activity; editing, removal and separate occurrence approval remain in the existing planning tools. Synthetic dark/light captures and tests are recorded in the [Today comparison](design/today/COMPARISON.md). In-place management and full reference fidelity remain open, so no additional Today acceptance gate is marked passed.
+
+A synthetic secondary-copy failure exposed a rollback after the primary checkpoint had already committed. The save now retains the committed workspace and pending sync snapshot, and displays a recovery warning with the existing export action if the secondary copy fails. An uncertain routine save pauses further saves and sync instead of encouraging a duplicate retry. These checks use isolated synthetic data; hosted persistence, Android exports and real-device recovery remain unverified.
+
 ## 29 November: local recovery safeguard
 
 A synthetic test exposed a recovery risk: without a valid canonical checkpoint, an unreadable older device workspace could be rejected at startup and then overwritten when a new timer was saved. The local implementation now blocks saving and synchronization, retains the rejected device bytes, and offers a visible recovery export. It also retains a damaged mirror beside a readable checkpoint and includes unreadable checkpoint/mirror bytes in a flagged recovery bundle that ordinary restore paths refuse to mistake for complete data. See [data integrity](DATA_INTEGRITY.md) and [tests](TESTING.md). Recovery of malformed records and actual Android file-picker behavior remain unverified; no hosted deployment or personal data was involved.

@@ -52,14 +52,18 @@
   status.available=true;status.savedAt=saved.savedAt;status.verified=true;status.error=null;
   return true;
  }
+ function reportFailure(error){
+  status.available=false;status.verified=false;status.error=String(error?.message||error||'Secondary recovery copy failed');
+  try{if(typeof root.dispatchEvent==='function'&&typeof root.CustomEvent==='function')root.dispatchEvent(new root.CustomEvent('lifeos-secondary-recovery-failed'))}catch(_){}
+ }
  function scheduleCheckpoint(raw){
   // Explicitly a secondary recovery copy. Primary save still succeeds/fails
   // based solely on its synchronous canonical checkpoint transaction.
-  busy=busy.catch(()=>{}).then(()=>copyCheckpoint(raw)).catch(e=>{status.available=false;status.verified=false;status.error=String(e.message||e);return false});
+  busy=busy.catch(()=>{}).then(()=>copyCheckpoint(raw)).catch(e=>{reportFailure(e);return false});
   return busy;
  }
  function inspect(){return {...status,backend:'IndexedDB',authority:'secondary',database:DB}}
- root.LifeOSDurableV268={scheduleCheckpoint,copyCheckpoint,get,inspect};
+ root.LifeOSDurableV268={scheduleCheckpoint,copyCheckpoint,get,inspect,reportFailure};
  if(root.document){
   const initial=()=>{
    // Only shadow a validated pre-existing checkpoint; do not initialize blank data.

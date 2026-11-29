@@ -12,7 +12,7 @@ const e=(tag,cls,textValue)=>{
  return node;
 };
 const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
-let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,dialogVersion=0,transitionPending=false;
+let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,routineDraftBaseline=null,dialogVersion=0,transitionPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
 function htmlEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -159,6 +159,32 @@ function openTodayMove(id,expected){
   +'<div class="ca-today-actions"><button type="button" class="ca-sheet-primary" data-ca-move-save disabled>Review move</button><button type="button" class="ca-sheet-secondary" data-ca-close>Cancel</button></div>';
  openDialog('Move activity','Correct the time of this recorded activity.',body);selectedMove={id:String(record.id),name:String(record.name||'Activity'),start:record.startAt,end:record.endAt,duration:record.endAt-record.startAt,expected};dialog.dataset.caContext='details';$('caMoveStart').dataset.moveInitial=initial;refreshTodayMove(true);moveDraftBaseline=moveDraft();syncTodayModalNavigation();
 }
+function todayRoutineDraft(){return JSON.stringify(['caRoutineName','caRoutineWeekday','caRoutineTime','caRoutineMinutes'].map(id=>$(id)?.value??null))}
+function todayRoutinePreferences(){
+ try{const workspace=window.lifeosReadOnlyWorkspace?.();return workspace&&Array.isArray(workspace.idealRoutines)?workspace.idealRoutines:null}catch(_){return null}
+}
+function renderTodayRoutinePreferences(){
+ const list=$('caRoutinePreferences');if(!list)return;
+ const rows=todayRoutinePreferences();
+ if(!rows){list.innerHTML='<p class="ca-editor-footnote ca-move-note">Routine preferences need recovery review. Existing records were not changed.</p>';return}
+ const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ if(!rows.length){list.innerHTML='<p class="ca-routine-empty">No weekly preferences yet.</p>';return}
+ list.innerHTML=rows.slice(0,3).map(row=>{if(!row||typeof row!=='object')return '<div class="ca-routine-row">Preference needs review.</div>';const day=days[row.dayOfWeek]||'Day unavailable',name=String(row.name||'Unnamed routine'),start=typeof row.start==='string'?row.start:'Time unavailable',minutes=Number.isFinite(row.durationMinutes)?row.durationMinutes+' min':'Duration unavailable';return '<div class="ca-routine-row"><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(day+' · '+start+' · '+minutes)+'</small></div>'}).join('')+(rows.length>3?'<p class="ca-routine-empty">'+(rows.length-3)+' more in planning tools</p>':'');
+}
+window.lifeosTrackOpenTodayRoutines=function(at){
+ if(!dialog||document.body.dataset.lifeosView!=='dashboard')return false;
+ requestTodayTransition(()=>{
+  const date=new Date(Number(at)),weekday=Number.isFinite(date.getTime())?date.getDay():new Date().getDay(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],available=!!todayRoutinePreferences();
+  const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Review and approve each occurrence in planning tools.</p>'
+   +'<h3 class="ca-detail-heading">Weekly preferences</h3><div id="caRoutinePreferences"></div>'
+   +'<form id="caRoutineForm"><label class="ca-form-label" for="caRoutineName">Routine name</label><input class="ca-input" id="caRoutineName" maxlength="80" autocomplete="off" required>'
+   +'<div class="ca-routine-grid"><div><label class="ca-form-label" for="caRoutineWeekday">Day</label><select class="ca-input" id="caRoutineWeekday">'+days.map((name,i)=>'<option value="'+i+'" '+(i===weekday?'selected':'')+'>'+name+'</option>').join('')+'</select></div><div><label class="ca-form-label" for="caRoutineTime">Start time</label><input class="ca-input" id="caRoutineTime" type="time" required></div></div>'
+   +'<label class="ca-form-label" for="caRoutineMinutes">Duration in minutes</label><input class="ca-input" id="caRoutineMinutes" type="number" min="5" max="1440" step="1" inputmode="numeric" required>'
+   +'<button type="submit" class="ca-sheet-primary" '+(available?'':'disabled')+'>Save weekly preference</button><p id="caRoutineStatus" class="ca-editor-footnote ca-move-note" role="status"></p></form>'
+   +'<button type="button" class="ca-sheet-secondary" data-ca-routine-tools>Review and schedule</button>';
+  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';renderTodayRoutinePreferences();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
+ });return true;
+};
 function syncGapTime(input){
  if(!selectedGap)return false;
  if(['caGapStartOccurrence','caGapEndOccurrence'].includes(input.id)){updateGapSummary();return true}
@@ -360,6 +386,15 @@ function build(){
   renderHistory();
  });
  dialog.addEventListener('click',handleDialogClick);
+ dialog.addEventListener('submit',event=>{
+  if(event.target.id!=='caRoutineForm')return;event.preventDefault();
+  const status=$('caRoutineStatus'),button=event.target.querySelector('button[type="submit"]'),save=window.lifeosCreateIdealRoutinePreference;
+  if(!button||button.disabled)return;if(typeof save!=='function'){if(status)status.textContent='Routine saving is unavailable. No records were changed.';return}
+  let result;try{result=save({name:$('caRoutineName')?.value,dayOfWeek:$('caRoutineWeekday')?.value,start:$('caRoutineTime')?.value,durationMinutes:$('caRoutineMinutes')?.value})}catch(_){result={ok:false,uncertain:true,message:'The save could not be verified. Preserve your backup and review routines before trying again.'}}
+  if(status)status.textContent=result?.message||'The preference could not be saved. Existing records were retained.';
+  if(result?.uncertain){button.disabled=true;return}
+  if(result?.ok){$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';routineDraftBaseline=todayRoutineDraft();renderTodayRoutinePreferences()}
+ });
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
   if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
@@ -987,7 +1022,7 @@ function refresh(){
  updateRealFocusScreen();
 }
 function openDialog(title,subtitle,content){
- restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;
+ restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
@@ -1002,7 +1037,7 @@ function openDialog(title,subtitle,content){
  dialog.querySelector('.ca-x').focus();
 }
 function closeDialog(){
- selectedGap=null;selectedMove=null;moveDraftBaseline=null;
+ selectedGap=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;
  restoreTodayModalNavigation();gapDraftBaseline=null;dialogVersion++;
  if(!dialog)return;dialog.hidden=true;document.body.classList.remove('lo-ca-modal-open');
  delete dialog.dataset.caFocusLive;
@@ -1033,6 +1068,7 @@ function todayDraftDirty(){
  if(!dialog||dialog.hidden)return false;
  if(dialog.dataset.caContext==='gap'&&gapDraftBaseline!==null&&$('caPastName'))return gapDraft()!==gapDraftBaseline;
  if(dialog.dataset.caContext==='details'&&selectedMove&&moveDraftBaseline!==null&&$('caMoveStart'))return moveDraft()!==moveDraftBaseline;
+ if(dialog.dataset.caContext==='details'&&routineDraftBaseline!==null&&$('caRoutineForm'))return todayRoutineDraft()!==routineDraftBaseline;
  const category=dialog.dataset.caContext==='details'?$('caTodayCategory'):null;
  return !!category&&!category.disabled&&category.value!==category.dataset.caSavedCategory;
 }
@@ -1619,6 +1655,8 @@ async function handleDialogClick(event){
  }
  const todayNav=event.target.closest('[data-ca-today-nav]');
  if(todayNav){const view=todayNav.dataset.caTodayNav;requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click()});return}
+ const routineTools=event.target.closest('[data-ca-routine-tools]');
+ if(routineTools){if(typeof window.lifeosTodayOpenRoutineTools!=='function'){if($('caRoutineStatus'))$('caRoutineStatus').textContent='Planning tools are unavailable. Your entry has not changed.';return}requestTodayTransition(()=>{closeDialog();window.lifeosTodayOpenRoutineTools()});return}
  const todayMove=event.target.closest('[data-ca-today-move]');
  if(todayMove){const id=todayMove.dataset.caTodayMove,revision=todayMove.dataset.caMoveRevision;requestTodayTransition(()=>openTodayMove(id,revision));return}
  const saveMove=event.target.closest('[data-ca-move-save]');

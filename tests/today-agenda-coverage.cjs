@@ -154,7 +154,7 @@ const serve = route => {
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Viewing Agenda does not change records');
     await agenda.getByRole('button',{name:'Add task',exact:true}).click();await page.locator('#paTaskSheet').waitFor({state:'visible'});await page.locator('#paTaskSheet [data-task-close]').click();
     await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apTab2').click();
-    await agenda.getByRole('button',{name:'Manage routines',exact:true}).click();await page.locator('#idealRoutineForm').waitFor({state:'visible'});
+    await agenda.getByRole('button',{name:'Manage routines',exact:true}).click();await page.locator('#loCADialog [data-ca-routine-tools]').click();await page.locator('#idealRoutineForm').waitFor({state:'visible'});
     await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apTab2').click();
     assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Header navigation does not change records');
     await page.reload(); await page.waitForFunction(() => window.lifeosTodayAPlusSnapshot);

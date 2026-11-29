@@ -1,7 +1,7 @@
 
 /* LifeOS Concept A — independent Track presentation. Legacy Track DOM is retained as a data/action adapter. */
 body[data-lifeos-view="tracking"] main.wrap{padding-top:calc(48px + env(safe-area-inset-top,0px))!important;max-width:100%!important;overflow:visible}
-body.lo-ca-ready[data-lifeos-view="tracking"] main.wrap > :not(#loTrackConceptA):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosScheduledPromptSlot):not(#lifeosScheduledPromptReturn){display:none!important}
+body.lo-ca-ready[data-lifeos-view="tracking"] main.wrap > :not(#loTrackConceptA):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosSecondaryRecoveryWarning):not(#lifeosRoutineSaveWarning):not(#lifeosScheduledPromptSlot):not(#lifeosScheduledPromptReturn){display:none!important}
 /* The superseded workspace remains in the DOM as an action/history adapter. */
 body.lo-ca-ready #loTrackWorkspaces{display:none!important}
 body:not([data-lifeos-view="tracking"]) #loTrackConceptA{display:none!important}
@@ -676,6 +676,14 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="gap"] .ca-editor-footnote{margin:8px 0;padding:8px 10px;line-height:1.4}
 #loCADialog[data-ca-context="details"] .ca-editor-footnote:empty{display:none}
 #loCADialog[data-ca-context="details"] .ca-move-note{font-size:12px;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-routine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#loCADialog[data-ca-context="details"] .ca-routine-grid>div{min-width:0}
+#loCADialog[data-ca-context="details"] .ca-routine-grid .ca-input{min-width:0;width:100%}
+#loCADialog[data-ca-context="details"] .ca-routine-row{display:grid;gap:3px;padding:8px 10px;border:1px solid #345f6c;border-radius:10px;background:#102f3d;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-routine-row+ .ca-routine-row{margin-top:4px}
+#loCADialog[data-ca-context="details"] .ca-routine-row strong{font-size:14px}
+#loCADialog[data-ca-context="details"] .ca-routine-row small,#loCADialog[data-ca-context="details"] .ca-routine-empty{font-size:12px;line-height:1.35;color:#bed6df}
+#loCADialog[data-ca-context="details"] .ca-routine-empty{margin:5px 0}
 #loCADialog[data-ca-context="details"] #caMoveOccurrenceWrap[hidden]{display:none!important}
 #loCADialog[data-ca-context="details"] .ca-sheet-primary,
 #loCADialog[data-ca-context="details"] .ca-sheet-secondary,
@@ -729,6 +737,8 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-input::placeholder{color:#526e80;opacity:1}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-record-detail{border-color:#d2e4df}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-editor-footnote{background:#e8f5f1;border-color:#b6d8ca;color:#35586b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-row{background:#e8f5f1;border-color:#b6d8ca;color:#173c42}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-row small,html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-empty{color:#35586b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-editor-footnote:not(#caGapContext){background:none;border:0}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary{background:#fff;border-color:#a9c9c5;color:#173246}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-times label{color:#405f73}

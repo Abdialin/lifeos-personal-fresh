@@ -41,7 +41,7 @@ const cases = [
         await page.waitForFunction(() => window.lifeosReadOnlyWorkspace && document.body.classList.contains('lo-ca-ready'));
         if (theme === 'light') await page.evaluate(() => document.querySelector('.lifeos-theme-toggle').click());
         await page.locator('#apTab2').click(); await page.getByRole('button', { name: 'Manage routines' }).click();
-        await page.locator('#idealRoutineForm').waitFor({ state: 'visible' });
+        await page.locator('#loCADialog [data-ca-routine-tools]').click(); await page.locator('#idealRoutineForm').waitFor({ state: 'visible' });
         const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
         await page.evaluate(date => { const day = document.getElementById('scheduleDay'); day.value = date; day.dispatchEvent(new Event('change')); document.getElementById('idealReview').click(); }, scenario.reviewDate);
         await page.evaluate(() => document.getElementById('smartIdeal').click());

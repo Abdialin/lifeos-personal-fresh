@@ -288,6 +288,14 @@ async function main() {
     const moveConsent=page.getByRole('dialog',{name:'Move this activity?'});await moveConsent.waitFor({state:'visible'});await moveConsent.getByRole('button',{name:'Move activity'}).click();await page.getByRole('heading',{name:'Activity moved'}).waitFor({state:'visible'});await page.locator('#loCADialog [data-ca-close]').last().click();
     const afterMove=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),moved=afterMove.sessions.find(s=>s.id===moveRecord.id),movedStart=Date.parse('2026-11-26T14:30:00+01:00');assert.equal(moved.startAt,movedStart);assert.equal(moved.endAt,movedStart+30*60000);assert.deepEqual(afterMove.sessions.filter(s=>s.id!==moveRecord.id),beforeMove.sessions.filter(s=>s.id!==moveRecord.id));assert.deepEqual(afterMove.schedule,beforeMove.schedule);assert(afterMove.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt));
 
+    // A weekly preference is saved and synced without creating a plan or timer.
+    await nav('dashboard');await page.locator('#apTab2').click();const beforePreference=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    await page.getByRole('button',{name:'Manage routines'}).click();await page.locator('#caRoutineName').fill('Synthetic weekly reading');await page.locator('#caRoutineTime').fill('18:15');await page.locator('#caRoutineMinutes').fill('20');
+    await page.evaluate(()=>{window.__authSecondary=window.LifeOSDurableV268.scheduleCheckpoint;window.LifeOSDurableV268.scheduleCheckpoint=()=>{throw Error('Synthetic secondary failure during server sync')}});
+    try{await page.locator('#caRoutineForm button[type="submit"]').click();await page.waitForFunction(()=>document.getElementById('caRoutineStatus')?.textContent.includes('Weekly preference saved'))}finally{await page.evaluate(()=>{window.LifeOSDurableV268.scheduleCheckpoint=window.__authSecondary;delete window.__authSecondary})}
+    await page.locator('#loCADialog .ca-x').click();const secondaryWarning=page.locator('#lifeosSecondaryRecoveryWarning');await secondaryWarning.waitFor({state:'visible'});await secondaryWarning.getByRole('button',{name:'Dismiss'}).click();
+    const afterPreference=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.equal(afterPreference.idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length,1);assert.deepEqual(afterPreference.sessions,beforePreference.sessions);assert.deepEqual(afterPreference.schedule,beforePreference.schedule);
+
     // A checklist decision updates only the explicitly approved routine plan.
     await nav('dashboard'); await page.locator('#apTab2').click();
     const routineBefore=await page.evaluate(()=>({sessions:JSON.stringify(window.lifeosReadOnlyWorkspace().sessions),metrics:window.lifeosTodayAPlusSnapshot().metrics}));
@@ -301,11 +309,10 @@ async function main() {
     await page.locator('#v136Workspace [data-v136-tab="overview"]:visible').first().click();
     await page.locator('#lifeosPlanOverview [data-pov-todo="fixture-task"]').check();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace().todos.find(x => x.id === 'fixture-task')?.done);
-    await page.waitForTimeout(2500);
-    const saved = await context.request.get(origin + '/api/state', { headers });
-    const remote = await saved.json();
+    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'))break;await new Promise(resolve=>setTimeout(resolve,200))}
     assert(remote.revision > 1, 'A task change must be sent to the isolated server');
     assert.equal(remote.data.todos.find(x => x.id === 'fixture-task').done, true);
+    assert.equal(remote.data.idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length,1,'The preference reaches the isolated server once');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.status,'completed','The explicit routine confirmation reaches the isolated server');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category, 'Study', 'The explicit category reaches the isolated server');
@@ -316,6 +323,7 @@ async function main() {
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length),1,'The preference survives reload without duplication');
 
     // Simulate a restarted service reporting an empty server while the device
     // retains an acknowledged, populated workspace. Never modify the real
