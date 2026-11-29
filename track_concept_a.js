@@ -1184,9 +1184,13 @@ window.lifeosTrackOpenGap=function(gap){
   selectedGap.simpleDate=startLocal.slice(0,10);
   const start=$('caPastStart'),end=$('caPastEnd'),startLabel=dialogBody.querySelector('label[for="caPastStart"]'),endLabel=dialogBody.querySelector('label[for="caPastEnd"]');
   const advanced=e('details','ca-gap-advanced');advanced.id='caGapAdvanced';
-  const date=e('summary');date.textContent='Date · '+new Date(gap.a).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · Adjust';advanced.append(date);
+  const dateLabel=e('span','ca-form-label ca-gap-date-label');dateLabel.textContent='Date & time';
+  const date=e('summary'),dateText=new Date(gap.a).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  date.setAttribute('aria-label','Adjust date and time · '+dateText);
+  const icon=e('span','ca-gap-date-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 4h2m3 0h2m-7 3h2m3 0h2"/></svg>';
+  date.append(icon,document.createTextNode(dateText),e('span','ca-gap-date-adjust','Adjust'));advanced.append(date);
   const times=e('div','ca-gap-times');times.innerHTML='<label>Start time<input type="time" id="caGapStartTime" class="ca-input" required></label><label>End time<input type="time" id="caGapEndTime" class="ca-input" required></label>';
-  startLabel.before(advanced,times);startLabel.textContent='Start date and time';endLabel.textContent='End date and time';advanced.append(startLabel,start,endLabel,end);
+  startLabel.before(dateLabel,advanced,times);startLabel.textContent='Start date and time';endLabel.textContent='End date and time';advanced.append(startLabel,start,endLabel,end);
   $('caGapStartTime').step=start.step;$('caGapEndTime').step=end.step;$('caGapStartTime').value=start.value.split('T')[1];$('caGapEndTime').value=end.value.split('T')[1];summaryAnchor=times;
  }
  const categoryLabel=e('label','ca-form-label');categoryLabel.htmlFor='caPastCategory';categoryLabel.textContent='Category (optional)';
@@ -1194,8 +1198,9 @@ window.lifeosTrackOpenGap=function(gap){
  category.add(new Option('Automatic / review',''));
  for(const name of activityCategories())category.add(new Option(name,name));
  const notesLabel=dialogBody.querySelector('label[for="caPastNotes"]');notesLabel.before(categoryLabel,category);
- const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
- summaryAnchor.after(summary);$('caPastNotes').rows=1;refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'));updateGapSummary();
+ const durationLabel=e('span','ca-form-label ca-gap-duration-label');durationLabel.id='caGapDurationLabel';durationLabel.textContent='Duration';
+ const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');summary.setAttribute('aria-labelledby',durationLabel.id);
+ summaryAnchor.after(durationLabel,summary);$('caPastNotes').rows=1;refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'));updateGapSummary();
  $('caDialogTitle').textContent='Add activity';dialogBody.querySelector('[data-ca-save-past]').textContent='Save activity';
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
  addGapModes();

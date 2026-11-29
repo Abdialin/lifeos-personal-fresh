@@ -144,6 +144,8 @@ History now groups a session's same-day segments without altering its saved reco
 
 ## Today: current work
 
+The selected-gap form now has separate Date & time and Duration labels and a calendar icon, with a larger recording/remaining summary and readable context. Synthetic [dark/light comparison](design/today/current/v1-comparison-gap-entry-fields.png) and guarded partial, full, consecutive, stale, exact-boundary and clock-change tests provide browser evidence. The safety context, controls and activity details still differ from the reference; the combined visual gate remains partial.
+
 Today and Plan task changes now compare the full saved checkpoint without rejecting an unchanged legacy event identifier. An uncertain task write pauses saving and synchronization and exposes the existing recovery export; the original task manager shares the same guard. Local synthetic tests cover prewrite and postwrite failures, preservation, reload and warning access across all six sections. This is a data-safety correction, not a passed Today subsection gate.
 
 The latest Timeline-details comparison aligns the heading, date and category presentation more closely with the supplied board while retaining accessible date navigation, explicit category saves, History and Close. The extra actions and the paired gap-entry presentation still differ, so the visual gate remains partial. A separate mocked-browser regression exposed a load-order race that could hide the existing Android settings controls; web initialization now handles either Settings/Focus startup order. Native behavior and the hosted Preview remain unverified.
