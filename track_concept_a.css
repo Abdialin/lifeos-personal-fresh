@@ -1039,3 +1039,5 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="distraction-review"
 html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-average-row{color:#173246;border-color:#d1e2e1}
 html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-activity-averages>p,html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-average-row small{color:#405f73}
 html[data-lifeos-theme="light"] #loTrackConceptA #caReview .ca-average-more>summary{color:#075e4f}
+#loCADialog .ca-identity-issue{font-size:13px;line-height:1.4}
+html[data-lifeos-theme="light"] #loCADialog .ca-identity-issue{background:#e8f5f1;border-color:#b6d8ca;color:#35586b}

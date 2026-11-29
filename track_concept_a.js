@@ -94,6 +94,7 @@ function finishActivity(id){
  return {ok:pending||finished,pending};
 }
 function originalHistory(id,action){
+ if(window.lifeosActivityIdentityIssue?.(id))return false;
  const control=Array.from(document.querySelectorAll('#history [data-act]')).find(b=>b.dataset.id===id&&b.dataset.act===action);
  if(control){control.click();return true}return false;
 }
@@ -1044,6 +1045,11 @@ function todayActivityEvidence(session,workspace){
  return {plannedMs,plannedStatus,focus:value?value[0].toLocaleUpperCase()+value.slice(1):null};
 }
 window.lifeosTodayActivityEvidence=todayActivityEvidence;
+function showActivityIdentityReview(issue,context){
+ openDialog('Activity needs review','No saved records were changed.','<p class="ca-editor-footnote ca-identity-issue">'+htmlEscape(issue)+' Preserve a backup and review the activity records.</p><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');
+ dialog.dataset.caContext=context;
+ if(context==='details')syncTodayModalNavigation();
+}
 // Today details use the same accessible Track sheet and existing history/review actions.
 window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(!dialog)build();
@@ -1077,6 +1083,10 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',time(a,b-a<60000))+line('End',time(b,b-a<60000))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
   openDialog('Unlogged interval','Review this time without assigning a category.',dateNavigation+content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
+ }
+ if(kind==='record'||kind==='active'){
+  const issue=window.lifeosActivityIdentityIssue?.(key);
+  if(issue){showActivityIdentityReview(issue,'details');return true}
  }
  const workspace=window.lifeosReadOnlyWorkspace?.()||{};
  if(kind==='active'){
@@ -1192,6 +1202,8 @@ function sheet(type,id,dayKey){
   return;
  }
  if(type==='activity'&&current){
+  const issue=window.lifeosActivityIdentityIssue?.(current.id);
+  if(issue){showActivityIdentityReview(issue,'history-record');return}
   let content='<div class="ca-detail-hero"><span class="ca-detail-kicker">◎ &nbsp; ACTIVE ACTIVITY</span>'
    +'<div class="ca-detail-title">'+htmlEscape(current.name)+'</div>'
    +'<div class="ca-detail-big-clock">'+htmlEscape(current.clock)+'</div>'
@@ -1208,6 +1220,8 @@ function sheet(type,id,dayKey){
   openDialog('Activity in progress','Timer details and advanced controls',content);return;
  }
  if(type==='record'){
+  const issue=window.lifeosActivityIdentityIssue?.(id);
+  if(issue){showActivityIdentityReview(issue,'history-record');return}
   const history=readHistory(),rec=history.find(x=>x.id===id&&(!dayKey||x.dateKey===dayKey))||history.find(x=>x.id===id);if(!rec)return;
   const facts=historyRecordFacts(id),source=facts.session,label=(rec.time||'').includes('Development example')?'Development example':(rec.time||'').includes('Estimated')?'Estimated':'Recorded';
   const category=source?(window.lifeosActivityClassification?.(source)?.group||'Other / review'):'Unavailable';

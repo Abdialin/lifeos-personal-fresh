@@ -25,6 +25,7 @@ jobs:
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
       - run: node tests/today-category-stale.cjs
+      - run: ACTIVITY_IDENTITY_CAPTURE=1 node tests/activity-identity-safety.cjs
       - run: node tests/today-plan-status.cjs
       - run: node tests/today-v250-precision.cjs
       - run: TODAY_GAP_COMPACT_CAPTURE=1 node tests/today-gap-compact.cjs
@@ -118,6 +119,7 @@ jobs:
             docs/design/today/current/v1-overview-quick-*.png
             docs/design/today/current/v1-overview-live-category-*.png
             docs/design/today/current/v1-overview-live-plan-*.png
+            docs/design/today/current/v1-activity-identity-*.png
             docs/design/today/current/v1-agenda-current-*.png
             docs/design/today/current/v1-agenda-activation-*.png
             docs/design/today/current/v1-scheduled-prompt-*.png
