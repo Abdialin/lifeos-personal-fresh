@@ -17,6 +17,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/today-a-plus-browser.cjs
       - run: node tests/today-a-plus-integration.cjs
+      - run: node tests/today-tab-keyboard.cjs
       - run: node tests/today-v250.cjs
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
