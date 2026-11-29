@@ -171,18 +171,24 @@ function renderTodayRoutinePreferences(){
  if(!rows.length){list.innerHTML='<p class="ca-routine-empty">No weekly preferences yet.</p>';return}
  list.innerHTML=rows.slice(0,3).map(row=>{if(!row||typeof row!=='object')return '<div class="ca-routine-row">Preference needs review.</div>';const day=days[row.dayOfWeek]||'Day unavailable',name=String(row.name||'Unnamed routine'),start=typeof row.start==='string'?row.start:'Time unavailable',minutes=Number.isFinite(row.durationMinutes)?row.durationMinutes+' min':'Duration unavailable';return '<div class="ca-routine-row"><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(day+' · '+start+' · '+minutes)+'</small></div>'}).join('')+(rows.length>3?'<p class="ca-routine-empty">'+(rows.length-3)+' more in planning tools</p>':'');
 }
+function renderTodayRoutineSuggestions(){
+ const list=$('caRoutineSuggestions');if(!list)return;
+ try{if(!window.lifeosTodayRenderRoutineSuggestions?.(Number(list.dataset.caRoutineAt),list))list.textContent='Routine suggestions are unavailable. Existing plans were not changed.'}
+ catch(_){list.textContent='Routine suggestions are unavailable. Existing plans were not changed.'}
+}
 window.lifeosTrackOpenTodayRoutines=function(at){
  if(!dialog||document.body.dataset.lifeosView!=='dashboard')return false;
  requestTodayTransition(()=>{
-  const date=new Date(Number(at)),weekday=Number.isFinite(date.getTime())?date.getDay():new Date().getDay(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],available=!!todayRoutinePreferences();
-  const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Review and approve each occurrence in planning tools.</p>'
+  const supplied=new Date(Number(at)),date=Number.isFinite(supplied.getTime())?supplied:new Date(),weekday=date.getDay(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],available=!!todayRoutinePreferences();
+  const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Review and approve individual suggestions below.</p>'
    +'<h3 class="ca-detail-heading">Weekly preferences</h3><div id="caRoutinePreferences"></div>'
    +'<form id="caRoutineForm"><label class="ca-form-label" for="caRoutineName">Routine name</label><input class="ca-input" id="caRoutineName" maxlength="80" autocomplete="off" required>'
    +'<div class="ca-routine-grid"><div><label class="ca-form-label" for="caRoutineWeekday">Day</label><select class="ca-input" id="caRoutineWeekday">'+days.map((name,i)=>'<option value="'+i+'" '+(i===weekday?'selected':'')+'>'+name+'</option>').join('')+'</select></div><div><label class="ca-form-label" for="caRoutineTime">Start time</label><input class="ca-input" id="caRoutineTime" type="time" required></div></div>'
    +'<label class="ca-form-label" for="caRoutineMinutes">Duration in minutes</label><input class="ca-input" id="caRoutineMinutes" type="number" min="5" max="1440" step="1" inputmode="numeric" required>'
    +'<button type="submit" class="ca-sheet-primary" '+(available?'':'disabled')+'>Save weekly preference</button><p id="caRoutineStatus" class="ca-editor-footnote ca-move-note" role="status"></p></form>'
-   +'<button type="button" class="ca-sheet-secondary" data-ca-routine-tools>Review and schedule</button>';
-  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';renderTodayRoutinePreferences();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
+   +'<h3 class="ca-detail-heading">Suggestions for '+htmlEscape(date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</h3><p class="ca-routine-empty">Each occurrence requires your approval. No tracked time is added.</p><div id="caRoutineSuggestions" class="ca-routine-proposals" data-ca-routine-at="'+date.getTime()+'"></div>'
+   +'<button type="button" class="ca-sheet-secondary" data-ca-routine-tools>More planning tools</button>';
+  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';renderTodayRoutinePreferences();renderTodayRoutineSuggestions();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
  });return true;
 };
 function syncGapTime(input){
@@ -394,7 +400,7 @@ function build(){
   let result;try{result=save({name:$('caRoutineName')?.value,dayOfWeek:$('caRoutineWeekday')?.value,start:$('caRoutineTime')?.value,durationMinutes:$('caRoutineMinutes')?.value})}catch(_){result={ok:false,uncertain:true,message:'The save could not be verified. Preserve your backup and review routines before trying again.'}}
   if(status)status.textContent=result?.message||'The preference could not be saved. Existing records were retained.';
   if(result?.uncertain){button.disabled=true;return}
-  if(result?.ok){$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';routineDraftBaseline=todayRoutineDraft();renderTodayRoutinePreferences()}
+  if(result?.ok){$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';routineDraftBaseline=todayRoutineDraft();renderTodayRoutinePreferences();renderTodayRoutineSuggestions()}
  });
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
@@ -1257,7 +1263,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const shifted=amount=>{const date=new Date(selectedDay);date.setDate(date.getDate()+amount);return date};
  const dateButton=(date,label,text,extra='')=>'<button type="button" data-ca-today-date="'+localKey(date)+'" '+extra+' aria-label="'+htmlEscape(label+' · '+date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'" '+(date.getTime()>today.getTime()?'disabled':'')+'>'+text+'</button>';
  const fullDay=htmlEscape(selectedDay.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),shortDay=htmlEscape(selectedDay.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
- const dateNavigation='<nav class="ca-today-date" id="caTodayDateNavigation" aria-label="Open a Timeline day">'+dateButton(shifted(-1),'Open previous day in Timeline','‹')+dateButton(selectedDay,'Open this day in Timeline','<span aria-hidden="true">▦</span> <span class="ca-today-date-wide">Timeline · '+fullDay+'</span><span class="ca-today-date-narrow">Timeline · '+shortDay+'</span>','data-ca-today-date-current')+dateButton(shifted(1),'Open next day in Timeline','›','data-ca-today-next')+'</nav>';
+ const dateNavigation='<nav class="ca-today-date" id="caTodayDateNavigation" aria-label="Open a Timeline day">'+dateButton(shifted(-1),'Open previous day in Timeline','‹')+dateButton(selectedDay,'Open this day in Timeline','<span aria-hidden="true">▦</span> <span class="ca-today-date-wide">Timeline · '+fullDay+'</span><span class="ca-today-date-narrow">Map · '+shortDay+'</span>','data-ca-today-date-current')+dateButton(shifted(1),'Open next day in Timeline','›','data-ca-today-next')+'</nav>';
  const tabbed=(name,category,summary,details,noteContent,overlap,actions,identityAction='')=>{
   const identity='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(summary)+'</small></div>'+identityAction+'</div>';
   const tabs='<div class="ca-today-tabs" role="tablist" aria-label="Activity information">'+[['details','Details'],['notes','Notes'],['overlap','Overlap']].map(([id,label],i)=>'<button type="button" id="caTodayTab-'+id+'" role="tab" data-ca-today-tab="'+id+'" aria-selected="'+(i===0)+'" aria-controls="caTodayPanel-'+id+'" tabindex="'+(i===0?'0':'-1')+'">'+label+'</button>').join('')+'</div>';

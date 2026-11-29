@@ -75,6 +75,7 @@ jobs:
       - run: TODAY_ROUTINE_CHECK_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: node tests/atomic-secondary-recovery.cjs
       - run: TODAY_ROUTINE_MANAGER_CAPTURE=1 node tests/today-routine-manager.cjs
+      - run: TODAY_ROUTINE_INLINE_CAPTURE=1 node tests/today-routine-inline-approval.cjs
       - run: TODAY_ROUTINE_APPROVAL_CAPTURE=1 node tests/today-routine-plan-integration.cjs
       - run: TODAY_ROUTINE_CLOCK_CAPTURE=1 node tests/today-routine-clock-change.cjs
       - run: TODAY_ROUTINE_REMOVE_CAPTURE=1 node tests/today-routine-definition-safety.cjs
@@ -163,6 +164,7 @@ jobs:
             docs/design/today/current/v1-comparison-review-summary.png
             docs/design/today/current/v1-routine-approval-*.png
             docs/design/today/current/v1-routine-manager-*.png
+            docs/design/today/current/v1-routine-inline-*.png
             docs/design/today/current/v1-routine-remove-*.png
             docs/design/today/current/v1-activity-identity-*.png
             docs/design/today/current/v1-agenda-current-*.png

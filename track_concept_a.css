@@ -693,6 +693,15 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="details"] .ca-routine-row strong{font-size:14px}
 #loCADialog[data-ca-context="details"] .ca-routine-row small,#loCADialog[data-ca-context="details"] .ca-routine-empty{font-size:12px;line-height:1.35;color:#bed6df}
 #loCADialog[data-ca-context="details"] .ca-routine-empty{margin:5px 0}
+#loCADialog[data-ca-context="details"] .ca-routine-proposals{display:grid;gap:6px;margin:6px 0}
+#loCADialog[data-ca-context="details"] .ca-routine-proposals .schedule-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0;padding:8px 10px;border:1px solid #345f6c;border-radius:10px;background:#102f3d;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-routine-proposals :is(p,small){grid-column:1/-1;margin:0;color:#bed6df;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-routine-proposals small:empty{display:none}
+#loCADialog[data-ca-context="details"] .ca-routine-proposals button{box-sizing:border-box;width:auto;min-width:68px;min-height:44px;margin:0;padding:7px 9px;border:1px solid #397982;border-radius:9px;background:#0a3440;color:#c3f6e2;font-size:13px;font-weight:700;white-space:normal}
+#loCADialog[data-ca-context="details"] .ca-routine-proposals button:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
+#loCADialog[data-ca-context="details"] .ca-routine-more>summary{display:flex;align-items:center;min-height:44px;color:#7ceac9;font-size:13px;font-weight:700;cursor:pointer}
+#loCADialog[data-ca-context="details"] .ca-routine-more>summary:focus-visible{outline:2px solid #69e6c5;outline-offset:2px;border-radius:6px}
+#loCADialog[data-ca-context="details"] .ca-routine-extra{display:grid;gap:6px}
 #loCADialog[data-ca-context="details"] #caMoveOccurrenceWrap[hidden]{display:none!important}
 #loCADialog[data-ca-context="details"] .ca-sheet-primary,
 #loCADialog[data-ca-context="details"] .ca-sheet-secondary,
@@ -750,6 +759,10 @@ html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-editor-footnote{background:#e8f5f1;border-color:#b6d8ca;color:#35586b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-row{background:#e8f5f1;border-color:#b6d8ca;color:#173c42}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-row small,html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-empty{color:#35586b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-proposals .schedule-entry{background:#e8f5f1;border-color:#b6d8ca;color:#173c42}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-proposals :is(p,small){color:#35586b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-proposals button{background:#e7f4f1;border-color:#a9c9c5;color:#124c45}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-routine-more>summary{color:#075e4f}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-editor-footnote:not(#caGapContext){background:none;border:0}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-advanced>summary{background:#fff;border-color:#a9c9c5;color:#173246}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-times label{color:#405f73}

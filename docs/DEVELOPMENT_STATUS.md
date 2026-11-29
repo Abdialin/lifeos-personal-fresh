@@ -4,7 +4,7 @@ Last reviewed: 29 November 2026. Use `git rev-parse HEAD` and GitHub Actions for
 
 ## 29 November: Today routines and secondary recovery
 
-Agenda now opens a compact weekly-preference form in Today. A saved preference is not a scheduled occurrence or an activity; editing, removal and separate occurrence approval remain in the existing planning tools. Synthetic dark/light captures and tests are recorded in the [Today comparison](design/today/COMPARISON.md). In-place management and full reference fidelity remain open, so no additional Today acceptance gate is marked passed.
+Agenda now opens a compact weekly-preference form in Today. A saved preference is not a scheduled occurrence or an activity; selected-day occurrences can be individually reviewed and approved in Today using the same checks as the existing planning tools. Editing and removal remain in those tools. Synthetic dark/light captures and tests are recorded in the [Today comparison](design/today/COMPARISON.md). Complete in-place management and full reference fidelity remain open, so no additional Today acceptance gate is marked passed.
 
 A synthetic secondary-copy failure exposed a rollback after the primary checkpoint had already committed. The save now retains the committed workspace and pending sync snapshot, and displays a recovery warning with the existing export action if the secondary copy fails. An uncertain routine save pauses further saves and sync instead of encouraging a duplicate retry. These checks use isolated synthetic data; hosted persistence, Android exports and real-device recovery remain unverified.
 
