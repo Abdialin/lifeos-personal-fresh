@@ -7,6 +7,7 @@ const path = require('node:path');
 const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrender.com';
 const first = { id: 'shared-id', name: 'Synthetic historical activity', status: 'finished', startAt: 1000, endAt: 2000, segments: [{ start: 1000, end: 2000 }] };
 const duplicate = JSON.stringify({ version: 1, sessions: [first, { ...first, name: 'Another synthetic record' }], events: [], schedule: [] });
+const overlappingSegments = JSON.stringify({ version: 1, sessions: [{ ...first, endAt: 3000, segments: [{ start: 1000, end: 2500 }, { start: 2000, end: 3000 }] }], events: [], schedule: [] });
 const valid = JSON.stringify({ version: 1, sessions: [first], events: [], schedule: [] });
 const checkpoint = workspace => JSON.stringify({ format: 1, workspace: JSON.parse(workspace), journal: [], meta: { revision: null, dirty: false }, committedAt: 2000 });
 
@@ -15,6 +16,7 @@ const checkpoint = workspace => JSON.stringify({ format: 1, workspace: JSON.pars
   try {
     for (const fixture of [
       { name: 'duplicate identifiers', raw: duplicate },
+      { name: 'overlapping segments within a session', raw: overlappingSegments },
       { name: 'malformed JSON', raw: '{"sessions":[' },
       { name: 'JSON null', raw: 'null' },
       { name: 'unreadable mirror with valid checkpoint', raw: duplicate, atomic: checkpoint(valid) },

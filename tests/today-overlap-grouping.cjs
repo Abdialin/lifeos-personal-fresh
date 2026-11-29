@@ -66,6 +66,25 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
         assert.deepEqual(errors, []);
       } finally { await context.close(); }
     }
+    // Overlapping segments inside one session are invalid saved data. The
+    // startup recovery guard must retain those exact bytes and pause writes;
+    // the read-only interval engine can still inspect the synthetic payload.
+    for(const scenario of [
+      {name:'sub-minute union',first:[[0,40000],[20000,60000]],second:[[25000,55000]],raw:110000,unique:60000,overlap:50000,pair:30000},
+      {name:'one-minute union',first:[[0,70000],[30000,100000]],second:[[20000,90000]],raw:210000,unique:100000,overlap:110000,pair:70000}
+    ]){
+      const context=await browser.newContext({viewport:{width:393,height:780},timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];
+      try{
+        page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.dismiss());await page.route('**/*',route=>{const req=route.request(),url=new URL(req.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&req.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic fixture'})});
+        const fixed=new Date('2026-11-26T16:00:00+01:00');await page.clock.install({time:fixed});await page.clock.setFixedTime(fixed);
+        await page.addInitScript(({first,second})=>{if(localStorage.getItem('overlap-recovery-fixture'))return;const base=Date.parse('2026-11-26T10:00:00+01:00'),record=(id,parts)=>({id,name:'Synthetic '+id,status:'finished',startAt:base+parts[0][0],endAt:base+parts.at(-1)[1],createdAt:base+parts[0][0],segments:parts.map(([a,b])=>({start:base+a,end:base+b}))});localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[record('first',first),record('second',second)],events:[],schedule:[],todos:[]}));localStorage.setItem('overlap-recovery-fixture','1')},scenario);
+        await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot&&window.lifeosRecoveryBlocked);const before=await page.evaluate(()=>localStorage.getItem('lifeos-live-v1'));assert(before,scenario.name+': the original synthetic payload is retained');assert((await page.locator('#lifeosRecoveryWarning').innerText()).includes('Saving and sync are paused'));
+        const report=await page.evaluate(()=>{const w=JSON.parse(localStorage.getItem('lifeos-live-v1')),engine=window.LifeOSUnifiedAnalytics,start=Date.parse('2026-11-26T00:00:00+01:00'),end=Date.parse('2026-11-27T00:00:00+01:00');return {totals:engine.summarize(w,{start,end,now:Date.now()}),pair:engine.intersectionDuration(w.sessions[0].segments,w.sessions[1].segments)}});
+        assert.equal(report.totals.summedRecordedMs,scenario.raw);assert.equal(report.totals.uniqueRecordedMs,scenario.unique);assert.equal(report.totals.overlapRecordedMs,scenario.overlap);assert.equal(report.pair,scenario.pair,'Read-only pair inspection uses the union intersection');
+        const checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));await page.evaluate(()=>{document.getElementById('pastName').value='Blocked synthetic entry';document.getElementById('pastStart').value='2026-11-26T09:00';document.getElementById('pastEnd').value='2026-11-26T09:10';document.getElementById('pastForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))});assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-live-v1')),before,'A blocked save must not replace the rejected payload');assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint,'A blocked save must not replace the recovery checkpoint');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.length),0);
+        await page.reload();await page.waitForFunction(()=>window.lifeosRecoveryBlocked);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-live-v1')),before,'Reload must not overwrite the rejected historical payload');assert.deepEqual(errors,[]);
+      }finally{await context.close()}
+    }
     {
       const context = await browser.newContext({ viewport: { width: 393, height: 780 }, timezoneId: 'Europe/Stockholm' });
       try {
