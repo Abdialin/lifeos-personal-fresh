@@ -12,9 +12,8 @@ const serve = route => {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, timezoneId: 'Europe/Stockholm' });
   const page = await context.newPage(), errors = [], dialogs = [];
-  let acceptStart = false;
   page.on('pageerror', error => errors.push(error.message));
-  page.on('dialog', dialog => { dialogs.push(dialog.message()); if (acceptStart && dialog.type() === 'confirm') dialog.accept(); else dialog.dismiss(); });
+  page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.dismiss(); });
   await page.route('**/*', serve);
   const fixed = new Date('2026-11-24T16:00:00+01:00');
   await page.clock.install({ time: fixed }); await page.clock.setFixedTime(fixed);
@@ -202,8 +201,9 @@ const serve = route => {
     await nextCard.getByRole('button',{name:'Remind me'}).click();
     await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='adjacent')?.reminder===true);
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.length),1,'Reminder does not start an activity');
-    if(!(await nextCard.locator('.ap-v1-next-actions').evaluate(node=>node.open)))await nextCard.locator('.ap-v1-next-actions summary').click();acceptStart=true;
+    if(!(await nextCard.locator('.ap-v1-next-actions').evaluate(node=>node.open)))await nextCard.locator('.ap-v1-next-actions summary').click();
     await nextCard.getByRole('button',{name:'Start now'}).click();
+    await page.getByRole('dialog',{name:'Start planned activity?'}).getByRole('button',{name:'Start activity',exact:true}).click();
     await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='adjacent')?.status==='started');
     const startedPlan=await page.evaluate(()=>{const w=window.lifeosReadOnlyWorkspace(),p=w.schedule.find(x=>x.id==='adjacent');return {p,matching:w.sessions.filter(s=>s.id===p.sessionId)}});
     assert.equal(startedPlan.matching.length,1,'Starting creates exactly one linked activity');

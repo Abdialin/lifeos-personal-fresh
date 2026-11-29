@@ -8,6 +8,8 @@ An injected exception after a timer checkpoint write reproduced a conflicting st
 
 Today’s Finish action now uses the existing in-app confirmation instead of relying on a browser confirmation. The selected timer is rechecked after consent and an independent concurrent timer is retained. [Dark](design/today/current/v1-finish-consent-dark.png) and [light](design/today/current/v1-finish-consent-light.png) synthetic browser captures and targeted regression checks are available; the full Overview and native-device gates remain open.
 
+Agenda’s Start now action now uses the same in-app confirmation pattern, rechecking the plan and its end time after consent while preserving other timers. [Dark](design/today/current/v1-start-plan-consent-dark.png) and [light](design/today/current/v1-start-plan-consent-light.png) synthetic captures and focused tests cover this action. The broader Agenda visual, functional and browser gates remain partial.
+
 ## 29 November: Today routines and secondary recovery
 
 Agenda now opens a compact weekly-preference form in Today. A saved preference is not a scheduled occurrence or an activity; selected-day occurrences can be individually reviewed and approved in Today using the same checks as the existing planning tools. Editing and removal remain in those tools. Synthetic dark/light captures and tests are recorded in the [Today comparison](design/today/COMPARISON.md). Complete in-place management and full reference fidelity remain open, so no additional Today acceptance gate is marked passed.
