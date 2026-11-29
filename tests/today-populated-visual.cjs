@@ -54,8 +54,13 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
      await page.setViewportSize({width:393,height:780});
      await accounting.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-150,behavior:'instant'}));
      await page.waitForFunction(()=>{const a=document.querySelector('#apPage1 .ap-v1-period-accounting')?.getBoundingClientRect(),n=document.querySelector('#lifeosNavigation')?.getBoundingClientRect();return a&&n&&a.top>=70&&a.bottom<=n.top});
+     await page.waitForFunction(()=>{const timer=document.getElementById('lo86-timer');return timer&&getComputedStyle(timer).visibility!=='hidden'&&getComputedStyle(timer).display!=='none'});
+     await page.waitForFunction(()=>{const a=document.querySelector('#apPage1 .ap-v1-period-accounting')?.getBoundingClientRect(),n=document.querySelector('#lifeosNavigation')?.getBoundingClientRect();return a&&n&&a.top>=70&&a.bottom<=n.top});
      if(process.env.TODAY_RICH_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-timeline-accounting-'+theme+'.png'});
      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+     await page.waitForFunction(()=>{const timer=document.getElementById('lo86-timer');return timer&&(getComputedStyle(timer).visibility==='hidden'||getComputedStyle(timer).display==='none')});
+     const restored=await page.evaluate(()=>({map:document.querySelector('#apPage1 .ap-v1-timeline-map').getBoundingClientRect().bottom,nav:document.getElementById('lifeosNavigation').getBoundingClientRect().top}));
+     assert(restored.map<=restored.nav,'Returning from accounting restores the full map without a duplicate timer: '+JSON.stringify(restored));
     }
     assert.equal(await page.locator('#apTab'+id).getAttribute('aria-selected'),'true');
     const contrast=await page.evaluate(i=>{const tab=document.getElementById('apTab'+i),heading=[...document.querySelectorAll('#apPage'+i+' .ap-card h3')].find(node=>node.getClientRects().length),lum=value=>{const rgb=value.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]},ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)},tabStyle=getComputedStyle(tab),headingStyle=heading&&getComputedStyle(heading),cardStyle=heading&&getComputedStyle(heading.closest('.ap-card'));return {tab:ratio(tabStyle.color,tabStyle.backgroundColor),heading:heading?ratio(headingStyle.color,cardStyle.backgroundColor):null}} ,id);assert(contrast.tab>=4.5&&contrast.heading>=4.5,'Selected tabs and section headings need readable contrast: '+JSON.stringify({theme,section,contrast}));
