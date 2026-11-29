@@ -1,6 +1,12 @@
 # Development status
 
-Last reviewed: 28 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
+Last reviewed: 29 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
+
+## 29 November: local recovery safeguard
+
+A synthetic test exposed a recovery risk: without a valid canonical checkpoint, an unreadable older device workspace could be rejected at startup and then overwritten when a new timer was saved. The local implementation now blocks saving and synchronization, retains the rejected device bytes, and offers a visible recovery export. It also retains a damaged mirror beside a readable checkpoint and includes unreadable checkpoint/mirror bytes in a flagged recovery bundle that ordinary restore paths refuse to mistake for complete data. See [data integrity](DATA_INTEGRITY.md) and [tests](TESTING.md). Recovery of malformed records and actual Android file-picker behavior remain unverified; no hosted deployment or personal data was involved.
+
+A second synthetic test reproduced a compact-storage repair overwriting a newer tab's checkpoint after the confirmation dialog had opened. Repair now rechecks all reviewed storage copies and sync state after confirmation, before removing or replacing anything. A stale review stops; an unchanged approved conversion keeps the workspace and pending journal in the verified checkpoint. The older static `test_stage15.cjs` still fails its blanket prohibition on removing any legacy journal mirror; it predates the current backup-first conversion and is not reported as a pass.
 
 ## 28 November: isolated data-preservation and Agenda follow-up
 
