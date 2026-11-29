@@ -122,8 +122,9 @@ const serve = route => {
         const primary = page.locator('#apPage0 .ap-v1-live-detail');
         assert.equal(await primary.count(), 1);
         assert((await primary.getAttribute('aria-label')).includes('Very long ongoing research activity for testing full details'));
-        assert.equal(await primary.getAttribute('aria-describedby'), 'ap-v1-primary-clock');
+        assert.deepEqual((await primary.getAttribute('aria-describedby')).split(/\s+/).sort(), ['ap-v1-primary-clock', 'ap-v1-primary-start']);
         assert.equal(await page.locator('#ap-v1-primary-clock').getAttribute('role'), 'timer');
+        assert((await page.locator('#ap-v1-primary-start').innerText()).includes('Started'));
         assert((await page.locator('#apPage0 .ap-v1-category-ring').getAttribute('aria-label')).includes('4h 20m'));
         assert((await page.locator('#apPage0 [data-ap-live-action="pause"]').getAttribute('aria-label')).startsWith('Pause '));
         assert.equal(await page.locator('#apPage0 [data-ap-live-action="focus"]').getAttribute('aria-label'), 'Focus');
