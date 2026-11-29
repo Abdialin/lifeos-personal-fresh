@@ -55,6 +55,8 @@ jobs:
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 node tests/today-agenda-coverage.cjs
       - run: TODAY_AGENDA_CURRENT_CAPTURE=1 node tests/today-agenda-current.cjs
       - run: TODAY_ACTIVATION_CAPTURE=1 node tests/today-agenda-activation.cjs
+      - run: node tests/scheduled-prompt-obstruction.cjs
+      - run: SCHEDULED_PROMPT_CAPTURE=1 SCHEDULED_PROMPT_ORIGIN=https://lifeos-today-aplus-preview.onrender.com node tests/scheduled-prompt-obstruction.cjs
       - run: TODAY_ROUTINES_CAPTURE=1 node tests/today-agenda-routines.cjs
       - run: TODAY_HISTORY_CAPTURE=1 node tests/today-history-date.cjs
       - run: TRACK_PERIOD_CAPTURE=1 node tests/track-calendar-periods.cjs
@@ -117,6 +119,7 @@ jobs:
             docs/design/today/current/v1-overview-live-plan-*.png
             docs/design/today/current/v1-agenda-current-*.png
             docs/design/today/current/v1-agenda-activation-*.png
+            docs/design/today/current/v1-scheduled-prompt-*.png
             docs/design/today/current/v1-today-reminders-*.png
             docs/design/today/current/v1-prompt-return-*.png
             docs/design/today/current/v1-section-acceptance-*.png
