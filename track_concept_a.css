@@ -643,9 +643,12 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="details"] .ca-today-date button:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
 #loCADialog[data-ca-context="details"] .ca-today-identity-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:#075643;color:#8cf3ca}
 #loCADialog[data-ca-context="details"] .ca-today-identity-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}
-#loCADialog[data-ca-context="details"] .ca-today-identity>div:last-child{display:grid;gap:4px;min-width:0}
+#loCADialog[data-ca-context="details"] .ca-today-identity>div:nth-child(2){display:grid;flex:1;gap:4px;min-width:0}
 #loCADialog[data-ca-context="details"] .ca-today-identity strong{font-size:15px;overflow-wrap:anywhere}
 #loCADialog[data-ca-context="details"] .ca-today-identity small{font-size:12px;color:#bed6df;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="details"] .ca-today-edit{display:grid;place-items:center;flex:none;width:44px;min-height:44px;padding:9px;border:1px solid #397982;border-radius:10px;background:transparent;color:#e2f8ee}
+#loCADialog[data-ca-context="details"] .ca-today-edit svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#loCADialog[data-ca-context="details"] .ca-today-edit:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
 #loCADialog[data-ca-context="details"] .ca-today-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:8px 0;border:1px solid #345f6c;border-radius:13px;background:#102939;padding:3px}
 #loCADialog[data-ca-context="details"] .ca-today-tabs button{min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;color:#d7ebf1;font-weight:700}
 #loCADialog[data-ca-context="details"] .ca-today-tabs button[aria-selected="true"]{background:#78efb9;color:#092923}
@@ -696,6 +699,7 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-date button{color:#173f4b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity strong{color:#173246}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-identity small{color:#405f73}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-edit{color:#175649;border-color:#82b4a6}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-tabs{background:#e7f4f1;border-color:#a9c9c5}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-tabs button{color:#173f4b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="details"] .ca-today-tabs button[aria-selected="true"]{background:#08745f;color:#fff}

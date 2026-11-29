@@ -389,6 +389,12 @@ function updateHistorySource(){
  const select=$('loHistoryPeriod');
  if(select&&select.value!=='all'){select.value='all';select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))}
 }
+function withFullHistorySource(action){
+ // Today selections are independent of a previously filtered legacy list.
+ const search=$('loHistorySearch'),prior=search?.value||'';
+ try{if(prior){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}))}return action()}
+ finally{if(prior){search.value=prior;search.dispatchEvent(new Event('input',{bubbles:true}))}}
+}
 // Calendar months contain ISO weeks (Monday–Sunday), then individual days.
 // A day portion is assigned to the week of its own date; historical data is never altered.
 function localMonthKey(date){
@@ -1030,8 +1036,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const shifted=amount=>{const date=new Date(selectedDay);date.setDate(date.getDate()+amount);return date};
  const dateButton=(date,label,text,extra='')=>'<button type="button" data-ca-today-date="'+localKey(date)+'" '+extra+' aria-label="'+htmlEscape(label+' · '+date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'" '+(date.getTime()>today.getTime()?'disabled':'')+'>'+text+'</button>';
  const dateNavigation='<nav class="ca-today-date" id="caTodayDateNavigation" aria-label="Open a Timeline day">'+dateButton(shifted(-1),'Open previous day in Timeline','‹')+dateButton(selectedDay,'Open this day in Timeline','<span aria-hidden="true">▦</span> Timeline · '+htmlEscape(selectedDay.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})),'data-ca-today-date-current')+dateButton(shifted(1),'Open next day in Timeline','›','data-ca-today-next')+'</nav>';
- const tabbed=(name,category,summary,details,noteContent,overlap,actions)=>{
-  const identity='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(summary)+'</small></div></div>';
+ const tabbed=(name,category,summary,details,noteContent,overlap,actions,identityAction='')=>{
+  const identity='<div class="ca-today-identity"><div class="ca-today-identity-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(summary)+'</small></div>'+identityAction+'</div>';
   const tabs='<div class="ca-today-tabs" role="tablist" aria-label="Activity information">'+[['details','Details'],['notes','Notes'],['overlap','Overlap']].map(([id,label],i)=>'<button type="button" id="caTodayTab-'+id+'" role="tab" data-ca-today-tab="'+id+'" aria-selected="'+(i===0)+'" aria-controls="caTodayPanel-'+id+'" tabindex="'+(i===0?'0':'-1')+'">'+label+'</button>').join('')+'</div>';
   const panel=(id,html)=>'<section id="caTodayPanel-'+id+'" role="tabpanel" aria-labelledby="caTodayTab-'+id+'" data-ca-today-panel="'+id+'" '+(id==='details'?'':'hidden')+'>'+html+'</section>';
   return dateNavigation+identity+tabs+panel('details',details)+panel('notes',noteContent)+panel('overlap',overlap)+'<div class="ca-today-actions">'+actions+'</div>';
@@ -1103,7 +1109,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'">'+(status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
  }
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
- content=tabbed(x.name,category,timeOnly(a)+'–'+timeOnly(b)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions);
+ const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
+ content=tabbed(x.name,category,timeOnly(a)+'–'+timeOnly(b)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions,edit);
  openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
 };
 function historyRecordFacts(id){
@@ -1427,11 +1434,20 @@ async function handleDialogClick(event){
  }
  const todayNav=event.target.closest('[data-ca-today-nav]');
  if(todayNav){const view=todayNav.dataset.caTodayNav;requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click()});return}
+ const todayEdit=event.target.closest('[data-ca-today-edit]');
+ if(todayEdit){
+  const id=todayEdit.dataset.caTodayEdit;
+  requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();updateHistorySource();chooseTab('history');renderHistory();
+   const opened=withFullHistorySource(()=>originalHistory(id,'edit'));
+   if(opened){const originalModal=$('editModal');if(originalModal)originalModal.hidden=true;sheet('editRecord',id)}
+   else openDialog('Edit unavailable','No saved records were changed.','<p class="ca-editor-footnote">This activity could not be opened for editing. Review it in Track History.</p><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');
+  });return;
+ }
  const todayRecord=event.target.closest('[data-ca-today-record]');
  if(todayRecord){
   const id=todayRecord.dataset.caTodayRecord,status=todayRecord.dataset.caTodayStatus,dayKey=todayRecord.dataset.caTodayDay;
   requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();
-   if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();sheet('record',id,dayKey)}
+   if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();withFullHistorySource(()=>sheet('record',id,dayKey))}
    else{chooseTab('live');sheet('activity',id)}});
   return;
  }
@@ -1508,7 +1524,7 @@ async function handleDialogClick(event){
  const editRecord=event.target.closest('button[data-ca-edit-record]');
  if(editRecord){
   const id=editRecord.dataset.caEditRecord;
-  if(originalHistory(id,'edit')){
+  if(withFullHistorySource(()=>originalHistory(id,'edit'))){
    const originalModal=$('editModal');
    if(originalModal)originalModal.hidden=true;
    sheet('editRecord',id);
