@@ -80,6 +80,29 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
     if(section==='agenda')assert((await page.locator('#apPage2').innerText()).includes('Morning routine'));
     if(section==='review'){
      assert((await page.locator('#apPage3').innerText()).includes('Sleep'));const takeaways=page.locator('#apPage3 .ap-v1-review-takeaways');assert((await takeaways.innerText()).includes(Math.round(snapshot.metrics.unique/snapshot.metrics.elapsed*100)+'% of elapsed time tracked'));assert((await takeaways.innerText()).includes('30m additional recorded overlap'));assert((await takeaways.innerText()).includes('Longest unlogged:'));assert.equal(await page.getByRole('heading',{name:'Key takeaways · Daily intelligence'}).count(),1);
+     const checkReviewRows=async(width,font,expanded=false)=>{
+      await page.setViewportSize({width,height:780});await page.locator('#todayAPlus').evaluate((node,value)=>node.style.fontFamily=value,font);
+      const rows=await page.locator('#apPage3 .ap-v1-review-categories .ap-v1-review-category').filter({visible:true}).evaluateAll(nodes=>nodes.map(node=>{
+       const label=node.querySelector('.ap-v1-review-label>span'),track=node.querySelector('.ap-v1-review-track'),bar=track.firstElementChild,value=node.querySelector('strong'),r=node.getBoundingClientRect(),l=label.getBoundingClientRect(),t=track.getBoundingClientRect(),b=bar.getBoundingClientRect(),v=value.getBoundingClientRect();
+       return {name:label.textContent,aria:node.getAttribute('aria-label'),height:r.height,labelFont:parseFloat(getComputedStyle(label).fontSize),valueFont:parseFloat(getComputedStyle(value).fontSize),clipped:label.scrollWidth>label.clientWidth+1||label.scrollHeight>label.clientHeight+1||value.scrollWidth>value.clientWidth+1,labelRight:l.right,trackLeft:t.left,trackRight:t.right,trackWidth:t.width,barWidth:b.width,valueLeft:v.left,valueRight:v.right};
+      }));
+      assert.equal(rows.length,expanded?snapshot.categories.length:6);
+      for(const [i,row] of rows.entries()){
+       const category=snapshot.categories[i];assert.equal(row.name,category.name);assert(row.aria.includes(category.name)&&row.aria.includes(Math.round(category.durationMs/snapshot.metrics.total*100)+'%'));
+       assert(row.height>=44&&row.labelFont>=12&&row.valueFont>=12&&!row.clipped&&row.labelRight<=row.trackLeft+1&&row.trackRight<=row.valueLeft+1,'Review categories retain readable names, values and touch targets: '+JSON.stringify({theme,width,font,row}));
+       assert(Math.abs(row.barWidth/row.trackWidth-category.durationMs/snapshot.metrics.total)<.025,'The bar represents its recorded share: '+JSON.stringify({theme,width,font,row}));
+      }
+      assert(rows.every(row=>Math.abs(row.trackLeft-rows[0].trackLeft)<1&&Math.abs(row.trackRight-rows[0].trackRight)<1&&Math.abs(row.valueRight-rows[0].valueRight)<1),'Review bars and values share consistent columns: '+JSON.stringify({theme,width,font,rows}));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Review categories must not create horizontal overflow');
+     };
+     for(const width of [320,360,393,412])for(const font of ['','Arial, sans-serif','monospace'])await checkReviewRows(width,font);
+     const disclosure=page.locator('#apPage3 [data-ap-review-categories-toggle]');await disclosure.click();assert.equal(await disclosure.getAttribute('aria-expanded'),'true');for(const width of [320,393])await checkReviewRows(width,'',true);
+     // Emulate an older engine by removing only the progressive-enhancement
+     // rule. This exercises the actual authored fallback without changing data.
+     const enhancement=await page.evaluate(()=>{const sheet=document.getElementById('today-release-v1-layout').sheet,index=[...sheet.cssRules].findIndex(rule=>rule.conditionText?.includes('subgrid'));if(index<0)return null;const text=sheet.cssRules[index].cssText;sheet.deleteRule(index);return {index,text}});assert(enhancement,'The subgrid enhancement should exist');
+     try{for(const width of [320,393])for(const font of ['','monospace'])await checkReviewRows(width,font,true)}finally{await page.evaluate(rule=>document.getElementById('today-release-v1-layout').sheet.insertRule(rule.text,rule.index),enhancement)}
+     await disclosure.click();assert.equal(await disclosure.getAttribute('aria-expanded'),'false');
+     await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');await page.setViewportSize({width:393,height:780});
     }
     await page.evaluate(()=>window.scrollTo(0,0));
     if(section==='agenda'||section==='review'){
@@ -118,7 +141,11 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
     if(section==='timeline'&&process.env.TODAY_TIMELINE_PERIOD_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-timeline-period-full-'+theme+'.png'})}
     if(section==='timeline'&&process.env.TODAY_TIMELINE_COMPACT_MAP_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-timeline-compact-map-'+theme+'.png'})}
     if(section==='timeline'&&process.env.TODAY_TIMELINE_FONT_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-timeline-font-'+theme+'.png'})}
+    if(process.env.TODAY_CURRENT_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-current-'+section+'-'+theme+'.png'})}
     if(process.env.TODAY_RICH_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-rich-populated-'+section+'-'+theme+'.png'});await page.screenshot({path:'docs/design/today/current/v1-rich-populated-'+section+'-'+theme+'-full.png',fullPage:true})}
+    if(section==='review'){
+     const category=page.locator('#apPage3 .ap-v1-review-category').first(),name=await category.getAttribute('data-ap-live-reviewcat');await category.scrollIntoViewIfNeeded();await category.focus();assert(await category.evaluate(node=>document.activeElement===node),'The category remains keyboard reachable');await category.click();assert.equal(await page.locator('#apTab1').getAttribute('aria-selected'),'true');const selected=page.locator('#apPage1 .ap-v1-legend [data-ap-live-cat]').filter({hasText:name});assert.equal(await selected.getAttribute('aria-pressed'),'true','The selected category is highlighted in Timeline');await selected.click();await page.locator('#apTab3').click();
+    }
    }
   }
   assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Viewing populated sections must not change records');

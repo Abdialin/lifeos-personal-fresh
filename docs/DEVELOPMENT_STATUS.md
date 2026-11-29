@@ -144,6 +144,8 @@ History now groups a session's same-day segments without altering its saved reco
 
 ## Today: current work
 
+Review category bars now share a common scale and their saved durations align at the right; long labels wrap and remain accessible. The synthetic [reference comparison](design/today/current/v1-comparison-review-current.png) and populated browser fixture cover both themes and multiple mobile widths. Remaining Review takeaways still require scrolling in that fixture, and all Today visual gates remain partial.
+
 The Overview elapsed-day ring is thicker in the [reference comparison](design/today/current/v1-comparison-overview-arc.png); the displayed value still represents elapsed local-day time. Synthetic ring geometry, theme, font and data-state tests passed, but Overview layout and complete gate criteria remain open.
 
 Eligible finished activity details now place History in the header and group Edit/Move in one row; Back still closes and unsaved-category confirmation remains active. [Dark/light comparison](design/today/current/v1-comparison-activity-details-header-actions.png) and synthetic browser tests cover keyboard/touch reachability, themes and narrow widths. Complex or linked records retain their separate review actions; the combined visual gate remains partial.
