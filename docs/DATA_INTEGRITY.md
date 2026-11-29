@@ -1,5 +1,7 @@
 # Data integrity
 
+Today and Plan task changes verify the entire canonical checkpoint, including the pending journal and sync metadata, without rewriting unrelated legacy identifiers. If a write fails before the checkpoint changes, the task change is rolled back. If the checkpoint changes but the result cannot be verified, the candidate is retained for recovery review, saving and sync are paused, and the user can request an export of the recovery bundle. An export request in a browser is not proof that the file was saved. These safeguards are locally tested with synthetic data; they are not a substitute for a verified device backup.
+
 The original Beta contains historical user data. Do not write to, reset, migrate, export into Preview, or clear its local storage without explicit authorization. Do not remove an installed app or change its package/signing identity to work around an update problem. Treat backups and signing material as private and never commit them.
 
 - Raw segment timestamps and durations are authoritative. Today clips them to the local day and aggregates milliseconds before formatting. Unique coverage is the union of intervals; total is their sum; overlap is total minus unique. Unlogged is elapsed minus unique, and remaining is local-day end minus now. Local day length may be 23 or 25 hours.

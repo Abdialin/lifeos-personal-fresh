@@ -1,5 +1,7 @@
 # Testing and evidence
 
+`tests/task-checkpoint-uncertain.cjs` uses synthetic records and intercepts all external requests. It distinguishes a rejected primary write from an exception after that write for task completion, creation, deletion and the original task manager; checks that retries and other saves are paused, verifies the recovery export and pending journal, and reloads each result without duplication. Its recovery warning is exercised in both browser themes, across six sections and reduced viewports. The related task fixtures preserve an unrelated numeric legacy event and still reject duplicate identifiers, stale actions and checkpoint mismatches. These tests do not exercise Android file pickers or the hosted Preview.
+
 All browser fixtures in `tests/today-v250*.cjs`, `tests/plan-overview.cjs` and `scripts/capture-design-baselines.cjs` intercept requests: local repository assets are served to an isolated Preview-origin browser context, and other requests are blocked/fulfilled offline. They never need a real account or user history.
 
 `tests/today-populated-visual.cjs` also checks the selected tab and a visible card heading for contrast in each Today subsection and both themes, alongside category labels, progress-row overflow, overlap accounting and responsive geometry. Detail-sheet contrast uses the actual sheet background after the dark palette update. These selected samples do not replace a full contrast audit or visual acceptance.

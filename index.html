@@ -2047,15 +2047,13 @@ function renderTodos(){
  if(startTime&&endTime&&endTime<=startTime){alert('Scheduled finish must be after start. For an overnight activity, use Add plan in the schedule.');return}
  data.todos??=[];const task={id:uid(),name,due:date,dueTime,startTime,endTime,timingType,reminder:$('todoReminder').checked,priority:$('todoPriority').value,category:$('todoCategory').value.trim()||null,done:false,createdAt:now(),completedAt:null};
  const previous=editingId?data.todos.find(t=>t&&t.id!=null&&String(t.id)===editingId):null;
- const backup=previous?{...previous}:null;
  if(editingId&&!previous){alert('Task could not be found. Reload the task list.');return}
  if(editingId&&(lifeosTaskIdentityIssue(editingId)||JSON.stringify(previous)!==$('todoForm').lifeosTaskRevision)){alert('This task changed or its identifier needs review. No changes were saved.');return}
+ const before=JSON.parse(JSON.stringify(data.todos));
  if(previous)Object.assign(previous,{name,due:date,dueTime,startTime,endTime,timingType,reminder:task.reminder,priority:task.priority,category:task.category,updatedAt:now()});
  else data.todos.push(task);
- if(!persist()){
-  if(previous)Object.assign(previous,backup);else data.todos=data.todos.filter(t=>t.id!==task.id);
-  alert('Task was NOT saved. Check Settings & data and your recovery backup.');return
- }
+ const saved=commitTaskCheckpoint(before,'Task was not saved. Your previous records were retained.');
+ if(!saved.ok){if(saved.committed)$('todoSubmitButton').disabled=true;alert(saved.message);return}
  $('todoForm').reset();delete $('todoForm').lifeosTaskRevision;if($('todoEditingId'))$('todoEditingId').value='';
  if($('todoSubmitButton'))$('todoSubmitButton').textContent='+ Add task';
  if($('todoCancelEdit'))$('todoCancelEdit').hidden=true;
@@ -2064,6 +2062,31 @@ function renderTodos(){
 // A duplicate or missing task identifier cannot safely address one record.
 // Keep such records intact and require review instead of guessing a match.
 let lifeosTaskCheckpointUnverified=false;
+function taskCheckpointNeedsReview(){
+ lifeosTaskCheckpointUnverified=true;atomicBlocked=true;stopSync();
+ const message='A task save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved tasks before trying again.';
+ syncStatus('⚠ '+message);const status=$('status');if(status)status.textContent='⚠ Task save needs recovery review. Saving and sync are paused.';
+ if(!$('lifeosTaskSaveWarning')){
+  const warning=document.createElement('section');warning.id='lifeosTaskSaveWarning';warning.setAttribute('role','alert');warning.style.cssText='margin:10px 0;padding:12px;border:1px solid #d79061;border-radius:12px;background:#3b2625;color:#fff5e9;font-size:14px;line-height:1.4';
+  const text=document.createElement('p');text.style.margin='0 0 8px';text.textContent=message;warning.append(text);addRecoveryExportAction(warning);document.querySelector('main.wrap')?.prepend(warning);
+ }
+ try{renderTodos()}catch(_){}
+ return {ok:false,committed:true,message:'The task save could not be verified. Saving and sync are paused. Export a recovery bundle before refreshing.'};
+}
+// A storage error may occur after the atomic write. Only roll back when the
+// checkpoint is known to be unchanged; otherwise retain the candidate and
+// both recovery representations for review, and prevent a blind retry.
+function commitTaskCheckpoint(before,failureMessage){
+ let checkpointBefore;try{checkpointBefore=localStorage.getItem(ATOMIC_KEY)}catch(_){data.todos=before;return {ok:false,message:failureMessage}}
+ let saved=false;try{saved=persist()}catch(_){}
+ if(!saved){
+  let checkpointAfter;try{checkpointAfter=localStorage.getItem(ATOMIC_KEY)}catch(_){return taskCheckpointNeedsReview()}
+  if(checkpointAfter!==checkpointBefore)return taskCheckpointNeedsReview();
+  data.todos=before;return {ok:false,message:failureMessage};
+ }
+ if(!canonicalCheckpointMatches())return taskCheckpointNeedsReview();
+ return {ok:true};
+}
 const lifeosTaskMatches=id=>(data.todos||[]).filter(t=>t&&t.id!=null&&String(t.id)===String(id));
 function lifeosTaskIdentityIssue(id){
  if(lifeosTaskCheckpointUnverified)return 'The task checkpoint could not be verified. Export a backup before refreshing.';
@@ -2077,10 +2100,8 @@ window.lifeosTaskToggle=function(id,expected,checked){
  const task=lifeosTaskMatches(id)[0];
  if(typeof checked!=='boolean'||typeof expected!=='string'||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed. Review it before changing its completion.'};
  const before=JSON.parse(JSON.stringify(data.todos||[]));task.done=checked;task.completedAt=checked?now():null;
- if(!persist()){data.todos=before;return {ok:false,message:'Task was not saved. Previous records were retained.'}}
+ const saved=commitTaskCheckpoint(before,'Task was not saved. Previous records were retained.');if(!saved.ok)return saved;
  try{renderTodos()}catch(error){console.warn('Task saved; view refresh unavailable',error)}
- let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['todos'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
- if(!verified?.ok){lifeosTaskCheckpointUnverified=true;try{renderTodos()}catch(_){}return {ok:false,committed:true,message:'Task was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'}}
  return {ok:true,message:checked?'Task completed.':'Task reopened.'};
 };
 /* Plan's integrated task sheet uses the same workspace and atomic checkpoint as
@@ -2113,10 +2134,8 @@ window.lifeosPlanTaskSave=function(request){
  if(original)candidate.updatedAt=now();
  const before=JSON.parse(JSON.stringify(data.todos||[]));data.todos??=[];
  if(original)data.todos[data.todos.indexOf(original)]=candidate;else data.todos.push(candidate);
- if(!persist()){data.todos=before;return {ok:false,message:'Task was not saved. Your previous records were retained.'}}
+ const saved=commitTaskCheckpoint(before,'Task was not saved. Your previous records were retained.');if(!saved.ok)return saved;
  try{renderTodos()}catch(error){console.warn('Task saved; view refresh unavailable',error)}
- let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['todos'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
- if(!verified?.ok){lifeosTaskCheckpointUnverified=true;try{renderTodos()}catch(_){}return {ok:false,committed:true,message:'Task was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'}}
  return {ok:true,id:candidate.id,message:'Task saved locally.'};
 };
 window.lifeosPlanTaskDelete=async function(id,expected){
@@ -2125,10 +2144,8 @@ window.lifeosPlanTaskDelete=async function(id,expected){
  if(!await lifeosRepairConsent('Delete task?','Delete '+String(task.name||'this task')+' from your task list? Your recovery backup is not changed.','Delete task',{zIndex:2147483004}))return {ok:false,message:'Task kept.'};
  task=find();if(!task||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed or its identifier needs review while confirmation was open. Close and reopen it.'};
  const before=JSON.parse(JSON.stringify(data.todos||[]));data.todos.splice(data.todos.indexOf(task),1);
- if(!persist()){data.todos=before;return {ok:false,message:'Deletion was not saved. The task was retained.'}}
+ const saved=commitTaskCheckpoint(before,'Deletion was not saved. The task was retained.');if(!saved.ok)return saved;
  try{renderTodos()}catch(error){console.warn('Task deleted; view refresh unavailable',error)}
- let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['todos'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
- if(!verified?.ok){lifeosTaskCheckpointUnverified=true;try{renderTodos()}catch(_){}return {ok:false,committed:true,message:'Deletion was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'}}
  return {ok:true,message:'Task deleted locally.'};
 };
 async function todoAction(e){let b=e.target.closest('[data-todo-act]');if(!b)return;const issue=lifeosTaskIdentityIssue(b.dataset.todoId),t=lifeosTaskMatches(b.dataset.todoId)[0],expected=b.dataset.todoRevision;
@@ -4107,7 +4124,7 @@ function createIdealRoutinePreference(input){
  const old=data.idealRoutines;data.idealRoutines=[...(old||[]),r];
  try{if(!persist()){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return routinePreferenceSaveUncertain()}if(after!==before)return routinePreferenceSaveUncertain();data.idealRoutines=old;return {ok:false,message:'Routine preference was not saved. Existing records were retained.'}}}
  catch(_){return routinePreferenceSaveUncertain()}
- if(!routineCheckpointMatches())return routinePreferenceSaveUncertain();
+ if(!canonicalCheckpointMatches())return routinePreferenceSaveUncertain();
  idealReviewQueue=[];
  try{renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions to approve individual schedule additions.'}
  catch(error){console.warn('Routine preference saved, optional planning refresh failed',error);return {ok:true,id:r.id,message:'Weekly preference saved. Reopen planning to review individual occurrences.'}}
@@ -4115,7 +4132,7 @@ function createIdealRoutinePreference(input){
 }
 window.lifeosCreateIdealRoutinePreference=createIdealRoutinePreference;
 $('idealRoutineForm').addEventListener('submit',e=>{e.preventDefault();const result=createIdealRoutinePreference({name:$('idealRoutineName').value,dayOfWeek:$('idealRoutineDay').value,start:$('idealRoutineTime').value,durationMinutes:$('idealRoutineMinutes').value});if(result.ok)$('idealRoutineName').value='';if(result.uncertain)e.currentTarget.querySelector('button[type="submit"]').disabled=true;idealDefinitionStatus(result.message)});
-function routineCheckpointMatches(){
+function canonicalCheckpointMatches(){
  try{
   const encoded=JSON.parse(localStorage.getItem(ATOMIC_KEY)),same=window.LifeOSPersistenceValidatorV70?.same;
   if(!encoded||![1,2].includes(encoded.format)||typeof same!=='function')return false;
@@ -4172,7 +4189,7 @@ function renderIdealReview(box,start,end){
     if((data.schedule||[]).some(item=>item&&String(item.id)===plan.id))throw Error('The new plan identifier already exists. Review suggestions again.');
     let before;try{before=localStorage.getItem(ATOMIC_KEY)}catch(_){throw Error('Recovery storage cannot be read. Existing records were retained.')}
     if(!trackingCommit(()=>data.schedule.push(plan))){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){uncertain=true}if(uncertain||after!==before){uncertain=true;routinePreferenceSaveUncertain();throw Error('The result could not be verified.') }throw Error('The plan could not be saved. Existing records were retained.')}
-    if(!routineCheckpointMatches()){uncertain=true;routinePreferenceSaveUncertain();throw Error('The result could not be verified.')}
+    if(!canonicalCheckpointMatches()){uncertain=true;routinePreferenceSaveUncertain();throw Error('The result could not be verified.')}
     added=true;btn.textContent='Added';if(inToday)btn.setAttribute('aria-label','Added '+proposal.name+' on '+routineDateTime(proposal.startAt)+' to plan');announce('Added to LifeOS. No tracked time was recorded.');
     try{renderSmartSchedule()}catch(error){console.warn('Routine approved, optional planning refresh failed',error)}
     window.dispatchEvent(new CustomEvent('lifeos-v65-plan-committed',{detail:{planId:String(plan.id),startAt:plan.startAt,endAt:plan.endAt}}));
@@ -6079,7 +6096,7 @@ body[data-lifeos-view="tracking"] #loTrackFocusSection[open]>summary{border-bott
 #todayAPlus{display:none;--ap-bg:#0b1220;--ap-card:#142033;--ap-inset:#0f1929;--ap-accent:#76e4d0;--ap-muted:#a6bcd0;color:#f1f5f9;background:var(--ap-bg);padding:12px;box-sizing:border-box;min-width:0}
 body.ap-today #todayAPlus{display:grid!important;gap:12px}
 body.ap-today #todayOverview,body.ap-today #todayActivityHistoryPanel,body.ap-today #loTrackConceptA,body.ap-today #loTrackWorkspaces{display:none!important}
-body.ap-today .wrap> :not(#todayAPlus):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosSecondaryRecoveryWarning):not(#lifeosRoutineSaveWarning):not(#lo86-timer):not(header):not(script):not(style){display:none!important}
+body.ap-today .wrap> :not(#todayAPlus):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosSecondaryRecoveryWarning):not(#lifeosRoutineSaveWarning):not(#lifeosTaskSaveWarning):not(#lo86-timer):not(header):not(script):not(style){display:none!important}
 body.ap-today .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
 #todayAPlus .ap-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #todayAPlus h2,#todayAPlus h3,#todayAPlus p{margin:0}
@@ -6944,7 +6961,7 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today:has(.wrap>#lo86-timer:not([hidden]):not(.lo86-inline-visible)) header.top:not(.ap-menu-open){top:calc(28px + var(--lo86-timer-height,54px))}
  /* Recovery notices are inserted above the header. Give the compact global
     controls their own row until those notices are resolved or dismissed. */
- body.ap-today:has(.wrap > :is(#lifeosRecoveryWarning,#lifeosSecondaryRecoveryWarning,#lifeosRoutineSaveWarning)) header.top:not(.ap-menu-open){position:relative!important;top:auto!important;right:auto!important;justify-content:flex-end;margin:0 0 4px}
+ body.ap-today:has(.wrap > :is(#lifeosRecoveryWarning,#lifeosSecondaryRecoveryWarning,#lifeosRoutineSaveWarning,#lifeosTaskSaveWarning)) header.top:not(.ap-menu-open){position:relative!important;top:auto!important;right:auto!important;justify-content:flex-end;margin:0 0 4px}
  body.ap-today #todayAPlus .ap-header{padding-right:100px;gap:4px}
  body.ap-today #todayAPlus .ap-header>div{min-width:0;flex:1}
  body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note){display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:5px}
