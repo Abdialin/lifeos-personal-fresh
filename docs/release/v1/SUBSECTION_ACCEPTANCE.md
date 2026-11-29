@@ -16,6 +16,8 @@ Responsive comparisons using a separate long-name, running-and-paused synthetic 
 
 A stale unlogged-interval selection now explains the change and offers current remaining portions without saving anything. A selected portion is checked again; the synthetic fixture exercises intervening changes, exact fractional boundaries, a repeated clock hour, no remaining time and reload. [Dark](../../design/today/current/v1-stale-gap-dark.png) · [light](../../design/today/current/v1-stale-gap-light.png). This closes a specific failure, not an additional complete gate.
 
+Today’s Finish action has an in-app confirmation with a fresh selected-record check; cancellation, save failure, concurrent changes and reload are covered by a synthetic browser regression. [Dark](../../design/today/current/v1-finish-consent-dark.png) · [light](../../design/today/current/v1-finish-consent-light.png). This targeted evidence does not pass an additional gate.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

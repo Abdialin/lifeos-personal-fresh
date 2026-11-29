@@ -254,8 +254,11 @@ const serve = route => {
         await page.locator('#apPage0 [data-ap-live-action="resume"]').click();
         assert.equal((await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(s => s.id === 'running'))).status, 'running');
         await page.clock.setFixedTime(new Date('2026-11-26T16:00:05+01:00'));
-        page.once('dialog', dialog => dialog.accept());
         await page.locator('#apPage0 [data-ap-live-action="finish"]').click();
+        const finishConsent = page.getByRole('dialog', { name: 'Finish activity?' });
+        await finishConsent.waitFor({ state: 'visible' });
+        await finishConsent.getByRole('button', { name: 'Finish activity', exact: true }).click();
+        await page.waitForFunction(() => window.lifeosReadOnlyWorkspace().sessions.find(s => s.id === 'running')?.status === 'finished');
         const saved = await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions);
         assert.equal(saved.find(s => s.id === 'running').status, 'finished');
         assert.equal(saved.find(s => s.id === 'paused').status, 'paused', 'The concurrent activity remains untouched');
