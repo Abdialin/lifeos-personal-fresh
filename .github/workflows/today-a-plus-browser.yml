@@ -184,6 +184,7 @@ jobs:
             docs/design/today/current/v1-timeline-period-full-*.png
             docs/design/today/current/v1-timeline-short-items-*.png
             docs/design/today/current/v1-timeline-selected-*.png
+            docs/design/today/current/v1-timeline-legend-*.png
             docs/design/today/current/v1-comparison-timeline-selected.png
             docs/design/today/current/v1-comparison-timeline-period.png
             docs/design/today/current/v1-overview-life-area-*.png
