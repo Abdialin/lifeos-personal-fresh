@@ -132,6 +132,7 @@ const serve = route => {
         assert((await page.locator('#caDialogBody').innerText()).includes('Very long ongoing research activity for testing full details'));
         await closeDetails(page);
         const secondary = page.locator('#apPage0 .ap-v1-active-detail[data-ap-key="paused"]');
+        assert.equal(await page.locator('#apPage0 .ap-v1-active-more').count(), 0, 'Two timers keep the existing inline presentation');
         assert((await secondary.innerText()).includes('Paused'));
         await secondary.click(); assert((await page.locator('#caDialogBody').innerText()).includes('Parallel paused activity'));
         await closeDetails(page);
