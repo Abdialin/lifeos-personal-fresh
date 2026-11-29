@@ -60,6 +60,8 @@ Timeline and Review distinguish near-complete elapsed coverage from exact 100%; 
 
 The [selected-category comparison](../../design/today/current/v1-comparison-timeline-selected.png) shows the corrected Timeline highlight. Browser checks measure the actual blended category, gap and plan label contrast in both themes and verify unchanged geometry. The [legend](../../design/today/current/v1-timeline-legend-dark.png) has 44-pixel targets and tested keyboard focus; full Timeline visual and browser gates remain partial.
 
+The Timeline's current-time line no longer intercepts activity selection. A synthetic browser regression uses mouse and simulated touch on the planned and ongoing blocks directly at that line in both themes and reduced viewports, then verifies their details and unchanged records. This closes a specific interaction defect; the complete Timeline gates remain partial.
+
 ## Today
 
 | Subsection | Visual accuracy | Functional and integration state | Testing / acceptance still required |
