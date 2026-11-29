@@ -13,8 +13,12 @@ const data={sessions:[
 ]};
 const out=buildDay(data,date,a+12*hr);
 assert.equal(out.rows.length,4,'linked plan must not duplicate the gym session');
-assert.equal(out.counts.planned,1);assert.equal(out.counts.completed,2);assert.equal(out.counts.running,1);
+// An explicitly unverified development example remains visible but is not a
+// completed real activity. This is distinct from the example's row status.
+assert.equal(out.counts.planned,1);assert.equal(out.counts.completed,1);assert.equal(out.counts.running,1);
 assert.equal(out.counts.historical,1);assert.equal(out.counts.sample,1);
+assert.equal(out.rows.find(r=>r.key==='session:s3').provenanceKind,'sample');
+assert.equal(out.rows.find(r=>r.key==='session:s3').status,'completed');
 assert.equal(out.rows.find(r=>r.key==='session:s1').linkedPlan,'Gym appointment');
 assert.equal(provenance({precision:'retrospective-approximate'}).kind,'historical');
 assert.equal(buildDay({schedule:[{id:'future',startAt:a+hr,endAt:a+2*hr,status:'planned'}]},date,a+3*hr).counts.completed,0);

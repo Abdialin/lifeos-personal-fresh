@@ -137,7 +137,10 @@ function generate(anchor=new Date()){
 }
 const keys=['sessions','events','todos','schedule','workouts','meals','goals','personalLogs','idealRoutines'];
 function summary(seed){return Object.fromEntries(keys.map(k=>[k,(seed[k]||[]).length]))}
-function hasBatch(workspace){return keys.some(k=>(workspace[k]||[]).some(x=>x.seedBatch===BATCH))}
+function hasBatch(workspace){return keys.some(k=>Array.isArray(workspace?.[k])&&workspace[k].some(x=>x?.seedBatch===BATCH))}
+function assertCollections(workspace){
+ for(const key of keys)if(workspace[key]!==undefined&&!Array.isArray(workspace[key]))throw Error('Saved '+key+' need recovery review. No records were changed.');
+}
 // A user may have linked a normal record to a sample after importing it. Do
 // not leave such links dangling, delete their records, or rewrite their times.
 // Check all ID-shaped references, including nested and future workspace data.
@@ -162,11 +165,13 @@ function assertNoExternalReferences(workspace){
 }
 function merge(workspace,seed){
  if(!workspace||workspace.version!==1||hasBatch(workspace))throw Error('Starter records already exist or workspace invalid');
+ assertCollections(workspace);
  const result=JSON.parse(JSON.stringify(workspace));
  for(const k of keys)result[k]=[...(result[k]||[]),...(seed[k]||[])];
  return result;
 }
 function remove(workspace){
+ assertCollections(workspace);
  assertNoExternalReferences(workspace);
  const result=JSON.parse(JSON.stringify(workspace));
  const ids=new Set((result.sessions||[]).filter(s=>s.seedBatch===BATCH).map(s=>s.id));

@@ -24,7 +24,7 @@ function evaluate(w,now=Date.now(),period=selectedDays){
  const days=dayDates(now,period),sessions=(w.sessions||[]).filter(s=>s.status==='finished'&&Number.isFinite(Number(s.startAt)));
  const valid=sessions.filter(s=>!s.seedBatch&&!['assumed-demo','development-starter'].includes(s.source));
  const assumed=sessions.length-valid.length;
- const preferences=(w.idealRoutines||[]).filter(r=>Number.isInteger(Number(r.dayOfWeek))&&Number(r.dayOfWeek)>=0&&Number(r.dayOfWeek)<=6&&Number(r.durationMinutes)>0&&Number(r.durationMinutes)<=1440&&normal(r.name));
+ const reviewed=window.LifeOSIdealPlanning?.reviewable?.(w.idealRoutines)||{items:[],rejected:1},preferences=reviewed.items;
  const projected=[];
  for(const p of preferences){
   const scheduled=days.filter(d=>d.getDay()===Number(p.dayOfWeek));
@@ -47,7 +47,7 @@ function evaluate(w,now=Date.now(),period=selectedDays){
   const missing=rows.filter(r=>r.kind==='no matching record').length;
   aggregate.push({preference:p,rows,met,partial,uncertain,missing});
  }
- return {period,aggregates:aggregate,projected,total:projected.length,met:projected.filter(x=>x.kind==='recorded target met').length,partial:projected.filter(x=>x.kind==='recorded below target').length,uncertain:projected.filter(x=>x.kind==='duration uncertain').length,unmatched:projected.filter(x=>x.kind==='no matching record').length,assumed};
+ return {period,aggregates:aggregate,projected,total:projected.length,met:projected.filter(x=>x.kind==='recorded target met').length,partial:projected.filter(x=>x.kind==='recorded below target').length,uncertain:projected.filter(x=>x.kind==='duration uncertain').length,unmatched:projected.filter(x=>x.kind==='no matching record').length,assumed,rejected:reviewed.rejected};
 }
 function suggestion(item){
  if(!item.rows.length)return 'No scheduled occurrences in the selected period; there is not enough evidence to compare.';
@@ -67,13 +67,14 @@ function render(){
  root.innerHTML='<details id="lo41GapDetails" '+(previously?'open':'')+'><summary>Reality vs Ideal · evidence gaps <small>previous '+selectedDays+' complete days</small></summary>'+
  '<div class="lo43-range" role="group" aria-label="Gap analysis period">'+[7,14,30].map(n=>'<button type="button" data-lo43-days="'+n+'" aria-pressed="'+(selectedDays===n)+'">'+n+' days</button>').join('')+'</div>'+
  '<p class="lo41-note">Compares each configured ideal routine with finished timers of the same activity name on its scheduled weekday. This is a narrow, name-based match; it does not prove that other differently named activities did not occur.</p>'+
+ (data.rejected?'<p class="lo41-note" role="status">Some routine preferences need review and were excluded. Saved records were not changed.</p>':'')+
  '<div class="lo41-metrics"><span><strong>'+data.met+'</strong><small>Recorded targets met</small></span><span><strong>'+data.partial+'</strong><small>Recorded below target</small></span><span><strong>'+data.unmatched+'</strong><small>No matching timer</small></span><span><strong>'+data.uncertain+'</strong><small>Duration uncertain</small></span></div>'+
  (data.aggregates.length?data.aggregates.map(group=>{
   const p=group.preference;return '<article class="lo41-entry"><header><strong>'+esc(p.name)+'</strong><small>'+esc(String(p.durationMinutes))+' min preferred on '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][Number(p.dayOfWeek)]+'</small></header>'+
   group.rows.slice().reverse().slice(0,8).map(day=>'<p class="lo41-evidence"><span>'+esc(day.date)+' · '+esc(day.kind)+'</span><small>Tracked '+day.matchedMinutes+' min / ideal '+day.targetMinutes+' min · '+day.matchedCount+' matching finished timer(s)'+(day.assumedExamples?' · '+day.assumedExamples+' assumed example(s) excluded':'')+'</small></p>').join('')+
   (group.rows.length>8?'<p class="lo41-note">Showing the latest 8 of '+group.rows.length+' scheduled occurrences; all are included in the totals.</p>':'')+
   '<p class="lo41-advice">'+esc(suggestion(group))+'</p></article>';
- }).join(''):'<p class="lo41-note">No ideal routines defined yet. Use “Configure ideal weekly routines” to set preferences. No past activities have been reclassified.</p>')+
+ }).join(''):(data.rejected?'<p class="lo41-note">No reviewable preferences are available.</p>':'<p class="lo41-note">No ideal routines defined yet. Use “Configure ideal weekly routines” to set preferences. No past activities have been reclassified.</p>'))+
  '<p class="lo41-note">A missing timer is unknown, not a missed commitment. The comparison covers the previous '+selectedDays+' complete calendar days, not the coming week. Historical preferences may have changed; only current ideal settings are available. Overlapping timers may inflate total duration. No schedules or habits were changed.</p>'+
  '<button class="btn outline" id="lo41EditIdeal" type="button">Review ideal routine settings ↗</button></details>';
  expanded=previously;

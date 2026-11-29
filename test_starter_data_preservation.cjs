@@ -23,6 +23,17 @@ const removed = starter.remove(updated.workspace);
 for (const key of Object.keys(original)) assert.deepEqual(removed[key], original[key], 'Unlinked original data survives sample removal: ' + key);
 assert.equal(starter.hasBatch(removed), false);
 
+for(const invalid of [null,{unrecovered:'synthetic value'}]){
+  const plain={...structuredClone(original),idealRoutines:invalid},plainBefore=structuredClone(plain);
+  assert.throws(()=>starter.merge(plain,starter.generate(new Date(now))),/recovery review/);
+  assert.deepEqual(plain,plainBefore,'Import refusal must retain the malformed collection');
+  const populated={...structuredClone(withSamples),idealRoutines:invalid},populatedBefore=structuredClone(populated);
+  assert(starter.hasBatch(populated));
+  assert.throws(()=>starter.remove(populated),/recovery review/);
+  assert.throws(()=>repair.change(populated,now),/recovery review/);
+  assert.deepEqual(populated,populatedBefore,'Sample tools must retain the malformed collection and all other records');
+}
+
 const sampleSession = withSamples.sessions.find(row => row.seedBatch === starter.BATCH);
 const samplePlan = withSamples.schedule.find(row => row.seedBatch === starter.BATCH);
 for (const [description, mutate] of [

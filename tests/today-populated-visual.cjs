@@ -75,8 +75,12 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
     await page.evaluate(()=>window.scrollTo(0,0));
     if(section==='agenda'){
      const first=page.locator('#apPage2 .ap-v1-routine-check').first();await first.waitFor({state:'visible'});
-     const layout=await first.evaluate(node=>{const row=node.getBoundingClientRect(),label=node.querySelector('label'),control=label.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint((control.left+control.right)/2,(control.top+control.bottom)/2);return {rowTop:row.top,rowBottom:row.bottom,controlHeight:control.height,navTop:nav.top,hit:hit===label||label.contains(hit)}});
-     assert(layout.controlHeight>=44&&layout.rowBottom<=layout.navTop&&layout.hit,'The first routine remains readable and reachable above navigation at 393 × 780: '+JSON.stringify({theme,layout}));
+     for(const font of ['','Arial, sans-serif','monospace']){
+      await page.locator('#todayAPlus').evaluate((node,value)=>{node.style.fontFamily=value},font);
+      const layout=await first.evaluate(node=>{const row=node.getBoundingClientRect(),label=node.querySelector('label'),control=label.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint((control.left+control.right)/2,(control.top+control.bottom)/2);return {rowTop:row.top,rowBottom:row.bottom,controlHeight:control.height,navTop:nav.top,hit:hit===label||label.contains(hit)}});
+      assert(layout.controlHeight>=44&&layout.rowBottom<=layout.navTop&&layout.hit,'The first routine remains readable and reachable above navigation at 393 × 780: '+JSON.stringify({theme,font,layout}));
+     }
+     await page.locator('#todayAPlus').evaluate(node=>{node.style.fontFamily=''});
     }
     if(section==='agenda'&&process.env.TODAY_AGENDA_ICON_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-icons-'+theme+'.png'})}
     if(section==='review'&&process.env.TODAY_REVIEW_SUMMARY_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-summary-'+theme+'.png'})}

@@ -28,7 +28,7 @@ function analyze(w,now=Date.now()){
  const completedPast=pastPlans.filter(p=>p.sessionId&&verified.some(s=>s.id===p.sessionId));
  const unresolvedPast=pastPlans.filter(p=>!p.sessionId&&p.endAt<now);
  const futureMinutes=futurePlans.reduce((total,p)=>total+Math.max(0,Number(p.endAt)-Number(p.startAt)),0);
- const ideal=(w.idealRoutines||[]).filter(x=>Number.isInteger(Number(x.dayOfWeek))&&x.dayOfWeek>=0&&x.dayOfWeek<=6&&Number.isFinite(Number(x.durationMinutes))&&x.durationMinutes>0);
+ const reviewed=window.LifeOSIdealPlanning?.reviewable?.(w.idealRoutines)||{items:[],rejected:1},ideal=reviewed.items;
  const ideals=[];
  for(let i=0;i<7;i++){
   const d=new Date(today);d.setDate(d.getDate()+i);
@@ -45,7 +45,7 @@ function analyze(w,now=Date.now()){
  const idealPlanConflicts=ideals.filter(ideal=>futurePlans.some(plan=>plan.startAt<ideal.endAt&&plan.endAt>ideal.startAt)).length;
  return {past:{sessions,verified,assumed,minutes:realMinutes,planned:pastPlans,completed:completedPast,unresolved:unresolvedPast},
   future:{plans:futurePlans,minutes:futureMinutes,overlap:overlap(futurePlans)},
-  ideal:{items:ideals,minutes:idealMinutes,overlaps:overlap(ideals),conflicts:idealPlanConflicts},
+  ideal:{items:ideals,minutes:idealMinutes,overlaps:overlap(ideals),conflicts:idealPlanConflicts,rejected:reviewed.rejected},
   dates:{from:local(past.getTime()),today:local(today.getTime()),through:local(future.getTime())}};
 }
 function entry(x,status){return '<div class="lo40-item"><strong>'+esc(x.name||'Activity')+'</strong><small>'+esc(dateTime(x.startAt))+(status?' · '+status:'')+'</small></div>'}
@@ -69,6 +69,7 @@ function render(){
  };
  const pane=statsView[selected]||statsView.reality;
  root.innerHTML='<details id="lo40Details" '+(wasOpen?'open':'')+'><summary>Reality ↔ Predicted ↔ Ideal <small>· schedule comparison</small></summary>'+
+ (stats.ideal.rejected?'<p class="lo40-sub" role="status">Some routine preferences need review and were excluded. Saved records are unchanged; ideal comparisons are incomplete.</p>':'')+
  '<p class="lo40-sub">See how recorded activity, saved future commitments and preferred routines differ. Each view has a distinct evidence basis.</p>'+
  '<div class="lo40-tabs" role="group" aria-label="Compare planning views">'+
  [['reality','Reality'],['predicted','Predicted'],['ideal','Ideal']].map(([k,label])=>'<button type="button" data-lo40-tab="'+k+'" aria-pressed="'+(selected===k)+'">'+label+'</button>').join('')+'</div>'+

@@ -95,6 +95,8 @@ jobs:
         run: node test_visual_intelligence_v4.cjs
       - name: Validate planner and reality comparisons
         run: |
+          node test_ideal_planning.cjs
+          node test_stage53.cjs
           node test_planner_safety.cjs
           node test_day_type_patterns.cjs
           node test_historical_suggestions.cjs

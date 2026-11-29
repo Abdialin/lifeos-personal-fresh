@@ -54,6 +54,7 @@ function idealRoutines(){
 }
 function change(ws,anchor=Date.now()){
  if(!hasBatch(ws))throw Error('No generated starter history in this workspace');
+ if(ws.idealRoutines!==undefined&&!Array.isArray(ws.idealRoutines))throw Error('Saved idealRoutines need recovery review. No records were changed.');
  if(!Number.isFinite(anchor))throw Error('Invalid reference time');
  if(typeof starter?.assertNoExternalReferences!=='function')throw Error('Sample-data safety check is unavailable; nothing was changed.');
  starter.assertNoExternalReferences(ws);

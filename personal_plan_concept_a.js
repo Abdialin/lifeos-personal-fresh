@@ -19,6 +19,7 @@ const date=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'sho
 const hrs=ms=>(Math.round(Math.max(0,ms)/360000)/10).toLocaleString(undefined,{maximumFractionDigits:1})+'h';
 const dur=ms=>{const m=Math.round(Math.max(0,ms)/60000);return m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m'};
 const read=()=>{try{return root.lifeosReadOnlyWorkspace?.()||{}}catch{return {}}};
+const idealPlanning=root.LifeOSIdealPlanning||(typeof module==='object'&&module.exports?require('./ideal_planning.js'):null);
 const analytics=()=>root.LifeOSUnifiedAnalytics;
 const sum=(workspace,a,b,now)=>analytics().summarize(workspace,{start:a,end:b,now});
 const fmtWeek=t=>{const d=new Date(t),u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7));return Math.ceil((((u-new Date(Date.UTC(u.getUTCFullYear(),0,1)))/86400000)+1)/7)};
@@ -100,8 +101,8 @@ function series(request,existing,now){
 // Only stable, user-reviewed occurrence fields belong in the preview fingerprint.
 function seriesSignature(rows){return JSON.stringify(rows.map(r=>({id:r.id,name:r.name,startAt:r.startAt,endAt:r.endAt,reminder:r.reminder,notes:r.notes,seriesFrequency:r.seriesFrequency})))}
 function ideal(workspace,from,to){
- const rows=[];for(let t=day(from);t<to;t=shift(t,1))for(const r of workspace.idealRoutines||[]){
-  if(sample(r)||+r.dayOfWeek!==new Date(t).getDay())continue;const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(r.start||''));const minutes=+r.durationMinutes;if(!m||!Number.isFinite(minutes)||minutes<=0||minutes>1440)continue;
+ const rows=[],routines=Array.isArray(workspace?.idealRoutines)?workspace.idealRoutines:[];for(let t=day(from);t<to;t=shift(t,1))for(const r of routines){
+  if(!r||typeof r!=='object'||sample(r)||+r.dayOfWeek!==new Date(t).getDay())continue;const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(r.start||''));const minutes=+r.durationMinutes;if(!m||!Number.isFinite(minutes)||minutes<=0||minutes>1440)continue;
   const d=new Date(t);d.setHours(+m[1],+m[2],0,0);const a=+d,b=a+minutes*60000;if(overlap(a,b,from,to))rows.push({name:r.name||'Ideal activity',startAt:a,endAt:b});
  }return rows;
 }
@@ -113,13 +114,14 @@ function forecasts(workspace,from,to,now){
  return {available:enough&&rows.length>0,rows,reason:enough?'No recurring patterns with sufficient evidence':'Insufficient history'};
 }
 function compareModel(workspace,from,days,now){
- const end=shift(from,days),ws=normalized(workspace),forecast=forecasts(workspace,from,end,now),idealRows=ideal(workspace,from,end),series=[];
+ const reviewed=idealPlanning?.reviewable?idealPlanning.reviewable(workspace?.idealRoutines):{items:[],rejected:1};
+ const end=shift(from,days),ws=normalized(workspace),forecast=forecasts(workspace,from,end,now),idealRows=ideal({...workspace,idealRoutines:reviewed.items},from,end),series=[];
  for(let a=from;a<end;a=shift(a,1)){const b=Math.min(shift(a,1),end),actual=a<now?sum(ws,a,b,now).uniqueRecordedMs:null,planned=sum(ws,a,b,now).uniquePlannedMs;
   const union=rows=>analytics().unionDuration(rows.map(x=>({start:Math.max(a,+x.startAt),end:Math.min(b,+x.endAt)})).filter(x=>x.end>x.start));
-  series.push({start:a,end:b,reality:actual,planned,predicted:forecast.available?union(forecast.rows):null,ideal:idealRows.length?union(idealRows):null});
+  series.push({start:a,end:b,reality:actual,planned,predicted:forecast.available?union(forecast.rows):null,ideal:reviewed.rejected?null:idealRows.length?union(idealRows):null});
  }
  const total=type=>series.some(d=>d[type]!==null)?series.reduce((n,d)=>n+(d[type]||0),0):null;
- return {from,end,series,forecast,idealRows,totals:{reality:total('reality'),planned:total('planned'),predicted:total('predicted'),ideal:total('ideal')}};
+ return {from,end,series,forecast,idealRows,idealUnavailable:reviewed.rejected>0,totals:{reality:total('reality'),planned:total('planned'),predicted:total('predicted'),ideal:total('ideal')}};
 }
 function chartScale(series){
  const hours=Math.max(1,...series.flatMap(d=>['reality','planned','predicted','ideal'].map(k=>(d[k]||0)/3600000))),raw=hours/4,power=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(n=>n*power>=raw)*power;
@@ -230,10 +232,10 @@ function compare(){
  const bars=m.series.map(d=>'<div class="pa-chart-day"><div class="pa-bar-group">'+Object.keys(colors).map(k=>'<i class="pa-'+k+'" style="height:'+((d[k]||0)/max*100)+'%" title="'+colors[k]+': '+(d[k]===null?'unavailable':hrs(d[k]))+'"></i>').join('')+'</div><small>'+new Date(d.start).toLocaleDateString(undefined,{weekday:state.compareDays===7?'short':'narrow',day:'numeric'})+'</small></div>').join('');
  const legend='<div class="pa-chart-legend">'+Object.keys(colors).map(k=>'<span><i class="pa-'+k+'"></i>'+colors[k]+'</span>').join('')+'</div>';
  const values='<details class="pa-data"><summary>Daily values</summary><div class="pa-data-scroll"><table><thead><tr><th>Day</th>'+Object.values(colors).map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+m.series.map(d=>'<tr><th>'+esc(date(d.start))+'</th>'+Object.keys(colors).map(k=>'<td>'+(d[k]===null?'—':hrs(d[k]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
- const totals=Object.keys(colors).map(k=>{const days=m.series.filter(d=>d[k]!==null).length,average=days?'<span class="pa-average">'+hrs(m.totals[k]/days)+' / '+(k==='reality'?'elapsed day':'day')+'</span>':'';return '<div class="pa-total pa-border-'+k+'"><small>'+colors[k]+'</small><strong>'+(m.totals[k]===null?'—':hrs(m.totals[k]))+'</strong>'+average+'<span>'+(k==='predicted'&&!m.forecast.available?esc(m.forecast.reason):k==='ideal'&&m.totals[k]===null?'No ideal routines':k==='reality'?'Unique tracked time':k==='planned'?'Saved commitments':k==='ideal'?'Current ideal routines':'Evidence-based pattern')+'</span></div>'}).join('');
+ const totals=Object.keys(colors).map(k=>{const days=m.series.filter(d=>d[k]!==null).length,average=days?'<span class="pa-average">'+hrs(m.totals[k]/days)+' / '+(k==='reality'?'elapsed day':'day')+'</span>':'';return '<div class="pa-total pa-border-'+k+'"><small>'+colors[k]+'</small><strong>'+(m.totals[k]===null?'—':hrs(m.totals[k]))+'</strong>'+average+'<span>'+(k==='predicted'&&!m.forecast.available?esc(m.forecast.reason):k==='ideal'&&m.totals[k]===null?(m.idealUnavailable?'Preferences need recovery review':'No ideal routines'):k==='reality'?'Unique tracked time':k==='planned'?'Saved commitments':k==='ideal'?'Current ideal routines':'Evidence-based pattern')+'</span></div>'}).join('');
  const completed=m.end<=at,ratios=Object.fromEntries(['reality','planned','predicted'].map(k=>[k,completed&&m.totals.ideal>0&&m.totals[k]!==null?Math.round(m.totals[k]/m.totals.ideal*100):null])),ratio=ratios.reality;
  const axis='<div class="pa-chart-axis">'+scale.ticks.map(n=>'<span>'+esc(n.toLocaleString(undefined,{maximumFractionDigits:2}))+'h</span>').join('')+'</div>';
- const comparison=card(title('Schedule comparison','<span class="pa-muted">daily hours</span>')+'<div class="pa-chart-frame" aria-hidden="true">'+axis+'<div class="pa-chart-scroll"><div class="pa-chart" style="--pa-chart-days:'+m.series.length+'">'+bars+'</div></div></div>'+legend+'<div class="pa-totals">'+totals+'</div>'+(m.series.some(d=>d.start<=at&&at<d.end)?'<p class="pa-footnote">Recorded daily average includes today so far.</p>':'')+values);
+ const comparison=card(title('Schedule comparison','<span class="pa-muted">daily hours</span>')+(m.idealUnavailable?'<p class="pa-footnote" role="status">Routine preferences need recovery review. Saved records are unchanged and ideal comparisons are unavailable.</p>':'')+'<div class="pa-chart-frame" aria-hidden="true">'+axis+'<div class="pa-chart-scroll"><div class="pa-chart" style="--pa-chart-days:'+m.series.length+'">'+bars+'</div></div></div>'+legend+'<div class="pa-totals">'+totals+'</div>'+(m.series.some(d=>d.start<=at&&at<d.end)?'<p class="pa-footnote">Recorded daily average includes today so far.</p>':'')+values);
  const data=normalized(workspace),start=m.from,end=m.end,items=new Map();
  const add=(item,type,a,b)=>{const amount=Math.max(0,Math.min(b,end,type==='reality'?Date.now():end)-Math.max(a,start));if(!amount)return;const c=category(item),row=items.get(c.name)||{reality:0,planned:0,ideal:0};row[type]+=amount;items.set(c.name,row)};
  for(const s of data.sessions)for(const x of analytics().sessionIntervals(s,Date.now()))add(s,'reality',x.start,x.end);
