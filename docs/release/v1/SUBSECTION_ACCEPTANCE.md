@@ -44,6 +44,8 @@ Agenda's Manage routines action opens the existing weekly-preference form direct
 
 In the latest [populated Agenda comparison](../../design/today/current/v1-comparison-agenda-icons.png), the first routine checklist row fits above navigation at 393 × 780 in both themes while its target remains 44 pixels. The newer [comparison](../../design/today/current/v1-comparison-agenda-separate-date.png) adds the reference’s separate date bar; later rows and the full visual composition remain outstanding, so this targeted check does not pass the visual gate.
 
+The subsequent [grouped Agenda comparison](../../design/today/current/v1-comparison-agenda-grouped.png) places headings above joined commitment, task and routine rows. Both routine rows in that synthetic 393 × 780 state now fit above browser navigation in dark and light themes while retaining 44-pixel controls; more entries and shorter viewports require scrolling. This improves the reference comparison but does not pass the whole visual gate.
+
 The [Review distribution comparison](../../design/today/current/v1-comparison-review-distribution.png) follows the reference more closely by placing category rows directly on the page with compact icon tiles. Their individual drill-downs and recorded durations remain available; the key takeaways still fall below the first viewport, and the visual gate remains partial.
 
 ## Today
