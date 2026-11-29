@@ -6,8 +6,9 @@ const theme=fs.readFileSync('personal_visual_experience_v5.js','utf8');
 const visuals=fs.readFileSync('personal_visual_intelligence_v4.js','utf8');
 const analytics=require('./lifeos_unified_analytics.js');
 const planner=require('./personal_predictive_planner.js');
-assert.match(html,/<link rel="stylesheet" href="personal_design_v5\.css">/);
-assert.match(html,/<script src="personal_visual_experience_v5\.js" defer><\/script>/);
+// Cache-busting query strings do not change which assets are loaded.
+assert.match(html,/<link rel="stylesheet" href="personal_design_v5\.css(?:\?[^\"]*)?">/);
+assert.match(html,/<script src="personal_visual_experience_v5\.js(?:\?[^\"]*)?" defer><\/script>/);
 assert.match(css,/data-lifeos-theme="light"/,'Light mode must have defined colours');
 assert.match(css,/\.v5-donut/,'Donut chart styles must be loaded');
 assert.match(css,/\.v5-week-chart/,'Weekly comparison chart styles must be loaded');

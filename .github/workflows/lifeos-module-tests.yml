@@ -91,3 +91,5 @@ jobs:
           for stage in 57 58 59 60 61 62 63 64 65; do
             node "test_stage${stage}.cjs"
           done
+          node test_personal_completion.cjs
+          node test_personal_visual_v5.cjs

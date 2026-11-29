@@ -2,6 +2,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSPersonalPlanner=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const DAY=86400000;
+// The browser loads the ideal engine after this module; resolve it when used.
+const idealEngine=()=>globalThis.LifeOSIdealPlanning||(typeof module==='object'&&module.exports?require('./ideal_planning.js'):null);
 function finite(n){return Number.isFinite(n)}
 function overlaps(a,b){return a.startAt<b.endAt&&b.startAt<a.endAt}
 function localDay(t){const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
@@ -87,8 +89,8 @@ function historicalSuggestions({sessions=[],schedule=[],from,to,evidenceAt=from,
 }
 function build({routines=[],schedule=[],sessions=[],from,to,minimumDays=14,lookbackDays=28}={}){
  if(!finite(from)||!finite(to)||to<=from||to-from>14*DAY)throw Error('Select a window of up to 14 days');
- const evidence=historyEvidence(sessions,from,minimumDays,lookbackDays),proposals=[];
- for(const r of routines||[]){if(!r||!Number.isInteger(r.dayOfWeek)||r.dayOfWeek<0||r.dayOfWeek>6||!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.start)||!Number.isInteger(r.durationMinutes)||r.durationMinutes<5||r.durationMinutes>1440)continue;
+ const idealPlanning=idealEngine(),evidence=historyEvidence(sessions,from,minimumDays,lookbackDays),proposals=[],reviewed=typeof idealPlanning?.reviewable==='function'?idealPlanning.reviewable(routines):{items:[],rejected:Array.isArray(routines)?routines.length:1};let clockIssues=0;
+ for(const r of reviewed.items){
   let day=new Date(from);day.setHours(0,0,0,0);
   for(;day.getTime()<to;day.setDate(day.getDate()+1)){
    if(day.getDay()!==r.dayOfWeek)continue;
@@ -96,15 +98,18 @@ function build({routines=[],schedule=[],sessions=[],from,to,minimumDays=14,lookb
    const startAt=at.getTime(),endAt=startAt+r.durationMinutes*60000;
    if(startAt<from||startAt>=to)continue;
    const candidate={startAt,endAt};
+   let issue;try{issue=typeof idealPlanning?.clockIssue==='function'?idealPlanning.clockIssue(r,candidate):'Routine time review unavailable'}catch(_){issue='Routine time review unavailable'}
+   if(issue){clockIssues++;continue}
    const conflicts=(schedule||[]).filter(p=>p&&p.status!=='skipped'&&validInterval(p)&&overlaps(candidate,p)).map(p=>String(p.id));
    const actualConflicts=(sessions||[]).filter(s=>s&&s.status!=='discarded'&&finite(s.startAt)&&finite(s.endAt)&&s.endAt>s.startAt&&overlaps(candidate,s)).map(s=>String(s.id));
    proposals.push({id:String(r.id)+'@'+startAt,name:String(r.name||'Routine'),startAt,endAt,conflicts,actualConflicts,confidence:evidence.confidence,requiresApproval:true,source:'ideal-routine',status:'proposed'});
   }
  }
- return {...evidence,proposals,limitations:['Rule-based routine projection, not a learned forecast','Only completed records in the preceding evidence window count','No inferred free time','Missing logs are not evidence of availability','Plan and actual-session conflicts require review','No automatic schedule writes']};
+ const idealIncomplete=reviewed.rejected>0||clockIssues>0;if(idealIncomplete)for(const proposal of proposals)proposal.idealIncomplete=true;
+ return {...evidence,proposals,idealIncomplete,idealIssueCount:reviewed.rejected+clockIssues,limitations:['Rule-based routine projection, not a learned forecast','Only completed records in the preceding evidence window count','No inferred free time','Missing logs are not evidence of availability','Plan and actual-session conflicts require review','No automatic schedule writes']};
 }
 function approve(proposal,existing,id,createdAt){
- if(!proposal||proposal.requiresApproval!==true||proposal.conflicts?.length||proposal.actualConflicts?.length||proposal.recoveryConflicts?.length||!id||!validInterval(proposal))throw Error('Proposal requires review or has conflicts');
+ if(!proposal||proposal.requiresApproval!==true||proposal.idealIncomplete||proposal.conflicts?.length||proposal.actualConflicts?.length||proposal.recoveryConflicts?.length||!id||!validInterval(proposal))throw Error('Proposal requires review or has conflicts');
  if((existing||[]).some(p=>p.idealProposalId===proposal.id||p.id===id||(p.status!=='skipped'&&validInterval(p)&&overlaps(proposal,p))))throw Error('Already approved or overlapping schedule');
  return {id,name:proposal.name,startAt:proposal.startAt,endAt:proposal.endAt,status:'planned',notes:'User-approved LifeOS proposal; no external calendar write',reminder:false,createdAt,idealProposalId:proposal.id};
 }

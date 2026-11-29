@@ -101,9 +101,10 @@ function planningComparison(ws,now){
  let ideal='<p class="v4-muted">No ideal routines defined. Add routines in Plan to see review-only proposals.</p>';
  if(planner&&typeof planner.build==='function'){
   const nextMonday=new Date(monday);nextMonday.setDate(nextMonday.getDate()+7);
-  const result=planner.build({routines:ws.idealRoutines||[],schedule:ws.schedule||[],sessions:ws.sessions||[],from:weekStart,to:nextMonday.getTime()});
+  const result=planner.build({routines:ws.idealRoutines===undefined?[]:ws.idealRoutines,schedule:ws.schedule||[],sessions:ws.sessions||[],from:weekStart,to:nextMonday.getTime()});
   const proposals=result.proposals;
   ideal=proposals.length?'<p class="v4-muted">'+proposals.length+' routine proposal(s) for this week. All require your approval in Plan.</p>'+proposals.slice(0,8).map(p=>'<div class="v4-event"><span>'+new Date(p.startAt).toLocaleDateString(undefined,{weekday:'short'})+' '+new Date(p.startAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span><strong>'+esc(p.name)+'</strong><em>'+(p.conflicts.length||p.actualConflicts.length?'Conflict · review':'Review required')+'</em></div>').join(''):'<p class="v4-muted">No routine proposals for this week. Manage your ideal routines in Plan.</p>';
+  if(result.idealIncomplete)ideal='<p class="v4-muted" role="status">Some routine preferences or clock-change times need review. This list is incomplete and cannot be approved.</p>'+ideal;
   ideal+='<p class="v4-muted">Routine-based suggestions only, not learned forecasts. Nothing is automatically scheduled.</p><button type="button" class="v4-review-button" data-v4-review-ideal>Review and approve in Plan</button>';
  }
  const weekDays=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return {key:dateKey(d),label:d.toLocaleDateString(undefined,{weekday:'short'}),...day(ws,d,now)};});
@@ -172,7 +173,10 @@ function renderCalendar(ws,now){
      suggestions=out.suggestions||[];
      confirmed=(ws.schedule||[]).filter(p=>p.status!=='skipped'&&p.startAt>=start&&p.startAt<end.getTime());
     }else{
-     suggestions=window.LifeOSIdealPlanning.project(ws.idealRoutines||[],start,end.getTime());
+     const engine=window.LifeOSIdealPlanning,reviewed=engine?.reviewable?.(ws.idealRoutines);
+     if(!reviewed||reviewed.rejected||typeof engine.clockIssue!=='function')throw Error('Routine preferences need review');
+     suggestions=engine.project(reviewed.items,start,end.getTime());
+     if(suggestions.some(p=>{const r=reviewed.items.find(x=>x.id===p.routineId);return !r||engine.clockIssue(r,p)}))throw Error('Routine clock-change time needs review');
     }
     window.LifeOSPredictionVisuals.render(visual,{
      sessions:ws.sessions||[],suggestions,confirmed,from:start,observedDays:0,mode:planViewMode

@@ -132,6 +132,16 @@ const cases = [
         assert(v40.ideal.incomplete && v40.ideal.clockIssues > 0);
         assert.equal(v40.ideal.minutes, null); assert.equal(v40.ideal.overlaps, null); assert.equal(v40.ideal.conflicts, null);
         assert(v40.ideal.items.every(row => row.name === 'Ordinary routine'), 'Legacy ideal comparison excludes uncertain times');
+        const projected = await page.evaluate(() => {
+          const engine = window.LifeOSPersonalPlanner, from = new Date(); from.setHours(0, 0, 0, 0); const end = new Date(from); end.setDate(end.getDate() + 7);
+          const result = engine.build({ routines: window.lifeosReadOnlyWorkspace().idealRoutines, schedule: [], sessions: [], from: +from, to: +end });
+          let refused = false; try { engine.approve(result.proposals[0], [], 'not-saved', Date.now()); } catch (_) { refused = true; }
+          return { result, refused };
+        });
+        assert(projected.result.idealIncomplete && projected.result.idealIssueCount > 0 && projected.refused);
+        assert(projected.result.proposals.every(row => row.name === 'Ordinary routine' && row.idealIncomplete), 'The old proposal model excludes uncertain times and cannot approve a partial result');
+        await page.evaluate(() => document.getElementById('personalReviewWeek').click());
+        assert((await page.locator('#personalCompletionResults').textContent()).includes('list is incomplete and cannot be approved'), 'The old review screen discloses incomplete proposals');
         if (scenario.slug === 'spring' && theme === 'dark') {
           await page.waitForFunction(() => document.querySelector('#lo40Compare [data-lo40-tab="ideal"]'));
           await page.evaluate(() => document.querySelector('#lo40Compare [data-lo40-tab="ideal"]').click());
@@ -140,6 +150,12 @@ const cases = [
         }
         await page.locator('#lifeosNavigation [data-view="schedule"]').click();
         await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
+        if (scenario.slug === 'spring' && theme === 'dark') {
+          await page.waitForFunction(() => document.getElementById('v7-plan-tab-ideal'));
+          await page.evaluate(() => document.getElementById('v7-plan-tab-ideal').click());
+          await page.waitForFunction(() => document.getElementById('v7IntegratedWeekPreview')?.textContent.includes('unavailable'));
+          assert((await page.locator('#v7-plan-panel-ideal').textContent()).includes('list is incomplete and cannot be approved'), 'The old ideal card discloses incomplete proposals');
+        }
         await page.locator('[data-v136-tab="compare"]:visible').first().click();
         const compare = page.locator('#paCompare');
         assert((await compare.innerText()).includes('Ideal comparisons are unavailable for this period'));
