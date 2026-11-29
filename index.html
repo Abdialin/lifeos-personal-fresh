@@ -593,15 +593,16 @@ window.lifeosSocialHabitBridge={
  reviewIdealChange:(item)=>{
   ensureModules();
   const previous=data.idealRoutines||[];
-  const original=previous.find(x=>x.id===item?.id);
-  if(!original)return {ok:false,error:'Ideal routine no longer exists.'};
+  const id=item?.id,matches=typeof id==='string'&&id.trim()?previous.filter(x=>x&&String(x.id)===id):[];
+  if(matches.length!==1)return {ok:false,error:'Routine identifier is missing or ambiguous. No preferences were changed.'};
+  const original=matches[0];
   const revisedStart=String(item.start||''),revisedDuration=Number(item.durationMinutes);
   if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(revisedStart)||!Number.isInteger(revisedDuration)||revisedDuration<5||revisedDuration>1440)return {ok:false,error:'Invalid routine start or duration.'};
   // Compare-and-review: a stale proposal may not replace changes made elsewhere.
   if(original.start!==item.originalStart||Number(original.durationMinutes)!==Number(item.originalDuration))
    return {ok:false,error:'Routine changed since preview. Review current values and try again.'};
   if(revisedStart===original.start&&revisedDuration===Number(original.durationMinutes))return {ok:false,error:'Nothing changed.'};
-  data.idealRoutines=previous.map(x=>x.id===original.id?{...x,start:revisedStart,durationMinutes:revisedDuration}:x);
+  data.idealRoutines=previous.map(x=>x===original?{...x,start:revisedStart,durationMinutes:revisedDuration}:x);
   if(!persist()){data.idealRoutines=previous;return {ok:false,error:'Save failed. Nothing was changed.'}}
   try{renderIdealRoutines();renderSmartSchedule();render()}catch(err){console.warn('Ideal saved; refresh error',err)}
   return {ok:true,id:original.id};
@@ -4034,8 +4035,31 @@ function renderSmartSchedule(){
 }
 window.lifeosReadOnlyWorkspace=()=>JSON.parse(JSON.stringify({sessions:data.sessions||[],schedule:data.schedule||[],events:data.events||[],habitDefinitions:data.habitDefinitions||[],idealRoutines:data.idealRoutines||[],goals:data.goals||[],todos:data.todos||[],workouts:data.workouts||[],meals:data.meals||[],bodyMetrics:data.bodyMetrics||[],waterIntake:data.waterIntake||[],mealTemplates:data.mealTemplates||[],nutritionSettings:data.nutritionSettings||{},bodyGoal:data.bodyGoal||null,personalLogs:data.personalLogs||[]}));
 let idealReviewQueue=[];
-function renderIdealRoutines(){const el=$('idealRoutineList');if(!el)return;el.replaceChildren();for(const r of (data.idealRoutines||[])){const row=document.createElement('div');row.className='schedule-entry';const label=document.createElement('span');label.textContent=r.name+' · '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][r.dayOfWeek]+' '+r.start+' · '+r.durationMinutes+' min';const remove=document.createElement('button');remove.className='btn outline tiny';remove.textContent='Remove';remove.onclick=()=>{const old=data.idealRoutines;data.idealRoutines=old.filter(x=>x.id!==r.id);if(!persist())data.idealRoutines=old;idealReviewQueue=[];renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions again after changing routines.';};row.append(label,remove);el.append(row);}}
-$('idealRoutineForm').addEventListener('submit',e=>{e.preventDefault();const r={id:uid(),name:$('idealRoutineName').value.trim(),dayOfWeek:Number($('idealRoutineDay').value),start:$('idealRoutineTime').value,durationMinutes:Number($('idealRoutineMinutes').value)};try{window.LifeOSIdealPlanning.validateRoutine(r);}catch(err){alert(err.message);return;}const old=data.idealRoutines;data.idealRoutines=[...(old||[]),r];if(!persist()){data.idealRoutines=old;return;}idealReviewQueue=[];$('idealRoutineName').value='';renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions to approve individual schedule additions.';});
+function idealDefinitionStatus(message){let status=$('idealRoutineDefinitionStatus');if(!status){status=document.createElement('p');status.id='idealRoutineDefinitionStatus';status.setAttribute('role','status');$('idealRoutineForm').after(status)}status.textContent=message}
+function renderIdealRoutines(){
+ const el=$('idealRoutineList');if(!el)return;el.replaceChildren();
+ for(const r of (data.idealRoutines||[])){
+  if(!r||typeof r!=='object')continue;
+  const id=r.id,validId=typeof id==='string'&&!!id.trim(),matches=()=>validId?(data.idealRoutines||[]).filter(x=>x&&String(x.id)===id):[],expected=JSON.stringify(r);
+  const row=document.createElement('div');row.className='schedule-entry';const label=document.createElement('span');label.textContent=String(r.name||'Unnamed routine')+' · '+(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][r.dayOfWeek]||'Day unavailable')+' '+String(r.start||'')+' · '+String(r.durationMinutes??'—')+' min';
+  const remove=document.createElement('button');remove.type='button';remove.className='btn outline tiny';remove.style.minHeight='44px';remove.textContent='Remove';
+  if(matches().length!==1){remove.disabled=true;const warning=document.createElement('small');warning.textContent=' Needs review: duplicate or invalid routine identifier.';row.append(label,remove,warning);el.append(row);continue}
+  remove.onclick=async()=>{
+   if(remove.disabled)return;remove.disabled=true;let removed=false;
+   const check=()=>{if(outboxCorrupt||atomicBlocked)throw Error('Recovery needs review. No preferences were changed.');const found=matches();if(found.length!==1||JSON.stringify(found[0])!==expected)throw Error('This routine changed. Review it again before removing.');return found[0]};
+   try{
+    check();const confirmed=await lifeosRepairConsent('Remove routine preference?','Remove the weekly preference for '+String(r.name||'this routine')+'? Existing planned activities and activity records will remain.','Remove preference',{zIndex:2147483004,light:document.documentElement.dataset.lifeosTheme==='light'});
+    if(!confirmed){idealDefinitionStatus('Cancelled. No preference was removed.');return}
+    const current=check(),previous=data.idealRoutines;data.idealRoutines=previous.filter(x=>x!==current);
+    if(!persist()){data.idealRoutines=previous;throw Error('The preference was not saved. Existing records were retained.')}
+    removed=true;idealReviewQueue=[];idealDefinitionStatus('Routine preference removed. Existing plans and activity records were retained.');
+    try{renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions again after changing routines.'}catch(error){console.warn('Routine removed, optional planning refresh failed',error);idealDefinitionStatus('The preference was removed, but the screen could not be refreshed. Existing plans and activity records were retained.')}
+   }catch(error){idealDefinitionStatus(removed?'The preference was removed, but the screen could not be refreshed. Existing plans and activity records were retained.':String(error?.message||error))}
+   finally{if(remove.isConnected&&!removed){remove.disabled=false;remove.focus({preventScroll:true})}}
+  };row.append(label,remove);el.append(row);
+ }
+}
+$('idealRoutineForm').addEventListener('submit',e=>{e.preventDefault();const r={id:uid(),name:$('idealRoutineName').value.trim(),dayOfWeek:Number($('idealRoutineDay').value),start:$('idealRoutineTime').value,durationMinutes:Number($('idealRoutineMinutes').value)};try{window.LifeOSIdealPlanning.validateRoutine(r);if((data.idealRoutines||[]).some(x=>x&&String(x.id)===r.id))throw Error('Routine identifier already exists. No preference was added.');}catch(err){idealDefinitionStatus(err.message);return;}const old=data.idealRoutines;data.idealRoutines=[...(old||[]),r];if(!persist()){data.idealRoutines=old;idealDefinitionStatus('Routine preference was not saved. Existing records were retained.');return;}idealReviewQueue=[];$('idealRoutineName').value='';idealDefinitionStatus('Weekly preference saved. Review and approve individual occurrences before adding them to your plan.');renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions to approve individual schedule additions.';});
 $('idealReview').onclick=()=>{
  const box=$('idealProposalList');box.replaceChildren();
  $('idealApprovalStatus')?.remove();
