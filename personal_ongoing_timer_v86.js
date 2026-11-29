@@ -47,14 +47,17 @@ function mount(){
   body[data-lifeos-view="dashboard"]:has(#todayAPlus.ap-light) .wrap>#lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
   body[data-lifeos-view="dashboard"]:has(#todayAPlus.ap-light) .wrap>#lo86-timer #lo86-status{color:#405f73}
   body[data-lifeos-view="dashboard"]:has(#todayAPlus.ap-light) .wrap>#lo86-timer #lo86-day-label{color:#405f73}
-  html:has(body[data-lifeos-view="dashboard"] .wrap>#lo86-timer:not([hidden]):not(.lo86-inline-visible)){scroll-padding-top:calc(var(--lo86-timer-height,54px) + 8px)}
-  body[data-lifeos-view="dashboard"] #todayAPlus :is(button,summary,input,select,textarea){scroll-margin-top:calc(var(--lo86-timer-height,54px) + 8px)}
+  html:has(body[data-lifeos-view="dashboard"] .wrap>#lo86-timer:not([hidden]):not(.lo86-inline-visible)){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+  body[data-lifeos-view="dashboard"] #todayAPlus :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
  }
  @media(max-width:520px){#lo86-timer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
  `;document.head.append(style);
  const box=document.createElement('aside');box.id='lo86-timer';box.hidden=true;
  box.setAttribute('aria-label','Ongoing LifeOS activity timer');
  box.innerHTML='<div id="lo86-summary"><span aria-hidden="true">⏱</span><strong id="lo86-name">Active timer</strong><small id="lo86-day-label" aria-hidden="true">Today</small><span id="lo86-clock" role="timer" aria-label="Active time recorded today" title="Active time recorded today">00:00:00</span><button id="lo86-toggle" type="button" aria-controls="lo86-details" aria-expanded="false" aria-label="Show timer controls">⌃</button></div><div id="lo86-details" hidden><select id="lo86-select" aria-label="Choose active or paused activity"></select><button type="button" data-lo86="review">Review</button><button type="button" data-lo86="pause">Pause</button><button type="button" data-lo86="break">Break</button><button type="button" data-lo86="finish">Finish</button><p id="lo86-status" role="status"></p></div>';
+ // A temporarily hidden timer has zero layout height. Keep the last visible
+ // measurement so sticky controls are not placed under it when it returns.
+ const measureTimerHeight=()=>{const height=Math.ceil(box.getBoundingClientRect().height);if(height>0)document.documentElement.style.setProperty('--lo86-timer-height',height+'px')};
  const header=document.querySelector('main.wrap > header.top');
  // Only Today uses the in-flow row. Keeping the original body placement on
  // other screens avoids inheriting their view-specific content-hiding rules.
@@ -64,7 +67,7 @@ function mount(){
   else if(box.parentElement!==document.body)document.body.append(box);
  }
  placeTimer();
- if(root.ResizeObserver)new root.ResizeObserver(()=>document.documentElement.style.setProperty('--lo86-timer-height',Math.ceil(box.getBoundingClientRect().height)+'px')).observe(box);
+ if(root.ResizeObserver)new root.ResizeObserver(measureTimerHeight).observe(box);
  const get=id=>box.querySelector('#'+id),pick=get('lo86-select'),details=get('lo86-details'),toggle=get('lo86-toggle'),status=get('lo86-status');
  const sessions=()=>{try{return root.lifeosReadOnlyWorkspace?.()?.sessions||[]}catch{return []}};
  let current=null,currentSession=null,previous='';
@@ -97,6 +100,7 @@ function mount(){
   // it visible, since the in-page clock shows a different full duration.
   const visible=!!(rect&&rect.width>0&&rect.height>0&&rect.top>=visibleTop&&rect.bottom<=bottom&&String(shownId)===String(current)&&Array.isArray(segments)&&segments.length&&!priorDay);
   box.classList.toggle('lo86-inline-visible',visible);
+  if(!visible)measureTimerHeight();
  }
  function queueInlineVisibility(){if(!visibilityFrame)visibilityFrame=root.requestAnimationFrame(updateInlineVisibility)}
  function elapsed(s,now){return root.LifeOSTimerFocusV77?.duration?.(s,now)||0}
@@ -127,7 +131,7 @@ function mount(){
   queueInlineVisibility();
  }
  pick.addEventListener('change',()=>{current=pick.value;render()});
- toggle.addEventListener('click',()=>{details.hidden=!details.hidden;toggle.setAttribute('aria-expanded',String(!details.hidden));toggle.setAttribute('aria-label',details.hidden?'Show timer controls':'Hide timer controls');toggle.textContent=details.hidden?'⌃':'⌄';queueInlineVisibility()});
+ toggle.addEventListener('click',()=>{details.hidden=!details.hidden;toggle.setAttribute('aria-expanded',String(!details.hidden));toggle.setAttribute('aria-label',details.hidden?'Show timer controls':'Hide timer controls');toggle.textContent=details.hidden?'⌃':'⌄';measureTimerHeight();queueInlineVisibility()});
  details.addEventListener('click',e=>{
   const button=e.target.closest('[data-lo86]');if(!button)return;
   const s=choose(sessions(),current);if(!s)return;

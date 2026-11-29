@@ -117,7 +117,13 @@ const serve = route => {
     assert.equal(await agenda.locator('[data-ap-key="ongoing"]').count(), 1);
     assert.equal(await agenda.locator('summary', { hasText: 'earlier commitment' }).innerText(), 'Hide 1 earlier commitment', 'Disclosure state and label survive rerender');
     await agenda.locator('[data-ap-live-day="0"]').click();
-    for (const size of [{ width: 360, height: 650 }, { width: 393, height: 460 }, { width: 412, height: 780 }]) {
+    const checkRoutineLink = async theme => {
+      await page.setViewportSize({width:393,height:780});const button=agenda.getByRole('button',{name:'Manage routines',exact:true});await button.scrollIntoViewIfNeeded();
+      const result=await button.evaluate(node=>{const s=getComputedStyle(node),text=node.querySelector('span'),card=getComputedStyle(node.closest('.ap-card')),lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),a=lum(s.color),b=lum(card.backgroundColor);return {font:parseFloat(s.fontSize),visible:getComputedStyle(text).display!=='none',clipped:text.scrollWidth>text.clientWidth+1||node.scrollWidth>node.clientWidth+1,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});
+      assert(result.font>=12&&result.visible&&!result.clipped&&result.contrast>=4.5,'The routine action label stays readable: '+JSON.stringify({theme,result}));
+    };
+    await checkRoutineLink('dark');
+    for (const size of [{ width: 320, height: 600 }, { width: 360, height: 650 }, { width: 393, height: 460 }, { width: 412, height: 780 }]) {
       await page.setViewportSize(size);
       for (const [id,scope] of [['started',nextCard],['adjacent',nextCard],['future',agenda.locator('.ap-journey')]]) {
         const button = scope.locator('[data-ap-key="' + id + '"]');
@@ -132,10 +138,11 @@ const serve = route => {
       const more=nextCard.locator('.ap-v1-next-actions');await more.locator('summary').scrollIntoViewIfNeeded();await more.locator('summary').click();
       for(const name of ['Start now','Remind me']){const control=more.getByRole('button',{name});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Next commitment actions remain reachable: '+JSON.stringify({size,name,geometry}));}
       await more.locator('summary').click();
-      for(const name of ['Add task','Open Plan']){const control=agenda.getByRole('button',{name,exact:true});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Agenda header action remains reachable: '+JSON.stringify({size,name,geometry}));}
+      for(const name of ['Add task','Manage routines']){const control=agenda.getByRole('button',{name,exact:true});await control.scrollIntoViewIfNeeded();const geometry=await control.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {height:r.height,width:r.width,hit:hit===node||node.contains(hit)}});assert(geometry.height>=44&&geometry.width>=44&&geometry.hit,'Agenda header action remains reachable: '+JSON.stringify({size,name,geometry}));}
     }
     await page.setViewportSize({ width: 393, height: 780 });
     await page.locator('#todayAPlus .ap-header button').click();
+    await checkRoutineLink('light');
     const countContrast = await agenda.locator('.ap-v1-agenda-compact').evaluateAll(cards => {
       const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(n => n / 255).map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
       return cards.map(card => { const a = luminance(getComputedStyle(card.querySelector('.ap-v1-agenda-count')).color), b = luminance(getComputedStyle(card).backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); });
@@ -146,7 +153,7 @@ const serve = route => {
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Viewing Agenda does not change records');
     await agenda.getByRole('button',{name:'Add task',exact:true}).click();await page.locator('#paTaskSheet').waitFor({state:'visible'});await page.locator('#paTaskSheet [data-task-close]').click();
     await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apTab2').click();
-    await agenda.getByRole('button',{name:'Open Plan',exact:true}).click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='schedule');
+    await agenda.getByRole('button',{name:'Manage routines',exact:true}).click();await page.locator('#idealRoutineForm').waitFor({state:'visible'});
     await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apTab2').click();
     assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Header navigation does not change records');
     await page.reload(); await page.waitForFunction(() => window.lifeosTodayAPlusSnapshot);
