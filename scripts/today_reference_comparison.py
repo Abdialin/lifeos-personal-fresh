@@ -6,6 +6,7 @@ offline synthetic browser fixture; neither is a real user's activity history.
 Requires Pillow and the populated, detail and inline-timer fixture captures.
 """
 
+import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -18,6 +19,7 @@ SECTIONS = {
     "overview": ("reference/Overview.png", None, "v1-rich-populated-overview-dark.png", "v1-rich-populated-overview-light.png"),
     "overview-live-category": ("reference/Overview.png", None, "v1-overview-live-category-dark.png", "v1-overview-live-category-light.png"),
     "overview-live-plan": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
+    "overview-compact": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
     "overview-quick": ("reference/Overview.png", None, "v1-overview-quick-dark.png", "v1-overview-quick-light.png"),
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),
@@ -35,10 +37,12 @@ SECTIONS = {
 }
 
 
-def main():
+def main(selected=None):
     title_font = ImageFont.truetype(BOLD, 22)
     label_font = ImageFont.truetype(FONT, 15)
     for section, (reference, crop, dark, light) in SECTIONS.items():
+        if selected is not None and section != selected:
+            continue
         paths = [DESIGN / reference, OUTPUT / dark, OUTPUT / light]
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
@@ -58,4 +62,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--section", choices=sorted(SECTIONS), help="Render only one comparison; default renders all.")
+    main(parser.parse_args().section)
