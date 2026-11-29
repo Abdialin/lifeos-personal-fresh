@@ -120,7 +120,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert((await page.locator('#caDialogBody [data-ca-today-id="main"]').innerText()).includes('5m'), 'Concurrent elapsed time covers all segments on the selected day');
     await close();
     await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
-    await page.locator('#caDialogBody [data-ca-today-record="main"]').click();
+    await page.locator('#loCADialog [data-ca-today-record="main"]').click();
     await page.waitForFunction(() => document.body.dataset.lifeosView === 'tracking');
     assert.equal(await page.locator('#loCADialog .ca-x').getAttribute('aria-label'),'Close','Track sheets retain their normal close control');
     assert((await page.locator('#caDialogBody').innerText()).includes('Ongoing study'));
