@@ -44,6 +44,18 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
      assert(boxes.summary.height>=44&&boxes.title.bottom<=boxes.summary.bottom&&boxes.title.top>=boxes.summary.top,'The live timer shares the map heading and retains its touch target: '+JSON.stringify(boxes));
      assert(boxes.map.bottom<=boxes.nav.top,'The full selected six-hour map is visible above navigation at 393 × 780: '+JSON.stringify(boxes));
      assert((await summary.innerText()).includes('Research project'),'The full timer name is retained for assistive technology');await summary.click();assert.equal(await page.locator('#apTimelineLiveDetails [data-ap-detail="active"]').count(),1);const titleOpen=await heading.boundingBox(),listOpen=await page.locator('#apTimelineLiveDetails .ap-v1-timeline-live-list').boundingBox(),mapOpen=await map.boundingBox();assert(titleOpen.y+titleOpen.height<=listOpen.y&&listOpen.y+listOpen.height<=mapOpen.y,'Expanding live details must reflow rather than cover the timeline');await summary.click();
+     const accounting=page.locator('#apPage1 .ap-v1-period-accounting');
+     for(const width of [320,360,393,412]){
+      await page.setViewportSize({width,height:780});
+      const data=await accounting.evaluate(section=>({height:section.getBoundingClientRect().height,rows:[...section.querySelectorAll('.ap-grid>div')].map(cell=>{const value=cell.querySelector('strong'),label=cell.querySelector('small'),a=value.getBoundingClientRect(),b=label.getBoundingClientRect(),c=cell.getBoundingClientRect();return {value:value.textContent,label:label.textContent,clipped:value.scrollWidth>value.clientWidth+1||label.scrollWidth>label.clientWidth+1,overlap:a.bottom>b.top+1,outside:a.left<c.left-1||a.right>c.right+1||b.left<c.left-1||b.right>c.right+1}})}));
+      assert.equal(data.rows.length,4);assert(data.rows.every(row=>!row.clipped&&!row.overlap&&!row.outside),'Time accounting values remain readable: '+JSON.stringify({theme,width,data}));
+      if(width===393)assert(data.height<=115,'Time accounting stays compact without truncating values: '+JSON.stringify(data));
+     }
+     await page.setViewportSize({width:393,height:780});
+     await accounting.evaluate(node=>window.scrollBy({top:node.getBoundingClientRect().top-150,behavior:'instant'}));
+     await page.waitForFunction(()=>{const a=document.querySelector('#apPage1 .ap-v1-period-accounting')?.getBoundingClientRect(),n=document.querySelector('#lifeosNavigation')?.getBoundingClientRect();return a&&n&&a.top>=70&&a.bottom<=n.top});
+     if(process.env.TODAY_RICH_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-timeline-accounting-'+theme+'.png'});
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     }
     assert.equal(await page.locator('#apTab'+id).getAttribute('aria-selected'),'true');
     const contrast=await page.evaluate(i=>{const tab=document.getElementById('apTab'+i),heading=[...document.querySelectorAll('#apPage'+i+' .ap-card h3')].find(node=>node.getClientRects().length),lum=value=>{const rgb=value.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]},ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)},tabStyle=getComputedStyle(tab),headingStyle=heading&&getComputedStyle(heading),cardStyle=heading&&getComputedStyle(heading.closest('.ap-card'));return {tab:ratio(tabStyle.color,tabStyle.backgroundColor),heading:heading?ratio(headingStyle.color,cardStyle.backgroundColor):null}} ,id);assert(contrast.tab>=4.5&&contrast.heading>=4.5,'Selected tabs and section headings need readable contrast: '+JSON.stringify({theme,section,contrast}));
