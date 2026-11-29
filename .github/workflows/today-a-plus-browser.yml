@@ -48,6 +48,7 @@ jobs:
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
+      - run: node tests/today-overview-shortcuts.cjs
       - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
       - run: TODAY_LIFE_AREAS_NARROW_CAPTURE=1 node tests/today-overview-life-areas.cjs
@@ -216,6 +217,7 @@ jobs:
             docs/design/today/current/v1-timeline-accounting-*.png
             docs/design/today/current/v1-timeline-labels-*.png
             docs/design/today/current/v1-timeline-clock-change-*.png
+            docs/design/today/current/v1-timeline-no-records-*.png
             docs/design/today/current/v1-midnight-*.png
             docs/design/track/current/v1-*.png
             docs/design/my-life/current/v1-subsection-*.png

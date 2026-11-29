@@ -6,6 +6,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
 const serve=route=>{const request=route.request(),url=new URL(request.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&request.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic fixture'})};
 const cases=[
  {name:'midnight',clock:'00:00',sessions:[],gaps:0,short:0},
+ {name:'untracked',clock:'16:00',sessions:[],gaps:1,short:0},
  {name:'covered',clock:'16:00',sessions:[['00:00','16:00']],gaps:0,short:0},
  {name:'long',clock:'16:00',sessions:[['02:00','16:00']],gaps:1,short:0},
  {name:'short',clock:'16:00',sessions:[['00:00','08:00'],['08:20','16:00']],gaps:1,short:1},
@@ -40,6 +41,10 @@ const cases=[
       await page.keyboard.press('Space');await page.waitForFunction(node=>node.textContent.startsWith('Show '),await summary.elementHandle());
      }
      if(process.env.TODAY_REVIEW_GAP_STATES_CAPTURE&&scenario.name==='covered'){await page.setViewportSize({width:393,height:780});await card.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-no-gaps-'+theme+'.png'})}
+     await page.locator('#apTab1').click();const recorded=page.locator('#apPage1 .ap-card').filter({has:page.getByRole('heading',{name:'Recorded intervals',exact:true})});
+     if(!scenario.sessions.length){assert.equal(await recorded.locator('summary').count(),0,'An empty day must not offer a zero-item history disclosure');assert((await recorded.innerText()).includes('No recorded intervals on this date.'));if(process.env.TODAY_REVIEW_GAP_STATES_CAPTURE&&scenario.name==='untracked'){await page.setViewportSize({width:393,height:780});await recorded.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));await page.screenshot({path:'docs/design/today/current/v1-timeline-no-records-'+theme+'.png'})}}
+     else{const disclosure=recorded.locator('summary');assert.equal(await disclosure.innerText(),'Show '+scenario.sessions.length+' recorded intervals');await disclosure.focus();await page.keyboard.press('Enter');await page.waitForFunction(node=>node.textContent.startsWith('Hide '),await disclosure.elementHandle());assert.equal(await recorded.locator('[data-ap-detail="record"]').count(),scenario.sessions.length);await page.keyboard.press('Space');await page.waitForFunction(node=>node.textContent.startsWith('Show '),await disclosure.elementHandle())}
+     await page.locator('#apTab3').click();
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
     assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Reviewing gaps must not modify saved records');await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace);assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.deepEqual(errors,[]);
