@@ -6450,5 +6450,44 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today #loCADialog[data-ca-context="gap"] .ca-sheet{display:flex;flex-direction:column}
  body.ap-today #loCADialog[data-ca-context="gap"] #caDialogBody{display:flex;flex-direction:column;flex:1 0 auto}
  body.ap-today #loCADialog[data-ca-context="gap"] [data-ca-save-past]{margin-top:auto}
+ /* Keep the existing scheduled-activity controls in the Agenda flow. */
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#lo76-activation-dock{position:static!important;inset:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;min-width:0;margin:0!important;padding:10px!important;box-shadow:none!important}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#lo76-activation-dock [data-v76="start"]{background:#76e4d0!important;background-image:none!important;border-color:#76e4d0!important;color:#0b322c!important;font-weight:700}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus.ap-light>#lo76-activation-dock [data-v76="start"]{background:#086d60!important;border-color:#086d60!important;color:#fff!important}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#loPlannedReminder{position:static!important;inset:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;min-width:0;margin:0!important;padding:10px!important;box-shadow:none!important}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#loPlannedReminder p{margin:4px 0}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#loPlannedReminder button{background:#254459!important;color:#f5fbff!important;border-color:#79a8c3!important}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus.ap-light>#loPlannedReminder{background:#edf8f5!important;color:#173b38!important;border-color:#9bc8be!important}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus.ap-light>#loPlannedReminder button{background:#fff!important;color:#173b38!important;border-color:#8fbab0!important}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#todayPendingPromptReturn{position:sticky;top:0;z-index:200;min-height:44px;width:100%;padding:8px 12px;border:1px solid #55bba9;border-radius:10px;background:#143d3d;color:#caffed;text-align:left;font-weight:700}
+ body.ap-today[data-lifeos-view="dashboard"] #todayAPlus.ap-light>#todayPendingPromptReturn{background:#e0f3eb;color:#075b4c;border-color:#82bbae}
 }
-</style></body></html>
+</style><script id="today-agenda-activation-placement">(()=>{
+ const root=document.getElementById('todayAPlus'),agenda=document.getElementById('apPage2');if(!root||!agenda)return;
+ const returnButton=document.createElement('button');returnButton.type='button';returnButton.id='todayPendingPromptReturn';returnButton.setAttribute('aria-live','polite');returnButton.hidden=true;
+ let dockAnchor=null,reminderAnchor=null,observedDock=null,pending=false;
+ const dockObserver=new MutationObserver(queue);
+ function inlinePrompts(){return [document.getElementById('loPlannedReminder'),document.getElementById('lo76-activation-dock')].filter(node=>node&&node.parentNode===root&&!node.hidden&&node.getClientRects().length)}
+ function offscreenPrompts(){const threshold=returnButton.hidden?-32:24;return inlinePrompts().filter(node=>node.getBoundingClientRect().bottom<threshold)}
+ function updateReturn(){pending=false;const offscreen=offscreenPrompts(),show=document.body.dataset.lifeosView==='dashboard'&&window.matchMedia('(max-width:750px)').matches&&offscreen.length>0;returnButton.hidden=!show;if(show)returnButton.textContent='View scheduled activity '+(offscreen.length===1?'prompt':'prompts')+' →'}
+ function queue(){if(!pending){pending=true;requestAnimationFrame(updateReturn)}}
+ returnButton.addEventListener('click',()=>{const target=offscreenPrompts()[0];if(!target)return;returnButton.hidden=true;target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});target.querySelector('button:not([disabled])')?.focus({preventScroll:true});queue()});
+ function sync(){
+  const dock=document.getElementById('lo76-activation-dock'),reminder=document.getElementById('loPlannedReminder'),page=root.querySelector('.ap-page:not([hidden])');
+  if(dock!==observedDock){dockObserver.disconnect();observedDock=dock;if(dock)dockObserver.observe(dock,{attributes:true,attributeFilter:['hidden']})}
+  const today=document.body.dataset.lifeosView==='dashboard'&&page&&window.matchMedia('(max-width:750px)').matches,inlineDock=!!(today&&!agenda.hidden);
+  if(!dock&&dockAnchor){dockAnchor.remove();dockAnchor=null}
+  if(dock&&inlineDock&&dock.parentNode!==root){if(dock.parentNode){dockAnchor=document.createComment('Scheduled activity prompt position');dock.parentNode.insertBefore(dockAnchor,dock);root.insertBefore(dock,agenda)}}
+  else if(dock&&!inlineDock&&dockAnchor){if(dockAnchor.parentNode)dockAnchor.parentNode.insertBefore(dock,dockAnchor);dockAnchor.remove();dockAnchor=null}
+  if(!reminder&&reminderAnchor){reminderAnchor.remove();reminderAnchor=null}
+  if(reminder&&today){
+   if(!reminderAnchor&&reminder.parentNode!==root&&reminder.parentNode){reminderAnchor=document.createComment('Planned reminder position');reminder.parentNode.insertBefore(reminderAnchor,reminder)}
+   const before=root.querySelector('.ap-tabs')||page;if(reminder.parentNode!==root||reminder.nextSibling!==before)root.insertBefore(reminder,before);
+  }else if(reminder&&reminderAnchor){if(reminderAnchor.parentNode)reminderAnchor.parentNode.insertBefore(reminder,reminderAnchor);reminderAnchor.remove();reminderAnchor=null}
+  const after=reminder?.parentNode===root?reminder:root.querySelector('.ap-tabs');if(after&&returnButton.nextSibling!==after)root.insertBefore(returnButton,after);queue();
+ }
+ const pageObserver=new MutationObserver(sync);root.querySelectorAll('.ap-page').forEach(page=>pageObserver.observe(page,{attributes:true,attributeFilter:['hidden']}));
+ new MutationObserver(sync).observe(root,{childList:true});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view'],childList:true});
+ window.addEventListener('resize',sync);window.addEventListener('scroll',queue,{passive:true});sync();
+})();</script></body></html>

@@ -45,6 +45,7 @@ jobs:
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 node tests/today-agenda-coverage.cjs
       - run: TODAY_AGENDA_CURRENT_CAPTURE=1 node tests/today-agenda-current.cjs
+      - run: TODAY_ACTIVATION_CAPTURE=1 node tests/today-agenda-activation.cjs
       - run: TODAY_ROUTINES_CAPTURE=1 node tests/today-agenda-routines.cjs
       - run: TODAY_HISTORY_CAPTURE=1 node tests/today-history-date.cjs
       - run: TRACK_PERIOD_CAPTURE=1 node tests/track-calendar-periods.cjs
@@ -103,6 +104,9 @@ jobs:
             docs/design/today/current/release-*.png
             docs/design/today/current/v1-overview-acceptance-*.png
             docs/design/today/current/v1-agenda-current-*.png
+            docs/design/today/current/v1-agenda-activation-*.png
+            docs/design/today/current/v1-today-reminders-*.png
+            docs/design/today/current/v1-prompt-return-*.png
             docs/design/today/current/v1-section-acceptance-*.png
             docs/design/today/current/v1-rich-populated-*.png
             docs/design/today/current/v1-timer-clearance-*.png
