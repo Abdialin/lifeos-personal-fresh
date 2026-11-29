@@ -88,6 +88,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
     if(section==='review'&&process.env.TODAY_REVIEW_SUMMARY_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-summary-'+theme+'.png'})}
     if(process.env.TODAY_COMPACT_INDICATOR_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-compact-indicator-'+section+'-'+theme+'.png'})}
     if(section==='overview'&&process.env.TODAY_OVERVIEW_ACTIONS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-overview-actions-full-'+theme+'.png'})}
+    if(section==='overview'&&process.env.TODAY_LIFE_AREA_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-overview-life-area-'+theme+'.png'})}
     if(section==='timeline'&&process.env.TODAY_TIMELINE_PERIOD_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-timeline-period-full-'+theme+'.png'})}
     if(process.env.TODAY_RICH_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-rich-populated-'+section+'-'+theme+'.png'});await page.screenshot({path:'docs/design/today/current/v1-rich-populated-'+section+'-'+theme+'-full.png',fullPage:true})}
    }
