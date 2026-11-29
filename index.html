@@ -6567,6 +6567,9 @@ body.ap-today #todayAPlus.ap-light .ap-v1-agenda-task input:checked{background:#
 body.ap-today #todayAPlus .ap-v1-agenda-task .ap-v1-done{text-decoration:line-through;color:var(--ap-muted)}
 body.ap-today #todayAPlus .ap-v1-agenda-task button{min-width:44px;font-size:20px}
 body.ap-today #todayAPlus .ap-v1-agenda-compact h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+/* Use the card's top padding for the full-height heading action. This keeps
+   its 44-pixel target while leaving more room for the checklist below. */
+body.ap-today #todayAPlus .ap-v1-agenda-compact h3:has(>button){margin-top:-10px}
 body.ap-today #todayAPlus .ap-v1-agenda-compact h3>button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--ap-accent);font-size:22px;line-height:1}
 body.ap-today #todayAPlus .ap-v1-agenda-compact h3>button.ap-v1-routine-manage{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-size:12px}
 body.ap-today #todayAPlus .ap-v1-routine-manage b{font-size:22px;line-height:1}

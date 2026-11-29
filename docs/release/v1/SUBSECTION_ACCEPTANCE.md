@@ -42,6 +42,8 @@ The [requirement-by-requirement audit](REQUIREMENT_AUDIT_2026-11-28.md) maps the
 
 Agenda's Manage routines action opens the existing weekly-preference form directly, without making a plan. That path refuses changes or removal for duplicate or unusable routine identifiers. An explicitly confirmed removal is checked against the current preference and leaves approved plans and activity records intact; `tests/today-routine-definition-safety.cjs` covers cancellation, changed preferences, identifier collisions, failed checkpoints and reload with synthetic data. A dedicated scheduling interface and a reviewed duplicate-repair workflow are still missing, so this does not pass the Agenda functional or browser gate.
 
+In the latest [populated Agenda comparison](../../design/today/current/v1-comparison-agenda-icons.png), the first routine checklist row fits above navigation at 393 × 780 in both themes while its target remains 44 pixels. Later rows, the reference date controls and the full visual composition remain outstanding; this targeted check does not pass the visual gate.
+
 ## Today
 
 | Subsection | Visual accuracy | Functional and integration state | Testing / acceptance still required |

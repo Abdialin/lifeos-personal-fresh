@@ -8,6 +8,8 @@ The same populated fixture checks the Timeline heading and subtitle beside the l
 
 Today details' bordered fact card is checked for selected dark/light text contrast and non-overlapping labels and values at a 320-pixel browser width; captures use synthetic records. The gap fixture checks that compact notes and the duration/remaining summary retain a visible save action at 393 × 780, in addition to its existing precision, stale-boundary, partial/full and daylight-saving checks. These screenshots do not verify an Android keyboard.
 
+The populated Today fixture checks that the first scheduled-routine row stays above navigation at 393 × 780 in both themes while retaining its 44-pixel checklist target. The old layout failed that assertion. `tests/today-agenda-coverage.cjs` additionally checks heading labels and actions for overlap, clipping and reachable 44-pixel targets across 320–412 browser pixels. Further rows still require scrolling and Agenda's visual gate remains partial.
+
 The Today detail-date fixture checks the direct edit icon and the History-to-edit path with an excluding legacy History search, including cancellation of an unsaved-category warning, a 44-pixel action, dark/light icon contrast, the selected record and unchanged workspace on cancellation. The History search is restored after both paths.
 
 `tests/today-tab-keyboard.cjs` checks named tabs, selected-panel relationships, arrow/Home/End navigation, one tab stop, focusable panels, an in-page Timeline shortcut and leaving and returning to Today. It uses empty and populated synthetic workspaces in both themes and verifies that navigation does not change records. It is browser keyboard evidence, not a screen-reader or Android accessibility certification.
