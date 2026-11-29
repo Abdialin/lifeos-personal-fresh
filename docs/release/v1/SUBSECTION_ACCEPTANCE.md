@@ -52,6 +52,8 @@ Timeline's short-interval alternative now displays seconds and a short duration 
 
 The separate Recorded intervals list, Overview day parts, Overview intelligence and Review's unknown-gap rows now also use second-level presentation for short entries. Local synthetic tests exercise the associated detail and gap actions without changing records; full subsection gates remain partial.
 
+Overview and Review now distinguish both occurrences of repeated local times for longer individual gaps and day-part entries as well as sub-minute intervals, with an explanation beside affected content. Synthetic one-hour and half-hour clock-change cases check the displayed labels without modifying records; this is one accounting-presentation criterion, not a subsection gate pass.
+
 Timeline and Review distinguish near-complete elapsed coverage from exact 100%; Review's ring uses the unrounded proportion. Synthetic tests also cover zero and very small tracked amounts. This addresses a specific accounting presentation defect, not the complete Review gate.
 
 The [selected-category comparison](../../design/today/current/v1-comparison-timeline-selected.png) shows the corrected Timeline highlight. Browser checks measure the actual blended category, gap and plan label contrast in both themes and verify unchanged geometry. The [legend](../../design/today/current/v1-timeline-legend-dark.png) has 44-pixel targets and tested keyboard focus; full Timeline visual and browser gates remain partial.
