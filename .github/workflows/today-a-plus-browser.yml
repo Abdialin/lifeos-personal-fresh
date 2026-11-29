@@ -19,6 +19,7 @@ jobs:
       - run: node tests/today-a-plus-integration.cjs
       - run: node tests/today-tab-keyboard.cjs
       - run: node tests/today-v250.cjs
+      - run: TODAY_OVERLAP_CAPTURE=1 node tests/today-overlap-grouping.cjs
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
       - run: node tests/today-category-stale.cjs
@@ -123,6 +124,7 @@ jobs:
             docs/design/today/current/v1-gap-modes-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
             docs/design/today/current/v1-review-takeaways-*.png
+            docs/design/today/current/v1-review-overlap-grouped-*.png
             docs/design/today/current/v1-activity-averages-*.png
             docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-timeline-inline-*.png
