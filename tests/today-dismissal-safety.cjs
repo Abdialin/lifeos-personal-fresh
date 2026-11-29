@@ -24,6 +24,10 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
     await page.setViewportSize(size);await page.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height,size);
     for(const method of ['header','footer','escape','backdrop']){await openRecord();await attempt(method,'#caTodayCategory','Fitness')}
     for(const method of ['header','escape','backdrop']){await openGap();await attempt(method,'#caPastName','Unsaved synthetic entry')}
+    for(const [open,field,value] of [[openRecord,'#caTodayCategory','Fitness'],[openGap,'#caPastName','Unsaved synthetic entry']]){
+     await open();const navigate=()=>page.evaluate(()=>document.querySelector('#lifeosNavigation [data-view="schedule"]').click());await navigate();let consent=page.getByRole('dialog',{name:'Discard unsaved changes?'});await consent.waitFor({state:'visible'});await consent.getByRole('button',{name:'Cancel — keep my data'}).click();await consent.waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>document.body.dataset.lifeosView),'dashboard','Cancelling navigation retains Today');assert.equal(await page.locator(field).inputValue(),value);assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);
+     await navigate();consent=page.getByRole('dialog',{name:'Discard unsaved changes?'});await consent.waitFor({state:'visible'});await consent.getByRole('button',{name:'Discard changes'}).click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='schedule');assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');
+    }
    }
   }
   // A successful category save clears the draft; ordinary Close must not ask again.

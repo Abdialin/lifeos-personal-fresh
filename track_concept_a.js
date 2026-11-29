@@ -260,7 +260,8 @@ function build(){
  dialog.innerHTML='<div class="ca-sheet" role="document"><div class="ca-sheet-head"><div><h2 id="caDialogTitle">Details</h2><p id="caDialogSubtitle"></p></div><button type="button" class="ca-x" data-ca-close aria-label="Close">×</button></div><div id="caDialogBody"></div></div>';
  document.body.append(dialog);dialogBody=$('caDialogBody');
  nav.addEventListener('click',event=>{
-  if(!dialog.contains(nav))return;
+  const guardingToday=!dialog.hidden&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard';
+  if(!dialog.contains(nav)&&!guardingToday)return;
   const button=event.target.closest('button[data-view]');if(!button||!nav.contains(button))return;
   event.preventDefault();event.stopImmediatePropagation();
   requestTodayTransition(()=>{closeDialog();if(button.isConnected)button.click()});
