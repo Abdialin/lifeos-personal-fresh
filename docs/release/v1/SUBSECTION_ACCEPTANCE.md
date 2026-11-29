@@ -38,7 +38,7 @@ A subsection is **fully implemented and browser-verified** when its Visual, Func
 | My Life · Habits and routines | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Life areas, friends and settings | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 
-The [requirement-by-requirement audit](REQUIREMENT_AUDIT_2026-11-28.md) maps the supplied primary and supporting references, implemented browser-verified portions, partial work, missing functionality and unverified behavior across all six sections. Today is the active implementation priority; a partially implemented row does not count as a completed subsection.
+The [requirement-by-requirement audit](REQUIREMENT_AUDIT_2026-11-28.md) maps the supplied primary and supporting references, implemented browser-verified portions, partial work, missing functionality and unverified behavior across all six sections. Today is the active implementation priority; a partially implemented row does not count as a completed subsection. The latest Today dark teal palette is closer to the supplied reference, but the four main Today visual gates remain partial because layout, density and other details still differ.
 
 ## Today
 

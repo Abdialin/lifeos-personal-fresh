@@ -6462,6 +6462,15 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today[data-lifeos-view="dashboard"] #todayAPlus>#todayPendingPromptReturn{position:sticky;top:0;z-index:200;min-height:44px;width:100%;padding:8px 12px;border:1px solid #55bba9;border-radius:10px;background:#143d3d;color:#caffed;text-align:left;font-weight:700}
  body.ap-today[data-lifeos-view="dashboard"] #todayAPlus.ap-light>#todayPendingPromptReturn{background:#e0f3eb;color:#075b4c;border-color:#82bbae}
 }
+</style><style id="today-v1-reference-palette">
+/* Dark Today surfaces follow the supplied teal reference. Activity-category
+   colors, light theme and the other sections keep their existing palettes. */
+body.ap-today:has(#todayAPlus:not(.ap-light)){background:#031822!important}
+body.ap-today #todayAPlus:not(.ap-light){--ap-bg:#031822;--ap-card:#082b36;--ap-inset:#041f29;--ap-accent:#2af0bb;--ap-muted:#bbd2d4;color:#f0fffc}
+body.ap-today #todayAPlus:not(.ap-light) .ap-v1-pair .ap-card{border-color:#11636c}
+body.ap-today #todayAPlus:not(.ap-light) .ap-now{background:#082c35;border-color:#11636c}
+body.ap-today:has(#todayAPlus:not(.ap-light)) #lifeosNavigation{background:#061d28!important;border-top-color:#196770!important}
+body.ap-today:has(#todayAPlus:not(.ap-light)) .ap-compact-brand button{background:#052b36;color:#8af6d5;border-color:#11636c}
 </style><script id="today-agenda-activation-placement">(()=>{
  const root=document.getElementById('todayAPlus'),agenda=document.getElementById('apPage2');if(!root||!agenda)return;
  const returnButton=document.createElement('button');returnButton.type='button';returnButton.id='todayPendingPromptReturn';returnButton.setAttribute('aria-live','polite');returnButton.hidden=true;
