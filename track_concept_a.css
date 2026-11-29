@@ -690,6 +690,7 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="gap"] .ca-gap-times .ca-input{min-width:0;padding:0 8px;font-size:14px}
 #loCADialog[data-ca-context="gap"] .ca-gap-occurrence{display:grid;gap:4px;margin:4px 0 8px;min-width:0}
 #loCADialog[data-ca-context="gap"] .ca-gap-occurrence .ca-input{min-width:0;min-height:44px}
+#loCADialog[data-ca-context="gap"] .ca-gap-occurrence select:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
 #loCADialog[data-ca-context="gap"] .ca-gap-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #405d70;border-radius:12px;background:#102939}
 #loCADialog[data-ca-context="gap"] .ca-gap-modes button{min-width:0;min-height:44px;padding:5px 3px;border:0;border-radius:9px;background:transparent;color:#d9eeee;font-size:12px;font-weight:700}
 #loCADialog[data-ca-context="gap"] .ca-gap-modes button[aria-pressed="true"]{background:#76e4d0;color:#0d3530}
