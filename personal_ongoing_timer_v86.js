@@ -79,7 +79,7 @@ function mount(){
    row=document.querySelector('#caLive:not([hidden]) .ca-live-primary-row');
    shownId=row?.closest('.ca-primary')?.querySelector('[data-ca-act][data-ca-id]')?.dataset.caId;
   }else if(details.hidden&&document.body.dataset.lifeosView==='dashboard'){
-   row=document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row')||document.querySelector('#apPage1:not([hidden]) .ap-v1-timeline-live>summary');
+   row=document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row')||document.querySelector('#apPage1:not([hidden]) .ap-v1-timeline-live>summary')||document.querySelector('#apPage2:not([hidden]) .ap-v1-section-live>summary')||document.querySelector('#apPage3:not([hidden]) .ap-v1-section-live>summary');
    shownId=row?.querySelector('[data-ap-live-clock]')?.dataset.apLiveClock;
   }
   const selected=currentSession,now=Date.now(),day=new Date(now);day.setHours(0,0,0,0);

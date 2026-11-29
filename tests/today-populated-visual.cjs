@@ -74,6 +74,12 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
      assert((await page.locator('#apPage3').innerText()).includes('Sleep'));const takeaways=page.locator('#apPage3 .ap-v1-review-takeaways');assert((await takeaways.innerText()).includes(Math.round(snapshot.metrics.unique/snapshot.metrics.elapsed*100)+'% of elapsed time tracked'));assert((await takeaways.innerText()).includes('30m additional recorded overlap'));assert((await takeaways.innerText()).includes('Longest unlogged:'));assert.equal(await page.getByRole('heading',{name:'Key takeaways · Daily intelligence'}).count(),1);
     }
     await page.evaluate(()=>window.scrollTo(0,0));
+    if(section==='agenda'||section==='review'){
+     const date=page.locator('#apPage'+id+' .ap-v1-date-select strong');await date.waitFor({state:'visible'});assert((await date.innerText()).includes('Thu, 26 Nov 2026'),'The selected day remains visible in '+section);
+     await page.waitForFunction(()=>{const timer=document.getElementById('lo86-timer');return timer&&(getComputedStyle(timer).visibility==='hidden'||getComputedStyle(timer).display==='none')});
+     const readable=await date.evaluate(node=>{const r=node.getBoundingClientRect(),parent=node.closest('.ap-v1-date,.ap-v1-review-date').getBoundingClientRect(),l=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0),a=l(getComputedStyle(node).color),b=l(getComputedStyle(node.closest('.ap-v1-date,.ap-v1-review-date')).backgroundColor);return{left:r.left,right:r.right,parentLeft:parent.left,parentRight:parent.right,clipped:node.scrollWidth>node.clientWidth+1,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});assert(!readable.clipped&&readable.left>=readable.parentLeft&&readable.right<=readable.parentRight&&readable.contrast>=4.5,'The date remains readable after the timer reflows: '+JSON.stringify({section,theme,readable}));
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    }
     if(section==='agenda'){
      const first=page.locator('#apPage2 .ap-v1-routine-check').first();await first.waitFor({state:'visible'});
      for(const font of ['','Arial, sans-serif','monospace']){
@@ -84,6 +90,9 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
       assert(routines.length===2&&routines.every(row=>row.labelHeight>=44&&row.actionWidth>=44&&row.actionHeight>=44&&row.bottom<=row.navTop&&row.hit),'Both routine entries remain reachable above navigation in this populated 393 × 780 state: '+JSON.stringify({theme,font,routines}));
      }
      await page.locator('#todayAPlus').evaluate(node=>{node.style.fontFamily=''});
+    }
+    if(section==='review'){
+     const first=page.locator('#apPage3 .ap-v1-review-takeaway').first();const layout=await first.evaluate(node=>{const r=node.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect();return{top:r.top,bottom:r.bottom,navTop:nav.top}});assert(layout.top>=0&&layout.bottom<=layout.navTop,'The first factual takeaway remains visible above browser navigation in the populated 393 × 780 view: '+JSON.stringify({theme,layout}));
     }
     if(section==='agenda'&&process.env.TODAY_AGENDA_ICON_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-icons-'+theme+'.png'})}
     if(section==='agenda'&&process.env.TODAY_AGENDA_SEPARATE_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-separate-date-'+theme+'.png'})}

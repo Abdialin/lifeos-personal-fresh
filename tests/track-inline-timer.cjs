@@ -22,7 +22,7 @@ const serve = route => {
       segments: [{ start, end: null }], precision: 'measured', notes: '' });
     localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, events: [], schedule: [], todos: [],
       habitDefinitions: [{ id: 'habit-1', title: 'Read', everyDays: 1, startDate: '2026-11-20' }], habitChecks: [],
-      sessions: [active('study', 'Study', Date.parse('2026-11-26T15:00:00+01:00')),
+      sessions: [active('study', 'Study with a long synthetic activity name', Date.parse('2026-11-26T15:00:00+01:00')),
         active('work', 'Work project', Date.parse('2026-11-26T15:15:00+01:00'))] }));
   });
   const visible = () => page.locator('#lo86-timer').isVisible();
@@ -75,8 +75,32 @@ const serve = route => {
     await waitVisibility(false);
     await page.locator('#apPage1 [data-ap-live-date="-1"]').click(); await waitVisibility(true);
     await page.locator('#apPage1 [data-ap-live-date="1"]').click(); await waitVisibility(false);
-    await page.locator('#apTab2').click();
-    await waitVisibility(true);
+    for (const [tab, id, dateSelector] of [[2,'apAgendaLiveDetails','[data-ap-agenda-date]'],[3,'apReviewLiveDetails','[data-ap-review-date]']]) {
+      await page.locator('#apTab'+tab).click();await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await waitVisibility(false);
+      const summary=page.locator('#'+id+' > summary'),clock=summary.locator('[role="timer"]');
+      assert.equal(await page.locator('#'+id).evaluate(node=>node.open),false,'A disclosure in another tab must not open this timer');
+      assert((await summary.textContent()).includes('Study with a long synthetic activity name'),'The full activity name remains available to assistive technology');
+      assert((await clock.getAttribute('aria-label')).includes('Study with a long synthetic activity name'));
+      for(const theme of ['dark','light']){
+        if(theme==='light')await page.locator('#todayAPlus .ap-header button').click();
+        for(const size of [{width:320,height:600},{width:360,height:650},{width:393,height:460},{width:412,height:780}]){
+          await page.setViewportSize(size);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await waitVisibility(false);
+          const g=await summary.evaluate(node=>{const r=node.getBoundingClientRect(),heading=node.closest('.ap-v1-section-heading'),title=heading.querySelector('h3').getBoundingClientRect(),clock=node.querySelector('[role="timer"]'),c=clock.getBoundingClientRect(),name=node.querySelector('.ap-v1-section-live-name').getBoundingClientRect(),kicker=node.querySelector('.ap-v1-section-live-kicker'),k=kicker.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2),style=getComputedStyle(node),l=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),a=l(style.color),b=l(getComputedStyle(node.parentElement).backgroundColor),accent=l(getComputedStyle(kicker).color);return{width:r.width,height:r.height,left:r.left,right:r.right,titleRight:title.right,clockLeft:c.left,clockRight:c.right,nameLeft:name.left,nameRight:name.right,nameWidth:name.width,kickerRight:k.right,clippedClock:clock.scrollWidth>clock.clientWidth+1,font:parseFloat(style.fontSize),contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),accentContrast:(Math.max(accent,b)+.05)/(Math.min(accent,b)+.05),hit:hit===node||node.contains(hit)}});
+          assert(g.width>=44&&g.height>=44&&g.left>=0&&g.right<=size.width+1&&g.titleRight<=g.left+1&&g.kickerRight<=g.nameLeft+1&&g.nameWidth>=12&&g.nameRight<=g.clockLeft+1&&!g.clippedClock&&g.font>=12&&g.contrast>=4.5&&g.accentContrast>=4.5&&g.hit,'The in-page timer remains readable and reachable: '+JSON.stringify({tab,theme,size,g}));
+        }
+        if(theme==='light')await page.locator('#todayAPlus .ap-header button').click();
+      }
+      await page.setViewportSize({width:393,height:780});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await waitVisibility(false);
+      await summary.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#'+id).evaluate(node=>node.open),true);
+      assert.equal(await page.locator('#'+id+' [data-ap-detail="active"]').count(),2,'Each concurrent activity remains inspectable');
+      const expanded=await page.locator('#'+id).evaluate((node,sectionId)=>{const d=node.getBoundingClientRect(),next=node.closest('section').querySelector(sectionId==='apAgendaLiveDetails'?'.ap-v1-commitment-list':'.ap-grid').getBoundingClientRect();return {bottom:d.bottom,nextTop:next.top}},id);assert(expanded.bottom<=expanded.nextTop+1,'Expanding the timer reflows instead of covering content: '+JSON.stringify(expanded));
+      await summary.focus();await page.locator('#apPage'+tab+' '+dateSelector).evaluate(node=>node.dispatchEvent(new Event('change',{bubbles:true})));await page.waitForFunction(id=>document.getElementById(id)?.open,id);assert.equal(await page.evaluate(()=>document.activeElement.id),id+'Summary','Refreshing preserves timer disclosure focus');
+      await page.keyboard.press('Enter');assert.equal(await page.locator('#'+id).evaluate(node=>node.open),false);
+      await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await waitVisibility(true);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await waitVisibility(false);
+    }
+    await page.locator('#apTab2').click();await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await waitVisibility(false);
+    await page.locator('#apAgendaLiveDetails > summary').click();await page.locator('#apAgendaLiveDetails [data-ap-live-action="timer-controls"]').click();await waitVisibility(true);
+    await page.locator('#lo86-select').selectOption(timelineOther);await page.locator('#lo86-toggle').click();await waitVisibility(true);
     const timer = page.locator('#lo86-timer'), timerButton = page.locator('#lo86-toggle');
     const selectedName = (await page.locator('#lo86-select').inputValue()) === 'study' ? 'Study' : 'Work project';
     assert((await timer.getAttribute('aria-label')).includes(selectedName), 'The collapsed timer must identify its selected activity to assistive technology');
@@ -107,6 +131,7 @@ const serve = route => {
       assert(compact.y + compact.height <= viewport.top + viewport.height + 1, 'Today timer remains within the viewport at ' + JSON.stringify(size));
     }
     await page.setViewportSize({ width: 393, height: 780 });
+    await timerButton.click();await page.locator('#lo86-select').selectOption(todayPrimary);await timerButton.click();
     await page.locator('#apTab0').click();
     await waitVisibility(false);
     await page.locator('#lifeosNavigation [data-view="tracking"]').click();
@@ -186,6 +211,10 @@ const serve = route => {
     assert.equal(JSON.stringify(await nightPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions)),nightBefore,'Label and theme inspection do not alter the overnight session');
     await nightPage.locator('#apTab1').click();
     assert(await nightPage.locator('#lo86-timer').isVisible(), 'Timeline retains a distinct day-portion clock for overnight activity');
+    for(const [tab,id] of [[2,'apAgendaLiveDetails'],[3,'apReviewLiveDetails']]){
+      await nightPage.locator('#apTab'+tab).click();await nightPage.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await nightPage.locator('#lo86-timer').waitFor({state:'visible'});
+      assert.notEqual(await nightPage.locator('#'+id+' [role="timer"]').innerText(),await nightPage.locator('#lo86-clock').innerText(),'Overnight activity retains both full-session and today-only durations');
+    }
     await nightPage.locator('#lifeosNavigation [data-view="tracking"]').click();
     await nightPage.locator('#caMainClock').waitFor({ state: 'visible' });
     assert(await nightPage.locator('#lo86-timer').isVisible(), 'Track must also retain the distinct overnight day-portion clock');
@@ -199,6 +228,35 @@ const serve = route => {
     }
     assert.equal(JSON.stringify(await nightPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions)),nightBefore,'Navigating with the day label does not alter the overnight session');
     await overnight.close();
+    const pausedContext=await browser.newContext({viewport:{width:320,height:600},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),pausedPage=await pausedContext.newPage();
+    try{
+      await pausedPage.route('**/*',serve);await pausedPage.clock.install({time:fixed});await pausedPage.clock.setFixedTime(fixed);
+      await pausedPage.addInitScript(()=>{const start=Date.parse('2026-11-26T15:00:00+01:00'),end=Date.parse('2026-11-26T15:10:00+01:00');localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,events:[],schedule:[],todos:[],sessions:[{id:'paused',name:'A long paused synthetic activity name',status:'paused',createdAt:start,startAt:start,endAt:null,segments:[{start,end}],precision:'measured'}]}))});
+      await pausedPage.goto(origin+'/');await pausedPage.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace);
+      const pausedBefore=JSON.stringify(await pausedPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions));
+      for(const theme of ['dark','light']){
+        if(theme==='light')await pausedPage.locator('#todayAPlus .ap-header button').click();
+        for(const [tab,id] of [[2,'apAgendaLiveDetails'],[3,'apReviewLiveDetails']]){
+          await pausedPage.locator('#apTab'+tab).click();await pausedPage.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await pausedPage.waitForFunction(()=>{const box=document.getElementById('lo86-timer');return box&&(getComputedStyle(box).visibility==='hidden'||getComputedStyle(box).display==='none')});
+          const summary=pausedPage.locator('#'+id+'>summary');assert((await summary.innerText()).includes('PAUSED'));assert.equal(await summary.locator('[role="timer"]').innerText(),'00:10:00');const geometry=await summary.evaluate(node=>{const r=node.getBoundingClientRect(),title=node.closest('.ap-v1-section-heading').querySelector('h3').getBoundingClientRect(),clock=node.querySelector('[role="timer"]'),c=clock.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {left:r.left,right:r.right,width:r.width,height:r.height,titleRight:title.right,clockRight:c.right,clippedClock:clock.scrollWidth>clock.clientWidth+1,hit:hit===node||node.contains(hit)}});assert(geometry.width>=44&&geometry.height>=44&&geometry.left>=0&&geometry.right<=320&&geometry.titleRight<=geometry.left+1&&geometry.clockRight<=geometry.right&&!geometry.clippedClock&&geometry.hit,'Paused timer remains readable and reachable: '+JSON.stringify({theme,tab,geometry}));await summary.click();assert((await pausedPage.locator('#'+id+' .ap-v1-section-live-list').innerText()).includes('Paused'));await summary.click();
+        }
+      }
+      assert.equal(JSON.stringify(await pausedPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions)),pausedBefore,'Inspecting a paused timer never changes it');
+      await pausedPage.locator('#apTab2').click();await pausedPage.locator('#apAgendaLiveDetails>summary').click();await pausedPage.locator('#apAgendaLiveDetails [data-ap-live-action="timer-controls"]').click();assert.equal(await pausedPage.locator('#lo86-timer [data-lo86="pause"]').innerText(),'Resume');await pausedPage.locator('#lo86-timer [data-lo86="pause"]').click();await pausedPage.waitForFunction(()=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id==='paused')?.status==='running');await pausedPage.reload();await pausedPage.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='paused')?.status==='running');
+    }finally{await pausedContext.close()}
+    const manyContext=await browser.newContext({viewport:{width:320,height:460},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),manyPage=await manyContext.newPage();
+    try{
+      await manyPage.route('**/*',serve);await manyPage.clock.install({time:fixed});await manyPage.clock.setFixedTime(fixed);
+      await manyPage.addInitScript(()=>{const start=Date.parse('2026-11-26T15:00:00+01:00'),sessions=Array.from({length:18},(_,i)=>({id:'many-'+i,name:i?'Synthetic concurrent '+i:'A very long synthetic concurrent activity name',status:'running',createdAt:start,startAt:start,endAt:null,segments:[{start,end:null}],precision:'measured'}));localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,events:[],schedule:[],todos:[],sessions}))});
+      await manyPage.goto(origin+'/');await manyPage.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace);const manyBefore=JSON.stringify(await manyPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions));
+      for(const theme of ['dark','light']){
+        if(theme==='light')await manyPage.locator('#todayAPlus .ap-header button').click();await manyPage.locator('#apTab2').click();await manyPage.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        const summary=manyPage.locator('#apAgendaLiveDetails>summary');assert((await summary.textContent()).includes('A very long synthetic concurrent activity name')&&(await summary.innerText()).includes('+17'));
+        const geometry=await summary.evaluate(node=>{const r=node.getBoundingClientRect(),clock=node.querySelector('[role="timer"]'),c=clock.getBoundingClientRect();return{width:r.width,height:r.height,left:r.left,right:r.right,clockRight:c.right,clippedClock:clock.scrollWidth>clock.clientWidth+1}});assert(geometry.width>=44&&geometry.height>=44&&geometry.left>=0&&geometry.right<=320&&geometry.clockRight<=geometry.right&&!geometry.clippedClock,'Many concurrent timers must retain a readable summary: '+JSON.stringify({theme,geometry}));
+        if(!(await manyPage.locator('#apAgendaLiveDetails').evaluate(node=>node.open)))await summary.click();const items=manyPage.locator('#apAgendaLiveDetails [data-ap-detail="active"]');assert.equal(await items.count(),18);const last=items.last();await last.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));const target=await last.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2),nav=document.getElementById('lifeosNavigation').getBoundingClientRect();return{height:r.height,bottom:r.bottom,navTop:nav.top,hit:hit===node||node.contains(hit)}});assert(target.height>=44&&target.bottom<=target.navTop&&target.hit,'Every concurrent timer stays reachable above navigation: '+JSON.stringify({theme,target}));await last.click();assert((await manyPage.locator('#caDialogBody').innerText()).includes('Synthetic concurrent 17'));await manyPage.locator('#loCADialog [data-ca-close]').last().click();
+      }
+      assert.equal(JSON.stringify(await manyPage.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions)),manyBefore,'Reviewing many concurrent timers does not change records');
+    }finally{await manyContext.close()}
     assert.deepEqual(errors, []);
     console.log('PASS: Today and Track inline timers, floating fallback, concurrent and overnight sessions, reduced viewports');
   } finally { await context.close(); await browser.close(); }
