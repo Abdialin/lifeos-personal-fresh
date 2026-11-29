@@ -1303,7 +1303,27 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  let content='';
  if(kind==='gap'){
   const [a,b]=String(key).split(':').map(Number);
-  if(!window.lifeosTodayAPlusGapValid?.({a,b},a,b))return false;
+  let gapValid=null;
+  try{if(typeof window.lifeosTodayAPlusGapValid==='function')gapValid=window.lifeosTodayAPlusGapValid({a,b},a,b)}catch(_){}
+  if(typeof gapValid!=='boolean'){
+   openDialog('Unlogged interval unavailable','No activity was saved.','<p class="ca-editor-footnote" role="status">Unable to verify this interval. Try again after the Timeline refreshes. No activity was saved by this selection.</p><button type="button" class="ca-sheet-primary" data-ca-close>Close</button>');
+   dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
+  }
+  if(!gapValid){
+   // Limit suggestions to the original selection and keep the exact bounds.
+   // Opening any suggestion runs the same fresh-boundary check again.
+   const validBounds=Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a<b&&a>=d.start&&b<=d.end&&b<=Date.now();
+   const remaining=validBounds?d.gaps.map(g=>({a:Math.max(a,g.a),b:Math.min(b,g.b)})).filter(g=>g.b>g.a):[];
+   const choices=remaining.map(g=>{
+    const seconds=g.b-g.a<60000;
+    const stamp=value=>value===d.end?(seconds?'24:00:00':'24:00')+(ordinaryDay?'':' '+offset(value)):intervalClock(value,seconds);
+    const label=stamp(g.a)+'–'+stamp(g.b)+' · '+exactDuration(g.b-g.a);
+    return '<button type="button" class="ca-sheet-secondary" data-ca-today-kind="gap" data-ca-today-id="'+g.a+':'+g.b+'" data-ca-today-at="'+g.a+'" aria-label="'+htmlEscape('Review unlogged interval '+label)+'">'+htmlEscape(label)+'</button>';
+   }).join('');
+   const explanation=(remaining.length?'This interval is no longer available. Select a remaining unlogged interval to review.':validBounds?'This interval is no longer unlogged. Review the updated Timeline.':'This interval is no longer available. Select a remaining unlogged interval in Timeline.')+' No activity was saved by this selection.';
+   openDialog('Unlogged interval changed','No activity was saved.','<p class="ca-editor-footnote" role="status">'+htmlEscape(explanation)+'</p>'+(choices?'<h3 class="ca-detail-heading">Remaining unlogged</h3>'+choices:'')+'<button type="button" class="ca-sheet-primary" data-ca-close>Close</button>');
+   dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
+  }
   const {before,after}=gapContext({a,b},d);
   const gapTime=value=>time(value,b-a<60000)+(ordinaryDay?'':' · '+offset(value));
   content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',gapTime(a))+line('End',gapTime(b))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');

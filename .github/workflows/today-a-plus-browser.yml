@@ -32,6 +32,7 @@ jobs:
       - run: ACTIVITY_IDENTITY_CAPTURE=1 node tests/activity-identity-safety.cjs
       - run: node tests/today-plan-status.cjs
       - run: node tests/today-v250-precision.cjs
+      - run: TODAY_STALE_GAP_CAPTURE=1 node tests/today-stale-gap-details.cjs
       - run: TODAY_GAP_COMPACT_CAPTURE=1 TODAY_GAP_FIELDS_CAPTURE=1 node tests/today-gap-compact.cjs
       - run: TODAY_GAP_DST_CAPTURE=1 node tests/today-gap-dst-choice.cjs
       - run: TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
@@ -206,6 +207,7 @@ jobs:
             docs/design/today/current/v1-current-*.png
             docs/design/today/current/v1-shell-compact-*.png
             docs/design/today/current/v1-review-compact-*.png
+            docs/design/today/current/v1-stale-gap-*.png
             docs/design/today/current/v1-comparison-overview-shell.png
             docs/design/today/current/v1-comparison-timeline-shell.png
             docs/design/today/current/v1-comparison-agenda-shell.png

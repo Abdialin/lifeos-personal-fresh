@@ -14,6 +14,8 @@ The latest populated 393 × 780 synthetic comparisons are [Overview](../../desig
 
 Responsive comparisons using a separate long-name, running-and-paused synthetic fixture are available for [Overview](../../design/today/current/v1-width-comparison-overview.png), [Timeline](../../design/today/current/v1-width-comparison-timeline.png), [Agenda](../../design/today/current/v1-width-comparison-agenda.png) and [Review](../../design/today/current/v1-width-comparison-review.png). They cover both themes at 360 × 650, 412 × 780 and 393 × 460 browser pixels. The short and narrow views need scrolling and do not establish native Android or complete visual acceptance.
 
+A stale unlogged-interval selection now explains the change and offers current remaining portions without saving anything. A selected portion is checked again; the synthetic fixture exercises intervening changes, exact fractional boundaries, a repeated clock hour, no remaining time and reload. [Dark](../../design/today/current/v1-stale-gap-dark.png) · [light](../../design/today/current/v1-stale-gap-light.png). This closes a specific failure, not an additional complete gate.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
