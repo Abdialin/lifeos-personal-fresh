@@ -16,6 +16,8 @@ For eligible finished activities, [details now group Edit and Move](design/today
 
 The selected-gap form now uses the reference's Add activity and Save activity wording while retaining its exact-boundary controls and context. The separate Track manual-past form remains available. The [gap comparison](design/today/current/v1-comparison-gap-entry-heading.png) still has visible differences; browser captures are not device verification.
 
+A synthetic legacy event with a numeric identifier exposed a false uncertainty after a routine preference had already saved. Routine preference verification now compares the complete saved workspace, pending journal and sync metadata without treating an unrelated historical identifier as a failed save. An actual mismatch still pauses saving and sync. This was tested with isolated synthetic records, including compact recovery storage; it does not verify hosted storage.
+
 ## 29 November: local recovery safeguard
 
 A synthetic test exposed a recovery risk: without a valid canonical checkpoint, an unreadable older device workspace could be rejected at startup and then overwritten when a new timer was saved. The local implementation now blocks saving and synchronization, retains the rejected device bytes, and offers a visible recovery export. It also retains a damaged mirror beside a readable checkpoint and includes unreadable checkpoint/mirror bytes in a flagged recovery bundle that ordinary restore paths refuse to mistake for complete data. See [data integrity](DATA_INTEGRITY.md) and [tests](TESTING.md). Recovery of malformed records and actual Android file-picker behavior remain unverified; no hosted deployment or personal data was involved.

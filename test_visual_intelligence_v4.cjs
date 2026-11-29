@@ -48,7 +48,7 @@ assert.match(routineApproval,/LifeOSIdealPlanning\.project\(\[matches\[0\]\],pro
 assert.match(routineApproval,/const fresh=window\.LifeOSIdealPlanning\.review\(\[projected\],data\.schedule\|\|\[\]\)\[0\]/,'Approval must recalculate conflicts against the current schedule');
 assert.match(routineApproval,/await lifeosRepairConsent[\s\S]*?const fresh=check\(\),plan=window\.LifeOSPersonalPlanner\.approve/,'Approval must recheck the occurrence after explicit consent');
 assert.match(routineApproval,/check\(\);\s*const approved=await lifeosRepairConsent/,'Approval must check the occurrence before consent as well');
-assert.match(routineApproval,/routinePlanCheckpointMatches\(\)[\s\S]*?routinePreferenceSaveUncertain\(\)/,'Unverified checkpoint results must pause further changes');
+assert.match(routineApproval,/routineCheckpointMatches\(\)[\s\S]*?routinePreferenceSaveUncertain\(\)/,'Unverified checkpoint results must pause further changes');
 assert.match(html,/LifeOSPersonalPlanner\.approve\(/,'Approval must use guarded planner method');
 assert.match(visual,/details\.open=true/,'Visual review must reveal collapsed approval controls');
 assert.match(html,/sessionIntervals\(s,now\(\)\)\.some/,'Approval must check actual recorded session intervals');

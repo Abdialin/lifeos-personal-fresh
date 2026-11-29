@@ -4107,8 +4107,7 @@ function createIdealRoutinePreference(input){
  const old=data.idealRoutines;data.idealRoutines=[...(old||[]),r];
  try{if(!persist()){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return routinePreferenceSaveUncertain()}if(after!==before)return routinePreferenceSaveUncertain();data.idealRoutines=old;return {ok:false,message:'Routine preference was not saved. Existing records were retained.'}}}
  catch(_){return routinePreferenceSaveUncertain()}
- let checkpoint;try{checkpoint=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['idealRoutines'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
- if(!checkpoint?.ok)return routinePreferenceSaveUncertain();
+ if(!routineCheckpointMatches())return routinePreferenceSaveUncertain();
  idealReviewQueue=[];
  try{renderIdealRoutines();renderSmartSchedule();$('idealProposalList').textContent='Review suggestions to approve individual schedule additions.'}
  catch(error){console.warn('Routine preference saved, optional planning refresh failed',error);return {ok:true,id:r.id,message:'Weekly preference saved. Reopen planning to review individual occurrences.'}}
@@ -4116,7 +4115,7 @@ function createIdealRoutinePreference(input){
 }
 window.lifeosCreateIdealRoutinePreference=createIdealRoutinePreference;
 $('idealRoutineForm').addEventListener('submit',e=>{e.preventDefault();const result=createIdealRoutinePreference({name:$('idealRoutineName').value,dayOfWeek:$('idealRoutineDay').value,start:$('idealRoutineTime').value,durationMinutes:$('idealRoutineMinutes').value});if(result.ok)$('idealRoutineName').value='';if(result.uncertain)e.currentTarget.querySelector('button[type="submit"]').disabled=true;idealDefinitionStatus(result.message)});
-function routinePlanCheckpointMatches(){
+function routineCheckpointMatches(){
  try{
   const encoded=JSON.parse(localStorage.getItem(ATOMIC_KEY)),same=window.LifeOSPersistenceValidatorV70?.same;
   if(!encoded||![1,2].includes(encoded.format)||typeof same!=='function')return false;
@@ -4173,7 +4172,7 @@ function renderIdealReview(box,start,end){
     if((data.schedule||[]).some(item=>item&&String(item.id)===plan.id))throw Error('The new plan identifier already exists. Review suggestions again.');
     let before;try{before=localStorage.getItem(ATOMIC_KEY)}catch(_){throw Error('Recovery storage cannot be read. Existing records were retained.')}
     if(!trackingCommit(()=>data.schedule.push(plan))){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){uncertain=true}if(uncertain||after!==before){uncertain=true;routinePreferenceSaveUncertain();throw Error('The result could not be verified.') }throw Error('The plan could not be saved. Existing records were retained.')}
-    if(!routinePlanCheckpointMatches()){uncertain=true;routinePreferenceSaveUncertain();throw Error('The result could not be verified.')}
+    if(!routineCheckpointMatches()){uncertain=true;routinePreferenceSaveUncertain();throw Error('The result could not be verified.')}
     added=true;btn.textContent='Added';if(inToday)btn.setAttribute('aria-label','Added '+proposal.name+' on '+routineDateTime(proposal.startAt)+' to plan');announce('Added to LifeOS. No tracked time was recorded.');
     try{renderSmartSchedule()}catch(error){console.warn('Routine approved, optional planning refresh failed',error)}
     window.dispatchEvent(new CustomEvent('lifeos-v65-plan-committed',{detail:{planId:String(plan.id),startAt:plan.startAt,endAt:plan.endAt}}));
