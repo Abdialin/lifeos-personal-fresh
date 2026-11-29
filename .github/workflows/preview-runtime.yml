@@ -81,6 +81,8 @@ jobs:
         run: node tests/legacy-mirror-preservation.cjs
       - name: Reject stale compact-storage repair
         run: node tests/compact-repair-stale.cjs
+      - name: Protect task identities and checkpoint results
+        run: node tests/today-task-identity.cjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

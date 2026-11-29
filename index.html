@@ -1967,7 +1967,7 @@ function lifeosTodoGroups(){
   if(t.due)return 'Due '+due.slice(0,-3)+' · flexible time';
   return 'Anytime · flexible';
  };
- const taskRow=t=>'<div class="lo-task-item lo-task-'+escape(t.priority||'normal')+'"><input type="checkbox" data-todo-act="toggle" data-todo-id="'+escape(t.id)+'" '+(t.done?'checked':'')+' aria-label="Complete '+escape(t.name)+'"><div><strong>'+escape(t.name)+'</strong><div class="sub">'+taskTimingLabel(t)+' · '+escape(t.priority||'normal')+' priority'+(t.category?' · '+escape(t.category):'')+'</div></div><div class="lo21-task-actions"><button class="btn outline tiny" data-todo-act="edit" data-todo-id="'+escape(t.id)+'" aria-label="Edit task timing">Edit</button><button class="btn outline tiny" data-todo-act="delete" data-todo-id="'+escape(t.id)+'" aria-label="Delete task">×</button></div></div>';
+ const taskRow=t=>{const issue=window.lifeosTaskIdentityIssue?.(t.id),disabled=issue?'disabled title="'+escape(issue)+'" ':'';return '<div class="lo-task-item lo-task-'+escape(t.priority||'normal')+'"><input type="checkbox" data-todo-act="toggle" data-todo-id="'+escape(t.id)+'" data-todo-revision="'+escape(JSON.stringify(t))+'" '+(t.done?'checked ':'')+disabled+'aria-label="Complete '+escape(t.name)+'"><div><strong>'+escape(t.name)+'</strong><div class="sub">'+taskTimingLabel(t)+' · '+escape(t.priority||'normal')+' priority'+(t.category?' · '+escape(t.category):'')+(issue?' · Needs review':'')+'</div></div><div class="lo21-task-actions"><button class="btn outline tiny" data-todo-act="edit" data-todo-id="'+escape(t.id)+'" data-todo-revision="'+escape(JSON.stringify(t))+'" '+disabled+'aria-label="Edit task timing">Edit</button><button class="btn outline tiny" data-todo-act="delete" data-todo-id="'+escape(t.id)+'" data-todo-revision="'+escape(JSON.stringify(t))+'" '+disabled+'aria-label="Delete task">×</button></div></div>'};
  const currentWeek=lifeosIsoWeek(localDate(now())),currentKey=currentWeek.year+'-'+String(currentWeek.week).padStart(2,'0');
  const sections=[...byWeek].sort((a,b)=>a[0].localeCompare(b[0])).map(([groupKey,w])=>{
   const days=[...w.days].sort((a,b)=>a[0].localeCompare(b[0])).map(([day,rows])=>'<div class="lo-task-day"><h4>'+escape(new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))+'</h4>'+sortTasks(rows).map(taskRow).join('')+'</div>').join('');
@@ -1987,7 +1987,7 @@ function renderTodos(){
   const key=node.dataset.groupKey||node.querySelector('summary')?.textContent;
   if(previousOpen.has(key))node.open=previousOpen.get(key);
  }
-}function renderDistraction(){const active=data.sessions.filter(s=>s.status!=='finished'&&lifeosActivityGroupV278(s.name,s)==='Distraction');$('distractionToggle').textContent=active.length>1?'Review active distractions':active.length?'■ Finish distraction':'▶ Start distraction';$('distractionHint').textContent=active.length?active.length+' open distraction timer(s)':'No distraction timer running'}function addTodo(e){e.preventDefault();let name=$('todoName').value.trim();if(!name)return;
+}function renderDistraction(){const active=data.sessions.filter(s=>s.status!=='finished'&&lifeosActivityGroupV278(s.name,s)==='Distraction');$('distractionToggle').textContent=active.length>1?'Review active distractions':active.length?'■ Finish distraction':'▶ Start distraction';$('distractionHint').textContent=active.length?active.length+' open distraction timer(s)':'No distraction timer running'}function addTodo(e){e.preventDefault();if(lifeosTaskCheckpointUnverified){$('status').textContent='⚠ Task checkpoint needs recovery review. Export a backup before refreshing.';return}let name=$('todoName').value.trim();if(!name)return;
  const editingId=$('todoEditingId')?.value||null;
  const timingType=$('todoTimingType')?.value||'anytime';
  const date=timingType==='anytime'?null:($('todoDue').value||null);
@@ -1999,26 +1999,52 @@ function renderTodos(){
  if(timingType==='window'&&(!startTime||!endTime)){alert('Choose both start and finish times for the scheduled task.');return}
  if(startTime&&endTime&&endTime<=startTime){alert('Scheduled finish must be after start. For an overnight activity, use Add plan in the schedule.');return}
  data.todos??=[];const task={id:uid(),name,due:date,dueTime,startTime,endTime,timingType,reminder:$('todoReminder').checked,priority:$('todoPriority').value,category:$('todoCategory').value.trim()||null,done:false,createdAt:now(),completedAt:null};
- const previous=editingId?data.todos.find(t=>t.id===editingId):null;
+ const previous=editingId?data.todos.find(t=>t&&t.id!=null&&String(t.id)===editingId):null;
  const backup=previous?{...previous}:null;
  if(editingId&&!previous){alert('Task could not be found. Reload the task list.');return}
+ if(editingId&&(lifeosTaskIdentityIssue(editingId)||JSON.stringify(previous)!==$('todoForm').lifeosTaskRevision)){alert('This task changed or its identifier needs review. No changes were saved.');return}
  if(previous)Object.assign(previous,{name,due:date,dueTime,startTime,endTime,timingType,reminder:task.reminder,priority:task.priority,category:task.category,updatedAt:now()});
  else data.todos.push(task);
  if(!persist()){
   if(previous)Object.assign(previous,backup);else data.todos=data.todos.filter(t=>t.id!==task.id);
   alert('Task was NOT saved. Check Settings & data and your recovery backup.');return
  }
- $('todoForm').reset();if($('todoEditingId'))$('todoEditingId').value='';
+ $('todoForm').reset();delete $('todoForm').lifeosTaskRevision;if($('todoEditingId'))$('todoEditingId').value='';
  if($('todoSubmitButton'))$('todoSubmitButton').textContent='+ Add task';
  if($('todoCancelEdit'))$('todoCancelEdit').hidden=true;
  $('todoTimingType')?.dispatchEvent(new Event('change',{bubbles:true}));renderTodos()
 }
+// A duplicate or missing task identifier cannot safely address one record.
+// Keep such records intact and require review instead of guessing a match.
+let lifeosTaskCheckpointUnverified=false;
+const lifeosTaskMatches=id=>(data.todos||[]).filter(t=>t&&t.id!=null&&String(t.id)===String(id));
+function lifeosTaskIdentityIssue(id){
+ if(lifeosTaskCheckpointUnverified)return 'The task checkpoint could not be verified. Export a backup before refreshing.';
+ if(id==null)return 'Task identifier is missing or duplicated. Keep a recovery backup and review the saved records.';
+ const matches=lifeosTaskMatches(id),raw=matches[0]?.id,usable=typeof raw==='string'?!!raw.trim():typeof raw==='number'&&Number.isFinite(raw)&&raw!==0;
+ return matches.length===1&&usable?'':'Task identifier is missing or duplicated. Keep a recovery backup and review the saved records.';
+}
+window.lifeosTaskIdentityIssue=lifeosTaskIdentityIssue;
+window.lifeosTaskToggle=function(id,expected,checked){
+ if(lifeosTaskIdentityIssue(id))return {ok:false,message:lifeosTaskIdentityIssue(id)};
+ const task=lifeosTaskMatches(id)[0];
+ if(typeof checked!=='boolean'||typeof expected!=='string'||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed. Review it before changing its completion.'};
+ const before=JSON.parse(JSON.stringify(data.todos||[]));task.done=checked;task.completedAt=checked?now():null;
+ if(!persist()){data.todos=before;return {ok:false,message:'Task was not saved. Previous records were retained.'}}
+ try{renderTodos()}catch(error){console.warn('Task saved; view refresh unavailable',error)}
+ let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['todos'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
+ if(!verified?.ok){lifeosTaskCheckpointUnverified=true;try{renderTodos()}catch(_){}return {ok:false,committed:true,message:'Task was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'}}
+ return {ok:true,message:checked?'Task completed.':'Task reopened.'};
+};
 /* Plan's integrated task sheet uses the same workspace and atomic checkpoint as
  * the full task manager. Compare the record reviewed by the user before each
  * mutation, and preserve fields that the sheet did not explicitly change. */
 window.lifeosPlanTaskSave=function(request){
- const input=request||{},id=input.id?String(input.id):null,original=id?(data.todos||[]).find(t=>String(t.id)===id):null;
- if(id&&(!original||JSON.stringify(original)!==input.expected))return {ok:false,message:'This task changed. Close and reopen it before saving.'};
+ const input=request||{},id=input.id==null?null:String(input.id);
+ if(lifeosTaskCheckpointUnverified)return {ok:false,message:'The task checkpoint could not be verified. Export a backup before refreshing.'};
+ if(id!==null&&lifeosTaskIdentityIssue(id))return {ok:false,message:lifeosTaskIdentityIssue(id)};
+ const original=id!==null?lifeosTaskMatches(id)[0]:null;
+ if(id!==null&&JSON.stringify(original)!==input.expected)return {ok:false,message:'This task changed. Close and reopen it before saving.'};
  const patch=input.patch||{},allowed=['name','timingType','due','dueTime','startTime','endTime','priority','category','reminder','estimatedMinutes','notes'];
  if(Object.keys(patch).some(k=>!allowed.includes(k)))return {ok:false,message:'Unsupported task field.'};
  const candidate={...(original||{id:uid(),done:false,createdAt:now(),completedAt:null}),...patch};
@@ -2043,22 +2069,23 @@ window.lifeosPlanTaskSave=function(request){
  if(!persist()){data.todos=before;return {ok:false,message:'Task was not saved. Your previous records were retained.'}}
  try{renderTodos()}catch(error){console.warn('Task saved; view refresh unavailable',error)}
  let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['todos'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
- if(!verified?.ok)return {ok:false,committed:true,message:'Task was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'};
+ if(!verified?.ok){lifeosTaskCheckpointUnverified=true;try{renderTodos()}catch(_){}return {ok:false,committed:true,message:'Task was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'}}
  return {ok:true,id:candidate.id,message:'Task saved locally.'};
 };
 window.lifeosPlanTaskDelete=async function(id,expected){
- const find=()=> (data.todos||[]).find(t=>String(t.id)===String(id));
- let task=find();if(!task||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed. Close and reopen it before deleting.'};
+ const find=()=>lifeosTaskIdentityIssue(id)?null:lifeosTaskMatches(id)[0];
+ let task=find();if(!task||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed or its identifier needs review. Close and reopen it before deleting.'};
  if(!await lifeosRepairConsent('Delete task?','Delete '+String(task.name||'this task')+' from your task list? Your recovery backup is not changed.','Delete task',{zIndex:2147483004}))return {ok:false,message:'Task kept.'};
- task=find();if(!task||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed while confirmation was open. Close and reopen it.'};
- const before=JSON.parse(JSON.stringify(data.todos||[]));data.todos=data.todos.filter(t=>String(t.id)!==String(id));
+ task=find();if(!task||JSON.stringify(task)!==expected)return {ok:false,message:'This task changed or its identifier needs review while confirmation was open. Close and reopen it.'};
+ const before=JSON.parse(JSON.stringify(data.todos||[]));data.todos.splice(data.todos.indexOf(task),1);
  if(!persist()){data.todos=before;return {ok:false,message:'Deletion was not saved. The task was retained.'}}
  try{renderTodos()}catch(error){console.warn('Task deleted; view refresh unavailable',error)}
  let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verifyAdditionalArrays(localStorage.getItem(ATOMIC_KEY),data,['todos'],window.LifeOSCompactRecovery?.unpack)}catch(_){}
- if(!verified?.ok)return {ok:false,committed:true,message:'Deletion was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'};
+ if(!verified?.ok){lifeosTaskCheckpointUnverified=true;try{renderTodos()}catch(_){}return {ok:false,committed:true,message:'Deletion was saved but its recovery checkpoint could not be verified. Export a backup before refreshing.'}}
  return {ok:true,message:'Task deleted locally.'};
 };
-async function todoAction(e){let b=e.target.closest('[data-todo-act]');if(!b)return;let t=(data.todos||[]).find(x=>x.id===b.dataset.todoId);if(!t)return;
+async function todoAction(e){let b=e.target.closest('[data-todo-act]');if(!b)return;const issue=lifeosTaskIdentityIssue(b.dataset.todoId),t=lifeosTaskMatches(b.dataset.todoId)[0],expected=b.dataset.todoRevision;
+ if(issue||!t||JSON.stringify(t)!==expected){$('status').textContent='⚠ Task changed or its identifier needs review. No changes saved.';renderTodos();return}
  if(b.dataset.todoAct==='edit'){
   const editor=$('todoForm');
   if(editor?.hidden){
@@ -2066,7 +2093,7 @@ async function todoAction(e){let b=e.target.closest('[data-todo-act]');if(!b)ret
    if(toggle)toggle.click();
    if(editor.hidden)editor.hidden=false;
   }
-  $('todoEditingId').value=t.id;
+  $('todoEditingId').value=t.id;editor.lifeosTaskRevision=expected;
   $('todoName').value=t.name||'';$('todoDue').value=t.due||'';$('todoTime').value=t.dueTime||'';
   $('todoStartTime').value=t.startTime||'';$('todoEndTime').value=t.endTime||'';
   $('todoPriority').value=t.priority||'normal';$('todoCategory').value=t.category||'';
@@ -2076,19 +2103,9 @@ async function todoAction(e){let b=e.target.closest('[data-todo-act]');if(!b)ret
   $('todoSubmitButton').textContent='Save task changes';$('todoCancelEdit').hidden=false;
   $('todoForm').scrollIntoView({behavior:'smooth',block:'center'});$('todoName').focus({preventScroll:true});return
  }
- if(b.dataset.todoAct==='delete'){
-  if(!await lifeosRepairConsent('Delete task?','Delete '+String(t.name||'this task')+' from your task list? Your recovery backup is not changed.','Delete task'))return;
-}
- const before=JSON.parse(JSON.stringify(data.todos||[]));
- if(b.dataset.todoAct==='delete')data.todos=data.todos.filter(x=>x.id!==t.id);
- else{t.done=b.checked;t.completedAt=t.done?now():null}
- if(!persist()){
-  data.todos=before;
-  if(b.dataset.todoAct!=='delete')b.checked=Boolean(before.find(x=>x.id===t.id)?.done);
-  alert('Task change NOT saved. Previous task state restored. Check Settings & data → Export recovery.');
-  renderTodos();return;
- }
- renderTodos()}function cancelTodoEdit(){const form=$('todoForm');if(!form)return;form.reset();$('todoEditingId').value='';$('todoSubmitButton').textContent='+ Add task';$('todoCancelEdit').hidden=true;$('todoTimingType').dispatchEvent(new Event('change',{bubbles:true}))}
+ const result=b.dataset.todoAct==='delete'?await window.lifeosPlanTaskDelete(t.id,expected):window.lifeosTaskToggle(t.id,expected,b.checked);
+ $('status').textContent=(result.ok?'● ':'⚠ ')+result.message;renderTodos()
+}function cancelTodoEdit(){const form=$('todoForm');if(!form)return;form.reset();delete form.lifeosTaskRevision;$('todoEditingId').value='';$('todoSubmitButton').textContent='+ Add task';$('todoCancelEdit').hidden=true;$('todoTimingType').dispatchEvent(new Event('change',{bubbles:true}))}
 function distractionToggle(){const open=data.sessions.filter(s=>s.status!=='finished'&&lifeosActivityGroupV278(s.name,s)==='Distraction');if(open.length>1){$('distractionHint').textContent='Multiple distraction timers are open. Review and finish each separately.';document.querySelector('#loTrackConceptA [data-ca-tab="live"]')?.click();($('caLive')||$('sessions'))?.scrollIntoView({block:'start'});return false}const ok=open.length?finish(open[0].id):start('Distraction');renderDistraction();return ok}function intervalMetrics(t=now()){const d=new Date(t),dayStart=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();const m=window.LifeOSUnifiedAnalytics.summarize({sessions:data.sessions},{start:dayStart,end:t,now:t});return{total:m.summedRecordedMs,unique:m.uniqueRecordedMs,overlap:m.overlapRecordedMs}}function todayDuration(s,t=now()){const d=new Date(t),dayStart=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();let total=0;for(const seg of s.segments||[]){const start=Math.max(Number(seg.start),dayStart),end=Math.min(seg.end==null?t:Number(seg.end),t);if(Number.isFinite(start)&&Number.isFinite(end)&&end>start)total+=end-start}return total}function todaySessionMs(s,t){const d=new Date(t);d.setHours(0,0,0,0);const midnight=d.getTime();let result=0;for(const seg of s.segments||[]){const a=Math.max(midnight,Number(seg.start)),end=seg.end==null?(s.status==='running'?t:seg.start):Number(seg.end),b=Math.min(t,end);if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)result+=b-a}return result}
 function tick(){let t=now(),metrics=intervalMetrics(t);$('tracked').textContent=short(metrics.total);$('uniqueTime').textContent=short(metrics.unique);$('overlapTime').textContent=short(metrics.overlap);for(let el of document.querySelectorAll('[data-timer]')){let s=data.sessions.find(x=>x.id===el.dataset.timer);if(s){el.textContent=fmt(todaySessionMs(s,t));el.title='Today: '+fmt(todaySessionMs(s,t))+' · Full activity: '+fmt(elapsed(s,t))}}try{window.dispatchEvent(new CustomEvent('lifeos-track-timer-snapshot',{detail:{sessions:data.sessions.filter(x=>x.status!=='finished').map(x=>({id:String(x.id),name:x.name,status:x.status,activeMs:elapsed(x,t),todayMs:todaySessionMs(x,t),startedAt:x.startAt}))}}))}catch(error){console.warn('Optional timer snapshot unavailable',error)}}function download(filename,body,type){let blob=new Blob([body],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}function csv(){let rows=[['Session ID','Activity','Status','Start ISO','End ISO','Active minutes','Precision','Notes']];for(let s of data.sessions)rows.push([s.id,s.name,s.status,new Date(s.startAt).toISOString(),s.endAt?new Date(s.endAt).toISOString():'',(elapsed(s,s.endAt??now())/60000).toFixed(2),s.precision,s.notes||'']);download('LifeOS_sessions_'+localDate(now())+'.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}function backup(){if(legacyMirrorBlocked||canonicalRecoveryBlocked){showRecoveryBlockedWarning();exportRecovery();return}download('LifeOS_backup_'+localDate(now())+'.json',JSON.stringify(data,null,2),'application/json')}async function restore(file){
  if(!file)return;
@@ -6011,13 +6028,14 @@ function fitTimelineName(value,width,fontFamily){
  let low=0,high=characters.length;while(low<high){const mid=Math.ceil((low+high)/2);if(timelineTextContext.measureText(characters.slice(0,mid).join('')+'…').width<=width)low=mid;else high=mid-1}
  return characters.slice(0,low).join('')+'…';
 }
-let period=null,timelineDayAt=null,part=([3,0,1,2][Math.floor(new Date().getHours()/6)]),day=0,selected='',free=true,last='',lastCheckpoint,goalDependency='',renderedGoalDependency=null,goalCount=0,goalReaderReady=false,habitMessage='',routineMessage='',routineMessageOk=false,snapshot;
+let period=null,timelineDayAt=null,part=([3,0,1,2][Math.floor(new Date().getHours()/6)]),day=0,selected='',free=true,last='',lastCheckpoint,goalDependency='',renderedGoalDependency=null,goalCount=0,goalReaderReady=false,habitMessage='',routineMessage='',routineMessageOk=false,taskMessage='',taskMessageOk=false,snapshot;
 const readCheckpoint=()=>{try{return localStorage.getItem('lifeos-v4-stage21-atomic')}catch(_){return null}};
 const pct=(a,b)=>b>0?Math.round(a/b*100):0;
 let navigationIntent=0;
 document.getElementById('lifeosNavigation')?.addEventListener('click',()=>navigationIntent++);
 function whenReady(check,action,attempt=0,intent=navigationIntent){if(intent!==navigationIntent)return;if(check()){action();return}if(attempt<50)setTimeout(()=>whenReady(check,action,attempt+1,intent),100)}
 function openTask(id){
+ if(window.lifeosTaskIdentityIssue?.(id))return;
  document.querySelector('#lifeosNavigation [data-view="schedule"]')?.click();
  whenReady(()=>document.body.dataset.lifeosView==='schedule'&&!!document.querySelector('#v136Workspace [data-v136-tab="tasks"]')&&!!window.LifeOSPlanConcept?.taskEditor,()=>{document.querySelector('#v136Workspace [data-v136-tab="tasks"]').click();window.LifeOSPlanConcept.taskEditor(id)});
 }
@@ -6104,7 +6122,7 @@ function render(force=false){
    group.start=Math.min(group.start,start);group.end=Math.max(group.end,end);group.durationMs+=end-start;group.intervals++;
   });return [...groups.values()];
  });
- const todayKey=new Date(d.at).toLocaleDateString('sv-SE');const task=t=>'<button type="button" class="ap-item ap-v250-item" data-ap-live-task="'+esc(t.id)+'"><strong>'+esc(t.name)+'</strong><small>'+esc([t.due&&String(t.due).slice(0,10)<todayKey?'OVERDUE':null,t.priority,t.due||'Flexible'].filter(Boolean).join(' · '))+'</small></button>';const detail=(label,kind,id,at)=>'<button type="button" class="ap-item ap-v250-item" data-ap-detail="'+kind+'" data-ap-key="'+esc(id)+'" data-ap-at="'+(at??'')+'">'+label+'</button>';const activity=x=>detail('<strong>'+esc(x.name)+'</strong><small>'+clock(x.a)+'–'+clock(x.b)+' · '+dur(x.b-x.a)+' · '+esc(x.category)+'</small>','record',x.id,x.a);const gapItem=g=>'<div class="ap-v250-gap">'+item(clock(g.a)+'–'+clock(g.b),dur(g.b-g.a)+' · Unknown')+action('Log activity','gap',g.a+':'+g.b)+'</div>';
+ const todayKey=new Date(d.at).toLocaleDateString('sv-SE');const task=t=>{const issue=window.lifeosTaskIdentityIssue?.(t.id);return '<button type="button" class="ap-item ap-v250-item" data-ap-live-task="'+esc(t.id)+'" '+(issue?'disabled title="'+esc(issue)+'"':'')+'><strong>'+esc(t.name)+'</strong><small>'+esc([t.due&&String(t.due).slice(0,10)<todayKey?'OVERDUE':null,t.priority,t.due||'Flexible',issue?'Needs review':null].filter(Boolean).join(' · '))+'</small></button>'};const detail=(label,kind,id,at)=>'<button type="button" class="ap-item ap-v250-item" data-ap-detail="'+kind+'" data-ap-key="'+esc(id)+'" data-ap-at="'+(at??'')+'">'+label+'</button>';const activity=x=>detail('<strong>'+esc(x.name)+'</strong><small>'+clock(x.a)+'–'+clock(x.b)+' · '+dur(x.b-x.a)+' · '+esc(x.category)+'</small>','record',x.id,x.a);const gapItem=g=>'<div class="ap-v250-gap">'+item(clock(g.a)+'–'+clock(g.b),dur(g.b-g.a)+' · Unknown')+action('Log activity','gap',g.a+':'+g.b)+'</div>';
  const partActivity=x=>{const label=clock(x.start)+'–'+clock(x.end)+' · '+dur(x.durationMs)+' active'+(x.intervals>1?' · '+x.intervals+' intervals':'')+' · '+String(x.category||'Other / review');return x.id==null?item(esc(x.name),esc(label)+' · Details unavailable'):detail('<strong>'+esc(x.name)+'</strong><small>'+esc(label)+'</small>','record',x.id,x.firstAt)};
  const overviewCommitment=x=>{const date=new Date(x.startAt).toLocaleDateString('sv-SE')===todayKey?'':new Date(x.startAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ';return detail('<strong>'+esc(x.name)+'</strong><small>'+esc(date+clock(x.startAt)+'–'+clock(x.endAt))+'</small>','plan',x.id,x.startAt)};
  const todayTasks=d.todos.filter(t=>String(t.due||'').slice(0,10)===todayKey),doneTasks=todayTasks.filter(t=>t.done).length,overdueTasks=tasks.filter(t=>t.due&&String(t.due).slice(0,10)<todayKey),otherOpenTasks=tasks.filter(t=>!t.due||String(t.due).slice(0,10)>todayKey);
@@ -6150,8 +6168,9 @@ function render(force=false){
  const lifeAreas=card('Life areas',row('Fitness activity',categoryTime('Fitness'))+row('Nutrition activity',categoryTime('Nutrition'))+row('Habits checked',String(habitChecks.size))+row('Routine logs',String((workspace.personalLogs||[]).filter(x=>x.date===todayKey).length))+nav('Open My Life','life'),'ap-v1-life-areas');
  const dailyIntel=card('Key takeaways','<small>Daily intelligence</small><div class="ap-v1-takeaway">'+(longest?'Unlogged: '+clock(longest.a)+'–'+clock(longest.b):'No unlogged intervals detected')+'</div>'+(m.overlap?'<div class="ap-v1-takeaway">'+dur(m.overlap)+' additional overlap</div>':'')+(longest?action('Log longest interval','gap',longest.a+':'+longest.b):'')+link('Review your day',3));
  const quick='<section class="ap-card ap-v1-quick"><h3>Quick actions</h3><div><button type="button" data-ap-live-nav="tracking"><span aria-hidden="true">▷</span>Start tracking</button><button type="button" data-ap-live-quick="past"><span aria-hidden="true">＋</span>Log activity</button><button type="button" data-ap-live-quick="task"><span aria-hidden="true">✓</span>Add task</button><button type="button" data-ap-live-quick="plan"><span aria-hidden="true">▦</span>Add plan</button><button type="button" data-ap-live-quick="routine"><span aria-hidden="true">↻</span>Log routine</button><button type="button" data-ap-live-quick="goal"><span aria-hidden="true">◎</span>Add goal</button><button type="button" data-ap-live-nav="analytics"><span aria-hidden="true">▥</span>Insights</button></div></section>';
- const agendaTaskRows=todayTasks.slice(0,4).map(t=>'<div class="ap-v1-agenda-task"><label><input type="checkbox" data-ap-live-todo="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="'+(t.done?'Reopen ':'Complete ')+esc(t.name)+'"><span class="'+(t.done?'ap-v1-done':'')+'">'+esc(t.name)+'</span></label><button type="button" data-ap-live-task="'+esc(t.id)+'" aria-label="Edit '+esc(t.name)+'">›</button></div>').join('');
- const agendaTasks=card('Today’s tasks <span class="ap-v1-agenda-count" aria-label="'+doneTasks+' of '+todayTasks.length+' tasks completed">Completed '+doneTasks+' / '+todayTasks.length+'</span><button type="button" data-ap-live-quick="task" aria-label="Add task" title="Add task">＋</button>',(agendaTaskRows||item('No tasks due today',''))+(todayTasks.length>4?nav('View all tasks','schedule'):''),'ap-v1-agenda-compact');
+ const agendaTaskRows=todayTasks.slice(0,4).map(t=>{const issue=window.lifeosTaskIdentityIssue?.(t.id),disabled=issue?'disabled title="'+esc(issue)+'" ':'';return '<div class="ap-v1-agenda-task ap-v1-task-review"><label><input type="checkbox" data-ap-live-todo="'+esc(t.id)+'" data-ap-task-revision="'+esc(JSON.stringify(t))+'" '+(t.done?'checked ':'')+disabled+'aria-label="'+(t.done?'Reopen ':'Complete ')+esc(t.name)+'"><span><span class="'+(t.done?'ap-v1-done':'')+'">'+esc(t.name)+'</span>'+(issue?'<small>Needs review</small>':'')+'</span></label><button type="button" data-ap-live-task="'+esc(t.id)+'" '+disabled+'aria-label="Edit '+esc(t.name)+'">›</button></div>'}).join('');
+ const taskIssue=todayTasks.map(t=>window.lifeosTaskIdentityIssue?.(t.id)).find(Boolean);
+ const agendaTasks=card('Today’s tasks <span class="ap-v1-agenda-count" aria-label="'+doneTasks+' of '+todayTasks.length+' tasks completed">Completed '+doneTasks+' / '+todayTasks.length+'</span><button type="button" data-ap-live-quick="task" aria-label="Add task" title="Add task">＋</button>',(agendaTaskRows||item('No tasks due today',''))+(todayTasks.length>4?nav('View all tasks','schedule'):'')+'<p id="apTaskMessage" class="ap-v1-routine-message" data-kind="'+(taskMessageOk?'success':'error')+'" role="status">'+esc(taskMessage||taskIssue||'')+'</p>','ap-v1-agenda-compact');
  const atNoon=key=>new Date(key+'T12:00:00').getTime(),todayNoon=atNoon(todayKey);
  const dueHabits=(habits.habitDefinitions||[]).filter(h=>{const begin=h.startDate||(h.createdAt?new Date(h.createdAt).toLocaleDateString('sv-SE'):todayKey),diff=Math.round((todayNoon-atNoon(begin))/86400000),every=Number(h.everyDays)||1;return Number.isFinite(diff)&&diff>=0&&every>0&&diff%every===0});
  const habitRows=dueHabits.slice(0,3).map(h=>{const check=(habits.habitChecks||[]).find(c=>String(c.habitId)===String(h.id)&&c.date===todayKey),title=h.title||'Habit';return '<div class="ap-v1-agenda-task"><label><input type="checkbox" data-ap-live-habit="'+esc(h.id)+'" data-ap-habit-day="'+todayKey+'" data-ap-habit-revision="'+esc(JSON.stringify(check||null))+'" '+(check?.done?'checked':'')+' aria-label="'+(check?.done?'Undo completion of ':'Complete ')+esc(title)+'"><span class="'+(check?.done?'ap-v1-done':'')+'">'+esc(title)+'</span></label><button type="button" data-ap-live-quick="habits" aria-label="Review '+esc(title)+'">›</button></div>'}).join('');
@@ -6280,7 +6299,7 @@ function render(force=false){
 }
 root.addEventListener('click',e=>{const reviewLink=e.target.closest('[data-ap-review-link]');if(reviewLink){openReviewShortcut(reviewLink.dataset.apReviewLink);return}const detail=e.target.closest('[data-ap-detail]');if(detail){window.lifeosTrackOpenTodayItem?.(detail.dataset.apDetail,detail.dataset.apKey,Number(detail.dataset.apAt));return}const b=e.target.closest('button');if(!b)return;const x=b.dataset;if(x.apReviewShift!==undefined){const date=new Date(timelineDayAt??snapshot.start);date.setDate(date.getDate()+Number(x.apReviewShift));timelineDayAt=date.getTime()>=snapshot.start?null:date.getTime();period=null;render(true);return}if(x.apLiveReviewcat){selected=x.apLiveReviewcat;document.getElementById('apTab1')?.click();render(true);return}if(x.apLiveTask){openTask(x.apLiveTask);return}if(x.apLiveQuick){openQuick(x.apLiveQuick);return}if(x.apLiveAction){if(x.apLiveAction==='unknown')return;if(x.apLiveAction==='timer-controls'){const toggle=document.getElementById('lo86-toggle');if(toggle){if(toggle.getAttribute('aria-expanded')!=='true')toggle.click();requestAnimationFrame(()=>toggle.focus({preventScroll:true}))}else document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();return;}if(x.apLiveAction==='focus'){document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();setTimeout(()=>{const b=document.querySelector('#loTrackConceptA [data-ca-sheet="focus"]');if(b)b.click();else alert('Open Focus Mode from Track Live.');},150);return}if(x.apLiveAction==='finish'&&!confirm('Finish this activity?'))return;if(x.apLiveAction==='start-plan'&&!confirm('Start this planned activity now?'))return;const ok=window.lifeosTodayAPlusAction(x.apLiveAction,x.apLiveId,x.apRevision);if(ok===null)return;if(!ok){if(x.apLiveAction==='gap'){let message=b.parentElement.querySelector('.ap-v250-gap-error');if(!message){message=document.createElement('small');message.className='ap-v250-gap-error';message.setAttribute('role','status');b.parentElement.append(message)}message.textContent='This interval changed. Select a remaining gap and try again.';return}alert('Action not saved. Existing records retained.');if(['start-plan','reminder'].includes(x.apLiveAction))render(true);return}if(x.apLiveAction==='reminder')alert('Scheduled reminder enabled. Delivery depends on device permissions.');render(true);return}if(x.apLiveNav){document.querySelector('#lifeosNavigation [data-view="'+x.apLiveNav+'"]')?.click();return}if(x.apLivePart!==undefined)part=Number(x.apLivePart);else if(x.apLivePeriod!==undefined){if(x.apLivePeriod==='now'){timelineDayAt=null;period=null}else period=Number(x.apLivePeriod)}else if(x.apLiveDate!==undefined){const date=new Date(timelineDayAt??snapshot.start);date.setDate(date.getDate()+Number(x.apLiveDate));timelineDayAt=date.getTime()>=snapshot.start?null:date.getTime();period=null}else if(x.apLiveDay!==undefined)day=Number(x.apLiveDay);else if(x.apLiveCat!==undefined)selected=selected===x.apLiveCat?'':x.apLiveCat;else return;render(true)});
 root.addEventListener('keydown',e=>{const target=e.target.closest('svg [data-ap-detail]');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
-root.addEventListener('change',e=>{if(e.target.hasAttribute('data-ap-timeline-date')||e.target.hasAttribute('data-ap-review-date')){const value=e.target.value,parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);if(parts){const date=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]));if(date.getFullYear()===Number(parts[1])&&date.getMonth()===Number(parts[2])-1&&date.getDate()===Number(parts[3])&&date.getTime()<=snapshot.start){timelineDayAt=date.getTime()===snapshot.start?null:date.getTime();period=null;render(true);return}}e.target.value=new Date(timelineDayAt??snapshot.start).toLocaleDateString('sv-SE');return}if(e.target.hasAttribute('data-ap-live-free')){free=e.target.checked;render(true);return}if(e.target.hasAttribute('data-ap-live-routine')){const input=e.target,id=input.dataset.apLiveRoutine,result=window.lifeosTodayRoutineToggle?.(id,input.dataset.apRoutineRevision,input.checked);routineMessage=result?.message||'Routine confirmation is unavailable. No changes were saved.';routineMessageOk=!!result?.ok;render(true);requestAnimationFrame(()=>{const next=[...root.querySelectorAll('[data-ap-live-routine]')].find(x=>x.dataset.apLiveRoutine===id);if(next&&!next.disabled)next.focus({preventScroll:true})});return}if(e.target.hasAttribute('data-ap-live-habit')){const input=e.target;let result;try{result=window.lifeosHabitToggleToday?.(input.dataset.apLiveHabit,input.dataset.apHabitDay,input.dataset.apHabitRevision)}catch{result=null}if(result?.ok){habitMessage='';render(true);return}const current=(window.lifeosSocialHabitBridge?.read?.()?.habitChecks||[]).find(c=>String(c.habitId)===String(input.dataset.apLiveHabit)&&c.date===input.dataset.apHabitDay);input.checked=!!current?.done;input.dataset.apHabitRevision=JSON.stringify(current||null);const message=document.getElementById('apHabitMessage');habitMessage=result?.error||'Habit check is unavailable. No changes were saved.';if(message)message.textContent=habitMessage;return}if(e.target.hasAttribute('data-ap-live-todo')){const input=[...document.querySelectorAll('#todoList [data-todo-act="toggle"]')].find(n=>String(n.dataset.todoId)===String(e.target.dataset.apLiveTodo));if(input){input.checked=e.target.checked;input.dispatchEvent(new Event('change',{bubbles:true}))}render(true)}});
+root.addEventListener('change',e=>{if(e.target.hasAttribute('data-ap-timeline-date')||e.target.hasAttribute('data-ap-review-date')){const value=e.target.value,parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);if(parts){const date=new Date(Number(parts[1]),Number(parts[2])-1,Number(parts[3]));if(date.getFullYear()===Number(parts[1])&&date.getMonth()===Number(parts[2])-1&&date.getDate()===Number(parts[3])&&date.getTime()<=snapshot.start){timelineDayAt=date.getTime()===snapshot.start?null:date.getTime();period=null;render(true);return}}e.target.value=new Date(timelineDayAt??snapshot.start).toLocaleDateString('sv-SE');return}if(e.target.hasAttribute('data-ap-live-free')){free=e.target.checked;render(true);return}if(e.target.hasAttribute('data-ap-live-routine')){const input=e.target,id=input.dataset.apLiveRoutine,result=window.lifeosTodayRoutineToggle?.(id,input.dataset.apRoutineRevision,input.checked);routineMessage=result?.message||'Routine confirmation is unavailable. No changes were saved.';routineMessageOk=!!result?.ok;render(true);requestAnimationFrame(()=>{const next=[...root.querySelectorAll('[data-ap-live-routine]')].find(x=>x.dataset.apLiveRoutine===id);if(next&&!next.disabled)next.focus({preventScroll:true})});return}if(e.target.hasAttribute('data-ap-live-habit')){const input=e.target;let result;try{result=window.lifeosHabitToggleToday?.(input.dataset.apLiveHabit,input.dataset.apHabitDay,input.dataset.apHabitRevision)}catch{result=null}if(result?.ok){habitMessage='';render(true);return}const current=(window.lifeosSocialHabitBridge?.read?.()?.habitChecks||[]).find(c=>String(c.habitId)===String(input.dataset.apLiveHabit)&&c.date===input.dataset.apHabitDay);input.checked=!!current?.done;input.dataset.apHabitRevision=JSON.stringify(current||null);const message=document.getElementById('apHabitMessage');habitMessage=result?.error||'Habit check is unavailable. No changes were saved.';if(message)message.textContent=habitMessage;return}if(e.target.hasAttribute('data-ap-live-todo')){const input=e.target,id=input.dataset.apLiveTodo,result=window.lifeosTaskToggle?.(id,input.dataset.apTaskRevision,input.checked);taskMessage=result?.message||'Task action unavailable. No changes were saved.';taskMessageOk=!!result?.ok;render(true);requestAnimationFrame(()=>{const next=[...root.querySelectorAll('[data-ap-live-todo]')].find(x=>x.dataset.apLiveTodo===id);if(next&&!next.disabled)next.focus({preventScroll:true})})}});
 // Returning to Today refreshes changed data without replacing identical controls.
 document.querySelector('#lifeosNavigation [data-view="dashboard"]')?.addEventListener('click',()=>setTimeout(()=>render(),100));
 setInterval(()=>render(),1000);render();
@@ -6479,9 +6498,9 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today #todayAPlus .ap-v1-progress-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  body.ap-today #todayAPlus .ap-v1-progress-card>:is(h3,.ap-v1-progress){grid-column:1/-1}
  body.ap-today #todayAPlus .ap-v1-progress-card>.ap-link{min-width:0;line-height:1.2;white-space:nowrap;font-size:11px}
- body.ap-today #todayAPlus .ap-v1-routine-check label>span{display:grid;min-width:0;gap:2px}
- body.ap-today #todayAPlus .ap-v1-routine-check label small{font-size:11px;line-height:1.2}
- body.ap-today #todayAPlus .ap-v1-routine-check input:disabled{opacity:.6}
+ body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) label>span{display:grid;min-width:0;gap:2px}
+ body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) label small{font-size:11px;line-height:1.2}
+ body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) input:disabled{opacity:.6}
  body.ap-today #todayAPlus .ap-v1-routine-message{margin:0;font-size:12px;line-height:1.4;color:#ffb8bb}
  body.ap-today #todayAPlus .ap-v1-routine-message[data-kind="success"]{color:#bdf4dd}
  body.ap-today #todayAPlus.ap-light .ap-v1-routine-message{color:#a12c35}

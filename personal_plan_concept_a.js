@@ -65,7 +65,7 @@ function lanes(rows){
 }
 function taskGroups(todos,now){
  const today=key(now),groups={overdue:[],today:[],upcoming:[],anytime:[],completed:[]};
- for(const t of todos||[]){if(!t||!t.id)continue;const due=String(t.due||'').slice(0,10),validDate=/^\d{4}-\d{2}-\d{2}$/.test(due)&&key(new Date(due+'T12:00:00'))===due;
+ for(const t of todos||[]){if(!t||typeof t!=='object')continue;const due=String(t.due||'').slice(0,10),validDate=/^\d{4}-\d{2}-\d{2}$/.test(due)&&key(new Date(due+'T12:00:00'))===due;
   if(t.done){groups.completed.push(t);continue}if(!validDate){groups.anytime.push(t);continue}
   const deadline=t.dueTime&&/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/.test(t.dueTime)?new Date(due+'T'+t.dueTime).getTime():null;
   if(due<today||(due===today&&deadline!==null&&deadline<now))groups.overdue.push(t);else if(due===today)groups.today.push(t);else groups.upcoming.push(t);
@@ -155,7 +155,7 @@ function durationFlags(workspace,now){
  return found.sort((a,b)=>Number(b.session.endAt)-Number(a.session.endAt));
 }
 function durationFlagDetail(flag){const show=ms=>ms>0&&ms<60000?'<1m':dur(ms);return flag.kind==='relative'?show(flag.durationMs)+' recorded · median '+show(flag.medianMs)+' across '+flag.baselineCount+' earlier sessions':show(flag.durationMs)+' recorded · over 24h';}
-let host,state={anchor:key(Date.now()),range:'week',compareDays:7,compareAnchor:week(Date.now()),taskAnchor:week(Date.now())};
+let host,state={anchor:key(Date.now()),range:'week',compareDays:7,compareAnchor:week(Date.now()),taskAnchor:week(Date.now()),taskFeedback:''};
 function title(text,meta=''){return '<div class="pa-heading"><h3>'+text+'</h3>'+meta+'</div>'}
 function card(content,extra=''){return '<section class="pa-card '+extra+'">'+content+'</section>'}
 function empty(s){return '<p class="pa-empty">'+s+'</p>'}
@@ -186,9 +186,9 @@ function calendar(){
  const headings=target.querySelector('.pa-grid-head-scroll'),timeline=target.querySelector('.pa-grid-scroll');
  if(headings&&timeline){const sync=(a,b)=>{if(Math.abs(a.scrollLeft-b.scrollLeft)>.5)b.scrollLeft=a.scrollLeft};headings.addEventListener('scroll',()=>sync(headings,timeline),{passive:true});timeline.addEventListener('scroll',()=>sync(timeline,headings),{passive:true})}
 }
-function nativeTask(id,act){return [...(root.document?.querySelectorAll('#todoList [data-todo-act="'+act+'"]')||[])].find(x=>String(x.dataset.todoId)===String(id))}
 function taskEditor(id){
- const original=id?(read().todos||[]).find(t=>String(t.id)===String(id)):null;if(id&&!original)return false;
+ const hasId=id!==undefined&&id!==null;if(hasId&&root.lifeosTaskIdentityIssue?.(id))return false;
+ const original=hasId?(read().todos||[]).find(t=>t&&t.id!=null&&String(t.id)===String(id)):null;if(hasId&&!original)return false;
  $('paTaskSheet')?.remove();const previousFocus=root.document.activeElement,dirty=new Set(),expected=original?JSON.stringify(original):null;
  const type=original?.timingType||(original?.startTime?'window':original?.dueTime?'deadline':original?.due?'day':'anytime');
  const priority=original?.priority||'normal';
@@ -221,8 +221,9 @@ function tasks(){
  const progress=card('<div class="pa-task-progress"><div class="pa-ring" style="--pa-pct:'+(pct||0)+'"><span>'+(pct===null?'—':pct+'%')+'</span></div><div><strong>'+(pct===null?'No tasks':done+' of '+inWeek.length+' done')+'</strong><small>Tasks due or completed this week</small></div><div class="pa-week-control"><button type="button" data-pa-task-move="-1" aria-label="Previous week">‹</button><span>Week '+fmtWeek(start)+'<small>'+labelPeriod(start,end)+'</small></span><button type="button" data-pa-task-move="1" aria-label="Next week">›</button></div></div>');
  const openStates=new Map([...target.querySelectorAll('[data-pa-task-group]')].map(x=>[x.dataset.paTaskGroup,x.open]));
  const specs=[['overdue','Overdue','!'],['today','Today','▣'],['upcoming','Upcoming','▣'],['anytime','Anytime','◷'],['completed','Completed','✓']];
- const sections=specs.map(([id,name,icon])=>{const rows=groups[id];if(id==='anytime'&&!rows.length)return '';const body=rows.length?rows.map(t=>'<div class="pa-task-row"><label><input type="checkbox" data-pa-task-toggle="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="'+(t.done?'Mark open: ':'Complete: ')+esc(t.name)+'"></label><button type="button" class="pa-task-main'+(t.done?' is-done':'')+'" data-pa-task-edit="'+esc(t.id)+'"><strong>'+esc(t.name||'Task')+'</strong><small>'+(sample(t)?'Example · ':'')+esc(taskDate(t))+(t.dueTime?' · '+esc(t.dueTime):t.startTime?' · '+esc(t.startTime)+(t.endTime?'–'+esc(t.endTime):''):'')+(Number.isInteger(t.estimatedMinutes)&&t.estimatedMinutes>0?' · '+t.estimatedMinutes+' min':'')+' · <em class="pa-priority '+esc(t.priority||'normal')+'">'+esc(t.priority||'normal')+'</em></small></button><button type="button" class="pa-chevron" data-pa-task-edit="'+esc(t.id)+'" aria-label="Edit '+esc(t.name)+'">›</button></div>').join(''):empty('No '+name.toLowerCase()+' tasks.');return '<details class="pa-task-group pa-'+id+'" data-pa-task-group="'+id+'" '+((openStates.has(id)?openStates.get(id):id!=='completed')?'open':'')+'><summary><span class="pa-group-icon">'+icon+'</span><strong>'+name+' ('+rows.length+')</strong><b>⌄</b></summary>'+body+'</details>'}).join('');
- target.innerHTML='<div class="pa-section-heading"><div><h3>Tasks</h3><p>Manage, prioritise and complete your to-dos.</p></div></div>'+progress+sections;
+ const sections=specs.map(([id,name,icon])=>{const rows=groups[id];if(id==='anytime'&&!rows.length)return '';const body=rows.length?rows.map(t=>{const issue=root.lifeosTaskIdentityIssue?.(t.id),disabled=issue?'disabled title="'+esc(issue)+'" ':'';return '<div class="pa-task-row"><label><input type="checkbox" data-pa-task-toggle="'+esc(t.id)+'" data-pa-task-revision="'+esc(JSON.stringify(t))+'" '+(t.done?'checked ':'')+disabled+'aria-label="'+(t.done?'Mark open: ':'Complete: ')+esc(t.name)+'"></label><button type="button" class="pa-task-main'+(t.done?' is-done':'')+'" data-pa-task-edit="'+esc(t.id)+'" '+disabled+'><strong>'+esc(t.name||'Task')+'</strong><small>'+(sample(t)?'Example · ':'')+esc(taskDate(t))+(t.dueTime?' · '+esc(t.dueTime):t.startTime?' · '+esc(t.startTime)+(t.endTime?'–'+esc(t.endTime):''):'')+(Number.isInteger(t.estimatedMinutes)&&t.estimatedMinutes>0?' · '+t.estimatedMinutes+' min':'')+' · <em class="pa-priority '+esc(t.priority||'normal')+'">'+esc(t.priority||'normal')+'</em>'+(issue?' · Needs review':'')+'</small></button><button type="button" class="pa-chevron" data-pa-task-edit="'+esc(t.id)+'" '+disabled+'aria-label="Edit '+esc(t.name)+'">›</button></div>'}).join(''):empty('No '+name.toLowerCase()+' tasks.');return '<details class="pa-task-group pa-'+id+'" data-pa-task-group="'+id+'" '+((openStates.has(id)?openStates.get(id):id!=='completed')?'open':'')+'><summary><span class="pa-group-icon">'+icon+'</span><strong>'+name+' ('+rows.length+')</strong><b>⌄</b></summary>'+body+'</details>'}).join('');
+ const identityNotice=(w.todos||[]).map(t=>root.lifeosTaskIdentityIssue?.(t?.id)).find(Boolean);
+ target.innerHTML='<div class="pa-section-heading"><div><h3>Tasks</h3><p>Manage, prioritise and complete your to-dos.</p></div></div>'+progress+'<p class="pa-task-feedback" role="status">'+esc(state.taskFeedback||identityNotice||'')+'</p>'+sections;
 }
 function compare(){
  const target=$('paCompare');if(!target)return;const at=Date.now(),workspace=read(),m=compareModel(workspace,state.compareAnchor,state.compareDays,at),colors={reality:'Reality',planned:'Planned',predicted:'Predicted',ideal:'Ideal'},scale=chartScale(m.series),max=scale.maxMs;
@@ -297,7 +298,7 @@ function init(){
   if(b.dataset.paCompareMove){state.compareAnchor=shift(state.compareAnchor,+b.dataset.paCompareMove*state.compareDays);compare();return}
   if(b.dataset.paReview){host.querySelector('[data-v136-tab="review"]')?.click();host.querySelector('[data-v138-review="'+b.dataset.paReview+'"]')?.click();return}
  });
- host.addEventListener('change',e=>{const choice=e.target.closest('[data-pa-recovery-select]');if(choice){host.querySelectorAll('[data-pa-recovery-mode]').forEach(button=>{button.dataset.v136Recovery=choice.value;button.disabled=!choice.value});return}const input=e.target.closest('[data-pa-task-toggle]');if(!input)return;const native=nativeTask(input.dataset.paTaskToggle,'toggle');if(native){native.checked=input.checked;native.dispatchEvent(new Event('change',{bubbles:true}))}tasks()});
+ host.addEventListener('change',e=>{const choice=e.target.closest('[data-pa-recovery-select]');if(choice){host.querySelectorAll('[data-pa-recovery-mode]').forEach(button=>{button.dataset.v136Recovery=choice.value;button.disabled=!choice.value});return}const input=e.target.closest('[data-pa-task-toggle]');if(!input)return;const id=input.dataset.paTaskToggle,result=root.lifeosTaskToggle?.(id,input.dataset.paTaskRevision,input.checked);state.taskFeedback=result?.message||'Task action unavailable. No changes were saved.';tasks();requestAnimationFrame(()=>{const next=[...host.querySelectorAll('[data-pa-task-toggle]')].find(x=>x.dataset.paTaskToggle===id);if(next&&!next.disabled)next.focus({preventScroll:true})})});
  const refresh=()=>{const tab=activeTab();if(['calendar','tasks','compare','improve'].includes(tab))render(tab)};
  for(const id of ['todoList','scheduleList']){const node=$(id);if(node)new MutationObserver(refresh).observe(node,{childList:true,subtree:true})}
  for(const event of ['lifeos-v77-tracking-changed','lifeos-v74-records-changed','lifeos-v65-plan-committed','lifeos-v75-changed','lifeos-v76-activation-changed'])root.addEventListener(event,refresh);

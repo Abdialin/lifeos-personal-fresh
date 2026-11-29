@@ -49,6 +49,7 @@ body[data-lifeos-view="schedule"] main.wrap{max-width:1100px;padding-top:12px}
 #lifeosPlanOverview .pov-plan-row em{padding:4px 5px;border-radius:8px;background:var(--pov-accent);color:#083529;font-size:9px;font-style:normal;white-space:nowrap}
 #lifeosPlanOverview .pov-task-row{display:flex;align-items:center;gap:7px;min-height:44px;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
 #lifeosPlanOverview .pov-task-row input{width:19px;height:19px;flex:none;margin:0;accent-color:#65e4b6}
+#lifeosPlanOverview .pov-task-row>span{display:grid;min-width:0;gap:2px}#lifeosPlanOverview .pov-task-row small{font-size:10px;color:var(--pov-muted)}#lifeosPlanOverview .pov-task-row input:disabled{opacity:.6}#lifeosPlanOverview .pov-task-message{margin:4px 0;color:var(--pov-muted);font-size:11px;line-height:1.35}#lifeosPlanOverview .pov-task-message:empty{display:none}
 #lifeosPlanOverview .pov-task-row .is-done{text-decoration:line-through;color:var(--pov-muted)}
 #lifeosPlanOverview .pov-progress-row{display:flex;align-items:center;gap:6px;margin-top:7px;color:var(--pov-text);font-size:11px}
 #lifeosPlanOverview .pov-progress{height:7px;flex:1;border-radius:9px;overflow:hidden;background:#29485b}
