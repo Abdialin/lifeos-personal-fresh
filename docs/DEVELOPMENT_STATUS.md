@@ -144,6 +144,8 @@ History now groups a session's same-day segments without altering its saved reco
 
 ## Today: current work
 
+Eligible finished activity details now place History in the header and group Edit/Move in one row; Back still closes and unsaved-category confirmation remains active. [Dark/light comparison](design/today/current/v1-comparison-activity-details-header-actions.png) and synthetic browser tests cover keyboard/touch reachability, themes and narrow widths. Complex or linked records retain their separate review actions; the combined visual gate remains partial.
+
 The selected-gap form now has separate Date & time and Duration labels and a calendar icon, with a larger recording/remaining summary and readable context. Synthetic [dark/light comparison](design/today/current/v1-comparison-gap-entry-fields.png) and guarded partial, full, consecutive, stale, exact-boundary and clock-change tests provide browser evidence. The safety context, controls and activity details still differ from the reference; the combined visual gate remains partial.
 
 Today and Plan task changes now compare the full saved checkpoint without rejecting an unchanged legacy event identifier. An uncertain task write pauses saving and synchronization and exposes the existing recovery export; the original task manager shares the same guard. Local synthetic tests cover prewrite and postwrite failures, preservation, reload and warning access across all six sections. This is a data-safety correction, not a passed Today subsection gate.

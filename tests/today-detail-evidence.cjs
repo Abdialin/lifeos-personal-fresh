@@ -165,7 +165,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       await page.locator('#loCADialog [data-ca-gap]').click();
       assert.equal(await page.locator('#caDialogTitle').innerText(),'Add activity');assert.equal(await page.locator('[data-ca-save-past]').innerText(),'Save activity');
       assert((await page.locator('#caGapContext').innerText()).includes('Before:'));
-      assert((await page.locator('#caDialogBody').innerText()).includes('Existing activities cannot be overlapped'));
+      assert((await page.locator('#caDialogBody').innerText()).includes('Stay in this gap; do not overlap activities.'));
       assert((await page.locator('#caGapSummary').innerText()).includes('Remaining unlogged'));
       assert.equal(await page.locator('#caPastCategory').inputValue(), '', 'No category is assigned before an explicit choice');
       await expandGap();

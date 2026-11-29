@@ -1050,6 +1050,7 @@ function openDialog(title,subtitle,content){
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
  delete dialog.dataset.caEditRecord;
+ delete dialog.dataset.caCompactDetails;
  previousFocus=document.activeElement;
  $('caDialogTitle').textContent=title;
  $('caDialogSubtitle').textContent=subtitle||'';
@@ -1066,6 +1067,7 @@ function closeDialog(){
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
+ delete dialog.dataset.caCompactDetails;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
 }
@@ -1165,7 +1167,7 @@ window.lifeosTrackOpenGap=function(gap){
  const time=v=>gapClock(v,gap.b-gap.a<60000,clockChangeDay);
  context.textContent='Unlogged '+time(gap.a)+'–'+time(gap.b)+' · Before: '+(before?.name||'Start of day')+' · After: '+(after?.name||(gap.b>=d.end?'End of day':'Now'));
  const guidance=dialogBody.querySelector('.ca-editor-footnote');
- if(guidance)guidance.textContent='Choose times within this unlogged interval. Existing activities cannot be overlapped.';
+ if(guidance)guidance.textContent='Stay in this gap; do not overlap activities.';
  dialogBody.prepend(context);dialog.dataset.caContext='gap';
  const precision=gap.b-gap.a<120000?19:16;
  for(const [id,value] of [['caPastStart',gap.a],['caPastEnd',gap.b]]){
@@ -1362,23 +1364,24 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   const own=d.recorded.filter(z=>String(z.id)===String(x.id)).map(z=>({start:z.a,end:z.b}));
   overlap='<h3 class="ca-detail-heading">Concurrent activities on this day</h3>'+concurrent(todayConcurrentSessions(own,d.recorded,x.id),'activities');
  }
- let actions='';
+ let actions='',compactActions=false;
  if(planned){
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open planning</button>';
  }else{
   content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
   const canMove=movableTodayRecord(original);
   if(canMove){
+   compactActions=true;
    actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-edit-footer="'+htmlEscape(x.id)+'" aria-label="Open Track editor for '+htmlEscape(x.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg>Edit</button>';
    actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-move="'+htmlEscape(x.id)+'" data-ca-move-revision="'+htmlEscape(JSON.stringify(original))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 5h6m-3-3v6"/></svg>Move</button>';
   }
-  actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" '+(canMove?'aria-label="Open in History / edit"':'')+'>'+(canMove?'History':status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
+  actions+='<button type="button" class="'+(canMove?'ca-sheet-secondary':'ca-sheet-primary')+'" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" '+(canMove?'aria-label="Open in History / edit"':'')+'>'+(canMove?'History':status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
  }
- actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
+ if(!compactActions)actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
  const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
  content=tabbed(x.name,category,intervalClock(a,b-a<60000)+'–'+intervalClock(b,b-a<60000)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions,edit);
  const title=planned?'Planned commitment':timelineRecord?'Timeline – Details':'Activity details';
- openDialog(title,planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
+ openDialog(title,planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';if(compactActions)dialog.dataset.caCompactDetails='true';syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
 };
 function historyRecordFacts(id){
  const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],session=sessions.find(s=>String(s.id)===String(id)),engine=window.LifeOSUnifiedAnalytics;
