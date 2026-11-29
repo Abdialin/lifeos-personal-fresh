@@ -1336,10 +1336,10 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
  const categorySave=!planned&&original&&!locked?'<button type="button" class="ca-today-category-save" aria-label="Save category" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save</button>':'';
  const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>'+categorySave+'<small id="caTodayCategoryFull" class="ca-today-category-full" aria-hidden="true" hidden></small></div>';
- content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':'Interval start',a,b-a<60000)+intervalLine(planned?'End':'Interval end',b,b-a<60000)+line(planned?'Duration':'Interval duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
+ const facts=!planned&&original?historyRecordFacts(x.id):null,intervalOnly=!planned&&(!facts?.intervals.length||facts.start!==a||facts.end!==b||facts.recorded!==b-a);
+ content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':intervalOnly?'Interval start':'Start time',a,b-a<60000)+intervalLine(planned?'End':intervalOnly?'Interval end':'End time',b,b-a<60000)+line(planned?'Duration':intervalOnly?'Interval duration':'Duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
  if(!planned&&original){
-  const facts=historyRecordFacts(x.id),different=facts.intervals.length&&(facts.start!==a||facts.end!==b||facts.recorded!==b-a);
-  if(different){const fullEnd=original.status==='running'?'In progress':original.status==='paused'?'Paused':Number.isFinite(facts.end)?time(facts.end):'Unavailable';
+  if(facts.intervals.length&&intervalOnly){const fullEnd=original.status==='running'?'In progress':original.status==='paused'?'Paused':Number.isFinite(facts.end)?time(facts.end):'Unavailable';
    content+=line('Full start',Number.isFinite(facts.start)?time(facts.start):'Unavailable')+line('Full end',fullEnd)+line('Full duration',exactDuration(facts.recorded));}
  }
  content='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+content+'</div>';
@@ -1366,7 +1366,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  actions+='<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
  const edit=(!planned&&original&&status==='finished')?'<button type="button" class="ca-today-edit" data-ca-today-edit="'+htmlEscape(x.id)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" aria-label="Edit '+htmlEscape(x.name)+' in Track" title="Edit activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-.8L19.5 7.7a2.1 2.1 0 0 0-3-3L5 16.2 4 20zM14.8 6.5l2.7 2.7"/></svg></button>':'';
  content=tabbed(x.name,category,intervalClock(a,b-a<60000)+'–'+intervalClock(b,b-a<60000)+' · '+exactDuration(b-a),content,notes(original?.notes),overlap,actions,edit);
- openDialog(planned?'Planned commitment':'Activity details',planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
+ const title=planned?'Planned commitment':document.body.dataset.lifeosView==='dashboard'&&$('apTab1')?.getAttribute('aria-selected')==='true'?'Timeline – Details':'Activity details';
+ openDialog(title,planned?'Planning details':'Recorded interval details',content);dialog.dataset.caContext='details';syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
 };
 function historyRecordFacts(id){
  const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],session=sessions.find(s=>String(s.id)===String(id)),engine=window.LifeOSUnifiedAnalytics;
