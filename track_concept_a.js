@@ -917,6 +917,40 @@ function gapContext(gap,day){
   after=window.lifeosTodayAPlusSnapshot(Date.now(),day.end).recorded.filter(x=>x.a>=gap.b).sort((x,y)=>x.a-y.a)[0];
  return {before,after};
 }
+function gapPlanRecords(){try{if(typeof window.lifeosReadOnlyWorkspace!=='function')return null;const plans=window.lifeosReadOnlyWorkspace()?.schedule;return Array.isArray(plans)?plans:null}catch(_){return null}}
+function renderGapPlanChoices(){
+ const panel=$('caGapPlanChoices');if(!panel||!selectedGap)return;
+ panel.replaceChildren();
+ panel.append(e('p','ca-editor-footnote','Choose a commitment to use its name. Confirm what happened before saving; the plan and selected times will not change.'));
+ const openPlan=()=>{const button=e('button','ca-sheet-secondary','Open Plan');button.type='button';button.dataset.caTodayNav='schedule';return button};
+ const rows=gapPlanRecords(),counts=new Map();
+ if(!rows){const message=e('p','ca-inline-error','Plans are unavailable. Your entry has not changed.');message.id='caGapPlanMessage';message.setAttribute('role','status');panel.append(message,openPlan());return}
+ for(const plan of rows)if(plan?.id!=null)counts.set(String(plan.id),(counts.get(String(plan.id))||0)+1);
+ const timestamp=value=>(typeof value==='number'||typeof value==='string'&&value.trim())&&Number.isFinite(Number(value))?Number(value):NaN;
+ const candidates=rows.filter(plan=>{const a=timestamp(plan?.startAt),b=timestamp(plan?.endAt),status=String(plan?.status||'').trim().toLowerCase();return Number.isFinite(a)&&Number.isFinite(b)&&b>a&&a<selectedGap.b&&b>selectedGap.a&&!['cancelled','deleted','skipped'].includes(status)}).sort((a,b)=>timestamp(a.startAt)-timestamp(b.startAt));
+ if(!candidates.length)panel.append(e('p','ca-editor-footnote','No saved commitments overlap this interval. You can still enter an activity manually.'));
+ for(const plan of candidates){
+  const usable=typeof plan.id==='string'?!!plan.id.trim():typeof plan.id==='number'&&Number.isFinite(plan.id)&&plan.id!==0;
+  const name=typeof plan.name==='string'?plan.name.trim():'',unique=usable&&counts.get(String(plan.id))===1&&name&&name.length<=80;
+  const row=e(unique?'button':'div','ca-gap-plan-option');if(unique){row.type='button';row.dataset.caGapPlan=String(plan.id);row.dataset.caGapPlanRevision=JSON.stringify(plan)}
+  const start=new Date(timestamp(plan.startAt)),end=new Date(timestamp(plan.endAt)),endLabel=localKey(start)===localKey(end)?end.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):end.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const title=e('strong','',name||'Unnamed commitment'),description=e('small','',start.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' – '+endLabel+(unique?'':' · Review in Plan'));
+  row.append(title,description);panel.append(row);
+ }
+ const message=e('p','ca-inline-error');message.id='caGapPlanMessage';message.setAttribute('role','status');panel.append(message,openPlan());
+}
+function selectGapMode(mode){
+ const manual=$('caGapManual'),choices=$('caGapPlanChoices');if(!manual||!choices)return;
+ if(mode==='plan')renderGapPlanChoices();manual.hidden=mode==='plan';choices.hidden=mode!=='plan';
+ dialogBody.querySelectorAll('[data-ca-gap-mode="manual"],[data-ca-gap-mode="plan"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.caGapMode===mode)));
+}
+function addGapModes(){
+ const manual=e('div','ca-gap-manual');manual.id='caGapManual';while(dialogBody.firstChild)manual.append(dialogBody.firstChild);
+ const modes=e('div','ca-gap-modes');modes.setAttribute('role','group');modes.setAttribute('aria-label','Activity entry options');
+ modes.innerHTML='<button type="button" data-ca-gap-mode="track">Track now</button><button type="button" data-ca-gap-mode="manual" aria-pressed="true">Manual log</button><button type="button" data-ca-gap-mode="plan" aria-pressed="false">From plan</button>';
+ const choices=e('section','ca-gap-plan-list');choices.id='caGapPlanChoices';choices.hidden=true;choices.setAttribute('aria-label','Commitments in this interval');
+ dialogBody.append(modes,manual,choices);
+}
 window.lifeosTrackOpenGap=function(gap){
  if(!dialog)build();
  if(!dialog||!window.lifeosTodayAPlusGapValid?.(gap,gap.a,gap.b))return false;
@@ -959,6 +993,7 @@ window.lifeosTrackOpenGap=function(gap){
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');
  summaryAnchor.after(summary);$('caPastNotes').rows=2;updateGapSummary();
  $('caDialogSubtitle').textContent='Record all or part of this unlogged interval.';
+ addGapModes();
  gapDraftBaseline=gapDraft();syncTodayModalNavigation();
  return true;
 };
@@ -1388,6 +1423,16 @@ async function handleDialogClick(event){
    if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();sheet('record',id,dayKey)}
    else{chooseTab('live');sheet('activity',id)}});
   return;
+ }
+ const gapMode=event.target.closest('[data-ca-gap-mode]');
+ if(gapMode){const mode=gapMode.dataset.caGapMode;if(mode==='track')requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();chooseTab('live');sheet('start')});else if(['manual','plan'].includes(mode))selectGapMode(mode);return}
+ const gapPlan=event.target.closest('[data-ca-gap-plan]');
+ if(gapPlan){
+  const message=$('caGapPlanMessage'),records=gapPlanRecords();if(!records){if(message)message.textContent='Plans are unavailable. Your entry has not changed.';return}
+  const matches=records.filter(plan=>plan?.id!=null&&String(plan.id)===gapPlan.dataset.caGapPlan),plan=matches[0];
+  if(matches.length!==1||JSON.stringify(plan)!==gapPlan.dataset.caGapPlanRevision||!window.lifeosTodayAPlusGapValid?.(selectedGap,selectedGap.a,selectedGap.b)){if(message)message.textContent='This commitment or interval changed. Return to Manual log and review it again.';return}
+  const name=$('caPastName');if(!name||name.value.trim()){if(message)message.textContent='The activity name already has a draft. Return to Manual log and clear it before using a plan.';return}
+  name.value=String(plan.name).trim();name.dispatchEvent(new Event('input',{bubbles:true}));selectGapMode('manual');name.focus({preventScroll:true});name.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});return;
  }
  const gapButton=event.target.closest('[data-ca-gap]');
  if(gapButton){const [a,b]=gapButton.dataset.caGap.split(':').map(Number);if(!window.lifeosTrackOpenGap({a,b}))dialogBody.insertAdjacentHTML('beforeend','<p class="ca-inline-error">This interval changed. Select a remaining gap again.</p>');return}

@@ -24,6 +24,7 @@ jobs:
       - run: node tests/today-plan-status.cjs
       - run: node tests/today-v250-precision.cjs
       - run: TODAY_GAP_COMPACT_CAPTURE=1 node tests/today-gap-compact.cjs
+      - run: TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
@@ -113,6 +114,7 @@ jobs:
             docs/design/today/current/v1-detail-evidence-*.png
             docs/design/today/current/v1-modal-nav-*.png
             docs/design/today/current/v1-gap-compact-*.png
+            docs/design/today/current/v1-gap-modes-*.png
             docs/design/today/current/v1-review-shortcuts-*.png
             docs/design/today/current/v1-review-takeaways-*.png
             docs/design/today/current/v1-activity-averages-*.png

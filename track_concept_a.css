@@ -667,6 +667,15 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="gap"] .ca-gap-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #loCADialog[data-ca-context="gap"] .ca-gap-times label{display:grid;gap:4px;margin-top:9px;color:#c6d7df;font-size:13px}
 #loCADialog[data-ca-context="gap"] .ca-gap-times .ca-input{min-width:0;padding:0 8px;font-size:14px}
+#loCADialog[data-ca-context="gap"] .ca-gap-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #405d70;border-radius:12px;background:#102939}
+#loCADialog[data-ca-context="gap"] .ca-gap-modes button{min-width:0;min-height:44px;padding:5px 3px;border:0;border-radius:9px;background:transparent;color:#d9eeee;font-size:12px;font-weight:700}
+#loCADialog[data-ca-context="gap"] .ca-gap-modes button[aria-pressed="true"]{background:#76e4d0;color:#0d3530}
+#loCADialog[data-ca-context="gap"] .ca-gap-modes button:focus-visible,#loCADialog[data-ca-context="gap"] .ca-gap-plan-option:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
+#loCADialog[data-ca-context="gap"] .ca-gap-manual{display:flex;flex-direction:column;flex:1 0 auto}
+#loCADialog[data-ca-context="gap"] .ca-gap-plan-list{display:grid;align-content:start;gap:8px;padding-top:8px}
+#loCADialog[data-ca-context="gap"] :is(.ca-gap-manual,.ca-gap-plan-list)[hidden]{display:none!important}
+#loCADialog[data-ca-context="gap"] .ca-gap-plan-option{display:grid;gap:3px;min-height:48px;padding:8px 10px;border:1px solid #405d70;border-radius:10px;background:#102939;color:#effffa;text-align:left;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="gap"] .ca-gap-plan-option small{color:#c3d8df;font-size:12px;line-height:1.3}
 /* The Today detail and gap sheets follow the shared theme without changing
    the separate Track dialogs or their stored data. */
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]){color:#173246}
@@ -690,6 +699,11 @@ html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-sheet-secondary{background:#e7f4f1;border-color:#a9c9c5;color:#124c45}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) .ca-inline-error:not(:empty){color:#a12638}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-summary{color:#075e4f}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-modes{background:#e8f5f1;border-color:#a9c9c5}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-modes button{color:#173f3a}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-modes button[aria-pressed="true"]{background:#08745f;color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-plan-option{background:#fff;border-color:#a9c9c5;color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-gap-plan-option small{color:#405f73}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] .ca-past-success{background:#e6f5ee;border-color:#acd5c6}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="gap"] :is(.ca-past-success>strong,.ca-past-success>p){color:#173f38}
 html[data-lifeos-theme="light"] #loCADialog:is([data-ca-context="details"],[data-ca-context="gap"]) :is(button,input,textarea,select,summary):focus-visible{outline:2px solid #08745f;outline-offset:2px}

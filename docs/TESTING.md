@@ -22,6 +22,7 @@ node tests/today-a-plus-integration.cjs
 node tests/today-v250.cjs
 node tests/today-v250-colors.cjs
 node tests/today-v250-precision.cjs
+TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
 node tests/today-v250-volume.cjs
 TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
 TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
@@ -116,6 +117,8 @@ The Today release fixture checks that visible timeline labels fit their assigned
 `tests/today-modal-navigation.cjs` checks that the existing six navigation controls remain in the mobile Today details and gap dialog, return to their original location when it closes or changes to desktop width, and remain reachable at small browser viewport sizes. It checks keyboard wrapping, draft-discard confirmation and cancel, individual edited gap fields, a failed or unavailable confirmation, both themes and a simulated keyboard CSS state. It also repeats with a non-Preview test hostname so the sheet uses the measured navigation height without Preview-only viewport variables. Network requests are intercepted and records are synthetic. The simulated keyboard state is not an Android keyboard or system-inset test.
 
 `tests/today-agenda-activation.cjs` uses intercepted synthetic schedules to check that the existing scheduled-activity prompt is in Agenda's mobile content flow and that a planned reminder is in the Today flow. It checks light/dark contrast, hit targets, short browser heights, navigation, resizing, redraws, a reminder and activation prompt together, snooze/reload, and starting exactly one timer. A compact sticky control returns focus to a pending prompt after it has scrolled away, including a reminder arriving while already scrolled. The existing `tests/plan-reminder-skip.cjs` continues to verify simultaneous reminder controls at reduced height and stale or skipped plan handling. These checks do not verify Android notification delivery.
+
+`tests/today-gap-modes.cjs` checks the new entry options in both themes: a selected plan only supplies its name, preserves the interval and existing notes, and leaves plans unchanged; an existing name draft, duplicate identifiers, changed plans or gaps, and an unavailable reader fail closed. It covers empty and long plan lists, an overnight plan's date, focus after scrolling, guarded navigation to Track or Plan, partial save, History and reload. The underlying full/partial/consecutive and exact-boundary behavior remains covered by the existing gap fixtures. All records are synthetic.
 
 `test_focus_controls_v221_browser.py` tests visible Focus controls, simulated vibration, pause/break accounting, snooze and explicit alarm termination; changed alarm state and rejected storage writes cannot be silently overwritten. `TRACK_ALARM_CAPTURE=1` records the synthetic active-alarm sheet. `test_android_bridge_v222_browser.py` exercises a mocked receiver and checks allowed message fields; neither test verifies native hardware or background delivery.
 
