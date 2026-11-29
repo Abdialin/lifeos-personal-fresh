@@ -6338,16 +6338,17 @@ function render(force=false){
  const confirmedPlan=(plan,records)=>(!plan.routineRevision||uniqueRoutine(plan))&&((['completed','finished'].includes(plan.status)&&plan.routineConfirmation!=='stale')||(plan.sessionId&&records.some(s=>String(s.id)===String(plan.sessionId)&&s.status==='finished')));
  const todayPlans=d.plans.filter(x=>x.startAt<d.end&&x.endAt>d.start&&!['cancelled','skipped'].includes(x.status));
  const confirmedPlans=todayPlans.filter(x=>confirmedPlan(x,d.recorded)).length;
- const dayRing='<svg class="ap-v1-day-ring" viewBox="0 0 120 120" role="img" aria-label="'+elapsed+' percent of the local day has elapsed"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ap-inset)" stroke-width="12"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ap-accent)" stroke-width="12" pathLength="100" stroke-dasharray="'+elapsed+' '+(100-elapsed)+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">'+elapsed+'%</text><text x="60" y="78" text-anchor="middle" font-size="16" fill="var(--ap-muted)">Day elapsed</text></svg>';
+ const dayRing='<span class="ap-v1-day-indicator"><svg class="ap-v1-day-ring" viewBox="0 0 120 120" role="img" aria-label="'+elapsed+' percent of the local day has elapsed"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ap-inset)" stroke-width="12"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ap-accent)" stroke-width="12" pathLength="100" stroke-dasharray="'+elapsed+' '+(100-elapsed)+'" transform="rotate(-90 60 60)"/><text x="60" y="69" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">'+elapsed+'%</text></svg><small>Day elapsed</small></span>';
  const glance=card('Today at a glance',row('Unique tracked',dur(m.unique))+row('Unlogged',dur(m.unlogged))+row('Upcoming plans',String(future.length))+row('Open tasks',String(tasks.length)),'ap-v1-glance');
- const compactTotal=dur(m.total),compactFont=compactTotal.length>8?10:compactTotal.length>6?13:16;
+ const compactTotal=dur(m.total),compactParts=compactTotal.split(' '),compactInside=compactParts.length<=2&&compactParts.every(part=>part.length<=4);
  let compactRing='<svg class="ap-v1-category-ring" viewBox="0 0 100 100" role="img" aria-label="'+esc('Recorded time by category, including overlap: '+compactTotal)+'">',categoryOffset=0;
- if(m.total)for(const c of d.categories){const share=c.durationMs/m.total*100;compactRing+='<circle cx="50" cy="50" r="37" fill="none" stroke="'+(colors[c.name]||'#a6bcd0')+'" stroke-width="14" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-categoryOffset)+'" transform="rotate(-90 50 50)"/>';categoryOffset+=share}
- else compactRing+='<circle cx="50" cy="50" r="37" fill="none" stroke="var(--ap-inset)" stroke-width="14"/>';
- compactRing+='<text x="50" y="49" text-anchor="middle" font-size="'+compactFont+'" font-weight="700" fill="currentColor">'+compactTotal+'</text><text x="50" y="64" text-anchor="middle" font-size="12" fill="var(--ap-muted)">recorded</text></svg>';
- const distributionLabel='View time distribution. '+(d.categories.length?d.categories.slice(0,6).map(c=>c.name+' '+Math.round(c.durationMs/m.total*100)+'%').join(', ')+(d.categories.length>6?', and '+(d.categories.length-6)+' more categories':''):'No recorded activities');
+ if(m.total)for(const c of d.categories){const share=c.durationMs/m.total*100;compactRing+='<circle cx="50" cy="50" r="40" fill="none" stroke="'+(colors[c.name]||'#a6bcd0')+'" stroke-width="10" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-categoryOffset)+'" transform="rotate(-90 50 50)"/>';categoryOffset+=share}
+ else compactRing+='<circle cx="50" cy="50" r="40" fill="none" stroke="var(--ap-inset)" stroke-width="10"/>';
+ if(compactInside)compactParts.forEach((part,i)=>{compactRing+='<text x="50" y="'+(compactParts.length===1?57:46+i*20)+'" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">'+esc(part)+'</text>'});
+ compactRing+='</svg>';
+ const distributionLabel='View time distribution. Recorded time '+compactTotal+'. '+(d.categories.length?d.categories.slice(0,6).map(c=>c.name+' '+Math.round(c.durationMs/m.total*100)+'%').join(', ')+(d.categories.length>6?', and '+(d.categories.length-6)+' more categories':''):'No recorded activities');
  const moreCategories=count=>'<small class="ap-v1-distribution-more-'+(count===4?'narrow':'wide')+'">+'+(d.categories.length-count)+' more</small>';
- const distribution=card('Time distribution <span class="ap-v1-distribution-hint" aria-hidden="true">›</span>','<button type="button" class="ap-v1-distribution" data-ap-tab="1" aria-label="'+esc(distributionLabel)+'">'+compactRing+'<div>'+(d.categories.slice(0,6).map(c=>'<div><i style="background:'+(colors[c.name]||'#a6bcd0')+'"></i><span>'+esc(c.name)+'</span><strong>'+Math.round(c.durationMs/m.total*100)+'%</strong></div>').join('')||'<small>No recorded activities</small>')+(d.categories.length>4?moreCategories(4):'')+(d.categories.length>6?moreCategories(6):'')+'</div></button>');
+ const distribution=card('Time distribution <span class="ap-v1-distribution-hint" aria-hidden="true">›</span>','<button type="button" class="ap-v1-distribution" data-ap-tab="1" aria-label="'+esc(distributionLabel)+'"><span class="ap-v1-distribution-ring">'+compactRing+'<small>Recorded</small>'+(compactInside?'':'<small class="ap-v1-distribution-total">'+esc(compactTotal)+'</small>')+'</span><div>'+(d.categories.slice(0,6).map(c=>'<div><i style="background:'+(colors[c.name]||'#a6bcd0')+'"></i><span>'+esc(c.name)+'</span><strong>'+Math.round(c.durationMs/m.total*100)+'%</strong></div>').join('')||'<small>No recorded activities</small>')+(d.categories.length>4?moreCategories(4):'')+(d.categories.length>6?moreCategories(6):'')+'</div></button>');
  const scheduledRoutines=(workspace.schedule||[]).filter(x=>x&&typeof x.idealProposalId==='string'&&x.idealProposalId.trim()&&Number.isFinite(x.startAt)&&Number.isFinite(x.endAt)&&x.startAt<d.end&&x.endAt>d.start&&!['cancelled','skipped','deleted'].includes(String(x.status||'').trim().toLowerCase())).sort((a,b)=>a.startAt-b.startAt);
  const routineConfirmation=x=>{const check=window.LifeOSUnifiedAnalytics?.routineConfirmationState,state=check?.(x),lastAudit=Array.isArray(x.planOutcomeAuditV1)?x.planOutcomeAuditV1.at(-1):null;return {own:state==='confirmed',stale:state==='stale'||(!check&&lastAudit?.action==='routine-confirm')}};
  const doneRoutines=scheduledRoutines.filter(x=>uniqueRoutine(x)&&['completed','finished'].includes(x.status)&&!routineConfirmation(x).stale).length;
@@ -6620,9 +6621,11 @@ body.ap-today #todayAPlus .ap-v1-progress-track{display:block;height:5px;min-wid
 body.ap-today #todayAPlus .ap-v1-progress-track i{display:block;height:100%;border-radius:inherit;background:var(--ap-accent)}
 body.ap-today #todayAPlus .ap-v1-day-summary{display:flex;align-items:center;gap:5px;min-width:0}
 body.ap-today #todayAPlus svg.ap-v1-day-ring{width:80px;height:80px;flex:none}
+body.ap-today #todayAPlus .ap-v1-day-indicator{display:grid;justify-items:center;flex:none;width:80px;min-width:0;gap:1px}
 body.ap-today #todayAPlus .ap-v1-day-summary>div{min-width:0;display:grid;gap:7px}
 body.ap-today #todayAPlus .ap-v1-day-summary strong,body.ap-today #todayAPlus .ap-v1-day-summary small{display:block;white-space:nowrap}
-body.ap-today #todayAPlus .ap-v1-day-summary strong{font-size:13px}body.ap-today #todayAPlus .ap-v1-day-summary small{font-size:11px}
+body.ap-today #todayAPlus .ap-v1-day-summary strong{font-size:13px}body.ap-today #todayAPlus .ap-v1-day-summary small{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+body.ap-today #todayAPlus .ap-v1-day-indicator small{max-width:100%;text-align:center;line-height:1.2}
 body.ap-today #todayAPlus .ap-v1-live-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 body.ap-today #todayAPlus .ap-v1-live-header h3{margin:0;min-width:0}
 body.ap-today #todayAPlus .ap-v1-live-header .ap-link{min-height:44px;flex:none;font-size:12px}
@@ -6665,11 +6668,13 @@ body.ap-today #todayAPlus .ap-v1-distribution-hint{float:right;color:var(--ap-ac
 body.ap-today #todayAPlus button.ap-v1-distribution,body.ap-today #todayAPlus.ap-light button.ap-v1-distribution{width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}
 body.ap-today #todayAPlus button.ap-v1-distribution:focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}
 body.ap-today #todayAPlus svg.ap-v1-category-ring{width:62px;height:62px;flex:none}
+body.ap-today #todayAPlus .ap-v1-distribution-ring{display:grid;justify-items:center;align-content:center;flex:none;width:62px;min-width:0;gap:1px}
+body.ap-today #todayAPlus .ap-v1-distribution-ring small{max-width:100%;font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere;color:var(--ap-muted)}
 body.ap-today #todayAPlus .ap-v1-distribution>div{min-width:0;flex:1;display:grid;gap:4px}
 body.ap-today #todayAPlus .ap-v1-distribution>div>div{display:flex;gap:2px;align-items:center;font-size:12px;line-height:1.2;min-width:0}
 body.ap-today #todayAPlus .ap-v1-distribution i,body.ap-today #todayAPlus .ap-v1-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 body.ap-today #todayAPlus .ap-v1-distribution i{width:6px;height:6px}
-body.ap-today #todayAPlus .ap-v1-distribution span{min-width:0;overflow-wrap:normal;white-space:normal;flex:1}
+body.ap-today #todayAPlus .ap-v1-distribution>div>div span{min-width:0;overflow-wrap:normal;white-space:normal;flex:1}
 body.ap-today #todayAPlus .ap-v1-distribution strong{font-size:12px}
 body.ap-today #todayAPlus .ap-v1-distribution-more-narrow{display:none}
 body.ap-today #todayAPlus :is(.ap-v1-distribution-more-narrow,.ap-v1-distribution-more-wide){font-size:12px;line-height:1.2}
@@ -6842,7 +6847,7 @@ body.ap-today #todayAPlus .ap-v1-legend button[aria-pressed=true]{text-decoratio
 body.ap-today #todayAPlus .ap-v1-legend i.ap-v1-planned{background:#78b8ef}
 body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
 @media(max-width:750px){body.ap-today:has(.wrap>#lo86-timer:not([hidden])) .wrap{padding-bottom:calc(var(--ap-nav-measured,70px) + 20px)!important}html:has(body.ap-today .wrap>#lo86-timer:not([hidden])){scroll-padding-bottom:calc(var(--ap-nav-measured,70px) + 20px)}}
-@media(max-width:375px){body.ap-today #todayAPlus .ap-v1-timeline-heading{grid-template-columns:minmax(0,1fr)}body.ap-today #todayAPlus .ap-v1-quick>div{grid-template-columns:repeat(4,minmax(44px,1fr))}body.ap-today #todayAPlus svg.ap-v1-day-ring{width:62px;height:62px}body.ap-today #todayAPlus .ap-v1-distribution{display:grid;grid-template-columns:1fr;justify-items:center}body.ap-today #todayAPlus .ap-v1-distribution>div{width:100%}body.ap-today #todayAPlus .ap-v1-distribution>div>div:nth-of-type(n+5),body.ap-today #todayAPlus .ap-v1-distribution-more-wide{display:none}body.ap-today #todayAPlus .ap-v1-distribution-more-narrow{display:block}}
+@media(max-width:375px){body.ap-today #todayAPlus .ap-v1-timeline-heading{grid-template-columns:minmax(0,1fr)}body.ap-today #todayAPlus .ap-v1-quick>div{grid-template-columns:repeat(4,minmax(44px,1fr))}body.ap-today #todayAPlus svg.ap-v1-day-ring,body.ap-today #todayAPlus .ap-v1-day-indicator{width:62px}body.ap-today #todayAPlus svg.ap-v1-day-ring{height:62px}body.ap-today #todayAPlus .ap-v1-distribution{display:grid;grid-template-columns:1fr;justify-items:center}body.ap-today #todayAPlus .ap-v1-distribution>div{width:100%}body.ap-today #todayAPlus .ap-v1-distribution>div>div:nth-of-type(n+5),body.ap-today #todayAPlus .ap-v1-distribution-more-wide{display:none}body.ap-today #todayAPlus .ap-v1-distribution-more-narrow{display:block}}
 @media(max-width:375px){
  body.ap-today #todayAPlus .ap-v1-progress-row{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:'label value' 'track track';gap:1px 4px}
  body.ap-today #todayAPlus .ap-v1-progress-row>span:first-child{grid-area:label;white-space:normal;overflow-wrap:anywhere}

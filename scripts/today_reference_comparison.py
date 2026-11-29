@@ -25,6 +25,7 @@ SECTIONS = {
     "overview-actions": ("reference/Overview.png", None, "v1-overview-actions-full-dark.png", "v1-overview-actions-full-light.png"),
     "overview-life-area": ("reference/Overview.png", None, "v1-overview-life-area-dark.png", "v1-overview-life-area-light.png"),
     "overview-legibility": ("reference/Overview.png", None, "v1-overview-legibility-dark.png", "v1-overview-legibility-light.png"),
+    "overview-ring": ("reference/Overview.png", None, "v1-overview-ring-dark.png", "v1-overview-ring-light.png"),
     "overview-intelligence-actions": ("reference/Overview.png", None, "v1-overview-intelligence-actions-dark.png", "v1-overview-intelligence-actions-light.png"),
     "overview-quick": ("reference/Overview.png", None, "v1-overview-quick-dark.png", "v1-overview-quick-light.png"),
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
