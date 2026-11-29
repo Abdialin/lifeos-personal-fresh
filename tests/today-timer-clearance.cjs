@@ -39,18 +39,20 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
           }, selector);
           await page.waitForFunction(() => {
             const timer = document.querySelector('#lo86-timer'), nav = document.querySelector('#lifeosNavigation');
-            const inline = document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row, #apPage1:not([hidden]) .ap-v1-timeline-live > summary');
+            const inline = document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row, #apPage1:not([hidden]) .ap-v1-timeline-live > summary, #apPage2:not([hidden]) .ap-v1-section-live > summary, #apPage3:not([hidden]) .ap-v1-section-live > summary');
             const r = inline?.getBoundingClientRect(), n = nav?.getBoundingClientRect();
+            const matching = inline?.querySelector('[data-ap-live-clock]')?.dataset.apLiveClock === document.querySelector('#lo86-select')?.value;
             return (timer && getComputedStyle(timer).visibility !== 'hidden' && getComputedStyle(timer).display !== 'none') ||
-              (r && n && r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= n.top);
+              (matching && r && n && r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= n.top);
           }, null, { timeout: 3000 });
           const geometry = await page.evaluate(selector => {
             const item = document.querySelector(selector), timer = document.querySelector('#lo86-timer'), nav = document.querySelector('#lifeosNavigation');
             const r = item.getBoundingClientRect(), t = timer.getBoundingClientRect(), n = nav.getBoundingClientRect();
             const visible = getComputedStyle(timer).visibility !== 'hidden' && getComputedStyle(timer).display !== 'none';
-            const inline = document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row, #apPage1:not([hidden]) .ap-v1-timeline-live > summary');
+            const inline = document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row, #apPage1:not([hidden]) .ap-v1-timeline-live > summary, #apPage2:not([hidden]) .ap-v1-section-live > summary, #apPage3:not([hidden]) .ap-v1-section-live > summary');
             const ir = inline?.getBoundingClientRect();
-            const inlineVisible = !!(ir && ir.width > 0 && ir.height > 0 && ir.top >= 0 && ir.bottom <= n.top);
+            const matching = inline?.querySelector('[data-ap-live-clock]')?.dataset.apLiveClock === document.querySelector('#lo86-select')?.value;
+            const inlineVisible = !!(matching && ir && ir.width > 0 && ir.height > 0 && ir.top >= 0 && ir.bottom <= n.top);
             const overlap = visible && r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top;
             const hit = document.elementFromPoint(Math.max(r.left + 2, Math.min(r.right - 8, innerWidth - 2)), (r.top + r.bottom) / 2);
             return { visible, inlineVisible, inline: ir && {top:ir.top,bottom:ir.bottom,height:ir.height}, scrollY, overlap, target: { top: r.top, bottom: r.bottom }, timer: { top: t.top, bottom: t.bottom, display: getComputedStyle(timer).display, visibility: getComputedStyle(timer).visibility, classes: timer.className, hidden: timer.hidden, inlineStyle: timer.getAttribute('style'), parent: timer.parentElement?.id || timer.parentElement?.className, view: document.body.dataset.lifeosView }, nav: n.top, hitTarget: item === hit || item.contains(hit) };
