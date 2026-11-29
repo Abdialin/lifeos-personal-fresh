@@ -1299,7 +1299,8 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
  const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
- const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select></div>';
+ const categorySave=!planned&&original&&!locked?'<button type="button" class="ca-today-category-save" aria-label="Save category" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save</button>':'';
+ const categoryLine=planned?line('Category',category):'<div class="ca-record-detail ca-today-category-row"><span>Category</span><select id="caTodayCategory" class="ca-today-category-inline" aria-label="Review category" data-ca-saved-category="'+htmlEscape(x.category)+'" '+(locked||!original?'disabled':'')+'>'+activityCategories(x.category).map(c=>'<option '+(c===x.category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>'+categorySave+'</div>';
  content=(planned?line('Activity',x.name):'')+intervalLine(planned?'Start':'Interval start',a,b-a<60000)+intervalLine(planned?'End':'Interval end',b,b-a<60000)+line(planned?'Duration':'Interval duration',exactDuration(b-a))+categoryLine+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(statusLabel)+(evidence.focus?line('Focus level',evidence.focus):'');
  if(!planned&&original){
   const facts=historyRecordFacts(x.id),different=facts.intervals.length&&(facts.start!==a||facts.end!==b||facts.recorded!==b-a);
@@ -1319,7 +1320,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  if(planned){
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open planning</button>';
  }else{
-  content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-category-save="'+htmlEscape(x.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(original))+'">Save category</button><p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
+  content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
   const canMove=movableTodayRecord(original);
   actions+='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(x.id)+'" data-ca-today-status="'+htmlEscape(status)+'" data-ca-today-day="'+htmlEscape(localKey(new Date(x.a)))+'" '+(canMove?'aria-label="Open in History / edit"':'')+'>'+(canMove?'History':status==='finished'?'Open in History / edit':'Open in Track')+'</button>';
   if(canMove)actions+='<button type="button" class="ca-sheet-secondary" data-ca-today-move="'+htmlEscape(x.id)+'" data-ca-move-revision="'+htmlEscape(JSON.stringify(original))+'">Move</button>';
