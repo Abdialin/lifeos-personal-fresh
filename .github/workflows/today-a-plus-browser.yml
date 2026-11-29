@@ -82,7 +82,7 @@ jobs:
       - run: TODAY_ROUTINE_REMOVE_CAPTURE=1 node tests/today-routine-definition-safety.cjs
       - run: node tests/today-routine-invalid-collection.cjs
       - run: TODAY_THEME_CAPTURE=1 node tests/today-theme-sync.cjs
-      - run: TODAY_REVIEW_TAKEAWAYS_CAPTURE=1 node tests/today-review-categories.cjs
+      - run: TODAY_REVIEW_EMPTY_CAPTURE=1 TODAY_REVIEW_TAKEAWAYS_CAPTURE=1 node tests/today-review-categories.cjs
       - run: TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 node tests/today-agenda-coverage.cjs
@@ -204,6 +204,7 @@ jobs:
             docs/design/today/current/v1-overview-arc-*.png
             docs/design/today/current/v1-comparison-overview-arc.png
             docs/design/today/current/v1-current-*.png
+            docs/design/today/current/v1-review-empty-full-width-*.png
             docs/design/today/current/v1-comparison-overview-current.png
             docs/design/today/current/v1-comparison-timeline-current.png
             docs/design/today/current/v1-comparison-agenda-latest.png
