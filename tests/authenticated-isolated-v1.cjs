@@ -342,6 +342,14 @@ async function main() {
     await page.locator('[data-ap-missing-gap][data-ap-live-id="'+missingGap.a+':'+missingGap.b+'"]').click();await page.locator('#caPastName').fill('Synthetic missing time entry');await page.locator('#caGapStartTime').fill('14:00');await page.locator('#caGapEndTime').fill('14:15');await page.locator('[data-ca-save-past]').click();await page.getByText('Activity saved',{exact:true}).waitFor({state:'visible'});await page.locator('#loCADialog [data-ca-close]').last().click();
     const afterMissing=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(afterMissing.metrics.unique-beforeMissing.metrics.unique,15*60000);assert.equal(beforeMissing.metrics.unlogged-afterMissing.metrics.unlogged,15*60000);assert.equal(afterMissing.recorded.filter(x=>x.name==='Synthetic missing time entry').length,1);await page.locator('[data-ap-missing-back]').click();await page.waitForFunction(()=>document.activeElement?.matches('[data-ap-missing-open]'));
 
+    // Day Intelligence uses the same guarded entry through the real temporary
+    // server, not a second persistence mechanism.
+    await page.locator('#apTab0').click();await page.getByRole('button',{name:'Key takeaways',exact:true}).click();await page.locator('#apIntelligenceHeading').waitFor({state:'visible'});
+    const beforeIntelligence=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot()),intelligenceGap=beforeIntelligence.gaps.reduce((best,g)=>!best||g.b-g.a>best.b-best.a?g:best,null),intelligenceStart=Math.ceil(intelligenceGap.a/60000)*60000,intelligenceEnd=intelligenceStart+5*60000;assert(intelligenceEnd<=intelligenceGap.b,'A synthetic gap is available for the intelligence save');
+    const localTime=await page.evaluate(([a,b])=>[a,b].map(value=>new Date(value).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),[intelligenceStart,intelligenceEnd]);
+    await page.getByRole('button',{name:/Review unlogged time/}).click();await page.locator('#caPastName').fill('Synthetic intelligence entry');await page.locator('#caGapStartTime').fill(localTime[0]);await page.locator('#caGapEndTime').fill(localTime[1]);await page.locator('[data-ca-save-past]').click();await page.getByText('Activity saved',{exact:true}).waitFor({state:'visible'});await page.locator('#loCADialog [data-ca-close]').last().click();
+    const afterIntelligence=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(afterIntelligence.metrics.unique-beforeIntelligence.metrics.unique,5*60000);assert.equal(beforeIntelligence.metrics.unlogged-afterIntelligence.metrics.unlogged,5*60000);assert.equal(afterIntelligence.recorded.filter(x=>x.name==='Synthetic intelligence entry').length,1);await page.locator('[data-ap-intelligence-back]').click();
+
     // A weekly preference is saved and synced without creating a plan or timer.
     await nav('dashboard');await page.locator('#apTab2').click();const beforePreference=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
     await page.getByRole('button',{name:'Manage routines'}).click();await page.locator('#caRoutineName').fill('Synthetic weekly reading');await page.locator('#caRoutineTime').fill('20:15');await page.locator('#caRoutineMinutes').fill('20');
@@ -392,12 +400,14 @@ async function main() {
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-unverified')?.planOutcomeAuditV1?.at(-1)?.action,'commitment-confirm','The explicit untracked outcome reaches the isolated server');
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category, 'Study', 'The explicit category reaches the isolated server');
     assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic missing time entry').length,1,'The Missing Time record reaches the isolated server once');
+    assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic intelligence entry').length,1,'The intelligence gap record reaches the isolated server once');
     assert.equal(remote.data.sessions.find(x => x.id === moveRecord.id)?.startAt, movedStart, 'The confirmed move reaches the isolated server');
     assert(remote.data.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt),'The previous time remains in the synced audit');
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic missing time entry').length),1,'The Missing Time record survives reload');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic intelligence entry').length),1,'The intelligence gap record survives reload');
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-unverified')?.planOutcomeAuditV1?.at(-1)?.action),'commitment-confirm','The manual outcome survives reload');
@@ -467,7 +477,7 @@ async function main() {
     assert.equal(realServer.revision, realBeforeReset.revision, 'The simulated reset must not modify the real temporary server');
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     await context.close();
-    console.log('PASS: disposable login, Missing Time save and authenticated SQLite sync, six-section navigation, themes, reload and empty-server safety');
+    console.log('PASS: disposable login, Missing Time and Day Intelligence gap saves, authenticated SQLite sync, navigation, themes, reload and empty-server safety');
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');

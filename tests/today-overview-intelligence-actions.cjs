@@ -25,8 +25,8 @@ const intercept=page=>page.route('**/*',route=>{const req=route.request(),url=ne
       const lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0),ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05),b=lum(background),label=node.querySelector('strong');
       return {contrast:ratio(lum(style.color),b),labelContrast:label?ratio(lum(getComputedStyle(label).color),b):null,name:node.innerText,top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,font:parseFloat(style.fontSize),wordFits:Math.max(...node.innerText.trim().split(/\s+/).map(word=>canvas.measureText(word).width))<=available+.5,clipped:node.scrollWidth>node.clientWidth+1||node.scrollHeight>node.clientHeight+1,hit:hit===node||node.contains(hit)};
      }));
-     assert.equal(boxes.length,2);assert(boxes.every(x=>x.width>=44&&x.height>=44&&x.font>=12&&x.contrast>=4.5&&(x.labelContrast===null||x.labelContrast>=4.5)&&x.wordFits&&!x.clipped&&x.hit),'Both actions remain readable and reachable: '+JSON.stringify({theme,size,font,boxes}));
-     assert(boxes[0].bottom<=boxes[1].top+1||boxes[0].right<=boxes[1].left||boxes[1].right<=boxes[0].left,'Review and gap actions must not overlap: '+JSON.stringify({theme,size,font,boxes}));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     assert.equal(boxes.length,3);assert(boxes.every(x=>x.width>=44&&x.height>=44&&x.font>=12&&x.contrast>=4.5&&(x.labelContrast===null||x.labelContrast>=4.5)&&x.wordFits&&!x.clipped&&x.hit),'All three actions remain readable and reachable: '+JSON.stringify({theme,size,font,boxes}));
+     for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(a.bottom<=b.top+1||b.bottom<=a.top+1||a.right<=b.left+1||b.right<=a.left+1,'Intelligence, Review and gap actions must not overlap: '+JSON.stringify({theme,size,font,boxes}))}assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
     await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');
    }
