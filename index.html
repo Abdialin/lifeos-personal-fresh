@@ -6876,6 +6876,7 @@ body.ap-today #todayAPlus .ap-v1-pair .ap-row span{overflow-wrap:normal}
 body.ap-today #todayAPlus .ap-v1-pair .ap-row strong{text-align:right;white-space:nowrap}
 body.ap-today #todayAPlus :is(.ap-v1-glance,.ap-v1-life-areas) .ap-row{min-height:18px}
 body.ap-today #todayAPlus :is(.ap-v1-glance,.ap-v1-life-areas) .ap-row strong{flex:none}
+body.ap-today #todayAPlus .ap-v1-glance .ap-row{gap:2px}
 body.ap-today #todayAPlus .ap-v1-life-areas>h3{display:flex;align-items:center;justify-content:space-between;gap:4px;height:32px}
 body.ap-today #todayAPlus .ap-v1-life-areas>h3>button{display:grid;place-items:center;flex:none;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ap-accent);font-size:22px;line-height:1}
 body.ap-today #todayAPlus .ap-v1-life-areas>h3>button:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px}
@@ -7193,7 +7194,7 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  /* The day ring already labels the metric. Keep its heading for assistive
     technology, and use the recovered space without shrinking the text. */
  body.ap-today #todayAPlus .ap-v1-top-pair .ap-card{padding:7px 8px;gap:1px}
- @media(min-width:390px){body.ap-today #todayAPlus .ap-v1-top-pair{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}}
+ @media(min-width:390px){body.ap-today #todayAPlus .ap-v1-top-pair{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:4px}}
  body.ap-today #todayAPlus .ap-v1-day-card>h3{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
  /* The 44px View timer target extends into existing card padding, rather
     than requiring a full extra row of vertical space. */
