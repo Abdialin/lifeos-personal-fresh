@@ -18,6 +18,8 @@ Additional local Review evidence: `tests/today-review-day-coverage.cjs` checks t
 
 Additional Overview visual evidence: the [dark/light category comparison](../../design/today/current/v1-comparison-overview-legend-density.png) shows a wider legend in one populated synthetic 393-pixel browser fixture. Names may still wrap in other fonts and the shortcut row remains below the first viewport; the visual gate remains Partial.
 
+Additional local Agenda/Overview evidence: unavailable, throwing or invalid task-identity validation now withholds counts and disables task controls; a stale checkbox is rechecked before saving. `tests/today-task-validator-unavailable.cjs` covers refusal, recovery and unchanged records. The full Agenda gates remain Partial.
+
 | Requirement | Status and evidence / remaining work |
 | --- | --- |
 | Four tabs, current local date/time, elapsed and remaining local day | Implemented / browser-verified in `tests/today-release-v1.cjs` and theme tests; native insets remain unverified. |

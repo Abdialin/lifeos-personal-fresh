@@ -1,5 +1,7 @@
 # Development status
 
+Today now withholds task-completion counts and disables task actions if identity validation is missing, fails or returns an invalid result. A stale checkbox is rechecked before a save, and the UI refreshes when the validator returns. [Dark](design/today/current/v1-agenda-task-validator-dark.png) · [light](design/today/current/v1-agenda-task-validator-light.png) show the synthetic exception. Existing tasks and checkpoints remain unchanged on refusal. This does not pass the broader Agenda gates.
+
 Overview gives its category legend a little more horizontal room in the [populated dark/light comparison](design/today/current/v1-comparison-overview-legend-density.png). One common category label now fits on a single readable line in the tested 393-pixel Arial-compatible browser state. Longer names and wider fonts can wrap, and the Quick actions row still scrolls; the complete Overview visual gate remains Partial.
 
 Review's full-day recorded percentage now distinguishes a partial day near zero or 100% and updates its bar during a live timer without replacing focused controls. [Dark](design/today/current/v1-review-day-coverage-dark.png) · [light](design/today/current/v1-review-day-coverage-light.png) show a synthetic near-midnight browser state; a complete elapsed portion can still truthfully show 100% in the separate elapsed-day ring. Local clock-change, midnight and short-gap regressions cover the raw accounting. Review's full gates remain Partial.

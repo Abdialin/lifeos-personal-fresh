@@ -52,6 +52,7 @@ jobs:
       - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
       - run: node test_stage76_activation.cjs
       - run: node tests/today-manual-commitment.cjs
+      - run: TODAY_TASK_VALIDATOR_CAPTURE=1 node tests/today-task-validator-unavailable.cjs
       - run: node tests/activity-identity-safety.cjs
       - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
@@ -105,6 +106,7 @@ jobs:
             docs/design/today/current/v1-agenda-small-day-*.png
             docs/design/today/current/v1-agenda-routine-markers-*.png
             docs/design/today/current/v1-agenda-routine-link-*.png
+            docs/design/today/current/v1-agenda-task-validator-*.png
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-many-gaps-*.png
             docs/design/today/current/v1-review-duration-pattern-*.png

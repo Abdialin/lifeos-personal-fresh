@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+If task validation is unavailable, Agenda presents the saved tasks with disabled review controls and an explanation: [dark](current/v1-agenda-task-validator-dark.png) · [light](current/v1-agenda-task-validator-light.png). This synthetic exception has no corresponding reference image and does not pass the complete Agenda visual gate.
+
 The [Overview distribution comparison](current/v1-comparison-overview-legend-density.png) gives the category list slightly more room while keeping the ring, all six visible labels and both Plan/Goals actions. In the synthetic 393-pixel fixture “Quran & Arabic” fits on one 12-pixel line with Arial-compatible fonts; the wider DejaVu and monospace fallbacks can still wrap, as can “Work & business”. The first Quick actions row remains below navigation and other reference differences remain, so this is not a full Overview visual pass or Android verification.
 
 Review's recorded-full-day row now shows `>99%` rather than rounding an incomplete day to `100%`, as in this scrolled synthetic near-midnight state: [dark](current/v1-review-day-coverage-dark.png) · [light](current/v1-review-day-coverage-light.png). Its separate elapsed-day ring can correctly show `100%` when no elapsed time is unlogged. The board does not illustrate this detailed accounting state; the overall Review visual gate remains Partial.

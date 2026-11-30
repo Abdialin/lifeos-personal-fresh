@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+Overview and Agenda withhold task-completion counts when task identity validation is unavailable, and Agenda/manager controls refuse a stale action until validation returns. Synthetic [dark](../../design/today/current/v1-agenda-task-validator-dark.png) / [light](../../design/today/current/v1-agenda-task-validator-light.png) captures and save/reload tests cover this exception; it does not pass an additional complete gate.
+
 The [Overview legend comparison](../../design/today/current/v1-comparison-overview-legend-density.png) uses a slightly wider category column; a common label fits on one readable line in the tested Arial-compatible 393-pixel state. Other fonts and names can still wrap and Quick actions still scroll. This targeted visual refinement does not pass a complete gate.
 
 The Review full-day recorded label and bar now preserve the distinction between an incomplete day and exact 0% or 100%, including clock-change days and a live timer. [Dark](../../design/today/current/v1-review-day-coverage-dark.png) · [light](../../design/today/current/v1-review-day-coverage-light.png) show the synthetic boundary state. The separate elapsed-day ring has its own denominator. This targeted accounting correction does not pass a complete Review gate.
