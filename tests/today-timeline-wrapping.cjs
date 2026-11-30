@@ -33,12 +33,12 @@ const serve=route=>{
      await page.locator('#todayAPlus').evaluate((node,value)=>{node.style.fontFamily=value},font);
      await page.locator('#apPage1 [data-ap-live-period="0"]').click();await page.locator('#apPage1 [data-ap-live-period="1"]').click();
      const blocks=await page.locator('#apPage1 .ap-v1-timeline-map [data-ap-detail]').evaluateAll(nodes=>nodes.map(node=>{
-      const rect=node.querySelector(':scope > rect').getBBox(),texts=[...node.querySelectorAll(':scope > text')].map(text=>{const r=text.getBBox();return {text:text.textContent,top:r.y,bottom:r.y+r.height,left:r.x,right:r.x+r.width,font:text.getAttribute('font-size')}});
+      const rect=node.querySelector(':scope > rect').getBBox(),texts=[...node.querySelectorAll(':scope > text')].map(text=>{const r=text.getBBox(),font=Number(text.getAttribute('font-size'));return {text:text.textContent,top:r.y,bottom:r.y+r.height,left:r.x,right:r.x+r.width,font,renderedFont:font*node.ownerSVGElement.getScreenCTM().a}});
       return {kind:node.dataset.apDetail,key:node.dataset.apKey,label:node.getAttribute('aria-label'),rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},texts};
      }));
-     for(const block of blocks)for(const text of block.texts)assert(text.font==='12'&&text.left>=block.rect.x-1&&text.right<=block.rect.x+block.rect.width+1&&text.top>=block.rect.y-1&&text.bottom<=block.rect.y+block.rect.height+1,'Labels stay readable and inside the proportional block: '+JSON.stringify({theme,size,font,block,text}));
+     for(const block of blocks)for(const text of block.texts)assert(text.font>=12&&text.renderedFont>=11.9&&text.left>=block.rect.x-1&&text.right<=block.rect.x+block.rect.width+1&&text.top>=block.rect.y-1&&text.bottom<=block.rect.y+block.rect.height+1,'Labels stay readable and inside the proportional block: '+JSON.stringify({theme,size,font,block,text}));
      const focus=blocks.find(x=>x.key==='focus'),research=blocks.find(x=>x.key==='research'),plan=blocks.find(x=>x.key==='plan'),short=blocks.find(x=>x.key==='short'),long=blocks.find(x=>x.key==='long');
-     assert(Math.abs(focus.rect.height-64)<.01&&Math.abs(research.rect.height-48)<.01&&Math.abs(plan.rect.height-64)<.01,'Recorded and planned durations retain the same scale');
+     const laneHeight=Number(await page.locator('#apPage1 [data-ap-map-lane="actual"]').getAttribute('height'));assert(Math.abs(focus.rect.height/laneHeight-1/3)<1e-6&&Math.abs(research.rect.height/laneHeight-1/4)<1e-6&&Math.abs(plan.rect.height/laneHeight-1/3)<1e-6,'Recorded and planned durations retain the same scale');
      assert.equal(short.texts.length,0,'A very short block is not artificially enlarged for its label');
      assert(long.texts[0]?.text.endsWith('…')&&long.label.includes('Extraordinarily long descriptive activity name'),'A name that cannot fit remains safely truncated with its full accessible name');
      if(!font){
