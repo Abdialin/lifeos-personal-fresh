@@ -49,6 +49,8 @@ jobs:
       - run: TODAY_GLANCE_CAPTURE=1 node tests/today-overview-glance.cjs
       - run: TODAY_DAILY_SUMMARY_CAPTURE=1 TODAY_DAILY_SUMMARY_LEGIBILITY_CAPTURE=1 TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: node tests/today-daily-review-precision.cjs
+      - run: node tests/today-daily-review-model.cjs
+      - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
       - run: node tests/today-timeline-now-hit.cjs
@@ -321,6 +323,8 @@ jobs:
             docs/design/today/current/v1-overview-glance-*.png
             docs/design/today/current/v1-daily-summary-*.png
             docs/design/today/current/v1-daily-corrected-baseline-*.png
+            docs/design/today/current/v1-review-recorded-comparison-*.png
+            docs/design/today/current/v1-comparison-review-recorded-comparison.png
             docs/design/today/current/v1-timeline-clock-change-*.png
             docs/design/today/current/v1-timeline-compact-map-*.png
             docs/design/today/current/v1-timeline-no-records-*.png

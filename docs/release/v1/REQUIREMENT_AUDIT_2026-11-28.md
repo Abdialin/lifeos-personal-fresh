@@ -111,3 +111,7 @@ Primary and supporting [hub](../../design/release-v1/06_My_Life/Release_hub_boar
 ## Cross-section and supporting references
 
 The four [summary boards](../../design/release-v1/07_Summary/) are supporting orientation, not a source of invented measurements. Across all sections, raw total/unique/overlap, local day length, classification corrections, shared records, offline queues, approved plan changes, backup/recovery and Android navigation must be verified against the [release checklist](RELEASE_CHECKLIST.md). Synthetic local PostgreSQL/TLS migration tests passed on the isolated branch; Neon/Supabase hosted behavior, Preview recovery, redeployment and paid-resource decisions remain unresolved in the [provider evaluation](../../PREVIEW_FREE_POSTGRES_EVALUATION.md). Do not create a provider resource or move personal data without the user's approval. The [historical diagnostic triage](HISTORICAL_DIAGNOSTIC_TRIAGE.md) records all 27 old failures/errors and explicitly identifies genuine current-interface defects already corrected alongside unverified scenarios.
+
+### Review recorded-category action
+
+Partial: a completed day can show a neutral comparison when at least three eligible previous recorded days and both raw-duration thresholds support it. The action states exclusions and uncertainty, opens Daily Summary, and refreshes after a Track History correction. Synthetic tests cover keyboard, themes, reduced heights, reload and unchanged unrelated records. The broader recommendation and visual requirements remain open.

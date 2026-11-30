@@ -220,3 +220,7 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 - [ ] Establish an approved, separate persistent Preview database and verified recovery/cutover. The [provider evaluation](../../PREVIEW_FREE_POSTGRES_EVALUATION.md) remains research only.
 - [ ] Verify actual Samsung system insets, gesture/three-button navigation, keyboard, notifications, alarms and background execution in a later controlled signed Preview build. No browser screenshot proves these behaviors.
 - [ ] Record user acceptance subsection by subsection and obtain explicit approval before production promotion.
+
+### Additional Review evidence
+
+Review can now offer a neutral recorded-category comparison for a completed day when at least three eligible previous recorded days and both stated duration thresholds support it. It identifies excluded days, overlapping recorded time and unknown unlogged time, and opens the existing Daily Summary without changing records. The [scrolled synthetic comparison](../../design/today/current/v1-comparison-review-recorded-comparison.png) is additional evidence, not a state depicted in the supplied board; Review's full visual, function and browser gates remain partial.

@@ -39,5 +39,17 @@ function compare(workspace,snapshot,{analytics,classify,now=Date.now()}={}){
  for(const [name,currentMs] of [...selected.groups].sort((a,b)=>b[1]-a[1]).slice(0,5))rows.push({name,currentMs,averageMs:previous.reduce((sum,d)=>sum+(d.groups.get(name)||0),0)/previous.length});
  return {status:'ready',days:previous.length,excludedDays,hiddenCategories:Math.max(0,selected.groups.size-5),rows};
 }
-return Object.freeze({compare});
+// A neutral prompt to inspect a material recorded-time difference, not a
+// claim that more or less activity is good, bad, missed or fully captured.
+function notableCategory(comparison){
+ if(comparison?.status!=='ready'||!Number.isInteger(comparison.days)||comparison.days<3||comparison.days>7||!Array.isArray(comparison.rows))return null;
+ const candidates=comparison.rows.slice(1).filter(row=>{
+  if(typeof row?.name!=='string'||!row.name.trim()||/^(?:other(?:\s*\/\s*review)?|unclassified)$/i.test(row.name.trim())||!finite(row.currentMs)||row.currentMs<0||!finite(row.averageMs)||row.averageMs<=0)return false;
+  const difference=Math.abs(row.currentMs-row.averageMs);
+  return finite(difference)&&difference>=30*60000&&difference/row.averageMs>=0.25;
+ }).sort((a,b)=>Math.abs(b.currentMs-b.averageMs)-Math.abs(a.currentMs-a.averageMs)||a.name.localeCompare(b.name));
+ const row=candidates[0];if(!row)return null;
+ return {name:row.name,currentMs:row.currentMs,averageMs:row.averageMs,days:comparison.days,excludedDays:Number.isInteger(comparison.excludedDays)&&comparison.excludedDays>0?comparison.excludedDays:0};
+}
+return Object.freeze({compare,notableCategory});
 });

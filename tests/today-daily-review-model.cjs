@@ -36,4 +36,18 @@ const overnightResult=review.compare(overnight,snapshot(overnight,start,end),opt
 for(const [date,next,seconds] of [['2026-03-29T00:00:00+01:00','2026-03-30T00:00:00+02:00',23*3600],['2026-10-25T00:00:00+02:00','2026-10-26T00:00:00+01:00',25*3600]]){
  const a=t(date),b=t(next),other=new Date(a);other.setDate(other.getDate()-1);const priorStart=other.getTime(),priorEnd=a,clock=b+3600000,rows={sessions:[{id:'prior',name:'Prior',category:'Sleep',status:'finished',startAt:priorStart,endAt:priorEnd,segments:[{start:priorStart,end:priorEnd}]},{id:'day',name:'Day',category:'Sleep',status:'finished',startAt:a,endAt:b,segments:[{start:a,end:b}]}]},value=review.compare(rows,snapshot(rows,a,b,clock),{...options,now:clock});assert.equal(value.status,'ready');assert.equal(value.rows[0].currentMs,seconds*1000,'Calendar-day durations use real elapsed time');
 }
+const threeDays={sessions:[...workspace.sessions,session('p0-sleep','Sleep','2026-11-24T00:00:00+01:00','2026-11-24T05:00:00+01:00'),session('p0-study','Study','2026-11-24T08:00:00+01:00','2026-11-24T09:00:00+01:00')]};
+const threeResult=review.compare(threeDays,snapshot(threeDays,start,end),options),highlight=review.notableCategory(threeResult);
+assert.equal(threeResult.days,3);assert.equal(highlight?.name,'Study');assert.equal(highlight.currentMs,2*3600000);assert.equal(highlight.averageMs,80*60000);assert.equal(highlight.days,3);assert.equal(highlight.excludedDays,0);
+assert.equal(review.notableCategory(result),null,'Two recorded days are not enough for a contextual highlight');
+assert.equal(review.notableCategory({status:'partial',days:7,rows:threeResult.rows}),null,'A partial selected day is never compared to completed days');
+const candidate=(name,currentMs,averageMs)=>({status:'ready',days:3,excludedDays:0,rows:[{name:'Unique tracked',currentMs,averageMs},{name,currentMs,averageMs}]});
+assert.equal(review.notableCategory(candidate('Other / review',2*3600000,3600000)),null,'Ambiguous activity is not turned into a recommendation');
+assert.equal(review.notableCategory(candidate('Study',89*60000,60*60000)),null,'A difference below 30 minutes is not highlighted');
+assert.equal(review.notableCategory(candidate('Sleep',4.5*3600000,4*3600000)),null,'A difference below 25 percent is not highlighted');
+assert.equal(review.notableCategory(candidate('Sleep',150*60000,120*60000))?.name,'Sleep','An exact 30-minute and 25-percent difference is reviewable');
+assert.equal(review.notableCategory(candidate('Study',3600000,0)),null,'An absent baseline is not treated as zero activity');
+assert.equal(review.notableCategory(candidate('Study',Infinity,3600000)),null,'Unsafe values are excluded');
+const withExcluded={sessions:[...threeDays.sessions,session('sample','Study','2026-11-23T08:00:00+01:00','2026-11-23T09:00:00+01:00',{isExample:true})]},excluded=review.notableCategory(review.compare(withExcluded,snapshot(withExcluded,start,end),options));assert.equal(excluded?.days,3);assert.equal(excluded?.excludedDays,1,'Excluded evidence remains explicit');
+assert.equal(JSON.stringify(workspace),before,'Choosing a highlight is read-only');
 console.log('PASS: daily Review comparison uses recorded days, raw intervals, safe classifications and local calendar boundaries');
