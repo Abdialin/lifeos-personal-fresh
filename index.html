@@ -6556,6 +6556,17 @@ function render(force=false){
   if(onlyMapResize&&i!==1)return;
   const el=document.getElementById('apPage'+i),focused=el.contains(document.activeElement)?document.activeElement:null;
   const identity=focused?{tag:focused.tagName,id:focused.id,attrs:[...focused.attributes].filter(a=>a.name.startsWith('data-ap-')).map(a=>[a.name,a.value])}:null;
+  // A width change affects only the two proportional SVGs. Keep the title,
+  // controls and disclosures connected while replacing the map geometry.
+  if(onlyMapResize){
+   const fragment=document.createElement('template');fragment.innerHTML=html;
+   const oldMap=el.querySelector('svg.ap-v1-timeline-map'),oldMini=el.querySelector('svg[aria-label="24-hour overview"]'),newMap=fragment.content.querySelector('svg.ap-v1-timeline-map'),newMini=fragment.content.querySelector('svg[aria-label="24-hour overview"]');
+   if(oldMap&&oldMini&&newMap&&newMini){
+    const restoreMapFocus=focused&&oldMap.contains(focused);oldMap.replaceWith(newMap);oldMini.replaceWith(newMini);
+    if(restoreMapFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=[...newMap.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
+    return;
+   }
+  }
   el.innerHTML=html;el.querySelectorAll('details').forEach(x=>{if(open.get(el.id)?.has(x.querySelector('summary')?.textContent)){x.open=true;const summary=x.querySelector('summary');if(summary?.textContent.startsWith('Show '))summary.textContent=summary.textContent.replace(/^Show /,'Hide ')}});
   if(identity&&(identity.id||identity.attrs.length)){
    const replacement=[...el.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));
