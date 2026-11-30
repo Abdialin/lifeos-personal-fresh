@@ -52,6 +52,21 @@ function routineConfirmationState(plan,now=Date.now()){
  if(last?.action!=='routine-confirm')return null;
  return plan.status==='completed'&&typeof plan.idealProposalId==='string'&&!!plan.idealProposalId.trim()&&last.previousStatus==='planned'&&good(last.at)&&good(now)&&last.at<=now&&last.originalStartAt===plan.startAt&&last.originalEndAt===plan.endAt&&last.idealProposalId===plan.idealProposalId?'confirmed':'stale';
 }
+// An explicit confirmation records an outcome, never tracked time. Bind it to
+// the reviewed plan so a later edit cannot silently confirm a different plan.
+function commitmentReviewFingerprint(plan){
+ if(!plan||typeof plan!=='object'||Array.isArray(plan))return null;
+ const sort=value=>Array.isArray(value)?value.map(sort):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,sort(value[key])])):value;
+ try{const reviewed=Object.fromEntries(Object.entries(plan).filter(([key])=>!['status','updatedAt','planOutcomeAuditV1'].includes(key)));return JSON.stringify(sort(reviewed))}catch(_){return null}
+}
+function commitmentConfirmationState(plan,now=Date.now()){
+ const audit=Array.isArray(plan?.planOutcomeAuditV1)?plan.planOutcomeAuditV1:[],last=audit.at(-1);
+ if(last?.action!=='commitment-confirm')return last?.action==='commitment-reopen'?(plan.status==='planned'?null:'stale'):audit.some(entry=>entry?.action==='commitment-confirm')?'stale':null;
+ const fingerprint=commitmentReviewFingerprint(plan);
+ const priorAllowed=last.previousStatus==='planned'||last.previousStatus==='completed'&&audit.at(-2)?.action==='commitment-confirm';
+ const routineTag=plan.idealProposalId!=null&&(typeof plan.idealProposalId!=='string'||!!plan.idealProposalId.trim());
+ return plan.status==='completed'&&plan.sessionId==null&&!routineTag&&typeof plan.id==='string'&&!!plan.id.trim()&&Number.isFinite(plan.startAt)&&Number.isFinite(plan.endAt)&&plan.endAt>plan.startAt&&Number.isFinite(last.at)&&Number.isFinite(now)&&last.at>=plan.endAt&&last.at<=now&&priorAllowed&&typeof last.reviewedFingerprint==='string'&&!!fingerprint&&last.reviewedFingerprint===fingerprint?'confirmed':'stale';
+}
 // Per-name averages use unrounded finished-session portions in the requested
 // period. A session is counted once even when it spans days or has pauses.
 // Ambiguous identifiers and malformed overlapping segments are not guessed.
@@ -81,5 +96,5 @@ function activityAverages(workspace,{start,end,now=Date.now()}={}){
 }
 function localDayBounds(year,month,day){return {start:new Date(year,month-1,day).getTime(),end:new Date(year,month-1,day+1).getTime()};}
 function daily(workspace,{year,month,day,now=Date.now()}){return summarize(workspace,{...localDayBounds(year,month,day),now});}
-return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,routineConfirmationState});
+return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState});
 });

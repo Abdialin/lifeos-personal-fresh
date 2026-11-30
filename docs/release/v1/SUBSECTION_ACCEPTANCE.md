@@ -32,6 +32,8 @@ The new Overview day-parts regression checks all four boundaries and individual 
 
 Agenda's [routine comparison](../../design/today/current/v1-comparison-agenda-routines.png) shows the selected-day count and a View all / Show less heading control when additional approved occurrences exist. Existing routine management, guarded confirmation and details remain. Browser coverage checks both themes, narrow viewports, keyboard focus, date changes, unchanged records and rerender after confirmation. This targeted work does not pass the overall Agenda gates.
 
+Ended, unique, unlinked ordinary commitments can now be explicitly confirmed or reopened from Today details. The in-app consent distinguishes the outcome from recorded time; current plans are rechecked and later edits or duplicate identifiers invalidate the confirmation. Synthetic [dark](../../design/today/current/v1-commitment-consent-dark.png) / [light](../../design/today/current/v1-commitment-consent-light.png) consent captures and tests cover cancellation, stale and failed saves, recovery, undo and reload. This does not pass the complete Agenda functional or browser gates.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

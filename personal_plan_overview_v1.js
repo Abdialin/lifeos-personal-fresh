@@ -28,10 +28,13 @@ function build(workspace,now,analytics,habitData={}){
  const weekly=analytics.summarize(normalized,{start:b.start,end:b.end,now});
  const days=b.days.slice(0,7).map((start,i)=>({start,end:b.days[i+1],...analytics.summarize(normalized,{start,end:b.days[i+1],now})}));
  const linked=new Set(sessions.filter(s=>s.status==='finished').map(s=>String(s.id)));
+ const ids=new Map();for(const plan of (Array.isArray(workspace?.schedule)?workspace.schedule:[]))if(plan?.id!=null&&String(plan.id).trim()){const id=String(plan.id);ids.set(id,(ids.get(id)||0)+1)}
  const confirmed=weekPlans.filter(p=>{
-  const state=analytics.routineConfirmationState?.(p,now),last=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1.at(-1):null;
-  const unknownManual=typeof analytics.routineConfirmationState!=='function'&&last?.action==='routine-confirm';
-  return (['completed','finished'].includes(p.status)&&state!=='stale'&&!unknownManual)||(p.sessionId&&linked.has(String(p.sessionId)));
+  const state=analytics.routineConfirmationState?.(p,now),manual=analytics.commitmentConfirmationState?.(p,now),audit=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1:[],last=audit.at(-1);
+  const reopened=last?.action==='commitment-reopen'&&p.status==='planned';
+  const unknownManual=(typeof analytics.routineConfirmationState!=='function'&&last?.action==='routine-confirm')||(typeof analytics.commitmentConfirmationState!=='function'&&!reopened&&audit.some(entry=>entry?.action==='commitment-confirm'));
+  const uniqueReviewed=(state!=='confirmed'&&manual!=='confirmed')||ids.get(String(p.id))===1;
+  return uniqueReviewed&&((['completed','finished'].includes(p.status)&&state!=='stale'&&manual!=='stale'&&!unknownManual)||(p.sessionId&&linked.has(String(p.sessionId))));
  }).length;
  const definitions=(Array.isArray(habitData.habitDefinitions)?habitData.habitDefinitions:[]).filter(Boolean),checks=(Array.isArray(habitData.habitChecks)?habitData.habitChecks:[]).filter(Boolean);
  const weekStart=key(b.start),weekEnd=key(b.end),todayKey=key(now);

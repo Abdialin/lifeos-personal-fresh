@@ -60,7 +60,7 @@ function debtReport(workspace,at=Date.now(),days=7){
   }
   // A deliberate routine confirmation is an outcome, not recorded duration.
   // Keep it separate from linked-timer evidence and from unverified plans.
-  if(!linked&&!p.sessionId&&analytics?.routineConfirmationState?.(p,at)==='confirmed'){manual.push({id:p.id,name:p.name||'Routine',reason:'user-confirmed-no-tracked-time'});continue}
+  if(!linked&&!p.sessionId&&(analytics?.routineConfirmationState?.(p,at)==='confirmed'||analytics?.commitmentConfirmationState?.(p,at)==='confirmed')){manual.push({id:p.id,name:p.name||'Planned activity',reason:'user-confirmed-no-tracked-time'});continue}
   if(linked){
    if(linked.status==='finished'&&actual<planned)records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned-actual,reason:'tracked-shortfall',plannedMs:planned,actualMs:actual});
    else if(linked.status!=='finished')pending.push({id:p.id,name:p.name||'Planned activity',reason:'still-tracking'});

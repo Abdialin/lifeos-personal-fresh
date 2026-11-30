@@ -1368,7 +1368,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;
  const source=workspace.sessions,original=planned?planSource:Array.isArray(source)?source.find(z=>String(z.id)===String(x.id)):null;
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
- const statusLabel=planned&&x.routineConfirmation==='stale'?'Confirmation needs review':status.charAt(0).toUpperCase()+status.slice(1);
+ const statusLabel=planned&&(x.routineConfirmation==='stale'||x.manualConfirmation==='stale')?'Confirmation needs review':planned&&x.manualConfirmation==='confirmed'?'Completed · manually confirmed':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
  const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));
@@ -1391,7 +1391,11 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  }
  let actions='',compactActions=false;
  if(planned){
-  actions+='<button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open planning</button>';
+  const audit=Array.isArray(original?.planOutcomeAuditV1)?original.planOutcomeAuditV1:[],last=audit.at(-1),linked=(workspace.sessions||[]).some(session=>session?.plannedId!=null&&String(session.plannedId)===String(original?.id)),routineTag=original?.idealProposalId!=null&&(typeof original.idealProposalId!=='string'||!!original.idealProposalId.trim()),ordinary=typeof original?.id==='string'&&!!original.id.trim()&&original.sessionId==null&&!routineTag&&!linked&&(!Object.prototype.hasOwnProperty.call(original,'planOutcomeAuditV1')||Array.isArray(original.planOutcomeAuditV1))&&Number.isFinite(original.startAt)&&Number.isFinite(original.endAt)&&original.endAt>original.startAt&&original.endAt<=Date.now();
+  const canConfirm=ordinary&&(status==='planned'||status==='completed'&&x.manualConfirmation==='stale'&&last?.action==='commitment-confirm'),canUndo=ordinary&&status==='completed'&&x.manualConfirmation==='confirmed';
+  if(canConfirm||canUndo)actions+='<button type="button" class="ca-sheet-primary" data-ca-today-plan-confirm="'+htmlEscape(original.id)+'" data-ca-plan-revision="'+htmlEscape(JSON.stringify(original))+'" data-ca-plan-at="'+original.startAt+'" data-ca-plan-confirm="'+(canConfirm?'true':'false')+'">'+(canConfirm?'Confirm completion':'Undo confirmation')+'</button>';
+  actions+='<button type="button" class="'+(canConfirm||canUndo?'ca-sheet-secondary':'ca-sheet-primary')+'" data-ca-today-nav="schedule">Open planning</button>';
+  content+='<p id="caTodayPlanMessage" class="ca-editor-footnote" role="status"></p>';
  }else{
   content+=!original?'<p class="ca-editor-footnote">Activity details are unavailable.</p>':locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<p id="caCategoryMessage" class="ca-editor-footnote" role="status"></p>';
   const canMove=movableTodayRecord(original);
@@ -1736,6 +1740,26 @@ async function handleDialogClick(event){
  }
  const todayNav=event.target.closest('[data-ca-today-nav]');
  if(todayNav){const view=todayNav.dataset.caTodayNav;requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="'+view+'"]')?.click()});return}
+ const confirmPlan=event.target.closest('[data-ca-today-plan-confirm]');
+ if(confirmPlan){
+  if(confirmPlan.disabled)return;
+  const id=confirmPlan.dataset.caTodayPlanConfirm,expected=confirmPlan.dataset.caPlanRevision,at=Number(confirmPlan.dataset.caPlanAt),checked=confirmPlan.dataset.caPlanConfirm==='true',version=dialogVersion,message=$('caTodayPlanMessage');
+  if(typeof window.lifeosTodayConfirmCommitment!=='function'){if(message)message.textContent='Commitment confirmation is unavailable. No records changed.';return}
+  confirmPlan.disabled=true;if(message)message.textContent='Confirmation opened. No records have changed.';
+  try{
+   const result=await window.lifeosTodayConfirmCommitment(id,expected,checked,()=>version===dialogVersion&&!dialog.hidden&&confirmPlan.isConnected);
+   if(version!==dialogVersion||dialog.hidden||!confirmPlan.isConnected)return;
+   if(result?.ok){window.lifeosTrackOpenTodayItem('plan',id,at);const status=$('caTodayPlanMessage');if(status)status.textContent=result.message;return}
+   if(message)message.textContent=result?.message||'Confirmation could not be saved. No records changed.';
+   if(result?.uncertain&&!$('caPlanRecoveryExport')){
+    const recovery=document.createElement('button');recovery.type='button';recovery.id='caPlanRecoveryExport';recovery.className='ca-sheet-secondary';recovery.textContent='Export recovery bundle';
+    recovery.addEventListener('click',async()=>{recovery.disabled=true;try{if(message)message.textContent=typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():'Recovery export is unavailable here. Keep the existing app data and use Settings recovery tools.'}catch(_){if(message)message.textContent='Recovery export could not be confirmed. Keep the existing app data.'}finally{if(recovery.isConnected)recovery.disabled=false}});
+    confirmPlan.before(recovery);recovery.focus({preventScroll:true});return;
+   }
+   if(!result?.uncertain&&!result?.stale){confirmPlan.disabled=false;confirmPlan.focus({preventScroll:true})}
+  }catch(_){if(message?.isConnected)message.textContent='Confirmation could not be verified. Review the plan and recovery status.'}
+  return;
+ }
  const routineShow=event.target.closest('[data-ca-routine-show]');
  if(routineShow){routineShowAll=!routineShowAll;renderTodayRoutinePreferences();dialogBody.querySelector('[data-ca-routine-show]')?.focus({preventScroll:true});return}
  const routineCancel=event.target.closest('[data-ca-routine-cancel]');
