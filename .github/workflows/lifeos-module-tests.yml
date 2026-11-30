@@ -88,6 +88,8 @@ jobs:
         run: node --test test_debt_cancellation_v102.test.cjs test_preferences_v104.test.cjs test_exercise_transfer_v105.test.cjs test_core_completion_v110.test.cjs test_account_friends_v118.test.cjs test_account_migration_v119.test.cjs
       - name: Explicit commitment confirmation model
         run: node tests/commitment-confirmation-model.cjs
+      - name: Daily Review comparison model
+        run: node tests/today-daily-review-model.cjs
       - name: Planning comparison and downstream guards
         run: |
           for stage in 57 58 59 60 61 62 63 64 65; do

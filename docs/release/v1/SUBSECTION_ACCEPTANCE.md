@@ -1,6 +1,6 @@
 # V1 subsection acceptance matrix
 
-Last reviewed 29 November 2026. This is a working checklist, not a release certificate. A screenshot is a comparison aid, not user approval. The [release checklist](RELEASE_CHECKLIST.md), [verification record](VERIFICATION_2026-11-27.md), [data integrity rules](../../DATA_INTEGRITY.md) and [known issues](../../KNOWN_ISSUES.md) remain authoritative for detail. References contain illustrative data; they are not data to seed into the user's account.
+Last reviewed 30 November 2026. This is a working checklist, not a release certificate. A screenshot is a comparison aid, not user approval. The [release checklist](RELEASE_CHECKLIST.md), [verification record](VERIFICATION_2026-11-27.md), [data integrity rules](../../DATA_INTEGRITY.md) and [known issues](../../KNOWN_ISSUES.md) remain authoritative for detail. References contain illustrative data; they are not data to seed into the user's account.
 
 ## Independent subsection gates
 
@@ -39,6 +39,8 @@ The [Timeline label comparison](../../design/today/current/v1-comparison-timelin
 The [Review comparison](../../design/today/current/v1-comparison-review-inline-gap.png) groups the existing gap action with its factual takeaway. Its synthetic checks cover populated, two-takeaway and fully covered states, both themes, unobstructed touch/keyboard access and unchanged records. The complete Review gates remain partial.
 
 The [Overview no-running-timer comparison](../../design/today/current/v1-comparison-overview-glance.png) and [populated running-timer comparison](../../design/today/current/v1-comparison-overview-glance-live.png) show neutral icons for real glance facts and a compact empty state with the existing Track action. Browser checks cover long durations, alternate fonts, light/dark contrast, touch targets, keyboard navigation and unchanged records. Quick actions and other reference details remain below the initial viewport; the Overview gates remain partial.
+
+The new [Daily Summary comparison](../../design/today/current/v1-comparison-daily-summary.png) provides a read-only selected-day summary and comparison against eligible recorded history. Browser tests cover both themes, recorded/overlap arithmetic, uncertain evidence, six-section navigation and aggregate-only export. The target has shorter comparison rows and simpler labels; complete Review visual, functional and browser gates remain partial. Native sharing and Android behavior are unverified.
 
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |

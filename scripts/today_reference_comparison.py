@@ -83,6 +83,7 @@ SECTIONS = {
     "gap-entry": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-detail-evidence-gap-dark.png", "v1-detail-evidence-gap-light.png"),
     "gap-entry-heading": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-heading-dark.png", "v1-gap-heading-light.png"),
     "gap-entry-fields": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-fields-dark.png", "v1-gap-fields-light.png"),
+    "daily-summary": ("reference/Full_section_board.png", (1298, 509, 1536, 968), "v1-daily-summary-dark.png", "v1-daily-summary-light.png"),
 }
 
 
