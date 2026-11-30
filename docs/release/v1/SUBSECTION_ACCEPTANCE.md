@@ -58,6 +58,8 @@ The [new Daily Summary comparison](../../design/today/current/v1-comparison-dail
 
 Review's recorded-interval disclosure now lists selected-day portions with access to uniquely identified activity details. The local synthetic regression covers pauses, overlap, overnight and repeated clock hours, short entries, ambiguous identifiers, both themes and reduced browser heights. [Dark](../../design/today/current/v1-review-recorded-dark.png) · [light](../../design/today/current/v1-review-recorded-light.png) show the expanded scrolled state, which is not depicted in the supplied board. No complete gate has newly passed.
 
+An identity regression reproduced a definite activity count in Review when the read-only workspace contained a duplicate identifier. Review now withholds the count for missing or duplicated identities, explains the limitation and still counts a unique paused activity once. The local fixture covers both themes and narrow browser widths without changing records; [dark](../../design/today/current/v1-review-activity-identity-dark.png) · [light](../../design/today/current/v1-review-activity-identity-light.png). No complete gate has newly passed.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
