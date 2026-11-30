@@ -46,6 +46,7 @@ SECTIONS = {
     "timeline-wrapped": ("reference/Timeline.png", None, "v1-timeline-wrapped-dark.png", "v1-timeline-wrapped-light.png"),
     "timeline-selected": ("reference/Timeline.png", None, "v1-timeline-selected-dark.png", "v1-timeline-selected-light.png"),
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),
+    "timeline-filter-reset": ("reference/Timeline.png", None, "v1-timeline-filter-reset-dark.png", "v1-timeline-filter-reset-light.png"),
     "timeline-clock-change": ("reference/Timeline.png", None, "v1-timeline-clock-change-dark.png", "v1-timeline-clock-change-light.png"),
     # Crop only the relevant phone from the user-supplied full section board.
     "agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-rich-populated-agenda-dark.png", "v1-rich-populated-agenda-light.png"),
@@ -113,7 +114,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-plan-duration", "timeline-accounting"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-plan-duration", "timeline-accounting", "timeline-filter-reset"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:

@@ -6519,6 +6519,9 @@ function render(force=false){
  const raw=d.metrics, m=raw,p=pct(raw.unique,raw.dayLength),q=pct(raw.unique,raw.elapsed),elapsed=pct(raw.elapsed,raw.dayLength),active=d.active,first=active[0],future=d.plans.filter(x=>x.startAt>d.at&&x.status==='planned'&&!x.sessionId),next=future[0],tasks=d.todos.filter(x=>!x.done).sort((a,b)=>(b.priority==='high')-(a.priority==='high')||String(a.due||'9999').localeCompare(String(b.due||'9999'))),longest=d.gaps.reduce((a,b)=>!a||b.b-b.a>a.b-a.a?b:a,null),earlier=d.plans.filter(x=>x.endAt<=d.at&&x.endAt>d.start&&(!['completed','finished','cancelled','skipped'].includes(x.status)||(x.status==='completed'&&(x.routineConfirmation==='stale'||x.manualConfirmation==='stale')))&&!x.sessionId);
  const nextDescription=next?(new Date(next.startAt).toLocaleDateString('sv-SE')!==currentDate.toLocaleDateString('sv-SE')?new Date(next.startAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ':'')+planningRange(next.startAt,next.endAt)+' · In '+displayDuration(next.startAt-d.at):'';
  const timelineSnapshot=timelineDayAt!==null?window.lifeosTodayAPlusSnapshot(Date.now(),timelineDayAt):d;
+ // A category filter must not dim an unrelated day or survive after its last
+ // activity is reclassified. The selected day remains the source of truth.
+ if(selected&&!timelineSnapshot.categories.some(category=>category.name===selected))selected='';
  const agendaSnapshot=agendaDayAt!==null?window.lifeosTodayAPlusSnapshot(Date.now(),agendaDayAt):d;
  const habits=window.lifeosSocialHabitBridge?.read?.()||{};
  const checkpoint=readCheckpoint(),readerReady=typeof window.lifeosReadOnlyWorkspace==='function';let checkpointWorkspace;

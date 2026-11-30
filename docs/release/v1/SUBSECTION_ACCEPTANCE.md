@@ -248,3 +248,7 @@ Today and Plan Overview now share the same read-only link validation for their c
 ### Agenda commitment icons
 
 Agenda now reuses existing category glyphs for uniquely identified commitments when an explicit category or an unambiguous classification supports one. Ambiguous names and marked synthetic plans without explicit categories keep the neutral calendar; no plan category is written. The [dark/light comparison](../../design/today/current/v1-comparison-agenda-category-icons.png) shows a synthetic example, and browser checks cover explicit corrections, fallback, category refresh, action access, viewport sizes and record preservation. Other Agenda layout and populated-state differences remain, so no full gate has passed.
+
+### Timeline category-filter evidence
+
+Changing dates or correcting a category no longer leaves an absent filter dimming all remaining chart colours or displaying a misleading zero. A still-valid filter remains selected. The [scrolled synthetic comparison](../../design/today/current/v1-comparison-timeline-filter-reset.png) covers both themes; this distribution state is not depicted in the supplied reference. The full Timeline visual, function and browser gates remain partial.

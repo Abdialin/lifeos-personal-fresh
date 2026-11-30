@@ -141,3 +141,7 @@ Today and Plan Overview share the read-only link validator. Plan's UI marks conf
 ### Agenda category icons
 
 Targeted visual and browser evidence: Agenda reuses the existing Track glyph for a commitment's explicit or unambiguously recognized category, falling back to a calendar for ambiguous, marked synthetic or unavailable classification. It reads the original plan without modifying it and refreshes after classification changes. The [synthetic dark/light comparison](../../design/today/current/v1-comparison-agenda-category-icons.png) covers two commitment icons; complete Agenda visual and functional gates remain partial.
+
+### Timeline category selection
+
+Targeted local evidence: an absent category selection is cleared after date changes or explicit Track History classification edits, while a valid selection remains active. Synthetic tests cover both themes, empty and populated days, saved correction and reload, and preservation of original segments and unrelated records. The [scrolled chart comparison](../../design/today/current/v1-comparison-timeline-filter-reset.png) documents an additional state not shown by the reference. Complete Timeline gates remain partial.

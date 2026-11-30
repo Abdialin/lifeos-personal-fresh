@@ -62,6 +62,7 @@ jobs:
       - run: node tests/today-timeline-now-hit.cjs
       - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
+      - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
       - run: node tests/today-overview-dayparts.cjs
@@ -261,6 +262,8 @@ jobs:
             docs/design/today/current/v1-comparison-agenda-commitments.png
             docs/design/today/current/v1-comparison-overview-shell.png
             docs/design/today/current/v1-comparison-timeline-shell.png
+            docs/design/today/current/v1-timeline-filter-reset-*.png
+            docs/design/today/current/v1-comparison-timeline-filter-reset.png
             docs/design/today/current/v1-comparison-agenda-shell.png
             docs/design/today/current/v1-comparison-review-compact-current.png
             docs/design/today/current/v1-width-comparison-*.png
