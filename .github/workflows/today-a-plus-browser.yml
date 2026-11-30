@@ -143,7 +143,7 @@ jobs:
       - run: TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
       - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
-      - run: TODAY_HABIT_INTEGRITY_CAPTURE=1 node tests/today-habit-record-integrity.cjs
+      - run: TODAY_HABIT_INTEGRITY_CAPTURE=1 TODAY_HABIT_EVIDENCE_CAPTURE=1 node tests/today-habit-record-integrity.cjs
       - run: TODAY_TASK_PROGRESS_CAPTURE=1 node tests/today-task-identity.cjs
       - run: TODAY_TASK_VALIDATOR_CAPTURE=1 node tests/today-task-validator-unavailable.cjs
       - run: TODAY_HABIT_VALIDATOR_CAPTURE=1 node tests/today-habit-validator-unavailable.cjs
@@ -261,6 +261,7 @@ jobs:
             docs/design/today/current/v1-agenda-plan-date-*.png
             docs/design/today/current/v1-agenda-plan-failure-*.png
             docs/design/today/current/v1-agenda-habit-review-*.png
+            docs/design/my-life/current/v1-habit-evidence-touch-*.png
             docs/design/today/current/v1-agenda-completion-indicators-*.png
             docs/design/today/current/v1-agenda-small-day-*.png
             docs/design/today/current/v1-timeline-compact-legend-*.png

@@ -1,5 +1,7 @@
 # Development status
 
+The Today-to-Habits evidence flow had a separate 320-pixel layout defect: the habit content collapsed to a narrow column and the adjacent actions covered the confirmation control. The synthetic [before/dark/light comparison](design/my-life/current/v1-habit-evidence-touch-comparison.png) shows the wrapped layout and reachable control after the fix. Light theme still uses dark habit cards; full My Life visual acceptance and native touch remain open.
+
 A GitHub runtime check found that a delayed navigation refresh could replace an open habit evidence panel before confirmation. The follow-up keeps the existing panel and an unfinished editor draft when the generated habit view is unchanged, but still refreshes real saved changes. Local synthetic integrity, Today and My Life navigation checks passed; the corrected revision's GitHub run remains required. This targeted cross-section correction does not pass another Today gate.
 
 Agenda's empty task, commitment, routine and habit messages now sit directly in their existing grouped surfaces instead of creating another inset card. The [dark](design/today/current/v1-agenda-empty-routines-dark.png) and [light](design/today/current/v1-agenda-empty-routines-light.png) captures use synthetic records; the supplied populated board does not define an equivalent empty state. Actions and records are preserved. The complete Agenda visual, functional and browser gates remain Partial.

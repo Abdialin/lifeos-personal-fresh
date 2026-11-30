@@ -1,5 +1,7 @@
 # My Life visual evidence
 
+A synthetic [before/dark/light comparison](current/v1-habit-evidence-touch-comparison.png) shows the corrected 320-pixel evidence layout: the content no longer collapses behind the habit actions, and confirmation remains tappable. There is no supplied matching evidence-panel detail reference. The light capture still uses dark habit cards; full light-theme fidelity, My Life acceptance and Android behavior remain open.
+
 The current implementation includes Overview, Routines, Fitness, Nutrition and Friends views; the newer navigation groups the habits panel with routines. Synthetic captures: [Overview](current/overview.png), [Routines](current/routines.png), [Fitness](current/fitness.png), [Nutrition](current/nutrition.png), [Friends](current/friends.png).
 
 The later V1 release specification replaces that earlier structure with an eight-module hub. The supplied [hub and supporting references](../release-v1/06_My_Life/) are available; the current views do not match the complete hub. The [authenticated local-replica comparison](../authenticated-replica/) records present differences. The general progress panel no longer repeats over each subsection, notes and community tools follow the routine controls, and the local challenges workspace is no longer hidden inside collapsed legacy sharing. Visible Fitness/Nutrition headings and nutrition metric cards have targeted light-mode contrast checks. Other components still need a full theme and device audit.

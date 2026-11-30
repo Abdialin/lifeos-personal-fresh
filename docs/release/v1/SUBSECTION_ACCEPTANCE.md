@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The Today-to-Habits evidence handoff now avoids a reproduced 320-pixel overlap between the content and actions. Its synthetic [before/dark/light comparison](../../design/my-life/current/v1-habit-evidence-touch-comparison.png) has no matching detailed reference; light mode still uses dark habit cards, and no full Today or My Life gate is newly passed.
+
 A delayed navigation refresh could close an open habit-evidence panel before a Today-to-My-Life confirmation. A local synthetic follow-up preserves the unchanged panel, focus and unfinished editor draft while still refreshing a saved change; the previously failed GitHub runtime check and fresh verification are recorded in [verification](VERIFICATION_2026-11-27.md). Agenda's full development gates remain Partial.
 
 Agenda's empty task, routine and habit messages no longer use an extra inset card inside their group. The [dark](../../design/today/current/v1-agenda-empty-routines-dark.png) and [light](../../design/today/current/v1-agenda-empty-routines-light.png) captures show synthetic states without a corresponding empty reference; the broader visual and development gates remain Partial.

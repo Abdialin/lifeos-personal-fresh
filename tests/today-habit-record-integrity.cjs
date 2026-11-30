@@ -144,6 +144,18 @@ const serve = route => {
         assert(await page.evaluate(() => window.__openedHabitEvidence.isConnected && window.__openedHabitEvidence.open && document.activeElement === window.__openedHabitEvidence.querySelector('summary')), 'A delayed unchanged refresh must not close the evidence panel or replace its focused summary');
         assert.deepEqual(await records(page), beforeRefresh, 'Opening and refreshing the evidence panel must not change saved habits');
         assert.equal(await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic')), checkpointBeforeRefresh, 'An unchanged refresh must not write the checkpoint');
+        const confirmLink = hub.locator('[data-lo33-confirm="h1"]');
+        for (const theme of ['dark', 'light']) {
+          if (theme === 'light') await page.evaluate(() => document.querySelector('.lifeos-theme-toggle').click());
+          assert.equal(await page.locator('html').getAttribute('data-lifeos-theme'), theme);
+          for (const size of [{ width: 320, height: 600 }, { width: 393, height: 460 }, { width: 393, height: 780 }]) {
+            await page.setViewportSize(size); await page.waitForFunction(() => { const nav = document.getElementById('lifeosNavigation')?.getBoundingClientRect(), v = window.visualViewport; return nav && v && Math.abs(nav.bottom - (v.offsetTop + v.height)) < 2; });
+            await confirmLink.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            const box = await confirmLink.evaluate(node => { const r = node.getBoundingClientRect(), nav = document.getElementById('lifeosNavigation').getBoundingClientRect(), hit = document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2); return { width:r.width,height:r.height,top:r.top,bottom:r.bottom,navTop:nav.top,font:parseFloat(getComputedStyle(node).fontSize),hit:hit===node||node.contains(hit),hitElement:hit?.tagName,hitId:hit?.id,hitClass:hit?.getAttribute('class') }; });
+            assert(box.width >= 44 && box.height >= 44 && box.font >= 12 && box.top >= 0 && box.bottom <= box.navTop + 1 && box.hit, 'Linked evidence remains readable and tappable above navigation: ' + JSON.stringify({ theme, size, box }));
+            if (process.env.TODAY_HABIT_EVIDENCE_CAPTURE && size.width === 320) { fs.mkdirSync('docs/design/my-life/current', { recursive: true }); await page.screenshot({ path: 'docs/design/my-life/current/v1-habit-evidence-touch-' + theme + '-320.png' }); }
+          }
+        }
         await hub.locator('[data-lo33-confirm="h1"]').click();
         await page.waitForFunction(() => window.lifeosSocialHabitBridge.read().habitChecks.some(row => row.habitId === 'h1' && row.checkSource === 'linked-evidence'));
         assert((await hub.innerText()).includes('Confirmed from linked evidence'), 'A real saved change still refreshes the habit view');

@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+Additional local Today-to-My-Life evidence: the linked-habit confirmation no longer sits beneath the action column at narrow browser widths. `tests/today-habit-record-integrity.cjs` checks actual hit testing, target size and navigation clearance in both themes and reduced heights. The [synthetic comparison](../../design/my-life/current/v1-habit-evidence-touch-comparison.png) also shows that habit cards remain dark in light mode; broader visual and native checks are open.
+
 Additional local Today-to-My-Life evidence: an unchanged queued habit refresh no longer replaces an open linked-evidence panel or unfinished editor draft. `tests/today-habit-record-integrity.cjs` reproduces the refresh, checks a real linked save and original historical records, and does not establish complete Agenda acceptance. A previous GitHub runtime failure and the follow-up status are recorded in verification.
 
 Additional local Agenda visual evidence: empty task, routine and habit messages use the existing card surface without a redundant nested inset, with their existing actions preserved. [Dark](../../design/today/current/v1-agenda-empty-routines-dark.png) · [light](../../design/today/current/v1-agenda-empty-routines-light.png) are synthetic empty states; the full Agenda visual gate remains Partial.
