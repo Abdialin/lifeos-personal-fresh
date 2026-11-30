@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
       - run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
@@ -47,6 +47,7 @@ jobs:
       - run: TODAY_ROUTINE_ICON_CAPTURE=1 node tests/today-agenda-routine-icons.cjs
       - run: TODAY_EMPTY_ROUTINES_CAPTURE=1 node tests/today-agenda-empty-routines.cjs
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
+      - run: TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
@@ -88,6 +89,9 @@ jobs:
             docs/design/today/current/v1-timeline-category-icons-*.png
             docs/design/today/current/v1-comparison-timeline-category-icons.png
             docs/design/today/current/v1-timeline-density-*.png
+            docs/design/today/current/v1-timeline-gap-style-*.png
+            docs/design/today/current/v1-timeline-gap-legend-*.png
+            docs/design/today/current/v1-comparison-timeline-gap-style.png
             docs/design/today/current/v1-tabs-*.png
             docs/design/today/current/v1-detail-audit-*.png
             docs/design/today/current/v1-overview-active-panel-*.png

@@ -2,6 +2,8 @@
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+Today Timeline uses a distinct outlined treatment for unknown intervals instead of a solid gold block similar to Nutrition; its miniature bar and legend distinguish unknown and planned intervals too. The [synthetic comparison](design/today/current/v1-comparison-timeline-gap-style.png) documents both browser themes. The full legend still requires scrolling at 393 × 780 and the visual gate remains partial. See [verification](release/v1/VERIFICATION_2026-11-27.md) for the local checks and their limits.
+
 The local Today header now identifies the selected subsection, as in the supplied boards, while keeping the date, clock, Preview warning and global actions. [Synthetic dark/light comparisons](design/today/COMPARISON.md) and targeted viewport, keyboard and data-preservation checks are available. Overview's quick actions and other Today content still require scrolling; all Today visual gates remain partial, and Android and user acceptance remain pending.
 
 A synthetic identifier-collision test exposed a second classification issue: an interval could inherit the category and precision of another record with the same ID. Today now associates each interval with its actual input record through a temporary, read-only analytics source position. Original records and raw durations remain untouched, ambiguous actions still fail closed, and an unavailable source association raises a warning instead of guessing. Full Today and cross-section acceptance remain open.
