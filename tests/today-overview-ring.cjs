@@ -13,16 +13,16 @@ const serve = route => {
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const [scenario, expected] of [['empty', '0m'], ['late', '0m'], ['late-long', '0m'], ['minute', '1m'], ['hour', '1h'], ['mixed', '14h 20m'], ['high', '1120h']]) {
+    for (const [scenario, expected] of [['empty', '0m'], ['early', '0m'], ['late', '0m'], ['late-long', '0m'], ['minute', '1m'], ['hour', '1h'], ['mixed', '14h 20m'], ['high', '1120h']]) {
       const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, timezoneId: 'Europe/Stockholm' });
       const page = await context.newPage(), errors = [];
       try {
         page.on('pageerror', error => errors.push(error.message)); await page.route('**/*', serve);
-        const fixed = new Date(scenario === 'late' ? '2026-11-26T23:59:59+01:00' : scenario === 'late-long' ? '2026-11-26T23:58:00+01:00' : '2026-11-26T16:00:00+01:00'); await page.clock.install({ time: fixed }); await page.clock.setFixedTime(fixed);
+        const fixed = new Date(scenario === 'early' ? '2026-11-26T00:00:01+01:00' : scenario === 'late' ? '2026-11-26T23:59:59+01:00' : scenario === 'late-long' ? '2026-11-26T23:58:00+01:00' : '2026-11-26T16:00:00+01:00'); await page.clock.install({ time: fixed }); await page.clock.setFixedTime(fixed);
         await page.addInitScript(kind => {
           const time = value => Date.parse('2026-11-26T' + value + '+01:00');
           const entry = (id, start, end) => ({ id, name: 'Synthetic study ' + id, category: 'University', status: 'finished', createdAt: time(start), startAt: time(start), endAt: time(end), segments: [{ start: time(start), end: time(end) }] });
-          const sessions = ['empty','late','late-long'].includes(kind) ? [] : kind === 'minute' ? [entry('one', '15:59:00', '16:00:00')] : kind === 'hour' ? [entry('one', '15:00:00', '16:00:00')] : kind === 'mixed' ? [entry('one', '00:00:00', '14:20:00')] : Array.from({ length: 70 }, (_, i) => entry(String(i), '00:00:00', '16:00:00'));
+          const sessions = ['empty','early','late','late-long'].includes(kind) ? [] : kind === 'minute' ? [entry('one', '15:59:00', '16:00:00')] : kind === 'hour' ? [entry('one', '15:00:00', '16:00:00')] : kind === 'mixed' ? [entry('one', '00:00:00', '14:20:00')] : Array.from({ length: 70 }, (_, i) => entry(String(i), '00:00:00', '16:00:00'));
           localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions, events: [], schedule: [], todos: [] }));
         }, scenario);
         await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosTodayAPlusSnapshot);

@@ -87,7 +87,7 @@ jobs:
       - run: TODAY_SECTION_ACCEPTANCE_CAPTURE=1 node tests/today-overview-acceptance.cjs
       - run: node tests/today-overview-dayparts.cjs
       - run: TODAY_FINISH_CONSENT_CAPTURE=1 TODAY_ACTION_FEEDBACK_CAPTURE=1 node tests/today-finish-consent.cjs
-      - run: TODAY_OVERVIEW_PROGRESS_CAPTURE=1 TODAY_DUPLICATE_REVIEW_CAPTURE=1 TODAY_PROGRESS_ICON_CAPTURE=1 node tests/today-overview-progress.cjs
+      - run: TODAY_OVERVIEW_PROGRESS_CAPTURE=1 TODAY_DUPLICATE_REVIEW_CAPTURE=1 TODAY_PROGRESS_ICON_CAPTURE=1 TODAY_ROUTINE_COUNT_CAPTURE=1 node tests/today-overview-progress.cjs
       - run: TODAY_OVERVIEW_CONCURRENT_CAPTURE=1 node tests/today-overview-concurrent.cjs
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
@@ -101,7 +101,8 @@ jobs:
       - run: TODAY_LIFE_AREAS_NARROW_CAPTURE=1 node tests/today-overview-life-areas.cjs
       - run: TODAY_SECTION_HEADER_CAPTURE=1 TODAY_SHELL_COMPACT_CAPTURE=1 TODAY_REVIEW_COMPACT_CAPTURE=1 TODAY_CURRENT_CAPTURE=1 TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_AGENDA_SEPARATE_CAPTURE=1 TODAY_AGENDA_GROUP_CAPTURE=1 TODAY_AGENDA_TASKS_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_DISTRIBUTION_CAPTURE=1 TODAY_REVIEW_HEADER_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 TODAY_LIFE_AREA_CAPTURE=1 TODAY_OVERVIEW_LEGIBILITY_CAPTURE=1 TODAY_OVERVIEW_RING_CAPTURE=1 TODAY_OVERVIEW_DENSITY_CAPTURE=1 TODAY_OVERVIEW_ARC_CAPTURE=1 TODAY_GLANCE_LIVE_CAPTURE=1 TODAY_TIMELINE_PERIOD_CAPTURE=1 TODAY_TIMELINE_COMPACT_MAP_CAPTURE=1 TODAY_TIMELINE_FONT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_OVERVIEW_MIDNIGHT_CAPTURE=1 TODAY_OVERVIEW_METRIC_ICONS_CAPTURE=1 node tests/today-overview-ring.cjs
-      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
+      - run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
+      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/today-compact-header.cjs
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
@@ -239,6 +240,7 @@ jobs:
             docs/design/today/current/v1-narrow-header-*.png
             docs/design/today/current/v1-comparison-narrow-header-*.png
             docs/design/today/current/v1-ultra-narrow-header-*.png
+            docs/design/today/current/v1-header-long-date-*.png
             docs/design/today/current/v1-comparison-ultra-narrow-*.png
             docs/design/today/current/v1-comparison-overview-active-panel-*.png
             docs/design/today/current/v1-overview-concurrent-*.png
@@ -382,6 +384,8 @@ jobs:
             docs/design/today/current/v1-comparison-agenda-latest.png
             docs/design/today/current/v1-comparison-review-current.png
             docs/design/today/current/v1-overview-midnight-*.png
+            docs/design/today/current/v1-day-progress-boundary-*.png
+            docs/design/today/current/v1-agenda-routine-count-*.png
             docs/design/today/current/v1-timeline-font-*.png
             docs/design/today/current/v1-move-preview-*.png
             docs/design/today/current/v1-detail-date-*.png
