@@ -17,8 +17,8 @@ const serve=route=>{
   const now=new Date('2026-11-26T12:00:00+01:00');await page.clock.install({time:now});await page.clock.setFixedTime(now);
   await page.addInitScript(()=>{
    const t=s=>Date.parse('2026-11-26T'+s+':00+01:00'),session=(id,name,start,end)=>({id,name,status:'finished',createdAt:t(start),startAt:t(start),endAt:t(end),segments:[{start:t(start),end:t(end)}],precision:'measured'});
-   const sessions=[session('lecture','University lecture','06:00','09:00'),session('research','Research project','07:00','08:30'),session('focus','Mindful focused preparation','09:00','11:00'),session('short','Brief activity','11:00','11:10'),session('long','Extraordinarily long descriptive activity name that will not fit in two lines','11:10','12:00')];
-   const schedule=[{id:'plan',name:'Weekly review meeting',startAt:t('09:00'),endAt:t('11:00'),status:'planned',sessionId:null}];
+   const sessions=[session('lecture','University lecture','06:00','09:00'),session('research','Focus review','07:00','08:30'),session('focus','Mindful focused preparation','09:00','11:00'),session('short','Brief activity','11:00','11:10'),session('long','Extraordinarily long descriptive activity name that will not fit in two lines','11:10','12:00')];
+   const schedule=[{id:'plan',name:'Review plan work',startAt:t('09:00'),endAt:t('11:00'),status:'planned',sessionId:null}];
    localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[],schedule,todos:[]}));
   });
   await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot);const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace()));
@@ -44,8 +44,8 @@ const serve=route=>{
      if(!font){
       assert.equal(focus.texts.slice(0,2).map(x=>x.text).join(' '),'Mindful focused preparation','A fitting long activity name is visible on two lines');
       assert(focus.texts.some(x=>x.text==='09:00–11:00'),'The recorded time remains visible when it fits');
-      assert.equal(research.texts.slice(0,2).map(x=>x.text).join(' '),'Research project','An overlapping lane can reveal its full name without changing its width');
-      assert.equal(plan.texts.slice(0,2).map(x=>x.text).join(' '),'Weekly review meeting','Planned blocks use the same measured wrapping');
+      assert.equal(research.texts.slice(0,2).map(x=>x.text).join(' '),'Focus review','An overlapping lane can reveal its full name without changing its width');
+      assert.equal(plan.texts.slice(0,2).map(x=>x.text).join(' '),'Review plan work','Planned blocks use the same measured wrapping');
       assert(plan.texts.some(x=>x.text==='09:00–11:00'),'The planned time remains visible when it fits');
      }
      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

@@ -40,6 +40,7 @@ jobs:
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_TIMELINE_WRAP_CAPTURE=1 node tests/today-timeline-wrapping.cjs
+      - run: TODAY_REVIEW_INLINE_GAP_CAPTURE=1 node tests/today-review-inline-gap.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
       - run: node tests/today-timeline-now-hit.cjs
       - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
@@ -288,6 +289,7 @@ jobs:
             docs/design/today/current/v1-timeline-accounting-*.png
             docs/design/today/current/v1-timeline-labels-*.png
             docs/design/today/current/v1-timeline-wrapped-*.png
+            docs/design/today/current/v1-review-inline-gap-*.png
             docs/design/today/current/v1-timeline-clock-change-*.png
             docs/design/today/current/v1-timeline-compact-map-*.png
             docs/design/today/current/v1-timeline-no-records-*.png

@@ -36,6 +36,8 @@ Ended, unique, unlinked ordinary commitments can now be explicitly confirmed or 
 
 The [Timeline label comparison](../../design/today/current/v1-comparison-timeline-wrapped.png) shows complete two-line names within suitable proportional recorded and planned blocks. Time labels remain where they fit; shorter blocks and names that cannot fit retain their existing details/list alternative. The compact timer accurately identifies empty, running and paused states. The Timeline gates remain partial pending the remaining visual and browser criteria.
 
+The [Review comparison](../../design/today/current/v1-comparison-review-inline-gap.png) groups the existing gap action with its factual takeaway. Its synthetic checks cover populated, two-takeaway and fully covered states, both themes, unobstructed touch/keyboard access and unchanged records. The complete Review gates remain partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
