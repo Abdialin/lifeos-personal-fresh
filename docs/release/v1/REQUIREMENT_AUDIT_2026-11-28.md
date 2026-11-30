@@ -166,3 +166,7 @@ Passed on the local `af76160` revision after the selected Timeline requirements 
 ### Activity details and gap-entry visual implementation
 
 Passed locally against the supplied details and add-activity board in both themes, with additional responsive and state captures listed in the [visual gate evidence](SUBSECTION_ACCEPTANCE.md#activity-details-and-gap-entry-visual-gate). The difference in browser-native time formats, the History action and gap-safety guidance are intentional. Device and user acceptance remain separate.
+
+### Overview functional implementation
+
+The Overview functional gate is passed locally for the specified clock, activity, time-accounting, day-part, commitment, task, progress and intelligence actions, with detailed evidence in the [acceptance matrix](SUBSECTION_ACCEPTANCE.md#overview-functional-gate). This does not pass its separate visual or broader integration/browser gates, and the previously intermittent scenario is not declared permanently resolved.

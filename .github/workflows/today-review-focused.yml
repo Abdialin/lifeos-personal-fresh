@@ -16,6 +16,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
       - run: node test_unified_analytics.cjs
       - run: node tests/plan-overview-model.cjs
       - run: node tests/insights-plan-confirmations-model.cjs

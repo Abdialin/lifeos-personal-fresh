@@ -48,6 +48,8 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
           await page.setViewportSize({width:393,height:780});
           await page.locator('#apTab0').click(); await page.locator('#apTab0').focus(); await expectTab(0);
           await page.keyboard.press('ArrowRight'); await expectTab(1);
+          const focus=await page.locator('#apTab1').evaluate(node=>{const s=getComputedStyle(node),lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),a=lum(s.outlineColor),b=lum(s.backgroundColor);return {style:s.outlineStyle,width:parseFloat(s.outlineWidth),offset:parseFloat(s.outlineOffset),contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});assert(focus.style!=='none'&&focus.width>=2&&focus.contrast>=3,'The keyboard focus ring remains distinct from the selected tab: '+JSON.stringify({theme,focus}));
+          if(populated&&process.env.TODAY_TABS_FOCUS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-tabs-focus-'+theme+'.png'})}
           await page.keyboard.press('ArrowRight'); await expectTab(2);
           await page.keyboard.press('End'); await expectTab(3);
           await page.keyboard.press('ArrowRight'); await expectTab(0);
