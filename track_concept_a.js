@@ -1115,15 +1115,27 @@ function closeTodaySheetSafely(){
  if(dialog&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard')requestTodayTransition(()=>closeDialog());else closeDialog();
 }
 function gapContext(gap,day){
- let before=day.recorded.filter(x=>x.b<=gap.a).sort((x,y)=>y.b-x.b)[0];
- let after=day.recorded.filter(x=>x.a>=gap.b).sort((x,y)=>x.a-y.a)[0];
- if(!before&&gap.a===day.start){
+ const closest=(records,before)=>{
+  const candidates=records.filter(x=>before?x.b<=gap.a:x.a>=gap.b);
+  if(!candidates.length)return [];
+  const edge=candidates.reduce((value,x)=>before?Math.max(value,x.b):Math.min(value,x.a),before?-Infinity:Infinity),seen=new Set();
+  return candidates.filter(x=>{if((before?x.b:x.a)!==edge)return false;const key=JSON.stringify([x.id,x.name]);if(seen.has(key))return false;seen.add(key);return true});
+ };
+ let before=closest(day.recorded,true),after=closest(day.recorded,false);
+ if(!before.length&&gap.a===day.start){
   const prior=new Date(day.start);prior.setDate(prior.getDate()-1);
-  before=window.lifeosTodayAPlusSnapshot(Date.now(),prior.getTime()).recorded.filter(x=>x.b<=gap.a).sort((x,y)=>y.b-x.b)[0];
+  before=closest(window.lifeosTodayAPlusSnapshot(Date.now(),prior.getTime()).recorded,true);
  }
- if(!after&&gap.b===day.end&&day.end<Date.now())
-  after=window.lifeosTodayAPlusSnapshot(Date.now(),day.end).recorded.filter(x=>x.a>=gap.b).sort((x,y)=>x.a-y.a)[0];
- return {before,after};
+ if(!after.length&&gap.b===day.end&&day.end<Date.now())
+  after=closest(window.lifeosTodayAPlusSnapshot(Date.now(),day.end).recorded,false);
+ return {before:before[0],after:after[0],moreBefore:before.slice(1),moreAfter:after.slice(1)};
+}
+function gapNeighborLabel(record,more,fallback){return (record?.name||fallback)+(more.length?' (+'+more.length+' more)':'')}
+function gapNeighborDisclosure(moreBefore,moreAfter){
+ const count=moreBefore.length+moreAfter.length;if(!count)return null;
+ const group=e('details','ca-gap-neighbors'),summary=e('summary'),label=count+' other neighboring '+(count===1?'activity':'activities');
+ summary.append(e('span','ca-gap-neighbor-show','Show '+label),e('span','ca-gap-neighbor-hide','Hide '+label));group.append(summary);for(const [label,rows] of [['Before',moreBefore],['After',moreAfter]])for(const row of rows)group.append(e('p','',label+': '+(row.name||'Activity')));
+ return group;
 }
 function gapPlanRecords(){try{if(typeof window.lifeosReadOnlyWorkspace!=='function')return null;const plans=window.lifeosReadOnlyWorkspace()?.schedule;return Array.isArray(plans)?plans:null}catch(_){return null}}
 function renderGapPlanChoices(){
@@ -1164,14 +1176,14 @@ window.lifeosTrackOpenGap=function(gap){
  if(!dialog||!window.lifeosTodayAPlusGapValid?.(gap,gap.a,gap.b))return false;
  sheet('past');selectedGap={a:gap.a,b:gap.b};
  const d=window.lifeosTodayAPlusSnapshot(Date.now(),gap.a);
- const {before,after}=gapContext(gap,d);
+ const {before,after,moreBefore,moreAfter}=gapContext(gap,d);
  const context=e('p','ca-editor-footnote');context.id='caGapContext';
  const clockChangeDay=gapClockChangeDay(d);
  const time=v=>gapClock(v,gap.b-gap.a<60000,clockChangeDay);
- context.textContent='Unlogged '+time(gap.a)+'–'+time(gap.b)+' · Before: '+(before?.name||'Start of day')+' · After: '+(after?.name||(gap.b>=d.end?'End of day':'Now'));
+ context.textContent='Unlogged '+time(gap.a)+'–'+time(gap.b)+' · Before: '+gapNeighborLabel(before,moreBefore,'Start of day')+' · After: '+gapNeighborLabel(after,moreAfter,gap.b>=d.end?'End of day':'Now');
  const guidance=dialogBody.querySelector('.ca-editor-footnote');
  if(guidance)guidance.textContent='Stay in this gap; do not overlap activities.';
- dialogBody.prepend(context);dialog.dataset.caContext='gap';
+ dialogBody.prepend(context);const neighboring=gapNeighborDisclosure(moreBefore,moreAfter);if(neighboring)context.after(neighboring);dialog.dataset.caContext='gap';
  const precision=gap.b-gap.a<120000?19:16;
  for(const [id,value] of [['caPastStart',gap.a],['caPastEnd',gap.b]]){
   const input=$(id);input.step=precision===19?'1':'60';input.value=localInput(value).slice(0,precision);
@@ -1327,9 +1339,9 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
    openDialog('Unlogged interval changed','No activity was saved.','<p class="ca-editor-footnote" role="status">'+htmlEscape(explanation)+'</p>'+(choices?'<h3 class="ca-detail-heading">Remaining unlogged</h3>'+choices:'')+'<button type="button" class="ca-sheet-primary" data-ca-close>Close</button>');
    dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
   }
-  const {before,after}=gapContext({a,b},d);
+  const {before,after,moreBefore,moreAfter}=gapContext({a,b},d),neighboring=gapNeighborDisclosure(moreBefore,moreAfter);
   const gapTime=value=>time(value,b-a<60000)+(ordinaryDay?'':' · '+offset(value));
-  content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',gapTime(a))+line('End',gapTime(b))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',before?.name||'Start of day')+line('After',after?.name||(b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded');
+  content=line('Activity','Unlogged interval')+line('Category','Unknown')+line('Start',gapTime(a))+line('End',gapTime(b))+line('Duration',exactDuration(b-a))+line('Status','Unlogged / unknown')+line('Before',gapNeighborLabel(before,moreBefore,'Start of day'))+line('After',gapNeighborLabel(after,moreAfter,b>=d.end?'End of day':'Now'))+line('Concurrent','None recorded')+(neighboring?neighboring.outerHTML:'');
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
   openDialog('Unlogged interval','Review this time without assigning a category.',dateNavigation+content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
