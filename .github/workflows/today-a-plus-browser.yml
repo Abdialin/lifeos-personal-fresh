@@ -29,7 +29,7 @@ jobs:
       - run: TODAY_REVIEW_GAP_STATES_CAPTURE=1 node tests/today-review-gap-states.cjs
       - run: TODAY_REVIEW_MANY_GAPS_CAPTURE=1 node tests/today-review-many-gaps.cjs
       - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
-      - run: TODAY_DURATION_PATTERN_CAPTURE=1 node tests/today-review-duration-pattern.cjs
+      - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
       - run: node tests/activity-averages.cjs
       - run: node test_unified_analytics.cjs
       - run: node test_main_analytics_integration.cjs
@@ -408,6 +408,8 @@ jobs:
             docs/design/today/current/v1-review-inline-gap-*.png
             docs/design/today/current/v1-review-many-gaps-*.png
             docs/design/today/current/v1-review-duration-pattern-*.png
+            docs/design/today/current/v1-review-improve-icons-*.png
+            docs/design/today/current/v1-comparison-review-improve-icons.png
             docs/design/today/current/v1-comparison-review-duration-pattern.png
             docs/design/today/current/v1-overview-glance-*.png
             docs/design/today/current/v1-daily-summary-*.png

@@ -117,6 +117,8 @@ The four [summary boards](../../design/release-v1/07_Summary/) are supporting or
 
 ### Review recorded-category action
 
+The [scrolled action comparison](../../design/today/current/v1-comparison-review-improve-icons.png) adds reference-inspired icons and navigation cues. Supporting evidence remains visible and is exposed as an accessible description; its extra text and later Review content still require scrolling. This is partial visual progress, not a complete Review acceptance pass.
+
 Partial: a completed day can show a neutral comparison when at least three eligible previous recorded days and both raw-duration thresholds support it. The action states exclusions and uncertainty, opens Daily Summary, and refreshes after a Track History correction. Synthetic tests cover keyboard, themes, reduced heights, reload and unchanged unrelated records. The broader recommendation and visual requirements remain open.
 
 Review also offers a separate suggestion to consider more time for an exactly named activity when three eligible uniquely linked finished sessions on three local days, comprising at least 60% of that activity's eligible linked sessions in the selected 30-local-day window, each exceed the current saved plan duration by at least five minutes. Its [scrolled comparison](../../design/today/current/v1-comparison-review-duration-pattern.png) shows the explanation and History handoff. Plans may have been edited, so the suggestion says so and does not change them. Local synthetic model and browser tests cover evidence thresholds, unsafe links, examples, paused segments, dates, themes and read-only behavior. The overall Review gates remain partial.
