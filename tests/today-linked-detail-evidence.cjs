@@ -88,6 +88,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       const rows=await page.evaluate(()=>{const edit=document.querySelector('[data-ca-today-edit-footer="linked"]').getBoundingClientRect(),move=document.querySelector('[data-ca-today-move="linked"]').getBoundingClientRect();return {edit:{top:edit.top,bottom:edit.bottom},move:{top:move.top,bottom:move.bottom}}});assert(Math.abs(rows.edit.top-rows.move.top)<1&&Math.abs(rows.edit.bottom-rows.move.bottom)<1,'Edit and Move share the reference action row');
     };
     await page.locator('#apTab1').click();let rows = await read('linked', '08');
+    for(const [selector,min] of [['#caDialogBody .ca-record-detail',15],['#caDialogBody .ca-today-identity strong',16],['#caDialogBody .ca-today-identity small',13],['#caTodayCategory',15],['#caDialogBody .ca-today-actions button',14]])assert(parseFloat(await page.locator(selector).first().evaluate(node=>getComputedStyle(node).fontSize))>=min,'Activity details text stays readable: '+selector);
     assert.equal(await page.locator('#caDialogTitle').innerText(),'Timeline – Details','The Timeline uses the reference heading for a recorded activity');
     assert(!(await page.locator('[data-ca-today-date-current]').innerText()).includes('Timeline'),'The Timeline heading supplies context without repeating it in the date');assert((await page.locator('[data-ca-today-date-current]').getAttribute('aria-label')).includes('Open this day in Timeline'));
     assert.equal(rows['Current planned time'], '1h 30m', 'Show the exact duration of an explicitly linked, unique plan');
@@ -98,6 +99,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await checkStatus('Finished','positive');
     await compactActions();
     if(process.env.TODAY_DETAIL_HEADER_ACTIONS_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-header-actions-dark.png'});
+    if(process.env.TODAY_DETAIL_LEGIBILITY_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-legibility-dark.png'});
     if(process.env.TODAY_DETAIL_TITLE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-title-dark.png'})}
     if(process.env.TODAY_DETAIL_IDLE_CATEGORY_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-idle-category-dark.png'})}
     if(process.env.TODAY_DETAIL_DATE_LABEL_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-date-label-dark.png'})}
@@ -126,6 +128,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     if(process.env.TODAY_DETAIL_DATE_LABEL_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-date-label-light.png'})}
     await compactActions();
     if(process.env.TODAY_DETAIL_HEADER_ACTIONS_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-header-actions-light.png'});
+    if(process.env.TODAY_DETAIL_LEGIBILITY_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-legibility-light.png'});
     await narrowEvidence('light');
     await checkStatus('Finished','positive');
     if(process.env.TODAY_DETAIL_MOVE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-move-light.png'})}
