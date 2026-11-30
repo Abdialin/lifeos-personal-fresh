@@ -72,3 +72,5 @@ The [diagnostic on `facfa76`](https://github.com/Abdialin/lifeos-personal-fresh/
 The [diagnostic on `98c57ba`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46365615492) again reported **6 failures and 21 errors** in 31 tests. Its enclosing workflow is non-gating for this diagnostic; the current-interface scenario gaps and the intermittent routine-focus issue above remain open.
 
 The [diagnostic on `b800801`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46368268226) again reported **6 failures and 21 errors** in 31 tests. The enclosing workflow is non-gating for the diagnostic.
+
+The [diagnostic on `7190da8`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46428406204) again reported **7 failures and 21 errors**. The additional failure is `test_my_life_routine_rhythm_day_selection`, at the assertion that the selected routine-day button retains focus. The other first-failure categories remain listed above; its surrounding UI workflow is non-gating for this diagnostic. The recurrence is under investigation.

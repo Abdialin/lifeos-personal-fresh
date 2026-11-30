@@ -198,6 +198,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+The [Review action comparison](../../design/today/current/v1-comparison-review-action-priority.png) places existing record-based actions after the takeaways; [dense categories](../../design/today/current/v1-comparison-review-compact-current.png) still push further content below the viewport. Local gap, Plan navigation, history, overlap and average tests passed; this does not pass the remaining Review gates.
+
 The [latest Overview comparison](../../design/today/current/v1-comparison-overview-active-panel-running.png) reduces empty vertical gutters while maintaining separate groups and existing touch targets. Synthetic populated, long-clock and shortcut browser checks passed; the first viewport and visual gate remain incomplete.
 
 The [Overview comparison](../../design/today/current/v1-comparison-overview-active-panel-running.png) keeps the Key takeaways heading on one line at wider mobile widths and retains the adjacent Life areas and separate Review action. The [scrolled comparison](../../design/today/current/v1-comparison-overview-intelligence-actions.png) and font, target and navigation tests provide targeted browser evidence. Quick actions still require scrolling, so the Overview visual gate remains partial.

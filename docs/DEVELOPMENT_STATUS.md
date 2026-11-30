@@ -2,6 +2,8 @@
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+Review brings existing evidence-based actions immediately after Key takeaways; completeness, unknown-gap and overlap details remain below. [Two-category](design/today/current/v1-comparison-review-action-priority.png) and [dense](design/today/current/v1-comparison-review-compact-current.png) synthetic browser comparisons show the effect. Gap boundaries, Plan Compare navigation, both themes and existing Review regressions were checked locally. More categories and smaller screens still scroll; the Review development gates remain partial.
+
 The duplicate-preference review now also refuses unmatched saved workspace, journal or sync-metadata mirrors, which a normal save would otherwise replace. Synthetic tests preserve the exact differing bytes and verify the separate authenticated sync/conflict paths. Overview group gutters are more compact in the [running comparison](design/today/current/v1-comparison-overview-active-panel-running.png); quick actions still scroll, and no additional acceptance gate is passed.
 
 The [Overview comparison](design/today/current/v1-comparison-overview-active-panel-running.png) now keeps Key takeaways on one line at wider mobile widths, with its separate Review action and adjacent Life areas retained. Browser checks exercise fallback fonts, themes, hit targets and long clocks; quick actions still require scrolling and the visual gate remains partial.

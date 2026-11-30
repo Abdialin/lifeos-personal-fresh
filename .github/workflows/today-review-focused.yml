@@ -22,6 +22,7 @@ jobs:
       - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
       - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
       - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
+      - run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 node tests/today-review-actions-priority.cjs
       - run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
       - run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
       - run: node tests/today-routine-identity-sync.cjs
@@ -73,6 +74,8 @@ jobs:
           name: today-review-focused-screenshots
           path: |
             docs/design/today/current/v1-review-recorded-*.png
+            docs/design/today/current/v1-review-action-priority-*.png
+            docs/design/today/current/v1-comparison-review-action-priority.png
             docs/design/today/current/v1-review-metric-legibility-*.png
             docs/design/today/current/v1-comparison-review-metric-legibility*.png
             docs/design/today/current/v1-missing-time-*.png
