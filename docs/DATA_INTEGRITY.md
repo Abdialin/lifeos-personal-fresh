@@ -1,5 +1,7 @@
 # Data integrity
 
+Displaying a small day's existing Agenda commitments changes no plan or activity. Earlier plans keep their saved status; an unverified commitment is not treated as missed or completed. The existing next-up actions and the preview of commitments on another date are retained.
+
 Agenda's current-plan Running or Paused label requires a unique forward plan/activity link validated by the shared link index, and a matching active timer with the same state. Missing, shared, conflicting or unavailable link evidence is displayed for review; a reverse-only reference does not establish the association. This is a read-only presentation check and does not change activities, plans, history or their timestamps.
 
 The check icon in Agenda's expanded commitments list reflects an existing, uniquely identified record marked completed. It is decorative; the accompanying status remains explicit. A stale confirmation, an unverified plan or a future plan is not assigned a completion icon merely because it lacks a recorded activity. Viewing the list makes no writes.

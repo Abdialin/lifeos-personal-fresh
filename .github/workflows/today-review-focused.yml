@@ -61,6 +61,7 @@ jobs:
       - run: TODAY_AGENDA_CATEGORY_CAPTURE=1 node tests/today-agenda-category-icons.cjs
       - run: TODAY_AGENDA_LINK_CAPTURE=1 node tests/today-agenda-active-links.cjs
       - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
+      - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
       - run: TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_AGENDA_MANAGE_CAPTURE=1 node tests/today-agenda-manage.cjs
       - run: TODAY_ROUTINE_ICON_CAPTURE=1 node tests/today-agenda-routine-icons.cjs
@@ -83,6 +84,7 @@ jobs:
           path: |
             docs/design/today/current/v1-agenda-active-link-review-*.png
             docs/design/today/current/v1-agenda-completion-indicators-*.png
+            docs/design/today/current/v1-agenda-small-day-*.png
             docs/design/today/current/v1-agenda-routine-markers-*.png
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-many-gaps-*.png

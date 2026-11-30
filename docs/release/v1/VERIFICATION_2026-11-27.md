@@ -20,6 +20,10 @@ No mockup percentages or claims of success have been substituted for missing rec
 
 ## Later isolated verification
 
+The [full Today browser workflow on `16ca9cf`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46472547991) passed, including the restored ordinary habit label and the updated same-map Timeline geometry test. The prior Timeline failure's precise cause is still unproven. Later isolated-branch revisions have their own separate runs; this does not establish deployment, Android behavior or visual acceptance.
+
+The [full Today browser workflow on `2d9d288`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46474324120) passed, including the added Plan/Today ambiguous-habit regression. Its Preview-runtime, mobile-visual, presentation and focused workflows also passed. These ran on the isolated verification branch with synthetic data; they do not establish deployed Preview storage or native-device behavior.
+
 A local Day Analysis refinement removed unused SVG gutters without changing the drawn ring size. Browser checks passed for category actions, unclipped ring labels including a 180h 12m overlapping synthetic total, 23/24/25-hour and half-hour clock-change days, both themes and reduced viewports. The chart heading is visible in the seven-category 393 × 780 fixture; the bars still need scrolling. GitHub and native verification remain pending for this follow-up.
 
 The [focused GitHub run on `fbce04d`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46434046686) failed the new five-item legend clearance assertion: on the runner’s font, Unlogged wrapped into a second row partly behind navigation. The follow-up reduces the gap between legend items while retaining 44-pixel category targets. It passed the same clearance assertion locally, plus fallback-font separation, proportional labels, contrast, populated-state and V250 checks; the [previously failing step passed on `9c66518`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46435035099); the complete focused workflow was still running when recorded.
