@@ -641,11 +641,14 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 @media(max-width:375px){
  /* Give the full title room without reducing the 20px minimum heading size
     or either of the Back and History touch targets. */
- body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] .ca-sheet-head{grid-template-columns:44px minmax(0,1fr) 56px;gap:4px}
- body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] .ca-today-header-history{width:56px;min-width:56px}
+ body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] .ca-sheet-head{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;margin-inline:-8px}
+ body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] .ca-today-header-history{display:grid;place-items:center;width:44px;min-width:44px;padding:0}
+ body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] .ca-history-label{display:none}
+ body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] .ca-today-header-history .ca-history-icon{display:block}
  body.ap-today #loCADialog[data-ca-context="details"][data-ca-compact-details="true"] #caDialogTitle{font-size:clamp(20px,5.882vw,22px);line-height:1.25}
 }
 #loCADialog .ca-today-header-history{width:auto;min-width:60px;min-height:44px;margin:0}
+#loCADialog .ca-today-header-history .ca-history-icon{display:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #loCADialog[data-ca-context="details"] .ca-record-detail{padding:9px 3px;font-size:15px}
 #loCADialog[data-ca-context="details"] .ca-record-detail strong{line-height:1.3}
 #loCADialog[data-ca-context="details"] .ca-record-detail strong.ca-today-status{box-sizing:border-box;max-width:70%;padding:3px 10px;border:1px solid transparent;border-radius:999px;overflow-wrap:anywhere}

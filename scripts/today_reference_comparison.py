@@ -68,6 +68,7 @@ SECTIONS = {
     "agenda-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-icons-dark.png", "v1-agenda-icons-light.png"),
     "agenda-short-time": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-short-time-dark.png", "v1-agenda-short-time-light.png"),
     "agenda-category-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-category-icons-dark.png", "v1-agenda-category-icons-light.png"),
+    "agenda-routine-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-routine-icons-dark.png", "v1-agenda-routine-icons-light.png"),
     "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-rich-populated-review-dark.png", "v1-rich-populated-review-light.png"),
     "review-current": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-current-review-dark.png", "v1-current-review-light.png"),
     "review-compact-current": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-compact-dark.png", "v1-review-compact-light.png"),
@@ -122,7 +123,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-plan-duration", "timeline-accounting", "timeline-filter-reset"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-plan-duration", "timeline-accounting", "timeline-filter-reset", "agenda-routine-icons"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:

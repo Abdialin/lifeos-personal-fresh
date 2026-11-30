@@ -17,6 +17,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
+      - run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: node test_unified_analytics.cjs
       - run: node tests/plan-overview-model.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
@@ -38,6 +39,7 @@ jobs:
       - run: node tests/today-render-stability.cjs
       - run: TODAY_AGENDA_SHORT_CAPTURE=1 node tests/today-agenda-short-time.cjs
       - run: TODAY_AGENDA_CATEGORY_CAPTURE=1 node tests/today-agenda-category-icons.cjs
+      - run: TODAY_ROUTINE_ICON_CAPTURE=1 node tests/today-agenda-routine-icons.cjs
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
@@ -67,12 +69,15 @@ jobs:
             docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/today/current/v1-agenda-category-icons-*.png
             docs/design/today/current/v1-comparison-agenda-category-icons.png
+            docs/design/today/current/v1-agenda-routine-icons-*.png
+            docs/design/today/current/v1-comparison-agenda-routine-icons.png
             docs/design/today/current/v1-timeline-filter-reset-*.png
             docs/design/today/current/v1-comparison-timeline-filter-reset.png
             docs/design/today/current/v1-timeline-category-icons-*.png
             docs/design/today/current/v1-comparison-timeline-category-icons.png
             docs/design/today/current/v1-timeline-density-*.png
             docs/design/today/current/v1-tabs-*.png
+            docs/design/today/current/v1-detail-audit-*.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png
             docs/design/insights/current/v1-plan-confirmations-*.png
