@@ -1,5 +1,7 @@
 # Development status
 
+Opening Plan Calendar from Agenda now carries the selected local day into the one-day view. A synthetic regression reproduced the previous loss of date context and now checks past and future dates in both themes, the Events manager handoff, a 23-hour local day, invalid inputs and unchanged records. Plan's day conversion also retains years 1–99 rather than shifting them to the twentieth century. The Agenda gates remain partial.
+
 [Agenda checklist](design/today/current/v1-comparison-agenda-checklist-legibility.png) and [manager](design/today/current/v1-comparison-agenda-manage.png) comparisons now show completed names without strike-through, matching the reference while retaining checked states and accessible actions. Populated synthetic dark/light browser checks passed. Extra status, timer and editing controls remain, and this does not pass the full Agenda visual gate.
 
 Synthetic Agenda tests also reproduced a newer-focus steal after a task redraw and lost keyboard focus after a habit check. Both paths now preserve newer focus or restore the replaced checkbox where appropriate. The task and habit fixtures passed their existing persistence and data-integrity checks as well as the new focus assertions; the overall Agenda gates remain partial.

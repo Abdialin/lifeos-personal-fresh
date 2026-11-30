@@ -1,5 +1,7 @@
 # Testing and evidence
 
+`tests/today-agenda-date.cjs` verifies that both Agenda calendar links open the selected local day in Plan, including dark and light themes, past/future dates, a spring clock-change day, invalid targets and unchanged synthetic workspace/checkpoint. `tests/plan-calendar-dst.cjs`, `tests/plan-calendar-sticky.cjs`, and the Plan model and interaction tests cover existing calendar behavior after the shared date handoff.
+
 `tests/today-task-identity.cjs` reproduces a similar focus-stealing refresh in the main Agenda, while `tests/today-agenda-habits.cjs` reproduces lost keyboard focus after a successful habit check. Both fixtures now assert that focus is restored to the saved control when appropriate, but not taken from a newer control; they retain stale, failed-save and data-preservation assertions.
 
 A synthetic Agenda management regression reproduced a delayed routine-confirmation refresh stealing focus from a newer control. `tests/today-agenda-manage.cjs` now asserts that newer focus is retained, alongside stale-save and record-preservation checks; `tests/today-scheduled-routines.cjs` continues to verify focus returns to the checkbox when no newer control has focus. This is browser evidence, not Android keyboard verification.

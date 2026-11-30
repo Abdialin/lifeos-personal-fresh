@@ -4,8 +4,8 @@
 const $=id=>root.document?.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const key=x=>{const d=new Date(x);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const day=x=>{const d=new Date(typeof x==='string'?x+'T12:00:00':x);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const key=x=>{const d=new Date(x);return String(d.getFullYear()).padStart(4,'0')+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const day=x=>{const d=new Date(typeof x==='string'?x+'T12:00:00':x);d.setHours(0,0,0,0);return d.getTime()};
 const shift=(x,n)=>{const d=new Date(day(x));d.setDate(d.getDate()+n);return d.getTime()};
 const week=x=>{const d=new Date(day(x));d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()};
 const numeric=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(+x);
@@ -194,6 +194,13 @@ function calendar(){
  const headings=target.querySelector('.pa-grid-head-scroll'),timeline=target.querySelector('.pa-grid-scroll');
  if(headings&&timeline){const sync=(a,b)=>{if(Math.abs(a.scrollLeft-b.scrollLeft)>.5)b.scrollLeft=a.scrollLeft};headings.addEventListener('scroll',()=>sync(headings,timeline),{passive:true});timeline.addEventListener('scroll',()=>sync(timeline,headings),{passive:true})}
 }
+// Navigate to an explicitly selected local day without changing saved plans.
+function selectDate(value){
+ if(typeof value!=='number'||!Number.isFinite(value))return false;
+ const selected=new Date(value),year=selected.getFullYear();
+ if(!Number.isFinite(selected.getTime())||year<1||year>9999)return false;
+ state.anchor=key(value);state.range='day';calendar();return true;
+}
 function taskEditor(id){
  const hasId=id!==undefined&&id!==null;if(hasId&&root.lifeosTaskIdentityIssue?.(id))return false;
  const original=hasId?(read().todos||[]).find(t=>t&&t.id!=null&&String(t.id)===String(id)):null;if(hasId&&!original)return false;
@@ -313,5 +320,5 @@ function init(){
  return true;
 }
 if(root.document){const boot=()=>{if(!init())root.setTimeout(boot,250)};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot,{once:true});else boot()}
-return {init,render,calendar,tasks,compare,improve,taskEditor,taskGroups,compareModel,chartScale,durationFlags,durationFlagDetail,rowsForDay,lanes,ideal,forecasts,series,seriesSignature,day,shift,week};
+return {init,render,calendar,selectDate,tasks,compare,improve,taskEditor,taskGroups,compareModel,chartScale,durationFlags,durationFlagDetail,rowsForDay,lanes,ideal,forecasts,series,seriesSignature,day,shift,week};
 });

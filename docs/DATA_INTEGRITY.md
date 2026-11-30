@@ -1,5 +1,7 @@
 # Data integrity
 
+Agenda's Calendar handoff changes the visible Plan date only; it neither edits schedules nor creates activity or task records. Invalid dates are rejected without changing the view.
+
 Agenda management reads the existing task list and selected-day commitments and routine occurrences. Filters and incremental loading do not write records. Task completion and routine confirmation call the same revision-checked checkpoint bridges as Agenda; ambiguous identifiers and stale or failed actions are not silently changed. Routine confirmation records an explicit outcome and does not add tracked time. Unverified commitments remain unverified.
 
 Today’s read-only day model associates each interval with its actual input record, even when legacy or transient identifiers collide. Its category, status and precision are not borrowed from the first matching identifier. The shared analytics engine can provide a call-local source position for this purpose; it is neither a stable identifier nor persisted or exposed in the Today snapshot. If that association is unavailable, Today fails closed instead of guessing. This does not repair or delete ambiguous historical records; actions on them remain guarded.

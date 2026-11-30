@@ -4,6 +4,7 @@ global.LifeOSUnifiedAnalytics=require('../lifeos_unified_analytics.js');
 global.LifeOSPersonalPlanner=require('../personal_predictive_planner.js');
 const api=require('../personal_plan_concept_a.js');
 const t=s=>new Date(s).getTime(),now=t('2026-11-26T16:00:00');
+const earlyDay=new Date(api.day('0099-02-17'));assert.equal(earlyDay.getFullYear(),99,'Local dates must not shift years 1–99 into the twentieth century');assert.equal(earlyDay.getMonth(),1);assert.equal(earlyDay.getDate(),17);
 const tasks=api.taskGroups([
  {id:'late',name:'Late',due:'2026-11-25'},
  {id:'late-today',name:'Past deadline',due:'2026-11-26',dueTime:'12:00'},
