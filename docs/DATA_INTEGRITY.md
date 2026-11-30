@@ -1,5 +1,7 @@
 # Data integrity
 
+Agenda's current-plan Running or Paused label requires a unique forward plan/activity link validated by the shared link index, and a matching active timer with the same state. Missing, shared, conflicting or unavailable link evidence is displayed for review; a reverse-only reference does not establish the association. This is a read-only presentation check and does not change activities, plans, history or their timestamps.
+
 The check icon in Agenda's expanded commitments list reflects an existing, uniquely identified record marked completed. It is decorative; the accompanying status remains explicit. A stale confirmation, an unverified plan or a future plan is not assigned a completion icon merely because it lacks a recorded activity. Viewing the list makes no writes.
 
 Plan's weekly habit total is read-only and becomes unavailable when definition identities, relevant completed checks, dates or stored collections cannot be validated. A completed check must refer to one definition, have a unique check ID and be the sole check for that habit and day. Historical check IDs are considered when finding collisions. This does not repair, overwrite or delete any record; the Plan summary asks for review instead of certifying an ambiguous total.

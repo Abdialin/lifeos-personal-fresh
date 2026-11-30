@@ -200,6 +200,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+A synthetic forced redraw reproduced an incorrect Running label when activity-link evidence was ambiguous. Agenda now validates the link before associating a current commitment with a live timer and displays a review state when validation fails. [Dark](../../design/today/current/v1-agenda-active-link-review-dark.png) · [light](../../design/today/current/v1-agenda-active-link-review-light.png) show the transient duplicate-read case; valid running, paused and early-start associations remain available. Local regression checks preserve original records. No full Agenda gate is newly passed.
+
 The [routine-marker comparison](../../design/today/current/v1-comparison-agenda-routine-markers.png) adds the reference's circular routine controls without changing checkbox semantics or the guarded save. Synthetic dark/light, fallback-font, reduced-height, keyboard, undo and persistence checks passed. It does not resolve the broader Agenda density or functional criteria, and no gate is newly passed.
 
 The [expanded Agenda comparison](../../design/today/current/v1-comparison-agenda-completion-indicators.png) adds a circled check to saved completed commitments without marking unverified or stale plans complete. Synthetic tests cover both themes, responsive targets, keyboard access and unchanged records. The remaining composition and density differences keep the visual gate Partial; no additional full gate is passed.

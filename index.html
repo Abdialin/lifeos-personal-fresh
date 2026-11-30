@@ -6956,9 +6956,21 @@ function render(force=false){
  }
  if(free&&day!==2&&cursor<journeyEnd)journeyHtml+=gap(cursor,journeyEnd);
  const unscheduledToggle=day===2?'':'<label class="ap-v1-unscheduled-toggle"><input type="checkbox" data-ap-live-free '+(free?'checked':'')+'> Show unscheduled windows</label>';
- const activeForPlan=x=>x.sessionId==null?null:active.find(a=>String(a.id)===String(x.sessionId));
+ // A matching identifier alone is not sufficient: another plan or activity
+ // may share it, or a reverse reference may point elsewhere. Use the same
+ // read-only link index as the confirmed-plan summaries before showing a live
+ // association, and report unavailable evidence without changing records.
+ const activePlanLink=x=>{
+  if(x.sessionId==null||x.sessionId==='')return {activity:null,review:false};
+  let link;try{link=linkIndex?.inspect(x)}catch(_){return {activity:null,review:true}}
+  if(link?.status!=='linked'||!link.session)return {activity:null,review:true};
+  const matches=active.filter(a=>String(a.id)===String(link.session.id));
+  if(matches.length>1||(['running','paused'].includes(link.session.status)&&matches.length!==1)||matches.length===1&&matches[0].status!==link.session.status)return {activity:null,review:true};
+  return {activity:matches[0]||null,review:false};
+ };
+ const activeForPlan=x=>activePlanLink(x).activity;
  const currentPlan=d.plans.filter(x=>['planned','started'].includes(x.status)&&x.startAt<d.end&&x.endAt>d.at&&(x.startAt<=d.at||activeForPlan(x))).sort((a,b)=>Number(!!activeForPlan(b))-Number(!!activeForPlan(a))||a.startAt-b.startAt)[0];
- const currentActivity=currentPlan&&activeForPlan(currentPlan),currentDescription=currentPlan?((currentActivity?(currentActivity.status==='paused'?'Paused':'Running')+' · scheduled ':'Scheduled now · unverified · ')+planningRange(currentPlan.startAt,currentPlan.endAt)):'';
+ const currentLink=currentPlan?activePlanLink(currentPlan):null,currentActivity=currentLink?.activity,currentDescription=currentPlan?((currentActivity?(currentActivity.status==='paused'?'Paused':'Running')+' · scheduled ':currentLink.review?'Scheduled now · link needs review · ':'Scheduled now · unverified · ')+planningRange(currentPlan.startAt,currentPlan.endAt)):'';
  const calendarGlyph='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h4"/></svg>';
  const agendaCommitment=(plan,description,countdown=false,markedCompleted=false)=>{
   const indicator=markedCompleted?'<svg class="ap-v1-commitment-status" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>':'';

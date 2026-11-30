@@ -2,6 +2,8 @@
 
 The supplied design screenshots are targets, with illustrative numbers. Current captures use a synthetic, network-intercepted fixture at 393×780; fixed navigation and timer overlays appear at viewport coordinates in full-page captures. They are browser evidence, not Android device screenshots or visual approval.
 
+Agenda's current-commitment [dark](current/v1-agenda-active-link-review-dark.png) and [light](current/v1-agenda-active-link-review-light.png) captures show the exceptional “link needs review” state for a transient duplicate read. The reference has no equivalent warning. The timer remains separately visible, and the view neither asserts nor changes the plan/activity link.
+
 The [scrolled routine comparison](current/v1-comparison-agenda-routine-markers.png) uses the reference's circular confirmation controls for routine rows, while retaining their real checkbox state and the existing status and details controls. The reference shows fewer rows and no timer or explicit status descriptions; the full Agenda composition remains different.
 
 The [expanded-commitments comparison](current/v1-comparison-agenda-completion-indicators.png) adds the reference's circled check to uniquely identified commitments already marked completed. Unverified and stale states retain explanatory text without a check. The synthetic fixture shows the expanded list; status text, live controls, task actions and overall density differ from the reference. This does not pass Agenda's visual gate.
