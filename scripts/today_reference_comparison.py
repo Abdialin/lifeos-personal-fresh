@@ -28,6 +28,8 @@ SECTIONS = {
     "overview-ring": ("reference/Overview.png", None, "v1-overview-ring-dark.png", "v1-overview-ring-light.png"),
     "overview-density": ("reference/Overview.png", None, "v1-overview-density-dark.png", "v1-overview-density-light.png"),
     "overview-arc": ("reference/Overview.png", None, "v1-overview-arc-dark.png", "v1-overview-arc-light.png"),
+    "overview-glance": ("reference/Overview.png", None, "v1-overview-glance-dark.png", "v1-overview-glance-light.png"),
+    "overview-glance-live": ("reference/Overview.png", None, "v1-overview-glance-live-dark.png", "v1-overview-glance-live-light.png"),
     "overview-current": ("reference/Overview.png", None, "v1-current-overview-dark.png", "v1-current-overview-light.png"),
     "overview-shell": ("reference/Overview.png", None, "v1-shell-compact-overview-dark.png", "v1-shell-compact-overview-light.png"),
     "timeline-font": ("reference/Timeline.png", None, "v1-timeline-font-dark.png", "v1-timeline-font-light.png"),

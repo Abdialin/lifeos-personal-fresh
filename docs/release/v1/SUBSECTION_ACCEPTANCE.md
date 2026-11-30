@@ -38,6 +38,8 @@ The [Timeline label comparison](../../design/today/current/v1-comparison-timelin
 
 The [Review comparison](../../design/today/current/v1-comparison-review-inline-gap.png) groups the existing gap action with its factual takeaway. Its synthetic checks cover populated, two-takeaway and fully covered states, both themes, unobstructed touch/keyboard access and unchanged records. The complete Review gates remain partial.
 
+The [Overview no-running-timer comparison](../../design/today/current/v1-comparison-overview-glance.png) and [populated running-timer comparison](../../design/today/current/v1-comparison-overview-glance-live.png) show neutral icons for real glance facts and a compact empty state with the existing Track action. Browser checks cover long durations, alternate fonts, light/dark contrast, touch targets, keyboard navigation and unchanged records. Quick actions and other reference details remain below the initial viewport; the Overview gates remain partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
