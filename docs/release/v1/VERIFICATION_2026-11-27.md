@@ -20,6 +20,8 @@ No mockup percentages or claims of success have been substituted for missing rec
 
 ## Later isolated verification
 
+A new midnight assertion reproduced an unhelpful “No unlogged interval detected” message in the Review action area when no day time had elapsed. The local correction says “No elapsed time yet.” The synthetic 23/24/25-hour boundary, overnight timer, first-second, short-gap, Review action and V250 tests passed; GitHub and native-device verification of this follow-up remain pending.
+
 After the recurring routine-focus failure, a targeted local fixture reproduced removal of the clicked My Life day control. Updating the selected day in place and skipping unchanged refreshes passes the new node-identity and focus checks, the existing My Life navigation tests, cross-section integrity and twelve isolated historical reruns. Changed synthetic evidence still updates. This is a possible explanation, not proof of the full-suite intermittent; the follow-up GitHub diagnostic is required.
 
 The [focused workflow on `7190da8`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46428366713) passed the recovery-mirror regression and Today focused checks; its full browser run must be checked separately. The [UI diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46428406204) was non-gating and reported **7 failures and 21 errors**: the extra failure was the previously intermittent My Life routine-day focus assertion. See the [triage](HISTORICAL_DIAGNOSTIC_TRIAGE.md); the green workflow does not pass that diagnostic.

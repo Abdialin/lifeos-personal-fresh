@@ -198,6 +198,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+The Review action area now distinguishes a day with zero elapsed time at midnight. Synthetic normal, 23-hour and 25-hour boundary tests and [dark](../../design/today/current/v1-midnight-advice-dark.png) / [light](../../design/today/current/v1-midnight-advice-light.png) browser captures cover this exception; the overall Review gates remain partial.
+
 The separate non-gating historical diagnostic again lost My Life routine-day focus. A deterministic synthetic test showed a clicked day was previously replaced; the follow-up keeps it attached for unchanged evidence and still refreshes changed records. Twelve isolated historical reruns passed locally, but the intermittent full-suite cause and My Life acceptance remain open.
 
 The [Review action comparison](../../design/today/current/v1-comparison-review-action-priority.png) places existing record-based actions after the takeaways; [dense categories](../../design/today/current/v1-comparison-review-compact-current.png) still push further content below the viewport. Local gap, Plan navigation, history, overlap and average tests passed; this does not pass the remaining Review gates.

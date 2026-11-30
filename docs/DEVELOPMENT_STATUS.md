@@ -2,6 +2,8 @@
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+At the exact start of a local day, Review’s action area now says no time has elapsed instead of implying an elapsed recording review. Synthetic normal and daylight-saving boundary tests cover the transition and an overnight timer. [Dark](design/today/current/v1-midnight-advice-dark.png) · [light](design/today/current/v1-midnight-advice-light.png) are browser exception states; no additional acceptance gate is passed.
+
 The intermittent My Life routine-day focus diagnostic recurred in the non-gating `7190da8` UI run. A local regression reproduced a concrete related hazard: day selection replaced the focused button. The browser now updates the day in place and avoids unchanged dashboard replacements; changed evidence still refreshes. Twelve individual historical reruns and targeted current-interface tests passed locally. The exact cause of the full-suite intermittent remains unproven, and no My Life acceptance gate is passed.
 
 Review brings existing evidence-based actions immediately after Key takeaways; completeness, unknown-gap and overlap details remain below. [Two-category](design/today/current/v1-comparison-review-action-priority.png) and [dense](design/today/current/v1-comparison-review-compact-current.png) synthetic browser comparisons show the effect. Gap boundaries, Plan Compare navigation, both themes and existing Review regressions were checked locally. More categories and smaller screens still scroll; the Review development gates remain partial.
