@@ -132,6 +132,10 @@ Targeted synthetic browser evidence: a one-sided activity-to-plan reference rema
 
 Targeted synthetic browser verification: Overview no longer rounds a positive sub-minute day-boundary value or additional overlap to `0m`. Live text updates preserve focused controls, and 23-, 24- and 25-hour local days and a 200-millisecond overlap retain their raw accounting. Broader Overview visual, functional and browser gates remain partial.
 
+### Agenda management
+
+The [Tasks comparison](../../design/today/current/v1-comparison-agenda-manage.png) now follows the board's management screen with task filters and direct existing actions. Events and approved routine occurrences use the selected local day; the source board depicts their tabs but not separate body layouts. Synthetic browser checks cover recorded task and routine mutations, stale/failed saves, 45-task loading, empty states, keyboard, timer and scheduled-prompt clearance, other-section handoffs and reload. The full Agenda gates and native review remain open.
+
 ### Agenda short-time and browser-prompt behavior
 
 Targeted local browser coverage: short commitments and unscheduled windows show positive seconds, the next commitment and current window update without replacing focused controls on each tick, and scheduled states refresh at the boundary. Repeated local hours are labeled. The existing browser activation prompt shows seconds when needed, refreshes at an approaching start/end and rejects an expired Start action; no plan or activity is changed by viewing. Broader Agenda design and native-notification verification remain open.

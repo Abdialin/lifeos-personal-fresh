@@ -135,6 +135,7 @@ jobs:
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 TODAY_AGENDA_TASKS_CAPTURE=1 node tests/today-agenda-coverage.cjs
       - run: TODAY_AGENDA_DATE_CAPTURE=1 node tests/today-agenda-date.cjs
+      - run: TODAY_AGENDA_MANAGE_CAPTURE=1 node tests/today-agenda-manage.cjs
       - run: TODAY_AGENDA_CURRENT_CAPTURE=1 node tests/today-agenda-current.cjs
       - run: TODAY_AGENDA_ALL_CAPTURE=1 node tests/today-agenda-commitments.cjs
       - run: TODAY_START_PLAN_CAPTURE=1 TODAY_ACTION_FEEDBACK_CAPTURE=1 node tests/today-start-plan-consent.cjs
@@ -415,6 +416,8 @@ jobs:
             docs/design/today/current/v1-agenda-short-time-*.png
             docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/today/current/v1-agenda-category-icons-*.png
+            docs/design/today/current/v1-agenda-manage-*.png
+            docs/design/today/current/v1-comparison-agenda-manage.png
             docs/design/today/current/v1-comparison-agenda-category-icons.png
             docs/design/today/current/v1-timeline-clock-change-*.png
             docs/design/today/current/v1-timeline-narrow-clock-*.png
