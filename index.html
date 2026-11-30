@@ -6665,6 +6665,10 @@ function render(force=false){
   else{note.textContent='Isolated Preview · test records only';note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);if(noteMode==='seed'){const b=document.createElement('button');b.textContent='Load synthetic test records';b.onclick=()=>{if(confirm('Add synthetic records to this empty Preview?')&&window.lifeosSeedTodayPreview())render(true)};note.append(' ',b)}}
   previewNoteMode=noteMode;
  }
+ // The Overview drill-down hides the ordinary header. Update its compact
+ // Preview badge in place when the viewport changes, preserving focused
+ // controls and any other Today state instead of redrawing the whole page.
+ if(quickActionsOpen){const header=root.querySelector('#apQuickHeading')?.parentElement,badge=header?.querySelector('.ap-v1-daily-preview');if(header&&preview&&noteMode==='compact'&&!badge){const label=document.createElement('span');label.className='ap-v1-daily-preview';label.textContent='Test Preview';header.append(label)}else if(badge&&(!preview||noteMode!=='compact'))badge.remove()}
  root.dataset.apDataMode='live';
  if(timelineDayAt!==null&&timelineDayAt>=d.start)timelineDayAt=null;
  if(agendaDayAt!==null&&agendaDayAt===d.start)agendaDayAt=null;
@@ -6844,7 +6848,7 @@ function render(force=false){
  // Its facts use the same saved evidence as Overview and never infer missed plans.
  let quickScreen='';
  if(quickActionsOpen){
-  const badge=location.hostname==='lifeos-today-aplus-preview.onrender.com'?'<span class="ap-v1-daily-preview">Test Preview</span>':'';
+  const badge=location.hostname==='lifeos-today-aplus-preview.onrender.com'&&noteMode==='compact'?'<span class="ap-v1-daily-preview">Test Preview</span>':'';
   const button=(label,attr,glyph)=>'<button type="button" '+attr+'>'+quickGlyph(glyph)+'<strong>'+label+'</strong></button>';
   const actionButtons=button('Start tracking','data-ap-live-nav="tracking"','<path d="m8 5 11 7-11 7z"/>')+button('Add activity','data-ap-live-quick="past"','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-6 3v5m-2.5-2.5h5"/>')+button('Add task','data-ap-live-quick="task"','<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>')+button('Add event','data-ap-live-quick="plan"','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>')+button('Log routine','data-ap-live-quick="routine"','<path d="M20 7a8 8 0 0 0-14-2L3 8m0-4v4h4M4 17a8 8 0 0 0 14 2l3-3m0 4v-4h-4"/>')+button('Quick note','data-ap-live-quick="note"','<path d="M5 3h11l3 3v15H5zM15 3v4h4M8 12h8M8 16h6"/>');
   const planIssue=ambiguousPlanLinks>0||todayPlans.some(x=>!uniquePlan(x));
