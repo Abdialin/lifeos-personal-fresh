@@ -14,11 +14,12 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
   const {context,page,errors}=await open(true);try{
    const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
    const note=page.locator('#todayAPlus .ap-note');assert.equal(await note.locator('xpath=..').getAttribute('class'),'ap-header-meta','The compact populated Preview indicator belongs in the Today header');assert((await note.innerText()).includes('Test Preview'));assert((await note.textContent()).includes('Isolated Preview · test records only'));
+   const fullDate=await page.locator('#apDate .ap-v1-sr-only').textContent();assert(fullDate.includes('Thursday')&&fullDate.includes('26 November'),'The compact date retains the full weekday and month for assistive technology');
    for(const theme of ['dark','light']){
     if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
-    for(const width of [320,360,375,393,412]){
+    for(const width of [320,345,360,374,375,384,393,412]){
      await page.setViewportSize({width,height:780});
-     await page.waitForFunction(w=>{const note=document.querySelector('#todayAPlus .ap-note');return w>=375?note.parentElement.classList.contains('ap-header-meta'):note.parentElement.id==='todayAPlus'},width);
+     await page.waitForFunction(w=>{const note=document.querySelector('#todayAPlus .ap-note');return w>=360?note.parentElement.classList.contains('ap-header-meta'):note.parentElement.id==='todayAPlus'},width);
      await page.evaluate(()=>window.scrollTo(0,0));
      for(const font of ['','Arial, sans-serif','monospace']){
       await page.locator('#todayAPlus').evaluate((node,value)=>node.style.fontFamily=value,font);
@@ -28,12 +29,16 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
        assert.equal(await page.locator('#apTab'+index).getAttribute('aria-selected'),'true');
        const layout=await page.evaluate(()=>{
         const rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}}, title=document.querySelector('#todayAPlus .ap-header h2'), note=document.querySelector('#todayAPlus .ap-note'), date=document.getElementById('apDate'), clock=document.getElementById('apClock'), theme=document.querySelector('#todayAPlus .ap-header button'), header=document.querySelector('#todayAPlus .ap-header');
-        return {title:rect(title),note:rect(note),date:rect(date),clock:rect(clock),theme:rect(theme),header:rect(header),titleClipped:title.scrollWidth>title.clientWidth+1,dateClipped:date.scrollWidth>date.clientWidth+1,noteClipped:note.scrollWidth>note.clientWidth+1,clockClipped:clock.scrollWidth>clock.clientWidth+1,overflow:document.documentElement.scrollWidth>innerWidth+1};
+        return {title:rect(title),titleFont:parseFloat(getComputedStyle(title).fontSize),note:rect(note),date:rect(date),clock:rect(clock),theme:rect(theme),header:rect(header),titleClipped:title.scrollWidth>title.clientWidth+1,dateClipped:date.scrollWidth>date.clientWidth+1,noteClipped:note.scrollWidth>note.clientWidth+1,clockClipped:clock.scrollWidth>clock.clientWidth+1,overflow:document.documentElement.scrollWidth>innerWidth+1};
        });
        const overlaps=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
        const pairs=[[layout.title,layout.date],[layout.title,layout.clock],[layout.title,layout.theme],[layout.date,layout.clock],[layout.date,layout.theme],[layout.clock,layout.theme]];
-       if(width>=375)pairs.push([layout.title,layout.note],[layout.date,layout.note],[layout.clock,layout.note],[layout.theme,layout.note]);
+       if(width>=360)pairs.push([layout.title,layout.note],[layout.date,layout.note],[layout.clock,layout.note],[layout.theme,layout.note]);
+       if(width>=360)assert(await page.locator('#todayAPlus .ap-header-section').evaluate(node=>getComputedStyle(node).position!=='absolute'),'The selected subsection remains visibly named when space permits');
+       if(width>=360)assert(layout.titleFont>=18&&layout.title.height<=layout.titleFont*1.3&&Math.max(layout.date.top,layout.note.top,layout.clock.top)<Math.min(layout.date.bottom,layout.note.bottom,layout.clock.bottom),'The title and date/Preview/clock each fit on one readable line: '+JSON.stringify({theme,width,font,name,layout}));
        assert(!layout.overflow&&!layout.titleClipped&&!layout.dateClipped&&!layout.noteClipped&&!layout.clockClipped&&pairs.every(([a,b])=>!overlaps(a,b)),'Header text must remain readable and non-overlapping: '+JSON.stringify({theme,width,font,name,layout}));
+       assert.equal(await page.locator('#apDate > [aria-hidden="true"]:visible').count(),1,'Exactly one visual date variant is shown');
+       if(process.env.TODAY_NARROW_HEADER_CAPTURE&&width===360&&!font){await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-narrow-header-'+name.toLowerCase()+'-'+theme+'.png'})}
       }
       for(const selector of ['.ap-notifications','.ap-compact-brand button:not(.ap-notifications)']){
        const g=await page.locator(selector).evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {width:r.width,height:r.height,hit:hit===node||node.contains(hit)}});
@@ -59,13 +64,15 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
    const before=await normal.page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace()));
    for(const theme of ['dark','light']){
     if(theme==='light')await normal.page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
-    for(const width of [320,393,768,1280]){
+    for(const width of [320,360,375,393,768,1280]){
      await normal.page.setViewportSize({width,height:780});
      for(const [index,name] of ['Overview','Timeline','Agenda','Review'].entries()){
       await normal.page.locator('#apTab'+index).evaluate(node=>node.click());
       assert.equal(await normal.page.getByRole('heading',{name:'Today – '+name}).count(),1);
-      const layout=await normal.page.evaluate(()=>{const title=document.querySelector('#todayAPlus .ap-header h2'),date=document.getElementById('apDate'),clock=document.getElementById('apClock');return {titleClipped:title.scrollWidth>title.clientWidth+1,dateClipped:date.scrollWidth>date.clientWidth+1,clockClipped:clock.scrollWidth>clock.clientWidth+1,overflow:document.documentElement.scrollWidth>innerWidth+1}});
+      const layout=await normal.page.evaluate(()=>{const title=document.querySelector('#todayAPlus .ap-header h2'),date=document.getElementById('apDate'),clock=document.getElementById('apClock');return {titleHeight:title.getBoundingClientRect().height,titleFont:parseFloat(getComputedStyle(title).fontSize),titleClipped:title.scrollWidth>title.clientWidth+1,dateClipped:date.scrollWidth>date.clientWidth+1,clockClipped:clock.scrollWidth>clock.clientWidth+1,overflow:document.documentElement.scrollWidth>innerWidth+1}});
       assert(!layout.titleClipped&&!layout.dateClipped&&!layout.clockClipped&&!layout.overflow,'The heading and clock remain readable on the normal origin: '+JSON.stringify({theme,width,name,layout}));
+      assert.equal(await normal.page.locator('#apDate > [aria-hidden="true"]:visible').count(),1,'Exactly one visual date variant is shown at each width');
+      if(width>=360&&width<=750)assert(layout.titleFont>=18&&layout.titleHeight<=layout.titleFont*1.3,'The full subsection heading also stays on one line on the normal origin: '+JSON.stringify({theme,width,name,layout}));
      }
     }
    }

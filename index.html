@@ -6340,7 +6340,7 @@ body.ap-today:has(#todayAPlus.ap-light) .ap-compact-brand button{background:#e0f
 </style><style id="ap-v1-agenda-commitment-polish">#todayAPlus .ap-v1-unscheduled-toggle{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--ap-muted)}#todayAPlus .ap-v1-unscheduled-toggle input{width:18px;height:18px;accent-color:var(--ap-accent)}</style><script id="ap-live-integration">
 (function(){
 const root=document.getElementById('todayAPlus');if(!root)return;
-const note=root.querySelector('.ap-note'),demo=new URLSearchParams(location.search).get('todayDemo')==='1',compactNoteMedia=window.matchMedia('(min-width:375px) and (max-width:750px)');let previewNoteMode=null;
+const note=root.querySelector('.ap-note'),demo=new URLSearchParams(location.search).get('todayDemo')==='1',compactNoteMedia=window.matchMedia('(min-width:360px) and (max-width:750px)');let previewNoteMode=null;
 root.addEventListener('toggle',e=>{const summary=e.target.querySelector(':scope > summary');if(summary&&/^(Show|Hide) /.test(summary.textContent))summary.textContent=summary.textContent.replace(/^(Show|Hide) /,e.target.open?'Hide ':'Show ')},true);
 if(demo)return;
 if(compactNoteMedia.addEventListener)compactNoteMedia.addEventListener('change',()=>render());else compactNoteMedia.addListener?.(()=>render());
@@ -6515,7 +6515,7 @@ function render(force=false){
  root.dataset.apDataMode='live';
  if(timelineDayAt!==null&&timelineDayAt>=d.start)timelineDayAt=null;
  if(agendaDayAt!==null&&agendaDayAt===d.start)agendaDayAt=null;
- const currentDate=new Date(d.at),longDate=currentDate.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),shortDate=currentDate.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});document.getElementById('apDate').innerHTML='<span aria-hidden="true">'+esc(shortDate)+'</span><span class="ap-v1-sr-only">'+esc(longDate)+'</span>';document.getElementById('apClock').textContent=clock(d.at);
+ const currentDate=new Date(d.at),longDate=currentDate.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),shortDate=currentDate.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),narrowDate=currentDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'});document.getElementById('apDate').innerHTML='<span class="ap-date-wide" aria-hidden="true">'+esc(shortDate)+'</span><span class="ap-date-narrow" aria-hidden="true">'+esc(narrowDate)+'</span><span class="ap-v1-sr-only">'+esc(longDate)+'</span>';document.getElementById('apClock').textContent=clock(d.at);
  const raw=d.metrics, m=raw,p=pct(raw.unique,raw.dayLength),q=pct(raw.unique,raw.elapsed),elapsed=pct(raw.elapsed,raw.dayLength),active=d.active,first=active[0],future=d.plans.filter(x=>x.startAt>d.at&&x.status==='planned'&&!x.sessionId),next=future[0],tasks=d.todos.filter(x=>!x.done).sort((a,b)=>(b.priority==='high')-(a.priority==='high')||String(a.due||'9999').localeCompare(String(b.due||'9999'))),longest=d.gaps.reduce((a,b)=>!a||b.b-b.a>a.b-a.a?b:a,null);
  const nextDescription=next?(new Date(next.startAt).toLocaleDateString('sv-SE')!==currentDate.toLocaleDateString('sv-SE')?new Date(next.startAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ':'')+planningRange(next.startAt,next.endAt)+' · In '+displayDuration(next.startAt-d.at):'';
  const timelineSnapshot=timelineDayAt!==null?window.lifeosTodayAPlusSnapshot(Date.now(),timelineDayAt):d;
@@ -7000,6 +7000,7 @@ body.ap-preview-viewport #loCADialog .ca-sheet,body.ap-preview-viewport #loTrack
 body.ap-preview-viewport.ap-keyboard #lifeosNavigation,body.ap-preview-viewport:has(#loCADialog:not([hidden])) #lifeosNavigation{visibility:hidden!important;pointer-events:none!important}
 }
 </style><script id="ap-v249-shell-script">(()=>{if(location.hostname!=='lifeos-today-aplus-preview.onrender.com')return;const b=document.body,n=document.getElementById('lifeosNavigation');let pending=false;function sync(){pending=false;const v=window.visualViewport,h=v?.height||innerHeight,y=v?.offsetTop||0;const nh=n?.offsetHeight||Number.parseFloat(b.style.getPropertyValue('--ap-nav-height'))||80;b.style.setProperty('--ap-visible-height',h+'px');b.style.setProperty('--ap-vv-top',y+'px');b.style.setProperty('--ap-nav-top',Math.max(0,y+h-nh)+'px');window.dispatchEvent(new Event('lifeos-preview-nav-positioned'));}function queue(){if(!pending){pending=true;requestAnimationFrame(sync)}}window.addEventListener('resize',queue);window.visualViewport?.addEventListener('resize',queue);window.visualViewport?.addEventListener('scroll',queue);if(n)new ResizeObserver(queue).observe(n);document.addEventListener('focusin',e=>{queue();const target=e.target;if(target.matches('input,textarea,select')&&target.closest('#loCADialog,#loTrackLauncherOverlay'))setTimeout(()=>{if(!target.isConnected||document.activeElement!==target)return;queue();target.scrollIntoView({block:'nearest',inline:'nearest'})},350)});sync()})();</script><style id="today-release-v1-layout">
+body.ap-today #todayAPlus #apDate .ap-date-narrow{display:none}
 /* Match the Today reference's continuous tab rail while keeping full-size targets. */
 body.ap-today #todayAPlus .ap-tabs{border-radius:999px;box-shadow:inset 0 0 0 1px #1a6269}
 body.ap-today #todayAPlus.ap-light .ap-tabs{box-shadow:inset 0 0 0 1px #a9c9c5}
@@ -7320,6 +7321,9 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today #todayAPlus .ap-v1-progress-row strong{grid-area:value}
  body.ap-today #todayAPlus .ap-v1-progress-row svg{display:none}
 }
+/* Restore the reference's category icons where the narrow two-line progress
+   layout has sufficient horizontal room, while keeping the 320px fallback. */
+@media(min-width:345px) and (max-width:375px){body.ap-today #todayAPlus .ap-v1-progress-row svg{display:block}}
 </style><style id="today-v1-compact-shell">
 /* Keep Today title, clock and global actions in one mobile row. The full
    header returns when settings are expanded; no action is removed. */
@@ -7340,11 +7344,13 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today #todayAPlus .ap-header{padding-right:100px;gap:4px}
  body.ap-today #todayAPlus .ap-header>div{min-width:0;flex:1}
  body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{box-sizing:border-box;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:11px;line-height:1.2;white-space:nowrap}
+ @media(min-width:360px) and (max-width:384px){body.ap-today #todayAPlus #apDate .ap-date-wide{display:none}body.ap-today #todayAPlus #apDate .ap-date-narrow{display:inline}}
  body.ap-today #todayAPlus .ap-header h2{font-size:22px;line-height:1.1}
+ @media(min-width:360px) and (max-width:374px){body.ap-today #todayAPlus .ap-header h2{font-size:18px;line-height:1.2}}
  @media(min-width:375px){body.ap-today #todayAPlus .ap-header h2{font-size:19px;line-height:1.15;overflow-wrap:anywhere}}
  /* On narrow screens the selected tab remains visible; retain the full
     heading for assistive technology without crowding the global actions. */
- @media(max-width:374px){body.ap-today #todayAPlus .ap-header-section{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
+ @media(max-width:359px){body.ap-today #todayAPlus .ap-header-section{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
  body.ap-today #todayAPlus .ap-header small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.ap-today #todayAPlus .ap-header strong{font-size:14px}
  /* The day ring already labels the metric. Keep its heading for assistive
