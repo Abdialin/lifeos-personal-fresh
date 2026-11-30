@@ -24,6 +24,12 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
      assert(state.panel.left>=state.card.left&&state.panel.right<=state.card.right&&state.panel.top>=state.card.top&&state.panel.bottom<=state.card.bottom,'Active panel stays within its card: '+JSON.stringify({theme,size,state}));
      assert(state.children.length===4&&state.children.every(x=>x.name&&x.width>=44&&x.height>=44&&x.left>=state.panel.left&&x.right<=state.panel.right&&x.hit),'Identity and timer controls are named, reachable and retain 44px targets: '+JSON.stringify({theme,size,state}));
      assert(state.textContrast>=4.5&&state.actionContrast>=4.5,'Timer text and primary action contrast remain readable: '+JSON.stringify({theme,size,state}));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+     for(const font of ['','Arial, sans-serif','monospace']){
+      await page.locator('#todayAPlus').evaluate((node,value)=>node.style.fontFamily=value,font);
+      const labels=await primary.evaluate(node=>{const start=node.querySelector('.ap-v1-live-start'),clock=node.querySelector('.ap-v1-live-clock'),small=clock.closest('small'),outer=node.getBoundingClientRect(),a=start.getBoundingClientRect(),b=clock.getBoundingClientRect();return {font:parseFloat(getComputedStyle(start).fontSize),startClipped:start.scrollWidth>start.clientWidth+1||start.scrollHeight>start.clientHeight+1,clockClipped:small.scrollWidth>small.clientWidth+1||small.scrollHeight>small.clientHeight+1,inside:a.left>=outer.left-1&&a.right<=outer.right+1&&a.bottom<=outer.bottom+1&&b.left>=outer.left-1&&b.right<=outer.right+1&&b.bottom<=outer.bottom+1,clock:clock.textContent,start:start.textContent}});
+      assert(labels.font>=12&&!labels.startClipped&&!labels.clockClipped&&labels.inside&&labels.start.includes('Started'),'The clock, status and start remain visible inside the activity target: '+JSON.stringify({theme,size,font,labels}));
+     }
+     await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');
     }
     await page.setViewportSize({width:393,height:780});await page.waitForFunction(()=>innerHeight===780);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     if(process.env.TODAY_ACTIVE_PANEL_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-overview-active-panel-'+status+'-'+theme+'.png'})}

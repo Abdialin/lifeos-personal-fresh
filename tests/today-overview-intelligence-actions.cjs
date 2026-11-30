@@ -16,7 +16,7 @@ const intercept=page=>page.route('**/*',route=>{const req=route.request(),url=ne
    if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
    for(const size of [{width:320,height:600},{width:360,height:650},{width:393,height:780},{width:412,height:780},{width:393,height:460}]){
     await page.setViewportSize(size);
-    for(const font of ['','Arial, sans-serif','monospace']){
+    for(const font of ['','Arial, sans-serif','monospace','DejaVu Sans, sans-serif','Liberation Sans, sans-serif','serif']){
      await page.locator('#todayAPlus').evaluate((node,value)=>node.style.fontFamily=value,font);await card.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
      await page.waitForFunction(()=>{const nav=document.getElementById('lifeosNavigation'),v=window.visualViewport;return nav&&v&&Math.abs(nav.getBoundingClientRect().bottom-(v.offsetTop+v.height))<2});
      const boxes=await card.locator('button').evaluateAll(nodes=>nodes.map(node=>{

@@ -290,3 +290,5 @@ Review now includes the reference's Day Analysis Time view with recorded categor
 Review and Day Analysis category drill-down now opens a Timeline window containing a matching activity, including historical overnight records, without replacing a suitable current window. [Browser comparison](design/today/current/v1-comparison-category-jump.png); full Today visual gates remain open.
 
 Overview now opens [Day Intelligence](design/today/current/v1-comparison-day-intelligence.png) from Key takeaways. Its linked insights use saved records and the existing guarded gap workflow; live facts update without intentionally replacing focused controls. Its local synthetic and disposable-server tests do not establish the complete Overview visual gate, hosted persistence or Android behavior.
+
+Overview's [current-activity comparison](design/today/current/v1-comparison-overview-active-panel-running.png) groups the live status and start alongside the clock while retaining the linked-plan bar and reachable controls. The complete Overview visual gate remains open.
