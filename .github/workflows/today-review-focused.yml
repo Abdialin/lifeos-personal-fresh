@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
       - run: TODAY_COMPACT_LIVE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
       - run: node tests/today-v250-volume.cjs
@@ -85,6 +85,8 @@ jobs:
           name: today-review-focused-screenshots
           path: |
             docs/design/today/current/v1-quick-actions-*.png
+            docs/design/today/current/v1-overview-quick-entry-*.png
+            docs/design/today/current/v1-comparison-overview-quick-entry*.png
             docs/design/today/current/v1-quick-note-*.png
             docs/design/today/current/v1-overview-day-metrics-rich-*.png
             docs/design/today/current/v1-agenda-active-link-review-*.png

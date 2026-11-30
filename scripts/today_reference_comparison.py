@@ -57,6 +57,8 @@ SECTIONS = {
     "overview-tabs": ("reference/Overview.png", None, "v1-tabs-overview-dark.png", "v1-tabs-overview-light.png"),
     "timeline-font": ("reference/Timeline.png", None, "v1-timeline-font-dark.png", "v1-timeline-font-light.png"),
     "overview-intelligence-actions": ("reference/Overview.png", None, "v1-overview-intelligence-actions-dark.png", "v1-overview-intelligence-actions-light.png"),
+    "overview-quick-entry": ("reference/Overview.png", None, "v1-overview-quick-entry-dark.png", "v1-overview-quick-entry-light.png"),
+    "overview-quick-entry-rich": ("reference/Overview.png", None, "v1-overview-quick-entry-rich-dark.png", "v1-overview-quick-entry-rich-light.png"),
     "overview-quick": ("reference/Overview.png", None, "v1-overview-quick-dark.png", "v1-overview-quick-light.png"),
     "timeline": ("reference/Timeline.png", None, "v1-rich-populated-timeline-dark.png", "v1-rich-populated-timeline-light.png"),
     "timeline-current": ("reference/Timeline.png", None, "v1-current-timeline-dark.png", "v1-current-timeline-light.png"),
