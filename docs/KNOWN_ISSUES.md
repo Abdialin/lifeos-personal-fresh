@@ -10,7 +10,7 @@ An intermittent browser load-order race could leave the existing Android setting
 
 ## V1 design comparisons
 
-In the isolated Preview browser, Track's light theme applies pale inactive navigation labels to a light navigation background. The issue was observed in synthetic Review screenshots and measured in the browser; other section navigation and the selected Track item use different colors. Correct the Track-specific light-theme override and verify contrast in all six sections without changing native-inset behavior.
+In the isolated Preview browser, Track's light theme previously applied pale inactive navigation labels to a light navigation background. A targeted shell override now gives those labels readable contrast; synthetic browser checks cover selected and inactive labels and icons across all six sections and both themes. The [before/after comparison](design/track/current/v1-comparison-track-navigation-light.png) is browser evidence only. Native Android colors, insets and system navigation remain unverified.
 
 The user supplied a V1 release package with individual Today Overview and Timeline targets, Track references, all five Plan targets, remaining-section references and supporting boards. They are indexed in `docs/design/release-v1/` and `docs/design/today/reference/`. Agenda and Review are represented on supporting boards rather than individual Today reference files. The original historical approval provenance remains unconfirmed. Reference availability does not establish visual or device acceptance; see `docs/design/today/COMPARISON.md` and the remaining sections’ comparisons.
 
