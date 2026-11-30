@@ -4291,7 +4291,11 @@ function routineRepairBaseline(){
  if(outbox.length||syncMeta.dirty||syncBusy||syncReady&&(syncRevision===null||syncRevision!==syncMeta.revision)||syncMeta.revision!==null&&!syncReady)throw Error('The workspace or synchronization changed, is pending, or is unconfirmed. Export a recovery backup and review synchronization; no preferences were changed.');
  const same=window.LifeOSPersistenceValidatorV70?.same;if(typeof same!=='function')throw Error('Recovery validation is unavailable. No records were changed.');
  const values=[ATOMIC_KEY,KEY,OUTBOX_KEY,SYNC_META_KEY].map(key=>localStorage.getItem(key));
- if(values[0]!==null){if(!canonicalCheckpointMatches())throw Error('The recovery checkpoint needs review. No records were changed.')}
+ const matchingMirror=(raw,current)=>{if(raw===null)return true;try{return same(JSON.parse(raw),current)}catch(_){return false}};
+ // A normal save updates compatibility mirrors too. Never overwrite one that
+ // might contain unmatched historical records or a separately saved journal.
+ if(!matchingMirror(values[2],outbox)||!matchingMirror(values[3],syncMeta))throw Error('Saved recovery copies differ and need review. No records were changed.');
+ if(values[0]!==null){if(!canonicalCheckpointMatches()||!matchingMirror(values[1],data))throw Error('The recovery checkpoint or saved copies need review. No records were changed.')}
  else{
   let saved;try{saved=JSON.parse(values[1])}catch(_){throw Error('The local workspace needs recovery review. No records were changed.')}
   if(!saved||typeof saved!=='object'||Array.isArray(saved))throw Error('The local workspace needs recovery review. No records were changed.');
@@ -7203,6 +7207,8 @@ body.ap-today #todayAPlus .ap-tabs button:focus-visible{outline-offset:-4px}
 body.ap-today #todayAPlus .ap-tabs button[aria-selected=true]:focus-visible{outline-color:#092923}
 body.ap-today #todayAPlus.ap-light .ap-tabs button[aria-selected=true]:focus-visible{outline-color:#fff}
 body.ap-today #todayAPlus .ap-v1-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+/* Keep the Overview groups distinct without large empty gutters between them. */
+body.ap-today #todayAPlus #apPage0{gap:4px}
 body.ap-today #todayAPlus .ap-v1-pair .ap-card{border:1px solid #30465b;min-width:0;align-content:start}
 body.ap-today #todayAPlus .ap-v1-pair .ap-card{gap:3px}
 body.ap-today #todayAPlus .ap-v1-pair h3{font-size:14px;line-height:1.2;overflow-wrap:normal}

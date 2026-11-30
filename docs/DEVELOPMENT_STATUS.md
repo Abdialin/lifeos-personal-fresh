@@ -2,6 +2,8 @@
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+The duplicate-preference review now also refuses unmatched saved workspace, journal or sync-metadata mirrors, which a normal save would otherwise replace. Synthetic tests preserve the exact differing bytes and verify the separate authenticated sync/conflict paths. Overview group gutters are more compact in the [running comparison](design/today/current/v1-comparison-overview-active-panel-running.png); quick actions still scroll, and no additional acceptance gate is passed.
+
 The [Overview comparison](design/today/current/v1-comparison-overview-active-panel-running.png) now keeps Key takeaways on one line at wider mobile widths, with its separate Review action and adjacent Life areas retained. Browser checks exercise fallback fonts, themes, hit targets and long clocks; quick actions still require scrolling and the visual gate remains partial.
 
 Today Agenda has an explicitly confirmed review for a limited unreferenced duplicate weekly-preference group. It refuses pending or unconfirmed sync, references and inconsistent recovery checkpoints; a rejected write rolls back and an uncertain write pauses further saves. Synthetic browser and disposable-server tests cover backup, reload and a concurrent server revision. [Dark](design/today/current/v1-routine-identity-dark.png) · [light](design/today/current/v1-routine-identity-light.png) show this exception state. Linked or otherwise unsafe duplicate identities remain unresolved, and no additional Today acceptance gate is passed.
