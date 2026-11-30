@@ -2,6 +2,8 @@
 
 Last reviewed: 29 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+The local Today header now identifies the selected subsection, as in the supplied boards, while keeping the date, clock, Preview warning and global actions. [Synthetic dark/light comparisons](design/today/COMPARISON.md) and targeted viewport, keyboard and data-preservation checks are available. Overview's quick actions and other Today content still require scrolling; all Today visual gates remain partial, and Android and user acceptance remain pending.
+
 One authenticated disposable-server workflow failed while waiting for a synthetic task update to sync; four local reruns passed and the cause is still open. The fixture now records bounded sync diagnostics on failure. See the [verification record](release/v1/VERIFICATION_2026-11-27.md) for the run and its limits.
 
 An injected exception after a timer checkpoint write reproduced a conflicting state: the checkpoint held a finished activity while the screen reported it unsaved. Timer and schedule transactions now retain uncertain candidates, pause saves and sync and show a recovery-export warning instead of blindly rolling back. [Dark](design/today/current/v1-tracking-recovery-dark.png) and [light](design/today/current/v1-tracking-recovery-light.png) synthetic captures show that exception state. Native recovery and the complete Today gates remain unverified.

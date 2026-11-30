@@ -6212,6 +6212,10 @@ body.ap-today #todayOverview,body.ap-today #todayActivityHistoryPanel,body.ap-to
 body.ap-today .wrap> :not(#todayAPlus):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosSecondaryRecoveryWarning):not(#lifeosRoutineSaveWarning):not(#lifeosTaskSaveWarning):not(#lifeosTrackingSaveWarning):not(#lo86-timer):not(header):not(script):not(style){display:none!important}
 body.ap-today .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
 #todayAPlus .ap-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#todayAPlus .ap-header-title{display:flex;flex-direction:column;align-items:stretch}
+#todayAPlus .ap-header-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0}
+#todayAPlus .ap-header-meta>*{flex:0 0 auto}
+#todayAPlus .ap-header-meta>#apClock{margin-left:auto}
 #todayAPlus h2,#todayAPlus h3,#todayAPlus p{margin:0}
 #todayAPlus small{color:var(--ap-muted)}
 #todayAPlus .ap-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--ap-card);border-radius:12px}
@@ -6230,10 +6234,10 @@ body.ap-today .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))
  const root=document.createElement('article');root.id='todayAPlus';root.setAttribute('aria-label','Today');
  const names=['Overview','Timeline','Agenda','Review'];
  const cards=[['NOW','Your day at a glance','Your day, in four parts','Next on your agenda','Your priorities','Daily intelligence'],['NOW','Daily time map','Activity distribution','Timeline intelligence','Recorded intervals'],['NEXT UP','Your upcoming journey','Needs your attention'],['Recording completeness','Daily intelligence','Unlogged intervals','Needs your attention','Improve tomorrow','Explore further']];
- root.innerHTML='<div class="ap-header"><div class="ap-header-title"><h2>Today</h2><small id="apDate"></small></div><strong id="apClock"></strong></div><div class="ap-tabs" role="tablist" aria-label="Today sections">'+names.map((n,i)=>'<button type="button" role="tab" id="apTab'+i+'" aria-controls="apPage'+i+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?'0':'-1')+'" data-ap-tab="'+i+'">'+n+'</button>').join('')+'</div><p class="ap-note">Development scaffold · visual components pending</p>'+names.map((n,i)=>'<section class="ap-page" role="tabpanel" id="apPage'+i+'" aria-labelledby="apTab'+i+'" tabindex="0" '+(i?'hidden':'')+'>'+cards[i].map(t=>'<section class="ap-card"><h3>'+t+'</h3><small>Approved component pending implementation</small></section>').join('')+'</section>').join('');
+ root.innerHTML='<div class="ap-header"><div class="ap-header-title"><h2>Today<span class="ap-header-section"> – Overview</span></h2><div class="ap-header-meta"><small id="apDate"></small><strong id="apClock"></strong></div></div></div><div class="ap-tabs" role="tablist" aria-label="Today sections">'+names.map((n,i)=>'<button type="button" role="tab" id="apTab'+i+'" aria-controls="apPage'+i+'" aria-selected="'+(i===0)+'" tabindex="'+(i===0?'0':'-1')+'" data-ap-tab="'+i+'">'+n+'</button>').join('')+'</div><p class="ap-note">Development scaffold · visual components pending</p>'+names.map((n,i)=>'<section class="ap-page" role="tabpanel" id="apPage'+i+'" aria-labelledby="apTab'+i+'" tabindex="0" '+(i?'hidden':'')+'>'+cards[i].map(t=>'<section class="ap-card"><h3>'+t+'</h3><small>Approved component pending implementation</small></section>').join('')+'</section>').join('');
  wrap.insertBefore(root,nav.nextSibling);
  function sync(){const today=nav.querySelector('[data-view="dashboard"][aria-current="page"]');document.body.classList.toggle('ap-today',!!today);}
- root.addEventListener('click',e=>{const b=e.target.closest('[data-ap-tab]');if(!b)return;const i=Number(b.dataset.apTab);if(!Number.isInteger(i)||i<0||i>=names.length)return;names.forEach((n,j)=>{const tab=document.getElementById('apTab'+j);tab.setAttribute('aria-selected',String(i===j));tab.tabIndex=i===j?0:-1;document.getElementById('apPage'+j).hidden=i!==j;});});
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-ap-tab]');if(!b)return;const i=Number(b.dataset.apTab);if(!Number.isInteger(i)||i<0||i>=names.length)return;names.forEach((n,j)=>{const tab=document.getElementById('apTab'+j);tab.setAttribute('aria-selected',String(i===j));tab.tabIndex=i===j?0:-1;document.getElementById('apPage'+j).hidden=i!==j;});root.querySelector('.ap-header-section').textContent=' – '+names[i];});
  root.addEventListener('keydown',e=>{const tab=e.target.closest('.ap-tabs [role="tab"][data-ap-tab]');if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const current=Number(tab.dataset.apTab),next=e.key==='Home'?0:e.key==='End'?names.length-1:(current+(e.key==='ArrowRight'?1:-1)+names.length)%names.length;const target=document.getElementById('apTab'+next);if(target){e.preventDefault();target.click();target.focus()}});
  function clock(){const d=new Date(2026,10,24,16,59);document.getElementById('apDate').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});document.getElementById('apClock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
  new MutationObserver(sync).observe(nav,{subtree:true,attributes:true,attributeFilter:['aria-current']});sync();clock();
@@ -6487,7 +6491,7 @@ function render(force=false){
  const preview=location.hostname==='lifeos-today-aplus-preview.onrender.com',canSeed=preview&&window.lifeosTodayPreviewCanSeed?.(),noteMode=!preview?'hidden':canSeed?'seed':compactNoteMedia.matches?'compact':'full';
  if(noteMode!==previewNoteMode){
   note.hidden=noteMode==='hidden';note.classList.toggle('ap-compact-note',noteMode==='compact');
-  if(noteMode==='compact'){note.innerHTML='<span aria-hidden="true">Test Preview</span><span class="ap-v1-sr-only">Isolated Preview · test records only</span>';note.title='Isolated Preview · test records only';const title=root.querySelector('.ap-header-title');if(note.parentElement!==title)title.append(note)}
+  if(noteMode==='compact'){note.innerHTML='<span aria-hidden="true">Test Preview</span><span class="ap-v1-sr-only">Isolated Preview · test records only</span>';note.title='Isolated Preview · test records only';const meta=root.querySelector('.ap-header-meta');if(note.parentElement!==meta)meta.insertBefore(note,document.getElementById('apClock'))}
   else{note.textContent='Isolated Preview · test records only';note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);if(noteMode==='seed'){const b=document.createElement('button');b.textContent='Load synthetic test records';b.onclick=()=>{if(confirm('Add synthetic records to this empty Preview?')&&window.lifeosSeedTodayPreview())render(true)};note.append(' ',b)}}
   previewNoteMode=noteMode;
  }
@@ -7245,11 +7249,12 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today:has(.wrap > :is(#lifeosRecoveryWarning,#lifeosSecondaryRecoveryWarning,#lifeosRoutineSaveWarning,#lifeosTaskSaveWarning,#lifeosTrackingSaveWarning)) header.top:not(.ap-menu-open){position:relative!important;top:auto!important;right:auto!important;justify-content:flex-end;margin:0 0 4px}
  body.ap-today #todayAPlus .ap-header{padding-right:100px;gap:4px}
  body.ap-today #todayAPlus .ap-header>div{min-width:0;flex:1}
- body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note){display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:5px}
- body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note)>h2{grid-column:1;grid-row:1}
- body.ap-today #todayAPlus .ap-header-title:has(.ap-compact-note)>#apDate{grid-column:1/-1;grid-row:2}
- body.ap-today #todayAPlus .ap-header-title>.ap-compact-note{grid-column:2;grid-row:1;justify-self:start;box-sizing:border-box;max-width:100%;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:11px;line-height:1.2;white-space:nowrap}
+ body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{box-sizing:border-box;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:11px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus .ap-header h2{font-size:22px;line-height:1.1}
+ @media(min-width:375px){body.ap-today #todayAPlus .ap-header h2{font-size:19px;line-height:1.15;overflow-wrap:anywhere}}
+ /* On narrow screens the selected tab remains visible; retain the full
+    heading for assistive technology without crowding the global actions. */
+ @media(max-width:374px){body.ap-today #todayAPlus .ap-header-section{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
  body.ap-today #todayAPlus .ap-header small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.ap-today #todayAPlus .ap-header strong{font-size:14px}
  /* The day ring already labels the metric. Keep its heading for assistive

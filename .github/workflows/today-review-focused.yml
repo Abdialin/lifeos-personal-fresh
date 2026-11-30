@@ -20,6 +20,7 @@ jobs:
       - run: node tests/today-daily-review-precision.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
+      - run: node tests/today-compact-preview-indicator.cjs
       - run: node tests/today-review-categories.cjs
       - uses: actions/upload-artifact@v4
         if: always()
