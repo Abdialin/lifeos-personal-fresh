@@ -6564,7 +6564,7 @@ function render(force=false){
  const liveStart=first?(()=>{const raw=first.startAt,value=typeof raw==='number'?raw:typeof raw==='string'&&raw.trim()?Number(raw):NaN,start=new Date(value),status=first.status==='paused'?'Paused':'Running';if(!Number.isFinite(start.getTime()))return '<span id="ap-v1-primary-start" class="ap-v1-live-start">'+status+' · Start unavailable</span>';const today=new Date(d.at),sameDay=start.toLocaleDateString('sv-SE')===today.toLocaleDateString('sv-SE'),date=sameDay?'':start.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(start.getFullYear()===today.getFullYear()?{}:{year:'numeric'})})+', ';return '<span id="ap-v1-primary-start" class="ap-v1-live-start">'+status+' · Started <time datetime="'+start.toISOString()+'" title="'+esc(start.toLocaleString('en-GB',{dateStyle:'full',timeStyle:'long'}))+'">'+esc(date+clock(value))+'</time></span>'})():'';
  const secondaryTimers=active.slice(1).map(a=>'<button type="button" class="ap-v1-active-detail" data-ap-detail="active" data-ap-key="'+esc(a.id)+'" data-ap-at="'+a.startAt+'"><span><strong>'+esc(a.name)+'</strong><small>'+(a.status==='paused'?'Paused':'Running')+'</small></span><b>'+liveClock(a)+'</b></button>').join('');
  const activeDisclosure=active.length>2?'<details class="ap-v1-active-more"><summary>Show '+(active.length-1)+' other timers</summary><div>'+secondaryTimers+'</div></details>':secondaryTimers;
- const nowCard='<section class="ap-card ap-now ap-v1-live-card"><div class="ap-v1-live-header"><h3>Current activity</h3>'+(first?nav(active.length>1?'All '+active.length+' timers':'View timer','tracking'):'')+'</div>'+(first?'<div class="ap-v1-live-main"><button type="button" class="ap-v1-live-row ap-v1-live-detail" data-ap-detail="active" data-ap-key="'+esc(first.id)+'" data-ap-at="'+first.startAt+'" aria-label="View details for '+esc(first.name)+' · '+(first.status==='paused'?'Paused':'Running')+'" aria-describedby="ap-v1-primary-clock ap-v1-primary-start"><span class="ap-v1-live-icon" aria-hidden="true">'+(window.lifeosTrackCategoryGlyph?.(first.category)||'◷')+'</span><span class="ap-v1-live-text"><strong>'+esc(first.name)+'</strong><small><b class="ap-v1-live-clock" id="ap-v1-primary-clock" role="timer" aria-live="off">'+liveClock(first)+'</b></small></span></button><div class="ap-v1-live-actions">'+liveAction(liveIcons[first.status==='paused'?'resume':'pause'],first.status==='paused'?'Resume':'Pause',first.status==='paused'?'resume':'pause',first)+liveAction(liveIcons.finish,'Finish','finish',first)+liveAction(liveIcons.focus,'Focus','focus',first)+'</div></div><div class="ap-v1-live-meta">'+liveStart+livePlan+'</div>'+activeDisclosure:'<div class="ap-v1-live-empty"><div><strong>No timer is running</strong><small>Ready for your next activity?</small></div><button type="button" data-ap-live-nav="tracking" aria-label="Start activity">Start <span aria-hidden="true">›</span></button></div>')+feedbackMarkup('apTodayFinishFeedback',finishFeedback)+'</section>';
+ const nowCard='<section class="ap-card ap-now ap-v1-live-card"><div class="ap-v1-live-header"><h3>Current activity</h3>'+(first?nav(active.length>1?'All '+active.length+' timers':'View timer','tracking'):'')+'</div>'+(first?'<div class="ap-v1-live-panel"><div class="ap-v1-live-main"><button type="button" class="ap-v1-live-row ap-v1-live-detail" data-ap-detail="active" data-ap-key="'+esc(first.id)+'" data-ap-at="'+first.startAt+'" aria-label="View details for '+esc(first.name)+' · '+(first.status==='paused'?'Paused':'Running')+'" aria-describedby="ap-v1-primary-clock ap-v1-primary-start"><span class="ap-v1-live-icon" aria-hidden="true">'+(window.lifeosTrackCategoryGlyph?.(first.category)||'◷')+'</span><span class="ap-v1-live-text"><strong>'+esc(first.name)+'</strong><small><b class="ap-v1-live-clock" id="ap-v1-primary-clock" role="timer" aria-live="off">'+liveClock(first)+'</b></small></span></button><div class="ap-v1-live-actions">'+liveAction(liveIcons[first.status==='paused'?'resume':'pause'],first.status==='paused'?'Resume':'Pause',first.status==='paused'?'resume':'pause',first)+liveAction(liveIcons.finish,'Finish','finish',first)+liveAction(liveIcons.focus,'Focus','focus',first)+'</div></div><div class="ap-v1-live-meta">'+liveStart+livePlan+'</div></div>'+activeDisclosure:'<div class="ap-v1-live-empty"><div><strong>No timer is running</strong><small>Ready for your next activity?</small></div><button type="button" data-ap-live-nav="tracking" aria-label="Start activity">Start <span aria-hidden="true">›</span></button></div>')+feedbackMarkup('apTodayFinishFeedback',finishFeedback)+'</section>';
  const dayDate=new Date(d.start),boundary=hour=>hour===24?d.end:new Date(dayDate.getFullYear(),dayDate.getMonth(),dayDate.getDate(),hour).getTime();
  const parts=[[6,12],[12,18],[18,24],[0,6]],partRows=parts.map(([a,b])=>{
   const left=boundary(a),right=boundary(b),groups=new Map();
@@ -6908,7 +6908,8 @@ async function finishFromToday(id){
  }catch(_){todayFinishFeedback('Finish could not be confirmed. Review the timer and recovery status.')}
  finally{
   todayFinishPending=false;
-  if(outcome?.cancelled)requestAnimationFrame(()=>{const button=[...root.querySelectorAll('[data-ap-live-action="finish"]')].find(node=>node.dataset.apLiveId===String(id));if(button?.getClientRects().length)button.focus({preventScroll:true})});
+  // A delayed frame must not move focus out of a newer action or dialog.
+  if(outcome?.cancelled)requestAnimationFrame(()=>{const active=document.activeElement;if(todayFinishPending||(active&&active!==document.body&&active!==document.documentElement))return;const button=[...root.querySelectorAll('[data-ap-live-action="finish"]')].find(node=>node.dataset.apLiveId===String(id));if(button?.getClientRects().length)button.focus({preventScroll:true})});
  }
 }
 let todayStartPlanPending=false;
@@ -6930,7 +6931,8 @@ async function startPlanFromToday(id,revision){
  }catch(_){todayStartPlanFeedback('Starting the activity could not be confirmed. Review the plan and recovery status.')}
  finally{
   todayStartPlanPending=false;
-  if(outcome?.cancelled)requestAnimationFrame(()=>{const button=[...root.querySelectorAll('[data-ap-live-action="start-plan"]')].find(node=>node.dataset.apLiveId===String(id));if(button?.getClientRects().length)button.focus({preventScroll:true})});
+  // Restore only when nothing else has acquired focus in the meantime.
+  if(outcome?.cancelled)requestAnimationFrame(()=>{const active=document.activeElement;if(todayStartPlanPending||(active&&active!==document.body&&active!==document.documentElement))return;const button=[...root.querySelectorAll('[data-ap-live-action="start-plan"]')].find(node=>node.dataset.apLiveId===String(id));if(button?.getClientRects().length)button.focus({preventScroll:true})});
  }
 }
 root.addEventListener('click',async e=>{
@@ -7034,7 +7036,7 @@ body.ap-today #todayAPlus .ap-v1-day-summary strong,body.ap-today #todayAPlus .a
 body.ap-today #todayAPlus .ap-v1-day-summary strong{font-size:13px;white-space:normal;overflow-wrap:normal}body.ap-today #todayAPlus .ap-v1-day-summary small{font-size:12px;white-space:normal;overflow-wrap:normal}
 body.ap-today #todayAPlus .ap-v1-day-indicator small{max-width:100%;text-align:center;line-height:1.2}
 body.ap-today #todayAPlus .ap-v1-day-remaining-narrow{display:none}
-body.ap-today #todayAPlus .ap-v1-live-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.ap-today #todayAPlus .ap-v1-live-header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
 body.ap-today #todayAPlus .ap-v1-live-header h3{margin:0;min-width:0}
 body.ap-today #todayAPlus .ap-v1-live-header .ap-link{min-height:44px;flex:none;font-size:12px}
 body.ap-today #todayAPlus .ap-v1-live-empty{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
@@ -7043,6 +7045,11 @@ body.ap-today #todayAPlus .ap-v1-live-empty strong{font-size:14px;line-height:1.
 body.ap-today #todayAPlus .ap-v1-live-empty small{font-size:12px;line-height:1.3;color:var(--ap-muted)}
 body.ap-today #todayAPlus .ap-v1-live-empty button{flex:none;min-width:64px;min-height:44px;padding:0 10px;border:1px solid #397982;border-radius:9px;background:var(--ap-inset);color:var(--ap-accent);font-size:13px;font-weight:700}
 body.ap-today #todayAPlus.ap-light .ap-v1-live-empty button{color:#075e4f;border-color:#9bbeb8}
+/* The inset groups the active identity, timer and controls as in the
+   approved Overview reference; the outer card remains compact on mobile. */
+body.ap-today #todayAPlus .ap-v1-live-card:has(.ap-v1-live-panel){padding:6px;gap:4px}
+body.ap-today #todayAPlus .ap-v1-live-panel{display:grid;gap:3px;min-width:0;padding:5px;border:1px solid #237d78;border-radius:11px;background:#062931}
+body.ap-today #todayAPlus.ap-light .ap-v1-live-panel{border-color:#92c8ba;background:#e8f5f0}
 body.ap-today #todayAPlus .ap-v1-live-main{display:flex;align-items:center;gap:6px;min-width:0}
 body.ap-today #todayAPlus .ap-v1-live-row{display:flex;align-items:center;gap:7px;min-width:0}
 body.ap-today #todayAPlus .ap-v1-live-detail{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
@@ -7050,6 +7057,7 @@ body.ap-today #todayAPlus .ap-v1-live-actions{display:flex;align-items:center;ga
 body.ap-today #todayAPlus .ap-v1-live-action{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;border:1px solid #42647a;border-radius:10px;background:var(--ap-inset);color:inherit;font-size:19px;line-height:1}
 body.ap-today #todayAPlus .ap-v1-live-action svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus.ap-light .ap-v1-live-action{border-color:#9bbeb8;color:#12554f}
+body.ap-today #todayAPlus :is(.ap-v1-live-action[data-ap-live-action="pause"],.ap-v1-live-action[data-ap-live-action="resume"]),body.ap-today #todayAPlus.ap-light :is(.ap-v1-live-action[data-ap-live-action="pause"],.ap-v1-live-action[data-ap-live-action="resume"]){background:#007b57;border-color:#43dfae;color:#fff}
 body.ap-today #todayAPlus .ap-v1-live-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:#166653;color:#81f4cb;font-size:24px}
 body.ap-today #todayAPlus .ap-v1-live-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-live-row>:is(div,.ap-v1-live-text){min-width:0;flex:1}

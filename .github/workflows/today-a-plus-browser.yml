@@ -77,6 +77,7 @@ jobs:
       - run: TODAY_OVERVIEW_CONCURRENT_CAPTURE=1 node tests/today-overview-concurrent.cjs
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
       - run: TODAY_LIVE_PLAN_CAPTURE=1 node tests/today-overview-live-plan.cjs
+      - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
       - run: node tests/today-overview-shortcuts.cjs
       - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
@@ -193,6 +194,8 @@ jobs:
             docs/design/today/current/v1-overview-quick-*.png
             docs/design/today/current/v1-overview-live-category-*.png
             docs/design/today/current/v1-overview-live-plan-*.png
+            docs/design/today/current/v1-overview-active-panel-*.png
+            docs/design/today/current/v1-comparison-overview-active-panel-*.png
             docs/design/today/current/v1-overview-concurrent-*.png
             docs/design/today/current/v1-comparison-overview-concurrent.png
             docs/design/today/current/v1-comparison-overview-compact.png
