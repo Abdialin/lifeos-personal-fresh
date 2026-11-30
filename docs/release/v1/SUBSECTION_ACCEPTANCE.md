@@ -54,6 +54,8 @@ A failed Finish or Start confirmation now leaves a readable, dismissible warning
 
 A synthetic [long-name activity detail](../../design/today/current/v1-detail-long-name-dark.png) and its [light version](../../design/today/current/v1-detail-long-name-light.png) retain full finished and running activity names, concurrent details and reachable controls in local browser tests; exceptional names require scrolling. The visual gate remains partial.
 
+The [new Daily Summary comparison](../../design/today/current/v1-comparison-daily-summary-legibility.png) uses larger, more compact comparison text. Local synthetic tests confirm short recorded durations display in seconds while percentages and export retain raw milliseconds; large percentages remain readable. Complete Review gates remain partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

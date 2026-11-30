@@ -84,6 +84,7 @@ SECTIONS = {
     "gap-entry-heading": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-heading-dark.png", "v1-gap-heading-light.png"),
     "gap-entry-fields": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-fields-dark.png", "v1-gap-fields-light.png"),
     "daily-summary": ("reference/Full_section_board.png", (1298, 509, 1536, 968), "v1-daily-summary-dark.png", "v1-daily-summary-light.png"),
+    "daily-summary-legibility": ("reference/Full_section_board.png", (1298, 509, 1536, 968), "v1-daily-summary-legibility-dark.png", "v1-daily-summary-legibility-light.png"),
     "activity-details-legibility": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-legibility-dark.png", "v1-detail-legibility-light.png"),
     "gap-entry-legibility": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-legibility-dark.png", "v1-gap-legibility-light.png"),
     "activity-details-reference": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-reference-dark.png", "v1-detail-reference-light.png"),
