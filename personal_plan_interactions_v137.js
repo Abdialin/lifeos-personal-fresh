@@ -15,7 +15,7 @@ const fmt=t=>{
 };
 const local=t=>{const d=new Date(+t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const mins=t=>{const n=Math.round((+t||0)/60000);return n>=60?Math.floor(n/60)+'h '+String(n%60).padStart(2,'0')+'m':n+'m'};
-let activeId=null,activeKind=null,closeFocus=null,dismissedTimer='',lastCheck=0;
+let activeId=null,activeKind=null,activeRevision=null,closeFocus=null,dismissedTimer='',lastCheck=0;
 function modal(){
  if($('v137ActivityModal'))return;
  const node=document.createElement('section');node.id='v137ActivityModal';node.hidden=true;node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-labelledby','v137ActivityTitle');
@@ -32,11 +32,27 @@ function modal(){
   if(action==='details')showOriginal();
  });
 }
-function plan(){return (read().schedule||[]).find(p=>String(p.id)===String(activeId))}
-function record(){return (read().sessions||[]).find(p=>String(p.id)===String(activeId))}
+// A list entry cannot identify one record if an identifier is missing or
+// shared, including a collision with a record outside the visible date.
+function lookup(kind,id){
+ if(!['plan','record'].includes(kind)||id==null||!String(id).trim())return null;
+ const w=read(),rows=kind==='plan'?w.schedule:w.sessions;if(!Array.isArray(rows))return null;
+ const matches=rows.filter(item=>item&&item.id!=null&&String(item.id)===String(id));
+ if(matches.length!==1)return null;
+ const raw=matches[0].id,usable=typeof raw==='string'?!!raw.trim():typeof raw==='number'&&Number.isFinite(raw)&&raw!==0;
+ return usable?matches[0]:null;
+}
+function current(kind){const item=activeKind===kind?lookup(kind,activeId):null;return item&&activeRevision!==null&&JSON.stringify(item)===activeRevision?item:null}
+function plan(){return current('plan')}
+function record(){return current('record')}
+function openModal(){const node=$('v137ActivityModal');node.hidden=false;document.body.classList.add('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.setProperty('display','none','important');nav.setAttribute('inert','');nav.setAttribute('aria-hidden','true')}node.querySelector('[data-v137-close]:not(.v137-backdrop)')?.focus({preventScroll:true})}
+function changed(kind='plan'){status('This '+kind+' changed or its identifier is missing or shared. Close and reopen it before acting.')}
 function show(kind,id,trigger){
- activeId=id;activeKind=kind;closeFocus=trigger||document.activeElement;
- const item=kind==='plan'?plan():record();if(!item)return;
+ activeId=id;activeKind=kind;activeRevision=null;closeFocus=trigger||document.activeElement;
+ const item=lookup(kind,id);
+ if(!item){$('v137ActivityTitle').textContent='Activity needs review';$('v137ActivityEyebrow').textContent='ACTIVITY DETAILS';$('v137ActivityBody').innerHTML='<p class="v137-muted v137-identity-warning">This activity’s identifier is missing or shared. Review your records before opening or changing it.</p>';$('v137ActivityModal').setAttribute('aria-describedby','v137ActivityBody');$('v137ActivityActions').replaceChildren();$('v137ActionStatus').textContent='';openModal();return}
+ $('v137ActivityModal').removeAttribute('aria-describedby');
+ activeRevision=JSON.stringify(item);
  const start=+item.startAt,end=item.endAt==null?NaN:+item.endAt;
  const status=kind==='plan'?(item.status?String(item.status).charAt(0).toUpperCase()+String(item.status).slice(1):'Saved'):(item.status==='finished'?'Finished':item.status==='running'?'Running':item.status==='paused'?'Paused':'Recorded');
  $('v137ActivityTitle').textContent=item.name||'Activity';
@@ -55,23 +71,23 @@ function show(kind,id,trigger){
  '<button class="v137-primary" type="button" data-v137-action="details">View original plan →</button>')+
  (kind==='plan'?'<button class="v137-link" type="button" data-v137-action="details">View full plan details</button>':'');
  $('v137ActionStatus').textContent='';
- const node=$('v137ActivityModal');node.hidden=false;document.body.classList.add('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.setProperty('display','none','important');nav.setAttribute('inert','');nav.setAttribute('aria-hidden','true')}node.querySelector('[data-v137-close]:not(.v137-backdrop)')?.focus({preventScroll:true});
+ openModal();
 }
-function hide(){const node=$('v137ActivityModal');if(node)node.hidden=true;document.body.classList.remove('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.removeProperty('display');nav.removeAttribute('inert');nav.removeAttribute('aria-hidden')}activeId=null;activeKind=null;if(closeFocus?.isConnected)closeFocus.focus({preventScroll:true})}
+function hide(){const node=$('v137ActivityModal');if(node)node.hidden=true;document.body.classList.remove('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.removeProperty('display');nav.removeAttribute('inert');nav.removeAttribute('aria-hidden')}activeId=null;activeKind=null;activeRevision=null;if(closeFocus?.isConnected)closeFocus.focus({preventScroll:true})}
 function refreshPlan(){
  const p=plan();if(!p)return;
  const picker=$('scheduleDay');if(picker){picker.value=local(p.startAt);picker.dispatchEvent(new Event('change',{bubbles:true}))}
 }
 function status(s){const n=$('v137ActionStatus');if(n)n.textContent=s}
 function startPlan(){
- const p=plan();if(!p||p.status!=='planned'||p.sessionId){status('This plan can no longer be started.');return}
- const detail={type:'start',id:String(p.id),result:{ok:false}};
+ const p=plan();if(!p){changed();return}if(p.status!=='planned'||p.sessionId){status('This plan can no longer be started.');return}
+ const detail={type:'start',id:String(p.id),expected:activeRevision,result:{ok:false}};
  window.dispatchEvent(new CustomEvent('lifeos-v76-activation',{detail}));
  if(detail.result?.ok){hide();document.querySelector('#lifeosNavigation button[data-view="tracking"]')?.click()}
  else status(detail.result?.message||'Unable to start the timer. The existing plan was preserved.');
 }
 async function skipPlan(){
- const p=plan();if(!p||p.status!=='planned'||p.sessionId){status('This plan cannot be skipped from its current state.');return}
+ const p=plan();if(!p){changed();return}if(p.status!=='planned'||p.sessionId){status('This plan cannot be skipped from its current state.');return}
  const button=$('v137ActivityActions')?.querySelector('[data-v137-action="skip"]');if(button?.disabled)return;
  if(typeof window.lifeosPlanSkip!=='function'){status('Skip is unavailable. No change was made.');return}
  if(button)button.disabled=true;status('Confirmation opened. No change has been made.');
@@ -79,7 +95,7 @@ async function skipPlan(){
  catch(error){status('Skip could not be confirmed: '+String(error?.message||error));if(button?.isConnected){button.disabled=false;button.focus({preventScroll:true})}}
 }
 function showOriginal(){
- const p=plan();if(!p)return;
+ const p=plan();if(!p){changed();return}
  refreshPlan();
  hide();
  const list=$('scheduleList');
@@ -88,7 +104,7 @@ function showOriginal(){
  list?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function alternatePlan(){
- const p=plan();if(!p)return;
+ const p=plan();if(!p){changed();return}
  const chosen={name:p.name,startAt:p.startAt,endAt:p.endAt};
  hide();
  const link=$('v136Workspace [data-v136-action="new"]');link?.click();
@@ -100,7 +116,7 @@ function alternatePlan(){
  note.textContent='This creates a separate proposed plan. Your original activity remains unchanged. To reschedule the original, review it in the detailed calendar controls.';
  $('scheduleForm')?.prepend(note);name?.focus({preventScroll:true});
 }
-function goTrack(){hide();document.querySelector('#lifeosNavigation button[data-view="tracking"]')?.click()}
+function goTrack(){if(!record()){changed('activity');return}hide();document.querySelector('#lifeosNavigation button[data-view="tracking"]')?.click()}
 function elapsed(s,now){
  if(Array.isArray(s.segments)&&s.segments.length)return s.segments.reduce((total,r)=>{
   const a=+r.start,end=r.end==null?(s.status==='running'?now:a):+r.end;
@@ -126,7 +142,7 @@ function init(){
  modal();
  host.addEventListener('click',event=>{
   const btn=event.target.closest('[data-v137-activity]');if(!btn)return;
-  const kind=btn.dataset.v137Activity,id=btn.dataset.v137Id;if(id)show(kind,id,btn);
+  const kind=btn.dataset.v137Activity,id=btn.dataset.v137Id;if(['plan','record'].includes(kind))show(kind,id,btn);
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('v137ActivityModal')?.hidden&&!document.querySelector('[role="dialog"][aria-label="Skip this plan?"]'))hide()});
  document.addEventListener('lifeos-v137-plan-updated',()=>{try{$('v136Workspace [data-v136-action="today"]')?.click()}catch{}});

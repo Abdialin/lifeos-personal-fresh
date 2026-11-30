@@ -6,8 +6,8 @@ const key=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1)
 const clock=t=>new Date(t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',hour12:false});
 const hours=ms=>(Math.round(ms/360000)/10).toLocaleString(undefined,{maximumFractionDigits:1})+'h';
 const duration=ms=>{const m=Math.round(Math.max(0,ms)/60000);return m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m'};
-const numeric=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(+x);
-const validPlan=p=>p&&numeric(p.startAt)&&numeric(p.endAt)&&+p.endAt>+p.startAt&&!['cancelled','skipped'].includes(p.status);
+const numeric=x=>(typeof x==='number'||typeof x==='string'&&!!x.trim())&&Number.isFinite(+x);
+const validPlan=p=>p&&numeric(p.startAt)&&numeric(p.endAt)&&+p.endAt>+p.startAt&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase());
 const realSession=s=>s&&s.status!=='discarded'&&!s.assumed&&!s.isExample&&!s.developmentExample&&!s.seedBatch&&!['development-starter','assumed-demo','imported-example'].includes(s.source);
 const intersects=(x,a,b)=>+x.startAt<b&&+x.endAt>a;
 const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&key(new Date(s+'T12:00:00').getTime())===s;
@@ -57,18 +57,19 @@ function build(workspace,now,analytics,habitData={}){
  let planLinks=null;try{planLinks=analytics.planLinkIndex?.(workspace)||null}catch(_){/* Withhold linked outcomes when the index is unavailable. */}
  let linkValidationUnavailable=false;
  const ids=new Map();for(const plan of (Array.isArray(workspace?.schedule)?workspace.schedule:[]))if(plan?.id!=null&&String(plan.id).trim()){const id=String(plan.id);ids.set(id,(ids.get(id)||0)+1)}
+ const uniquePlan=p=>{const id=p?.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;return usable&&ids.get(String(id))===1};
  const confirmed=weekPlans.filter(p=>{
+  if(!uniquePlan(p)){linkValidationUnavailable=true;return false}
   const state=analytics.routineConfirmationState?.(p,now),manual=analytics.commitmentConfirmationState?.(p,now),audit=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1:[],last=audit.at(-1);
   const reopened=last?.action==='commitment-reopen'&&p.status==='planned';
   const unknownManual=(typeof analytics.routineConfirmationState!=='function'&&last?.action==='routine-confirm')||(typeof analytics.commitmentConfirmationState!=='function'&&!reopened&&audit.some(entry=>entry?.action==='commitment-confirm'));
-  const uniqueReviewed=(state!=='confirmed'&&manual!=='confirmed')||ids.get(String(p.id))===1;
   let link=null;try{
    link=planLinks?.inspect(p);
    const missing=(!link&&p.sessionId!=null&&p.sessionId!==''),invalid=link&&!['none','activity-only','linked','ambiguous'].includes(link.status);
    if(missing||invalid||(link?.status==='linked'&&!link.session))linkValidationUnavailable=true;
   }catch(_){linkValidationUnavailable=true}
   const linked=link?.status==='linked'&&realSession(link.session)&&link.session.status==='finished';
-  return uniqueReviewed&&((['completed','finished'].includes(p.status)&&state!=='stale'&&manual!=='stale'&&!unknownManual)||linked);
+  return (['completed','finished'].includes(p.status)&&state!=='stale'&&manual!=='stale'&&!unknownManual)||linked;
  }).length;
  const habitSummary=summarizeHabits(habitData,b,now);
  return {bounds:b,todayPlans,next,todayTasks,deadlines,weekPlans,conflicts,weekly,days,confirmed,linkValidationUnavailable,...habitSummary};

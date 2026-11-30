@@ -64,6 +64,8 @@ jobs:
       - run: node tests/today-daily-review-model.cjs
       - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
+      - run: TODAY_PLAN_IDENTITY_CAPTURE=1 node tests/today-plan-confirmation-identity.cjs
+      - run: PLAN_IDENTITY_CAPTURE=1 node tests/plan-detail-identity-safety.cjs
       - run: node tests/today-plan-link-direction.cjs
       - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
@@ -286,6 +288,8 @@ jobs:
             docs/design/today/current/v1-comparison-review-tomorrow-tasks.png
             docs/design/today/current/v1-comparison-review-action-priority.png
             docs/design/today/current/v1-review-activity-identity-*.png
+            docs/design/today/current/v1-review-plan-identity-*.png
+            docs/design/plan/current/v1-duplicate-identity-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png

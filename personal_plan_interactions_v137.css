@@ -40,6 +40,7 @@
 #v137ActivityModal .v137-detail-line>span{color:#b4cadb}
 #v137ActivityModal .v137-detail-line strong{text-align:right}
 #v137ActivityModal .v137-muted{font-size:11px;line-height:1.55;color:#adbed0;margin:14px 0}
+#v137ActivityModal .v137-identity-warning{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 #v137ActivityModal .v137-note{padding:13px;background:#0b243b;border-radius:12px;font-size:12px;margin-top:12px;white-space:pre-wrap}
 #v137ActivityModal .v137-primary{width:100%;min-height:48px;border:1px solid #57c4a0;border-radius:12px;background:#08745b;color:white;font-weight:800;font-size:14px;cursor:pointer}
 #v137ActivityModal .v137-actions-secondary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}

@@ -36,19 +36,20 @@ function planSummary(workspace,days=7,at=Date.now(),analytics=root.LifeOSUnified
  const plans=allPlans.filter(p=>p&&!sample(p)&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase())&&Number.isFinite(p.startAt)&&Number.isFinite(p.endAt)&&p.endAt>p.startAt&&p.startAt>=from&&p.startAt<=to);
  const past=plans.filter(p=>p.startAt<=at);
  const ids=new Map();for(const p of allPlans)if(p?.id!=null&&String(p.id).trim()){const id=String(p.id);ids.set(id,(ids.get(id)||0)+1)}
+ const uniquePlan=p=>{const id=p?.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;return usable&&ids.get(String(id))===1};
  let index=null,confirmationUnavailable=false;try{index=analytics?.planLinkIndex?.(workspace)||null}catch(_){/* Fail closed below for referenced links. */}
  const confirmed=past.filter(p=>{
+  if(!uniquePlan(p)){confirmationUnavailable=true;return false}
   const audit=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1:[],last=audit.at(-1),reopened=last?.action==='commitment-reopen'&&p.status==='planned';
   const missingOutcome=(typeof analytics?.routineConfirmationState!=='function'&&last?.action==='routine-confirm')||(typeof analytics?.commitmentConfirmationState!=='function'&&!reopened&&audit.some(entry=>entry?.action==='commitment-confirm'));
   let routine=null,manual=null,link=null;
   try{routine=analytics?.routineConfirmationState?.(p,at);manual=analytics?.commitmentConfirmationState?.(p,at);link=index?.inspect(p)}catch(_){confirmationUnavailable=true;return false}
   const missingLink=!link&&p.sessionId!=null&&p.sessionId!=='',invalidLink=link&&!['none','activity-only','linked','ambiguous'].includes(link.status);
   if(missingOutcome||missingLink||invalidLink||(link?.status==='linked'&&!link.session))confirmationUnavailable=true;
-  const uniqueReviewed=(routine!=='confirmed'&&manual!=='confirmed')||ids.get(String(p.id))===1;
   const session=link?.status==='linked'?link.session:null;
   const realSession=session&&!sample(session)&&!session.assumed&&!session.isExample&&!session.developmentExample&&session.status==='finished';
   const explicit=['completed','finished'].includes(p.status)&&routine!=='stale'&&manual!=='stale'&&!missingOutcome;
-  return uniqueReviewed&&(explicit||!!realSession);
+  return explicit||!!realSession;
  });
  const future=plans.filter(p=>p.startAt>at);
  const affected=new Set();
@@ -59,7 +60,7 @@ function recommendation(report,goals,plan){
  const result=[];
  if(report.available===false)result.push({tone:'warning',title:'Category insights unavailable',body:'Category totals could not be calculated. Your records are unchanged.'});
  if(plan.conflicts)result.push({tone:'warning',title:'Plan overlap needs review',body:plan.conflicts+' upcoming plans are involved in a time conflict. Review before changing any plans.'});
- if(plan.confirmationUnavailable)result.push({tone:'warning',title:'Plan confirmations unavailable',body:'Some saved plan links or confirmations could not be verified. Your records are unchanged.'});
+ if(plan.confirmationUnavailable)result.push({tone:'warning',title:'Plan confirmations unavailable',body:'Some saved plan identifiers, links or confirmations could not be verified. Your records are unchanged.'});
  else if(plan.unverified)result.push({tone:'neutral',title:'Confirm planned activities',body:plan.unverified+' past plans need confirmation. Their outcome is unknown; they are not assumed missed.'});
  const incomplete=report.all.filter(v=>v.count>=2&&v.detailsCoverage<50).sort((a,b)=>b.count-a.count)[0];
  if(incomplete)result.push({tone:'neutral',title:'Improve '+incomplete.title+' insights',body:'Only '+incomplete.detailsCoverage+'% of its recorded sessions have details. Review a session for richer analytics.',category:incomplete.id});

@@ -24,7 +24,12 @@ const reviewed=plan('manual',{status:'planned',sessionId:null});
 const manual={...reviewed,status:'completed',planOutcomeAuditV1:[{action:'commitment-confirm',previousStatus:'planned',at:now,reviewedFingerprint:analytics.commitmentReviewFingerprint(reviewed)}]};
 check('valid manual confirmation',{sessions:[],schedule:[manual]},1);
 check('stale manual confirmation',{sessions:[],schedule:[{...manual,name:'Changed after review'}]},0);
-check('duplicate manually confirmed identity',{sessions:[],schedule:[manual,{...manual}]},0);
+for(const [name,workspace] of [
+ ['duplicate manually confirmed identity',{sessions:[],schedule:[manual,{...manual}]}],
+ ['duplicate legacy completion identity',{sessions:[],schedule:[plan('shared',{status:'completed'}),plan('shared',{status:'completed'})]}],
+ ['missing completed identity',{sessions:[],schedule:[plan(null,{status:'completed'})]}],
+ ['identity duplicated outside the selected period',{sessions:[],schedule:[plan('p',{status:'completed'}),plan('p',{startAt:now-30*86400000,endAt:now-30*86400000+1800000})]}]
+]){const before=JSON.stringify(workspace),insight=insights.planSummary(workspace,7,now,analytics),planResult=overview.build(workspace,now,analytics);assert.equal(insight.confirmationUnavailable,true,name);assert.equal(insight.confirmed,null,name);assert.equal(insight.unverified,null,name);assert.equal(planResult.linkValidationUnavailable,true,name);assert.equal(planResult.confirmed,0,name+' must not certify an unsafe plan');assert.equal(JSON.stringify(workspace),before)}
 const routine=plan('routine',{status:'completed',idealProposalId:'routine-definition'});
 routine.planOutcomeAuditV1=[{action:'routine-confirm',previousStatus:'planned',at:now,originalStartAt:start,originalEndAt:end,idealProposalId:'routine-definition'}];
 check('valid routine confirmation',{sessions:[],schedule:[routine]},1);
@@ -32,6 +37,7 @@ check('stale routine confirmation',{sessions:[],schedule:[{...routine,endAt:end-
 
 const statuses={sessions:[],schedule:[plan('kept'),plan('cancelled',{status:'cancelled'}),plan('skipped',{status:'skipped'}),plan('deleted',{status:'deleted'})]};
 assert.equal(insights.planSummary(statuses,7,now,analytics).past,1,'Cancelled, skipped and deleted plans are excluded');
+assert.equal(overview.build(statuses,now,analytics).weekPlans.length,1,'Plan Overview excludes the same removed plans');
 const examples={sessions:[],schedule:[plan('assumed',{status:'completed',assumed:true}),plan('example',{status:'completed',isExample:true}),plan('development',{status:'completed',developmentExample:true}),plan('seed',{status:'completed',source:'development-seed'}),plan('preview',{status:'completed',notes:'Synthetic Preview test record'})]};
 const excluded=insights.planSummary(examples,7,now,analytics);assert.equal(excluded.past,0);assert.equal(excluded.confirmed,0);assert.equal(excluded.unverified,0,'Marked examples do not become real outcomes or reminders');
 const linked={sessions:[session('s')],schedule:[plan('p',{sessionId:'s'})]};
