@@ -145,3 +145,7 @@ Targeted visual and browser evidence: Agenda reuses the existing Track glyph for
 ### Timeline category selection
 
 Targeted local evidence: an absent category selection is cleared after date changes or explicit Track History classification edits, while a valid selection remains active. Synthetic tests cover both themes, empty and populated days, saved correction and reload, and preservation of original segments and unrelated records. The [scrolled chart comparison](../../design/today/current/v1-comparison-timeline-filter-reset.png) documents an additional state not shown by the reference. Complete Timeline gates remain partial.
+
+### Timeline category icons
+
+Targeted local visual and browser evidence: recorded and planned map blocks use the existing category glyphs when the complete label fits, matching an element of the supplied reference. Explicit user categories take precedence; ambiguous and unclassified marked-example plans do not acquire a guessed icon. Keyboard and pointer access, unchanged geometry and records, short and crowded entries, mobile widths and both themes are checked in the synthetic [comparison](../../design/today/current/v1-comparison-timeline-category-icons.png). Other Timeline acceptance criteria remain open.

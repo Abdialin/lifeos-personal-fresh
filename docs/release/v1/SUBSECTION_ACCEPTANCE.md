@@ -252,3 +252,7 @@ Agenda now reuses existing category glyphs for uniquely identified commitments w
 ### Timeline category-filter evidence
 
 Changing dates or correcting a category no longer leaves an absent filter dimming all remaining chart colours or displaying a misleading zero. A still-valid filter remains selected. The [scrolled synthetic comparison](../../design/today/current/v1-comparison-timeline-filter-reset.png) covers both themes; this distribution state is not depicted in the supplied reference. The full Timeline visual, function and browser gates remain partial.
+
+### Timeline category icons
+
+The [dark/light comparison](../../design/today/current/v1-comparison-timeline-category-icons.png) shows existing category glyphs in suitable recorded and planned blocks, closer to the reference. Icons are omitted when a full name would no longer fit, an interval is too short, or the category is ambiguous. Synthetic tests cover explicit category precedence, marked examples, overlapping lanes, contrast, keyboard and pointer access, unchanged geometry and records, reduced viewports and reload. The legend and other differences still require scrolling; no full gate has passed.
