@@ -86,6 +86,8 @@ SECTIONS = {
     "daily-summary": ("reference/Full_section_board.png", (1298, 509, 1536, 968), "v1-daily-summary-dark.png", "v1-daily-summary-light.png"),
     "activity-details-legibility": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-legibility-dark.png", "v1-detail-legibility-light.png"),
     "gap-entry-legibility": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-legibility-dark.png", "v1-gap-legibility-light.png"),
+    "activity-details-reference": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-reference-dark.png", "v1-detail-reference-light.png"),
+    "gap-entry-reference": ("reference/Full_section_board.png", (620, 509, 844, 968), "v1-gap-reference-dark.png", "v1-gap-reference-light.png"),
 }
 
 

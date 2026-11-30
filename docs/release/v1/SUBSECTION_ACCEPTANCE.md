@@ -44,6 +44,8 @@ The new [Daily Summary comparison](../../design/today/current/v1-comparison-dail
 
 The [larger activity-details comparison](../../design/today/current/v1-comparison-activity-details-legibility.png) and [gap-entry comparison](../../design/today/current/v1-comparison-gap-entry-legibility.png) improve fact and form legibility while retaining reachable actions in synthetic browser tests. The additional History action, context and guidance and other visual differences remain; the activity-details visual gate is still partial.
 
+The subsequent [rounded activity-details](../../design/today/current/v1-comparison-activity-details-reference.png) and [gap-entry](../../design/today/current/v1-comparison-gap-entry-reference.png) captures align the date, tabs and primary actions more closely with the board. Additional safety context and some typography and proportions remain different. The visual gate remains partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

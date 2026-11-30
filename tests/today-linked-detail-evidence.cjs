@@ -100,6 +100,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await compactActions();
     if(process.env.TODAY_DETAIL_HEADER_ACTIONS_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-header-actions-dark.png'});
     if(process.env.TODAY_DETAIL_LEGIBILITY_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-legibility-dark.png'});
+    if(process.env.TODAY_DETAIL_REFERENCE_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-reference-dark.png'});
     if(process.env.TODAY_DETAIL_TITLE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-title-dark.png'})}
     if(process.env.TODAY_DETAIL_IDLE_CATEGORY_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-idle-category-dark.png'})}
     if(process.env.TODAY_DETAIL_DATE_LABEL_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-date-label-dark.png'})}
@@ -129,6 +130,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await compactActions();
     if(process.env.TODAY_DETAIL_HEADER_ACTIONS_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-header-actions-light.png'});
     if(process.env.TODAY_DETAIL_LEGIBILITY_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-legibility-light.png'});
+    if(process.env.TODAY_DETAIL_REFERENCE_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-detail-reference-light.png'});
     await narrowEvidence('light');
     await checkStatus('Finished','positive');
     if(process.env.TODAY_DETAIL_MOVE_CAPTURE){await page.locator('#loCADialog .ca-sheet').evaluate(node=>{node.scrollTop=0});await page.screenshot({path:'docs/design/today/current/v1-detail-move-light.png'})}

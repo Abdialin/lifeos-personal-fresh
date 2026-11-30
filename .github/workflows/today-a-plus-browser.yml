@@ -33,7 +33,7 @@ jobs:
       - run: node tests/today-plan-status.cjs
       - run: node tests/today-v250-precision.cjs
       - run: TODAY_STALE_GAP_CAPTURE=1 node tests/today-stale-gap-details.cjs
-      - run: TODAY_GAP_COMPACT_CAPTURE=1 TODAY_GAP_FIELDS_CAPTURE=1 TODAY_GAP_LEGIBILITY_CAPTURE=1 node tests/today-gap-compact.cjs
+      - run: TODAY_GAP_COMPACT_CAPTURE=1 TODAY_GAP_FIELDS_CAPTURE=1 TODAY_GAP_LEGIBILITY_CAPTURE=1 TODAY_GAP_REFERENCE_CAPTURE=1 node tests/today-gap-compact.cjs
       - run: TODAY_GAP_DST_CAPTURE=1 node tests/today-gap-dst-choice.cjs
       - run: TODAY_GAP_MODES_CAPTURE=1 node tests/today-gap-modes.cjs
       - run: TODAY_PAST_RECOVERY_CAPTURE=1 node tests/today-past-checkpoint-uncertain.cjs
@@ -67,7 +67,7 @@ jobs:
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
       - run: TODAY_DETAIL_CAPTURE=1 TODAY_GAP_HEADING_CAPTURE=1 node tests/today-detail-evidence.cjs
-      - run: TODAY_LINKED_DETAIL_CAPTURE=1 TODAY_DETAIL_STATUS_CAPTURE=1 TODAY_DETAIL_MOVE_CAPTURE=1 TODAY_DETAIL_COMPACT_CATEGORY_CAPTURE=1 TODAY_DETAIL_ACTIONS_CAPTURE=1 TODAY_DETAIL_TITLE_CAPTURE=1 TODAY_DETAIL_IDLE_CATEGORY_CAPTURE=1 TODAY_DETAIL_DATE_LABEL_CAPTURE=1 TODAY_DETAIL_HEADER_ACTIONS_CAPTURE=1 TODAY_DETAIL_LEGIBILITY_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
+      - run: TODAY_LINKED_DETAIL_CAPTURE=1 TODAY_DETAIL_STATUS_CAPTURE=1 TODAY_DETAIL_MOVE_CAPTURE=1 TODAY_DETAIL_COMPACT_CATEGORY_CAPTURE=1 TODAY_DETAIL_ACTIONS_CAPTURE=1 TODAY_DETAIL_TITLE_CAPTURE=1 TODAY_DETAIL_IDLE_CATEGORY_CAPTURE=1 TODAY_DETAIL_DATE_LABEL_CAPTURE=1 TODAY_DETAIL_HEADER_ACTIONS_CAPTURE=1 TODAY_DETAIL_LEGIBILITY_CAPTURE=1 TODAY_DETAIL_REFERENCE_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_MOVE_CAPTURE=1 node tests/today-move-activity.cjs
       - run: node tests/today-move-clock-change.cjs
       - run: node tests/today-move-integration.cjs
@@ -209,6 +209,7 @@ jobs:
             docs/design/today/current/v1-detail-date-label-*.png
             docs/design/today/current/v1-detail-header-actions-*.png
             docs/design/today/current/v1-detail-legibility-*.png
+            docs/design/today/current/v1-detail-reference-*.png
             docs/design/today/current/v1-comparison-activity-details-header-actions.png
             docs/design/today/current/v1-comparison-activity-details-date-label.png
             docs/design/today/current/v1-gap-heading-*.png
@@ -250,6 +251,7 @@ jobs:
             docs/design/today/current/v1-gap-compact-*.png
             docs/design/today/current/v1-gap-fields-*.png
             docs/design/today/current/v1-gap-legibility-*.png
+            docs/design/today/current/v1-gap-reference-*.png
             docs/design/today/current/v1-comparison-gap-entry-fields.png
             docs/design/today/current/v1-gap-occurrence-*.png
             docs/design/today/current/v1-gap-history-clock-*.png
