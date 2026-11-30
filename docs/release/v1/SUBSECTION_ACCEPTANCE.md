@@ -200,6 +200,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+The [routine-marker comparison](../../design/today/current/v1-comparison-agenda-routine-markers.png) adds the reference's circular routine controls without changing checkbox semantics or the guarded save. Synthetic dark/light, fallback-font, reduced-height, keyboard, undo and persistence checks passed. It does not resolve the broader Agenda density or functional criteria, and no gate is newly passed.
+
 The [expanded Agenda comparison](../../design/today/current/v1-comparison-agenda-completion-indicators.png) adds a circled check to saved completed commitments without marking unverified or stale plans complete. Synthetic tests cover both themes, responsive targets, keyboard access and unchanged records. The remaining composition and density differences keep the visual gate Partial; no additional full gate is passed.
 
 The linked legacy Plan task editor now keeps a rejected stale draft open; a verified save still closes it unless the user has already begun another draft. An unchanged Plan Overview refresh retains the focused task control. Synthetic regression tests cover both cases without modifying existing records. This does not complete the Plan or Agenda gates.

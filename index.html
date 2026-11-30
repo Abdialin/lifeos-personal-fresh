@@ -7533,6 +7533,9 @@ body.ap-today #todayAPlus.ap-light .ap-v1-routine-check label>.ap-v1-routine-ico
 body.ap-today #todayAPlus .ap-v1-routine-check label>.ap-v1-routine-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-routine-check label>span:not(.ap-v1-routine-icon){flex:1;overflow-wrap:anywhere}
 body.ap-today #todayAPlus .ap-v1-routine-check label>input{margin-left:auto}
+/* Approved routine controls are circular; task and habit checkboxes retain
+   their square shape. The native checkbox and its existing checkmark remain. */
+body.ap-today #todayAPlus .ap-v1-routine-check input{width:21px;height:21px;border-radius:50%}
 body.ap-today #todayAPlus .ap-v1-agenda-compact h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 /* Use the card's top padding for the full-height heading action. This keeps
    its 44-pixel target while leaving more room for the checklist below. */

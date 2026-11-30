@@ -102,6 +102,7 @@ SECTIONS = {
     "agenda-short-time": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-short-time-dark.png", "v1-agenda-short-time-light.png"),
     "agenda-category-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-category-icons-dark.png", "v1-agenda-category-icons-light.png"),
     "agenda-routine-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-routine-icons-dark.png", "v1-agenda-routine-icons-light.png"),
+    "agenda-routine-markers": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-routine-markers-dark.png", "v1-agenda-routine-markers-light.png"),
     "agenda-unverified-links": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-unverified-link-dark.png", "v1-agenda-unverified-link-light.png"),
     "agenda-empty-routines": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-empty-routines-dark.png", "v1-agenda-empty-routines-light.png"),
     "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-rich-populated-review-dark.png", "v1-rich-populated-review-light.png"),
@@ -173,7 +174,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "timeline-accounting", "timeline-filter-reset", "agenda-routine-icons", "agenda-unverified-links", "agenda-empty-routines"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "timeline-accounting", "timeline-filter-reset", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:
