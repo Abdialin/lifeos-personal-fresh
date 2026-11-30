@@ -200,6 +200,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+Timeline's static Planned and Unlogged legend labels use less vertical space without shrinking category touch targets. In one local eight-category 393-pixel fixture the wrapped final label saves 20 pixels; [dark/light scrolled comparison](../../design/today/current/v1-comparison-timeline-compact-legend.png) and contrast, keyboard, proportional-map and filter tests provide targeted evidence. Denser states still scroll and no full gate is newly passed.
+
 The [populated Overview day-metric comparison](../../design/today/current/v1-comparison-overview-day-metrics-rich.png) and [no-running-timer comparison](../../design/today/current/v1-comparison-overview-day-metrics.png) add elapsed and remaining time icons at wider mobile widths while retaining full labels and responsive values. Both fixtures still require scrolling for Quick actions, so the visual gate remains Partial; this is not Android or user acceptance.
 
 On a selected current day with no more than two commitments, the compact Agenda can show both, including an earlier completed or unverified one, while retaining the next-plan actions and any off-day upcoming preview. The [synthetic reference comparison](../../design/today/current/v1-comparison-agenda-small-day.png) shows two plans and four tasks in both themes; its routine list is empty, so it does not establish the full populated reference. Local tests cover reduced browser viewports, keyboard, selected-day cases and record preservation. No full gate is newly passed.

@@ -2,6 +2,8 @@
 
 The supplied design screenshots are targets, with illustrative numbers. Current captures use a synthetic, network-intercepted fixture at 393×780; fixed navigation and timer overlays appear at viewport coordinates in full-page captures. They are browser evidence, not Android device screenshots or visual approval.
 
+The [scrolled compact-legend comparison](current/v1-comparison-timeline-compact-legend.png) keeps interactive categories at 44-pixel targets while reducing the height of the Planned and Unlogged explanations. When the last label wraps alone, the local eight-category 393-pixel fixture saves 20 pixels. It still requires scrolling and has more categories than the reference; the Timeline visual gate remains Partial.
+
 The [populated day-metric comparison](current/v1-comparison-overview-day-metrics-rich.png) and [no-running-timer comparison](current/v1-comparison-overview-day-metrics.png) add the reference's sun and hourglass cues beside actual elapsed and remaining time. At narrower widths the decorative cues are omitted to protect legibility; the labels and values remain. Both views still place Quick actions below the first viewport and do not pass Overview's visual gate.
 
 The [small-day comparison](current/v1-comparison-agenda-small-day.png) now shows both saved commitments and four tasks without requiring View all when this fits the selected day. Unlike the illustration, the second plan is future and is not marked complete. This fixture has no approved routine plans; the [separate routine comparison](current/v1-comparison-agenda-routine-markers.png) shows that populated state. Additional controls, status descriptions and density still differ.

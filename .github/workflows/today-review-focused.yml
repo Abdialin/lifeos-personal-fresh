@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
       - run: TODAY_COMPACT_LIVE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
       - run: node tests/today-v250-volume.cjs
@@ -143,6 +143,7 @@ jobs:
             docs/design/today/current/v1-timeline-density-*.png
             docs/design/today/current/v1-timeline-gap-style-*.png
             docs/design/today/current/v1-timeline-gap-legend-*.png
+            docs/design/today/current/v1-timeline-compact-legend-*.png
             docs/design/today/current/v1-comparison-timeline-gap-style.png
             docs/design/today/current/v1-timeline-viewport-labels-*.png
             docs/design/today/current/v1-timeline-time-heading-*.png

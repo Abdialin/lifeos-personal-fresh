@@ -1,5 +1,7 @@
 # Development status
 
+Timeline's noninteractive Planned and Unlogged legend labels no longer reserve a full touch-target height. Category controls retain 44-pixel targets; an eight-category synthetic 393-pixel fixture saves 20 pixels when the last explanatory label wraps to its own line. [Dark/light comparison](design/today/current/v1-comparison-timeline-compact-legend.png) shows the scrolled result. Dense legends and other map content still scroll, so Timeline's visual gate remains Partial.
+
 Overview's elapsed and remaining values now use small sun and hourglass icons at wider mobile widths, following the reference. Narrow screens omit the decorative icons to retain readable values. The [populated](design/today/current/v1-comparison-overview-day-metrics-rich.png) and [no-running-timer](design/today/current/v1-comparison-overview-day-metrics.png) dark/light comparisons still have lower first-screen density than the reference, and Quick actions require scrolling; the Overview visual gate remains Partial.
 
 When today's selected date has at most two commitments and the existing next-up preview does not include another date, Agenda now shows both saved rows without requiring View all. Earlier completed or unverified entries remain distinguishable, and the next plan keeps Start now and Remind me. The [dark/light reference comparison](design/today/current/v1-comparison-agenda-small-day.png) also shows four synthetic tasks. Additional routine rows and other populated layouts still need full visual verification, so Agenda's gates remain Partial.
