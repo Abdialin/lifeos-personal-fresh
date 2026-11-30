@@ -118,9 +118,35 @@ const serve = route => {
         page.on('dialog', dialog => dialog.accept());
         await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
         const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' });
-        await hub.locator('details.lo33-evidence-panel summary').first().click();
+        const beforeRefresh = await records(page), checkpointBeforeRefresh = await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic'));
+        const draft = await page.evaluate(() => {
+          const editor = document.querySelector('#lo32HabitHub details.lo188-habit-editor'), input = editor.querySelector('input[name="title"]');
+          editor.open = true; input.value = 'Unfinished synthetic draft'; input.focus();
+          const original = window.setTimeout, pending = [];
+          window.setTimeout = (fn, delay, ...args) => delay === 100 ? (pending.push(() => fn(...args)), 1) : original(fn, delay, ...args);
+          try { document.getElementById('lifeosNavigation').dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { window.setTimeout = original; }
+          for (const refresh of pending) refresh();
+          return { queued: pending.length, connected: editor.isConnected && input.isConnected, open: editor.open, value: input.value, focused: document.activeElement === input };
+        });
+        assert(draft.queued > 0 && draft.connected && draft.open && draft.value === 'Unfinished synthetic draft' && draft.focused, 'A delayed unchanged refresh must retain an open editor and its unsaved text: ' + JSON.stringify(draft));
+        await page.evaluate(() => { document.querySelector('#lo32HabitHub details.lo188-habit-editor').open = false; });
+        // Navigation schedules a delayed refresh. Opening the evidence panel
+        // immediately afterwards must not discard it before confirmation.
+        await page.evaluate(() => {
+          const original = window.setTimeout, pending = [];
+          window.setTimeout = (fn, delay, ...args) => delay === 100 ? (pending.push(() => fn(...args)), 1) : original(fn, delay, ...args);
+          try { document.getElementById('lifeosNavigation').dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { window.setTimeout = original; }
+          const panel = document.querySelector('#lo32HabitHub details.lo33-evidence-panel');
+          panel.open = true; panel.querySelector('summary').focus(); window.__openedHabitEvidence = panel;
+          window.__habitDelayedRefreshCount = pending.length; for (const refresh of pending) refresh();
+        });
+        assert((await page.evaluate(() => window.__habitDelayedRefreshCount)) > 0, 'The fixture must execute the queued navigation refresh');
+        assert(await page.evaluate(() => window.__openedHabitEvidence.isConnected && window.__openedHabitEvidence.open && document.activeElement === window.__openedHabitEvidence.querySelector('summary')), 'A delayed unchanged refresh must not close the evidence panel or replace its focused summary');
+        assert.deepEqual(await records(page), beforeRefresh, 'Opening and refreshing the evidence panel must not change saved habits');
+        assert.equal(await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic')), checkpointBeforeRefresh, 'An unchanged refresh must not write the checkpoint');
         await hub.locator('[data-lo33-confirm="h1"]').click();
         await page.waitForFunction(() => window.lifeosSocialHabitBridge.read().habitChecks.some(row => row.habitId === 'h1' && row.checkSource === 'linked-evidence'));
+        assert((await hub.innerText()).includes('Confirmed from linked evidence'), 'A real saved change still refreshes the habit view');
         const saved = await records(page), result = saved.habitChecks.find(row => row.habitId === 'h1');
         assert.equal(result.evidenceSourceId, 'study'); assert.equal(result.id, previous.id); assert.equal(result.note, previous.note); assert.deepEqual(result.customEvidence, previous.customEvidence);
         assert.deepEqual(saved.habitChecks.find(row => row.id === 'other-check'), check('other-check', 'h2', '2026-11-25', true));

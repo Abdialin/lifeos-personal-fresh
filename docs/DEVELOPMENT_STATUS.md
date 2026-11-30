@@ -1,5 +1,7 @@
 # Development status
 
+A GitHub runtime check found that a delayed navigation refresh could replace an open habit evidence panel before confirmation. The follow-up keeps the existing panel and an unfinished editor draft when the generated habit view is unchanged, but still refreshes real saved changes. Local synthetic integrity, Today and My Life navigation checks passed; the corrected revision's GitHub run remains required. This targeted cross-section correction does not pass another Today gate.
+
 Agenda's empty task, commitment, routine and habit messages now sit directly in their existing grouped surfaces instead of creating another inset card. The [dark](design/today/current/v1-agenda-empty-routines-dark.png) and [light](design/today/current/v1-agenda-empty-routines-light.png) captures use synthetic records; the supplied populated board does not define an equivalent empty state. Actions and records are preserved. The complete Agenda visual, functional and browser gates remain Partial.
 
 Timeline now uses the same bounded full-day percentage as Review: a positive fraction below the displayed precision is `<1%`, and an incomplete day near its end is `>99%`. Its elapsed-day and full-day labels also update in place between minute redraws. [Dark](design/today/current/v1-timeline-day-coverage-dark.png) · [light](design/today/current/v1-timeline-day-coverage-light.png) show a synthetic near-midnight state; no full visual gate or Android verification is implied.

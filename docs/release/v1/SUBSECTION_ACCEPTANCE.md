@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+A delayed navigation refresh could close an open habit-evidence panel before a Today-to-My-Life confirmation. A local synthetic follow-up preserves the unchanged panel, focus and unfinished editor draft while still refreshing a saved change; the previously failed GitHub runtime check and fresh verification are recorded in [verification](VERIFICATION_2026-11-27.md). Agenda's full development gates remain Partial.
+
 Agenda's empty task, routine and habit messages no longer use an extra inset card inside their group. The [dark](../../design/today/current/v1-agenda-empty-routines-dark.png) and [light](../../design/today/current/v1-agenda-empty-routines-light.png) captures show synthetic states without a corresponding empty reference; the broader visual and development gates remain Partial.
 
 Timeline's selected-day recorded fraction now uses the same bounded percentage as Review and updates live without replacing the focused map control. The [dark](../../design/today/current/v1-timeline-day-coverage-dark.png) / [light](../../design/today/current/v1-timeline-day-coverage-light.png) synthetic boundary captures are additional accounting evidence, not a new full visual gate.

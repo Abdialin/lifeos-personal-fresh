@@ -9,6 +9,7 @@ const id=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():
 const read=()=>{try{return window.lifeosReadOnlyWorkspace?.()||{}}catch{return {}}};
 const normal=v=>String(v||'').trim();
 let habitSelectedDate=local(Date.now()),period=7,habitsInstalled=false,habitEditingId=null;
+let habitRenderedHost=null,habitRenderedMarkup=null;
 const fmtMs=v=>{const seconds=Math.max(0,Math.floor(v/1000));return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')};
 function timespan(s,now){
  const intervals=s.segments||[];return intervals.reduce((total,seg)=>{
@@ -187,7 +188,7 @@ function habitUI(){
    '<div class="lo32-habit-actions"><button type="button" data-lo32-check="'+esc(def.id)+'" '+(!due&&!existing?'disabled':'')+'>'+action+'</button>'+
    '<button type="button" data-lo33-edit="'+esc(def.id)+'">Edit</button><button type="button" data-lo32-remove="'+esc(def.id)+'">Delete</button></div></article>';
  }).join('');
- host.innerHTML='<div class="lo32-heading"><h3>Habits & personal development</h3>'+
+ const markup='<div class="lo32-heading"><h3>Habits & personal development</h3>'+
  '<p>A tracked session is evidence of time spent, but a habit is a commitment. You review matching activities before linking them to habit completion. No automatic checkmarks or duplicate timer entries.</p></div>'+
  '<details class="lo188-habit-editor" '+(habitEditingId?'open':'')+'><summary>'+(habitEditingId?'Edit habit':'Create a new habit')+'</summary><form id="lo32HabitForm" class="lo32-habit-form"><label>Habit name<input name="title" required maxlength="80" placeholder="Read a book, Quran revision, memorize a page"></label>'+
  '<label>Type<select name="category"><option>Reading</option><option>Quran & memorization</option><option>Prayer</option><option>Learning</option><option>Wellbeing</option><option>Quit or avoid a habit</option><option>Other</option></select></label>'+
@@ -203,6 +204,11 @@ function habitUI(){
  '<h4 class="lo188-habits-today">Your habit progress</h4><label class="lo32-habit-date">Review habit day<input type="date" id="lo32HabitDate" value="'+esc(habitSelectedDate)+'"></label>'+
  (options.length?'<div class="lo32-habit-list">'+cards+'</div>':'<p class="lo32-muted">No habits created yet. Examples: read 10 pages daily, Quran revision every 3 days, or a personal wellbeing habit.</p>')+
  '<p class="lo32-muted">Habit checks can be manual or explicitly linked to a completed activity. Linked activity evidence never changes recorded session time. For habits about avoiding behavior, a completion check reflects your own report, not automatic detection.</p>';
+ // Navigation and visibility can queue the same refresh after the user has
+ // opened evidence or begun a draft. Keep the live controls when their data
+ // is unchanged; real habit or evidence changes still replace the stale view.
+ if(host===habitRenderedHost&&markup===habitRenderedMarkup&&host.firstElementChild)return;
+ host.innerHTML=markup;habitRenderedHost=host;habitRenderedMarkup=markup;
 }
 function saveHabit(form){
  const title=normal(form.elements.namedItem('title').value),category=normal(form.elements.namedItem('category').value);
