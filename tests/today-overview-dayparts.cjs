@@ -36,8 +36,14 @@ const cases=[
    if(theme==='light')await page.locator('#todayAPlus .ap-header button').first().click();
    const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
    for(const part of scenario.parts){
-    const button=page.locator('#apPage0 [data-ap-live-part="'+part.index+'"]');await button.scrollIntoViewIfNeeded();await button.focus();await page.keyboard.press('Space');
-    await page.waitForFunction(index=>document.querySelector('#apPage0 [data-ap-live-part="'+index+'"]')?.getAttribute('aria-pressed')==='true',part.index);
+    const button=page.locator('#apPage0 [data-ap-live-part="'+part.index+'"]');
+    for(const size of scenario.name==='ordinary'?[{width:320,height:600},{width:393,height:460},{width:393,height:780}]:[{width:393,height:780}]){
+     await page.setViewportSize(size);await page.waitForFunction(()=>{const nav=document.getElementById('lifeosNavigation')?.getBoundingClientRect(),v=window.visualViewport;return nav&&Math.abs(nav.bottom-((v?.offsetTop||0)+(v?.height||innerHeight)))<2});await button.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+     const geometry=await button.evaluate(node=>{const r=node.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,navTop:nav.top,hit:hit===node||node.contains(hit)}});
+     assert(geometry.width>=44&&geometry.height>=44&&geometry.top>=0&&geometry.bottom<=geometry.navTop+1&&geometry.hit,'The day-part action remains reachable: '+JSON.stringify({scenario:scenario.name,theme,part:part.name,size,geometry}));
+     await button.focus();await page.keyboard.press('Space');await page.waitForFunction(index=>document.querySelector('#apPage0 [data-ap-live-part="'+index+'"]')?.getAttribute('aria-pressed')==='true',part.index);
+     assert(await button.evaluate(node=>document.activeElement===node),'Day-part selection retains keyboard focus after refresh');
+    }
     assert.equal(await button.getAttribute('aria-label'),part.name+' · '+part.rows.length+' recorded '+(part.rows.length===1?'activity':'activities'));
     const card=button.locator('xpath=ancestor::section[1]'),rows=card.locator('[data-ap-detail="record"]');
     assert.deepEqual((await rows.evaluateAll(nodes=>nodes.map(node=>node.dataset.apKey))).sort(),part.rows.map(row=>row[0]).sort(),scenario.name+' '+part.name+' activity identity');

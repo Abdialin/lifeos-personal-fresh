@@ -30,6 +30,8 @@ The [Agenda task comparison](../../design/today/current/v1-comparison-agenda-tas
 
 The new Overview day-parts regression checks all four boundaries and individual clipped durations for overnight, paused and running synthetic activities, including Stockholm's spring-forward and fall-back days, in both browser themes. This strengthens accounting evidence without passing the whole Overview gates.
 
+Agenda's [routine comparison](../../design/today/current/v1-comparison-agenda-routines.png) shows the selected-day count and a View all / Show less heading control when additional approved occurrences exist. Existing routine management, guarded confirmation and details remain. Browser coverage checks both themes, narrow viewports, keyboard focus, date changes, unchanged records and rerender after confirmation. This targeted work does not pass the overall Agenda gates.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

@@ -28,6 +28,9 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
       if (theme === 'light') await page.evaluate(() => document.querySelector('#todayAPlus .ap-header button').click());
       for (const size of [{ width: 360, height: 650 }, { width: 393, height: 460 }, { width: 412, height: 780 }]) {
         await page.setViewportSize(size);
+        // The app updates its viewport-bound navigation on the next frame.
+        // Do not position the action using coordinates from the previous size.
+        await page.waitForFunction(expected=>{const nav=document.getElementById('lifeosNavigation')?.getBoundingClientRect(),v=window.visualViewport;return innerHeight===expected.height&&nav&&Math.abs(nav.bottom-((v?.offsetTop||0)+(v?.height||innerHeight)))<2},size);
         for (const [tab, selector] of [[0, '#apPage0 [data-ap-live-action="gap"]'], [1, '#apPage1 .ap-v250-access > summary'], [2, '#apPage2 .ap-v1-agenda-task label'], [3, '#apPage3 [data-ap-live-action="gap"]']]) {
           await page.locator('#apTab' + tab).click();
           const target = page.locator(selector).first(); await target.waitFor({ state: 'visible' });

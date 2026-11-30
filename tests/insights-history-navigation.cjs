@@ -19,10 +19,11 @@ async function openHistory(page) {
 }
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
   const page = await context.newPage(), errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', serve);
+  const fixed=new Date('2026-11-30T12:00:00Z');await page.clock.install({time:fixed});await page.clock.setFixedTime(fixed);
   await page.addInitScript(() => {
     const end = Date.now() - 60000, start = end - 600000;
     localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, events: [], schedule: [], todos: [], sessions: [{ id: 'synthetic-history-link', name: 'Synthetic history activity', status: 'finished', createdAt: start, startAt: start, endAt: end, segments: [{ start, end }], precision: 'measured' }] }));
@@ -49,6 +50,19 @@ async function openHistory(page) {
       await openHistory(empty);
       assert.equal(await empty.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), emptyBefore, 'Empty-state navigation must not add records');
     } finally { await emptyContext.close(); }
+    // At Monday 00:00:35, a record finished one minute ago belongs to the
+    // preceding calendar week. It must remain available through All time.
+    const midnightContext=await browser.newContext({viewport:{width:393,height:460},isMobile:true,hasTouch:true,timezoneId:'UTC'});
+    try{
+      const midnight=await midnightContext.newPage(),midnightErrors=[];midnight.on('pageerror',error=>midnightErrors.push(error.message));await midnight.route('**/*',serve);
+      const boundary=new Date('2026-11-30T00:00:35Z');await midnight.clock.install({time:boundary});await midnight.clock.setFixedTime(boundary);
+      await midnight.addInitScript(()=>{const end=Date.now()-60000,start=end-600000;localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,events:[],schedule:[],todos:[],sessions:[{id:'previous-week',name:'Previous week activity',status:'finished',createdAt:start,startAt:start,endAt:end,segments:[{start,end}],precision:'measured'}]}))});
+      await midnight.goto(origin+'/');await midnight.waitForFunction(()=>document.body.classList.contains('lo-ca-ready'));const original=await midnight.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await midnight.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
+      await openHistory(midnight);assert(!(await midnight.locator('#caHistory').innerText()).includes('Previous week activity'),'The current week does not claim an earlier-week record');
+      await midnight.locator('#caHistory [data-ca-period="all"]').click();const activity=midnight.locator('#caHistory [data-ca-day="2026-11-29"] [data-ca-id="previous-week"]');await activity.waitFor({state:'attached'});
+      await activity.evaluate(node=>{for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true});assert(await activity.isVisible(),'A previous-week record remains reachable in all-time History');await activity.click();assert((await midnight.locator('#caDialogBody').innerText()).includes('Previous week activity'));await midnight.locator('#loCADialog [data-ca-close]').last().click();
+      assert.equal(await midnight.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),original);assert.equal(await midnight.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);assert.deepEqual(midnightErrors,[]);
+    }finally{await midnightContext.close()}
     assert.deepEqual(errors, []);
     console.log('PASS: Insights history shortcut opens current Track History without changing records');
   } finally { await context.close(); await browser.close(); }
