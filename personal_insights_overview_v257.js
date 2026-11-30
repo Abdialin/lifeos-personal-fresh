@@ -4,7 +4,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSInsightsV257=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
 const DAY=86400000, MIN=60000;
-const sample=x=>!!x?.seedBatch||['development-starter','assumed-demo','imported-example'].includes(x?.source);
+const sample=x=>!!(x?.seedBatch||x?.assumed||x?.isExample||x?.developmentExample)||x?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(x?.source);
 const money=x=>Math.round(x*10)/10;
 const fmt=ms=>{if(ms>0&&ms<MIN)return ms<1000?'<1s':Math.round(ms/1000)===60?'1m':Math.round(ms/1000)+'s';const m=Math.round(Math.max(0,ms)/MIN);return m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0')+'m':'')};
 function rangeSummary(workspace,days=7,at=Date.now(),engine=root.LifeOSActivityAnalyticsV253){
@@ -81,7 +81,7 @@ function mount(){
  const goal=doc.createElement('section');goal.className='lo257-section';goal.append(doc.createElement('h3'));goal.querySelector('h3').textContent='Goals · progress against targets';
  const goalNote=doc.createElement('p');goalNote.className='lo257-sub';goalNote.textContent='Each goal uses its existing configured measurement period, independently of the activity filter above.';goal.append(goalNote);panel.append(goal);
  const advice=doc.createElement('section');advice.className='lo257-section';advice.append(doc.createElement('h3'));advice.querySelector('h3').textContent='Worth reviewing';panel.append(advice);
- const foot=doc.createElement('p');foot.className='lo257-foot';foot.textContent='Finished category time may overlap; records with supported example flags are excluded. Track History opens all time and may include examples. Unknown time is never classified as distraction. Goal comparisons use the existing goal-evidence rules.';panel.append(foot);
+ const foot=doc.createElement('p');foot.className='lo257-foot';foot.textContent='Finished category time may overlap; supported example markers are excluded from category and plan totals. Track History opens all time and may include examples. Unknown time is never classified as distraction. Goal comparisons use the existing goal-evidence rules.';panel.append(foot);
  const create=(tag,cls,content)=>{const el=doc.createElement(tag);el.className=cls;if(content!==undefined)el.textContent=content;return el};
  const openCategory=id=>{if(id==='other'){if(!root.lifeosTrackOpenCategoryHistory?.('Other / review')){const message=create('p','lo257-empty','Track History is unavailable. Your records are unchanged.');mix.append(message)}return}root.dispatchEvent(new CustomEvent('lifeos-v257-open-category',{detail:{id}}))};
  let allCategories=false;

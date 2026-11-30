@@ -32,6 +32,8 @@ check('stale routine confirmation',{sessions:[],schedule:[{...routine,endAt:end-
 
 const statuses={sessions:[],schedule:[plan('kept'),plan('cancelled',{status:'cancelled'}),plan('skipped',{status:'skipped'}),plan('deleted',{status:'deleted'})]};
 assert.equal(insights.planSummary(statuses,7,now,analytics).past,1,'Cancelled, skipped and deleted plans are excluded');
+const examples={sessions:[],schedule:[plan('assumed',{status:'completed',assumed:true}),plan('example',{status:'completed',isExample:true}),plan('development',{status:'completed',developmentExample:true}),plan('seed',{status:'completed',source:'development-seed'}),plan('preview',{status:'completed',notes:'Synthetic Preview test record'})]};
+const excluded=insights.planSummary(examples,7,now,analytics);assert.equal(excluded.past,0);assert.equal(excluded.confirmed,0);assert.equal(excluded.unverified,0,'Marked examples do not become real outcomes or reminders');
 const linked={sessions:[session('s')],schedule:[plan('p',{sessionId:'s'})]};
 for(const engine of [{},{planLinkIndex(){throw Error('unavailable')}},{planLinkIndex(){return {inspect(){return {status:'invalid'}}}}}]){
  const report=insights.planSummary(linked,7,now,engine);assert.equal(report.confirmationUnavailable,true);assert.equal(report.confirmed,null);assert.equal(report.unverified,null);
