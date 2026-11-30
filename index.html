@@ -6676,7 +6676,7 @@ function render(force=false){
  const mapDuration=displayDuration;
  const activity=x=>detail('<strong>'+esc(x.name)+'</strong><small>'+mapRange(x.a,x.b)+' · '+esc(mapDuration(x.b-x.a))+' · '+esc(x.category)+'</small>','record',x.id,x.a);
  const pos=t=>Math.max(0,Math.min(320,(t-d.start)/(d.end-d.start)*320));
- const mini='<svg viewBox="0 0 320 42" aria-label="24-hour overview"><rect y="4" width="320" height="16" rx="4" fill="#304155"/>'+d.gaps.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="#d6ac62"/>').join('')+d.recorded.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="16" fill="'+(colors[g.category]||'#a6bcd0')+'"/>').join('')+'<rect x="'+pos(left)+'" y="2" width="'+(pos(right)-pos(left))+'" height="20" rx="3" fill="none" stroke="currentColor"/>'+(timelineDayAt===null?'<line x1="'+pos(d.at)+'" x2="'+pos(d.at)+'" y1="0" y2="24" stroke="#d6ac62" stroke-width="2"/>':'')+bounds.map((v,i)=>'<text x="'+Math.max(4,Math.min(316,pos(v)))+'" y="36" font-size="11" fill="currentColor" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+String(i*6).padStart(2,'0')+'</text>').join('')+'</svg>';
+ const mini='<svg viewBox="0 0 320 34" aria-label="24-hour overview"><rect y="4" width="320" height="12" rx="4" fill="#304155"/>'+d.gaps.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="12" fill="#d6ac62"/>').join('')+d.recorded.map(g=>'<rect x="'+pos(g.a)+'" y="4" width="'+(pos(g.b)-pos(g.a))+'" height="12" fill="'+(colors[g.category]||'#a6bcd0')+'"/>').join('')+'<rect x="'+pos(left)+'" y="2" width="'+(pos(right)-pos(left))+'" height="16" rx="3" fill="none" stroke="currentColor"/>'+(timelineDayAt===null?'<line x1="'+pos(d.at)+'" x2="'+pos(d.at)+'" y1="0" y2="20" stroke="#d6ac62" stroke-width="2"/>':'')+bounds.map((v,i)=>'<text x="'+Math.max(4,Math.min(316,pos(v)))+'" y="30" font-size="11" fill="currentColor" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+String(i*6).padStart(2,'0')+'</text>').join('')+'</svg>';
  // Keep a half-hour block tall enough for a readable name while scaling every
  // interval by the same elapsed-time factor. Shorter blocks remain in the list.
  const mapHeight=192;
@@ -7276,17 +7276,19 @@ body.ap-today #todayAPlus .ap-v1-review-category strong{white-space:normal;overf
  body.ap-today #todayAPlus button.ap-v1-review-category{grid-column:1/-1;grid-template-columns:subgrid}
  body.ap-today #todayAPlus .ap-v1-review-category strong{white-space:nowrap}
 }
-body.ap-today #todayAPlus .ap-v1-period-accounting{padding:7px;background:var(--ap-inset);border-radius:10px;display:grid;gap:4px}
+body.ap-today #todayAPlus .ap-v1-map-card{gap:4px}
+body.ap-today #todayAPlus .ap-v1-period-accounting{padding:4px;background:var(--ap-inset);border-radius:10px;display:grid;gap:2px}
 body.ap-today #todayAPlus .ap-v1-period-accounting>strong{font-size:13px}
 body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid>div{background:var(--ap-card);padding:4px 2px;min-width:0}
+body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid>div{background:var(--ap-card);padding:2px;min-width:0}
 body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid small{display:block;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
 body.ap-today #todayAPlus .ap-v1-period-accounting>small{font-size:11px;line-height:1.3}
+@media(min-width:390px){body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.72fr) minmax(0,.9fr) minmax(0,1.33fr)}}
 body.ap-today #todayAPlus .ap-v1-clock-change{display:block;margin:2px 0;color:var(--ap-muted);font-size:11px;line-height:1.35}
 body.ap-today #todayAPlus .ap-v1-legend{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}
 body.ap-today #todayAPlus .ap-v1-legend button,body.ap-today #todayAPlus .ap-v1-legend span{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;font-size:11px;line-height:1.2}
-body.ap-today #todayAPlus .ap-v1-legend button{min-width:44px}
+body.ap-today #todayAPlus .ap-v1-legend button{min-width:44px;background:transparent;border:0;box-shadow:none}
 body.ap-today #todayAPlus .ap-v1-legend button:focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px;border-radius:4px}
 body.ap-today #todayAPlus .ap-v1-legend button[aria-pressed=true]{text-decoration:underline;color:var(--ap-accent)}
 body.ap-today #todayAPlus .ap-v1-legend i.ap-v1-planned{background:#78b8ef}

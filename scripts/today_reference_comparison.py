@@ -48,6 +48,7 @@ SECTIONS = {
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),
     "timeline-filter-reset": ("reference/Timeline.png", None, "v1-timeline-filter-reset-dark.png", "v1-timeline-filter-reset-light.png"),
     "timeline-category-icons": ("reference/Timeline.png", None, "v1-timeline-category-icons-dark.png", "v1-timeline-category-icons-light.png"),
+    "timeline-density": ("reference/Timeline.png", None, "v1-timeline-density-dark.png", "v1-timeline-density-light.png"),
     "timeline-clock-change": ("reference/Timeline.png", None, "v1-timeline-clock-change-dark.png", "v1-timeline-clock-change-light.png"),
     # Crop only the relevant phone from the user-supplied full section board.
     "agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-rich-populated-agenda-dark.png", "v1-rich-populated-agenda-light.png"),

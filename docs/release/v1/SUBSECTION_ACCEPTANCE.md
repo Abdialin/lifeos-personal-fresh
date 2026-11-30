@@ -257,7 +257,7 @@ Changing dates or correcting a category no longer leaves an absent filter dimmin
 
 ### Timeline category icons
 
-The [dark/light comparison](../../design/today/current/v1-comparison-timeline-category-icons.png) shows existing category glyphs in suitable recorded and planned blocks, closer to the reference. Icons are omitted when a full name would no longer fit, an interval is too short, or the category is ambiguous. Synthetic tests cover explicit category precedence, marked examples, overlapping lanes, contrast, keyboard and pointer access, unchanged geometry and records, reduced viewports and reload. The legend and other differences still require scrolling; the icon checks alone did not pass a complete gate.
+The [dark/light comparison](../../design/today/current/v1-comparison-timeline-category-icons.png) shows existing category glyphs in suitable recorded and planned blocks, closer to the reference. Icons are omitted when a full name would no longer fit, an interval is too short, or the category is ambiguous. Synthetic tests cover explicit category precedence, marked examples, overlapping lanes, contrast, keyboard and pointer access, unchanged geometry and records, reduced viewports and reload. In the later [density comparison](../../design/today/current/v1-comparison-timeline-density.png), the first legend row also fits above navigation at 393 × 780, while further categories still require scrolling. The overall visual gate remains partial.
 
 ### Timeline functional gate
 
