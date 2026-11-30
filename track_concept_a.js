@@ -176,22 +176,26 @@ function renderTodayRoutinePreferences(){
  const list=$('caRoutinePreferences');if(!list)return;
  const rows=todayRoutinePreferences();
  if(!rows){list.innerHTML='<p class="ca-editor-footnote ca-move-note">Routine preferences need recovery review. Existing records were not changed.</p>';return}
+ list.dataset.caRoutineSnapshot=JSON.stringify(rows);
  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  if(!rows.length){list.innerHTML='<p class="ca-routine-empty">No weekly preferences yet.</p>';return}
+ const counts=new Map();for(const row of rows)if(row?.id!=null){const key=String(row.id);counts.set(key,(counts.get(key)||0)+1)}
  const item=row=>{
   if(!row||typeof row!=='object')return '<div class="ca-routine-row">Preference needs review.</div>';
   const day=days[row.dayOfWeek]||'Day unavailable',name=String(row.name||'Unnamed routine'),start=typeof row.start==='string'?row.start:'Time unavailable',minutes=Number.isFinite(row.durationMinutes)?row.durationMinutes+' min':'Duration unavailable',id=row.id;
-  let usable=typeof id==='string'&&!!id.trim()&&rows.filter(x=>x&&String(x.id)===id).length===1;
+  const count=typeof id==='string'&&!!id.trim()?(counts.get(id)||0):0,duplicate=count>1;
+  let usable=typeof id==='string'&&!!id.trim()&&count===1;
   try{if(usable)window.LifeOSIdealPlanning.validateRoutine(row)}catch(_){usable=false}
   const revision=htmlEscape(JSON.stringify(row)),attributes=' data-ca-routine-revision="'+revision+'" '+(usable?'':'disabled ');
-  return '<div class="ca-routine-row"><div class="ca-routine-summary"><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(day+' · '+start+' · '+minutes)+(usable?'':' · Needs review')+'</small></div><div class="ca-routine-buttons"><button type="button" data-ca-routine-edit="'+htmlEscape(id??'')+'"'+attributes+'aria-label="Edit weekly preference '+htmlEscape(name)+'">Edit</button><button type="button" data-ca-routine-remove="'+htmlEscape(id??'')+'"'+attributes+'aria-label="Remove weekly preference '+htmlEscape(name)+'">Remove</button></div></div>';
+  return '<div class="ca-routine-row"><div class="ca-routine-summary"><strong>'+htmlEscape(name)+'</strong><small>'+htmlEscape(day+' · '+start+' · '+minutes)+(usable?'':' · Needs review')+'</small></div><div class="ca-routine-buttons"><button type="button" data-ca-routine-edit="'+htmlEscape(id??'')+'"'+attributes+'aria-label="Edit weekly preference '+htmlEscape(name)+'">Edit</button><button type="button" data-ca-routine-remove="'+htmlEscape(id??'')+'"'+attributes+'aria-label="Remove weekly preference '+htmlEscape(name)+'">Remove</button></div>'+(duplicate?'<button type="button" class="ca-routine-repair" data-ca-routine-repair="'+htmlEscape(id)+'" aria-label="Review duplicate identifiers for '+htmlEscape(name)+'">Review duplicate IDs</button>':'')+'</div>';
  };
- list.innerHTML=(routineShowAll?rows:rows.slice(0,3)).map(item).join('')+(rows.length>3?'<button type="button" class="ca-routine-show" data-ca-routine-show aria-expanded="'+routineShowAll+'">'+(routineShowAll?'Show fewer':'Show all '+rows.length+' preferences')+'</button>':'');
+ const duplicates=rows.some(row=>row&&typeof row.id==='string'&&row.id.trim()&&(counts.get(row.id)||0)>1);
+ list.innerHTML=(duplicates?'<p class="ca-routine-empty">Duplicate identifiers need review. Export and verify a recovery backup first.</p><button type="button" class="ca-routine-show" data-ca-routine-backup>Export recovery backup</button>':'')+(routineShowAll?rows:rows.slice(0,3)).map(item).join('')+(rows.length>3?'<button type="button" class="ca-routine-show" data-ca-routine-show aria-expanded="'+routineShowAll+'">'+(routineShowAll?'Show fewer':'Show all '+rows.length+' preferences')+'</button>':'');
 }
 function resetTodayRoutineEditor(){
  routineEditing=null;$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';$('caRoutineForm').querySelector('button[type="submit"]').textContent='Save weekly preference';$('caRoutineCancelEdit').hidden=true;routineDraftBaseline=todayRoutineDraft();
 }
-function disableTodayRoutineActions(){dialogBody.querySelectorAll('[data-ca-routine-edit],[data-ca-routine-remove],[data-ca-routine-show],#caRoutineForm button[type="submit"]').forEach(button=>button.disabled=true)}
+function disableTodayRoutineActions(){dialogBody.querySelectorAll('[data-ca-routine-edit],[data-ca-routine-remove],[data-ca-routine-repair],[data-ca-routine-show]:not([data-ca-routine-backup]),#caRoutineForm button[type="submit"]').forEach(button=>button.disabled=true)}
 function renderTodayRoutineSuggestions(){
  const list=$('caRoutineSuggestions');if(!list)return;
  try{if(!window.lifeosTodayRenderRoutineSuggestions?.(Number(list.dataset.caRoutineAt),list))list.textContent='Routine suggestions are unavailable. Existing plans were not changed.'}
@@ -202,7 +206,7 @@ window.lifeosTrackOpenTodayRoutines=function(at){
  requestTodayTransition(()=>{
   const supplied=new Date(Number(at)),date=Number.isFinite(supplied.getTime())?supplied:new Date(),weekday=date.getDay(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],available=!!todayRoutinePreferences();
   const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Existing plans stay unchanged. Past ideal comparisons use current preferences.</p>'
-   +'<h3 class="ca-detail-heading">Weekly preferences</h3><div id="caRoutinePreferences"></div>'
+   +'<h3 class="ca-detail-heading">Weekly preferences</h3><p id="caRoutineIdentityStatus" class="ca-editor-footnote ca-move-note" role="status" tabindex="-1"></p><div id="caRoutinePreferences"></div>'
    +'<form id="caRoutineForm"><label class="ca-form-label" for="caRoutineName">Routine name</label><input class="ca-input" id="caRoutineName" maxlength="80" autocomplete="off" required>'
    +'<div class="ca-routine-grid"><div><label class="ca-form-label" for="caRoutineWeekday">Day</label><select class="ca-input" id="caRoutineWeekday">'+days.map((name,i)=>'<option value="'+i+'" '+(i===weekday?'selected':'')+'>'+name+'</option>').join('')+'</select></div><div><label class="ca-form-label" for="caRoutineTime">Start time</label><input class="ca-input" id="caRoutineTime" type="time" required></div></div>'
    +'<label class="ca-form-label" for="caRoutineMinutes">Duration in minutes</label><input class="ca-input" id="caRoutineMinutes" type="number" min="5" max="1440" step="1" inputmode="numeric" required>'
@@ -1789,6 +1793,23 @@ async function handleDialogClick(event){
   return;
  }
  const routineShow=event.target.closest('[data-ca-routine-show]');
+ const routineBackup=event.target.closest('[data-ca-routine-backup]');
+ if(routineBackup){const status=$('caRoutineIdentityStatus');routineBackup.disabled=true;if(status)status.textContent='Requesting recovery export. Verify that the file is saved.';try{const message=typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():'Recovery export is unavailable here. Keep the existing app data and use Settings recovery tools.';if(status?.isConnected)status.textContent=message}catch(_){if(status?.isConnected)status.textContent='Recovery export could not be confirmed. Keep the existing app data.'}finally{if(routineBackup.isConnected)routineBackup.disabled=false}return}
+ const routineRepair=event.target.closest('[data-ca-routine-repair]');
+ if(routineRepair){
+  if(routineRepair.disabled)return;const id=routineRepair.dataset.caRoutineRepair,expected=$('caRoutinePreferences')?.dataset.caRoutineSnapshot;
+  const repair=async()=>{
+   const status=$('caRoutineIdentityStatus');if(typeof window.lifeosReviewDuplicateRoutineIds!=='function'){if(status)status.textContent='Routine identity review is unavailable. No records were changed.';return}
+   const version=dialogVersion,isCurrent=()=>version===dialogVersion&&!dialog.hidden&&dialog.dataset.caContext==='details'&&document.body.dataset.lifeosView==='dashboard'&&$('caRoutinePreferences')?.dataset.caRoutineSnapshot===expected;
+   routineRepair.disabled=true;let result;try{result=await window.lifeosReviewDuplicateRoutineIds(id,expected,isCurrent)}catch(_){result={ok:false,uncertain:true,message:'The change could not be verified. Preserve a recovery backup before trying again.'}}
+   if(!$('caRoutineForm')||dialog.hidden)return;
+   if(result?.cancelled){if(routineRepair.isConnected){routineRepair.disabled=false;routineRepair.focus({preventScroll:true})}return}
+   if(status)status.textContent=result?.message||'Routine identity review is unavailable. No records were changed.';
+   if(result?.uncertain){disableTodayRoutineActions();if(status)status.focus({preventScroll:true});return}
+   renderTodayRoutinePreferences();renderTodayRoutineSuggestions();if(status){status.focus({preventScroll:true});status.scrollIntoView({block:'nearest',behavior:'instant'})}
+  };
+  const hadDraft=todayDraftDirty();requestTodayTransition(()=>{if(hadDraft)resetTodayRoutineEditor();void repair()});return;
+ }
  if(routineShow){routineShowAll=!routineShowAll;renderTodayRoutinePreferences();dialogBody.querySelector('[data-ca-routine-show]')?.focus({preventScroll:true});return}
  const routineCancel=event.target.closest('[data-ca-routine-cancel]');
  if(routineCancel){requestTodayTransition(()=>{resetTodayRoutineEditor();$('caRoutineStatus').textContent='Edit cancelled. No preference was changed.'});return}

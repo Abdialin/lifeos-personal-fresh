@@ -121,6 +121,8 @@ jobs:
       - run: TODAY_ROUTINE_APPROVAL_CAPTURE=1 node tests/today-routine-plan-integration.cjs
       - run: TODAY_ROUTINE_CLOCK_CAPTURE=1 node tests/today-routine-clock-change.cjs
       - run: TODAY_ROUTINE_REMOVE_CAPTURE=1 node tests/today-routine-definition-safety.cjs
+      - run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
+      - run: node tests/today-routine-identity-sync.cjs
       - run: node tests/today-routine-invalid-collection.cjs
       - run: TODAY_THEME_CAPTURE=1 node tests/today-theme-sync.cjs
       - run: TODAY_REVIEW_EMPTY_CAPTURE=1 TODAY_REVIEW_TAKEAWAYS_CAPTURE=1 node tests/today-review-categories.cjs
@@ -247,6 +249,7 @@ jobs:
             docs/design/today/current/v1-routine-manager-*.png
             docs/design/today/current/v1-routine-inline-*.png
             docs/design/today/current/v1-routine-remove-*.png
+            docs/design/today/current/v1-routine-identity-*.png
             docs/design/today/current/v1-activity-identity-*.png
             docs/design/today/current/v1-agenda-current-*.png
             docs/design/today/current/v1-agenda-activation-*.png

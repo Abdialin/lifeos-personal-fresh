@@ -2581,7 +2581,7 @@ async function exportRecovery(){
    link.href=url;link.download='lifeos-recovery-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
    document.body.appendChild(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   report('Browser download requested but not verified. Check the actual downloaded JSON file before using Repair full storage.');
+   report('Browser download requested but not verified. Check the actual downloaded JSON file before making recovery changes.');
   }
  }catch(error){
   report('BACKUP NOT CONFIRMED: '+String(error?.message||error)+'. Do not repair, clear app data or reinstall LifeOS.');
@@ -4260,6 +4260,62 @@ async function removeIdealRoutinePreference(id,expected){
 }
 window.lifeosEditIdealRoutinePreference=editIdealRoutinePreference;
 window.lifeosRemoveIdealRoutinePreference=removeIdealRoutinePreference;
+// A duplicate preference ID can be replaced only as an explicitly reviewed
+// group, and only when no other local value or key contains the old ID. This
+// conservative scan also catches unknown legacy reference fields.
+function inspectDuplicateRoutineIds(id,expected){
+ if(outboxCorrupt||atomicBlocked||legacyMirrorBlocked||canonicalRecoveryBlocked)throw Error('Recovery needs review. No preferences were changed.');
+ if(!Array.isArray(data.idealRoutines)||typeof id!=='string'||!/^[A-Za-z0-9:_-]{8,128}$/.test(id)||typeof expected!=='string'||JSON.stringify(data.idealRoutines)!==expected)throw Error('These routine preferences changed or need recovery review. No records were changed.');
+ const group=data.idealRoutines.filter(row=>row&&String(row.id)===id);
+ if(group.length<2||group.length>20||group.some(row=>typeof row.id!=='string'||row.id!==id))throw Error('This identifier cannot be safely reviewed as a duplicate group. No records were changed.');
+ for(const row of group){window.LifeOSIdealPlanning.validateRoutine(row);if(Object.prototype.hasOwnProperty.call(row,'routineIdentityAuditV1'))throw Error('A preference already has identity history requiring recovery review. No records were changed.')}
+ const referenced=(needle,exempt)=>{
+  const stack=[data],seen=new Set();let count=0;
+  while(stack.length){
+   const value=stack.pop();if(++count>250000)throw Error('The workspace is too large to check safely here. Export a recovery backup and review it in recovery tools.');
+   if(typeof value==='string'){if(value.includes(needle))return true;continue}
+   if(typeof value==='number'){if(Number.isFinite(value)&&String(value).includes(needle))return true;continue}
+   if(value==null||typeof value==='boolean')continue;
+   if(typeof value!=='object'||seen.has(value))throw Error('Some workspace data could not be checked safely. No records were changed.');
+   seen.add(value);
+   for(const key of Object.keys(value)){if(key.includes(needle))return true;if(exempt?.has(value)&&key==='id')continue;stack.push(value[key])}
+  }
+  return false;
+ };
+ if(referenced(id,new Set(group)))throw Error('This identifier appears elsewhere in the local workspace. Export a recovery backup and review the references before changing it. No records were changed.');
+ return {group,referenced};
+}
+function routineRepairBaseline(){
+ // Never rewrite identity while unacknowledged snapshots, an in-flight upload,
+ // or an unconfirmed previously linked server may contain a different state.
+ if(outbox.length||syncMeta.dirty||syncBusy||syncReady&&(syncRevision===null||syncRevision!==syncMeta.revision)||syncMeta.revision!==null&&!syncReady)throw Error('The workspace or synchronization changed, is pending, or is unconfirmed. Export a recovery backup and review synchronization; no preferences were changed.');
+ const same=window.LifeOSPersistenceValidatorV70?.same;if(typeof same!=='function')throw Error('Recovery validation is unavailable. No records were changed.');
+ const values=[ATOMIC_KEY,KEY,OUTBOX_KEY,SYNC_META_KEY].map(key=>localStorage.getItem(key));
+ if(values[0]!==null){if(!canonicalCheckpointMatches())throw Error('The recovery checkpoint needs review. No records were changed.')}
+ else{
+  let saved;try{saved=JSON.parse(values[1])}catch(_){throw Error('The local workspace needs recovery review. No records were changed.')}
+  if(!saved||typeof saved!=='object'||Array.isArray(saved))throw Error('The local workspace needs recovery review. No records were changed.');
+  for(const key of Object.keys(saved))if(!same(data[key],saved[key]))throw Error('The local workspace changed or needs recovery review. No records were changed.');
+  for(const key of Object.keys(data))if(!Object.prototype.hasOwnProperty.call(saved,key)){const value=data[key],empty=value==null||Array.isArray(value)&&!value.length||value&&typeof value==='object'&&!Array.isArray(value)&&!Object.keys(value).length;if(!empty)throw Error('The local workspace needs recovery review. No records were changed.')}
+ }
+ return JSON.stringify([values,data,outbox,syncMeta,syncReady,syncRevision,syncEpoch]);
+}
+async function reviewDuplicateRoutineIds(id,expected,isCurrent){
+ try{
+  if(typeof isCurrent!=='function'||!isCurrent())throw Error('Routine review is no longer open. No records were changed.');
+  let reviewed=inspectDuplicateRoutineIds(id,expected),baseline=routineRepairBaseline();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],summary=reviewed.group.map(row=>'• '+row.name+' · '+days[row.dayOfWeek]+' '+row.start+' · '+row.durationMinutes+' min').join('\n');
+  const approved=await lifeosRepairConsent('Review duplicate routine IDs?','These weekly preferences share an identifier:\n\n'+summary+'\n\nExport and verify a recovery backup before continuing. No references to this identifier were found in the local workspace; other copies may still contain it. Each preference will receive a new identifier and an audit entry. Existing plans and activity records stay unchanged; future suggestions use the repaired preferences.','Backup verified; assign IDs',{zIndex:2147483004,light:document.documentElement.dataset.lifeosTheme==='light',cancelText:'Keep unchanged'});
+  if(!approved)return {ok:false,cancelled:true,message:'Cancelled. No preferences were changed.'};
+  if(!isCurrent()||routineRepairBaseline()!==baseline)throw Error('The workspace or review changed while confirmation was open. Review it again; no records were changed.');
+  reviewed=inspectDuplicateRoutineIds(id,expected);
+  const ids=new Set(),at=now(),replacement=new Map();if(!Number.isSafeInteger(at))throw Error('The current time is unavailable. No records were changed.');
+  for(const row of reviewed.group){const nextId=uid();if(typeof nextId!=='string'||!/^[A-Za-z0-9_-]{8,128}$/.test(nextId)||nextId===id||ids.has(nextId)||reviewed.referenced(nextId,null))throw Error('A new identifier could not be verified as unique. No records were changed.');ids.add(nextId);const next={...row,id:nextId,routineIdentityAuditV1:[{action:'duplicate-id-reviewed',previousId:id,at}]};window.LifeOSIdealPlanning.validateRoutine(next);replacement.set(row,next)}
+  const previous=data.idealRoutines,next=previous.map(row=>replacement.get(row)||row);
+  return saveIdealPreferenceChange(previous,next,'Unique identifiers saved for the reviewed preferences. Existing plans and activity records were retained.');
+ }catch(error){return {ok:false,message:String(error?.message||'Routine identity review is unavailable. No records were changed.')}}
+}
+window.lifeosReviewDuplicateRoutineIds=reviewDuplicateRoutineIds;
 $('idealRoutineForm').addEventListener('submit',e=>{e.preventDefault();const result=createIdealRoutinePreference({name:$('idealRoutineName').value,dayOfWeek:$('idealRoutineDay').value,start:$('idealRoutineTime').value,durationMinutes:$('idealRoutineMinutes').value});if(result.ok)$('idealRoutineName').value='';if(result.uncertain)e.currentTarget.querySelector('button[type="submit"]').disabled=true;idealDefinitionStatus(result.message)});
 function canonicalCheckpointMatches(){
  try{
