@@ -6,6 +6,8 @@ The scrolled [Review action comparison](current/v1-comparison-review-improve-ico
 
 The scrolled [dark](current/v1-agenda-habit-review-dark.png) and [light](current/v1-agenda-habit-review-light.png) Agenda captures show a synthetic ambiguous historical habit check as read-only and requiring review. This protective state is not depicted in the supplied board; the main Agenda visual gate remains partial.
 
+Overview now shows “Review” instead of a completion total for the same ambiguous check, as seen in the scrolled [dark](current/v1-overview-habit-review-dark.png) and [light](current/v1-overview-habit-review-light.png) synthetic captures. The label wraps in this narrow card and a more detailed accessible explanation is retained. This is a protective state rather than an approved reference match.
+
 The existing Plan form reached from Agenda displays its selected-day guidance in [dark](current/v1-agenda-plan-date-dark.png) and [light](current/v1-agenda-plan-date-light.png). A simulated failed save keeps the draft open and shows its warning in [dark](current/v1-agenda-plan-failure-dark.png) and [light](current/v1-agenda-plan-failure-light.png); browser checks also cover shorter viewports and the sticky header. The light sheet header now has readable contrast. The illustration does not depict this legacy form, which still scrolls; these captures do not establish the Plan visual gate.
 
 An Agenda task opened for a selected day shows its editable date in the existing Plan task sheet: [dark](current/v1-agenda-task-date-dark.png) · [light](current/v1-agenda-task-date-light.png). These are synthetic handoff captures; the supplied Today board does not illustrate that sheet and they do not pass Plan visual acceptance.

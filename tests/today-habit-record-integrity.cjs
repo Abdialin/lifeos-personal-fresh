@@ -58,6 +58,18 @@ const serve = route => {
         assert(await input.isDisabled(), 'The ambiguous check is clearly read-only');
         assert((await page.locator('#apPage2').innerText()).includes('Needs review'));
         assert((await page.locator('#apPage2').innerText()).includes('need review'), 'An ambiguous completion must not be presented as a known total');
+        await page.locator('#apTab0').click();
+        const overview = page.locator('#apPage0 .ap-v1-life-areas').getByRole('group', { name: 'Habits checked is unavailable; saved habit checks need review.' });
+        assert((await overview.innerText()).includes('Review'), 'Overview must not report an ambiguous check as a confirmed total');
+        for (const size of [{ width: 320, height: 600 }, { width: 393, height: 460 }, { width: 393, height: 780 }]) {
+          await page.setViewportSize(size);
+          await page.waitForFunction(() => { const nav = document.getElementById('lifeosNavigation')?.getBoundingClientRect(), viewport = window.visualViewport; return nav && viewport && Math.abs(nav.bottom - (viewport.offsetTop + viewport.height)) < 2; });
+          await overview.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          const bounds = await overview.evaluate(node => { const r = node.getBoundingClientRect(), value = node.querySelector('strong'), nav = document.getElementById('lifeosNavigation').getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, nav: nav.top, size: parseFloat(getComputedStyle(value).fontSize), clipped: value.scrollWidth > value.clientWidth + 1 || value.scrollHeight > value.clientHeight + 1 }; });
+          assert(bounds.left >= 0 && bounds.right <= size.width + 1 && bounds.top >= 0 && bounds.bottom <= bounds.nav + 1 && bounds.size >= 12 && !bounds.clipped, 'Habit review summary must remain readable above navigation: ' + JSON.stringify({ theme, size, bounds }));
+        }
+        if (process.env.TODAY_HABIT_INTEGRITY_CAPTURE) await page.screenshot({ path: 'docs/design/today/current/v1-overview-habit-review-' + theme + '.png' });
+        await page.locator('#apTab2').click();
         if (process.env.TODAY_HABIT_INTEGRITY_CAPTURE) {
           fs.mkdirSync('docs/design/today/current', { recursive: true });
           await input.locator('xpath=ancestor::section[1]').scrollIntoViewIfNeeded();
