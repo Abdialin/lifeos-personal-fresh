@@ -1,8 +1,12 @@
 # Development status
 
-Last reviewed: 29 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
+Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
 The local Today header now identifies the selected subsection, as in the supplied boards, while keeping the date, clock, Preview warning and global actions. [Synthetic dark/light comparisons](design/today/COMPARISON.md) and targeted viewport, keyboard and data-preservation checks are available. Overview's quick actions and other Today content still require scrolling; all Today visual gates remain partial, and Android and user acceptance remain pending.
+
+A saved historical category correction now updates the open Daily Summary’s prior-day averages rather than leaving a stale comparison until the clock changes. The in-app category-save confirmation remains; the same correction no longer claims an old activity just finished. The real Track change event remains in place, and synthetic tests check timer feedback separately. This does not establish deployed or native notification behavior.
+
+An authenticated synthetic navigation run observed My Life Overview visible after another subsection was selected. Two reruns passed. A separate deterministic test reproduced a stale queued Overview choice briefly overriding a newer tab choice, and the local fix gives the most recent tab or explicit navigation request priority. This explains a possible route to the observed symptom, not proof of that particular failure’s cause; the separate historical routine-focus intermittent is still open.
 
 One authenticated disposable-server workflow failed while waiting for a synthetic task update to sync; four local reruns passed and the cause is still open. The fixture now records bounded sync diagnostics on failure. See the [verification record](release/v1/VERIFICATION_2026-11-27.md) for the run and its limits.
 

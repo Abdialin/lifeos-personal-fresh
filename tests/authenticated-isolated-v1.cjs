@@ -121,6 +121,13 @@ async function main() {
     page.on('dialog', dialog => dialog.accept());
     await page.clock.install({ time: fixed });
     await page.clock.setFixedTime(fixed);
+    // Preserve a bounded, synthetic navigation trace only if a subsection
+    // settles on an unexpected view. Do not collect activity names or data.
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      const trace = window.__lifeNavigationTrace = [], add = entry => { trace.push(entry); if (trace.length > 60) trace.shift(); };
+      document.addEventListener('click', event => { const tab = event.target.closest?.('#loLifeSectionTabs [data-lo-life-section]'); if (tab) add({ event: 'click', tab: tab.dataset.loLifeSection, section: document.body.dataset.loLifeSection }); }, true);
+      new MutationObserver(records => { for (const record of records) add({ event: record.attributeName, from: record.oldValue, section: document.body.dataset.loLifeSection, view: document.body.dataset.lifeosView }); }).observe(document.body, { attributes: true, attributeOldValue: true, attributeFilter: ['data-lo-life-section', 'data-lifeos-view'] });
+    }, { once: true }));
 
     const unauthorized = await context.request.get(origin + '/api/state', { maxRedirects: 0 });
     assert([302, 303, 401, 403].includes(unauthorized.status()), 'Workspace API must require sign-in');
@@ -243,7 +250,16 @@ async function main() {
           console.error('My Life navigation did not settle:', JSON.stringify({ theme, requested: name, state, pageErrors: errors }));
           throw error;
         }
-        if (name !== 'overview') assert(!(await page.locator('#lo182-life-hub').isVisible()));
+        if (name !== 'overview') {
+          const visible = await page.locator('#lo182-life-hub').isVisible();
+          if (visible) console.error('My Life overview unexpectedly visible:', JSON.stringify(await page.evaluate(({ theme, requested }) => {
+            const hub = document.getElementById('lo182-life-hub');
+            return { theme, requested, view: document.body.dataset.lifeosView, section: document.body.dataset.loLifeSection,
+              display: hub && getComputedStyle(hub).display, hidden: hub?.hidden,
+              tabs: [...document.querySelectorAll('#loLifeSectionTabs [data-lo-life-section]')].map(tab => ({ name: tab.dataset.loLifeSection, pressed: tab.getAttribute('aria-pressed'), selected: tab.getAttribute('aria-selected') })), trace: window.__lifeNavigationTrace };
+          }, { theme, requested: name })));
+          assert(!visible, 'The My Life overview must be hidden outside its subsection');
+        }
         if (name === 'friends') await page.locator('#lo197-challenges').waitFor({ state: 'visible' });
         if (name === 'routines') {
           await page.locator('#lo170-notes').waitFor({ state: 'attached' });

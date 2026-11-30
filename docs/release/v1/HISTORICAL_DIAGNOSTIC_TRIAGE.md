@@ -52,3 +52,7 @@ On [0e8c715](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/4633
 The [diagnostic on `2702430`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46341220967) again reported **6 failures and 21 errors** of 31; the UI workflow itself completed successfully because that step is non-gating.
 
 The [diagnostic on `9ceba56`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46346850391) again reported **6 failures and 21 errors** in the same named tests listed above. The first-failure assessments and remaining scenario checks still apply; the surrounding UI workflow's success is not a pass for this diagnostic.
+
+A later local authenticated synthetic run found the My Life Overview visible after another subsection had been selected; two immediate reruns passed. A separate deterministic browser fixture reproduced a queued-tab race in which an older Overview click briefly overrides a newer subsection. The local correction rejects stale queued choices and preserves newer explicit navigation requests. This is a possible cause of the new visibility failure, not proof of its exact cause, and it does not resolve the independently observed historical routine-focus intermittent above.
+
+The [diagnostic on `528f6f8`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46351452530) again reported **6 failures and 21 errors** in 31 historical tests. Its surrounding UI workflow is non-gating for this diagnostic.

@@ -56,7 +56,11 @@ A synthetic [long-name activity detail](../../design/today/current/v1-detail-lon
 
 The [new Daily Summary comparison](../../design/today/current/v1-comparison-daily-summary-legibility.png) uses larger, more compact comparison text. Local synthetic tests confirm short recorded durations display in seconds while percentages and export retain raw milliseconds; large percentages remain readable. Complete Review gates remain partial.
 
+A synthetic authenticated run once found My Life Overview visible after a different subsection was selected. Two reruns passed, and a separate targeted test reproduced a queued-selection race with the same visible symptom. The local navigation correction gives the most recent tab or explicit request priority; the earlier failure’s exact cause is not established. This is a cross-section regression safeguard, not a My Life acceptance pass.
+
 The Review recorded-interval regression also opens an ongoing synthetic portion, checks its Running status and Track action, and confirms the disclosure stays open after the dialog closes. This supplements the existing paused, overnight and overlap checks without passing a complete Review gate.
+
+A historical category correction now refreshes the open Daily Summary’s comparison immediately. The synthetic browser regression uses Track History, checks both affected categories and themes, retains save confirmation and the shared change event, and verifies reload and original intervals. It also reproduces and checks a correction for a misleading finish banner; actual pause, resume and finish feedback has separate browser coverage. This does not pass an additional Review gate or establish native notifications.
 
 Review's recorded-interval disclosure now lists selected-day portions with access to uniquely identified activity details. The local synthetic regression covers pauses, overlap, overnight and repeated clock hours, short entries, ambiguous identifiers, both themes and reduced browser heights. [Dark](../../design/today/current/v1-review-recorded-dark.png) · [light](../../design/today/current/v1-review-recorded-light.png) show the expanded scrolled state, which is not depicted in the supplied board. No complete gate has newly passed.
 

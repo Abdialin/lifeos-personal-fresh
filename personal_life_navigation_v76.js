@@ -1,6 +1,7 @@
 /* LifeOS V76 — deterministic My Life navigation and health of activity sections.
  * UI-only repair; no activity record writes. */
 (function(root){'use strict';
+let choiceRevision=0,pendingChoice=null;
 const choose=(key)=>{
  const lookup={
   routines:document.getElementById('personalActivityPanel'),
@@ -36,20 +37,22 @@ function setup(){
  const oldHabit=tabs.querySelector('[data-lo-life-section="habits"]');if(oldHabit)oldHabit.hidden=true;
  const overview=document.createElement('button');overview.type='button';overview.dataset.loLifeSection='overview';overview.textContent='Overview';tabs.prepend(overview);
  const routine=tabs.querySelector('[data-lo-life-section="routines"]');if(routine)routine.textContent='Routines';
- const perform=()=>choose(document.body.dataset.loLifeSection||'overview');
+ const perform=()=>choose(pendingChoice||document.body.dataset.loLifeSection||'overview');
  tabs.addEventListener('click',e=>{
   const button=e.target.closest('button[data-lo-life-section]');if(!button)return;
-  // The legacy tab handlers run first. Reconcile all five sections after their handlers.
-  root.setTimeout(()=>choose(button.dataset.loLifeSection),0);
+  // Legacy handlers run first. Reconcile after them, but never let an older
+  // queued click undo a newer choice when the event loop is busy.
+  const key=button.dataset.loLifeSection,revision=++choiceRevision;pendingChoice=key;
+  root.setTimeout(()=>{if(revision!==choiceRevision)return;pendingChoice=null;choose(key)},0);
  });
  const nav=document.getElementById('lifeosNavigation');
  nav?.addEventListener('click',()=>root.setTimeout(perform,0));
  root.addEventListener('hashchange',()=>root.setTimeout(perform,0));
  root.addEventListener('lifeos-v76-route-check',perform);
- root.setTimeout(()=>choose('overview'),0);
+ root.setTimeout(()=>{if(choiceRevision===0)choose('overview')},0);
 }
 if(typeof document!=='undefined'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 }
-root.LifeOSLifeNavigationV76={choose};
+root.LifeOSLifeNavigationV76={choose(key){choiceRevision++;pendingChoice=null;return choose(key)}};
 })(typeof window!=='undefined'?window:globalThis);

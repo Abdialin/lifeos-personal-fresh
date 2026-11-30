@@ -19,8 +19,11 @@ jobs:
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-daily-review-precision.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
+      - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
       - run: node tests/today-compact-preview-indicator.cjs
+      - run: node tests/track-live-controls.cjs
+      - run: node tests/my-life-navigation-race.cjs
       - run: node tests/today-review-categories.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -31,5 +34,6 @@ jobs:
             docs/design/today/current/v1-review-activity-identity-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-daily-summary-compact-*.png
+            docs/design/today/current/v1-daily-corrected-baseline-*.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png
