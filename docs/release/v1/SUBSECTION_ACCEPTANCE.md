@@ -34,6 +34,8 @@ Agenda's [routine comparison](../../design/today/current/v1-comparison-agenda-ro
 
 Ended, unique, unlinked ordinary commitments can now be explicitly confirmed or reopened from Today details. The in-app consent distinguishes the outcome from recorded time; current plans are rechecked and later edits or duplicate identifiers invalidate the confirmation. Synthetic [dark](../../design/today/current/v1-commitment-consent-dark.png) / [light](../../design/today/current/v1-commitment-consent-light.png) consent captures and tests cover cancellation, stale and failed saves, recovery, undo and reload. This does not pass the complete Agenda functional or browser gates.
 
+The [Timeline label comparison](../../design/today/current/v1-comparison-timeline-wrapped.png) shows complete two-line names within suitable proportional recorded and planned blocks. Time labels remain where they fit; shorter blocks and names that cannot fit retain their existing details/list alternative. The compact timer accurately identifies empty, running and paused states. The Timeline gates remain partial pending the remaining visual and browser criteria.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

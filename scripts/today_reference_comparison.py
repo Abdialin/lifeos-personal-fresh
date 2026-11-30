@@ -39,6 +39,7 @@ SECTIONS = {
     "timeline-indicator": ("reference/Timeline.png", None, "v1-compact-indicator-timeline-dark.png", "v1-compact-indicator-timeline-light.png"),
     "timeline-period": ("reference/Timeline.png", None, "v1-timeline-period-full-dark.png", "v1-timeline-period-full-light.png"),
     "timeline-compact-map": ("reference/Timeline.png", None, "v1-timeline-compact-map-dark.png", "v1-timeline-compact-map-light.png"),
+    "timeline-wrapped": ("reference/Timeline.png", None, "v1-timeline-wrapped-dark.png", "v1-timeline-wrapped-light.png"),
     "timeline-selected": ("reference/Timeline.png", None, "v1-timeline-selected-dark.png", "v1-timeline-selected-light.png"),
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),
     "timeline-clock-change": ("reference/Timeline.png", None, "v1-timeline-clock-change-dark.png", "v1-timeline-clock-change-light.png"),
