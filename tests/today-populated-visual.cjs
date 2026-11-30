@@ -149,6 +149,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
     }
     if(section==='agenda'&&process.env.TODAY_AGENDA_ICON_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-icons-'+theme+'.png'})}
     if(section==='agenda'&&process.env.TODAY_AGENDA_SEPARATE_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-separate-date-'+theme+'.png'})}
+    if(section==='agenda'&&process.env.TODAY_AGENDA_CHECKLIST_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-checklist-legibility-'+theme+'.png'})}
     if(section==='agenda'&&process.env.TODAY_AGENDA_GROUP_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-grouped-'+theme+'.png'})}
     if(section==='agenda'&&process.env.TODAY_AGENDA_TASKS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-agenda-tasks-rich-'+theme+'.png'})}
     if(section==='review'&&process.env.TODAY_REVIEW_SUMMARY_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-summary-'+theme+'.png'})}

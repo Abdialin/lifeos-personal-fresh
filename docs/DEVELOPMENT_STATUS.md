@@ -1,5 +1,9 @@
 # Development status
 
+[Agenda checklist](design/today/current/v1-comparison-agenda-checklist-legibility.png) and [manager](design/today/current/v1-comparison-agenda-manage.png) comparisons now show completed names without strike-through, matching the reference while retaining checked states and accessible actions. Populated synthetic dark/light browser checks passed. Extra status, timer and editing controls remain, and this does not pass the full Agenda visual gate.
+
+Synthetic Agenda tests also reproduced a newer-focus steal after a task redraw and lost keyboard focus after a habit check. Both paths now preserve newer focus or restore the replaced checkbox where appropriate. The task and habit fixtures passed their existing persistence and data-integrity checks as well as the new focus assertions; the overall Agenda gates remain partial.
+
 The Agenda manager regression now also covers a routine confirmation followed immediately by focus on another control. The previous delayed focus return reproduced a focus steal; it now preserves newer focus. Local manager, scheduled-routine and routine/Plan integration checks passed, including rollback and reload. This is a supporting interaction, not a newly passed Today acceptance gate.
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.

@@ -1,5 +1,7 @@
 # Testing and evidence
 
+`tests/today-task-identity.cjs` reproduces a similar focus-stealing refresh in the main Agenda, while `tests/today-agenda-habits.cjs` reproduces lost keyboard focus after a successful habit check. Both fixtures now assert that focus is restored to the saved control when appropriate, but not taken from a newer control; they retain stale, failed-save and data-preservation assertions.
+
 A synthetic Agenda management regression reproduced a delayed routine-confirmation refresh stealing focus from a newer control. `tests/today-agenda-manage.cjs` now asserts that newer focus is retained, alongside stale-save and record-preservation checks; `tests/today-scheduled-routines.cjs` continues to verify focus returns to the checkbox when no newer control has focus. This is browser evidence, not Android keyboard verification.
 
 `tests/today-agenda-manage.cjs` exercises the new Today Agenda management screen with intercepted synthetic data. It checks task filters, 20-at-a-time loading and keyboard focus, stale and failed task saves, routine confirmation and stale rejection, selected-day commitments and routine rows, existing Plan and My Life handoffs, 45-task and empty states, both themes, mobile geometry, fallback fonts, live-timer and scheduled-prompt clearance, original records and reload. `TODAY_AGENDA_MANAGE_CAPTURE=1` records synthetic comparison inputs. `tests/today-agenda-date.cjs` also checks the manager's selected-day overnight commitment and future routine behavior. Neither test verifies Android or hosted data.
