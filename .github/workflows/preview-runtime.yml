@@ -96,3 +96,19 @@ jobs:
         with:
           name: preview-runtime-failure
           path: runtime-failure.*
+  authenticated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      # Both tests create fresh local SQLite databases and credentials and
+      # block external browser requests. They never use the hosted Preview.
+      - name: Verify authenticated Today and device-only notes
+        run: node tests/authenticated-isolated-v1.cjs
+      - name: Verify two-browser sync conflict safety
+        run: node tests/two-browser-ui-conflict.cjs
