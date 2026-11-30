@@ -20,6 +20,7 @@ SECTIONS = {
     "acceptance-20261130-timeline": ("reference/Timeline.png", None, "v1-acceptance-20261130-timeline-dark.png", "v1-acceptance-20261130-timeline-light.png"),
     "acceptance-20261130-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-acceptance-20261130-agenda-dark.png", "v1-acceptance-20261130-agenda-light.png"),
     "acceptance-20261130-review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-acceptance-20261130-review-dark.png", "v1-acceptance-20261130-review-light.png"),
+    "review-saved-focus": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-saved-focus-dark.png", "v1-review-saved-focus-light.png"),
     "agenda-manage": ("reference/Full_section_board.png", (392, 509, 620, 968), "v1-agenda-manage-clean-dark.png", "v1-agenda-manage-clean-light.png"),
     "review-duration-pattern": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-duration-pattern-dark.png", "v1-review-duration-pattern-light.png"),
     "review-improve-icons": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-improve-icons-dark.png", "v1-review-improve-icons-light.png"),

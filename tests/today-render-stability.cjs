@@ -44,6 +44,9 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
   await page.waitForFunction(()=>!!window.LifeOSGoalEvidenceV175?.measure);await page.evaluate(()=>{window.__goalEngineBefore=window.LifeOSGoalEvidenceV175;delete window.LifeOSGoalEvidenceV175});await page.waitForTimeout(1200);
   assert.equal(await original.evaluate(node=>node.isConnected),true,'Goal engine readiness cannot redraw an empty goals card');await page.evaluate(()=>{window.LifeOSGoalEvidenceV175=window.__goalEngineBefore;delete window.__goalEngineBefore});await page.waitForTimeout(1200);
   assert.equal(await original.evaluate(node=>node.isConnected),true,'Loading goal evidence with no goals cannot redraw unchanged controls');
+  await page.evaluate(()=>{window.__focusEvidenceBefore=window.lifeosTodayActivityEvidence;delete window.lifeosTodayActivityEvidence});await page.waitForTimeout(1200);
+  assert.equal(await original.evaluate(node=>node.isConnected&&node===document.querySelector('#apPage0 [data-ap-live-action="pause"]')),true,'Unavailable Review focus evidence must not replace an unchanged Overview control');await page.evaluate(()=>{window.lifeosTodayActivityEvidence=window.__focusEvidenceBefore;delete window.__focusEvidenceBefore});await page.waitForTimeout(1200);
+  assert.equal(await original.evaluate(node=>node.isConnected&&node===document.querySelector('#apPage0 [data-ap-live-action="pause"]')),true,'Restored Review focus evidence must not replace an unchanged Overview control');
   await page.locator('#apPage0 [data-ap-live-action="pause"]').focus();
   await page.clock.setFixedTime(new Date('2026-11-26T16:01:00+01:00'));
   await page.waitForFunction(()=>document.getElementById('apClock')?.textContent.includes('16:01'));

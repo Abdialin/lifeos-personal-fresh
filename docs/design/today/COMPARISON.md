@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The [Review saved-focus comparison](current/v1-comparison-review-saved-focus.png) adds a takeaway only when a finished, uniquely identified activity has an explicit, non-conflicting High focus value. The displayed duration uses that activity's active portions on the selected local day; no productivity score is inferred. The synthetic example has three categories rather than the reference's six. The adjacent gap action's label is aligned with its own row while retaining a 44-pixel target. Other recommendation, density and reference differences remain, so this does not pass the full Review visual gate or verify Android.
+
 If task validation is unavailable, Agenda presents the saved tasks with disabled review controls and an explanation: [dark](current/v1-agenda-task-validator-dark.png) · [light](current/v1-agenda-task-validator-light.png). This synthetic exception has no corresponding reference image and does not pass the complete Agenda visual gate.
 
 The [Overview distribution comparison](current/v1-comparison-overview-legend-density.png) gives the category list slightly more room while keeping the ring, all six visible labels and both Plan/Goals actions. In the synthetic 393-pixel fixture “Quran & Arabic” fits on one 12-pixel line with Arial-compatible fonts; the wider DejaVu and monospace fallbacks can still wrap, as can “Work & business”. The first Quick actions row remains below navigation and other reference differences remain, so this is not a full Overview visual pass or Android verification.

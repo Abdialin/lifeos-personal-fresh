@@ -51,6 +51,7 @@ jobs:
       - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
       - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
       - run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 TODAY_REVIEW_PRIMARY_CAPTURE=1 node tests/today-review-actions-priority.cjs
+      - run: TODAY_SAVED_FOCUS_CAPTURE=1 node tests/today-review-saved-focus.cjs
       - run: TODAY_REVIEW_TOMORROW_CAPTURE=1 node tests/today-review-tomorrow-tasks.cjs
       - run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
       - run: TODAY_OVERVIEW_COMPACT_CAPTURE=1 node tests/today-overview-live-compact.cjs
@@ -291,6 +292,8 @@ jobs:
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-action-priority-*.png
             docs/design/today/current/v1-review-primary-*.png
+            docs/design/today/current/v1-review-saved-focus-*.png
+            docs/design/today/current/v1-comparison-review-saved-focus.png
             docs/design/today/current/v1-comparison-review-primary.png
             docs/design/today/current/v1-review-tomorrow-tasks-*.png
             docs/design/today/current/v1-comparison-review-tomorrow-tasks.png

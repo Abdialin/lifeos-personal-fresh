@@ -20,6 +20,8 @@ Additional Overview visual evidence: the [dark/light category comparison](../../
 
 Additional local Agenda/Overview evidence: unavailable, throwing or invalid task-identity validation now withholds counts and disables task controls; a stale checkbox is rechecked before saving. `tests/today-task-validator-unavailable.cjs` covers refusal, recovery and unchanged records. The full Agenda gates remain Partial.
 
+Additional local Review evidence: an explicit, non-conflicting High focus value on a finished, uniquely identified non-example activity can appear as a selected-day takeaway; paused time is excluded and no focus score is inferred. The [reference comparison](../../design/today/current/v1-comparison-review-saved-focus.png) uses synthetic records. Higher-priority concurrency and unverified-plan warnings remain visible, and complete Review acceptance remains open.
+
 | Requirement | Status and evidence / remaining work |
 | --- | --- |
 | Four tabs, current local date/time, elapsed and remaining local day | Implemented / browser-verified in `tests/today-release-v1.cjs` and theme tests; native insets remain unverified. |

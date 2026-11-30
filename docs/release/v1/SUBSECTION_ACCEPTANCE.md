@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+Review's [saved-focus comparison](../../design/today/current/v1-comparison-review-saved-focus.png) adds a factual takeaway for an explicit High focus entry on a finished, uniquely identified activity. It uses the selected day's active portions, excludes marked examples and conflicting focus, and yields to overlap/unverified-plan warnings. The original activity remains available through recorded intervals and Day Analysis. This and the adjacent gap-label alignment do not pass a complete Review gate.
+
 Overview and Agenda withhold task-completion counts when task identity validation is unavailable, and Agenda/manager controls refuse a stale action until validation returns. Synthetic [dark](../../design/today/current/v1-agenda-task-validator-dark.png) / [light](../../design/today/current/v1-agenda-task-validator-light.png) captures and save/reload tests cover this exception; it does not pass an additional complete gate.
 
 The [Overview legend comparison](../../design/today/current/v1-comparison-overview-legend-density.png) uses a slightly wider category column; a common label fits on one readable line in the tested Arial-compatible 393-pixel state. Other fonts and names can still wrap and Quick actions still scroll. This targeted visual refinement does not pass a complete gate.

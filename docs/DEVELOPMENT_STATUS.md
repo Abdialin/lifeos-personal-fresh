@@ -1,5 +1,7 @@
 # Development status
 
+Review can now show a saved High-focus self-assessment from a finished, uniquely identified non-example activity, with its selected-day active duration and existing access to the original record. Conflicting or absent focus values are not inferred, and overlap/unverified-plan warnings take priority. The [dark/light comparison](design/today/current/v1-comparison-review-saved-focus.png) also aligns the adjacent gap action with its own text. This targeted feature does not complete Review's development gates.
+
 Today now withholds task-completion counts and disables task actions if identity validation is missing, fails or returns an invalid result. A stale checkbox is rechecked before a save, and the UI refreshes when the validator returns. [Dark](design/today/current/v1-agenda-task-validator-dark.png) · [light](design/today/current/v1-agenda-task-validator-light.png) show the synthetic exception. Existing tasks and checkpoints remain unchanged on refusal. This does not pass the broader Agenda gates.
 
 Overview gives its category legend a little more horizontal room in the [populated dark/light comparison](design/today/current/v1-comparison-overview-legend-density.png). One common category label now fits on a single readable line in the tested 393-pixel Arial-compatible browser state. Longer names and wider fonts can wrap, and the Quick actions row still scrolls; the complete Overview visual gate remains Partial.
