@@ -48,6 +48,11 @@ const serve = route => {
     assert.equal(after.todos.filter(task => task.name === 'Synthetic legacy entry').length, 1);
     assert.deepEqual(after.todos.find(task => task.id === 'original'), JSON.parse(before).todos[0]);
     assert.deepEqual(after.sessions, []); assert.deepEqual(after.schedule, []);
+    await page.waitForTimeout(250);assert(await page.locator('#todoForm').isHidden(),'A confirmed legacy save still closes its editor');
+    await toggle.click();await page.locator('#todoName').fill('Synthetic follow-up entry');
+    await page.evaluate(()=>{const form=document.getElementById('todoForm');form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));const name=document.getElementById('todoName');name.value='Unfinished next draft';name.dispatchEvent(new Event('input',{bubbles:true}))});
+    await page.waitForTimeout(250);assert(await page.locator('#todoForm').isVisible(),'A delayed close cannot hide a newer task draft');assert.equal(await page.locator('#todoName').inputValue(),'Unfinished next draft');
+    assert.equal((await page.evaluate(()=>window.lifeosReadOnlyWorkspace())).todos.filter(task=>task.name==='Synthetic follow-up entry').length,1);
     await page.reload();
     await page.waitForFunction(() => window.__legacyStructureHeld && document.querySelector('#v136TaskManager #todoForm') && window.lifeosReadOnlyWorkspace);
     assert(await page.evaluate(() => window.__releaseLegacyStructure()));
@@ -55,6 +60,7 @@ const serve = route => {
     assert(await page.evaluate(() => !!document.querySelector('#v136TaskManager #todoForm')));
     const reloaded = await page.evaluate(() => window.lifeosReadOnlyWorkspace());
     assert.equal(reloaded.todos.filter(task => task.name === 'Synthetic legacy entry').length, 1, 'The legacy entry persists once after reload');
+    assert.equal(reloaded.todos.filter(task => task.name === 'Synthetic follow-up entry').length, 1, 'The second explicit save persists once after reload');
     assert.deepEqual(reloaded.todos.find(task => task.id === 'original'), JSON.parse(before).todos[0]);
     assert.deepEqual(reloaded.sessions, []); assert.deepEqual(reloaded.schedule, []); assert.deepEqual(errors, []);
     console.log('PASS: late legacy layout initialization preserves the accessible Plan task manager');

@@ -1,5 +1,7 @@
 # Data integrity
 
+The legacy Plan task form now stays open after a rejected or unverified save, retaining its unsaved draft. A verified save still closes it unless the user has already started another draft. Other legacy forms retain their existing behavior and need separate review.
+
 Manual habit checks from Today and My Life, explicit evidence links and automatic evidence saves now verify the target definition and check identifiers, compare the reviewed values, and commit through the canonical checkpoint. A duplicate or missing identifier is left untouched for review; a failed write retains the old checks, while an uncertain write pauses saving and synchronization. Habit evidence selection and the other habit-definition editing paths still need a separate complete integrity audit. Legacy bridge mutations also refuse duplicate IDs and check-ID collisions.
 
 For an untouched Plan form, Agenda may prefill the selected date using the form's existing suggested clock times. Changed or partially filled drafts are never overwritten; ambiguous, skipped or invalid local times are left for explicit review. Prefill does not create or change any saved plan. Adding a plan uses the guarded checkpoint path: a confirmed failed write retains the original records and draft, while an uncertain write pauses saving and synchronization for recovery review instead of retrying or deleting a possibly saved record. Identifier collisions are rejected before insertion.

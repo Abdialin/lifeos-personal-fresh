@@ -1,5 +1,9 @@
 # Development status
 
+The legacy task form no longer closes over a rejected stale edit. A confirmed save still closes it, and a newer draft is not hidden by the previous save's delayed close. An unchanged Plan Overview refresh also retains its focused task control. Synthetic browser tests cover these paths; broader Plan and native acceptance remain open.
+
+Today and Plan now withhold a precise task completion percentage when a task identifier is ambiguous. [Overview dark](design/today/current/v1-overview-task-progress-review-dark.png) · [light](design/today/current/v1-overview-task-progress-review-light.png) and [Agenda dark](design/today/current/v1-agenda-task-progress-review-dark.png) · [light](design/today/current/v1-agenda-task-progress-review-light.png) show the synthetic review state; the corresponding Plan summaries also report that review is needed. These are targeted data-consistency changes, not full subsection acceptance.
+
 Overview now withholds its “Habits checked” total when a completed check has an ambiguous identifier, consistent with Agenda's review-only state. The [dark](design/today/current/v1-overview-habit-review-dark.png) and [light](design/today/current/v1-overview-habit-review-light.png) synthetic captures show the explanation; normal unique checks still count. This targeted consistency correction does not pass a new subsection gate.
 
 Review's evidence-based next steps now use compact action-specific icons and navigation cues, and their supporting descriptions are available to assistive technology. The [synthetic dark/light comparison](design/today/current/v1-comparison-review-improve-icons.png) shows the difference from the supplied reference; the longer real-evidence descriptions and subsequent content still require scrolling. This does not complete Review's visual gate.

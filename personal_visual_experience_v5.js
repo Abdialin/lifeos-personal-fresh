@@ -115,7 +115,10 @@ function enhanceViews(){
   bar.append(toggle);title.insertAdjacentElement('afterend',bar);
   title.classList.add('lo-editor-heading');
   toggle.addEventListener('click',()=>apply(form.hidden,true));
-  form.addEventListener('submit',()=>window.setTimeout(()=>apply(false),180));
+  if(id==='todoForm'){
+   const fields=()=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked]));
+   form.addEventListener('submit',()=>{const savedFields=fields();window.setTimeout(()=>{if(form.dataset.todoSaveState==='saved'&&fields()===savedFields)apply(false)},180)});
+  }else form.addEventListener('submit',()=>window.setTimeout(()=>apply(false),180));
   apply(false);
  }
  /* My Life: three clear workspaces, one visible editor area at a time. */
