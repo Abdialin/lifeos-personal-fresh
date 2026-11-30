@@ -228,3 +228,7 @@ Review can now offer a neutral recorded-category comparison for a completed day 
 ### Confirmed-plan link safety
 
 A synthetic fixture reproduced two plans both being counted as confirmed from one finished activity. Overview, Review and Daily Summary now count a linked activity only when its saved plan and session references identify each other unambiguously; separately confirmed plan statuses retain their existing meaning. Review exposes conflicting or missing links, and Daily Summary includes the limitation in its visible, shared and aggregate-exported information. Synthetic browser tests cover both themes, reduced heights, cross-day competing plans, duplicate or additional sessions, explicit confirmation, reload and preserved records. The [exception-state comparison](../../design/today/current/v1-comparison-review-plan-link.png) is additional evidence, not a visual or full-subsection pass.
+
+### Additional linked-evidence and duration checks
+
+A unique explicit activity-to-plan link is now recognized even when an older plan has no reciprocal session field; duplicate or conflicting one-sided links remain reviewable. Synthetic checks cover both directions, overnight and paused sessions and unchanged records. Overview's Fitness and Nutrition life-area values also use the same short-duration presentation as Review and Track, including positive sub-second values. The [scrolled dark/light comparison](../../design/today/current/v1-comparison-overview-life-area-precision.png) is an exceptional data state, not a new complete acceptance gate.

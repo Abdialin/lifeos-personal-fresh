@@ -23,6 +23,8 @@ jobs:
       - run: node tests/today-daily-review-model.cjs
       - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
+      - run: node tests/today-plan-link-direction.cjs
+      - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
@@ -44,5 +46,7 @@ jobs:
             docs/design/today/current/v1-comparison-review-recorded-comparison.png
             docs/design/today/current/v1-review-plan-link-*.png
             docs/design/today/current/v1-comparison-review-plan-link.png
+            docs/design/today/current/v1-overview-life-area-precision-*.png
+            docs/design/today/current/v1-comparison-overview-life-area-precision.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png

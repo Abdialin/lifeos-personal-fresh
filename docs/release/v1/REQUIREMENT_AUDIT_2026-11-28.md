@@ -119,3 +119,7 @@ Partial: a completed day can show a neutral comparison when at least three eligi
 ### Linked confirmed-plan evidence
 
 Targeted local implementation and synthetic browser verification: one finished session cannot confirm several plans, and conflicting, missing or duplicated activity references are flagged instead of guessed. A unique link and an independent explicit confirmation still count. Overview, Review and Daily Summary agree, including another day's competing plan. Browsing preserves the original records. Complete Today gates and native-device verification remain open.
+
+### One-sided links and short life-area durations
+
+Targeted synthetic browser evidence: a unique saved link on either the activity or plan side can contribute finished-session confirmation, with duplicate and conflicting links withheld. Overview's short Fitness and Nutrition values no longer display zero minutes when Review and Track show positive seconds. Overnight and paused sessions, unchanged records and browser themes are covered; broader Today gates remain partial.
