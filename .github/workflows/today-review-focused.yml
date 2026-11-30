@@ -24,6 +24,8 @@ jobs:
       - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
       - run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 node tests/today-review-actions-priority.cjs
       - run: TODAY_REVIEW_MANY_GAPS_CAPTURE=1 node tests/today-review-many-gaps.cjs
+      - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
+      - run: TODAY_DURATION_PATTERN_CAPTURE=1 node tests/today-review-duration-pattern.cjs
       - run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
       - run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
       - run: node tests/today-routine-identity-sync.cjs
@@ -77,6 +79,8 @@ jobs:
           path: |
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-many-gaps-*.png
+            docs/design/today/current/v1-review-duration-pattern-*.png
+            docs/design/today/current/v1-comparison-review-duration-pattern.png
             docs/design/today/current/v1-review-action-priority-*.png
             docs/design/today/current/v1-comparison-review-action-priority.png
             docs/design/today/current/v1-review-metric-legibility-*.png

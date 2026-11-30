@@ -127,7 +127,34 @@ function planLinkIndex(workspace){
  }
  return Object.freeze({inspect});
 }
+// Conservative read-only evidence for reviewing scheduling duration. Compare
+// full active segments with the currently saved, uniquely linked plans. Those
+// plans are not historical snapshots and may have been edited since the work.
+function planDurationPatterns(workspace,{start,end,now=Date.now()}={}){
+ if(!good(start)||!good(end)||!good(now)||end<start)throw new RangeError('Invalid plan-duration window');
+ const sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],plans=Array.isArray(workspace?.schedule)?workspace.schedule:[],links=planLinkIndex(workspace),bySession=new Map(),groups=new Map();
+ const key=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
+ const marked=value=>value&&(value.seedBatch||value.assumed||value.isExample||value.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(value.source)||value.notes==='Synthetic Preview test record');
+ const numeric=value=>(typeof value==='number'||typeof value==='string'&&!!value.trim())&&Number.isFinite(Number(value))?Number(value):NaN;
+ for(const plan of plans){const id=key(plan?.sessionId);if(id){const rows=bySession.get(id)||[];rows.push(plan);bySession.set(id,rows)}}
+ for(const session of sessions){
+  if(!session||session.status!=='finished'||marked(session)||typeof session.id!=='string'||!session.id.trim()||typeof session.name!=='string'||!session.name.trim()||!Number.isFinite(session.startAt)||!Number.isFinite(session.endAt)||session.endAt<=session.startAt||session.endAt<=start||session.endAt>end||session.endAt>now)continue;
+  const candidates=bySession.get(session.id)||[];if(candidates.length!==1)continue;const plan=candidates[0];
+  if(marked(plan)||!['planned','started','completed','finished'].includes(plan.status))continue;
+  let link;try{link=links.inspect(plan)}catch(_){continue}if(link?.status!=='linked'||link.session!==session)continue;
+  const a=numeric(plan.startAt),b=numeric(plan.endAt),planned=b-a;if(!good(a)||!good(b)||!(planned>0)||!Number.isSafeInteger(planned))continue;
+  if(!Array.isArray(session.segments)||!session.segments.length)continue;
+  const parts=intervals(session,now).slice().sort((x,y)=>x.start-y.start);
+  if(parts.length!==session.segments.length||parts[0].start!==session.startAt||parts.some((part,i)=>part.start<session.startAt||part.end>session.endAt||(i>0&&part.start<parts[i-1].end)))continue;
+  const recorded=parts.reduce((sum,part)=>sum+part.end-part.start,0),finishedDay=new Date(session.endAt-1);
+  if(!good(recorded)||!Number.isFinite(finishedDay.getTime()))continue;
+  const group=groups.get(session.name)||{name:session.name,eligible:0,longer:0,longerDays:new Set()};group.eligible++;
+  if(recorded-planned>=5*60000){group.longer++;group.longerDays.add([finishedDay.getFullYear(),finishedDay.getMonth(),finishedDay.getDate()].join('-'))}
+  groups.set(session.name,group);
+ }
+ return [...groups.values()].filter(group=>group.eligible>=3&&group.longer>=3&&group.longerDays.size>=3&&group.longer*5>=group.eligible*3).map(group=>({name:group.name,eligible:group.eligible,longer:group.longer,days:group.longerDays.size})).sort((a,b)=>b.longer-a.longer||a.name.localeCompare(b.name));
+}
 function localDayBounds(year,month,day){return {start:new Date(year,month-1,day).getTime(),end:new Date(year,month-1,day+1).getTime()};}
 function daily(workspace,{year,month,day,now=Date.now()}){return summarize(workspace,{...localDayBounds(year,month,day),now});}
-return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,planLinkIndex,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState});
+return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,planLinkIndex,planDurationPatterns,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState});
 });
