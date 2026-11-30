@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+Additional local Agenda visual evidence: empty task, routine and habit messages use the existing card surface without a redundant nested inset, with their existing actions preserved. [Dark](../../design/today/current/v1-agenda-empty-routines-dark.png) · [light](../../design/today/current/v1-agenda-empty-routines-light.png) are synthetic empty states; the full Agenda visual gate remains Partial.
+
 Additional local Timeline evidence: the full-day recorded label no longer rounds a partial day to exact zero or 100%, and its elapsed/full-day labels update without a minute redraw. `tests/today-review-day-coverage.cjs` covers both sections, live changes, local clock-change days, focus and unchanged synthetic records. The Timeline visual gate remains Partial.
 
 Additional local Agenda/Overview evidence: a missing, throwing or invalid habit-identity validator no longer presents unsafe counts or editable controls. `tests/today-habit-validator-unavailable.cjs` covers stale and direct actions, recovery, unchanged history and checkpoints, and preserves an open routine disclosure and an unrelated live card. Complete Agenda gates remain Partial.

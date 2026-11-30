@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+Agenda's empty task, routine and habit messages no longer use an extra inset card inside their group. The [dark](../../design/today/current/v1-agenda-empty-routines-dark.png) and [light](../../design/today/current/v1-agenda-empty-routines-light.png) captures show synthetic states without a corresponding empty reference; the broader visual and development gates remain Partial.
+
 Timeline's selected-day recorded fraction now uses the same bounded percentage as Review and updates live without replacing the focused map control. The [dark](../../design/today/current/v1-timeline-day-coverage-dark.png) / [light](../../design/today/current/v1-timeline-day-coverage-light.png) synthetic boundary captures are additional accounting evidence, not a new full visual gate.
 
 Agenda and Overview now make habit totals and actions review-only if identity validation is unavailable, throws or returns an invalid result. Synthetic [dark](../../design/today/current/v1-agenda-habit-validator-dark.png) and [light](../../design/today/current/v1-agenda-habit-validator-light.png) captures and save/reload tests cover this exception; it does not pass an additional complete development gate.

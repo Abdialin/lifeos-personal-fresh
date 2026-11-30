@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The scrolled synthetic empty Agenda now uses one card surface for its task, routine and habit messages: [dark](current/v1-agenda-empty-routines-dark.png) · [light](current/v1-agenda-empty-routines-light.png). The approved board depicts a populated state rather than an empty one; the [populated reference comparison](current/v1-comparison-agenda-checklist-legibility.png) remains the design context. This targeted grouping change does not pass the complete Agenda visual gate.
+
 Timeline's full-day label matches Review's boundary-safe accounting in this scrolled synthetic [dark](current/v1-timeline-day-coverage-dark.png) / [light](current/v1-timeline-day-coverage-light.png) state. The separate elapsed percentage can legitimately be 100% while the full day is still incomplete. The reference does not depict this near-midnight state; the broader Timeline visual gate remains Partial.
 
 An unavailable habit validator produces a review-only Agenda state in the [synthetic dark](current/v1-agenda-habit-validator-dark.png) and [light](current/v1-agenda-habit-validator-light.png) browser captures. The records and open routine disclosure remain available, and a count is not asserted for unverifiable checks. This exception has no matching supplied reference; the full Agenda visual gate remains Partial.

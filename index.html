@@ -7731,6 +7731,10 @@ body.ap-today #todayAPlus #apPage2 .ap-v1-agenda-list h3:has(>button){margin-top
 body.ap-today #todayAPlus .ap-v1-agenda-entries{display:grid;gap:0;min-width:0;padding:0 8px;border:1px solid #145d65;border-radius:12px;background:var(--ap-card)}
 body.ap-today #todayAPlus.ap-light .ap-v1-agenda-entries{border-color:#a9c9c5}
 body.ap-today #todayAPlus .ap-v1-agenda-entries>small{padding:4px 0;line-height:1.3}
+/* Empty messages belong to the existing group rather than a second inset card. */
+body.ap-today #todayAPlus #apPage2 :is(.ap-v1-agenda-entries,.ap-v1-agenda-habits)>div.ap-item:has(>small:empty){padding:6px 0;background:transparent}
+body.ap-today #todayAPlus #apPage2 .ap-v1-commitment-list>div.ap-item:has(>small:empty){padding-inline:8px}
+body.ap-today #todayAPlus #apPage2 :is(.ap-v1-agenda-entries,.ap-v1-agenda-habits)>div.ap-item>small:empty{display:none}
 body.ap-today #todayAPlus .ap-v1-commitment-list{padding:0}
 body.ap-today #todayAPlus .ap-v1-next-summary,body.ap-today #todayAPlus .ap-v1-next-card .ap-v250-item:has(.ap-v1-commitment-icon){display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:5px 7px;text-align:left;border:0;background:var(--ap-inset);color:inherit}
 body.ap-today #todayAPlus .ap-v1-next-summary{width:100%}
