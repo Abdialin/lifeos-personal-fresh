@@ -132,6 +132,7 @@ jobs:
       - run: node tests/friends-pagehide-cleanup.cjs
       - run: SCHEDULED_PROMPT_CAPTURE=1 SCHEDULED_PROMPT_ORIGIN=https://lifeos-today-aplus-preview.onrender.com node tests/scheduled-prompt-obstruction.cjs
       - run: TODAY_ROUTINES_CAPTURE=1 node tests/today-agenda-routines.cjs
+      - run: TODAY_EMPTY_ROUTINES_CAPTURE=1 node tests/today-agenda-empty-routines.cjs
       - run: TODAY_HISTORY_CAPTURE=1 node tests/today-history-date.cjs
       - run: TRACK_PERIOD_CAPTURE=1 node tests/track-calendar-periods.cjs
       - run: node tests/track-live-controls.cjs
@@ -355,6 +356,8 @@ jobs:
             docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-agenda-routine-icons-*.png
             docs/design/today/current/v1-comparison-agenda-routine-icons.png
+            docs/design/today/current/v1-agenda-empty-routines-*.png
+            docs/design/today/current/v1-comparison-agenda-empty-routines.png
             docs/design/today/current/v1-timeline-inline-*.png
             docs/design/today/current/v1-timeline-accounting-*.png
             docs/design/today/current/v1-timeline-labels-*.png

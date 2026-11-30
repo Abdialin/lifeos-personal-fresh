@@ -163,9 +163,10 @@ const serve = route => {
     assert(nextDay.includes('Duration unavailable') && !nextDay.includes('Infinity'), 'Overflowing imported durations must remain unavailable');
     assert.deepEqual(errors, []); await context.close();
     ({ context, page, errors } = await setup(false));
-    await agenda(page); const empty = page.locator('#apPage2 .ap-v1-routines');
-    assert.equal(await empty.locator('summary').innerText(), 'Show routine records (0)');
-    await empty.locator('summary').click(); assert((await empty.innerText()).includes('No routine records today'));
+    await agenda(page); const empty = page.locator('#apPage2 .ap-v1-routine-empty');
+    assert.equal(await page.locator('#apPage2 .ap-v1-routines').count(), 0, 'No empty routine-record disclosure');
+    assert((await empty.innerText()).includes('No routine records today'));
+    assert((await empty.innerText()).includes('Logs do not add tracked time'));
     assert.equal(await empty.locator('[data-ap-live-quick="routine-history"]').count(), 0);
     await empty.locator('[data-ap-live-quick="routine"]').click(); await page.locator('#personalLogForm').waitFor({ state: 'visible' });
     assert.deepEqual(errors, []); await context.close();

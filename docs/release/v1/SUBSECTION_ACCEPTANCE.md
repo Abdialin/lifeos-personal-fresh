@@ -110,6 +110,8 @@ Review now includes an earlier commitment when a linked record is missing, confl
 
 Agenda now uses the same earlier-commitment evidence, marks unresolved links in the complete commitments list, and keeps duplicate identifiers read-only. The [expanded synthetic state](../../design/today/current/v1-comparison-agenda-unverified-links.png) adds targeted browser and visual evidence, not completion of Agenda's development gates. A repair path for ambiguous historical identifiers remains open.
 
+When there are no routine records, Agenda now shows a direct logging or History action rather than a zero-record disclosure. [Synthetic dark/light evidence](../../design/today/current/v1-comparison-agenda-empty-routines.png) and mobile keyboard/contrast, history, reload and preservation checks cover this extra state. Agenda's full gates remain partial.
+
 Overview's current activity has a reference-inspired inset and a prominent Pause/Resume action; see the synthetic [running](../../design/today/current/v1-comparison-overview-active-panel-running.png) and [paused](../../design/today/current/v1-comparison-overview-active-panel-paused.png) comparisons. Controls, evidence and keyboard access retain targeted local coverage, but the full Overview visual and browser gates remain partial: density, quick-action placement, other visual details and broader integration still require work.
 
 The [Overview progress-bar comparison](../../design/today/current/v1-comparison-overview-progress-bars.png) adds longer, separate bars beneath the actual progress values while retaining the populated viewport's four visible life-area facts. Browser checks cover bar geometry and text across themes and font fallbacks; the complete Overview visual and browser gates remain partial.
