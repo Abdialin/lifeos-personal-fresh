@@ -120,6 +120,8 @@ SECTIONS = {
     "review-small-category": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-small-category-dark.png", "v1-review-small-category-light.png"),
     "review-inline-gap": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-inline-gap-dark.png", "v1-review-inline-gap-light.png"),
     "review-action-priority": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-action-priority-dark.png", "v1-review-action-priority-light.png"),
+    "review-primary": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-primary-dark.png", "v1-review-primary-light.png"),
+    "review-tomorrow-tasks": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-tomorrow-tasks-dark.png", "v1-review-tomorrow-tasks-light.png"),
     "review-indicator": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-compact-indicator-review-dark.png", "v1-compact-indicator-review-light.png"),
     "review-summary": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-summary-dark.png", "v1-review-summary-light.png"),
     "review-metric-legibility": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-metric-legibility-dark.png", "v1-review-metric-legibility-light.png"),
@@ -182,7 +184,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "timeline-accounting", "timeline-compact-legend", "timeline-filter-reset", "timeline-ordered-items", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "review-tomorrow-tasks", "review-primary", "timeline-accounting", "timeline-compact-legend", "timeline-filter-reset", "timeline-ordered-items", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:

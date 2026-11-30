@@ -8,6 +8,8 @@ Reviewed 28 November 2026 against the release specification, original master bri
 
 Primary visual targets: [Overview](../../design/today/reference/Overview.png), [Timeline](../../design/today/reference/Timeline.png); Agenda and Review use the [full section board](../../design/today/reference/Full_section_board.png) and [supporting screens](../../design/today/reference/Supporting_screens.png). See the [current synthetic comparisons](../../design/today/COMPARISON.md). Every target must be compared in dark and light populated states at mobile widths and reduced heights; screenshots alone do not establish usability on Android.
 
+Additional local Review evidence: open tasks actually due tomorrow can be inspected in the existing Agenda through a read-only action; unsafe task identities withhold the count. [Dark/light comparison](../../design/today/current/v1-comparison-review-tomorrow-tasks.png) and `tests/today-review-tomorrow-tasks.cjs` cover this one action. Broader recommendations, visual fidelity and complete Review acceptance remain open.
+
 | Requirement | Status and evidence / remaining work |
 | --- | --- |
 | Four tabs, current local date/time, elapsed and remaining local day | Implemented / browser-verified in `tests/today-release-v1.cjs` and theme tests; native insets remain unverified. |

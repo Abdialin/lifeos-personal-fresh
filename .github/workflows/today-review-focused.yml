@@ -25,7 +25,8 @@ jobs:
       - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
       - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
       - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
-      - run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 node tests/today-review-actions-priority.cjs
+      - run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 TODAY_REVIEW_PRIMARY_CAPTURE=1 node tests/today-review-actions-priority.cjs
+      - run: TODAY_REVIEW_TOMORROW_CAPTURE=1 node tests/today-review-tomorrow-tasks.cjs
       - run: TODAY_REVIEW_MANY_GAPS_CAPTURE=1 node tests/today-review-many-gaps.cjs
       - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
       - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
@@ -107,6 +108,10 @@ jobs:
             docs/design/today/current/v1-comparison-agenda-manage.png
             docs/design/today/current/v1-comparison-review-duration-pattern.png
             docs/design/today/current/v1-review-action-priority-*.png
+            docs/design/today/current/v1-review-primary-*.png
+            docs/design/today/current/v1-comparison-review-primary.png
+            docs/design/today/current/v1-review-tomorrow-tasks-*.png
+            docs/design/today/current/v1-comparison-review-tomorrow-tasks.png
             docs/design/today/current/v1-comparison-review-action-priority.png
             docs/design/today/current/v1-review-metric-legibility-*.png
             docs/design/today/current/v1-comparison-review-metric-legibility*.png
