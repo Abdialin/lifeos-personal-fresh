@@ -1,5 +1,7 @@
 # Data integrity
 
+Opening a new task from Agenda prefills an editable date in the existing task form. The prefill is a draft only; no record is created until the existing guarded save succeeds. Editing an existing task does not apply the prefill. A late legacy layout initializer keeps the same task panel in Plan instead of moving it to a hidden location.
+
 Agenda's Calendar handoff changes the visible Plan date only; it neither edits schedules nor creates activity or task records. Invalid dates are rejected without changing the view.
 
 Agenda management reads the existing task list and selected-day commitments and routine occurrences. Filters and incremental loading do not write records. Task completion and routine confirmation call the same revision-checked checkpoint bridges as Agenda; ambiguous identifiers and stale or failed actions are not silently changed. Routine confirmation records an explicit outcome and does not add tracked time. Unverified commitments remain unverified.

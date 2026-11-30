@@ -1,5 +1,7 @@
 # Testing and evidence
 
+`tests/today-agenda-task-date.cjs` checks selected-day task prefill from the main Agenda and manager, both themes, editable dates, cancellation, save confirmation, existing-record preservation and reload. Overview's new-task default and existing-task editing are unchanged. `tests/plan-legacy-task-placement.cjs` delays the V14 layout initializer until after the Plan manager mounts, then checks that the original task panel remains accessible and can save without altering the existing task. One earlier `plan-task-editor.cjs` run timed out on the hidden legacy control; later reruns passed. The deterministic test reproduces a possible cause, not proof of that run's exact cause.
+
 `tests/today-agenda-date.cjs` verifies that both Agenda calendar links open the selected local day in Plan, including dark and light themes, past/future dates, a spring clock-change day, invalid targets and unchanged synthetic workspace/checkpoint. `tests/plan-calendar-dst.cjs`, `tests/plan-calendar-sticky.cjs`, and the Plan model and interaction tests cover existing calendar behavior after the shared date handoff.
 
 `tests/today-task-identity.cjs` reproduces a similar focus-stealing refresh in the main Agenda, while `tests/today-agenda-habits.cjs` reproduces lost keyboard focus after a successful habit check. Both fixtures now assert that focus is restored to the saved control when appropriate, but not taken from a newer control; they retain stale, failed-save and data-preservation assertions.

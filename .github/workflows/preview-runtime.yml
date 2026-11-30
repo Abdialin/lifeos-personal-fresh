@@ -83,6 +83,10 @@ jobs:
         run: node tests/compact-repair-stale.cjs
       - name: Protect task identities and checkpoint results
         run: node tests/today-task-identity.cjs
+      - name: Keep selected Agenda date in new tasks
+        run: node tests/today-agenda-task-date.cjs
+      - name: Preserve legacy task editor after delayed layout initialization
+        run: node tests/plan-legacy-task-placement.cjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -201,11 +201,12 @@ function selectDate(value){
  if(!Number.isFinite(selected.getTime())||year<1||year>9999)return false;
  state.anchor=key(value);state.range='day';calendar();return true;
 }
-function taskEditor(id){
+function taskEditor(id,options){
  const hasId=id!==undefined&&id!==null;if(hasId&&root.lifeosTaskIdentityIssue?.(id))return false;
  const original=hasId?(read().todos||[]).find(t=>t&&t.id!=null&&String(t.id)===String(id)):null;if(hasId&&!original)return false;
  $('paTaskSheet')?.remove();const previousFocus=root.document.activeElement,dirty=new Set(),expected=original?JSON.stringify(original):null;
- const type=original?.timingType||(original?.startTime?'window':original?.dueTime?'deadline':original?.due?'day':'anytime');
+ const requested=options?.dueAt,selected=typeof requested==='number'&&Number.isFinite(requested)?new Date(requested):null,year=selected?.getFullYear(),prefill=!hasId&&selected&&Number.isFinite(selected.getTime())&&year>=1&&year<=9999?key(requested):null;
+ const type=original?.timingType||(original?.startTime?'window':original?.dueTime?'deadline':original?.due||prefill?'day':'anytime');
  const priority=original?.priority||'normal';
  const shade=root.document.createElement('div');shade.id='paTaskSheet';shade.className='pa-task-shade';
  shade.innerHTML='<section class="pa-task-sheet" role="dialog" aria-modal="true" aria-labelledby="paTaskSheetTitle"><header><div><small>PLAN · TASKS</small><h2 id="paTaskSheetTitle" tabindex="-1">'+(original?'Edit task':'Create task')+'</h2></div><button type="button" class="pa-sheet-close" data-task-close aria-label="Close task editor">×</button></header><form id="paTaskSheetForm" novalidate><label>Task name<input name="name" maxlength="120" placeholder="e.g. Review lecture notes" required></label><div class="pa-sheet-pair"><label>Timing<select name="timingType"><option value="anytime">Anytime</option><option value="day">On a date</option><option value="deadline">Deadline</option><option value="window">Scheduled time</option></select></label><label>Priority<select name="priority"><option value="low">Low</option><option value="normal">Medium</option><option value="high">High</option></select></label></div><label data-task-date>Date<input type="date" name="due"></label><label data-task-deadline>Deadline time<input type="time" step="0.001" name="dueTime"></label><div class="pa-sheet-pair" data-task-window><label>Start time<input type="time" step="0.001" name="startTime"></label><label>Finish time<input type="time" step="0.001" name="endTime"></label></div><div class="pa-sheet-pair"><label><span>Life area <small>optional</small></span><input name="category" maxlength="40" placeholder="e.g. Study"></label><label><span>Estimate <small>minutes · optional</small></span><input name="estimatedMinutes" type="number" min="1" max="1440" step="1" placeholder="—"></label></div><label><span>Notes <small>optional</small></span><textarea name="notes" maxlength="1000" rows="2" placeholder="Add a note"></textarea></label><label class="pa-sheet-check"><input name="reminder" type="checkbox"> Remind me</label><p class="pa-sheet-status" role="status" aria-live="polite"></p><div class="pa-sheet-actions"><button class="pa-sheet-save" type="submit">'+(original?'Save changes':'Create task')+'</button>'+(original?'<button class="pa-sheet-delete" type="button" data-task-delete>Delete task</button>':'')+'</div></form></section>';
@@ -213,6 +214,7 @@ function taskEditor(id){
  fields.name.value=original?.name||'';fields.timingType.value=['anytime','day','deadline','window'].includes(type)?type:'anytime';
  if(!['low','normal','high'].includes(priority)){const option=root.document.createElement('option');option.value=priority;option.textContent=priority+' (saved)';fields.priority.append(option)}fields.priority.value=priority;
  for(const k of ['due','dueTime','startTime','endTime','category','notes'])fields[k].value=original?.[k]??'';
+ if(prefill)fields.due.value=prefill;
  fields.reminder.checked=original?original.reminder!==false:true;
  if(Number.isInteger(original?.estimatedMinutes)&&original.estimatedMinutes>=1&&original.estimatedMinutes<=1440)fields.estimatedMinutes.value=original.estimatedMinutes;
  const visibility=()=>{const t=fields.timingType.value;shade.querySelector('[data-task-date]').hidden=t==='anytime';shade.querySelector('[data-task-deadline]').hidden=t!=='deadline';shade.querySelector('[data-task-window]').hidden=t!=='window'};visibility();

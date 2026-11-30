@@ -42,7 +42,9 @@ function improveTrack(){
 }
 function plan(){
  const editor=$('scheduleEditorPanel'),todo=$('todoForm')?.closest('section.panel');if(!editor)return;
- if(todo){const bottom=editor.querySelector('#scheduleList');if(bottom)bottom.after(todo);else editor.after(todo);todo.classList.add('lo14-tasks-panel');}
+ // If the newer Plan workspace has already mounted, keep its original task
+ // panel there. A delayed legacy initializer must not move it into hidden tools.
+ if(todo){const manager=$('v136TaskManager');if(manager){if(!manager.contains(todo))manager.append(todo);todo.hidden=false;todo.classList.remove('lifeos-hidden-panel');todo.setAttribute('aria-hidden','false')}else{const bottom=editor.querySelector('#scheduleList');if(bottom)bottom.after(todo);else editor.after(todo)}todo.classList.add('lo14-tasks-panel');}
  // Main Smart Schedule calendar remains the sole month selector. Retain schedule-for-date picker and weekly strip.
  const jump=$('lo11ScheduleCalendar');
  if(jump){jump.classList.add('lo14-secondary-calendar');const wrap=jump.closest('.lo11-schedule-calendar,.lo11-calendar-box');if(wrap)wrap.classList.add('lo14-secondary-calendar');}
