@@ -14,6 +14,8 @@ Additional local Review evidence: open tasks actually due tomorrow can be inspec
 
 Additional local Agenda evidence: `tests/today-routine-activity-links.cjs` checks both directions of an activity link, unsafe identifiers and unavailable validators before explicit routine confirmation/undo; original records and checkpoints remain unchanged on refusal. The [populated checklist comparison](../../design/today/current/v1-comparison-agenda-checklist-legibility.png) has larger routine/task detail text. Broader Agenda gates remain Partial.
 
+Additional local Review evidence: `tests/today-review-day-coverage.cjs` checks truthful full-day percentages, raw bar geometry, live updates, focus and persistence at local-day and clock-change boundaries. The elapsed-day ring remains a separate measure. This targeted check does not complete the broader Review gates.
+
 | Requirement | Status and evidence / remaining work |
 | --- | --- |
 | Four tabs, current local date/time, elapsed and remaining local day | Implemented / browser-verified in `tests/today-release-v1.cjs` and theme tests; native insets remain unverified. |
