@@ -83,6 +83,7 @@ SECTIONS = {
     "review-takeaways": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-takeaways-dark.png", "v1-review-takeaways-light.png"),
     "review-inline-averages": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-inline-averages-dark.png", "v1-review-inline-averages-light.png"),
     "review-recorded-comparison": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-recorded-comparison-dark.png", "v1-review-recorded-comparison-light.png"),
+    "review-unverified-links": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-unverified-link-dark.png", "v1-review-unverified-link-light.png"),
     "review-plan-link": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-plan-link-dark.png", "v1-review-plan-link-light.png"),
     "overview-life-area-precision": ("reference/Overview.png", None, "v1-overview-life-area-precision-dark.png", "v1-overview-life-area-precision-light.png"),
     "review-plan-duration": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-plan-duration-dark.png", "v1-review-plan-duration-light.png"),
@@ -123,7 +124,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-plan-duration", "timeline-accounting", "timeline-filter-reset", "agenda-routine-icons"} else ""
+        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "timeline-accounting", "timeline-filter-reset", "agenda-routine-icons"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:
