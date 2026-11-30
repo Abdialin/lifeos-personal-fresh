@@ -27,19 +27,26 @@ function build(workspace,now,analytics,habitData={}){
  const normalized={sessions,schedule:plans};
  const weekly=analytics.summarize(normalized,{start:b.start,end:b.end,now});
  const days=b.days.slice(0,7).map((start,i)=>({start,end:b.days[i+1],...analytics.summarize(normalized,{start,end:b.days[i+1],now})}));
- const linked=new Set(sessions.filter(s=>s.status==='finished').map(s=>String(s.id)));
+ let planLinks=null;try{planLinks=analytics.planLinkIndex?.(workspace)||null}catch(_){/* Withhold linked outcomes when the index is unavailable. */}
+ let linkValidationUnavailable=false;
  const ids=new Map();for(const plan of (Array.isArray(workspace?.schedule)?workspace.schedule:[]))if(plan?.id!=null&&String(plan.id).trim()){const id=String(plan.id);ids.set(id,(ids.get(id)||0)+1)}
  const confirmed=weekPlans.filter(p=>{
   const state=analytics.routineConfirmationState?.(p,now),manual=analytics.commitmentConfirmationState?.(p,now),audit=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1:[],last=audit.at(-1);
   const reopened=last?.action==='commitment-reopen'&&p.status==='planned';
   const unknownManual=(typeof analytics.routineConfirmationState!=='function'&&last?.action==='routine-confirm')||(typeof analytics.commitmentConfirmationState!=='function'&&!reopened&&audit.some(entry=>entry?.action==='commitment-confirm'));
   const uniqueReviewed=(state!=='confirmed'&&manual!=='confirmed')||ids.get(String(p.id))===1;
-  return uniqueReviewed&&((['completed','finished'].includes(p.status)&&state!=='stale'&&manual!=='stale'&&!unknownManual)||(p.sessionId&&linked.has(String(p.sessionId))));
+  let link=null;try{
+   link=planLinks?.inspect(p);
+   const missing=(!link&&p.sessionId!=null&&p.sessionId!==''),invalid=link&&!['none','activity-only','linked','ambiguous'].includes(link.status);
+   if(missing||invalid||(link?.status==='linked'&&!link.session))linkValidationUnavailable=true;
+  }catch(_){linkValidationUnavailable=true}
+  const linked=link?.status==='linked'&&realSession(link.session)&&link.session.status==='finished';
+  return uniqueReviewed&&((['completed','finished'].includes(p.status)&&state!=='stale'&&manual!=='stale'&&!unknownManual)||linked);
  }).length;
  const definitions=(Array.isArray(habitData.habitDefinitions)?habitData.habitDefinitions:[]).filter(Boolean),checks=(Array.isArray(habitData.habitChecks)?habitData.habitChecks:[]).filter(Boolean);
  const weekStart=key(b.start),weekEnd=key(b.end),todayKey=key(now);
  const checked=new Set(checks.filter(c=>c.done&&c.date>=weekStart&&c.date<weekEnd&&c.date<=todayKey).map(c=>String(c.habitId)));
- return {bounds:b,todayPlans,next,todayTasks,deadlines,weekPlans,conflicts,weekly,days,confirmed,habits:{total:definitions.length,checked:definitions.filter(x=>checked.has(String(x.id))).length}};
+ return {bounds:b,todayPlans,next,todayTasks,deadlines,weekPlans,conflicts,weekly,days,confirmed,linkValidationUnavailable,habits:{total:definitions.length,checked:definitions.filter(x=>checked.has(String(x.id))).length}};
 }
 const paths={calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',task:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/>',chart:'<path d="M4 20V11m6 9V5m6 15v-7m4 7H2"/>',alert:'<path d="M12 3 2 20h20L12 3Zm0 6v5m0 3v.1"/>',flag:'<path d="M5 21V4m0 1c5-3 9 3 14 0v10c-5 3-9-3-14 0"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 8-8m-3 0h3v3"/>',plan:'<path d="M3 8h18M5 8v11h14V8M8 4v4m8-4v4M8 12h8m-8 4h5"/>',study:'<path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c4 3 8 3 12 0v-5m3-1v6"/>',fitness:'<path d="M5 8 3 10l3 3 2-2m8-3 2-2 3 3-2 2M8 11l8-3m-8 3 3 3m5-6 3 3M4 13l2 2m12-8 2 2"/>',work:'<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16m-10 0v2h4v-2"/>',prayer:'<path d="M18 17A8 8 0 0 1 9 4a8 8 0 1 0 9 13Zm-2-12v4m-2-2h4"/>',food:'<path d="M5 3v7m-2-7v5c0 2 4 2 4 0V3m-2 7v11M17 3c-3 2-3 8 0 9v9m0-18v9"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'};
 const icon=(name,cls='')=>'<span class="pov-icon '+cls+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.plan)+'</svg></span>';
@@ -64,7 +71,7 @@ function render(){
  const deadlineRows=deadlines.slice(0,2).map(t=>{const issue=root.lifeosTaskIdentityIssue?.(t.id);return '<button type="button" class="pov-deadline-row" data-pov-task-edit="'+esc(t.id)+'" '+(issue?'disabled title="'+esc(issue)+'"':'')+'>'+icon('task','pov-row-icon')+'<span><strong>'+esc(t.name)+'</strong><small>'+esc(dateLabel(new Date(String(t.due).slice(0,10)+'T12:00:00').getTime()))+' · '+esc(t.priority||'normal')+(issue?' · Needs review':'')+'</small></span><b>›</b></button>'}).join('');
  const middle='<div class="pov-pair"><section class="pov-card">'+heading('alert','Schedule Conflicts','<span class="pov-badge">'+d.conflicts.length+'</span>')+(conflictRows||'<p class="pov-empty">No overlapping plans this week.</p>')+(d.conflicts.length>1?'<button type="button" class="pov-text-button" data-v136-tab="calendar">View calendar ›</button>':'')+'</section><section class="pov-card">'+heading('flag','Important Deadlines','<span class="pov-badge">'+d.deadlines.length+'</span>')+(deadlineRows||'<p class="pov-empty">No upcoming deadlines.</p>')+'</section></div>';
  const start=new Date(d.bounds.start),end=new Date(d.bounds.end-1),week='Week '+isoWeek(+start)+' · '+start.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' – '+end.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
- const summary='<section class="pov-card pov-summary">'+heading('target','Weekly Summary','<span class="pov-muted">'+esc(week)+'</span>')+'<div class="pov-summary-grid"><div><strong>'+d.confirmed+' / '+d.weekPlans.length+'</strong><small>Plans confirmed</small></div><div><strong>'+hours(d.weekly.uniqueRecordedMs)+'</strong><small>Unique recorded</small></div><div><strong>'+hours(d.weekly.uniquePlannedMs)+'</strong><small>Unique planned</small></div><div><strong>'+(d.habits.total?d.habits.checked+' / '+d.habits.total:'—')+'</strong><small>Habits checked</small></div></div></section>';
+ const summary='<section class="pov-card pov-summary">'+heading('target','Weekly Summary','<span class="pov-muted">'+esc(week)+'</span>')+'<div class="pov-summary-grid"><div><strong>'+(d.linkValidationUnavailable?'—':d.confirmed+' / '+d.weekPlans.length)+'</strong><small>'+(d.linkValidationUnavailable?'Plan confirmation unavailable':'Plans confirmed')+'</small></div><div><strong>'+hours(d.weekly.uniqueRecordedMs)+'</strong><small>Unique recorded</small></div><div><strong>'+hours(d.weekly.uniquePlannedMs)+'</strong><small>Unique planned</small></div><div><strong>'+(d.habits.total?d.habits.checked+' / '+d.habits.total:'—')+'</strong><small>Habits checked</small></div></div></section>';
  host.innerHTML=top+chart+middle+summary;
 }
 function nativeTask(id,action){return [...(root.document?.querySelectorAll('#todoList [data-todo-act="'+action+'"]')||[])].find(x=>String(x.dataset.todoId)===String(id))}

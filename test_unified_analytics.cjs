@@ -25,4 +25,11 @@ assert.deepEqual(sourced.recorded.map(row=>row.sourceIndex),[0,1,1,2],'Each clip
 assert.deepEqual({...sourced,recorded:sourced.recorded.map(({sourceIndex,...row})=>row)},plain,'Opt-in source association must not change intervals, planned data or raw-duration accounting');
 assert(plain.recorded.every(row=>!('sourceIndex' in row)),'Default analytics output remains unchanged');
 assert.equal(JSON.stringify(ambiguous),originalAmbiguous,'Source association is read-only');
+const linkedWorkspace={schedule:[{id:'p',sessionId:'s'}],sessions:[{id:'s',plannedId:'p',status:'finished'}]},linkedBefore=JSON.stringify(linkedWorkspace);
+assert.equal(A.planLinkIndex(linkedWorkspace).inspect(linkedWorkspace.schedule[0]).status,'linked');
+const reverseOnly={schedule:[{id:'p',sessionId:null}],sessions:[{id:'s',plannedId:'p',status:'finished'}]};assert.equal(A.planLinkIndex(reverseOnly).inspect(reverseOnly.schedule[0]).status,'activity-only');
+const sharedSession={schedule:[{id:'p',sessionId:'s'},{id:'q',sessionId:'s'}],sessions:[{id:'s',plannedId:'p',status:'finished'}]};assert.equal(A.planLinkIndex(sharedSession).inspect(sharedSession.schedule[0]).status,'ambiguous');assert.equal(A.planLinkIndex(sharedSession).inspect(sharedSession.schedule[1]).status,'ambiguous');
+const sharedPlan={schedule:[{id:'p',sessionId:'s'}],sessions:[{id:'s',plannedId:'p',status:'finished'},{id:'t',plannedId:'p',status:'finished'}]};assert.equal(A.planLinkIndex(sharedPlan).inspect(sharedPlan.schedule[0]).status,'ambiguous');
+const duplicateSession={schedule:[{id:'p',sessionId:'s'}],sessions:[{id:'s',status:'finished'},{id:'s',status:'finished'}]};assert.equal(A.planLinkIndex(duplicateSession).inspect(duplicateSession.schedule[0]).status,'ambiguous');
+assert.equal(A.planLinkIndex({schedule:[{id:'p',sessionId:'missing'}],sessions:[]}).inspect({id:'p',sessionId:'missing'}).status,'ambiguous');assert.equal(JSON.stringify(linkedWorkspace),linkedBefore,'Inspecting plan links must not modify saved records');
 console.log('Unified Analytics regression: PASS');

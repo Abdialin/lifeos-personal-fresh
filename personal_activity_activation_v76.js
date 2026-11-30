@@ -40,7 +40,7 @@ function mount(){
  const dock=document.createElement('aside');dock.id='lo76-activation-dock';dock.hidden=true;dock.className='lo76-dock';dock.innerHTML='<div class="lo76-dock-head"><strong id="lo76-dock-name"></strong><span id="lo76-dock-time"></span></div><div class="lo76-dock-actions"><button type="button" class="btn primary" data-v76="start">Start now</button><button type="button" class="btn outline" data-v76="snooze">Snooze 10 min</button><button type="button" class="btn outline" data-v76="dismiss">Dismiss</button></div><p id="lo76-dock-feedback" role="status" aria-live="assertive" style="margin:8px 0;color:#eaffd4;font-size:13px"></p><small>Starting records actual time from now. Planned reminders may also appear as Android notifications.</small>';
  document.body.append(dock);
  const get=()=>root.lifeosReadOnlyWorkspace?.(),picker=panel.querySelector('#lo76-plan'),select=panel.querySelector('#lo76-mode');
- let active=null,previousKey='';
+ let active=null,previousKey='',boundaryTimer=null;
  function choosePlans(){
   const current=picker.value,plans=(get()?.schedule||[]).filter(p=>p&&p.status==='planned'&&!p.sessionId&&p.endAt>Date.now()-86400000).sort((a,b)=>a.startAt-b.startAt);
   picker.replaceChildren(new Option('Select a plan',''));
@@ -50,6 +50,7 @@ function mount(){
   select.value=mode(chosen);
  }
  function scan(){
+  if(boundaryTimer!==null){root.clearTimeout(boundaryTimer);boundaryTimer=null}
   const now=Date.now(),plans=get()?.schedule||[],pending=evaluate(plans,now);
   // Automatic mode is provisional only and never starts tracked time without consent.
   // When the browser is suspended this is noticed on return, not backdated as actual activity.
@@ -62,9 +63,14 @@ function mount(){
   }
   const latest=get()?.schedule||[];active=evaluate(latest,Date.now())[0]||null;if(active)active.revision=revisionFor(latest,active.id);
   if(!active){dock.hidden=true;previousKey='';return}
+  // Keep the existing periodic scan, but refresh at an approaching start or
+  // end boundary so a short plan does not retain an outdated prompt.
+  const boundary=active.phase==='upcoming'?active.startAt:active.endAt,delay=boundary-Date.now();
+  if(Number.isFinite(delay)&&delay>=0&&delay<15000)boundaryTimer=root.setTimeout(()=>{boundaryTimer=null;scan()},Math.max(1,delay+10));
   dock.hidden=false;
   dock.querySelector('#lo76-dock-name').textContent=active.name+(active.provisional?' · provisional start proposed':'');
-  const scheduledTime=new Date(active.startAt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+  const start=new Date(active.startAt),hasSeconds=start.getSeconds()!==0||start.getMilliseconds()!==0;
+  const scheduledTime=start.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',...(hasSeconds?{second:'2-digit'}:{})});
   dock.querySelector('#lo76-dock-time').textContent=active.phase==='upcoming'?'Starting '+scheduledTime:'Scheduled '+scheduledTime;
   const key=active.id+'|'+active.phase;
   if(key!==previousKey){previousKey=key;dock.setAttribute('aria-live','polite')}

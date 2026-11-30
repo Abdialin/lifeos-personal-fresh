@@ -24,6 +24,7 @@ const close=page=>page.locator('#loCADialog [data-ca-close]').last().click();
    const {context,page,errors,dialogs}=await setup(browser,theme),workspace=()=>page.evaluate(()=>window.lifeosReadOnlyWorkspace());
    try{
     const original=await workspace(),originalCheckpoint=await page.evaluate(key=>localStorage.getItem(key),key);
+    await page.locator('#apTab0').click();await page.waitForFunction(()=>[...document.querySelectorAll('#apPage0 [role="group"]')].some(node=>node.getAttribute('aria-label')==='0 of 7 commitments confirmed'));assert.equal(await page.getByRole('group',{name:'0 of 7 commitments confirmed'}).count(),1,'A one-sided activity link is not an already-confirmed outcome');await page.locator('#apTab2').click();
     const refused=await page.evaluate(async()=>{const plans=window.lifeosReadOnlyWorkspace().schedule;return Promise.all(['future','linked','routine','malformed','duplicate'].map(id=>window.lifeosTodayConfirmCommitment(id,JSON.stringify(plans.find(p=>p.id===id)),true,()=>true)))});assert(refused.every(result=>!result.ok&&result.stale),'Future, linked, routine and duplicate plans fail closed');assert.deepEqual(await workspace(),original);
     await openPlan(page,'future');assert.equal(await page.locator('[data-ca-today-plan-confirm]').count(),0,'A future plan cannot be confirmed');await close(page);
     await openPlan(page,'linked');assert.equal(await page.locator('[data-ca-today-plan-confirm]').count(),0,'A reverse-linked activity is not treated as untracked');await close(page);

@@ -231,8 +231,16 @@ A synthetic fixture reproduced two plans both being counted as confirmed from on
 
 ### Additional linked-evidence and duration checks
 
-A unique explicit activity-to-plan link is now recognized even when an older plan has no reciprocal session field; duplicate or conflicting one-sided links remain reviewable. Synthetic checks cover both directions, overnight and paused sessions and unchanged records. Overview's Fitness and Nutrition life-area values also use the same short-duration presentation as Review and Track, including positive sub-second values. The [scrolled dark/light comparison](../../design/today/current/v1-comparison-overview-life-area-precision.png) is an exceptional data state, not a new complete acceptance gate.
+A one-sided activity-to-plan link remains inspectable but does not establish plan confirmation; duplicate or conflicting links remain reviewable. Synthetic checks cover both directions, overnight and paused sessions and unchanged records. Overview's Fitness and Nutrition life-area values also use the same short-duration presentation as Review and Track, including positive sub-second values. The [scrolled dark/light comparison](../../design/today/current/v1-comparison-overview-life-area-precision.png) is an exceptional data state, not a new complete acceptance gate.
 
 ### Short day-boundary and overlap values
 
 Overview now presents a positive sub-minute day elapsed, remaining time or additional overlap in seconds, including `<1s`, rather than displaying `0m`. Its live text updates without replacing focused controls. Synthetic tests cover 23-, 24- and 25-hour local days, live concurrent sessions, both themes, unchanged checkpoints and sub-minute category consistency. The full Overview gates remain partial.
+
+### Agenda short times and confirmation evidence
+
+Synthetic browser tests cover second-level commitment times, a live countdown, a sub-second unscheduled window, transition at a scheduled boundary, repeated local hours and an expired activation action. The browser activation prompt retains ordinary minute formatting, updates at an approaching boundary and uses the existing consent and save paths. [Dark/light reference comparison](../../design/today/current/v1-comparison-agenda-short-time.png) shows the additional active-reminder state. The full Agenda visual, function and browser gates remain partial; native notifications are not verified here.
+
+The existing manual-confirmation regression detected an earlier mistaken treatment of a one-sided activity link as a confirmed plan. That outcome is no longer inferred. Today and Plan now share a read-only validator that withholds conflicting, duplicated or missing forward links; explicit confirmations remain separate. The targeted browser and model checks do not establish every cross-section analytics gate.
+
+Today and Plan Overview now share the same read-only link validation for their confirmation counts. An unavailable validator makes Plan's confirmation figure unavailable instead of presenting an unverified zero. The existing manual-confirmation test retains its original post-save assertion and also checks the initially unconfirmed state. This targeted integration evidence does not pass the broader Today, Plan or Insights gates.

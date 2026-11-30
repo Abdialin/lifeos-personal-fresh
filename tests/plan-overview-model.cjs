@@ -16,6 +16,9 @@ assert.equal(m.confirmed,0,'An unlinked matching recording is not assumed to com
 assert.deepEqual(m.habits,{total:1,checked:0},'Future habit checks are not counted as current progress');
 assert.equal(m.deadlines.length,1,'Invalid dates do not become deadlines');assert.deepEqual(data,snapshot,'Overview calculations are read-only');
 const finished=build({...data,schedule:[{...p,sessionId:'night'}]},at,analytics);assert.equal(finished.confirmed,1,'An explicit link to a finished session is confirmed');
+const noLinkIndex={...analytics};delete noLinkIndex.planLinkIndex;const unavailableLinks=build({...data,schedule:[{...p,sessionId:'night'}]},at,noLinkIndex);assert.equal(unavailableLinks.confirmed,0,'An unavailable link validator must not certify a linked outcome');assert.equal(unavailableLinks.linkValidationUnavailable,true,'The presentation must be able to distinguish unavailable evidence from zero confirmed plans');
+const competing=build({...data,schedule:[{...p,id:'p1',sessionId:'night'},{...p,id:'p2',sessionId:'night'}]},at,analytics);assert.equal(competing.confirmed,0,'A single finished activity cannot confirm two plans');
+const reverseOnly=build({...data,sessions:[{...s,plannedId:'p'}],schedule:[p]},at,analytics);assert.equal(reverseOnly.confirmed,0,'A one-sided activity reference does not establish the plan outcome');
 const routine={...p,id:'routine',status:'completed',idealProposalId:'approved-routine',planOutcomeAuditV1:[{action:'routine-confirm',at:at-1,previousStatus:'planned',originalStartAt:p.startAt,originalEndAt:p.endAt,idealProposalId:'approved-routine'}]};
 assert.equal(build({...data,schedule:[routine]},at,analytics).confirmed,1,'A user-confirmed routine is a confirmed plan, not tracked time');
 assert.equal(build({...data,schedule:[{...routine,startAt:routine.startAt+60000}]},at,analytics).confirmed,0,'A changed routine occurrence must not reuse a prior confirmation');

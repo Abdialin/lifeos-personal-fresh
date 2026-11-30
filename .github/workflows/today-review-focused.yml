@@ -16,6 +16,9 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node test_unified_analytics.cjs
+      - run: node tests/plan-overview-model.cjs
+      - run: node test_stage76_activation.cjs
+      - run: node tests/today-manual-commitment.cjs
       - run: node tests/activity-identity-safety.cjs
       - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
@@ -27,6 +30,7 @@ jobs:
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
       - run: node tests/today-midnight-coverage.cjs
       - run: node tests/today-render-stability.cjs
+      - run: TODAY_AGENDA_SHORT_CAPTURE=1 node tests/today-agenda-short-time.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
@@ -50,5 +54,7 @@ jobs:
             docs/design/today/current/v1-comparison-review-plan-link.png
             docs/design/today/current/v1-overview-life-area-precision-*.png
             docs/design/today/current/v1-comparison-overview-life-area-precision.png
+            docs/design/today/current/v1-agenda-short-time-*.png
+            docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png

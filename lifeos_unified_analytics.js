@@ -98,7 +98,36 @@ function activityAverages(workspace,{start,end,now=Date.now()}={}){
  const activities=[...groups.values()].map(group=>({...group,averageMs:group.totalMs/group.sessions})).sort((a,b)=>b.totalMs-a.totalMs||a.name.localeCompare(b.name));
  return {activities,excluded};
 }
+// Resolve only explicit, unique plan/session references. A legacy activity-only
+// reference is useful for inspection but does not establish the plan outcome.
+// This index is read-only, local to the supplied snapshot and never persisted.
+function planLinkIndex(workspace){
+ const key=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
+ const present=value=>value!==null&&value!==undefined&&value!=='';
+ const plans=Array.isArray(workspace?.schedule)?workspace.schedule:[],sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],planIds=new Map(),planLinksBySession=new Map(),sessionsById=new Map(),sessionsByPlan=new Map();
+ for(const p of plans){const id=key(p?.id),session=key(p?.sessionId);if(id)planIds.set(id,(planIds.get(id)||0)+1);if(session)planLinksBySession.set(session,(planLinksBySession.get(session)||0)+1)}
+ for(const s of sessions){const id=key(s?.id),plan=key(s?.plannedId);if(id){const rows=sessionsById.get(id)||[];rows.push(s);sessionsById.set(id,rows)}if(plan){const rows=sessionsByPlan.get(plan)||[];rows.push(s);sessionsByPlan.set(plan,rows)}}
+ function inspect(plan){
+  const id=key(plan?.id),forward=present(plan?.sessionId),linkedSessions=id?sessionsByPlan.get(id)||[]:[];
+  if(!forward&&!linkedSessions.length)return {status:'none'};
+  if(!id||planIds.get(id)!==1)return {status:'ambiguous'};
+  let session,sessionId;
+  if(forward){
+   sessionId=key(plan.sessionId);if(!sessionId)return {status:'ambiguous'};
+   const matches=sessionsById.get(sessionId)||[];if(matches.length!==1)return {status:'ambiguous'};
+   session=matches[0];const plannedId=key(session.plannedId);
+   if(present(session.plannedId)&&(!plannedId||plannedId!==id))return {status:'ambiguous'};
+   if(planLinksBySession.get(sessionId)!==1||linkedSessions.length>1||linkedSessions.some(s=>s!==session))return {status:'ambiguous'};
+   return {status:'linked',session};
+  }
+  if(linkedSessions.length!==1)return {status:'ambiguous'};
+  session=linkedSessions[0];sessionId=key(session?.id);
+  if(!sessionId||(sessionsById.get(sessionId)||[]).length!==1||(planLinksBySession.get(sessionId)||0)!==0)return {status:'ambiguous'};
+  return {status:'activity-only',session};
+ }
+ return Object.freeze({inspect});
+}
 function localDayBounds(year,month,day){return {start:new Date(year,month-1,day).getTime(),end:new Date(year,month-1,day+1).getTime()};}
 function daily(workspace,{year,month,day,now=Date.now()}){return summarize(workspace,{...localDayBounds(year,month,day),now});}
-return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState});
+return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,planLinkIndex,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState});
 });

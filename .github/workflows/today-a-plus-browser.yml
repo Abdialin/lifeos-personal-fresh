@@ -54,6 +54,8 @@ jobs:
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
       - run: node tests/today-plan-link-direction.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
+      - run: TODAY_AGENDA_SHORT_CAPTURE=1 node tests/today-agenda-short-time.cjs
+      - run: node test_stage76_activation.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
       - run: node tests/today-timeline-now-hit.cjs
@@ -332,6 +334,8 @@ jobs:
             docs/design/today/current/v1-comparison-review-plan-link.png
             docs/design/today/current/v1-overview-life-area-precision-*.png
             docs/design/today/current/v1-comparison-overview-life-area-precision.png
+            docs/design/today/current/v1-agenda-short-time-*.png
+            docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/today/current/v1-timeline-clock-change-*.png
             docs/design/today/current/v1-timeline-compact-map-*.png
             docs/design/today/current/v1-timeline-no-records-*.png

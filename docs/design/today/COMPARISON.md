@@ -236,3 +236,5 @@ The [plan-link warning comparison](current/v1-comparison-review-plan-link.png) s
 The [scrolled short-duration Overview comparison](current/v1-comparison-overview-life-area-precision.png) shows synthetic Fitness and Nutrition activity values of `10s` and `<1s` in both themes. The illustrative reference does not depict these short durations. This is a data-presentation check, not a pass of the full Overview visual gate.
 
 The updated [short-duration Overview comparison](current/v1-comparison-overview-life-area-precision.png) also shows a synthetic `<1s` additional overlap. Its factual value remains visible without treating the brief overlap as a warning. The captures are scrolled browser states, not device or complete visual acceptance.
+
+The [short-commitment Agenda comparison](current/v1-comparison-agenda-short-time.png) shows second-level synthetic times in both themes. Its active browser reminder occupies space that the supplied board does not depict; empty task and routine states also differ from the populated illustration. This is an exceptional functional state, not a complete visual pass or Android evidence.

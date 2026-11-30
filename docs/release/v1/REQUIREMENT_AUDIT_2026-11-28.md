@@ -122,8 +122,18 @@ Targeted local implementation and synthetic browser verification: one finished s
 
 ### One-sided links and short life-area durations
 
-Targeted synthetic browser evidence: a unique saved link on either the activity or plan side can contribute finished-session confirmation, with duplicate and conflicting links withheld. Overview's short Fitness and Nutrition values no longer display zero minutes when Review and Track show positive seconds. Overnight and paused sessions, unchanged records and browser themes are covered; broader Today gates remain partial.
+Targeted synthetic browser evidence: a one-sided activity-to-plan reference remains inspectable but does not imply plan confirmation; an unambiguous forward link can count, while duplicate and conflicting links are withheld. Overview's short Fitness and Nutrition values no longer display zero minutes when Review and Track show positive seconds. Overnight and paused sessions, unchanged records and browser themes are covered; broader Today gates remain partial.
 
 ### Short elapsed, remaining and overlap values
 
 Targeted synthetic browser verification: Overview no longer rounds a positive sub-minute day-boundary value or additional overlap to `0m`. Live text updates preserve focused controls, and 23-, 24- and 25-hour local days and a 200-millisecond overlap retain their raw accounting. Broader Overview visual, functional and browser gates remain partial.
+
+### Agenda short-time and browser-prompt behavior
+
+Targeted local browser coverage: short commitments and unscheduled windows show positive seconds, the next commitment and current window update without replacing focused controls on each tick, and scheduled states refresh at the boundary. Repeated local hours are labeled. The existing browser activation prompt shows seconds when needed, refreshes at an approaching start/end and rejects an expired Start action; no plan or activity is changed by viewing. Broader Agenda design and native-notification verification remain open.
+
+Today and Plan Overview use the same read-only link validation for confirmation counts. Activity-only references remain inspectable rather than being treated as proof of completion. Conflicting or duplicated links are withheld and separately flagged in Today; remaining Insights and other cross-section checks are open.
+
+### Confirmation-link validator availability
+
+Today and Plan Overview share the read-only link validator. Plan's UI marks confirmation unavailable if linked evidence cannot be validated rather than presenting a definite zero. The existing manual-confirmation test now also checks the initial unconfirmed state; its post-save requirement is unchanged. Full Insights and other downstream confirmation semantics remain unverified.
