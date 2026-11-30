@@ -12,6 +12,8 @@ The [dark](current/v1-agenda-routine-count-dark.png) and [light](current/v1-agen
 
 The scrolled [dark](current/v1-review-overlap-identity-dark.png) and [light](current/v1-review-overlap-identity-light.png) synthetic Review captures preserve a safely identified concurrent pair and the raw additional-overlap total while explaining that a different pair has ambiguous identifiers. This exception has no supplied reference, and Review visual acceptance remains open.
 
+The [dark](current/v1-detail-overlap-identity-dark.png) and [light](current/v1-detail-overlap-identity-light.png) activity-details captures show the same exceptional identity warning in the Overlap tab. It uses the existing warning treatment, retains the activity's edit and move controls and avoids a link to an ambiguous partner. The supplied board does not depict this state.
+
 The [dark](current/v1-review-plan-identity-dark.png) and [light](current/v1-review-plan-identity-light.png) captures show a separate synthetic exception: when plan identifiers are missing or shared, the confirmation total is unavailable and the records remain available for review without changing them. The supplied board does not depict this warning.
 
 The [scrolled Review comparison](current/v1-comparison-review-tomorrow-tasks.png) adds a compact action when actual saved tasks are due tomorrow. Its count and handoff come from the synthetic records, and no task or schedule is changed by opening it. Unlike the illustrative reference, the action describes the available evidence instead of asserting a five-minute planning estimate. Explanatory lines and additional Review content take more space; this does not pass the full visual gate or verify Android.

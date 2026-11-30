@@ -406,6 +406,7 @@ jobs:
             docs/design/today/current/v1-review-routine-identity-*.png
             docs/design/today/current/v1-review-overlap-grouped-*.png
             docs/design/today/current/v1-review-overlap-identity-*.png
+            docs/design/today/current/v1-detail-overlap-identity-*.png
             docs/design/today/current/v1-review-attention-*.png
             docs/design/today/current/v1-review-no-gaps-*.png
             docs/design/today/current/v1-improve-gap-*.png

@@ -1246,17 +1246,20 @@ window.lifeosTrackOpenGap=function(gap){
 };
 // A concurrent session may have several pause/resume segments. Summarize its
 // elapsed intersection once without changing or rounding the source segments.
-function todayConcurrentSessions(own,recorded,id){
+function usableTodayId(value){return typeof value==='string'?!!value.trim():typeof value==='number'&&Number.isFinite(value)&&value!==0}
+function sameTodayId(a,b){return usableTodayId(a)&&usableTodayId(b)&&String(a)===String(b)}
+function todayConcurrentSessions(own,recorded,id,workspace){
  const intersect=window.LifeOSUnifiedAnalytics?.intersectionDuration;if(typeof intersect!=='function')return null;
- const groups=new Map();
+ const groups=new Map(),counts=new Map();
+ for(const session of Array.isArray(workspace?.sessions)?workspace.sessions:[])if(usableTodayId(session?.id)){const key=String(session.id);counts.set(key,(counts.get(key)||0)+1)}
  recorded.forEach((z,index)=>{
-  if(String(z.id)===String(id))return;
+  if(sameTodayId(z.id,id))return;
   if(!own.some(x=>z.a<x.end&&z.b>x.start))return;
-  const key=z.id==null?'missing:'+index:'id:'+String(z.id);
-  let group=groups.get(key);if(!group){group={z,intervals:[]};groups.set(key,group)}
+  const key=usableTodayId(z.id)?'id:'+String(z.id):'missing:'+index;
+  let group=groups.get(key);if(!group){group={z,intervals:[],ambiguous:!usableTodayId(z.id)||counts.get(String(z.id))!==1};groups.set(key,group)}
   group.intervals.push({start:z.a,end:z.b});
  });
- return [...groups.values()].map(group=>({z:group.z,ms:intersect(own,group.intervals)})).filter(x=>x.ms>=60000).sort((a,b)=>b.ms-a.ms);
+ return [...groups.values()].map(group=>({z:group.z,ms:intersect(own,group.intervals),ambiguous:group.ambiguous})).filter(x=>x.ms>=60000).sort((a,b)=>b.ms-a.ms);
 }
 function selectTodayDetailTab(name){
  for(const tab of dialog.querySelectorAll('[data-ca-today-tab]')){const selected=tab.dataset.caTodayTab===name;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1}
@@ -1320,7 +1323,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  // recognized states receive a color; unknown states remain plain text.
  const statusLine=value=>{const state=String(value).toLowerCase();if(!['finished','completed','running','paused'].includes(state))return line('Status',value);return '<div class="ca-record-detail"><span>Status</span><strong class="ca-today-status '+(state==='paused'?'ca-today-status-paused':'ca-today-status-positive')+'">'+htmlEscape(value)+'</strong></div>'};
  const notes=value=>typeof value==='string'&&value.trim()?'<details class="ca-today-notes" open><summary>Notes</summary><p>'+htmlEscape(value)+'</p></details>':'<p class="ca-editor-footnote">No notes saved for this activity.</p>';
- const concurrent=(items,noun)=>items===null?'<p class="ca-editor-footnote">Concurrent details are unavailable.</p>':items.length?items.map(({z,ms})=>z.id==null?'<p class="ca-editor-footnote">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+' · Details unavailable</p>':'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="record" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.a+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent '+noun+' of one minute or longer.</p>';
+ const concurrent=(items,noun)=>items===null?'<p class="ca-editor-footnote">Concurrent details are unavailable.</p>':items.length?items.filter(item=>!item.ambiguous).map(({z,ms})=>'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="record" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.a+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join('')+(items.some(item=>item.ambiguous)?'<p class="ca-editor-footnote ca-identity-issue">Some concurrent activity identifiers need review. Their details cannot be matched safely.</p>':''):'<p class="ca-editor-footnote">No concurrent '+noun+' of one minute or longer.</p>';
  const timeOnly=(value,seconds=false)=>new Date(value).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})});
  const ordinaryDay=d.end-d.start===86400000&&new Date(d.start).getTimezoneOffset()===new Date(d.end-1).getTimezoneOffset();
  const offset=value=>{const minutes=-new Date(value).getTimezoneOffset(),sign=minutes<0?'-':'+',absolute=Math.abs(minutes);return 'UTC'+sign+String(Math.floor(absolute/60)).padStart(2,'0')+':'+String(absolute%60).padStart(2,'0')};
@@ -1365,22 +1368,23 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
   content+='<button type="button" class="ca-sheet-primary" data-ca-gap="'+a+':'+b+'">Log activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Leave unknown</button>';
   openDialog('Unlogged interval','Review this time without assigning a category.',dateNavigation+content);dialog.dataset.caContext='details';syncTodayModalNavigation();return true;
  }
- if(kind==='record'||kind==='active'){
-  const issue=window.lifeosActivityIdentityIssue?.(key);
-  if(issue){showActivityIdentityReview(issue,'details');return true}
- }
  const workspace=window.lifeosReadOnlyWorkspace?.()||{};
+ if(kind==='record'||kind==='active'){
+  const issue=typeof window.lifeosActivityIdentityIssue==='function'?window.lifeosActivityIdentityIssue(key):'Activity identity validation is unavailable. No records were changed.';
+  const matches=(Array.isArray(workspace.sessions)?workspace.sessions:[]).filter(s=>s&&sameTodayId(s.id,key));
+  if(issue||matches.length!==1){showActivityIdentityReview(issue||'This activity has a missing or shared identifier. No records were changed.','details');return true}
+ }
  if(kind==='active'){
-  const active=d.active.find(z=>String(z.id)===String(key));
-  const original=(Array.isArray(workspace.sessions)?workspace.sessions:[]).find(z=>String(z.id)===String(key));
+  const active=d.active.find(z=>sameTodayId(z.id,key));
+  const original=(Array.isArray(workspace.sessions)?workspace.sessions:[]).find(z=>z&&sameTodayId(z.id,key));
   if(!active||!original)return false;
   const lastEnd=original.segments?.at(-1)?.end;
   const endLabel=active.status==='running'?'In progress':Number.isFinite(lastEnd)?time(lastEnd):'Paused';
   const category=window.lifeosActivityClassification?.(original)?.group||'Other / review';
   const evidence=todayActivityEvidence(original,workspace);
   const details='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+intervalLine('Start',active.startAt)+line('End',endLabel)+line('Duration',exactDuration(active.elapsedMs))+line('Category',category)+(evidence.plannedMs===null?'':line('Current planned time',exactDuration(evidence.plannedMs)))+statusLine(active.status==='paused'?'Paused':'Running')+(evidence.focus?line('Focus level',evidence.focus):'')+'</div>';
-  const own=d.recorded.filter(z=>String(z.id)===String(active.id));
-  const overlaps=todayConcurrentSessions(own.map(z=>({start:z.a,end:z.b})),d.recorded,active.id);
+  const own=d.recorded.filter(z=>sameTodayId(z.id,active.id));
+  const overlaps=todayConcurrentSessions(own.map(z=>({start:z.a,end:z.b})),d.recorded,active.id,workspace);
   const overlap='<h3 class="ca-detail-heading">Concurrent activities today</h3>'+concurrent(overlaps,'activities');
   const actions='<button type="button" class="ca-sheet-primary" data-ca-today-record="'+htmlEscape(active.id)+'" data-ca-today-status="'+htmlEscape(active.status)+'">Open in Track</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
   content=tabbed(active.name,category,timeOnly(active.startAt)+' · '+exactDuration(active.elapsedMs)+' · '+(active.status==='paused'?'Paused':'Running'),details,notes(original.notes),overlap,actions);
@@ -1390,15 +1394,15 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const unavailable=message=>{openDialog('Commitment needs review','No saved records were changed.','<p class="ca-editor-footnote">'+htmlEscape(message)+'</p><button type="button" class="ca-sheet-primary" data-ca-today-nav="schedule">Open Plan</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');dialog.dataset.caContext='details';syncTodayModalNavigation();return true};
  let planSource=null;
  if(planned){
-  const matches=(Array.isArray(workspace.schedule)?workspace.schedule:[]).filter(z=>z&&z.id!=null&&String(z.id)===String(key));
+  const matches=(Array.isArray(workspace.schedule)?workspace.schedule:[]).filter(z=>z&&sameTodayId(z.id,key));
   const id=matches[0]?.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
   if(matches.length!==1||!usable)return unavailable('This commitment has a missing or shared identifier. Review the saved plans before making changes.');
   planSource=matches[0];
  }
- const x=planned?d.plans.find(z=>String(z.id)===String(key)&&z.startAt===Number(at)):d.recorded.find(z=>String(z.id)===String(key)&&z.a===Number(at));
+ const x=planned?d.plans.find(z=>sameTodayId(z.id,key)&&z.startAt===Number(at)):d.recorded.find(z=>sameTodayId(z.id,key)&&z.a===Number(at));
  if(!x)return planned?unavailable('This commitment changed or is no longer available. Review the current plan.'):false;
  const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;
- const source=workspace.sessions,original=planned?planSource:Array.isArray(source)?source.find(z=>String(z.id)===String(x.id)):null;
+ const source=workspace.sessions,original=planned?planSource:Array.isArray(source)?source.find(z=>z&&sameTodayId(z.id,x.id)):null;
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
  const statusLabel=planned&&(x.routineConfirmation==='stale'||x.manualConfirmation==='stale')?'Confirmation needs review':planned&&x.manualConfirmation==='confirmed'?'Completed · manually confirmed':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
@@ -1415,11 +1419,12 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  content='<div class="ca-today-facts" role="group" aria-label="Activity timing and status">'+content+'</div>';
  let overlap='';
  if(planned){
-  const others=d.plans.filter(z=>String(z.id)!==String(x.id)&&!['cancelled','skipped'].includes(z.status)).map(z=>({z,ms:Math.max(0,Math.min(b,z.endAt)-Math.max(a,z.startAt))})).filter(z=>z.ms>=60000);
-  overlap='<h3 class="ca-detail-heading">Concurrent commitments</h3>'+(others.length?others.map(({z,ms})=>'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="plan" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.startAt+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>').join(''):'<p class="ca-editor-footnote">No concurrent commitments of one minute or longer.</p>');
+  const counts=new Map();for(const plan of Array.isArray(workspace.schedule)?workspace.schedule:[])if(usableTodayId(plan?.id)){const key=String(plan.id);counts.set(key,(counts.get(key)||0)+1)}
+  const others=d.plans.filter(z=>!sameTodayId(z.id,x.id)&&!['cancelled','skipped'].includes(z.status)).map(z=>({z,ms:Math.max(0,Math.min(b,z.endAt)-Math.max(a,z.startAt))})).filter(z=>z.ms>=60000);
+  overlap='<h3 class="ca-detail-heading">Concurrent commitments</h3>'+(others.length?others.map(({z,ms})=>usableTodayId(z.id)&&counts.get(String(z.id))===1?'<button type="button" class="ca-sheet-secondary" data-ca-today-kind="plan" data-ca-today-id="'+htmlEscape(z.id)+'" data-ca-today-at="'+z.startAt+'">'+htmlEscape(z.name)+' · '+htmlEscape(exactDuration(ms))+'</button>':'<p class="ca-editor-footnote ca-identity-issue">'+htmlEscape(z.name||'Commitment')+' · '+htmlEscape(exactDuration(ms))+' · Identifier needs review.</p>').join(''):'<p class="ca-editor-footnote">No concurrent commitments of one minute or longer.</p>');
  }else{
-  const own=d.recorded.filter(z=>String(z.id)===String(x.id)).map(z=>({start:z.a,end:z.b}));
-  overlap='<h3 class="ca-detail-heading">Concurrent activities on this day</h3>'+concurrent(todayConcurrentSessions(own,d.recorded,x.id),'activities');
+  const own=d.recorded.filter(z=>sameTodayId(z.id,x.id)).map(z=>({start:z.a,end:z.b}));
+  overlap='<h3 class="ca-detail-heading">Concurrent activities on this day</h3>'+concurrent(todayConcurrentSessions(own,d.recorded,x.id,workspace),'activities');
  }
  let actions='',compactActions=false;
  if(planned){
@@ -1447,14 +1452,14 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  syncTodayModalNavigation();syncTodayCategoryLayout();document.fonts?.ready.then(syncTodayCategoryLayout);return true;
 };
 function historyRecordFacts(id){
- const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],session=sessions.find(s=>String(s.id)===String(id)),engine=window.LifeOSUnifiedAnalytics;
+ const workspace=window.lifeosReadOnlyWorkspace?.(),sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[],matches=sessions.filter(s=>s&&sameTodayId(s.id,id)),session=matches.length===1?matches[0]:null,engine=window.LifeOSUnifiedAnalytics;
  if(!session||!engine?.sessionIntervals||!engine?.unionDuration||!engine?.intersectionDuration)return {session:null,intervals:[],pauses:[],concurrent:[]};
  const timestamp=value=>value==null?NaN:(Number.isFinite(Number(value))?Number(value):Date.parse(value));
  const now=Date.now(),intervals=engine.sessionIntervals(session,now).slice().sort((a,b)=>a.start-b.start);
  const recorded=intervals.reduce((sum,x)=>sum+x.end-x.start,0),start=timestamp(session.startAt),end=timestamp(session.endAt);
  const merged=[];
  for(const item of intervals){const last=merged[merged.length-1];if(last&&item.start<=last.end)last.end=Math.max(last.end,item.end);else merged.push({start:item.start,end:item.end})}
- const events=(Array.isArray(workspace.events)?workspace.events:[]).filter(e=>String(e.sessionId)===String(id));
+ const events=(Array.isArray(workspace.events)?workspace.events:[]).filter(e=>e&&sameTodayId(e.sessionId,id));
  const pauseLabel=at=>events.some(e=>['PAUSE','BREAK_START'].includes(e.type)&&Math.abs(timestamp(e.time)-at)<1000)?'Paused':'Unrecorded interval';
  const pauses=[];
  for(let i=1;i<merged.length;i++)if(merged[i].start-merged[i-1].end>=60000)pauses.push({start:merged[i-1].end,end:merged[i].start,label:pauseLabel(merged[i-1].end),resumed:true});
@@ -1462,11 +1467,11 @@ function historyRecordFacts(id){
  const validBounds=Number.isFinite(start)&&Number.isFinite(end)&&end>=start&&intervals.length>0;
  const clipped=validBounds?intervals.map(x=>({start:Math.max(start,x.start),end:Math.min(end,x.end)})).filter(x=>x.end>x.start):[];
  const unrecorded=validBounds?Math.max(0,end-start-engine.unionDuration(clipped)):null;
- const concurrent=[];
+ const concurrent=[],counts=new Map();for(const item of sessions)if(usableTodayId(item?.id)){const key=String(item.id);counts.set(key,(counts.get(key)||0)+1)}
  for(const other of sessions){
-  if(String(other.id)===String(id))continue;
+  if(!other||sameTodayId(other.id,id))continue;
   const overlap=engine.intersectionDuration(intervals,engine.sessionIntervals(other,now));
-  if(overlap>=60000)concurrent.push({id:String(other.id),name:String(other.name||'Activity'),status:other.status,overlap});
+  if(overlap>=60000)concurrent.push({id:usableTodayId(other.id)&&counts.get(String(other.id))===1?String(other.id):null,name:String(other.name||'Activity'),status:other.status,overlap});
  }
  concurrent.sort((a,b)=>b.overlap-a.overlap||a.name.localeCompare(b.name));
  return {session,intervals,recorded,start,end,unrecorded,pauses,concurrent};
@@ -1538,7 +1543,7 @@ function sheet(type,id,dayKey){
   if(!source)content+='<p class="ca-history-detail-empty">Concurrent details are unavailable.</p>';
   else if(!facts.concurrent.length)content+='<p class="ca-history-detail-empty">No overlaps of one minute or longer.</p>';
   else for(const other of facts.concurrent){
-   const active=other.status==='running'||other.status==='paused',available=active||history.some(item=>String(item.id)===other.id);
+   const active=other.status==='running'||other.status==='paused',available=other.id!==null&&(active||history.some(item=>sameTodayId(item.id,other.id)));
    content+=available?'<button type="button" class="ca-history-related" data-ca-sheet="'+(active?'activity':'record')+'" data-ca-id="'+htmlEscape(other.id)+'"><span>'+htmlEscape(other.name)+'</span><strong>'+htmlEscape(exactDuration(other.overlap))+' overlap ›</strong></button>':'<p class="ca-history-detail-empty">'+htmlEscape(other.name)+' · '+htmlEscape(exactDuration(other.overlap))+' overlap</p>';
   }
   if(source){

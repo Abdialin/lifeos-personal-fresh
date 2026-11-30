@@ -188,6 +188,7 @@ jobs:
             docs/design/today/current/v1-day-progress-boundary-*.png
             docs/design/today/current/v1-agenda-routine-count-*.png
             docs/design/today/current/v1-review-overlap-identity-*.png
+            docs/design/today/current/v1-detail-overlap-identity-*.png
             docs/design/today/current/v1-comparison-ultra-narrow-*.png
             docs/design/today/current/v1-comparison-overview-active-panel-*.png
             docs/design/track/current/v1-short-category-*.png
