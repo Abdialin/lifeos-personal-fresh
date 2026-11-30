@@ -28,6 +28,7 @@ jobs:
       - run: TODAY_REVIEW_GAP_STATES_CAPTURE=1 node tests/today-review-gap-states.cjs
       - run: node tests/activity-averages.cjs
       - run: node tests/today-v250-colors.cjs
+      - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-category-stale.cjs
       - run: ACTIVITY_IDENTITY_CAPTURE=1 node tests/activity-identity-safety.cjs
       - run: node tests/today-plan-status.cjs
@@ -180,6 +181,7 @@ jobs:
             docs/design/today/current/v1-review-summary-*.png
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-activity-identity-*.png
+            docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-review-distribution-*.png
             docs/design/today/current/v1-comparison-review-distribution.png
             docs/design/today/current/v1-review-heading-*.png

@@ -1,0 +1,29 @@
+name: Today review focused verification
+on:
+  push:
+    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
+      - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
+      - run: node tests/today-daily-review-precision.cjs
+      - run: node tests/today-review-categories.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: today-review-focused-screenshots
+          path: |
+            docs/design/today/current/v1-review-recorded-*.png
+            docs/design/today/current/v1-review-activity-identity-*.png
+            docs/design/today/current/v1-review-small-category-*.png

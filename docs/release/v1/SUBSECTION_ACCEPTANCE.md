@@ -60,6 +60,8 @@ Review's recorded-interval disclosure now lists selected-day portions with acces
 
 An identity regression reproduced a definite activity count in Review when the read-only workspace contained a duplicate identifier. Review now withholds the count for missing or duplicated identities, explains the limitation and still counts a unique paused activity once. The local fixture covers both themes and narrow browser widths without changing records; [dark](../../design/today/current/v1-review-activity-identity-dark.png) · [light](../../design/today/current/v1-review-activity-identity-light.png). No complete gate has newly passed.
 
+The [small-category comparison](../../design/today/current/v1-comparison-review-small-category.png) shows a synthetic short-activity state in both themes. Overview, Timeline and Review no longer display an entirely rounded-away category as zero or an incomplete category as 100%; short durations use seconds. Daily Summary uses the same short-duration rounding, with raw milliseconds retained for calculations and export. This is selected evidence and no complete gate has newly passed.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
