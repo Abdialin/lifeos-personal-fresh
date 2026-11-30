@@ -1,5 +1,7 @@
 # Development status
 
+The Agenda manager regression now also covers a routine confirmation followed immediately by focus on another control. The previous delayed focus return reproduced a focus steal; it now preserves newer focus. Local manager, scheduled-routine and routine/Plan integration checks passed, including rollback and reload. This is a supporting interaction, not a newly passed Today acceptance gate.
+
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
 Agenda now has a [Tasks / Events / Routines management screen](design/today/current/v1-comparison-agenda-manage.png) backed by the existing guarded task, plan and routine workflows. Task lists load in batches; selected-day events and routines retain their existing detail and confirmation actions. Synthetic browser tests cover empty and populated states, stale and failed saves, keyboard focus, timer/prompt clearance, handoffs and reload. The board provides a task-screen reference but no separate event or routine tab bodies. The complete Agenda gates remain partial.
