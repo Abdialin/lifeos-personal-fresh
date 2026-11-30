@@ -70,6 +70,7 @@ SECTIONS = {
     "timeline-live-paused-360": ("reference/Timeline.png", None, "v1-timeline-compact-live-paused-dark-360.png", "v1-timeline-compact-live-paused-light-360.png"),
     "timeline-wrapped": ("reference/Timeline.png", None, "v1-timeline-wrapped-dark.png", "v1-timeline-wrapped-light.png"),
     "timeline-selected": ("reference/Timeline.png", None, "v1-timeline-selected-dark.png", "v1-timeline-selected-light.png"),
+    "category-jump": ("reference/Timeline.png", None, "v1-category-jump-dark.png", "v1-category-jump-light.png"),
     "timeline-accounting": ("reference/Timeline.png", None, "v1-timeline-accounting-dark.png", "v1-timeline-accounting-light.png"),
     "timeline-filter-reset": ("reference/Timeline.png", None, "v1-timeline-filter-reset-dark.png", "v1-timeline-filter-reset-light.png"),
     "timeline-category-icons": ("reference/Timeline.png", None, "v1-timeline-category-icons-dark.png", "v1-timeline-category-icons-light.png"),

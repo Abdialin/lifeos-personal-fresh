@@ -1,0 +1,19 @@
+'use strict';
+// Offline synthetic records: category selection must reveal a real interval.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const serve=route=>{const request=route.request(),url=new URL(request.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&request.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline category fixture'})};
+(async()=>{
+ const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:360,height:650},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',serve);const now=new Date('2026-11-26T16:00:00+01:00');await page.clock.install({time:now});await page.clock.setFixedTime(now);
+ await page.addInitScript(()=>{const t=x=>Date.parse('2026-11-26T'+x+':00+01:00'),s=(id,name,a,b)=>({id,name,status:'finished',createdAt:t(a),startAt:t(a),endAt:t(b),segments:[{start:t(a),end:t(b)}]});localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[s('early','Sleep','00:00','01:00'),s('crossing','Sleep','05:30','06:30'),s('afternoon','Sleep','13:00','14:00'),s('study','University','07:00','08:00')],events:[],schedule:[],todos:[]}))});
+ try{
+  await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot);const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace()));
+  for(const theme of ['dark','light']){
+   if(theme==='light')await page.locator('#todayAPlus .ap-header button').click();
+   await page.locator('#apTab1').click();await page.locator('[data-ap-live-period="1"]').click();await page.locator('#apTab3').click();await page.locator('[data-ap-live-reviewcat="Sleep"]').click();assert.equal(await page.locator('[data-ap-live-period="1"]').getAttribute('aria-pressed'),'true','An existing period with a matching crossing interval is retained');assert.equal(await page.locator('svg.ap-v1-timeline-map [data-ap-detail="record"][data-ap-key="crossing"]').count(),1);
+   await page.locator('[data-ap-live-period="3"]').click();await page.locator('#apTab3').click();await page.locator('[data-ap-live-reviewcat="Sleep"]').click();assert.equal(await page.locator('[data-ap-live-period="0"]').getAttribute('aria-pressed'),'true','A period with no matching interval moves to the first recorded occurrence');assert.equal(await page.locator('svg.ap-v1-timeline-map [data-ap-detail="record"][data-ap-key="early"]').count(),1);assert.equal(await page.evaluate(()=>scrollY),0,'The map starts in view after the drill-down');if(process.env.TODAY_CATEGORY_JUMP_CAPTURE)await page.screenshot({path:'docs/design/today/current/v1-category-jump-'+theme+'.png'});
+   await page.locator('#apTab3').click();await page.getByRole('button',{name:'Day analysis'}).click();await page.locator('[data-ap-analysis-category="University"]').click();assert.equal(await page.locator('[data-ap-live-period="1"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('svg.ap-v1-timeline-map [data-ap-detail="record"][data-ap-key="study"]').count(),1);assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);
+  }
+  assert.deepEqual(errors,[]);console.log('PASS: Review and Analysis category drill-downs reveal matching intervals and retain a suitable selected period');
+ }finally{await context.close();await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

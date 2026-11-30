@@ -21,6 +21,7 @@ jobs:
       - run: node tests/today-v250-volume.cjs
       - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
       - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
+      - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
       - run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
       - run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
@@ -73,6 +74,8 @@ jobs:
             docs/design/today/current/v1-comparison-missing-time*.png
             docs/design/today/current/v1-day-analysis-*.png
             docs/design/today/current/v1-comparison-day-analysis*.png
+            docs/design/today/current/v1-category-jump-*.png
+            docs/design/today/current/v1-comparison-category-jump.png
             docs/design/today/current/v1-review-activity-identity-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-daily-summary-compact-*.png
