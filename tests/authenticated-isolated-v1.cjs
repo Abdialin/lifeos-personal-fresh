@@ -205,6 +205,25 @@ async function main() {
       await page.waitForTimeout(250);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), view + ' must not overflow horizontally');
     }
+    // Private notes use the separate device store, not the synced activity
+    // workspace. Verify the actual authenticated server remains unchanged.
+    const beforeNoteWorkspace = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
+    const beforeNoteRemote = await (await context.request.get(origin + '/api/state', { headers })).json();
+    await nav('dashboard');
+    await page.locator('#apTab0').click();
+    await page.locator('[data-ap-quick-open="glance"]').click();
+    await page.locator('#apPage0 [data-ap-live-quick="note"]').click();
+    await page.waitForFunction(() => document.body.dataset.lifeosView === 'life' && document.body.dataset.loLifeSection === 'routines');
+    await page.locator('#l170-note').fill('Synthetic device-only note');
+    await page.locator('#l170-note-add').click();
+    await page.locator('#l170-note-msg').getByText(/saved on this device/).waitFor();
+    assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), beforeNoteWorkspace, 'A private note does not modify activity records');
+    const afterNoteRemote = await (await context.request.get(origin + '/api/state', { headers })).json();
+    assert.deepEqual(afterNoteRemote, beforeNoteRemote, 'A device-only note does not modify or sync to the server');
+    await nav('dashboard');
+    await page.locator('#apQuickHeading').waitFor({ state: 'visible' });
+    await page.locator('[data-ap-quick-back]').click();
+    await page.locator('#apTab0').waitFor({ state: 'visible' });
     async function capture(name) {
       if (!captureDir) return;
       fs.mkdirSync(captureDir, { recursive: true });
@@ -418,6 +437,7 @@ async function main() {
     assert(remote.data.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt),'The previous time remains in the synced audit');
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lifeos.personal.notes.v170')).filter(note => note.text === 'Synthetic device-only note').length), 1, 'The separate note survives browser reload once');
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic missing time entry').length),1,'The Missing Time record survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic intelligence entry').length),1,'The intelligence gap record survives reload');
@@ -491,7 +511,7 @@ async function main() {
     assert.equal(realServer.revision, realBeforeReset.revision, 'The simulated reset must not modify the real temporary server');
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     await context.close();
-    console.log('PASS: disposable login, Missing Time and Day Intelligence gap saves, authenticated SQLite sync, navigation, themes, reload and empty-server safety');
+    console.log('PASS: disposable login, device-only notes, Missing Time and Day Intelligence gap saves, authenticated SQLite sync, navigation, themes, reload and empty-server safety');
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');
