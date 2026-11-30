@@ -7236,7 +7236,7 @@ function render(force=false){
    const max=Math.max(1,...hours.map(hour=>hour.total));
    const bars=hours.map((hour,i)=>{const segments=[...hour.groups].map(([name,ms])=>'<i style="height:'+(ms/max*100)+'%;background:'+(colors[name]||'#a6bcd0')+'"></i>').join(''),tick=i%4===0?'<span'+(i===0?' class="ap-v1-analysis-first"':i+4>=hours.length?' class="ap-v1-analysis-last"':'')+'>'+esc(clock(hour.a))+'</span>':'';return '<div class="ap-v1-analysis-hour" title="'+esc(hour.label+' · '+displayDuration(hour.total)+' recorded')+'"><div>'+segments+'</div>'+tick+'</div>'}).join('');
    const hourRows=hours.map(hour=>'<div><span>'+esc(hour.label)+'</span><strong>'+esc(displayDuration(hour.total))+'</strong></div>').join('');
-   content='<div class="ap-v1-analysis-ring" role="img" aria-label="'+esc('Total recorded '+displayDuration(m.total)+'. Category shares include overlapping activities.')+'"><svg viewBox="0 0 180 180" aria-hidden="true">'+ring+'</svg><div><strong>'+esc(displayDuration(m.total))+'</strong><small>Recorded</small></div></div><div class="ap-v1-analysis-categories">'+(categories||'<p class="ap-v1-daily-note">No recorded activities on this date.</p>')+'</div><p class="ap-v1-daily-note">Category time includes overlaps; unique tracked '+esc(displayDuration(m.unique))+'.</p><section class="ap-v1-analysis-chart"><h3>Recorded through the day</h3><div class="ap-v1-analysis-bars" style="--ap-hours:'+hours.length+'" aria-hidden="true">'+bars+'</div><p class="ap-v1-daily-note">Elapsed-hour intervals · recorded time may overlap.</p>'+(hours.some(h=>repeatedRange(h.a,h.b))?repeatedClockNote:'')+'<details><summary>Show hourly data</summary><div class="ap-v1-analysis-hour-rows">'+hourRows+'</div></details></section>';
+   content='<div class="ap-v1-analysis-ring" role="img" aria-label="'+esc('Total recorded '+displayDuration(m.total)+'. Category shares include overlapping activities.')+'"><svg viewBox="0 0 180 180" aria-hidden="true">'+ring+'</svg><div><strong>'+esc(displayDuration(m.total))+'</strong><small>Recorded</small></div></div><div class="ap-v1-analysis-categories'+(d.categories.length>6?' ap-v1-analysis-dense':'')+'">'+(categories||'<p class="ap-v1-daily-note">No recorded activities on this date.</p>')+'</div><p class="ap-v1-daily-note"><span aria-hidden="true">Includes overlap · unique tracked '+esc(displayDuration(m.unique))+'.</span><span class="ap-v1-sr-only">Category time includes overlaps; unique tracked '+esc(displayDuration(m.unique))+'.</span></p><section class="ap-v1-analysis-chart"><h3>Recorded through the day</h3><div class="ap-v1-analysis-bars" style="--ap-hours:'+hours.length+'" aria-hidden="true">'+bars+'</div><p class="ap-v1-daily-note">Elapsed-hour intervals · recorded time may overlap.</p>'+(hours.some(h=>repeatedRange(h.a,h.b))?repeatedClockNote:'')+'<details><summary>Show hourly data</summary><div class="ap-v1-analysis-hour-rows">'+hourRows+'</div></details></section>';
   }else if(analysisView==='focus'){
    const entries=new Map();let identityUnclear=false,evidenceUnavailable=typeof window.lifeosTodayActivityEvidence!=='function';
    for(const interval of d.recorded){
@@ -8054,6 +8054,9 @@ body.ap-today #todayAPlus .ap-v1-analysis-ring strong{max-width:100%;font-size:2
 body.ap-today #todayAPlus .ap-v1-analysis-ring small{font-size:12px;color:var(--ap-muted)}
 body.ap-today #todayAPlus .ap-v1-analysis-categories{display:grid;gap:0}
 body.ap-today #todayAPlus .ap-v1-analysis-category{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;width:100%;padding:3px 4px;border:0;border-bottom:1px solid #52657a44;background:transparent;color:inherit;text-align:left;font-size:14px}
+/* Preserve the reference's single list for six categories. Denser days use
+   two columns where there is room, keeping the chart and full touch targets. */
+@media(min-width:390px) and (max-width:750px){body.ap-today #todayAPlus .ap-v1-analysis-categories.ap-v1-analysis-dense{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}body.ap-today #todayAPlus .ap-v1-analysis-dense .ap-v1-analysis-category{gap:4px;padding-inline:2px}}
 body.ap-today #todayAPlus .ap-v1-analysis-category i{width:11px;height:11px;border-radius:50%}
 body.ap-today #todayAPlus .ap-v1-analysis-category span{min-width:0;overflow-wrap:anywhere}
 body.ap-today #todayAPlus .ap-v1-analysis-category strong{text-align:right;font-size:14px}
@@ -8072,6 +8075,12 @@ body.ap-today #todayAPlus.ap-light .ap-v1-analysis-chart summary{color:#075e4f}
 body.ap-today #todayAPlus .ap-v1-analysis-hour-rows>div{display:flex;justify-content:space-between;gap:8px;min-height:32px;padding:6px;border-bottom:1px solid #52657a44;font-size:13px}
 body.ap-today #todayAPlus .ap-v1-analysis-facts{display:grid;gap:8px}
 body.ap-today #todayAPlus :is(.ap-v1-analysis-tabs button,.ap-v1-analysis-category,.ap-v1-analysis-chart summary):focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px;border-radius:6px}
+@media(min-width:390px) and (max-width:750px){
+ body.ap-today #todayAPlus.ap-v1-analysis #apPage3{gap:3px}
+ body.ap-today #todayAPlus .ap-v1-analysis-ring{width:201px;height:172px}
+ body.ap-today #todayAPlus .ap-v1-analysis-ring svg{top:-14.5px;height:201px}
+ body.ap-today #todayAPlus .ap-v1-analysis-chart{gap:2px}
+}
 body.ap-today #todayAPlus .ap-v1-daily-metrics{padding:0;border:0;background:transparent}
 body.ap-today #todayAPlus .ap-v1-daily-note{margin:0;color:var(--ap-muted);font-size:13px;line-height:1.4}
 body.ap-today #todayAPlus .ap-v1-daily-note:empty{display:none}

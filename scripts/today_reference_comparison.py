@@ -165,6 +165,7 @@ SECTIONS = {
     "missing-time-320": ("reference/Full_section_board.png", (1070, 509, 1290, 968), "v1-missing-time-dark-320.png", "v1-missing-time-light-320.png"),
     "missing-time-360": ("reference/Full_section_board.png", (1070, 509, 1290, 968), "v1-missing-time-dark-360.png", "v1-missing-time-light-360.png"),
     "day-analysis": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-dark.png", "v1-day-analysis-light.png"),
+    "day-analysis-six": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-six-dark.png", "v1-day-analysis-six-light.png"),
     "day-analysis-320": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-dark-320.png", "v1-day-analysis-light-320.png"),
     "day-analysis-360": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-dark-360.png", "v1-day-analysis-light-360.png"),
     "quick-actions": ("reference/Full_section_board.png", (1324, 0, 1536, 490), "v1-quick-actions-dark.png", "v1-quick-actions-light.png"),
