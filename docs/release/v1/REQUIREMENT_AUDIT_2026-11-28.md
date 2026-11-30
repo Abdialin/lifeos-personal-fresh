@@ -149,3 +149,7 @@ Targeted local evidence: an absent category selection is cleared after date chan
 ### Timeline category icons
 
 Targeted local visual and browser evidence: recorded and planned map blocks use the existing category glyphs when the complete label fits, matching an element of the supplied reference. Explicit user categories take precedence; ambiguous and unclassified marked-example plans do not acquire a guessed icon. Keyboard and pointer access, unchanged geometry and records, short and crowded entries, mobile widths and both themes are checked in the synthetic [comparison](../../design/today/current/v1-comparison-timeline-category-icons.png). Other Timeline acceptance criteria remain open.
+
+### Insights plan confirmation evidence
+
+Targeted local model and browser checks now align the detailed Insights verified-plan count with Today and Plan for unique, conflicting, one-sided and explicitly reviewed links. If a needed validator is unavailable, the count is withheld. A synthetic [secondary-report capture](../../design/insights/current/v1-plan-confirmations-dark.png) independently exposes the still-open Other / review category omission; no subsection gate is passed on this evidence.

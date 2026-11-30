@@ -69,3 +69,7 @@ Track Live has a compact summary, controls for concurrent sessions, visible fini
 Distraction Review now exposes individual classified activities, subtype correction and individually controlled active timers. The package provides a Track supporting board but no exact Distraction Review target; its visual and native-device acceptance remain open.
 
 Timer settings now configure the existing reminder or explicitly approved automatic-finish guard. Guard checks depend on the app running and may be delayed while the browser or WebView is suspended; the existing engine records an inferred automatic end as estimated. Notification delivery, background behavior and the practical cutoff on Android have not been verified, so users should review their records rather than rely on a precise unattended cutoff.
+
+## Insights Other / review omission
+
+The detailed Insights V257 category overview iterates a catalog that does not include `Other / review`. An isolated synthetic session with an ambiguous name consequently contributes no category time, and the report can incorrectly say there are no finished tracked sessions. Its [browser capture](design/insights/current/v1-plan-confirmations-dark.png) shows this known defect. Preserve the original name and classification, add the missing reviewable category and test the totals and individual correction path before accepting the Insights integration gate.

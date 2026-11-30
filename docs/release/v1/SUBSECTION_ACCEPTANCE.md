@@ -256,3 +256,7 @@ Changing dates or correcting a category no longer leaves an absent filter dimmin
 ### Timeline category icons
 
 The [dark/light comparison](../../design/today/current/v1-comparison-timeline-category-icons.png) shows existing category glyphs in suitable recorded and planned blocks, closer to the reference. Icons are omitted when a full name would no longer fit, an interval is too short, or the category is ambiguous. Synthetic tests cover explicit category precedence, marked examples, overlapping lanes, contrast, keyboard and pointer access, unchanged geometry and records, reduced viewports and reload. The legend and other differences still require scrolling; no full gate has passed.
+
+### Cross-section plan confirmations
+
+The detailed Insights report now checks the same link and reviewed-confirmation evidence as Today and Plan; duplicate or conflicting linked records no longer count as multiple verified plans, and unavailable validation is stated rather than reported as zero. Synthetic model and browser checks cover explicit confirmation, stale/ambiguous links and reload. The [secondary report capture](../../design/insights/current/v1-plan-confirmations-dark.png) also exposes a separate Other / review omission in its category totals, recorded in [known issues](../../KNOWN_ISSUES.md). Full Today and Insights gates remain partial.
