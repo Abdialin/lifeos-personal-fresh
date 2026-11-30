@@ -25,6 +25,8 @@ jobs:
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
       - run: node tests/today-plan-link-direction.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
+      - run: node tests/today-midnight-coverage.cjs
+      - run: node tests/today-render-stability.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs

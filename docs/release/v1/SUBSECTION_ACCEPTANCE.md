@@ -232,3 +232,7 @@ A synthetic fixture reproduced two plans both being counted as confirmed from on
 ### Additional linked-evidence and duration checks
 
 A unique explicit activity-to-plan link is now recognized even when an older plan has no reciprocal session field; duplicate or conflicting one-sided links remain reviewable. Synthetic checks cover both directions, overnight and paused sessions and unchanged records. Overview's Fitness and Nutrition life-area values also use the same short-duration presentation as Review and Track, including positive sub-second values. The [scrolled dark/light comparison](../../design/today/current/v1-comparison-overview-life-area-precision.png) is an exceptional data state, not a new complete acceptance gate.
+
+### Short day-boundary and overlap values
+
+Overview now presents a positive sub-minute day elapsed, remaining time or additional overlap in seconds, including `<1s`, rather than displaying `0m`. Its live text updates without replacing focused controls. Synthetic tests cover 23-, 24- and 25-hour local days, live concurrent sessions, both themes, unchanged checkpoints and sub-minute category consistency. The full Overview gates remain partial.

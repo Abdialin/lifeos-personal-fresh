@@ -123,3 +123,7 @@ Targeted local implementation and synthetic browser verification: one finished s
 ### One-sided links and short life-area durations
 
 Targeted synthetic browser evidence: a unique saved link on either the activity or plan side can contribute finished-session confirmation, with duplicate and conflicting links withheld. Overview's short Fitness and Nutrition values no longer display zero minutes when Review and Track show positive seconds. Overnight and paused sessions, unchanged records and browser themes are covered; broader Today gates remain partial.
+
+### Short elapsed, remaining and overlap values
+
+Targeted synthetic browser verification: Overview no longer rounds a positive sub-minute day-boundary value or additional overlap to `0m`. Live text updates preserve focused controls, and 23-, 24- and 25-hour local days and a 200-millisecond overlap retain their raw accounting. Broader Overview visual, functional and browser gates remain partial.

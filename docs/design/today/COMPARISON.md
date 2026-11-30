@@ -234,3 +234,5 @@ The [scrolled Review comparison](current/v1-comparison-review-recorded-compariso
 The [plan-link warning comparison](current/v1-comparison-review-plan-link.png) shows a synthetic exceptional state in both themes when linked activities cannot be attributed safely. It adds a readable explanation and an Open Plan action beneath the summary; the supplied board does not show this warning. It does not close the remaining Review visual differences or verify Android.
 
 The [scrolled short-duration Overview comparison](current/v1-comparison-overview-life-area-precision.png) shows synthetic Fitness and Nutrition activity values of `10s` and `<1s` in both themes. The illustrative reference does not depict these short durations. This is a data-presentation check, not a pass of the full Overview visual gate.
+
+The updated [short-duration Overview comparison](current/v1-comparison-overview-life-area-precision.png) also shows a synthetic `<1s` additional overlap. Its factual value remains visible without treating the brief overlap as a warning. The captures are scrolled browser states, not device or complete visual acceptance.
