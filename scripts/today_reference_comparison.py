@@ -52,6 +52,7 @@ SECTIONS = {
     "overview-legibility": ("reference/Overview.png", None, "v1-overview-legibility-dark.png", "v1-overview-legibility-light.png"),
     "overview-ring": ("reference/Overview.png", None, "v1-overview-ring-dark.png", "v1-overview-ring-light.png"),
     "overview-density": ("reference/Overview.png", None, "v1-overview-density-dark.png", "v1-overview-density-light.png"),
+    "overview-legend-density": ("reference/Overview.png", None, "v1-overview-legend-density-dark.png", "v1-overview-legend-density-light.png"),
     "overview-arc": ("reference/Overview.png", None, "v1-overview-arc-dark.png", "v1-overview-arc-light.png"),
     "overview-glance": ("reference/Overview.png", None, "v1-overview-glance-dark.png", "v1-overview-glance-light.png"),
     "overview-glance-live": ("reference/Overview.png", None, "v1-overview-glance-live-dark.png", "v1-overview-glance-live-light.png"),
