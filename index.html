@@ -6340,7 +6340,7 @@ body.ap-today:has(#todayAPlus.ap-light) .ap-compact-brand button{background:#e0f
 </style><style id="ap-v1-agenda-commitment-polish">#todayAPlus .ap-v1-unscheduled-toggle{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--ap-muted)}#todayAPlus .ap-v1-unscheduled-toggle input{width:18px;height:18px;accent-color:var(--ap-accent)}</style><script id="ap-live-integration">
 (function(){
 const root=document.getElementById('todayAPlus');if(!root)return;
-const note=root.querySelector('.ap-note'),demo=new URLSearchParams(location.search).get('todayDemo')==='1',compactNoteMedia=window.matchMedia('(min-width:360px) and (max-width:750px)');let previewNoteMode=null;
+const note=root.querySelector('.ap-note'),demo=new URLSearchParams(location.search).get('todayDemo')==='1',compactNoteMedia=window.matchMedia('(min-width:320px) and (max-width:750px)');let previewNoteMode=null;
 root.addEventListener('toggle',e=>{const summary=e.target.querySelector(':scope > summary');if(summary&&/^(Show|Hide) /.test(summary.textContent))summary.textContent=summary.textContent.replace(/^(Show|Hide) /,e.target.open?'Hide ':'Show ')},true);
 if(demo)return;
 if(compactNoteMedia.addEventListener)compactNoteMedia.addEventListener('change',()=>render());else compactNoteMedia.addListener?.(()=>render());
@@ -6508,7 +6508,7 @@ function render(force=false){
  const preview=location.hostname==='lifeos-today-aplus-preview.onrender.com',canSeed=preview&&window.lifeosTodayPreviewCanSeed?.(),noteMode=!preview?'hidden':canSeed?'seed':compactNoteMedia.matches?'compact':'full';
  if(noteMode!==previewNoteMode){
   note.hidden=noteMode==='hidden';note.classList.toggle('ap-compact-note',noteMode==='compact');
-  if(noteMode==='compact'){note.innerHTML='<span aria-hidden="true">Test Preview</span><span class="ap-v1-sr-only">Isolated Preview · test records only</span>';note.title='Isolated Preview · test records only';const meta=root.querySelector('.ap-header-meta');if(note.parentElement!==meta)meta.insertBefore(note,document.getElementById('apClock'))}
+  if(noteMode==='compact'){note.innerHTML='<span class="ap-preview-wide" aria-hidden="true">Test Preview</span><span class="ap-preview-narrow" aria-hidden="true">Preview</span><span class="ap-v1-sr-only">Isolated Preview · test records only</span>';note.title='Isolated Preview · test records only';const meta=root.querySelector('.ap-header-meta');if(note.parentElement!==meta)meta.insertBefore(note,document.getElementById('apClock'))}
   else{note.textContent='Isolated Preview · test records only';note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);if(noteMode==='seed'){const b=document.createElement('button');b.textContent='Load synthetic test records';b.onclick=()=>{if(confirm('Add synthetic records to this empty Preview?')&&window.lifeosSeedTodayPreview())render(true)};note.append(' ',b)}}
   previewNoteMode=noteMode;
  }
@@ -7024,6 +7024,7 @@ body.ap-preview-viewport.ap-keyboard #lifeosNavigation,body.ap-preview-viewport:
 }
 </style><script id="ap-v249-shell-script">(()=>{if(location.hostname!=='lifeos-today-aplus-preview.onrender.com')return;const b=document.body,n=document.getElementById('lifeosNavigation');let pending=false;function sync(){pending=false;const v=window.visualViewport,h=v?.height||innerHeight,y=v?.offsetTop||0;const nh=n?.offsetHeight||Number.parseFloat(b.style.getPropertyValue('--ap-nav-height'))||80;b.style.setProperty('--ap-visible-height',h+'px');b.style.setProperty('--ap-vv-top',y+'px');b.style.setProperty('--ap-nav-top',Math.max(0,y+h-nh)+'px');window.dispatchEvent(new Event('lifeos-preview-nav-positioned'));}function queue(){if(!pending){pending=true;requestAnimationFrame(sync)}}window.addEventListener('resize',queue);window.visualViewport?.addEventListener('resize',queue);window.visualViewport?.addEventListener('scroll',queue);if(n)new ResizeObserver(queue).observe(n);document.addEventListener('focusin',e=>{queue();const target=e.target;if(target.matches('input,textarea,select')&&target.closest('#loCADialog,#loTrackLauncherOverlay'))setTimeout(()=>{if(!target.isConnected||document.activeElement!==target)return;queue();target.scrollIntoView({block:'nearest',inline:'nearest'})},350)});sync()})();</script><style id="today-release-v1-layout">
 body.ap-today #todayAPlus #apDate .ap-date-narrow{display:none}
+body.ap-today #todayAPlus .ap-preview-narrow{display:none}
 /* Match the Today reference's continuous tab rail while keeping full-size targets. */
 body.ap-today #todayAPlus .ap-tabs{border-radius:999px;box-shadow:inset 0 0 0 1px #1a6269}
 body.ap-today #todayAPlus.ap-light .ap-tabs{box-shadow:inset 0 0 0 1px #a9c9c5}
@@ -7375,7 +7376,8 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today #todayAPlus .ap-header{padding-right:100px;gap:4px}
  body.ap-today #todayAPlus .ap-header>div{min-width:0;flex:1}
  body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{box-sizing:border-box;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:11px;line-height:1.2;white-space:nowrap}
- @media(min-width:360px) and (max-width:384px){body.ap-today #todayAPlus #apDate .ap-date-wide{display:none}body.ap-today #todayAPlus #apDate .ap-date-narrow{display:inline}}
+ @media(max-width:359px){body.ap-today #todayAPlus .ap-header{padding-right:96px}body.ap-today #todayAPlus .ap-header-meta{column-gap:2px}body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{padding-inline:1px;font-size:12px}body.ap-today #todayAPlus .ap-header-meta:has(>.ap-compact-note) #apClock{font-size:13px}body.ap-today #todayAPlus .ap-preview-wide{display:none}body.ap-today #todayAPlus .ap-preview-narrow{display:inline}}
+ @media(min-width:320px) and (max-width:384px){body.ap-today #todayAPlus #apDate .ap-date-wide{display:none}body.ap-today #todayAPlus #apDate .ap-date-narrow{display:inline}}
  body.ap-today #todayAPlus .ap-header h2{font-size:22px;line-height:1.1}
  @media(min-width:360px) and (max-width:374px){body.ap-today #todayAPlus .ap-header h2{font-size:18px;line-height:1.2}}
  @media(min-width:375px){body.ap-today #todayAPlus .ap-header h2{font-size:19px;line-height:1.15;overflow-wrap:anywhere}}

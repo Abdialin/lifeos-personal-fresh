@@ -53,7 +53,7 @@ jobs:
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
-      - run: TODAY_NARROW_HEADER_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
+      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/track-live-controls.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/today-review-categories.cjs
@@ -104,6 +104,8 @@ jobs:
             docs/design/today/current/v1-comparison-overview-progress-icons.png
             docs/design/today/current/v1-narrow-header-*.png
             docs/design/today/current/v1-comparison-narrow-header-*.png
+            docs/design/today/current/v1-ultra-narrow-header-*.png
+            docs/design/today/current/v1-comparison-ultra-narrow-*.png
             docs/design/today/current/v1-comparison-overview-active-panel-*.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png
