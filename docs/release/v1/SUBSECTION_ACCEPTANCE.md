@@ -200,6 +200,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+The [populated Overview day-metric comparison](../../design/today/current/v1-comparison-overview-day-metrics-rich.png) and [no-running-timer comparison](../../design/today/current/v1-comparison-overview-day-metrics.png) add elapsed and remaining time icons at wider mobile widths while retaining full labels and responsive values. Both fixtures still require scrolling for Quick actions, so the visual gate remains Partial; this is not Android or user acceptance.
+
 On a selected current day with no more than two commitments, the compact Agenda can show both, including an earlier completed or unverified one, while retaining the next-plan actions and any off-day upcoming preview. The [synthetic reference comparison](../../design/today/current/v1-comparison-agenda-small-day.png) shows two plans and four tasks in both themes; its routine list is empty, so it does not establish the full populated reference. Local tests cover reduced browser viewports, keyboard, selected-day cases and record preservation. No full gate is newly passed.
 
 A synthetic forced redraw reproduced an incorrect Running label when activity-link evidence was ambiguous. Agenda now validates the link before associating a current commitment with a live timer and displays a review state when validation fails. [Dark](../../design/today/current/v1-agenda-active-link-review-dark.png) · [light](../../design/today/current/v1-agenda-active-link-review-light.png) show the transient duplicate-read case; valid running, paused and early-start associations remain available. Local regression checks preserve original records. No full Agenda gate is newly passed.

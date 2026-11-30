@@ -20,6 +20,8 @@ SECTIONS = {
     "review-duration-pattern": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-duration-pattern-dark.png", "v1-review-duration-pattern-light.png"),
     "review-improve-icons": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-improve-icons-dark.png", "v1-review-improve-icons-light.png"),
     "overview": ("reference/Overview.png", None, "v1-rich-populated-overview-dark.png", "v1-rich-populated-overview-light.png"),
+    "overview-day-metrics": ("reference/Overview.png", None, "v1-overview-day-metrics-dark.png", "v1-overview-day-metrics-light.png"),
+    "overview-day-metrics-rich": ("reference/Overview.png", None, "v1-overview-day-metrics-rich-dark.png", "v1-overview-day-metrics-rich-light.png"),
     "overview-live-category": ("reference/Overview.png", None, "v1-overview-live-category-dark.png", "v1-overview-live-category-light.png"),
     "overview-live-plan": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
     "overview-active-panel-running": ("reference/Overview.png", None, "v1-overview-active-panel-running-dark.png", "v1-overview-active-panel-running-light.png"),
