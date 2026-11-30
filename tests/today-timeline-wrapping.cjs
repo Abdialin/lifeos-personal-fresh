@@ -56,6 +56,16 @@ const serve=route=>{
   }
   await page.locator('#apPage1 .ap-v1-timeline-map [data-ap-key="focus"]').focus();await page.keyboard.press('Enter');assert((await page.locator('#caDialogBody').innerText()).includes('Mindful focused preparation'));await page.locator('#loCADialog [data-ca-close]').last().click();
   await page.locator('#apPage1 .ap-v250-access summary').click();await page.locator('#apPage1 .ap-v250-access [data-ap-key="short"]').click();assert((await page.locator('#caDialogBody').innerText()).includes('Brief activity'));await page.locator('#loCADialog [data-ca-close]').last().click();
+  const alternative=page.locator('#apPage1 .ap-v250-access [data-ap-key="long"]');
+  for(const theme of ['light','dark']){
+   if(theme==='dark')await page.locator('#todayAPlus .ap-header button').click();
+   for(const size of [{width:320,height:600},{width:393,height:460},{width:412,height:780}])for(const font of ['', 'Arial, sans-serif','monospace']){
+    await page.setViewportSize(size);await page.locator('#todayAPlus').evaluate((node,value)=>node.style.fontFamily=value,font);await alternative.scrollIntoViewIfNeeded();
+    const geometry=await alternative.evaluate(node=>{const rect=node.getBoundingClientRect(),name=node.querySelector('strong span'),label=name.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);return {name:name.textContent,height:rect.height,left:label.left,right:label.right,outerRight:rect.right,bottom:rect.bottom,navTop:nav.top,clipped:name.scrollWidth>name.clientWidth+1||name.scrollHeight>name.clientHeight+1,hit:hit===node||node.contains(hit)}});
+    assert.equal(geometry.name,'Extraordinarily long descriptive activity name that will not fit in two lines');assert(geometry.height>=44&&!geometry.clipped&&geometry.left>=0&&geometry.right<=geometry.outerRight+1&&geometry.bottom<=geometry.navTop+1&&geometry.hit,'The full alternative name remains readable and reachable: '+JSON.stringify({theme,size,font,geometry}));
+   }
+  }
+  await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');await alternative.focus();await page.keyboard.press('Enter');assert((await page.locator('#caDialogBody').innerText()).includes('Extraordinarily long descriptive activity name that will not fit in two lines'));await page.locator('#loCADialog [data-ca-close]').last().click();
   assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Viewing timeline labels must not change saved records');assert.deepEqual(errors,[]);
   for(const status of ['running','paused']){
    const stateContext=await browser.newContext({viewport:{width:320,height:600},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),state=await stateContext.newPage(),stateErrors=[];
