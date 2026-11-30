@@ -52,6 +52,8 @@ When several activities share an unlogged interval boundary, gap details and ent
 
 A failed Finish or Start confirmation now leaves a readable, dismissible warning through Today redraws and retains keyboard focus; the Agenda action menu closes when it would cover a warning. Local tests cover stale records, short browser viewports, both themes and unchanged records. [Finish](../../design/today/current/v1-finish-feedback-dark.png) · [Start](../../design/today/current/v1-start-feedback-dark.png). Full Overview and Agenda gates remain partial.
 
+A synthetic [long-name activity detail](../../design/today/current/v1-detail-long-name-dark.png) and its [light version](../../design/today/current/v1-detail-long-name-light.png) retain full finished and running activity names, concurrent details and reachable controls in local browser tests; exceptional names require scrolling. The visual gate remains partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

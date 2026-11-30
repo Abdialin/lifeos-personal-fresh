@@ -69,6 +69,7 @@ jobs:
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
       - run: TODAY_DETAIL_CAPTURE=1 TODAY_GAP_HEADING_CAPTURE=1 node tests/today-detail-evidence.cjs
       - run: TODAY_LINKED_DETAIL_CAPTURE=1 TODAY_DETAIL_STATUS_CAPTURE=1 TODAY_DETAIL_MOVE_CAPTURE=1 TODAY_DETAIL_COMPACT_CATEGORY_CAPTURE=1 TODAY_DETAIL_ACTIONS_CAPTURE=1 TODAY_DETAIL_TITLE_CAPTURE=1 TODAY_DETAIL_IDLE_CATEGORY_CAPTURE=1 TODAY_DETAIL_DATE_LABEL_CAPTURE=1 TODAY_DETAIL_HEADER_ACTIONS_CAPTURE=1 TODAY_DETAIL_LEGIBILITY_CAPTURE=1 TODAY_DETAIL_REFERENCE_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
+      - run: TODAY_DETAIL_LONG_NAME_CAPTURE=1 node tests/today-detail-long-name.cjs
       - run: TODAY_MOVE_CAPTURE=1 node tests/today-move-activity.cjs
       - run: node tests/today-move-clock-change.cjs
       - run: node tests/today-move-integration.cjs
@@ -211,6 +212,7 @@ jobs:
             docs/design/today/current/v1-detail-header-actions-*.png
             docs/design/today/current/v1-detail-legibility-*.png
             docs/design/today/current/v1-detail-reference-*.png
+            docs/design/today/current/v1-detail-long-name-*.png
             docs/design/today/current/v1-comparison-activity-details-header-actions.png
             docs/design/today/current/v1-comparison-activity-details-date-label.png
             docs/design/today/current/v1-gap-heading-*.png
