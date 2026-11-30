@@ -1,0 +1,167 @@
+'use strict';
+// No hosted data: every request is intercepted and all records are synthetic.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrender.com';
+const serve = route => {
+  const request = route.request(), url = new URL(request.url());
+  const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
+  return url.origin === origin && request.method() === 'GET' && file.startsWith(root + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()
+    ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: 'offline synthetic habit fixture' });
+};
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const setup = async ({ definitions, checks, sessions = [], uidValue = '', theme = 'dark' }) => {
+    const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, timezoneId: 'Europe/Stockholm' });
+    const page = await context.newPage(), errors = [];
+    page.on('pageerror', error => errors.push(error.message)); await page.route('**/*', serve);
+    const clock = new Date('2026-11-26T16:00:00+01:00'); await page.clock.install({ time: clock }); await page.clock.setFixedTime(clock);
+    await page.addInitScript(({ definitions, checks, sessions, uidValue }) => {
+      if (uidValue) Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: () => uidValue });
+      if (localStorage.getItem('habit-integrity-fixture')) return;
+      localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions, events: [], schedule: [], todos: [{ id: 'keep-task', name: 'Unrelated task' }], habitDefinitions: definitions, habitChecks: checks }));
+      localStorage.setItem('habit-integrity-fixture', '1');
+    }, { definitions, checks, sessions, uidValue });
+    await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosSocialHabitBridge?.read);
+    if (theme === 'light') await page.locator('#todayAPlus .ap-header button').click();
+    await page.locator('#apTab2').click(); return { context, page, errors };
+  };
+  const def = (id, title) => ({ id, title, category: 'Personal', startDate: '2026-11-26', everyDays: 1 });
+  const check = (id, habitId, date, done) => ({ id, habitId, date, done, checkSource: 'manual', createdAt: 1, updatedAt: 1 });
+  const records = page => page.evaluate(() => JSON.parse(JSON.stringify(window.lifeosSocialHabitBridge.read())));
+  try {
+    for (const theme of ['dark', 'light']) {
+      const { context, page, errors } = await setup({ theme, definitions: [def('h1', 'Read'), def('h2', 'Exercise')], checks: [check('other-check', 'h2', '2026-11-25', true)] });
+      try {
+        const before = await records(page), input = page.locator('#apPage2 [data-ap-live-habit="h1"]');
+        await input.check(); await page.waitForFunction(() => window.lifeosSocialHabitBridge.read().habitChecks.some(row => row.habitId === 'h1' && row.date === '2026-11-26' && row.done));
+        let after = await records(page); assert.deepEqual(after.habitChecks.find(row => row.id === 'other-check'), before.habitChecks[0]);
+        await page.locator('#apPage2 [data-ap-live-habit="h1"]').uncheck();
+        await page.waitForFunction(() => window.lifeosSocialHabitBridge.read().habitChecks.some(row => row.habitId === 'h1' && row.date === '2026-11-26' && !row.done));
+        await page.reload(); await page.waitForFunction(() => window.lifeosSocialHabitBridge?.read()?.habitChecks.some(row => row.habitId === 'h1' && !row.done));
+        after = await records(page); assert.equal(after.habitChecks.filter(row => row.habitId === 'h1' && row.date === '2026-11-26').length, 1);
+        assert.deepEqual(after.habitChecks.find(row => row.id === 'other-check'), before.habitChecks[0]); assert.deepEqual(after.habitDefinitions, before.habitDefinitions); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    for (const theme of ['dark', 'light']) {
+      const { context, page, errors } = await setup({ theme, definitions: [def('h1', 'Read'), def('h2', 'Exercise')], checks: [check('shared', 'h1', '2026-11-26', true), check('shared', 'h2', '2026-11-25', true)] });
+      try {
+        const before = await records(page), input = page.locator('#apPage2 [data-ap-live-habit="h1"]');
+        // Dispatch the same action a user would request even if the UI has already
+        // disabled this unsafe check, to exercise the mutation boundary as well.
+        const result = await page.evaluate(() => window.lifeosHabitToggleToday('h1', '2026-11-26', JSON.stringify(window.lifeosSocialHabitBridge.read().habitChecks[0])));
+        assert.equal(result.ok, false, 'A duplicate check identifier must be rejected');
+        const blocked = await page.evaluate(() => { const bridge = window.lifeosSocialHabitBridge, row = bridge.read().habitChecks[0]; return [bridge.mutate('habitChecks', 'upsert', { ...row, done: false }), bridge.mutate('habitChecks', 'remove', row)]; });
+        assert.deepEqual(blocked, [false, false], 'Legacy upsert and removal must also refuse ambiguous IDs');
+        assert.deepEqual(await records(page), before, 'A duplicate identifier must never remove another historical check');
+        assert(await input.isDisabled(), 'The ambiguous check is clearly read-only');
+        assert((await page.locator('#apPage2').innerText()).includes('Needs review'));
+        assert((await page.locator('#apPage2').innerText()).includes('need review'), 'An ambiguous completion must not be presented as a known total');
+        if (process.env.TODAY_HABIT_INTEGRITY_CAPTURE) {
+          fs.mkdirSync('docs/design/today/current', { recursive: true });
+          await input.locator('xpath=ancestor::section[1]').scrollIntoViewIfNeeded();
+          await page.screenshot({ path: 'docs/design/today/current/v1-agenda-habit-review-' + theme + '.png' });
+        }
+        await page.reload(); await page.waitForFunction(() => window.lifeosSocialHabitBridge?.read()?.habitChecks.length === 2);
+        assert.deepEqual(await records(page), before); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    for (const collides of [false, true]) {
+      const auto = { ...def('h1', 'Read'), autoComplete: true, autoSince: Date.parse('2026-11-26T00:00:00+01:00'), matchText: 'Study', targetMode: 'completion' };
+      const start = Date.parse('2026-11-26T09:00:00+01:00'), end = Date.parse('2026-11-26T10:00:00+01:00');
+      const session = { id: 'study', name: 'Study', status: 'finished', startAt: start, endAt: end, createdAt: start, segments: [{ start, end }], precision: 'measured' };
+      const { context, page, errors } = await setup({ definitions: [auto, def('h2', 'Exercise')], checks: [check('other-check', 'h2', '2026-11-25', true)], sessions: [session], uidValue: collides ? 'other-check' : '' });
+      try {
+        await page.waitForSelector('#lo32HabitHub', { state: 'attached' });
+        const actual = await records(page), generated = actual.habitChecks.filter(row => row.habitId === 'h1' && row.date === '2026-11-26');
+        assert.equal(generated.length, collides ? 0 : 1, 'Automatic evidence must save exactly once or refuse a colliding ID');
+        if (!collides) assert.equal(generated[0].evidenceSourceId, 'study');
+        assert.deepEqual(actual.habitChecks.find(row => row.id === 'other-check'), check('other-check', 'h2', '2026-11-25', true));
+        await page.reload(); await page.waitForSelector('#lo32HabitHub', { state: 'attached' });
+        const reloaded = await records(page); assert.equal(reloaded.habitChecks.filter(row => row.habitId === 'h1').length, collides ? 0 : 1);
+        assert.deepEqual(reloaded.habitChecks.find(row => row.id === 'other-check'), check('other-check', 'h2', '2026-11-25', true)); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const linked = { ...def('h1', 'Read'), matchText: 'Study', targetMode: 'completion' };
+      const start = Date.parse('2026-11-26T09:00:00+01:00'), end = Date.parse('2026-11-26T10:00:00+01:00');
+      const session = { id: 'study', name: 'Study', status: 'finished', startAt: start, endAt: end, createdAt: start, segments: [{ start, end }], precision: 'measured' };
+      const previous = { ...check('read-check', 'h1', '2026-11-26', false), note: 'Keep existing note', customEvidence: { value: 7 } };
+      const { context, page, errors } = await setup({ definitions: [linked, def('h2', 'Exercise')], checks: [previous, check('other-check', 'h2', '2026-11-25', true)], sessions: [session] });
+      try {
+        page.on('dialog', dialog => dialog.accept());
+        await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
+        const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' });
+        await hub.locator('details.lo33-evidence-panel summary').first().click();
+        await hub.locator('[data-lo33-confirm="h1"]').click();
+        await page.waitForFunction(() => window.lifeosSocialHabitBridge.read().habitChecks.some(row => row.habitId === 'h1' && row.checkSource === 'linked-evidence'));
+        const saved = await records(page), result = saved.habitChecks.find(row => row.habitId === 'h1');
+        assert.equal(result.evidenceSourceId, 'study'); assert.equal(result.id, previous.id); assert.equal(result.note, previous.note); assert.deepEqual(result.customEvidence, previous.customEvidence);
+        assert.deepEqual(saved.habitChecks.find(row => row.id === 'other-check'), check('other-check', 'h2', '2026-11-25', true));
+        assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).sessions, [session]);
+        await page.reload(); await page.waitForFunction(() => window.lifeosSocialHabitBridge?.read()?.habitChecks.some(row => row.habitId === 'h1' && row.evidenceSourceId === 'study'));
+        assert.equal((await records(page)).habitChecks.filter(row => row.habitId === 'h1').length, 1); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const { context, page, errors } = await setup({ definitions: [def('h1', 'Read'), def('h1', 'Other definition')], checks: [] });
+      try {
+        const before = await records(page), inputs = page.locator('#apPage2 [data-ap-live-habit="h1"]');
+        assert.equal(await inputs.count(), 2); assert(await inputs.first().isDisabled() && await inputs.last().isDisabled());
+        assert.equal((await page.evaluate(() => window.lifeosHabitToggleToday('h1', '2026-11-26', 'null'))).ok, false);
+        assert.deepEqual(await records(page), before); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const { context, page, errors } = await setup({ definitions: [def('h1', 'Read'), def('h2', 'Exercise')], checks: [check('other-check', 'h2', '2026-11-25', true)] });
+      try {
+        const before = await records(page);
+        const result = await page.evaluate(() => {
+          const own = Object.getOwnPropertyDescriptor(crypto, 'randomUUID');
+          Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: () => 'other-check' });
+          try { return window.lifeosHabitToggleToday('h1', '2026-11-26', 'null'); }
+          finally { if (own) Object.defineProperty(crypto, 'randomUUID', own); else delete crypto.randomUUID; }
+        });
+        assert.equal(result.ok, false, 'A generated identifier collision must not overwrite an unrelated check');
+        assert.deepEqual(await records(page), before); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const { context, page, errors } = await setup({ definitions: [def('h1', 'Read')], checks: [check('existing', 'h1', '2026-11-26', true)] });
+      try {
+        const old = await page.locator('#apPage2 [data-ap-live-habit="h1"]').getAttribute('data-ap-habit-definition');
+        const beforeCheck = await records(page);
+        const result = await page.evaluate(oldDefinition => {
+          const bridge = window.lifeosSocialHabitBridge, definition = bridge.read().habitDefinitions[0], existing = bridge.read().habitChecks[0];
+          bridge.mutate('habitDefinitions', 'upsert', { ...definition, title: 'Changed elsewhere' });
+          return window.lifeosHabitToggleToday('h1', '2026-11-26', JSON.stringify(existing), oldDefinition);
+        }, old);
+        assert.equal(result.ok, false, 'A changed definition requires review');
+        assert.deepEqual((await records(page)).habitChecks, beforeCheck.habitChecks); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const { context, page, errors } = await setup({ definitions: [def('h1', 'Read'), def('h2', 'Exercise')], checks: [check('existing', 'h1', '2026-11-26', true), check('other', 'h2', '2026-11-25', true)] });
+      try {
+        const before = await records(page), input = page.locator('#apPage2 [data-ap-live-habit="h1"]');
+        await page.evaluate(() => {
+          const get = Storage.prototype.getItem, set = Storage.prototype.setItem; let armed = false;
+          window.__restoreHabitStorage = () => { Storage.prototype.getItem = get; Storage.prototype.setItem = set; };
+          Storage.prototype.setItem = function (key, value) { const result = set.call(this, key, value); if (key === 'lifeos-v4-stage21-atomic') armed = true; return result; };
+          Storage.prototype.getItem = function (key) { const raw = get.call(this, key); if (key !== 'lifeos-v4-stage21-atomic' || !armed) return raw; armed = false; const record = JSON.parse(raw); if (record.format !== 1) throw Error('Expected uncompressed synthetic checkpoint'); record.workspace.habitChecks = []; return JSON.stringify(record); };
+        });
+        try { await input.click(); } finally { await page.evaluate(() => window.__restoreHabitStorage()); }
+        assert(await page.evaluate(() => !!window.lifeosTrackingCheckpointUnverified));
+        assert((await page.locator('#apHabitMessage').innerText()).includes('could not be verified'));
+        assert(await input.isDisabled(), 'An uncertain check cannot be blindly submitted again');
+        const after = await records(page); assert.deepEqual(after.habitChecks.find(row => row.id === 'other'), before.habitChecks[1]);
+        assert.equal(after.habitChecks.filter(row => row.id === 'existing').length, 1);
+        assert.equal((await page.evaluate(() => window.lifeosHabitToggleToday('h1', '2026-11-26', 'null'))).ok, false);
+        await page.reload(); await page.waitForFunction(() => window.lifeosSocialHabitBridge?.read()?.habitChecks.some(row => row.id === 'existing' && !row.done));
+        const reloaded = await records(page); assert.equal(reloaded.habitChecks.length, 2); assert.deepEqual(reloaded.habitChecks.find(row => row.id === 'other'), before.habitChecks[1]); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    console.log('PASS: Today habit checks retain unrelated history and reject ambiguous identifiers');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

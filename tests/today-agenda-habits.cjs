@@ -42,7 +42,7 @@ const serve=route=>{
   });
   assert((await page.locator('#apHabitMessage').innerText()).includes('changed'));assert(await input.isChecked());assert.equal((await getCheck()).note,'changed elsewhere');
   await page.evaluate(()=>{const b=window.lifeosSocialHabitBridge,c=b.read().habitChecks.find(x=>x.id==='check-read');b.mutate('habitChecks','upsert',{...c,id:'duplicate'});const input=document.querySelector('#apPage2 [data-ap-live-habit="read"]');input.checked=false;input.dispatchEvent(new Event('change',{bubbles:true}));});
-  const duplicateMessage=await page.locator('#apHabitMessage').innerText();assert(duplicateMessage.includes('Multiple checks'),'Duplicate-check feedback: '+duplicateMessage);assert(await input.isChecked());assert.equal(await page.evaluate(()=>window.lifeosSocialHabitBridge.read().habitChecks.length),2,'Ambiguous duplicate checks must not be edited');
+  const duplicateMessage=await page.locator('#apHabitMessage').innerText();assert(duplicateMessage.includes('Multiple checks'),'Duplicate-check feedback: '+duplicateMessage);assert(await input.isDisabled());assert((await page.locator('#apPage2').innerText()).includes('Needs review'));assert.equal(await page.evaluate(()=>window.lifeosSocialHabitBridge.read().habitChecks.length),2,'Ambiguous duplicate checks must not be edited');
   await page.evaluate(()=>{const b=window.lifeosSocialHabitBridge;b.mutate('habitChecks','remove',b.read().habitChecks.find(x=>x.id==='duplicate'))});
   const staleDay=await page.evaluate(()=>window.lifeosHabitToggleToday('read','2026-11-23','null'));assert.equal(staleDay.ok,false);
   const notDue=await page.evaluate(()=>window.lifeosHabitToggleToday('not-due','2026-11-24','null'));assert.equal(notDue.ok,false);

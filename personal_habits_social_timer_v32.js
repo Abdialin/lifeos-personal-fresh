@@ -106,7 +106,8 @@ function syncAutomaticHabits(){
     if(checks.some(c=>c.habitId===def.id&&c.date===day))continue; // include dismissed / manual checks
     const candidate=automaticHabitCandidates(def,day,w)[0];if(!candidate)continue;
     const next={id:id(),habitId:def.id,date:day,done:true,createdAt:Date.now(),checkSource:'auto-linked-evidence',evidenceType:'session',evidenceSourceId:candidate.id,evidenceSimulated:false};
-    if(bridge()?.mutate('habitChecks','upsert',next)){checks.push(next);count++}
+    const saved=bridge()?.saveReviewedHabitCheck?.({habitId:def.id,day,definition:JSON.stringify(def),previous:'null',next});
+    if(saved?.ok){checks.push(next);count++}else if(saved?.uncertain)return count;
    }
   }
  }catch(e){console.warn('LifeOS optional habit completion not available',e)}
@@ -224,12 +225,16 @@ function saveHabit(form){
  if(!bridge()?.mutate('habitDefinitions','upsert',item))return alert('Habit could not be saved.');
  habitEditingId=null;habitUI();
 }
-function updateHabitCheck(idValue,day,evidence,expected){
+function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
  const b=bridge()?.read()||{},def=b.habitDefinitions?.find(x=>String(x.id)===String(idValue));
  if(!def)return {ok:false,error:'This habit no longer exists.'};
+ const issue=window.lifeosHabitIdentityIssue?.(idValue,day);
+ if(issue)return {ok:false,error:issue+' Existing records were retained.'};
+ if(typeof window.lifeosHabitIdentityIssue!=='function'||typeof bridge()?.saveReviewedHabitCheck!=='function')return {ok:false,error:'Habit safety checks are unavailable. Existing records were retained.'};
  const current=(b.habitChecks||[]).find(c=>String(c.habitId)===String(idValue)&&c.date===day);
  if(!current&&!habitDue(def,day))return {ok:false,error:'This habit is not scheduled for this day.'};
  if(expected!==undefined&&JSON.stringify(current||null)!==expected)return {ok:false,error:'This habit changed. Review its current status and try again.'};
+ if(expectedDefinition!==undefined&&JSON.stringify(def)!==expectedDefinition)return {ok:false,error:'This habit changed. Review its current settings and try again.'};
  let next;
  if(current?.done){
   // Retain the existing check and evidence when a user undoes a completion.
@@ -239,7 +244,8 @@ function updateHabitCheck(idValue,day,evidence,expected){
   next={...current,id:current?.id||id(),habitId:def.id,date:day,done:true,createdAt:current?.createdAt||Date.now(),checkSource:evidence?'linked-evidence':'manual',
    evidenceType:evidence?.sourceType||current?.evidenceType||null,evidenceSourceId:evidence?.sourceId||current?.evidenceSourceId||null,updatedAt:Date.now()};
  }
- if(!bridge()?.mutate('habitChecks','upsert',next))return {ok:false,error:'Habit check could not be saved. Existing records were retained.'};
+ const saved=bridge().saveReviewedHabitCheck({habitId:idValue,day,definition:JSON.stringify(def),previous:JSON.stringify(current||null),next});
+ if(!saved?.ok)return saved||{ok:false,error:'Habit check could not be saved. Existing records were retained.'};
  try{habitUI()}catch(error){console.warn('Habit check saved but its view could not refresh.',error)}
  return {ok:true,done:next.done};
 }
@@ -248,12 +254,12 @@ function toggleHabit(idValue,evidence){
  if(!result.ok)alert(result.error);
 }
 // Today invokes the same saved-check workflow with an exact stale-state check.
-window.lifeosHabitToggleToday=(idValue,day,expected)=>{
+window.lifeosHabitToggleToday=(idValue,day,expected,expectedDefinition)=>{
  if(day!==local(Date.now())||typeof expected!=='string')return {ok:false,error:'The selected day changed. Refresh Today and try again.'};
  const records=bridge()?.read()||{},def=(records.habitDefinitions||[]).find(x=>String(x.id)===String(idValue));
  if(!def||!habitDue(def,day))return {ok:false,error:'This habit is no longer scheduled for today.'};
  if((records.habitChecks||[]).filter(c=>String(c.habitId)===String(idValue)&&c.date===day).length>1)return {ok:false,error:'Multiple checks exist for today. Review this habit in My Life.'};
- return updateHabitCheck(idValue,day,null,expected);
+ return updateHabitCheck(idValue,day,null,expected,expectedDefinition);
 };
 function ownShare(){
  const w=read(),b=bridge()?.read()||{};
@@ -352,9 +358,10 @@ function setup(){
     const targetMessage=targetStatus(def,evidence);
     if(!confirm('Confirm this habit completed using '+evidence.origin+': '+evidence.title+'? '+targetMessage+'. This will not create new tracked time.'))return;
     const existing=b.habitChecks.find(c=>c.habitId===def.id&&c.date===habitSelectedDate);
-    const newCheck={id:existing?.id||id(),habitId:def.id,date:habitSelectedDate,done:true,createdAt:existing?.createdAt||Date.now(),
+    const newCheck={...existing,id:existing?.id||id(),habitId:def.id,date:habitSelectedDate,done:true,createdAt:existing?.createdAt||Date.now(),
       checkSource:'linked-evidence',evidenceType:evidence.sourceType,evidenceSourceId:evidence.sourceId,evidenceSimulated:evidence.simulated};
-    if(!bridge()?.mutate('habitChecks','upsert',newCheck))return alert('Evidence link was not saved.');
+    const saved=bridge()?.saveReviewedHabitCheck?.({habitId:def.id,day:habitSelectedDate,definition:JSON.stringify(def),previous:JSON.stringify(existing||null),next:newCheck});
+    if(!saved?.ok)return alert(saved?.error||'Evidence link was not saved.');
     habitUI();friendsUI();
    }
    if(button.dataset.lo32Remove){

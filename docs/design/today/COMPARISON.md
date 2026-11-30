@@ -2,6 +2,8 @@
 
 The supplied design screenshots are targets, with illustrative numbers. Current captures use a synthetic, network-intercepted fixture at 393×780; fixed navigation and timer overlays appear at viewport coordinates in full-page captures. They are browser evidence, not Android device screenshots or visual approval.
 
+The scrolled [dark](current/v1-agenda-habit-review-dark.png) and [light](current/v1-agenda-habit-review-light.png) Agenda captures show a synthetic ambiguous historical habit check as read-only and requiring review. This protective state is not depicted in the supplied board; the main Agenda visual gate remains partial.
+
 The existing Plan form reached from Agenda displays its selected-day guidance in [dark](current/v1-agenda-plan-date-dark.png) and [light](current/v1-agenda-plan-date-light.png). A simulated failed save keeps the draft open and shows its warning in [dark](current/v1-agenda-plan-failure-dark.png) and [light](current/v1-agenda-plan-failure-light.png); browser checks also cover shorter viewports and the sticky header. The light sheet header now has readable contrast. The illustration does not depict this legacy form, which still scrolls; these captures do not establish the Plan visual gate.
 
 An Agenda task opened for a selected day shows its editable date in the existing Plan task sheet: [dark](current/v1-agenda-task-date-dark.png) · [light](current/v1-agenda-task-date-light.png). These are synthetic handoff captures; the supplied Today board does not illustrate that sheet and they do not pass Plan visual acceptance.

@@ -133,6 +133,7 @@ jobs:
       - run: TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
       - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
+      - run: TODAY_HABIT_INTEGRITY_CAPTURE=1 node tests/today-habit-record-integrity.cjs
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 TODAY_AGENDA_TASKS_CAPTURE=1 node tests/today-agenda-coverage.cjs
       - run: TODAY_AGENDA_HANDOFF_CAPTURE=1 TODAY_AGENDA_DATE_CAPTURE=1 node tests/today-agenda-date.cjs
       - run: TODAY_AGENDA_TASK_DATE_CAPTURE=1 node tests/today-agenda-task-date.cjs
@@ -232,6 +233,7 @@ jobs:
             docs/design/today/current/v1-agenda-task-date-*.png
             docs/design/today/current/v1-agenda-plan-date-*.png
             docs/design/today/current/v1-agenda-plan-failure-*.png
+            docs/design/today/current/v1-agenda-habit-review-*.png
             docs/design/today/current/v1-comparison-agenda-icons.png
             docs/design/today/current/v1-review-summary-*.png
             docs/design/today/current/v1-review-metric-legibility-*.png
