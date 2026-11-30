@@ -123,6 +123,7 @@ jobs:
       - run: TODAY_REVIEW_INLINE_AVERAGE_CAPTURE=1 node tests/today-review-inline-averages.cjs
       - run: TODAY_REVIEW_DURATION_CAPTURE=1 node tests/today-review-plan-duration.cjs
       - run: TODAY_ROUTINE_CHECK_CAPTURE=1 TODAY_ROUTINE_HEADING_CAPTURE=1 TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
+      - run: TODAY_ROUTINE_LINK_CAPTURE=1 node tests/today-routine-activity-links.cjs
       - run: TODAY_ROUTINE_ICON_CAPTURE=1 node tests/today-agenda-routine-icons.cjs
       - run: node tests/atomic-secondary-recovery.cjs
       - run: TRACKING_RECOVERY_CAPTURE=1 node tests/tracking-checkpoint-uncertain.cjs
@@ -442,6 +443,7 @@ jobs:
             docs/design/today/current/v1-routine-checklist-*.png
             docs/design/today/current/v1-agenda-routine-icons-*.png
             docs/design/today/current/v1-agenda-routine-markers-*.png
+            docs/design/today/current/v1-agenda-routine-link-*.png
             docs/design/today/current/v1-comparison-agenda-routine-markers.png
             docs/design/today/current/v1-comparison-agenda-routine-icons.png
             docs/design/today/current/v1-agenda-empty-routines-*.png

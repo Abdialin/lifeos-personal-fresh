@@ -12,6 +12,8 @@ Targeted local integration evidence: plan-confirmation totals are withheld acros
 
 Additional local Review evidence: open tasks actually due tomorrow can be inspected in the existing Agenda through a read-only action; unsafe task identities withhold the count. [Dark/light comparison](../../design/today/current/v1-comparison-review-tomorrow-tasks.png) and `tests/today-review-tomorrow-tasks.cjs` cover this one action. Broader recommendations, visual fidelity and complete Review acceptance remain open.
 
+Additional local Agenda evidence: `tests/today-routine-activity-links.cjs` checks both directions of an activity link, unsafe identifiers and unavailable validators before explicit routine confirmation/undo; original records and checkpoints remain unchanged on refusal. The [populated checklist comparison](../../design/today/current/v1-comparison-agenda-checklist-legibility.png) has larger routine/task detail text. Broader Agenda gates remain Partial.
+
 | Requirement | Status and evidence / remaining work |
 | --- | --- |
 | Four tabs, current local date/time, elapsed and remaining local day | Implemented / browser-verified in `tests/today-release-v1.cjs` and theme tests; native insets remain unverified. |
