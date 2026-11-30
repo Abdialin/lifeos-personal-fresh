@@ -50,3 +50,5 @@ The [30 November diagnostic on `e3e5a52`](https://github.com/Abdialin/lifeos-per
 On [0e8c715](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46338967324), the diagnostic again reported **6 failures and 21 errors** of 31. The surrounding workflow passed because this historical step is non-gating; the existing first-failure triage and unresolved cases still apply.
 
 The [diagnostic on `2702430`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46341220967) again reported **6 failures and 21 errors** of 31; the UI workflow itself completed successfully because that step is non-gating.
+
+The [diagnostic on `9ceba56`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46346850391) again reported **6 failures and 21 errors** in the same named tests listed above. The first-failure assessments and remaining scenario checks still apply; the surrounding UI workflow's success is not a pass for this diagnostic.

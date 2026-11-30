@@ -44,7 +44,7 @@ jobs:
       - run: TODAY_TIMELINE_WRAP_CAPTURE=1 node tests/today-timeline-wrapping.cjs
       - run: TODAY_REVIEW_INLINE_GAP_CAPTURE=1 node tests/today-review-inline-gap.cjs
       - run: TODAY_GLANCE_CAPTURE=1 node tests/today-overview-glance.cjs
-      - run: TODAY_DAILY_SUMMARY_CAPTURE=1 TODAY_DAILY_SUMMARY_LEGIBILITY_CAPTURE=1 node tests/today-daily-review-browser.cjs
+      - run: TODAY_DAILY_SUMMARY_CAPTURE=1 TODAY_DAILY_SUMMARY_LEGIBILITY_CAPTURE=1 TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: node tests/today-daily-review-precision.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
       - run: node tests/today-timeline-now-hit.cjs

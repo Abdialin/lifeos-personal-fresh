@@ -62,6 +62,8 @@ An identity regression reproduced a definite activity count in Review when the r
 
 The [small-category comparison](../../design/today/current/v1-comparison-review-small-category.png) shows a synthetic short-activity state in both themes. Overview, Timeline and Review no longer display an entirely rounded-away category as zero or an incomplete category as 100%; short durations use seconds. Daily Summary uses the same short-duration rounding, with raw milliseconds retained for calculations and export. This is selected evidence and no complete gate has newly passed.
 
+The [compact Daily Summary comparison](../../design/today/current/v1-comparison-daily-summary-compact.png) moves the comparison heading above the chart and keeps the detailed method in a keyboard-accessible information control. In the tested populated 393 × 780 browser state, Share and Export fit above navigation. The illustrative target contains different metrics and one more comparison row; the broader Review visual, functional and browser gates remain partial.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
