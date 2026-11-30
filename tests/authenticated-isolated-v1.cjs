@@ -380,13 +380,25 @@ async function main() {
     await nav('dashboard');await page.locator('#apTab2').click();await page.locator('#apPage2 [data-ap-agenda-shift="-1"]').click();const beforeManual=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
     await page.locator('#apAgendaCommitments [data-ap-detail="plan"][data-ap-key="fixture-unverified"]').click();await page.locator('[data-ca-today-plan-confirm]').click();const manualConsent=page.getByRole('dialog',{name:'Confirm completion?'});await manualConsent.waitFor({state:'visible'});await manualConsent.getByRole('button',{name:'Confirm completion',exact:true}).click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(p=>p.id==='fixture-unverified')?.status==='completed');const afterManual=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.deepEqual(afterManual.sessions,beforeManual.sessions,'Manual completion does not add or change tracked sessions');assert.equal(afterManual.schedule.find(p=>p.id==='fixture-unverified').planOutcomeAuditV1.at(-1).action,'commitment-confirm');await page.locator('#loCADialog [data-ca-close]').last().click();
 
+    // Create one explicitly submitted plan from a different Agenda day.
+    await page.locator('#apPage2 [data-ap-agenda-date]').fill('2026-11-27');await page.locator('#apPage2 [data-ap-agenda-date]').dispatchEvent('change');
+    const beforeAgendaPlan=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    await page.locator('#apPage2').getByRole('button',{name:'View all tasks'}).click();await page.locator('#apPage2').getByRole('button',{name:'Events',exact:true}).click();await page.locator('#apPage2').getByRole('button',{name:'Add activity'}).click();
+    await page.locator('#scheduleForm').waitFor({state:'visible'});assert((await page.locator('#scheduleStart').inputValue()).startsWith('2026-11-27T'));assert((await page.locator('#scheduleEnd').inputValue()).startsWith('2026-11-27T'));
+    assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),beforeAgendaPlan,'Opening the prefilled plan does not create records');
+    await page.locator('#scheduleName').fill('Synthetic Agenda commitment');await page.locator('#scheduleForm button[type="submit"]').click();
+    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.some(p=>p.name==='Synthetic Agenda commitment'));
+    const afterAgendaPlan=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),agendaPlan=afterAgendaPlan.schedule.find(p=>p.name==='Synthetic Agenda commitment');
+    assert.equal(afterAgendaPlan.schedule.filter(p=>p.name==='Synthetic Agenda commitment').length,1);assert.deepEqual(afterAgendaPlan.sessions,beforeAgendaPlan.sessions);assert.deepEqual(afterAgendaPlan.todos,beforeAgendaPlan.todos);assert.deepEqual(afterAgendaPlan.schedule.filter(p=>p.id!==agendaPlan.id),beforeAgendaPlan.schedule);
+    await page.locator('#v136PlanFormDetails > summary').click();
+
     // Change a synthetic task and verify all edits reached the real server.
     await nav('schedule');
     await page.locator('#v136Workspace [data-v136-tab="overview"]:visible').first().click();
     await page.locator('#lifeosPlanOverview [data-pov-todo="fixture-task"]').check();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace().todos.find(x => x.id === 'fixture-task')?.done);
-    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')&&!remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)&&remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status==='completed')break;await new Promise(resolve=>setTimeout(resolve,200))}
-    if(!remote.data?.todos?.find(x=>x.id==='fixture-task')?.done||!remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')||remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')||!remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)||remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status!=='completed'){
+    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')&&!remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)&&remote.data?.schedule?.some(x=>x.id===agendaPlan.id)&&remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status==='completed')break;await new Promise(resolve=>setTimeout(resolve,200))}
+    if(!remote.data?.todos?.find(x=>x.id==='fixture-task')?.done||!remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')||remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')||!remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)||!remote.data?.schedule?.some(x=>x.id===agendaPlan.id)||remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status!=='completed'){
       const diagnostics=await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47?.(),status:document.getElementById('syncStatus')?.textContent,localTaskDone:window.lifeosReadOnlyWorkspace()?.todos?.find(x=>x.id==='fixture-task')?.done,visible:document.visibilityState,online:navigator.onLine}));
       console.error('Disposable authenticated sync did not converge within 15 seconds:',JSON.stringify({diagnostics,remoteRevision:remote.revision,syncReplies}));
     }
@@ -395,6 +407,7 @@ async function main() {
     assert.equal(remote.data.idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length,1,'The preference reaches the isolated server once');
     assert.equal(remote.data.idealRoutines.find(x=>x.name==='Synthetic weekly reading').start,'20:30','The changed preference reaches the isolated server');assert(!remote.data.idealRoutines.some(x=>x.id==='fixture-ideal'),'The explicitly removed preference is absent from the isolated server');
     assert.equal(remote.data.schedule.filter(x=>x.id===newRoutinePlan.id).length,1,'The approved occurrence reaches the isolated server once');
+    assert.equal(remote.data.schedule.filter(x=>x.id===agendaPlan.id).length,1,'The explicitly created Agenda plan reaches the isolated server once');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.status,'completed','The explicit routine confirmation reaches the isolated server');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-unverified')?.planOutcomeAuditV1?.at(-1)?.action,'commitment-confirm','The explicit untracked outcome reaches the isolated server');
@@ -414,6 +427,7 @@ async function main() {
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.filter(x=>x.name==='Synthetic weekly reading').length),1,'The preference survives reload without duplication');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.find(x=>x.name==='Synthetic weekly reading')?.start),'20:30');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().idealRoutines.some(x=>x.id==='fixture-ideal')),false);
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().schedule.filter(x=>x.id===id).length,newRoutinePlan.id),1,'The approved occurrence survives reload without duplication');
+    assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().schedule.filter(x=>x.id===id).length,agendaPlan.id),1,'The Agenda plan survives reload without duplication');
 
     // Simulate a restarted service reporting an empty server while the device
     // retains an acknowledged, populated workspace. Never modify the real

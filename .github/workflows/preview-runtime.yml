@@ -85,6 +85,8 @@ jobs:
         run: node tests/today-task-identity.cjs
       - name: Keep selected Agenda date in new tasks
         run: node tests/today-agenda-task-date.cjs
+      - name: Keep Agenda plan drafts and clock-change times safe
+        run: node tests/today-agenda-plan-date.cjs
       - name: Preserve legacy task editor after delayed layout initialization
         run: node tests/plan-legacy-task-placement.cjs
       - uses: actions/upload-artifact@v4

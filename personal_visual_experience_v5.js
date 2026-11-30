@@ -165,7 +165,10 @@ function enhanceViews(){
    if(open&&focus)document.getElementById('scheduleName')?.focus();
   }
   planToggle.addEventListener('click',()=>togglePlanForm(planForm.hidden,true));
-  planForm.addEventListener('submit',()=>window.setTimeout(()=>togglePlanForm(false),200));
+  // Keep failed or unverified drafts open. A later edit also takes precedence
+  // over the delayed close from an earlier successful submission.
+  const planFields=()=>JSON.stringify([...planForm.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked]));
+  planForm.addEventListener('submit',()=>{const savedFields=planFields();window.setTimeout(()=>{if(planForm.dataset.planSaveState==='saved'&&planFields()===savedFields)togglePlanForm(false)},200)});
   togglePlanForm(false);
  }
 }

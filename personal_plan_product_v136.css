@@ -141,9 +141,23 @@ body[data-lifeos-view="schedule"] #scheduleEditorPanel.v136-managed{margin-top:0
  body[data-lifeos-view="schedule"] #v136PlanFormDetails #scheduleForm input[type="datetime-local"]{
   width:100%;min-width:0;font-size:16px!important;
  }
+ body[data-lifeos-view="schedule"] #v136PlanFormDetails #scheduleFormStatus{
+  margin:10px 14px;padding:10px 12px;border:1px solid #69998f;border-radius:10px;
+  background:#122f3b;color:#effbf6;font-size:14px;line-height:1.4;
+ }
  body[data-lifeos-view="schedule"].v136-sheet-open{overflow:hidden}
  body[data-lifeos-view="schedule"].v136-sheet-open::before{
   content:'';position:fixed;inset:0;z-index:2599;background:#000a;pointer-events:none;
+ }
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136PlanFormDetails[open]{
+  background:#f4faf9!important;border-color:#a9c7c4!important;
+ }
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136PlanFormDetails[open]>summary{
+  background:#e3f2ef;color:#12363b;border-bottom-color:#a9c7c4;
+ }
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136PlanFormDetails[open]>summary::after{color:#075e50}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136PlanFormDetails #scheduleFormStatus{
+  background:#e7f5f0;color:#173c37;border-color:#8dbcb0;
  }
 }
 
