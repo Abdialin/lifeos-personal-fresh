@@ -198,7 +198,7 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
-Agenda's main and management calendar links now open the selected local day in Plan rather than retaining an unrelated calendar period. The local synthetic date fixture reproduced the earlier loss of context and covers both themes, past/future and a 23-hour clock-change day, invalid inputs, return navigation and unchanged workspace/checkpoint. This is a targeted cross-section correction; no full Agenda gate is newly passed.
+Agenda's main and management calendar links now open the selected local day in Plan rather than retaining an unrelated calendar period. The local synthetic date fixture reproduced the earlier loss of context and covers both themes, past/future and a 23-hour clock-change day, invalid inputs, return navigation and unchanged workspace/checkpoint. The [dark](../../design/today/current/v1-agenda-calendar-handoff-dark.png) and [light](../../design/today/current/v1-agenda-calendar-handoff-light.png) captures show the destination date; they are integration evidence, not Plan visual acceptance. This is a targeted cross-section correction; no full Agenda gate is newly passed.
 
 Completed Agenda checklist names now remain readable while the checked control communicates completion, closer to the board. See the synthetic [main comparison](../../design/today/current/v1-comparison-agenda-checklist-legibility.png) and [management comparison](../../design/today/current/v1-comparison-agenda-manage.png) in both themes; the additional status, timer, editing and Plan controls preserve existing functionality. Other screen composition and state coverage remain open, so no visual gate is passed.
 

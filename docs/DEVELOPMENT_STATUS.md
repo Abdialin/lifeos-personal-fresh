@@ -1,6 +1,6 @@
 # Development status
 
-Opening Plan Calendar from Agenda now carries the selected local day into the one-day view. A synthetic regression reproduced the previous loss of date context and now checks past and future dates in both themes, the Events manager handoff, a 23-hour local day, invalid inputs and unchanged records. Plan's day conversion also retains years 1–99 rather than shifting them to the twentieth century. The Agenda gates remain partial.
+Opening Plan Calendar from Agenda now carries the selected local day into the one-day view. A synthetic regression reproduced the previous loss of date context and now checks past and future dates in both themes, the Events manager handoff, a 23-hour local day, invalid inputs and unchanged records. Plan's day conversion also retains years 1–99 rather than shifting them to the twentieth century. [Dark](design/today/current/v1-agenda-calendar-handoff-dark.png) and [light](design/today/current/v1-agenda-calendar-handoff-light.png) synthetic captures show the selected date in Plan; they do not pass Plan visual acceptance. The Agenda gates remain partial.
 
 [Agenda checklist](design/today/current/v1-comparison-agenda-checklist-legibility.png) and [manager](design/today/current/v1-comparison-agenda-manage.png) comparisons now show completed names without strike-through, matching the reference while retaining checked states and accessible actions. Populated synthetic dark/light browser checks passed. Extra status, timer and editing controls remain, and this does not pass the full Agenda visual gate.
 
