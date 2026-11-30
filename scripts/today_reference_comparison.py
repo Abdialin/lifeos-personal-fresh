@@ -21,6 +21,7 @@ SECTIONS = {
     "overview-live-plan": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
     "overview-active-panel-running": ("reference/Overview.png", None, "v1-overview-active-panel-running-dark.png", "v1-overview-active-panel-running-light.png"),
     "overview-active-panel-paused": ("reference/Overview.png", None, "v1-overview-active-panel-paused-dark.png", "v1-overview-active-panel-paused-light.png"),
+    "overview-progress-bars": ("reference/Overview.png", None, "v1-overview-progress-bars-dark.png", "v1-overview-progress-bars-light.png"),
     "overview-compact": ("reference/Overview.png", None, "v1-overview-live-plan-dark.png", "v1-overview-live-plan-light.png"),
     "overview-concurrent": ("reference/Overview.png", None, "v1-overview-concurrent-dark.png", "v1-overview-concurrent-light.png"),
     "overview-indicator": ("reference/Overview.png", None, "v1-compact-indicator-overview-dark.png", "v1-compact-indicator-overview-light.png"),
