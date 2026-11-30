@@ -56,6 +56,8 @@ A synthetic [long-name activity detail](../../design/today/current/v1-detail-lon
 
 The [new Daily Summary comparison](../../design/today/current/v1-comparison-daily-summary-legibility.png) uses larger, more compact comparison text. Local synthetic tests confirm short recorded durations display in seconds while percentages and export retain raw milliseconds; large percentages remain readable. Complete Review gates remain partial.
 
+Review's recorded-interval disclosure now lists selected-day portions with access to uniquely identified activity details. The local synthetic regression covers pauses, overlap, overnight and repeated clock hours, short entries, ambiguous identifiers, both themes and reduced browser heights. [Dark](../../design/today/current/v1-review-recorded-dark.png) · [light](../../design/today/current/v1-review-recorded-light.png) show the expanded scrolled state, which is not depicted in the supplied board. No complete gate has newly passed.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

@@ -96,6 +96,7 @@ jobs:
       - run: TODAY_THEME_CAPTURE=1 node tests/today-theme-sync.cjs
       - run: TODAY_REVIEW_EMPTY_CAPTURE=1 TODAY_REVIEW_TAKEAWAYS_CAPTURE=1 node tests/today-review-categories.cjs
       - run: TODAY_REVIEW_HISTORY_CAPTURE=1 node tests/today-review-history.cjs
+      - run: TODAY_REVIEW_RECORDED_CAPTURE=1 node tests/today-review-recorded.cjs
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
       - run: TODAY_AGENDA_COMPACT_CAPTURE=1 TODAY_AGENDA_TASKS_CAPTURE=1 node tests/today-agenda-coverage.cjs
       - run: TODAY_AGENDA_DATE_CAPTURE=1 node tests/today-agenda-date.cjs
@@ -177,6 +178,7 @@ jobs:
             docs/design/today/current/v1-agenda-date-*.png
             docs/design/today/current/v1-comparison-agenda-icons.png
             docs/design/today/current/v1-review-summary-*.png
+            docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-distribution-*.png
             docs/design/today/current/v1-comparison-review-distribution.png
             docs/design/today/current/v1-review-heading-*.png
