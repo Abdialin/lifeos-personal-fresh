@@ -19,6 +19,9 @@ jobs:
       - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
       - run: TODAY_COMPACT_LIVE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
       - run: node tests/today-v250-volume.cjs
+      - run: TODAY_ORDERED_TIMELINE_CAPTURE=1 node tests/today-timeline-accessibility.cjs
+      - run: node tests/today-timeline-wrapping.cjs
+      - run: node tests/today-v250.cjs
       - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
       - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
       - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
@@ -150,6 +153,8 @@ jobs:
             docs/design/today/current/v1-timeline-gap-style-*.png
             docs/design/today/current/v1-timeline-gap-legend-*.png
             docs/design/today/current/v1-timeline-compact-legend-*.png
+            docs/design/today/current/v1-timeline-ordered-items-*.png
+            docs/design/today/current/v1-comparison-timeline-ordered-items.png
             docs/design/today/current/v1-comparison-timeline-gap-style.png
             docs/design/today/current/v1-timeline-viewport-labels-*.png
             docs/design/today/current/v1-timeline-time-heading-*.png

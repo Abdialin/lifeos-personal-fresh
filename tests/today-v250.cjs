@@ -115,10 +115,16 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   await page.waitForFunction(()=>{const sheet=document.querySelector('#loCADialog .ca-sheet');return sheet&&sheet.getBoundingClientRect().bottom<=(window.visualViewport?.height||innerHeight)+2});
   const box=await page.locator('#loCADialog .ca-sheet').boundingBox();assert(box.y+box.height<=462);await page.locator('#caPastName').fill('Manual past check');
   const first=d.gaps.find(g=>g.b-g.a>120000);await page.locator('#caPastStart').fill(await page.evaluate(local,first.a));await page.locator('#caPastEnd').fill(await page.evaluate(local,first.a+60000));await page.locator('[data-ca-save-past]').click();await page.getByText('Activity saved',{exact:true}).waitFor({state:'visible'});await close();
+  await page.evaluate(()=>{const trace=window.__v250NavTrace=[];const push=entry=>{trace.push(entry);if(trace.length>24)trace.shift()};document.getElementById('lifeosNavigation')?.addEventListener('click',event=>{const target=event.target.closest('[data-view]');if(target)push({event:'click',target:target.dataset.view,view:document.body.dataset.lifeosView||null})},true);new MutationObserver(()=>push({event:'view',view:document.body.dataset.lifeosView||null,selected:document.querySelector('#lifeosNavigation [aria-current="page"]')?.dataset.view||null})).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view']})});
   for(const height of [460,780]){
    await page.setViewportSize({width:393,height});
    for(const view of ['dashboard','tracking','schedule','goals','analytics','life']){
-    await nav(view);await page.waitForFunction(v=>document.body.dataset.lifeosView===v,view);
+    try{await nav(view);await page.waitForFunction(v=>document.body.dataset.lifeosView===v,view)}catch(error){
+     // Keep the original assertion and deadline, but make an intermittent
+     // section switch diagnosable without logging activity data or tokens.
+     const state=await page.evaluate(()=>({view:document.body.dataset.lifeosView||null,selected:[...document.querySelectorAll('#lifeosNavigation [aria-current="page"]')].map(node=>node.dataset.view||null),focused:document.activeElement?.id||null,openDialogs:[...document.querySelectorAll('dialog[open],#loCADialog:not([hidden])')].map(node=>node.id||node.tagName),viewport:{width:innerWidth,height:innerHeight,visualHeight:window.visualViewport?.height??null},trace:window.__v250NavTrace||[]})).catch(()=>null);
+     console.error('Synthetic V250 navigation timed out:',JSON.stringify({requested:view,height,state,errors:errors.slice(-3).map(message=>String(message).slice(0,500))}));throw error;
+    }
     await page.waitForFunction(()=>{const n=document.getElementById('lifeosNavigation'),v=window.visualViewport;return n&&Math.abs(n.getBoundingClientRect().bottom-((v?.offsetTop||0)+(v?.height||innerHeight)))<3});
     assert.equal(await page.locator('#loTrackWorkspaces:visible').count(),0,'Superseded Track workspace leaked into '+view);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),view+' horizontal overflow at '+height);
