@@ -41,10 +41,11 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert.equal(await notes.locator('p img, p script').count(), 0, 'Saved notes must be displayed as text');
   };
   const capture = async name => {
-    if (!process.env.TODAY_DETAIL_CAPTURE) return;
+    if (!process.env.TODAY_DETAIL_CAPTURE && !process.env.TODAY_DETAIL_STATE_AUDIT_CAPTURE) return;
     await page.waitForFunction(() => {const sheet=document.querySelector('#loCADialog .ca-sheet')?.getBoundingClientRect(),nav=document.querySelector('#loCADialog #lifeosNavigation')?.getBoundingClientRect(),v=window.visualViewport;return sheet&&nav&&Math.abs(nav.bottom-((v?.offsetTop||0)+(v?.height||innerHeight)))<2&&sheet.bottom<=nav.top+1});
     fs.mkdirSync('docs/design/today/current', { recursive: true });
-    await page.screenshot({ path: 'docs/design/today/current/v1-detail-evidence-' + name + '.png' });
+    if(process.env.TODAY_DETAIL_CAPTURE)await page.screenshot({ path: 'docs/design/today/current/v1-detail-evidence-' + name + '.png' });
+    if(process.env.TODAY_DETAIL_STATE_AUDIT_CAPTURE){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.screenshot({ path: 'docs/design/today/current/v1-detail-state-' + name + '.png' });}
   };
   const assertContrast = async pairs => {
     const results = await page.evaluate(pairs => {
@@ -139,7 +140,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     await capture('plan-dark'); await close();
     await page.locator('#todayAPlus .ap-header button').click();
     await page.locator('#apTab0').click(); await page.locator('#apPage0 [data-ap-detail="active"][data-ap-key="main"]').click();
-    await assertFactLayout('light'); await capture('active-light'); await revealNotes('Outline research\nReview findings and references'); await capture('notes-light'); await close();
+    await assertFactLayout('light'); await capture('active-light'); await revealNotes('Outline research\nReview findings and references'); await capture('notes-light'); await selectTab('overlap');assert((await page.locator('#caDialogBody [data-ca-today-id="pair"]').innerText()).includes('5m'));await capture('overlap-light');await close();
     await page.locator('#apTab1').click(); await page.locator('#apPage1 [data-ap-live-period="2"]').click();
     await page.locator('svg [data-ap-detail="plan"][data-ap-key="plan"]').click();
     await revealNotes('Bring equipment\nReview plan');
