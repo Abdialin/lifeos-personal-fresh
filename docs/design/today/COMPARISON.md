@@ -2,6 +2,8 @@
 
 The supplied design screenshots are targets, with illustrative numbers. Current captures use a synthetic, network-intercepted fixture at 393×780; fixed navigation and timer overlays appear at viewport coordinates in full-page captures. They are browser evidence, not Android device screenshots or visual approval.
 
+The [expanded-commitments comparison](current/v1-comparison-agenda-completion-indicators.png) adds the reference's circled check to uniquely identified commitments already marked completed. Unverified and stale states retain explanatory text without a check. The synthetic fixture shows the expanded list; status text, live controls, task actions and overall density differ from the reference. This does not pass Agenda's visual gate.
+
 Plan's weekly summary withholds an ambiguous synthetic habit count, matching the Today review state: [dark](current/v1-plan-habit-review-dark.png) · [light](current/v1-plan-habit-review-light.png). This is a protective exception absent from the design reference, not a visual acceptance pass.
 
 The scrolled [Review action comparison](current/v1-comparison-review-improve-icons.png) adds small action-specific icons and navigation cues, following the reference's recommendation rows. Actual rows retain the longer factual evidence and uncertainties, which take more space than the illustrative reference; later content still scrolls. Browser checks cover both themes, contrast, short viewports, keyboard access and the described evidence. This does not pass the full Review visual gate.

@@ -1,5 +1,7 @@
 # Development status
 
+Expanded Agenda commitment rows now show the reference's check-circle cue for a uniquely identified record marked completed. Unverified or stale confirmations do not receive it; the existing written status and detail action remain. The [synthetic comparison](design/today/current/v1-comparison-agenda-completion-indicators.png) shows both themes against the reference. The timer, task controls, status text and overall density still differ, so the Agenda visual gate remains Partial.
+
 Plan's weekly habit summary now withholds a count when saved habit definitions or checks make it unreliable, consistent with Today’s review state. Normal unique checks remain countable, and no records are changed. Synthetic browser captures show the review state in [dark](design/today/current/v1-plan-habit-review-dark.png) and [light](design/today/current/v1-plan-habit-review-light.png). This is a targeted integration fix; it does not pass another Today or Plan acceptance gate.
 
 The legacy task form no longer closes over a rejected stale edit. A confirmed save still closes it, and a newer draft is not hidden by the previous save's delayed close. An unchanged Plan Overview refresh also retains its focused task control. Synthetic browser tests cover these paths; broader Plan and native acceptance remain open.
