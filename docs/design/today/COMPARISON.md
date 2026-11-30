@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+An unavailable habit validator produces a review-only Agenda state in the [synthetic dark](current/v1-agenda-habit-validator-dark.png) and [light](current/v1-agenda-habit-validator-light.png) browser captures. The records and open routine disclosure remain available, and a count is not asserted for unverifiable checks. This exception has no matching supplied reference; the full Agenda visual gate remains Partial.
+
 The [Review saved-focus comparison](current/v1-comparison-review-saved-focus.png) adds a takeaway only when a finished, uniquely identified activity has an explicit, non-conflicting High focus value. The displayed duration uses that activity's active portions on the selected local day; no productivity score is inferred. The synthetic example has three categories rather than the reference's six. The adjacent gap action's label is aligned with its own row while retaining a 44-pixel target. Other recommendation, density and reference differences remain, so this does not pass the full Review visual gate or verify Android.
 
 If task validation is unavailable, Agenda presents the saved tasks with disabled review controls and an explanation: [dark](current/v1-agenda-task-validator-dark.png) · [light](current/v1-agenda-task-validator-light.png). This synthetic exception has no corresponding reference image and does not pass the complete Agenda visual gate.

@@ -228,9 +228,10 @@ function saveHabit(form){
 function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
  const b=bridge()?.read()||{},def=b.habitDefinitions?.find(x=>String(x.id)===String(idValue));
  if(!def)return {ok:false,error:'This habit no longer exists.'};
- const issue=window.lifeosHabitIdentityIssue?.(idValue,day);
- if(issue)return {ok:false,error:issue+' Existing records were retained.'};
  if(typeof window.lifeosHabitIdentityIssue!=='function'||typeof bridge()?.saveReviewedHabitCheck!=='function')return {ok:false,error:'Habit safety checks are unavailable. Existing records were retained.'};
+ let issue;try{issue=window.lifeosHabitIdentityIssue(idValue,day)}catch(_){return {ok:false,error:'Habit safety checks are unavailable. Existing records were retained.'}}
+ if(typeof issue!=='string')return {ok:false,error:'Habit safety checks are unavailable. Existing records were retained.'};
+ if(issue)return {ok:false,error:issue+' Existing records were retained.'};
  const current=(b.habitChecks||[]).find(c=>String(c.habitId)===String(idValue)&&c.date===day);
  if(!current&&!habitDue(def,day))return {ok:false,error:'This habit is not scheduled for this day.'};
  if(expected!==undefined&&JSON.stringify(current||null)!==expected)return {ok:false,error:'This habit changed. Review its current status and try again.'};

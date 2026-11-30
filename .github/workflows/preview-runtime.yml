@@ -89,6 +89,8 @@ jobs:
         run: node tests/today-agenda-plan-date.cjs
       - name: Protect historical habit checks in Today
         run: node tests/today-habit-record-integrity.cjs
+      - name: Refuse unavailable habit validation
+        run: node tests/today-habit-validator-unavailable.cjs
       - name: Preserve legacy task editor after delayed layout initialization
         run: node tests/plan-legacy-task-placement.cjs
       - uses: actions/upload-artifact@v4
