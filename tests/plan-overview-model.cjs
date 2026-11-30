@@ -14,6 +14,19 @@ assert.equal(m.weekly.uniqueRecordedMs,2*3600000);assert.equal(m.weekly.uniquePl
 assert.equal(m.days[6].uniqueRecordedMs,1.5*3600000);assert.equal(m.days[6].uniquePlannedMs,2.5*3600000);
 assert.equal(m.confirmed,0,'An unlinked matching recording is not assumed to complete a plan');
 assert.deepEqual(m.habits,{total:1,checked:0},'Future habit checks are not counted as current progress');
+const habitAt=Date.parse('2026-03-27T12:00:00+01:00'),habitRows={habitDefinitions:[{id:'h1'},{id:'h2'}],habitChecks:[{id:'shared',habitId:'h1',date:'2026-03-27',done:true},{id:'shared',habitId:'h2',date:'2026-03-26',done:true}]};
+const ambiguousHabits=build(data,habitAt,analytics,habitRows);assert.equal(ambiguousHabits.habitValidationUnavailable,true,'Duplicate check IDs prevent a trustworthy weekly habit total');
+const noCollision=build(data,habitAt,analytics,{...habitRows,habitChecks:habitRows.habitChecks.map((row,index)=>({...row,id:'unique-'+index}))});assert.equal(noCollision.habitValidationUnavailable,false,'Unique habit records remain countable');assert.deepEqual(noCollision.habits,{total:2,checked:2});
+for(const [description,habitData] of [
+ ['duplicate definitions',{...habitRows,habitDefinitions:[{id:'h1'},{id:'h1'}]}],
+ ['duplicate habit/date checks',{habitDefinitions:[{id:'h1'}],habitChecks:[{id:'a',habitId:'h1',date:'2026-03-27',done:true},{id:'b',habitId:'h1',date:'2026-03-27',done:false}]}],
+ ['missing check ID',{habitDefinitions:[{id:'h1'}],habitChecks:[{habitId:'h1',date:'2026-03-27',done:true}]}],
+ ['orphaned completion',{habitDefinitions:[{id:'h1'}],habitChecks:[{id:'a',habitId:'missing',date:'2026-03-27',done:true}]}],
+ ['unknown completion state',{habitDefinitions:[{id:'h1'}],habitChecks:[{id:'a',habitId:'h1',date:'2026-03-27',done:'false'}]}],
+ ['malformed check storage',{habitDefinitions:[{id:'h1'}],habitChecks:{}}]
+])assert.equal(build(data,habitAt,analytics,habitData).habitValidationUnavailable,true,description+' must not produce a confident total');
+const futureOnly=build(data,habitAt,analytics,{habitDefinitions:[{id:'h1'}],habitChecks:[{id:'future',habitId:'h1',date:'2026-03-28',done:true}]});
+assert.equal(futureOnly.habitValidationUnavailable,false);assert.deepEqual(futureOnly.habits,{total:1,checked:0},'Future checks do not inflate progress');
 assert.equal(m.deadlines.length,1,'Invalid dates do not become deadlines');assert.deepEqual(data,snapshot,'Overview calculations are read-only');
 const finished=build({...data,schedule:[{...p,sessionId:'night'}]},at,analytics);assert.equal(finished.confirmed,1,'An explicit link to a finished session is confirmed');
 const noLinkIndex={...analytics};delete noLinkIndex.planLinkIndex;const unavailableLinks=build({...data,schedule:[{...p,sessionId:'night'}]},at,noLinkIndex);assert.equal(unavailableLinks.confirmed,0,'An unavailable link validator must not certify a linked outcome');assert.equal(unavailableLinks.linkValidationUnavailable,true,'The presentation must be able to distinguish unavailable evidence from zero confirmed plans');

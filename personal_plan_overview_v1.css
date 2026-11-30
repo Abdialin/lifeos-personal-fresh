@@ -79,6 +79,7 @@ body[data-lifeos-view="schedule"] main.wrap{max-width:1100px;padding-top:12px}
 #lifeosPlanOverview .pov-summary-grid>div:first-child{padding-left:0;border-left:0}
 #lifeosPlanOverview .pov-summary-grid strong{display:block;font-size:16px;line-height:1.2;white-space:nowrap}
 #lifeosPlanOverview .pov-summary-grid small{display:block;margin-top:3px;color:var(--pov-muted);font-size:11px;line-height:1.25}
+#lifeosPlanOverview .pov-summary-grid [role=group] small{font-size:12px;overflow-wrap:break-word}
 html[data-lifeos-theme="light"] #v136Workspace{--pov-bg:#f2f6f9;--pov-card:#fff;--pov-card2:#edf4f7;--pov-line:#b3cbd3;--pov-text:#173246;--pov-muted:#4e6c7a;--pov-accent:#0c8d70;--pov-blue:#4d7ed4}
 html[data-lifeos-theme="light"] #v136Workspace .v136-add,html[data-lifeos-theme="light"] #v136Workspace .v136-nav button[aria-selected=true]{color:#fff}
 html[data-lifeos-theme="light"] #v136Workspace .pov-icon-button,html[data-lifeos-theme="light"] #v136Workspace .pov-settings>summary{background:#e5f1f1;color:#173246}

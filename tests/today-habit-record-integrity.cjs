@@ -75,6 +75,19 @@ const serve = route => {
           await input.locator('xpath=ancestor::section[1]').scrollIntoViewIfNeeded();
           await page.screenshot({ path: 'docs/design/today/current/v1-agenda-habit-review-' + theme + '.png' });
         }
+        await page.locator('#lifeosNavigation [data-view="schedule"]').click();
+        const weekly = page.locator('#lifeosPlanOverview .pov-summary-grid').getByRole('group', { name: 'Weekly habit total unavailable; saved habit records need review' });
+        await weekly.waitFor({ state: 'visible' });
+        assert((await weekly.innerText()).includes('Habits need review'), 'Plan must not certify the same ambiguous habit checks');
+        assert(!/\d+\s*\/\s*\d+/.test(await weekly.innerText()));
+        for (const size of [{ width: 320, height: 600 }, { width: 393, height: 460 }, { width: 393, height: 780 }]) {
+          await page.setViewportSize(size);
+          await page.waitForFunction(() => { const nav = document.getElementById('lifeosNavigation')?.getBoundingClientRect(), v = window.visualViewport; return nav && v && Math.abs(nav.bottom - (v.offsetTop + v.height)) < 2; });
+          await weekly.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          const bounds = await weekly.evaluate(node => { const r = node.getBoundingClientRect(), text = node.querySelector('small'), nav = document.getElementById('lifeosNavigation').getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, nav: nav.top, font: parseFloat(getComputedStyle(text).fontSize), clipped: text.scrollWidth > text.clientWidth + 1 || text.scrollHeight > text.clientHeight + 1 }; });
+          assert(bounds.left >= 0 && bounds.right <= size.width + 1 && bounds.top >= 0 && bounds.bottom <= bounds.nav + 1 && bounds.font >= 12 && !bounds.clipped, 'Plan habit review must remain readable above navigation: ' + JSON.stringify({ theme, size, bounds }));
+        }
+        if (process.env.TODAY_HABIT_INTEGRITY_CAPTURE) await page.screenshot({ path: 'docs/design/today/current/v1-plan-habit-review-' + theme + '.png' });
         await page.reload(); await page.waitForFunction(() => window.lifeosSocialHabitBridge?.read()?.habitChecks.length === 2);
         assert.deepEqual(await records(page), before); assert.deepEqual(errors, []);
       } finally { await context.close(); }

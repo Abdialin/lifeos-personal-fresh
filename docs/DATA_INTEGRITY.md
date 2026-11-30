@@ -1,5 +1,7 @@
 # Data integrity
 
+Plan's weekly habit total is read-only and becomes unavailable when definition identities, relevant completed checks, dates or stored collections cannot be validated. A completed check must refer to one definition, have a unique check ID and be the sole check for that habit and day. Historical check IDs are considered when finding collisions. This does not repair, overwrite or delete any record; the Plan summary asks for review instead of certifying an ambiguous total.
+
 The legacy Plan task form now stays open after a rejected or unverified save, retaining its unsaved draft. A verified save still closes it unless the user has already started another draft. Other legacy forms retain their existing behavior and need separate review.
 
 Manual habit checks from Today and My Life, explicit evidence links and automatic evidence saves now verify the target definition and check identifiers, compare the reviewed values, and commit through the canonical checkpoint. A duplicate or missing identifier is left untouched for review; a failed write retains the old checks, while an uncertain write pauses saving and synchronization. Habit evidence selection and the other habit-definition editing paths still need a separate complete integrity audit. Legacy bridge mutations also refuse duplicate IDs and check-ID collisions.

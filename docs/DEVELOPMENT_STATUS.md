@@ -1,5 +1,7 @@
 # Development status
 
+Plan's weekly habit summary now withholds a count when saved habit definitions or checks make it unreliable, consistent with Today’s review state. Normal unique checks remain countable, and no records are changed. Synthetic browser captures show the review state in [dark](design/today/current/v1-plan-habit-review-dark.png) and [light](design/today/current/v1-plan-habit-review-light.png). This is a targeted integration fix; it does not pass another Today or Plan acceptance gate.
+
 The legacy task form no longer closes over a rejected stale edit. A confirmed save still closes it, and a newer draft is not hidden by the previous save's delayed close. An unchanged Plan Overview refresh also retains its focused task control. Synthetic browser tests cover these paths; broader Plan and native acceptance remain open.
 
 Today and Plan now withhold a precise task completion percentage when a task identifier is ambiguous. [Overview dark](design/today/current/v1-overview-task-progress-review-dark.png) · [light](design/today/current/v1-overview-task-progress-review-light.png) and [Agenda dark](design/today/current/v1-agenda-task-progress-review-dark.png) · [light](design/today/current/v1-agenda-task-progress-review-light.png) show the synthetic review state; the corresponding Plan summaries also report that review is needed. These are targeted data-consistency changes, not full subsection acceptance.
