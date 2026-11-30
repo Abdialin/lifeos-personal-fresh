@@ -67,6 +67,7 @@ jobs:
       - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/track-live-controls.cjs
       - run: node tests/my-life-navigation-race.cjs
+      - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/today-review-categories.cjs
       - uses: actions/upload-artifact@v4
         if: always()

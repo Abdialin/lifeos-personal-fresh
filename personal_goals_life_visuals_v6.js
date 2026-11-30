@@ -6,6 +6,7 @@ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 const short=value=>Number(value.toFixed(1)).toLocaleString(undefined,{maximumFractionDigits:1});
 const todayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 let selectedRoutineDay=todayKey(new Date());
+let lastLifeTarget=null,lastLifeEvidence=null,lastLifeDay=null;
 function read(){try{return typeof window.lifeosReadOnlyWorkspace==='function'?window.lifeosReadOnlyWorkspace():null}catch(_){return null}}
 function ranges(){
  const now=new Date(),monday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -90,10 +91,23 @@ function renderLife(ws){
  (selected.entries.length?'<p>'+escapeHtml([...new Set(selected.entries.map(x=>String(x.category||'Other')))].join(' · '))+'</p>':'<p>No personal entries recorded on this date. Missing logs are unknown.</p>')+'</div>';
 
  const quick='<div class="lo-goal-card"><h3>Quick logging</h3><div class="lo-kpi-row lo-kpi-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+[['fitness','fitnessForm','Log workout'],['nutrition','mealForm','Log meal'],['nutrition','lo25WaterForm','Log water'],['routines','personalLogForm','Log routine']].map(([key,id,label])=>'<button type="button" data-lo-life-jump="'+key+'" data-lo-life-target="'+id+'">'+label+'</button>').join('')+'</div></div>';
+ // An unchanged refresh must not replace focused controls. A day choice only
+ // changes the selected state and its detail; update those nodes in place.
+ // The signature contains only fields used by this read-only presentation.
+ const evidence=JSON.stringify([sevenStart,sevenEnd,logs.map(x=>[x.date,x.category,x.precision,x.minutes]),recent(ws.workouts).length,recent(ws.meals).length]);
+ const dayButtons=[...target.querySelectorAll('[data-lo-routine-day]')],dayDetail=target.querySelector('.lo-life-rhythm-detail');
+ if(target===lastLifeTarget&&evidence===lastLifeEvidence&&dayButtons.length===7&&dayDetail&&dayButtons.some(button=>button.dataset.loRoutineDay===selected.key)){
+  for(const button of dayButtons){const pressed=button.dataset.loRoutineDay===selected.key?'true':'false';if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed)}
+  if(lastLifeDay!==selected.key){
+   const heading=document.createElement('strong'),detail=document.createElement('p');heading.textContent=selected.dateLabel+' · '+selected.entries.length+' entries';detail.textContent=selected.entries.length?[...new Set(selected.entries.map(x=>String(x.category||'Other')))].join(' · '):'No personal entries recorded on this date. Missing logs are unknown.';dayDetail.replaceChildren(heading,detail);
+  }
+  lastLifeDay=selected.key;return;
+ }
  target.innerHTML='<div class="lo-visual-head"><div><span class="lo-eyebrow">Personal wellbeing</span><h2>My Life overview</h2><p>Last seven calendar days</p></div><span class="lo-soft-chip">Recorded evidence</span></div>'+
  overviewCards+quick+'<div class="lo-kpi-row lo-kpi-actions"><button type="button" data-lo-life-jump="routines" aria-label="Open your routine records"><span>Personal logs</span><strong>'+logs.length+'</strong><small>View routines ↗</small></button><div><span>Days with logs</span><strong>'+uniqueDays+' <small>/ 7</small></strong></div><div><span>'+sleepLabel+'</span><strong>'+avg(measuredSleep)+'</strong></div></div>'+
  '<div class="lo-goal-card">'+rhythm+'<h3>Recorded routines by category</h3>'+(bar||'<p class="lo-no-data">No personal routine logs in the last seven dates. Add an entry below to populate this view.</p>')+
  '<p class="lo-small-note">Bars count log entries, not minutes or consistency. '+(estimatedSleep.length?'Estimated sleep average: '+avg(estimatedSleep)+'. ':'')+'Missing logs are unknown; this is not a recovery score.</p></div>';
+ lastLifeTarget=target;lastLifeEvidence=evidence;lastLifeDay=selected.key;
  if(focusedDay&&(document.activeElement===document.body||document.activeElement===document.documentElement)){
   const replacement=[...target.querySelectorAll('[data-lo-routine-day]')].find(button=>button.dataset.loRoutineDay===focusedDay);
   replacement?.focus({preventScroll:true});

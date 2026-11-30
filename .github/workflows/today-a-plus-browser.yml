@@ -176,6 +176,7 @@ jobs:
       - run: node tests/insights-history-navigation.cjs
       - run: MY_LIFE_CAPTURE=1 node tests/my-life-subsections.cjs
       - run: node tests/my-life-navigation-race.cjs
+      - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/plan-overview-model.cjs
       - run: PLAN_OVERVIEW_CAPTURE=1 node tests/plan-overview.cjs
       - run: node tests/plan-concept-a-model.cjs
