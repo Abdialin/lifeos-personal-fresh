@@ -9,6 +9,7 @@ const cases=[
  {name:'untracked',clock:'16:00',sessions:[],gaps:1,short:0},
  {name:'covered',clock:'16:00',sessions:[['00:00','16:00']],gaps:0,short:0},
  {name:'long',clock:'16:00',sessions:[['02:00','16:00']],gaps:1,short:0},
+ {name:'four long',clock:'16:00',sessions:[['00:50','00:55'],['01:50','01:55'],['02:50','02:55'],['03:50','16:00']],gaps:4,short:0,extraLong:1},
  {name:'short',clock:'16:00',sessions:[['00:00','08:00'],['08:20','16:00']],gaps:1,short:1},
  {name:'mixed',clock:'16:00',sessions:[['02:00','08:00'],['08:20','16:00']],gaps:2,short:1}
 ];
@@ -27,9 +28,10 @@ const cases=[
     await page.locator('#apTab3').click();const card=page.locator('#apPage3 .ap-card').filter({has:page.getByRole('heading',{name:'Unlogged intervals',exact:true})});
     for(const theme of ['dark','light']){
      if(theme==='light')await page.locator('#todayAPlus .ap-header button').click();
-     assert.equal(await card.locator('summary').count(),scenario.short?1:0,scenario.name+' must not offer an empty disclosure');
+     assert.equal(await card.locator('summary').count(),(scenario.short?1:0)+(scenario.extraLong?1:0),scenario.name+' must not offer an empty disclosure');
      if(!scenario.gaps){const copy=await card.innerText();assert(copy.includes('No unlogged intervals'));assert(copy.includes(scenario.name==='midnight'?'No elapsed time yet.':'No elapsed unlogged intervals are shown for this date.'));assert(!copy.includes('Show 0 shorter intervals'))}
      assert.equal(await card.locator('.ap-v250-gap').count(),scenario.gaps);
+     if(scenario.extraLong){const summary=card.locator('.ap-v1-long-gap-more summary');assert.equal(await summary.innerText(),'Show 1 more long interval');assert.equal(await card.locator('.ap-v250-gap:visible').count(),3);await summary.focus();await page.keyboard.press('Enter');await page.waitForFunction(node=>node.textContent==='Hide 1 more long interval',await summary.elementHandle());assert.equal(await card.locator('.ap-v250-gap:visible').count(),4);await page.keyboard.press('Space');await page.waitForFunction(node=>node.textContent==='Show 1 more long interval',await summary.elementHandle())}
      if(scenario.short){
       const summary=card.locator('summary');assert.equal(await summary.innerText(),'Show '+scenario.short+' shorter intervals');
       for(const size of [{width:320,height:600},{width:393,height:460},{width:393,height:780}]){
