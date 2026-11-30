@@ -194,3 +194,15 @@ body[data-lifeos-view="analytics"][data-lo184-advanced="yes"] #lo31Lifestyle {di
 .l186-feedback button{background:#102c3a!important;color:#e4f6f2!important;border:1px solid #47747b!important;padding:8px 10px!important;margin:0!important;min-height:38px}
 .l186-feedback button:focus-visible{outline:2px solid #70d7bd;outline-offset:2px}
 .l186-saved{display:block;color:#9bd0bf;font-size:10px;margin-top:8px}
+/* Device-only notes: readable controls in both themes and small touch viewports. */
+#lo170-notes .l170-note-label{display:block;font-size:13px;font-weight:700}
+#lo170-notes textarea{font-size:16px;line-height:1.4;resize:vertical}
+#lo170-notes button{min-height:44px;font-size:13px;padding:9px 12px}
+#lo170-notes button:focus-visible,#lo170-notes textarea:focus-visible{outline:2px solid #5ee5c1;outline-offset:2px}
+#lo170-notes .l170-note{font-size:14px;line-height:1.4}
+#lo170-notes #l170-note-msg:empty{display:none}
+html[data-lifeos-theme="light"] #lo170-notes{background:#f4faf9;color:#173447;border-color:#aacbc5}
+html[data-lifeos-theme="light"] #lo170-notes .l170-hint,html[data-lifeos-theme="light"] #lo170-notes .l170-note small{color:#355966}
+html[data-lifeos-theme="light"] #lo170-notes textarea{background:#fff;color:#173447;border-color:#719c9b}
+html[data-lifeos-theme="light"] #lo170-notes button{background:#e2f3ee;color:#075e4f;border-color:#719c9b}
+html[data-lifeos-theme="light"] #lo170-notes button:focus-visible,html[data-lifeos-theme="light"] #lo170-notes textarea:focus-visible{outline-color:#075e4f}

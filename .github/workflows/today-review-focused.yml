@@ -27,6 +27,8 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
       - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
       - run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
+      - run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
+      - run: node tests/private-notes-safety.cjs
       - run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
       - run: node tests/today-routine-identity-sync.cjs
       - run: node tests/today-overview-intelligence-actions.cjs
@@ -82,6 +84,8 @@ jobs:
         with:
           name: today-review-focused-screenshots
           path: |
+            docs/design/today/current/v1-quick-actions-*.png
+            docs/design/today/current/v1-quick-note-*.png
             docs/design/today/current/v1-overview-day-metrics-rich-*.png
             docs/design/today/current/v1-agenda-active-link-review-*.png
             docs/design/today/current/v1-agenda-completion-indicators-*.png

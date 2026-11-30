@@ -91,6 +91,8 @@ jobs:
       - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
       - run: node tests/today-overview-shortcuts.cjs
+      - run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
+      - run: node tests/private-notes-safety.cjs
       - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
       - run: TODAY_LIFE_AREAS_NARROW_CAPTURE=1 node tests/today-overview-life-areas.cjs
@@ -210,6 +212,9 @@ jobs:
         with:
           name: today-a-plus-mobile-screenshots
           path: |
+            docs/design/today/current/v1-quick-actions-*.png
+            docs/design/today/current/v1-quick-note-*.png
+            docs/design/today/current/v1-comparison-quick-actions.png
             today-verification/
             plan-verification/
             authenticated-verification/

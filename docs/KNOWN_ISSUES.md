@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Device-only notes
+
+Private notes remain separate from activity backups and must be exported independently. Editing is unavailable in browsers without Web Locks, to avoid uncoordinated writes; support in the installed Android WebView is not yet verified. Updated tabs use the same lock and check the stored revision, but an older version or other writer that does not cooperate with the lock can still race. Unreadable data and uncertain saves require export and recovery review; the application does not automatically repair them.
+
 ## Android bottom navigation
 
 The user's 25 November 2026 Android screenshots show the six-section bar floating above the Android navigation area and content visible beneath it. The exact installed build, navigation mode, insets and WebView viewport measurements have not been captured. `MainActivity.kt` uses `SOFT_INPUT_ADJUST_RESIZE`, disables decor fitting on API 30+, and applies system-bar/IME margins; Preview web code independently positions the bar from `visualViewport` and hides it for certain keyboard/modal states. Double accounting, stale viewport values, or another device-specific interaction are hypotheses, not established causes.

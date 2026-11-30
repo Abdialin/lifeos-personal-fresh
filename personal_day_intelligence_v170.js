@@ -130,7 +130,70 @@ const gapsPanel=box.querySelector('[data-l170-gaps]');if(gapsPanel)gapsPanel.add
 box.querySelectorAll('[data-l170-edit]').forEach(b=>b.onclick=()=>window.openEdit?.(b.dataset.l170Edit))};
 host.querySelectorAll('[data-l170-tab]').forEach(b=>b.onclick=()=>{view=b.dataset.l170Tab;host.dataset.view=view;render()});const refresh=host.querySelector('[data-l170-refresh]');if(refresh)refresh.onclick=()=>{const expanded=[...host.querySelectorAll('details[open]')].map(d=>({group:d.dataset.group||'',index:[...d.parentElement.querySelectorAll(':scope > details')].indexOf(d),parentClass:d.parentElement.className,kind:d.className}));day();const updated=$('lo170-day');if(!updated)return;for(const x of expanded){let d=x.group?[...updated.querySelectorAll('details[data-group]')].find(el=>el.dataset.group===x.group):[...updated.querySelectorAll('details')].find(el=>el.className===x.kind&&el.parentElement.className===x.parentClass&&[...el.parentElement.querySelectorAll(':scope > details')].indexOf(el)===x.index);if(d)d.open=true}};render()}
 function review(){let host=$('lo170-review');if(!host)return;let p=load(PROF,{}),r=load(REV,{}),pending=[];for(let s of snapshot().ss.filter(s=>s.status==='finished').slice(-150).reverse()){if(r[s.id]||!Number(s.endAt)||s.endAt<Date.now()-14*D)continue;let key=window.LifeOSDurationProfilesV80?.category?.(s.name)||'',expected=p[key]?.minutes,duration=mins(spans(s));if(expected&&duration>expected+10)pending.push({s,expected,duration});if(pending.length>=4)break}host.innerHTML='<h3>Exceeding planned durations</h3>'+(pending.map(({s,expected,duration})=>'<div class="l170-review"><b>'+esc(s.name)+' · '+fmt(duration)+' / '+fmt(expected)+'</b><p>Exceeds by '+fmt(duration-expected)+'. Confirm, or correct the actual session.</p><textarea data-l170-reason="'+esc(s.id)+'" placeholder="Optional: overtime, travel time, left running…" rows="2"></textarea><button data-l170-confirm="'+esc(s.id)+'">Confirm & explain</button><button data-l170-edit="'+esc(s.id)+'">Edit recorded times</button></div>').join('')||'<p class="l170-hint">No unreviewed sessions exceed saved limits.</p>')+'<p class="l170-hint">Confirming stores the explanation locally, without changing session times.</p>';host.querySelectorAll('[data-l170-confirm]').forEach(b=>b.onclick=()=>{let key=b.dataset.l170Confirm,msg=host.querySelector('[data-l170-reason="'+key+'"]')?.value.trim()||'';store(REV,{...load(REV,{}),[key]:{reason:msg,at:Date.now()}});review()});host.querySelectorAll('[data-l170-edit]').forEach(b=>b.onclick=()=>window.openEdit?.(b.dataset.l170Edit))}
-function notes(){let host=$('lo170-notes');if(!host)return;let entries=load(NOTE,[]);host.innerHTML='<h3>Private notes</h3><p class="l170-hint">Offline notes stay on this browser/device. Export for backup.</p><textarea id="l170-note" rows="3" maxlength="10000" placeholder="Your thoughts, reflections, reminders…"></textarea><button id="l170-note-add">Save note</button><button id="l170-note-export">Export JSON</button>'+entries.slice(-12).reverse().map(x=>'<div class="l170-note"><small>'+new Date(x.at).toLocaleString()+'</small><p>'+esc(x.text)+'</p><button data-l170-delete="'+x.id+'">Delete</button></div>').join('');$('l170-note-add').onclick=()=>{let t=$('l170-note').value.trim();if(t){store(NOTE,[...entries,{id:'n'+Date.now(),text:t,at:Date.now()}]);notes()}};$('l170-note-export').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify({notes:entries},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='lifeos-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};host.querySelectorAll('[data-l170-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this note?')){store(NOTE,entries.filter(x=>x.id!==b.dataset.l170Delete));notes()}})}
+// Notes are a separate device-only store, not part of the activity workspace.
+// Never interpret unreadable bytes as an empty list or replace a changed list.
+let notesUncertain=false,notesBusy=false;
+function readNotes(){
+ let raw;try{raw=localStorage.getItem(NOTE)}catch(_){return {error:'Notes storage is unavailable. Nothing was changed.'}}
+ if(raw===null)return {raw,entries:[]};
+ let entries;try{entries=JSON.parse(raw)}catch(_){return {raw,error:'Saved notes could not be read. Export the original data for recovery; nothing was changed.'}}
+ if(!Array.isArray(entries)||entries.some(x=>!x||typeof x!=='object'||Array.isArray(x)||typeof x.text!=='string'))return {raw,error:'Saved notes need recovery review. Export the original data; nothing was changed.'};
+ return {raw,entries};
+}
+const noteIdentity=x=>(typeof x?.id==='string'||typeof x?.id==='number')&&String(x.id).trim()?String(x.id):'';
+function notes(draft='',notice=''){
+ const host=$('lo170-notes');if(!host)return;
+ const snapshot=readNotes(),entries=snapshot.entries||[],counts=new Map();
+ for(const entry of entries){const id=noteIdentity(entry);if(id)counts.set(id,(counts.get(id)||0)+1)}
+ const rows=entries.map((entry,index)=>({entry,index})).slice(-12).reverse().map(({entry,index})=>{
+  const id=noteIdentity(entry),unique=!!id&&counts.get(id)===1,date=new Date(entry.at),when=Number.isFinite(date.getTime())?date.toLocaleString():'Date unavailable';
+  return '<div class="l170-note"><small>'+esc(when)+'</small><p>'+esc(entry.text)+'</p><button type="button" data-l170-delete-index="'+index+'"'+(!unique?' disabled title="This note identifier needs review"':'')+'>Delete</button>'+(!unique?'<small> Identifier needs review; deletion unavailable.</small>':'')+'</div>';
+ }).join('');
+ host.innerHTML='<h3>Private notes</h3><p class="l170-hint">Notes stay on this browser/device and are not included in the activity backup. Export them separately.</p><label for="l170-note" class="l170-note-label">New note</label><textarea id="l170-note" rows="3" maxlength="10000" placeholder="Your thoughts, reflections, reminders…"></textarea><button type="button" id="l170-note-add"'+(snapshot.error||notesUncertain?' disabled':'')+'>Save note</button><button type="button" id="l170-note-export"'+(snapshot.raw===undefined?' disabled':'')+'>Export JSON</button><button type="button" id="l170-note-refresh">Refresh notes</button><p id="l170-note-msg" class="l170-hint" role="status" aria-live="polite"></p>'+rows;
+ const editor=$('l170-note'),message=$('l170-note-msg');editor.value=draft;message.textContent=snapshot.error||(notesUncertain?'The last save could not be confirmed. Export and review your notes before reloading.':notice);
+ if(notesUncertain)host.querySelectorAll('[data-l170-delete-index]').forEach(b=>b.disabled=true);
+ $('l170-note-refresh').onclick=()=>notes(editor.value,notesUncertain?'The last save could not be confirmed. Export and review your notes before reloading.':'Notes refreshed. Your draft was kept.');
+ $('l170-note-export').onclick=()=>{
+  const current=readNotes();if(current.raw===undefined){message.textContent='Notes storage is unavailable; export could not be created.';return}
+  let url;try{const content=current.error?current.raw:JSON.stringify({notes:current.entries},null,2);url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=current.error?'lifeos-notes-recovery.json':'lifeos-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message.textContent=current.error?'Original notes data exported for recovery.':'Notes export requested. Check your downloads.'}catch(_){if(url)URL.revokeObjectURL(url);message.textContent='Export was unavailable. Nothing was changed.'}
+ };
+ async function change(build,clearSavedDraft=false){
+  if(notesBusy||notesUncertain||snapshot.error)return;notesBusy=true;
+  const beforeDraft=editor.value;let attemptedWrite=false;
+  try{
+   if(typeof navigator.locks?.request!=='function'){message.textContent='This browser cannot coordinate note saves safely. Your draft is kept; export existing notes for backup.';return}
+   const apply=()=>{
+    const current=readNotes();
+    if(current.error||current.raw!==snapshot.raw){message.textContent='Notes changed or became unavailable. Refresh notes before saving; your draft is kept.';return}
+    const next=build(current.entries);if(!next)return;
+    const serialized=JSON.stringify(next);
+    attemptedWrite=true;try{localStorage.setItem(NOTE,serialized)}catch(_){
+     const after=readNotes();
+     if(after.raw===snapshot.raw)message.textContent='Could not save notes. Your draft and saved notes were kept.';
+     else{notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,[data-l170-delete-index]').forEach(b=>b.disabled=true)}
+     return;
+    }
+    let verified;try{verified=localStorage.getItem(NOTE)===serialized}catch(_){verified=false}
+    if(!verified){notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,[data-l170-delete-index]').forEach(b=>b.disabled=true);return}
+    const remaining=clearSavedDraft&&editor.value===beforeDraft?'':editor.value;notes(remaining,'Notes saved on this device. Export them separately for backup.');
+   };
+   // Other up-to-date tabs use the same lock; older versions cannot participate.
+   await navigator.locks.request('lifeos-v170-private-notes',apply);
+  }catch(_){if(attemptedWrite){notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,[data-l170-delete-index]').forEach(b=>b.disabled=true)}else message.textContent='Could not access notes safely. Your draft and saved notes were kept.'}
+  finally{notesBusy=false}
+ }
+ $('l170-note-add').onclick=()=>{const text=editor.value.trim();if(!text){message.textContent='Enter a note first.';return}change(current=>{
+  const ids=new Set(current.map(noteIdentity).filter(Boolean));let id='';
+  for(let i=0;i<10;i++){const candidate='n'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));if(!ids.has(candidate)){id=candidate;break}}
+  if(!id){message.textContent='Could not create a unique note identifier. Your draft is kept.';return null}
+  return [...current,{id,text,at:Date.now()}];
+ },true)};
+ host.querySelectorAll('[data-l170-delete-index]').forEach(button=>button.onclick=()=>{
+  const index=Number(button.dataset.l170DeleteIndex),entry=entries[index],id=noteIdentity(entry);if(!id||counts.get(id)!==1)return;
+  if(!confirm('Delete this note?'))return;
+  change(current=>{if(noteIdentity(current[index])!==id||current.filter(x=>noteIdentity(x)===id).length!==1){message.textContent='The note changed. Refresh notes before deleting.';return null}return current.filter((_,i)=>i!==index)});
+ });
+}
 function groups(){let host=$('lo170-groups');if(!host)return;let drafts=load(GROUP,[]);host.innerHTML='<h3>Community challenges</h3><p class="l170-hint">Draft an invitation. Real group joining, automatic friend updates and notifications need server-side sharing permissions and are not enabled in this version.</p><div class="l170-groupform"><input id="l170-group-name" placeholder="Quran, gym, book reading…" maxlength="70"><input id="l170-group-target" type="number" min="1" value="2"><select id="l170-group-unit"><option>pages/day</option><option>sessions/week</option><option>minutes/day</option></select><button id="l170-group-create">Create draft</button></div><p id="l170-group-msg" class="l170-hint"></p>'+drafts.slice(-8).reverse().map(x=>'<div class="l170-row"><strong>'+esc(x.name)+'</strong><span>'+x.target+' '+esc(x.unit)+'</span><button data-l170-share="'+x.id+'">Share text</button></div>').join('');$('l170-group-create').onclick=()=>{let name=$('l170-group-name').value.trim(),target=Number($('l170-group-target').value);if(!name||!Number.isInteger(target)||target<=0){$('l170-group-msg').textContent='Enter valid name and target.';return}store(GROUP,[...drafts,{id:'c'+Date.now(),name,target,unit:$('l170-group-unit').value}]);groups()};host.querySelectorAll('[data-l170-share]').forEach(b=>b.onclick=async()=>{let x=drafts.find(x=>x.id===b.dataset.l170Share);let t='LifeOS challenge idea: '+x.name+' · '+x.target+' '+x.unit+' (invitation draft; joining not yet enabled).';try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$('l170-group-msg').textContent='Copied invitation draft.'}}catch{$('l170-group-msg').textContent=t}})}
 
 function dailyReport(day,at=Date.now(),workspace=read()){

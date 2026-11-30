@@ -158,6 +158,7 @@ SECTIONS = {
     "day-analysis": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-dark.png", "v1-day-analysis-light.png"),
     "day-analysis-320": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-dark-320.png", "v1-day-analysis-light-320.png"),
     "day-analysis-360": ("reference/Full_section_board.png", (844, 509, 1070, 968), "v1-day-analysis-dark-360.png", "v1-day-analysis-light-360.png"),
+    "quick-actions": ("reference/Full_section_board.png", (1324, 0, 1536, 490), "v1-quick-actions-dark.png", "v1-quick-actions-light.png"),
     "day-intelligence": ("reference/Full_section_board.png", (1115, 0, 1325, 490), "v1-day-intelligence-dark.png", "v1-day-intelligence-light.png"),
     "day-intelligence-320": ("reference/Full_section_board.png", (1115, 0, 1325, 490), "v1-day-intelligence-dark-320.png", "v1-day-intelligence-light-320.png"),
     "day-intelligence-360": ("reference/Full_section_board.png", (1115, 0, 1325, 490), "v1-day-intelligence-dark-360.png", "v1-day-intelligence-light-360.png"),
