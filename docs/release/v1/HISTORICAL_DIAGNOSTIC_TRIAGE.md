@@ -66,3 +66,5 @@ The [diagnostic on `32bd59f`](https://github.com/Abdialin/lifeos-personal-fresh/
 The [diagnostic on `ab217e4`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46358985080) again reported **6 failures and 21 errors** in 31 tests. Its non-gating workflow conclusion does not change the open historical scenarios.
 
 The [diagnostic on `ee8d100`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46359886677) reported **6 failures and 21 errors** in 31 tests. Its enclosing workflow is non-gating for the historical diagnostic; the outstanding scenarios remain open.
+
+The [diagnostic on `facfa76`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46363190959) reported **6 failures and 21 errors** in 31 tests. The surrounding workflow's success is not a pass of the diagnostic.

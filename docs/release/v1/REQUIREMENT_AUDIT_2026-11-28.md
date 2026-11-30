@@ -137,3 +137,7 @@ Today and Plan Overview use the same read-only link validation for confirmation 
 ### Confirmation-link validator availability
 
 Today and Plan Overview share the read-only link validator. Plan's UI marks confirmation unavailable if linked evidence cannot be validated rather than presenting a definite zero. The existing manual-confirmation test now also checks the initial unconfirmed state; its post-save requirement is unchanged. Full Insights and other downstream confirmation semantics remain unverified.
+
+### Agenda category icons
+
+Targeted visual and browser evidence: Agenda reuses the existing Track glyph for a commitment's explicit or unambiguously recognized category, falling back to a calendar for ambiguous, marked synthetic or unavailable classification. It reads the original plan without modifying it and refreshes after classification changes. The [synthetic dark/light comparison](../../design/today/current/v1-comparison-agenda-category-icons.png) covers two commitment icons; complete Agenda visual and functional gates remain partial.

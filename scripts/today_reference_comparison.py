@@ -61,6 +61,7 @@ SECTIONS = {
     "agenda-routines": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-routines-heading-dark.png", "v1-agenda-routines-heading-light.png"),
     "agenda-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-icons-dark.png", "v1-agenda-icons-light.png"),
     "agenda-short-time": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-short-time-dark.png", "v1-agenda-short-time-light.png"),
+    "agenda-category-icons": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-category-icons-dark.png", "v1-agenda-category-icons-light.png"),
     "review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-rich-populated-review-dark.png", "v1-rich-populated-review-light.png"),
     "review-current": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-current-review-dark.png", "v1-current-review-light.png"),
     "review-compact-current": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-compact-dark.png", "v1-review-compact-light.png"),
