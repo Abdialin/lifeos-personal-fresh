@@ -25,6 +25,7 @@ jobs:
       - run: TODAY_CLOCK_CHANGE_CAPTURE=1 TODAY_NARROW_CLOCK_CAPTURE=1 node tests/today-timeline-clock-change.cjs
       - run: TODAY_MIDNIGHT_CAPTURE=1 node tests/today-midnight-coverage.cjs
       - run: TODAY_OVERLAP_CAPTURE=1 node tests/today-overlap-grouping.cjs
+      - run: TODAY_OVERLAP_IDENTITY_CAPTURE=1 node tests/today-overlap-identity.cjs
       - run: TODAY_ATTENTION_CAPTURE=1 node tests/today-review-attention.cjs
       - run: TODAY_REVIEW_GAP_STATES_CAPTURE=1 node tests/today-review-gap-states.cjs
       - run: TODAY_REVIEW_MANY_GAPS_CAPTURE=1 node tests/today-review-many-gaps.cjs
@@ -404,6 +405,7 @@ jobs:
             docs/design/today/current/v1-review-takeaways-*.png
             docs/design/today/current/v1-review-routine-identity-*.png
             docs/design/today/current/v1-review-overlap-grouped-*.png
+            docs/design/today/current/v1-review-overlap-identity-*.png
             docs/design/today/current/v1-review-attention-*.png
             docs/design/today/current/v1-review-no-gaps-*.png
             docs/design/today/current/v1-improve-gap-*.png

@@ -10,6 +10,8 @@ At the end of a local day, the Overview ring now says `>99%` while time remains,
 
 The [dark](current/v1-agenda-routine-count-dark.png) and [light](current/v1-agenda-routine-count-light.png) synthetic Agenda captures show the review state when routine identifiers are shared. Instead of a misleading confirmed total, both entries remain visible and unavailable for confirmation. This exceptional state is not illustrated in the reference and does not pass the Agenda visual gate.
 
+The scrolled [dark](current/v1-review-overlap-identity-dark.png) and [light](current/v1-review-overlap-identity-light.png) synthetic Review captures preserve a safely identified concurrent pair and the raw additional-overlap total while explaining that a different pair has ambiguous identifiers. This exception has no supplied reference, and Review visual acceptance remains open.
+
 The [dark](current/v1-review-plan-identity-dark.png) and [light](current/v1-review-plan-identity-light.png) captures show a separate synthetic exception: when plan identifiers are missing or shared, the confirmation total is unavailable and the records remain available for review without changing them. The supplied board does not depict this warning.
 
 The [scrolled Review comparison](current/v1-comparison-review-tomorrow-tasks.png) adds a compact action when actual saved tasks are due tomorrow. Its count and handoff come from the synthetic records, and no task or schedule is changed by opening it. Unlike the illustrative reference, the action describes the available evidence instead of asserting a five-minute planning estimate. Explanatory lines and additional Review content take more space; this does not pass the full visual gate or verify Android.
