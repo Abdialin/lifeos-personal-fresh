@@ -198,7 +198,9 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
-The new five-item legend clearance assertion failed on the `fbce04d` GitHub runner because its font wrapped Unlogged below navigation. A local follow-up reduces inter-item spacing and retains the original clearance check plus fallback-font separation; the correction still requires a GitHub pass. Denser and narrow layouts remain scrollable, and no visual gate is passed.
+[Day Analysis](../../design/today/current/v1-comparison-day-analysis.png) now removes empty space around the ring without shrinking the visible ring; its hourly-chart heading appears above browser navigation in the seven-category 393 × 780 fixture. Both themes, large overlapping totals, 23/25-hour days and category actions passed locally; the chart still scrolls and the Review visual gate remains partial.
+
+The new five-item legend clearance assertion failed on the `fbce04d` GitHub runner because its font wrapped Unlogged below navigation. A local follow-up reduces inter-item spacing and retains the original clearance check plus fallback-font separation; the previously failing [GitHub step on `9c66518`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46435035099) passed, while the complete focused run was still underway when recorded. Denser and narrow layouts remain scrollable, and no visual gate is passed.
 
 The tighter mobile Today tab rail retains tested 44-pixel, keyboard-accessible controls in both themes. The [five-item Timeline fixture](../../design/today/current/v1-comparison-timeline-viewport-393.png) now fits its entire legend above navigation at 393 × 780 and passes direct hit tests; [denser legends](../../design/today/current/v1-comparison-timeline-tabs.png) and narrower views still scroll. Full visual gates remain partial.
 

@@ -7734,9 +7734,11 @@ body.ap-today #todayAPlus .ap-v1-analysis-tabs{display:grid;grid-template-column
 body.ap-today #todayAPlus .ap-v1-analysis-tabs button{min-width:0;min-height:44px;padding:4px 8px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:14px;font-weight:700}
 body.ap-today #todayAPlus .ap-v1-analysis-tabs button[aria-pressed="true"]{background:var(--ap-accent);color:#062c25}
 body.ap-today #todayAPlus.ap-light .ap-v1-analysis-tabs button[aria-pressed="true"]{color:#fff}
-body.ap-today #todayAPlus .ap-v1-analysis-ring{--ap-analysis-empty:#355666;position:relative;width:210px;height:210px;max-width:100%;margin:0 auto}
+/* The SVG's transparent top and bottom margins need no layout height. Keep
+   the drawn ring at its original size while exposing more analysis below. */
+body.ap-today #todayAPlus .ap-v1-analysis-ring{--ap-analysis-empty:#355666;position:relative;width:210px;max-width:100%;height:180px;margin:0 auto}
 body.ap-today #todayAPlus.ap-light .ap-v1-analysis-ring{--ap-analysis-empty:#c5d8d5}
-body.ap-today #todayAPlus .ap-v1-analysis-ring svg{display:block;width:100%;height:100%}
+body.ap-today #todayAPlus .ap-v1-analysis-ring svg{display:block;position:absolute;top:-15px;left:0;width:100%;height:210px}
 body.ap-today #todayAPlus .ap-v1-analysis-ring>div{position:absolute;inset:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 body.ap-today #todayAPlus .ap-v1-analysis-ring strong{max-width:100%;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
 body.ap-today #todayAPlus .ap-v1-analysis-ring small{font-size:12px;color:var(--ap-muted)}

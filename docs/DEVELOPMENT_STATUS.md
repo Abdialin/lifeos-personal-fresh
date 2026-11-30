@@ -2,7 +2,9 @@
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
-The focused GitHub run on `fbce04d` found that a five-item Timeline legend wrapped beneath navigation with the runner’s font. A follow-up reduces inter-item spacing while retaining 44-pixel category controls. The same local clearance test, fallback-font separation, contrast and V250 checks passed; GitHub verification of the correction is pending. Dense and narrow legends still scroll.
+Day Analysis removes transparent vertical padding around its ring without reducing the drawn ring size. In the [seven-category browser comparison](design/today/current/v1-comparison-day-analysis.png), the hourly-chart heading is visible above navigation at 393 × 780; the chart itself still scrolls. Local checks cover ring bounds, large overlapping totals, category actions, both themes, reduced viewports and clock changes. The Review visual gate remains partial.
+
+The focused GitHub run on `fbce04d` found that a five-item Timeline legend wrapped beneath navigation with the runner’s font. A follow-up reduces inter-item spacing while retaining 44-pixel category controls. The same local clearance test, fallback-font separation, contrast and V250 checks passed; the previously failing [GitHub step on `9c66518`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46435035099) passed, while the complete focused run was still in progress when recorded. Dense and narrow legends still scroll.
 
 A tighter mobile Today tab rail retains 44-pixel controls. In the [393-pixel Timeline comparison](design/today/current/v1-comparison-timeline-viewport-393.png), a five-item legend now fits above browser navigation and passes a hit/clearance check; the [denser fixture](design/today/current/v1-comparison-timeline-tabs.png) still scrolls. The historical diagnostic on `140d66c` returned to 6 failures and 21 errors, while its focused workflow passed the new My Life control-stability test. The intermittent focus cause is not proven resolved.
 
