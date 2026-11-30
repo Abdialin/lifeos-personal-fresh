@@ -198,6 +198,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+The [Overview comparison](../../design/today/current/v1-comparison-overview-active-panel-running.png) keeps the Key takeaways heading on one line at wider mobile widths and retains the adjacent Life areas and separate Review action. The [scrolled comparison](../../design/today/current/v1-comparison-overview-intelligence-actions.png) and font, target and navigation tests provide targeted browser evidence. Quick actions still require scrolling, so the Overview visual gate remains partial.
+
 Agenda can now review a limited duplicate weekly-preference ID group after an explicit verified-backup confirmation. The local workspace, checkpoint and sync state are checked before and after consent; references, queued changes and unsafe states block reassignment. [Dark](../../design/today/current/v1-routine-identity-dark.png) · [light](../../design/today/current/v1-routine-identity-light.png) synthetic browser exception states have no supplied visual reference. `tests/today-routine-identity-repair.cjs` covers export, cancellation, stale changes, faults and reload; `tests/today-routine-identity-sync.cjs` checks a disposable authenticated server and a concurrent revision conflict. This is not a general duplicate-recovery workflow and does not pass another Agenda gate.
 
 | Subsection | Visual accuracy | Functional and integration state | Testing / acceptance still required |

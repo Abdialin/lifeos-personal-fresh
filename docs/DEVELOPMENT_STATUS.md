@@ -2,6 +2,8 @@
 
 Last reviewed: 30 November 2026. Use `git rev-parse HEAD` and GitHub Actions for the exact current revision and run status; do not infer deployment from this file.
 
+The [Overview comparison](design/today/current/v1-comparison-overview-active-panel-running.png) now keeps Key takeaways on one line at wider mobile widths, with its separate Review action and adjacent Life areas retained. Browser checks exercise fallback fonts, themes, hit targets and long clocks; quick actions still require scrolling and the visual gate remains partial.
+
 Today Agenda has an explicitly confirmed review for a limited unreferenced duplicate weekly-preference group. It refuses pending or unconfirmed sync, references and inconsistent recovery checkpoints; a rejected write rolls back and an uncertain write pauses further saves. Synthetic browser and disposable-server tests cover backup, reload and a concurrent server revision. [Dark](design/today/current/v1-routine-identity-dark.png) · [light](design/today/current/v1-routine-identity-light.png) show this exception state. Linked or otherwise unsafe duplicate identities remain unresolved, and no additional Today acceptance gate is passed.
 
 Review now has a dedicated [Missing Time screen](design/today/current/v1-comparison-missing-time.png) based on the supplied board. It uses actual selected-day gaps and the existing guarded manual-entry workflow. Synthetic browser tests cover stale and partial gaps, a repeated clock hour, high-volume lists, Track History and reload; full Review, native Android and user acceptance remain open. The 360-pixel Review font-wrap failure found in GitHub was corrected and the focused workflow passed; the full workflow is tracked in [verification](release/v1/VERIFICATION_2026-11-27.md).

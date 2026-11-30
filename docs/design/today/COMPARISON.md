@@ -290,3 +290,5 @@ The scrolled [empty routine-record comparison](current/v1-comparison-agenda-empt
 ### Duplicate weekly-preference review exception
 
 [Dark](current/v1-routine-identity-dark.png) · [light](current/v1-routine-identity-light.png) show synthetic browser data after requesting the existing recovery export. The supplied references do not illustrate this exception, so these are implementation evidence rather than a claimed visual match. Linked, malformed and other unsafe identities remain blocked; the complete Agenda visual gate remains partial.
+
+The [Overview running comparison](current/v1-comparison-overview-active-panel-running.png) and [scrolled comparison](current/v1-comparison-overview-intelligence-actions.png) show a wider Key takeaways panel and a single-line heading at 390 pixels and above. Its separate intelligence and Review actions remain 44-pixel targets; the narrower layout can wrap. These synthetic browser captures do not resolve the remaining first-viewport and reference differences.
