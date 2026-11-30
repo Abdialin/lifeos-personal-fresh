@@ -133,6 +133,10 @@ async function main() {
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Sign in securely' }).click();
     await page.waitForFunction(() => document.body?.classList.contains('lo-ca-ready'));
+    const summaryAsset = await context.request.get(origin + '/lifeos_daily_review_v1.js');
+    assert.equal(summaryAsset.status(), 200, 'The real server must serve the Daily Summary module');
+    assert.match(summaryAsset.headers()['content-type'], /application\/javascript/);
+    assert.equal(await page.evaluate(() => typeof window.LifeOSDailyReviewV1?.compare), 'function', 'The summary module must execute in the authenticated application');
     assert.equal((await context.request.get(origin + '/api/state')).status(), 401, 'Sync must also require its token');
 
     // Recreate the one initialization-only operation left by older builds so
@@ -253,6 +257,18 @@ async function main() {
     await page.locator('.lifeos-theme-toggle').click();
     assert.equal(await page.locator('html').getAttribute('data-lifeos-theme'), 'light');
     await sections('light');
+
+    // Exercise the actual summary module served by the temporary server.
+    const beforeSummary = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
+    await nav('dashboard');
+    await page.locator('#apTab3').click();
+    await page.locator('[data-ap-review-shift="-1"]').click();
+    await page.locator('[data-ap-summary-open]').click();
+    assert((await page.locator('#apPage3').innerText()).includes('days with recordings'), 'The served module compares the selected day against recorded history');
+    assert(await page.locator('.ap-v1-daily-row').count() > 0, 'The real-server summary includes calculated comparison rows');
+    await page.locator('[data-ap-summary-back]').click();
+    await page.locator('[data-ap-review-shift="1"]').click();
+    assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), beforeSummary, 'Viewing the real-server summary leaves records unchanged');
 
     // Exercise the actual timeline detail and partial-gap workflow using the
     // data that was restored from the temporary server.
