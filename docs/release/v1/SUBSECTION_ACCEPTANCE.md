@@ -64,6 +64,8 @@ The [small-category comparison](../../design/today/current/v1-comparison-review-
 
 The [compact Daily Summary comparison](../../design/today/current/v1-comparison-daily-summary-compact.png) moves the comparison heading above the chart and keeps the detailed method in a keyboard-accessible information control. In the tested populated 393 × 780 browser state, Share and Export fit above navigation. The illustrative target contains different metrics and one more comparison row; the broader Review visual, functional and browser gates remain partial.
 
+The synthetic Today/Track precision fixture now checks the same short durations and bounded shares across Track Live, History and Review, including sub-second history and distraction summaries. Scrolled [dark](../../design/track/current/v1-short-category-dark.png) · [light](../../design/track/current/v1-short-category-light.png) captures show this exception state; the light capture also reveals an inactive-navigation contrast defect. This closes selected consistency checks, not a complete Today or Track gate.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

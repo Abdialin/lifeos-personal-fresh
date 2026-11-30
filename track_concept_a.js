@@ -25,8 +25,17 @@ function durationMs(text){
 }
 function durationLabel(ms){
  if(!Number.isFinite(ms)||ms<=0)return '0m';
+ if(ms<1000)return '<1s';
+ if(ms<60000)return exactDuration(ms);
  const mins=Math.round(ms/60000);
- return (mins>=60?Math.floor(mins/60)+'h ':'')+(mins%60?mins%60+'m':mins<60?'0m':'').trim();
+ return ((mins>=60?Math.floor(mins/60)+'h ':'')+(mins%60?mins%60+'m':mins<60?'0m':'')).trim();
+}
+function categoryShare(ms,total){
+ if(!(total>0))return '—';
+ const rounded=Math.round(ms/total*100);
+ if(ms>0&&rounded===0)return '<1%';
+ if(ms<total&&rounded>=100)return '>99%';
+ return rounded+'%';
 }
 function exactDuration(ms){
  const n=Math.max(0,Math.round(ms/1000));const hours=Math.floor(n/3600),minutes=Math.floor(n/60)%60,seconds=n%60;
@@ -319,7 +328,7 @@ function readHistory(){
  for(const record of result){
   const key=record.id&&record.dateKey&&Number.isFinite(record.rawDurationMs)?record.id+'\u0000'+record.dateKey:'';
   const existing=key?bySessionDay.get(key):null;
-  if(!existing){record.parts=1;combined.push(record);if(key)bySessionDay.set(key,record);continue}
+  if(!existing){record.parts=1;if(Number.isFinite(record.rawDurationMs))record.duration=durationLabel(record.rawDurationMs);combined.push(record);if(key)bySessionDay.set(key,record);continue}
   existing.rawDurationMs+=record.rawDurationMs;existing.parts++;
   existing.duration=durationLabel(existing.rawDurationMs);
   const source=(existing.time.split(' · ').slice(1).join(' · ')||'Recorded');
@@ -786,7 +795,7 @@ function renderHistory(){
   const items=group.items,count=activityCount(items);
   const dayOpen=queryActive||openDays.has(group.key)||(initialPeriod&&!groupedHistory&&group.key===firstDay);
   let out='<details class="ca-day" data-ca-day="'+htmlEscape(group.key)+'" '+(dayOpen?'open':'')+'>';
-  out+='<summary class="ca-day-summary"><span class="ca-day-main"><strong>'+htmlEscape(group.label)+'</strong><small>'+count+' '+(count===1?'activity':'activities')+' · '+' summed '+durationLabel(total(items))+'</small></span>';
+  out+='<summary class="ca-day-summary"><span class="ca-day-main"><strong>'+htmlEscape(group.label)+'</strong><small>'+count+' '+(count===1?'activity':'activities')+' · '+' summed '+htmlEscape(durationLabel(total(items)))+'</small></span>';
   out+='<span class="ca-day-toggle"><span class="ca-day-show">Show activities</span><span class="ca-day-hide">Hide activities</span><span class="ca-day-arrow" aria-hidden="true">⌄</span></span></summary>';
   out+='<div class="ca-day-activities">';
   for(const record of items){
@@ -809,12 +818,12 @@ function renderHistory(){
   for(const month of months.values()){
    const monthOpen=queryActive||state.historyPeriod==='month'||openMonths.has(month.key)||(!wasMonthView&&monthIndex===0),monthCount=activityCount(month.items);
    page+='<details class="ca-history-month" data-ca-month="'+htmlEscape(month.key)+'" '+(monthOpen?'open':'')+'>';
-   page+='<summary class="ca-history-month-summary"><span class="ca-history-group-main"><strong>'+htmlEscape(monthTitle(month.key))+'</strong><small>'+month.weeks.size+' '+(month.weeks.size===1?'week':'weeks')+' · '+monthCount+' '+(monthCount===1?'activity':'activities')+' · '+' summed '+durationLabel(total(month.items))+'</small></span><span class="ca-history-group-toggle"><span class="ca-history-group-show">Show weeks</span><span class="ca-history-group-hide">Hide weeks</span><span class="ca-history-group-arrow" aria-hidden="true">⌄</span></span></summary>';
+   page+='<summary class="ca-history-month-summary"><span class="ca-history-group-main"><strong>'+htmlEscape(monthTitle(month.key))+'</strong><small>'+month.weeks.size+' '+(month.weeks.size===1?'week':'weeks')+' · '+monthCount+' '+(monthCount===1?'activity':'activities')+' · '+' summed '+htmlEscape(durationLabel(total(month.items)))+'</small></span><span class="ca-history-group-toggle"><span class="ca-history-group-show">Show weeks</span><span class="ca-history-group-hide">Hide weeks</span><span class="ca-history-group-arrow" aria-hidden="true">⌄</span></span></summary>';
    page+='<div class="ca-history-month-body">';
    for(const week of month.weeks.values()){
     const weekKey=month.key+'|'+week.key,weekCount=activityCount(week.items);
     page+='<details class="ca-history-week" data-ca-week="'+htmlEscape(weekKey)+'" '+(queryActive||openWeeks.has(weekKey)?'open':'')+'>';
-    page+='<summary class="ca-history-week-summary"><span class="ca-history-group-main"><strong>'+htmlEscape(week.label)+'</strong><small>'+week.days.length+' '+(week.days.length===1?'day':'days')+' · '+weekCount+' '+(weekCount===1?'activity':'activities')+' · '+' summed '+durationLabel(total(week.items))+'</small></span>';
+    page+='<summary class="ca-history-week-summary"><span class="ca-history-group-main"><strong>'+htmlEscape(week.label)+'</strong><small>'+week.days.length+' '+(week.days.length===1?'day':'days')+' · '+weekCount+' '+(weekCount===1?'activity':'activities')+' · '+' summed '+htmlEscape(durationLabel(total(week.items)))+'</small></span>';
     page+='<span class="ca-history-group-toggle"><span class="ca-history-group-show">Show days</span><span class="ca-history-group-hide">Hide days</span><span class="ca-history-group-arrow" aria-hidden="true">⌄</span></span></summary>';
     page+='<div class="ca-history-week-body">';
     for(const day of week.days)page+=dayMarkup(day);
@@ -895,8 +904,8 @@ function renderReview(){
  page+='<div class="ca-panel"><div class="ca-review-chart-head"><h3 class="ca-card-heading">Recorded time</h3><div class="ca-review-group" role="group" aria-label="Group recorded time"><button type="button" data-ca-review-group="category" aria-pressed="'+(state.reviewGrouping==='category')+'">Category</button><button type="button" data-ca-review-group="activity" aria-pressed="'+(state.reviewGrouping==='activity')+'">Activity</button></div></div>';
  if(!top.length)page+='<div class="ca-empty">No finished activity time in this period. Your historical data remains available under All.</div>';
  else {
-  page+='<div class="ca-donut-area"><div class="ca-donut" role="img" aria-label="'+htmlEscape('Finished recorded time '+durationLabel(sum))+'" style="background:conic-gradient('+parts.join(',')+')"><div class="ca-donut-inner"><strong>'+durationLabel(sum)+'</strong><small>Finished</small></div></div><div class="ca-legend">';
-  const legend=(item,i)=>'<button type="button" class="ca-legend-row" data-ca-review-drill="'+htmlEscape(item[0])+'" aria-label="Review '+htmlEscape(item[0]+', '+durationLabel(item[1])+', '+Math.round(item[1]*100/(sum||1))+' percent')+'"><span class="ca-legend-label"><i class="ca-dot" style="background:'+color(item[0],i)+'"></i><span>'+htmlEscape(item[0])+'</span></span><b>'+htmlEscape(durationLabel(item[1]))+' · '+Math.round(item[1]*100/(sum||1))+'%</b></button>';
+  page+='<div class="ca-donut-area"><div class="ca-donut" role="img" aria-label="'+htmlEscape('Finished recorded time '+durationLabel(sum))+'" style="background:conic-gradient('+parts.join(',')+')"><div class="ca-donut-inner"><strong>'+htmlEscape(durationLabel(sum))+'</strong><small>Finished</small></div></div><div class="ca-legend">';
+  const legend=(item,i)=>{const duration=durationLabel(item[1]),share=categoryShare(item[1],sum);return '<button type="button" class="ca-legend-row" data-ca-review-drill="'+htmlEscape(item[0])+'" aria-label="'+htmlEscape('Review '+item[0]+', '+duration+', '+share)+'"><span class="ca-legend-label"><i class="ca-dot" style="background:'+color(item[0],i)+'"></i><span>'+htmlEscape(item[0])+'</span></span><b>'+htmlEscape(duration+' · '+share)+'</b></button>'};
   top.slice(0,5).forEach((item,i)=>{page+=legend(item,i)});
   if(top.length>5)page+='<details class="ca-review-more" '+(moreOpen?'open':'')+'><summary><span class="ca-review-show">Show</span><span class="ca-review-hide">Hide</span> '+(top.length-5)+' more</summary>'+top.slice(5).map((item,i)=>legend(item,i+5)).join('')+'</details>';
   page+='</div></div>';
@@ -926,7 +935,7 @@ function renderReview(){
  const max=Math.max(1,...days.map(x=>x.ms));
  if(days.some(x=>x.ms>0)){
   page+='<div class="ca-bars" aria-label="Time by day">';
-  for(const item of days)page+='<div class="ca-bar '+(item.ms?'':'ca-zero')+'" style="height:'+(item.ms?Math.max(3,Math.round(item.ms/max*100)):0)+'%" title="'+htmlEscape(item.key)+' · '+durationLabel(item.ms)+'"><span>'+htmlEscape(item.label)+'</span></div>';
+  for(const item of days)page+='<div class="ca-bar '+(item.ms?'':'ca-zero')+'" style="height:'+(item.ms?Math.max(3,Math.round(item.ms/max*100)):0)+'%" title="'+htmlEscape(item.key+' · '+durationLabel(item.ms))+'"><span>'+htmlEscape(item.label)+'</span></div>';
   const chartScope=state.reviewPeriod==='week'?'This week through today':state.reviewPeriod==='month'?'Latest '+count+' days of this month':state.reviewPeriod==='all'?'Latest '+count+' days':'Today';
   page+='</div><div class="ca-chart-caption">'+chartScope+' · total recorded time from saved finished activities; simultaneous activities may overlap.</div>';
  }else page+='<div class="ca-empty">No completed activity time found for the displayed days.</div>';
@@ -934,7 +943,7 @@ function renderReview(){
  page+='<div class="ca-panel ca-distraction-band"><div><b>△ &nbsp; Distraction review</b><p>'+htmlEscape(stats.distraction)+'</p></div><button type="button" class="ca-soft-button" data-ca-sheet="distraction">Review ›</button></div>';
  if(activities.length){
   page+='<div class="ca-panel ca-insights-panel"><h3 class="ca-card-heading">Your activity insights</h3><div class="ca-insight-row"><span class="ca-insight-icon">✓</span><span><strong>'+htmlEscape(activities[0][0])+'</strong> is your most tracked finished activity in this period.</span></div>';
-  page+='<div class="ca-insight-row"><span class="ca-insight-icon">✓</span><span>'+sessionCount+' finished session'+(sessionCount===1?'':'s')+' · '+durationLabel(recordedMs)+' recorded.</span></div></div>';
+  page+='<div class="ca-insight-row"><span class="ca-insight-icon">✓</span><span>'+sessionCount+' finished session'+(sessionCount===1?'':'s')+' · '+htmlEscape(durationLabel(recordedMs))+' recorded.</span></div></div>';
  }
  target.innerHTML=page;target.dataset.caSignature=signature;state.lastReview=Date.now();
 }
@@ -1628,7 +1637,7 @@ function sheet(type,id,dayKey){
   const unique=new Set(records.filter(x=>x.id).map(x=>x.id));
   const sessions=unique.size||records.length,total=records.reduce((n,x)=>n+(x.rawDurationMs??durationMs(x.duration)),0);
   let content='<div class="ca-focus-hero"><div class="ca-focus-icon">△</div><h3>Understand your distractions</h3><p>Review confirmed interruptions without treating unlogged time as distraction.</p></div>';
-  content+='<div class="ca-distraction-stats"><div><b>'+sessions+'</b><span>Finished sessions</span></div><div><b>'+durationLabel(total)+'</b><span>Recorded time</span></div></div>';
+  content+='<div class="ca-distraction-stats"><div><b>'+sessions+'</b><span>Finished sessions</span></div><div><b>'+htmlEscape(durationLabel(total))+'</b><span>Recorded time</span></div></div>';
   content+='<h3 class="ca-distraction-title">Active distractions</h3>';
   if(active.length){content+='<div class="ca-distraction-list">';for(const s of active)content+='<button type="button" class="ca-distraction-row" data-ca-sheet="activity" data-ca-id="'+htmlEscape(s.id)+'"><span><b>'+htmlEscape(s.name)+'</b><small>'+htmlEscape(s.status==='paused'?'Paused':'Running')+'</small></span><strong>Review ›</strong></button>';content+='</div>'}
   else content+='<div class="ca-empty">No active distraction timers.</div>';

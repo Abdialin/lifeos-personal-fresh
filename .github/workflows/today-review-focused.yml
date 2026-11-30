@@ -16,7 +16,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
-      - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
+      - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-daily-review-precision.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: node tests/today-review-categories.cjs
@@ -29,3 +29,4 @@ jobs:
             docs/design/today/current/v1-review-activity-identity-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-daily-summary-compact-*.png
+            docs/design/track/current/v1-short-category-*.png
