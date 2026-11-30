@@ -4,7 +4,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSActivityAnalyticsV253=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
 const DAY=86400000,MIN=60000;
-const excluded=s=>!s||!!s.seedBatch||s.notes==='Synthetic Preview test record'||['development-starter','assumed-demo','imported-example'].includes(s.source);
+const excluded=s=>!s||!!(s.seedBatch||s.assumed||s.isExample||s.developmentExample)||s.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(s.source);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 function category(s){
  const direct=(String(s?.activityDetailsV252?.category||'').trim()||String(s?.category||'').trim()).toLowerCase();
@@ -16,7 +16,9 @@ function category(s){
  if(resolved){
   const id=labels[String(resolved.group||'').toLowerCase()];
   if(id&&id!=='other')return id;
-  if(resolved.reason!=='unmatched')return 'other';
+  // The shared classifier deliberately leaves unmatched or ambiguous names
+  // for review. Do not reclassify them using a second vocabulary here.
+  return 'other';
  }
  if(s?.activityType==='distraction')return 'distraction';
  return root.LifeOSActivityIntelligenceV251?.match?.(s?.name)?.id||'other';

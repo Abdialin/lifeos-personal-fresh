@@ -19,6 +19,8 @@ jobs:
       - run: node tests/plan-overview-model.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
       - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
+      - run: node tests/insights-other-review-model.cjs
+      - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
       - run: node test_stage76_activation.cjs
       - run: node tests/today-manual-commitment.cjs
       - run: node tests/activity-identity-safety.cjs
@@ -70,3 +72,4 @@ jobs:
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png
             docs/design/insights/current/v1-plan-confirmations-*.png
+            docs/design/insights/current/v1-other-review-*.png

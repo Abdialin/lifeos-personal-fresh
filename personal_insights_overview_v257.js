@@ -6,15 +6,17 @@
 const DAY=86400000, MIN=60000;
 const sample=x=>!!x?.seedBatch||['development-starter','assumed-demo','imported-example'].includes(x?.source);
 const money=x=>Math.round(x*10)/10;
-const fmt=ms=>{const m=Math.round(Math.max(0,ms)/MIN);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const fmt=ms=>{if(ms>0&&ms<MIN)return ms<1000?'<1s':Math.round(ms/1000)===60?'1m':Math.round(ms/1000)+'s';const m=Math.round(Math.max(0,ms)/MIN);return m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0')+'m':'')};
 function rangeSummary(workspace,days=7,at=Date.now(),engine=root.LifeOSActivityAnalyticsV253){
  if(![7,14,30].includes(days))throw Error('Select 7, 14 or 30 days.');
- const catalog=root.LifeOSActivityIntelligenceV251?.catalog||[];
+ const source=root.LifeOSActivityIntelligenceV251?.catalog,unavailable={available:false,days,all:[],totalMs:null,top:[],categories:null};
+ if(!Array.isArray(source)||!source.length||typeof engine?.calculate!=='function'||typeof root.lifeosActivityClassification!=='function')return unavailable;
+ const catalog=source.some(item=>item.id==='other')?source:[...source,{id:'other',title:'Other / review'}];
  const out=[];
- for(const c of catalog){const result=engine?.calculate?.(workspace,c.id,days,at);if(result&&result.sessions)out.push({id:c.id,title:c.title,count:result.sessions,ms:result.trackedMs,activeDays:result.activeDays,detailsCoverage:result.detailsCoverage})}
+ try{for(const c of catalog){const result=engine.calculate(workspace,c.id,days,at);if(!result||!Number.isFinite(result.sessions)||result.sessions<0||!Number.isFinite(result.trackedMs)||result.trackedMs<0)return unavailable;if(result.sessions)out.push({id:c.id,title:c.title,count:result.sessions,ms:result.trackedMs,activeDays:result.activeDays,detailsCoverage:result.detailsCoverage})}}catch(_){return unavailable}
  out.sort((a,b)=>b.ms-a.ms);
  const totalMs=out.reduce((sum,v)=>sum+v.ms,0);
- return {days,all:out,totalMs,top:out.slice(0,5),categories:out.length};
+ return {available:true,days,all:out,totalMs,top:out.slice(0,5),categories:out.length};
 }
 function goalsSummary(workspace,engine=root.LifeOSGoalEvidenceV175){
  const rows=engine?.rows?.(workspace);
@@ -55,6 +57,7 @@ function planSummary(workspace,days=7,at=Date.now(),analytics=root.LifeOSUnified
 }
 function recommendation(report,goals,plan){
  const result=[];
+ if(report.available===false)result.push({tone:'warning',title:'Category insights unavailable',body:'Category totals could not be calculated. Your records are unchanged.'});
  if(plan.conflicts)result.push({tone:'warning',title:'Plan overlap needs review',body:plan.conflicts+' upcoming plans are involved in a time conflict. Review before changing any plans.'});
  if(plan.confirmationUnavailable)result.push({tone:'warning',title:'Plan confirmations unavailable',body:'Some saved plan links or confirmations could not be verified. Your records are unchanged.'});
  else if(plan.unverified)result.push({tone:'neutral',title:'Confirm planned activities',body:plan.unverified+' past plans need confirmation. Their outcome is unknown; they are not assumed missed.'});
@@ -74,25 +77,30 @@ function mount(){
  header.append(h,period);panel.append(header);
  const note=doc.createElement('p');note.className='lo257-sub';note.textContent='Recorded activities, verified plans and your existing goals—kept separate.';panel.append(note);
  const stats=doc.createElement('div');stats.className='lo257-stats';panel.append(stats);
- const mix=doc.createElement('section');mix.className='lo257-section';mix.append(document.createElement('h3'));mix.querySelector('h3').textContent='Where your tracked time went';panel.append(mix);
+ const mix=doc.createElement('section');mix.className='lo257-section';mix.id='lo257-category-list';mix.append(document.createElement('h3'));mix.querySelector('h3').textContent='Where your tracked time went';panel.append(mix);
  const goal=doc.createElement('section');goal.className='lo257-section';goal.append(doc.createElement('h3'));goal.querySelector('h3').textContent='Goals · progress against targets';
  const goalNote=doc.createElement('p');goalNote.className='lo257-sub';goalNote.textContent='Each goal uses its existing configured measurement period, independently of the activity filter above.';goal.append(goalNote);panel.append(goal);
  const advice=doc.createElement('section');advice.className='lo257-section';advice.append(doc.createElement('h3'));advice.querySelector('h3').textContent='Worth reviewing';panel.append(advice);
- const foot=doc.createElement('p');foot.className='lo257-foot';foot.textContent='Category time is summed across activities and may overlap. Unknown time is never classified as distraction. Goal comparisons use the existing goal-evidence rules.';panel.append(foot);
+ const foot=doc.createElement('p');foot.className='lo257-foot';foot.textContent='Finished category time may overlap; records with supported example flags are excluded. Track History opens all time and may include examples. Unknown time is never classified as distraction. Goal comparisons use the existing goal-evidence rules.';panel.append(foot);
  const create=(tag,cls,content)=>{const el=doc.createElement(tag);el.className=cls;if(content!==undefined)el.textContent=content;return el};
+ const openCategory=id=>{if(id==='other'){if(!root.lifeosTrackOpenCategoryHistory?.('Other / review')){const message=create('p','lo257-empty','Track History is unavailable. Your records are unchanged.');mix.append(message)}return}root.dispatchEvent(new CustomEvent('lifeos-v257-open-category',{detail:{id}}))};
+ let allCategories=false;
  function statistic(label,value){const box=create('div','lo257-stat');box.append(create('strong','',value),create('span','',label));stats.append(box)}
  function paint(){
   const w=root.lifeosReadOnlyWorkspace?.();if(!w)return;
   const days=Number(period.value),data=rangeSummary(w,days),goals=goalsSummary(w),plans=planSummary(w,days);
-  stats.replaceChildren();statistic('Tracked category time',fmt(data.totalMs));statistic('Active categories',String(data.categories));statistic('Verified past plans',plans.confirmationUnavailable?'Unavailable':plans.confirmed+' / '+plans.past);
+  stats.replaceChildren();statistic('Finished category time',data.available?fmt(data.totalMs):'Unavailable');statistic('Active categories',data.available?String(data.categories):'Unavailable');statistic('Verified past plans',plans.confirmationUnavailable?'Unavailable':plans.confirmed+' / '+plans.past);
   [...mix.children].slice(1).forEach(e=>e.remove());[...goal.children].slice(2).forEach(e=>e.remove());[...advice.children].slice(1).forEach(e=>e.remove());
-  if(!data.top.length)mix.append(create('p','lo257-empty','No finished tracked sessions in this period.'));
-  for(const row of data.top){
+  if(!data.available)mix.append(create('p','lo257-empty','Category totals are unavailable. Your records are unchanged.'));
+  else if(!data.top.length)mix.append(create('p','lo257-empty','No finished tracked sessions in this period.'));
+  for(const row of (allCategories?data.all:data.top)){
    const b=create('button','lo257-mix-row');b.type='button';
    b.append(create('span','lo257-label',row.title));
    const rail=create('span','lo257-rail'),fill=create('span','lo257-fill');fill.style.width=(data.top[0].ms?Math.round(row.ms/data.top[0].ms*100):0)+'%';rail.append(fill);b.append(rail,create('strong','lo257-value',fmt(row.ms)));
-   b.onclick=()=>root.dispatchEvent(new CustomEvent('lifeos-v257-open-category',{detail:{id:row.id}}));mix.append(b);
+   if(row.id==='other')b.setAttribute('aria-label','Review Other / review in Track History, '+fmt(row.ms));
+   b.onclick=()=>openCategory(row.id);mix.append(b);
   }
+  if(data.all.length>data.top.length){const button=create('button','lo257-inline-link',allCategories?'Show fewer categories':'Show '+(data.all.length-data.top.length)+' more categories');button.type='button';button.dataset.lo257Categories='';button.setAttribute('aria-controls',mix.id);button.setAttribute('aria-expanded',String(allCategories));button.onclick=()=>{allCategories=!allCategories;paint();mix.querySelector('[data-lo257-categories]')?.focus({preventScroll:true})};mix.append(button)}
   if(!goals.available)goal.append(create('p','lo257-empty',goals.reason));
   else if(!goals.rows.length)goal.append(create('p','lo257-empty','No measurable goals configured yet.'));
   for(const row of goals.rows.slice(0,5)){
@@ -105,7 +113,7 @@ function mount(){
   if(!next.length)advice.append(create('p','lo257-empty','Nothing needs immediate review based on the available records.'));
   for(const item of next){
    const card=create('div','lo257-recommendation');card.append(create('strong','',item.title),create('p','',item.body));
-   if(item.category){const button=create('button','lo257-inline-link','Review '+item.title.replace('Improve ','').replace(' insights',''));button.type='button';button.onclick=()=>root.dispatchEvent(new CustomEvent('lifeos-v257-open-category',{detail:{id:item.category}}));card.append(button)}
+   if(item.category){const button=create('button','lo257-inline-link','Review '+item.title.replace('Improve ','').replace(' insights',''));button.type='button';button.onclick=()=>openCategory(item.category);card.append(button)}
    advice.append(card);
   }
  }

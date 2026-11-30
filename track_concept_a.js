@@ -514,6 +514,13 @@ function chooseTab(name){
  if(name==='live')renderLive();
  shell.scrollIntoView({block:'start',behavior:'auto'});
 }
+// Open the existing History filters without changing any activity records.
+window.lifeosTrackOpenCategoryHistory=function(category){
+ if(!shell||typeof category!=='string'||!category.trim())return false;
+ const nav=document.querySelector('#lifeosNavigation [data-view="tracking"]');if(!nav)return false;
+ nav.click();if(document.body.dataset.lifeosView!=='tracking')return false;
+ state.historyPeriod='all';state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory=category;state.historyActivity='';state.historyOrder='newest';state.query='';chooseTab('history');return true;
+};
 function liveIcon(name){
  const paths={pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',finish:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',break:'<path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Zm12 1h2a3 3 0 0 1 0 6h-2M4 21h13"/>',details:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'};
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.details)+'</svg>';

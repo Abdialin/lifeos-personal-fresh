@@ -10,9 +10,9 @@ html.lo254-ui .lo257-stat{padding:11px 8px;border-radius:11px;background:#1e3b51
 html.lo254-ui .lo257-stat strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(15px,4vw,22px);overflow-wrap:anywhere}
 html.lo254-ui .lo257-stat span{display:block;color:#abc8d8;font-size:11px;line-height:1.3;margin-top:3px}
 html.lo254-ui .lo257-section{margin-top:16px;padding-top:12px;border-top:1px solid #36566d}
-html.lo254-ui .lo257-mix-row{display:grid;grid-template-columns:minmax(86px,1.15fr) 1.3fr auto;gap:8px;align-items:center;width:100%;padding:10px 7px;background:#1a344a;border:0;border-radius:9px;color:#edfaff;text-align:left;margin:6px 0;min-height:42px}
+html.lo254-ui .lo257-mix-row{display:grid;grid-template-columns:minmax(86px,1.15fr) 1.3fr auto;gap:8px;align-items:center;width:100%;padding:10px 7px;background:#1a344a;border:0;border-radius:9px;color:#edfaff;text-align:left;margin:6px 0;min-height:44px}
 html.lo254-ui .lo257-mix-row:focus-visible{outline:2px solid #8ee2d7;outline-offset:2px}
-html.lo254-ui .lo257-label{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.lo254-ui .lo257-label{font-size:12px;min-width:0;overflow-wrap:anywhere}
 html.lo254-ui .lo257-rail{height:9px;border-radius:6px;background:#365269;overflow:hidden}
 html.lo254-ui .lo257-fill{display:block;height:100%;background:#72d8c9;border-radius:6px}
 html.lo254-ui .lo257-value{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -26,8 +26,23 @@ html.lo254-ui .lo257-goal small{font-size:11px;color:#9ab5c5}
 html.lo254-ui .lo257-recommendation{background:#19364b;border-left:3px solid #84d7ca;padding:10px 12px;border-radius:5px 10px 10px 5px;margin:8px 0}
 html.lo254-ui .lo257-recommendation strong{font-size:13px}
 html.lo254-ui .lo257-recommendation p,html.lo254-ui .lo257-empty{font-size:12px;color:#b3cbda;line-height:1.45;margin:5px 0}
-html.lo254-ui .lo257-inline-link{background:transparent;border:0;color:#9ff1db;min-height:42px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;font-size:12px}
+html.lo254-ui .lo257-inline-link{background:transparent;border:0;color:#9ff1db;min-height:44px;text-decoration:underline;text-underline-offset:3px;padding:8px 0;font-size:12px}
+html.lo254-ui .lo257-inline-link:focus-visible{outline:2px solid #8ee2d7;outline-offset:2px;border-radius:4px}
 html.lo254-ui .lo257-foot{font-size:11px;color:#a2c0d1;line-height:1.4;margin:16px 0 0}
+/* The secondary report must not inherit dark page text on dark cards when
+   the global shell switches to light mode. */
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights{background:#fff;border-color:#b7d4cf;color:#183b38}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(h2,h3,strong){color:#183b38}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(.lo257-sub,.lo257-empty,.lo257-recommendation p,.lo257-foot,.lo257-goal small){color:#42645e}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(.lo257-stat,.lo257-mix-row){background:#e7f2ef;color:#183b38}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights .lo257-stat span{color:#42645e}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(.lo257-section,.lo257-goal){border-color:#c8ddd9}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(.lo257-rail,.lo257-goal-rail){background:#b9d0ca}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(.lo257-fill,.lo257-goal-fill){background:#087d69}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights .lo257-goal-head span{color:#285c52}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights .lo257-recommendation{background:#e8f5f0;border-color:#087d69}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights .lo257-inline-link{color:#075e50}
+html[data-lifeos-theme="light"].lo254-ui #lo257-insights :is(.lo257-inline-link,.lo257-mix-row):focus-visible{outline-color:#087d69}
 @media(max-width:400px){
  html.lo254-ui #lo257-insights{padding:12px}
  html.lo254-ui .lo257-stats{grid-template-columns:repeat(2,minmax(0,1fr))}

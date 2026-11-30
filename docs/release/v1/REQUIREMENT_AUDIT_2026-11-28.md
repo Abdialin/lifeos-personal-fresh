@@ -152,4 +152,8 @@ Targeted local visual and browser evidence: recorded and planned map blocks use 
 
 ### Insights plan confirmation evidence
 
-Targeted local model and browser checks now align the detailed Insights verified-plan count with Today and Plan for unique, conflicting, one-sided and explicitly reviewed links. If a needed validator is unavailable, the count is withheld. A synthetic [secondary-report capture](../../design/insights/current/v1-plan-confirmations-dark.png) independently exposes the still-open Other / review category omission; no subsection gate is passed on this evidence.
+Targeted local model and browser checks now align the detailed Insights verified-plan count with Today and Plan for unique, conflicting, one-sided and explicitly reviewed links. If a needed validator is unavailable, the count is withheld. A synthetic [earlier secondary-report capture](../../design/insights/current/v1-plan-confirmations-dark.png) independently exposed an Other / review omission, subsequently corrected locally; no subsection gate is passed on this evidence.
+
+### Insights Other / review integration
+
+Targeted local evidence: the secondary category report includes Other / review, honors the shared classification and explicit choices, excludes supported marked examples and shows unavailable evidence instead of a fabricated zero. A category disclosure reaches entries outside the first five and opens the all-time filtered Track History for individual correction; totals refresh after save. [Dark](../../design/insights/current/v1-other-review-dark.png) / [light](../../design/insights/current/v1-other-review-light.png) synthetic scrolled captures include a targeted light-contrast correction. Other Insights calculations, primary visual design and complete cross-section gates remain open.

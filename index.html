@@ -1598,7 +1598,7 @@ function lifeosActivityClassification(name,session){
  }
  if(session?.activityType==='distraction')return {group:'Distraction',reason:'explicit'};
  const sample=lifeosKnownPreviewSampleCategory(session);if(sample)return {group:sample,reason:'preview-sample'};
- if(session&&(session.seedBatch||['development-starter','assumed-demo'].includes(session.source)||/synthetic|example|test record/i.test(String(session.notes||''))))return {group:'Other / review',reason:'synthetic'};
+ if(session&&(session.seedBatch||session.assumed||session.isExample||session.developmentExample||['development-starter','development-seed','assumed-demo','imported-example'].includes(session.source)||/synthetic|example|test record/i.test(String(session.notes||''))))return {group:'Other / review',reason:'synthetic'};
  const n=String(name||'').trim();
  const rules=[
  ['Prayer',/\b(pray|prayed|praying|prayer|prayers|salah|salat|namaz|fajr|dhuhr|zuhr|asr|maghrib|isha|mosque|masjid)\b|bön/i],
