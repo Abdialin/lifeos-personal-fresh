@@ -37,6 +37,15 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
         };
         for (const theme of ['dark', 'light']) {
           if (theme === 'light') await root.locator('.ap-header button').click();
+          for(const size of [{width:320,height:600},{width:393,height:460},{width:412,height:780}]){
+            await page.setViewportSize(size);
+            for(let selected=0;selected<4;selected++){
+              await page.locator('#apTab'+selected).click();
+              const tabs=await list.locator('[role="tab"]').evaluateAll(nodes=>nodes.map(node=>{const s=getComputedStyle(node),r=node.getBoundingClientRect(),rail=getComputedStyle(node.closest('.ap-tabs')),lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),fg=lum(s.color),bg=lum(s.backgroundColor==='rgba(0, 0, 0, 0)'?rail.backgroundColor:s.backgroundColor);return {name:node.textContent,selected:node.getAttribute('aria-selected'),width:r.width,height:r.height,left:r.left,right:r.right,font:parseFloat(s.fontSize),radius:parseFloat(s.borderTopLeftRadius),clipped:node.scrollWidth>node.clientWidth+1||node.scrollHeight>node.clientHeight+1,contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)}}));
+              assert(tabs.length===4&&tabs.every((tab,i)=>tab.selected===String(i===selected)&&tab.width>=44&&tab.height>=44&&tab.left>=0&&tab.right<=size.width+1&&tab.font>=12&&tab.radius>=20&&!tab.clipped&&tab.contrast>=4.5),'Each selected and unselected Today tab remains readable and touch accessible: '+JSON.stringify({theme,size,selected,tabs}));
+            }
+          }
+          await page.setViewportSize({width:393,height:780});
           await page.locator('#apTab0').click(); await page.locator('#apTab0').focus(); await expectTab(0);
           await page.keyboard.press('ArrowRight'); await expectTab(1);
           await page.keyboard.press('ArrowRight'); await expectTab(2);
