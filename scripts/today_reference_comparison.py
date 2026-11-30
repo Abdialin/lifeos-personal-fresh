@@ -73,6 +73,7 @@ SECTIONS = {
     "review-takeaways": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-takeaways-dark.png", "v1-review-takeaways-light.png"),
     "review-inline-averages": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-inline-averages-dark.png", "v1-review-inline-averages-light.png"),
     "review-recorded-comparison": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-recorded-comparison-dark.png", "v1-review-recorded-comparison-light.png"),
+    "review-plan-link": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-plan-link-dark.png", "v1-review-plan-link-light.png"),
     "review-plan-duration": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-plan-duration-dark.png", "v1-review-plan-duration-light.png"),
     "timeline-compact": ("reference/Timeline.png", None, "v1-timeline-inline-dark.png", "v1-timeline-inline-light.png"),
     "activity-details": ("reference/Full_section_board.png", (159, 509, 391, 968), "v1-detail-date-dark.png", "v1-detail-date-light.png"),

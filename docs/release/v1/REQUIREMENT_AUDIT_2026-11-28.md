@@ -115,3 +115,7 @@ The four [summary boards](../../design/release-v1/07_Summary/) are supporting or
 ### Review recorded-category action
 
 Partial: a completed day can show a neutral comparison when at least three eligible previous recorded days and both raw-duration thresholds support it. The action states exclusions and uncertainty, opens Daily Summary, and refreshes after a Track History correction. Synthetic tests cover keyboard, themes, reduced heights, reload and unchanged unrelated records. The broader recommendation and visual requirements remain open.
+
+### Linked confirmed-plan evidence
+
+Targeted local implementation and synthetic browser verification: one finished session cannot confirm several plans, and conflicting, missing or duplicated activity references are flagged instead of guessed. A unique link and an independent explicit confirmation still count. Overview, Review and Daily Summary agree, including another day's competing plan. Browsing preserves the original records. Complete Today gates and native-device verification remain open.

@@ -224,3 +224,7 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 ### Additional Review evidence
 
 Review can now offer a neutral recorded-category comparison for a completed day when at least three eligible previous recorded days and both stated duration thresholds support it. It identifies excluded days, overlapping recorded time and unknown unlogged time, and opens the existing Daily Summary without changing records. The [scrolled synthetic comparison](../../design/today/current/v1-comparison-review-recorded-comparison.png) is additional evidence, not a state depicted in the supplied board; Review's full visual, function and browser gates remain partial.
+
+### Confirmed-plan link safety
+
+A synthetic fixture reproduced two plans both being counted as confirmed from one finished activity. Overview, Review and Daily Summary now count a linked activity only when its saved plan and session references identify each other unambiguously; separately confirmed plan statuses retain their existing meaning. Review exposes conflicting or missing links, and Daily Summary includes the limitation in its visible, shared and aggregate-exported information. Synthetic browser tests cover both themes, reduced heights, cross-day competing plans, duplicate or additional sessions, explicit confirmation, reload and preserved records. The [exception-state comparison](../../design/today/current/v1-comparison-review-plan-link.png) is additional evidence, not a visual or full-subsection pass.
