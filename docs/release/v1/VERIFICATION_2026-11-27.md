@@ -20,6 +20,8 @@ No mockup percentages or claims of success have been substituted for missing rec
 
 ## Later isolated verification
 
+The [focused workflow on `140d66c`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46432062483) passed the new routine-day focus-stability test. Its separate [non-gating historical diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46432096304) returned to **6 failures and 21 errors**; one run cannot prove the earlier intermittent focus failure resolved. A later mobile tab-spacing change passed local tab keyboard, Today populated, Timeline label/legend, Agenda and Review checks. [Five-item](../../design/today/current/v1-comparison-timeline-viewport-393.png) and [denser](../../design/today/current/v1-comparison-timeline-tabs.png) browser comparisons show the different viewport outcomes; visual and native gates remain open.
+
 A new midnight assertion reproduced an unhelpful “No unlogged interval detected” message in the Review action area when no day time had elapsed. The local correction says “No elapsed time yet.” The synthetic 23/24/25-hour boundary, overnight timer, first-second, short-gap, Review action and V250 tests passed; GitHub and native-device verification of this follow-up remain pending.
 
 After the recurring routine-focus failure, a targeted local fixture reproduced removal of the clicked My Life day control. Updating the selected day in place and skipping unchanged refreshes passes the new node-identity and focus checks, the existing My Life navigation tests, cross-section integrity and twelve isolated historical reruns. Changed synthetic evidence still updates. This is a possible explanation, not proof of the full-suite intermittent; the follow-up GitHub diagnostic is required.
