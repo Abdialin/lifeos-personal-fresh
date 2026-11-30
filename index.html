@@ -6410,7 +6410,7 @@ function wrapTimelineName(value,width,fontFamily,fontSize=12){
  }
  return best?.lines||null;
 }
-let period=null,timelineDayAt=null,agendaDayAt=null,part=([3,0,1,2][Math.floor(new Date().getHours()/6)]),day=0,selected='',free=true,agendaAllCommitments=false,agendaAllRoutines=false,reviewCategoriesOpen=false,dailySummaryOpen=false,missingTimeOpen=false,dailySummaryHelpOpen=false,dailySummaryReturn='[data-ap-summary-open]',dailySummaryExport=null,dailySummarySharing=false,last='',lastTimelineScale=null,lastCheckpoint,goalDependency='',renderedGoalDependency=null,goalCount=0,goalReaderReady=false,averageDependency='',renderedAverageDependency=null,habitMessage='',routineMessage='',routineMessageOk=false,taskMessage='',taskMessageOk=false,snapshot;
+let period=null,timelineDayAt=null,agendaDayAt=null,part=([3,0,1,2][Math.floor(new Date().getHours()/6)]),day=0,selected='',free=true,agendaAllCommitments=false,agendaAllRoutines=false,reviewCategoriesOpen=false,dailySummaryOpen=false,missingTimeOpen=false,analysisOpen=false,analysisView='time',dailySummaryHelpOpen=false,dailySummaryReturn='[data-ap-summary-open]',dailySummaryExport=null,dailySummarySharing=false,last='',lastTimelineScale=null,lastCheckpoint,goalDependency='',renderedGoalDependency=null,goalCount=0,goalReaderReady=false,averageDependency='',renderedAverageDependency=null,habitMessage='',routineMessage='',routineMessageOk=false,taskMessage='',taskMessageOk=false,snapshot;
 let finishFeedback='',startPlanFeedback='';
 const feedbackMarkup=(id,message)=>message?'<div class="ap-v1-feedback-wrap"><p id="'+id+'" class="ap-v1-live-feedback" role="status" tabindex="-1">'+esc(message)+'</p><button type="button" data-ap-feedback-dismiss="'+id+'" aria-label="Dismiss warning">×</button></div>':'';
 const agendaDateAnnouncement=document.createElement('span');agendaDateAnnouncement.className='ap-v1-sr-only';agendaDateAnnouncement.id='apAgendaDateAnnouncement';agendaDateAnnouncement.setAttribute('role','status');agendaDateAnnouncement.setAttribute('aria-live','polite');root.append(agendaDateAnnouncement);
@@ -6529,7 +6529,7 @@ function render(force=false){
   // The daily comparison reads classifications from earlier recorded days as
   // well as the selected day. A past category correction must refresh it even
   // when today's intervals and their durations have not changed.
-  try{checkpointWorkspace=readerReady?window.lifeosReadOnlyWorkspace():{};const goals=Array.isArray(checkpointWorkspace.goals)?checkpointWorkspace.goals:[];goalCount=goals.length;goalDependency=JSON.stringify(goals.length?[goals,checkpointWorkspace.sessions,checkpointWorkspace.workouts,checkpointWorkspace.meals,checkpointWorkspace.personalLogs]:[goals]);const sessions=Array.isArray(checkpointWorkspace.sessions)?checkpointWorkspace.sessions:[],plans=Array.isArray(checkpointWorkspace.schedule)?checkpointWorkspace.schedule:[];averageDependency=JSON.stringify([sessions.map(x=>[x?.id,x?.name,x?.activity,x?.label,x?.category,x?.activityDetailsV252?.category,x?.activityType,x?.status,x?.startAt,x?.start,x?.startedAt,x?.endAt,x?.end,x?.endedAt,x?.segments,x?.plannedId,x?.seedBatch,x?.assumed,x?.isExample,x?.developmentExample,x?.source,x?.notes==='Synthetic Preview test record',/synthetic|example|test record/i.test(String(x?.notes||''))]),plans.map(x=>[x?.id,x?.sessionId,x?.status,x?.startAt,x?.endAt,x?.category,x?.activityDetailsV252?.category,x?.activityType,x?.seedBatch,x?.assumed,x?.isExample,x?.developmentExample,x?.source,x?.notes==='Synthetic Preview test record',/synthetic|example|test record/i.test(String(x?.notes||''))])])}catch(error){goalCount=1;goalDependency='unavailable';averageDependency='unavailable';console.warn('Weekly evidence unavailable',error)}
+  try{checkpointWorkspace=readerReady?window.lifeosReadOnlyWorkspace():{};const goals=Array.isArray(checkpointWorkspace.goals)?checkpointWorkspace.goals:[];goalCount=goals.length;goalDependency=JSON.stringify(goals.length?[goals,checkpointWorkspace.sessions,checkpointWorkspace.workouts,checkpointWorkspace.meals,checkpointWorkspace.personalLogs]:[goals]);const sessions=Array.isArray(checkpointWorkspace.sessions)?checkpointWorkspace.sessions:[],plans=Array.isArray(checkpointWorkspace.schedule)?checkpointWorkspace.schedule:[];averageDependency=JSON.stringify([sessions.map(x=>[x?.id,x?.name,x?.activity,x?.label,x?.category,x?.activityDetailsV252?.category,x?.activityDetailsV252?.studyFocus,x?.activityDetails?.focusLevel,x?.activityType,x?.status,x?.startAt,x?.start,x?.startedAt,x?.endAt,x?.end,x?.endedAt,x?.segments,x?.plannedId,x?.seedBatch,x?.assumed,x?.isExample,x?.developmentExample,x?.source,x?.notes==='Synthetic Preview test record',/synthetic|example|test record/i.test(String(x?.notes||''))]),plans.map(x=>[x?.id,x?.sessionId,x?.status,x?.startAt,x?.endAt,x?.category,x?.activityDetailsV252?.category,x?.activityType,x?.seedBatch,x?.assumed,x?.isExample,x?.developmentExample,x?.source,x?.notes==='Synthetic Preview test record',/synthetic|example|test record/i.test(String(x?.notes||''))])])}catch(error){goalCount=1;goalDependency='unavailable';averageDependency='unavailable';console.warn('Weekly evidence unavailable',error)}
   lastCheckpoint=checkpoint;goalReaderReady=readerReady;
  }
  const goalEngine=window.LifeOSGoalEvidenceV175,engineReady=!!(goalEngine?.measure&&goalEngine?.monday&&goalEngine?.sample);
@@ -6892,7 +6892,7 @@ function render(force=false){
  const improveComparison=highlight?'<button type="button" class="ap-item ap-v250-item ap-v1-improve-action" data-ap-review-comparison><strong>'+esc('Compare '+highlight.name+' with recent recordings')+'</strong><small>'+esc(displayDuration(highlight.currentMs)+' recorded; '+displayDuration(highlight.averageMs)+' average over '+highlight.days+' previous days with recordings.'+(highlight.excludedDays?' '+highlight.excludedDays+' '+(highlight.excludedDays===1?'day was':'days were')+' excluded.':'')+' Difference ≥30m and ≥25%; category time may overlap, and unlogged time is unknown.')+'</small></button>':'';
  const reviewDate='<div class="ap-v1-review-date"><button type="button" data-ap-review-shift="-1" aria-label="Previous review day">‹</button><div class="ap-v1-date-select"><strong aria-hidden="true"><span class="ap-v1-date-icon">▦</span> '+esc(new Date(d.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</strong><input type="date" data-ap-review-date aria-label="Choose review date" value="'+new Date(d.start).toLocaleDateString('sv-SE')+'" max="'+todayKey+'"></div><button type="button" data-ap-review-shift="1" aria-label="Next review day" '+(timelineDayAt===null?'disabled':'')+'>›</button></div>';
  const reviewGaps='<section class="ap-card ap-v1-unlogged-card"><div class="ap-v1-section-heading"><h3>Unlogged intervals</h3><button type="button" class="ap-v1-missing-open" data-ap-missing-open aria-label="View all unlogged intervals">View all ›</button></div>'+(d.gaps.some(g=>repeatedRange(g.a,g.b))?repeatedClockNote:'')+long.map(gapItem).join('')+(shorterGaps.length?'<details><summary>Show '+shorterGaps.length+' shorter intervals</summary>'+shorterGaps.map(gapItem).join('')+'</details>':'')+(!d.gaps.length?item('No unlogged intervals',m.elapsed?'No elapsed unlogged intervals are shown for this date.':'No elapsed time yet.'):'')+'<small>Unlogged time is unknown, not automatically wasted.</small></section>';
- const standardReview='<h2 class="ap-v1-sr-only">Review your day</h2>'+reviewDate+reviewSummary+reviewDistribution+card('Key takeaways<span class="ap-v1-sr-only"> · Daily intelligence</span>','<div class="ap-v1-review-takeaways'+(longest?' ap-v1-has-gap-action':'')+(longest&&!pairs.length&&!earlier.length?' ap-v1-last-gap':'')+'">'+takeaways+'</div>'+(longest&&repeatedRange(longest.a,longest.b)?repeatedClockNote:''),'ap-now ap-v1-review-key')+card('Recording completeness','<div class="ap-row"><svg style="width:124px" viewBox="0 0 130 130"><circle cx="65" cy="65" r="49" fill="none" stroke="#d6ac62" stroke-width="12"/><circle cx="65" cy="65" r="49" fill="none" stroke="var(--ap-accent)" stroke-width="12" pathLength="100" stroke-dasharray="'+coverageArc+' '+(100-coverageArc)+'" transform="rotate(-90 65 65)"/><text x="65" y="65" text-anchor="middle" font-size="29" fill="currentColor">'+esc(coverageLabel)+'</text><text x="65" y="82" text-anchor="middle" font-size="10" fill="currentColor">Elapsed day</text></svg><div class="ap-review-metrics">'+metric(esc(displayDuration(m.unique)),'Unique tracked')+metric(esc(displayDuration(m.unlogged)),'Unlogged')+'</div></div>'+row('Full local day recorded',p+'%')+'<div class="ap-bar"><i style="width:'+p+'%"></i></div>')+reviewGaps+reviewAttention+card(timelineDayAt===null?'Improve tomorrow':'Review insights',improveRecording+improveOverlap+improveDuration+improveComparison+improvePlanning)+card('Explore further','<div class="ap-v250-shortcuts"><button type="button" class="ap-link" data-ap-summary-open>Daily summary →</button>'+reviewLink('Track averages','averages')+reviewLink('Duration limits','timer-limits')+reviewLink('Plan vs. reality','plan-compare')+reviewLink('Activity classification','classification')+'</div>'+inlineAverages+reviewRecorded);
+ const standardReview='<h2 class="ap-v1-sr-only">Review your day</h2>'+reviewDate+reviewSummary+reviewDistribution+card('Key takeaways<span class="ap-v1-sr-only"> · Daily intelligence</span>','<div class="ap-v1-review-takeaways'+(longest?' ap-v1-has-gap-action':'')+(longest&&!pairs.length&&!earlier.length?' ap-v1-last-gap':'')+'">'+takeaways+'</div>'+(longest&&repeatedRange(longest.a,longest.b)?repeatedClockNote:''),'ap-now ap-v1-review-key')+card('Recording completeness','<div class="ap-row"><svg style="width:124px" viewBox="0 0 130 130"><circle cx="65" cy="65" r="49" fill="none" stroke="#d6ac62" stroke-width="12"/><circle cx="65" cy="65" r="49" fill="none" stroke="var(--ap-accent)" stroke-width="12" pathLength="100" stroke-dasharray="'+coverageArc+' '+(100-coverageArc)+'" transform="rotate(-90 65 65)"/><text x="65" y="65" text-anchor="middle" font-size="29" fill="currentColor">'+esc(coverageLabel)+'</text><text x="65" y="82" text-anchor="middle" font-size="10" fill="currentColor">Elapsed day</text></svg><div class="ap-review-metrics">'+metric(esc(displayDuration(m.unique)),'Unique tracked')+metric(esc(displayDuration(m.unlogged)),'Unlogged')+'</div></div>'+row('Full local day recorded',p+'%')+'<div class="ap-bar"><i style="width:'+p+'%"></i></div>')+reviewGaps+reviewAttention+card(timelineDayAt===null?'Improve tomorrow':'Review insights',improveRecording+improveOverlap+improveDuration+improveComparison+improvePlanning)+card('Explore further','<div class="ap-v250-shortcuts"><button type="button" class="ap-link" data-ap-summary-open>Daily summary →</button><button type="button" class="ap-link" data-ap-analysis-open>Day analysis →</button>'+reviewLink('Track averages','averages')+reviewLink('Duration limits','timer-limits')+reviewLink('Plan vs. reality','plan-compare')+reviewLink('Activity classification','classification')+'</div>'+inlineAverages+reviewRecorded);
  let summaryView='';
  if(dailySummaryOpen){
   if(!comparison)comparison={status:'unavailable',reason:'Comparison data is unavailable.'};
@@ -6919,11 +6919,58 @@ function render(force=false){
   const gaps=d.gaps.map(g=>{const range=gapRange(g),duration=displayDuration(g.b-g.a),label='Log activity for unlogged interval '+range+', '+duration;return '<div class="ap-v1-missing-row"><span><strong>'+esc(range)+'</strong><small>('+esc(duration)+')</small></span><button type="button" data-ap-missing-gap data-ap-live-action="gap" data-ap-live-id="'+esc(g.a+':'+g.b)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"><span aria-hidden="true">+</span></button></div>'}).join('');
   missingView='<div class="ap-v1-daily-header"><button type="button" data-ap-missing-back aria-label="Back to Review">‹</button><h2 tabindex="-1" id="apMissingTimeHeading">Missing time</h2>'+badge+'</div>'+reviewDate+'<section class="ap-card ap-v1-missing-total"><h3>Unlogged time</h3><strong>'+esc(displayDuration(m.unlogged))+'</strong><small>'+esc(displayShare(m.unlogged,m.dayLength))+' of local day</small></section><section class="ap-v1-missing-list"><h3>Detected gaps ('+d.gaps.length+')</h3>'+(d.gaps.some(g=>repeatedRange(g.a,g.b))?repeatedClockNote:'')+(gaps?'<div class="ap-v1-missing-rows">'+gaps+'</div>':'<div class="ap-item"><strong>No unlogged intervals</strong><small>'+(m.elapsed?'No elapsed gaps on this date.':'No elapsed time yet.')+'</small></div>')+'</section><p class="ap-v1-missing-tip">Record activities you remember. Unlogged time stays unknown until you choose to record it.</p>';
  }
+ let analysisScreen='';
+ if(analysisOpen){
+  const badge=location.hostname==='lifeos-today-aplus-preview.onrender.com'?'<span class="ap-v1-daily-preview">Test Preview</span>':'';
+  const tabs=[['time','Time'],['focus','Focus'],['balance','Balance']].map(([key,label])=>'<button type="button" data-ap-analysis-tab="'+key+'" aria-pressed="'+(analysisView===key)+'">'+label+'</button>').join('');
+  const categoryRow=c=>'<button type="button" class="ap-v1-analysis-category" data-ap-analysis-category="'+esc(c.name)+'" aria-label="'+esc('Open '+c.name+' on the Timeline, '+displayDuration(c.durationMs)+', '+displayShare(c.durationMs,m.total)+' of recorded duration')+'"><i aria-hidden="true" style="background:'+(colors[c.name]||'#a6bcd0')+'"></i><span>'+esc(c.name)+'</span><strong>'+esc(displayDuration(c.durationMs))+' <small>('+esc(displayShare(c.durationMs,m.total))+')</small></strong></button>';
+  const categories=d.categories.map(categoryRow).join('');
+  let content='';
+  if(analysisView==='time'){
+   // The ring and bars use raw active-segment milliseconds. Concurrent
+   // activities are deliberately summed and are not unique elapsed time.
+   let offset=0,ring='<circle cx="90" cy="90" r="66" fill="none" stroke="var(--ap-analysis-empty)" stroke-width="22"/>';
+   for(const c of d.categories){const share=c.durationMs/m.total*100;ring+='<circle cx="90" cy="90" r="66" fill="none" stroke="'+(colors[c.name]||'#a6bcd0')+'" stroke-width="22" pathLength="100" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 90 90)"/>';offset+=share}
+   const hours=[];
+   // Elapsed-hour intervals naturally represent 23/25-hour days and the
+   // half-hour DST changes used by zones such as Lord Howe.
+   for(let a=d.start;a<d.end;a+=3600000){
+    const b=Math.min(a+3600000,d.end),groups=new Map();
+    for(const x of d.recorded){const ms=Math.min(x.b,b)-Math.max(x.a,a);if(ms>0)groups.set(x.category,(groups.get(x.category)||0)+ms)}
+    const total=[...groups.values()].reduce((sum,value)=>sum+value,0),range=displayRange(a,b),label=b===d.end?range.slice(0,range.indexOf('–')+1)+'24:00':range;
+    hours.push({a,b,groups,total,label});
+   }
+   const max=Math.max(1,...hours.map(hour=>hour.total));
+   const bars=hours.map((hour,i)=>{const segments=[...hour.groups].map(([name,ms])=>'<i style="height:'+(ms/max*100)+'%;background:'+(colors[name]||'#a6bcd0')+'"></i>').join(''),tick=i%4===0?'<span'+(i===0?' class="ap-v1-analysis-first"':i+4>=hours.length?' class="ap-v1-analysis-last"':'')+'>'+esc(clock(hour.a))+'</span>':'';return '<div class="ap-v1-analysis-hour" title="'+esc(hour.label+' · '+displayDuration(hour.total)+' recorded')+'"><div>'+segments+'</div>'+tick+'</div>'}).join('');
+   const hourRows=hours.map(hour=>'<div><span>'+esc(hour.label)+'</span><strong>'+esc(displayDuration(hour.total))+'</strong></div>').join('');
+   content='<div class="ap-v1-analysis-ring" role="img" aria-label="'+esc('Total recorded '+displayDuration(m.total)+'. Category shares include overlapping activities.')+'"><svg viewBox="0 0 180 180" aria-hidden="true">'+ring+'</svg><div><strong>'+esc(displayDuration(m.total))+'</strong><small>Recorded</small></div></div><div class="ap-v1-analysis-categories">'+(categories||'<p class="ap-v1-daily-note">No recorded activities on this date.</p>')+'</div><p class="ap-v1-daily-note">Category time includes overlaps; unique tracked '+esc(displayDuration(m.unique))+'.</p><section class="ap-v1-analysis-chart"><h3>Recorded through the day</h3><div class="ap-v1-analysis-bars" style="--ap-hours:'+hours.length+'" aria-hidden="true">'+bars+'</div><p class="ap-v1-daily-note">Elapsed-hour intervals · recorded time may overlap.</p>'+(hours.some(h=>repeatedRange(h.a,h.b))?repeatedClockNote:'')+'<details><summary>Show hourly data</summary><div class="ap-v1-analysis-hour-rows">'+hourRows+'</div></details></section>';
+  }else if(analysisView==='focus'){
+   const entries=new Map();let identityUnclear=false,evidenceUnavailable=typeof window.lifeosTodayActivityEvidence!=='function';
+   for(const interval of d.recorded){
+    const id=interval.id==null?'':String(interval.id);
+    if(!id.trim()||sessionIds.get(id)!==1){identityUnclear=true;continue}
+    if(evidenceUnavailable)continue;
+    const original=savedSessions.find(s=>s?.id!=null&&String(s.id)===id);let evidence=null;
+    try{evidence=window.lifeosTodayActivityEvidence(original,workspace)}catch(_){evidenceUnavailable=true;continue}
+    if(!evidence||typeof evidence!=='object'){evidenceUnavailable=true;continue}
+    if(!evidence?.focus)continue;
+    const entry=entries.get(id)||{id,name:interval.name,focus:evidence.focus,at:interval.a,duration:0};entry.duration+=interval.b-interval.a;entries.set(id,entry);
+   }
+   const rows=[...entries.values()].map(entry=>detail('<strong>'+esc(entry.name)+'</strong><small>'+esc(entry.focus)+' · '+esc(displayDuration(entry.duration))+' recorded on this date</small>','record',entry.id,entry.at)).join('');
+   content='<section class="ap-card ap-v1-analysis-facts"><h3>Saved focus levels</h3><p class="ap-v1-daily-note">Only focus levels explicitly saved with activities are shown. No overall focus score is inferred.</p>'+(rows||item(evidenceUnavailable?'Focus details unavailable':'No saved focus levels',evidenceUnavailable?'Focus details could not be verified. No records changed.':'No uniquely identifiable activity on this date has a saved focus level.'))+(identityUnclear?'<p class="ap-v1-daily-note">Some activity identifiers need review; their focus details are not included.</p>':'')+(evidenceUnavailable&&rows?'<p class="ap-v1-daily-note">Some focus details could not be verified.</p>':'')+'</section>';
+  }else{
+   content='<section class="ap-card ap-v1-analysis-facts"><h3>Recorded time across categories</h3><p class="ap-v1-daily-note">These are recorded durations, not a judgment or balance score. Unlogged time remains unknown.</p>'+row('Unique tracked',esc(displayDuration(m.unique)))+row('Total recorded',esc(displayDuration(m.total)))+row('Additional overlap',esc(displayDuration(m.overlap)))+row('Unlogged',esc(displayDuration(m.unlogged)))+'</section><div class="ap-v1-analysis-categories">'+(categories||'<p class="ap-v1-daily-note">No recorded activities on this date.</p>')+'</div><p class="ap-v1-daily-note">Category time includes overlaps.</p>';
+  }
+  const date=new Date(d.start),dateLong=date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),dateShort=date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  analysisScreen='<div class="ap-v1-daily-header"><button type="button" data-ap-analysis-back aria-label="Back to Review">‹</button><div class="ap-v1-analysis-title"><h2 tabindex="-1" id="apDayAnalysisHeading">Day analysis</h2><p class="ap-v1-analysis-date"><span aria-hidden="true">'+esc(dateShort)+'</span><span class="ap-v1-sr-only">'+esc(dateLong)+'</span></p></div>'+badge+'</div><div class="ap-v1-analysis-tabs" role="group" aria-label="Day analysis views">'+tabs+'</div>'+content;
+ }
+ root.classList.toggle('ap-v1-analysis',analysisOpen);
+ document.body.classList.toggle('ap-analysis-open',analysisOpen);
  root.classList.toggle('ap-v1-daily-summary',dailySummaryOpen);
  document.body.classList.toggle('ap-daily-summary-open',dailySummaryOpen);
  root.classList.toggle('ap-v1-missing-time',missingTimeOpen);
  document.body.classList.toggle('ap-missing-time-open',missingTimeOpen);
- set(3,missingTimeOpen?missingView:dailySummaryOpen?summaryView:standardReview);
+ set(3,analysisOpen?analysisScreen:missingTimeOpen?missingView:dailySummaryOpen?summaryView:standardReview);
  }
 }
 let todayFinishPending=false;
@@ -6973,6 +7020,11 @@ async function startPlanFromToday(id,revision){
 }
 root.addEventListener('click',async e=>{
  const dismiss=e.target.closest('[data-ap-feedback-dismiss]');if(dismiss){const id=dismiss.dataset.apFeedbackDismiss;if(id==='apTodayFinishFeedback')finishFeedback='';else if(id==='apTodayStartPlanFeedback')startPlanFeedback='';else return;dismiss.closest('.ap-v1-feedback-wrap')?.remove();const target=id==='apTodayFinishFeedback'?(root.querySelector('#apPage0 [data-ap-live-action="finish"]')||root.querySelector('#apTab0')):(root.querySelector('#apPage2 .ap-v1-next-actions summary')||root.querySelector('#apPage2 [data-ap-agenda-date]'));if(target?.getClientRects().length)target.focus({preventScroll:true});return}
+ const analysisStart=e.target.closest('[data-ap-analysis-open]'),analysisBack=e.target.closest('[data-ap-analysis-back]'),analysisTab=e.target.closest('[data-ap-analysis-tab]'),analysisCategory=e.target.closest('[data-ap-analysis-category]');
+ if(analysisStart){analysisOpen=true;analysisView='time';missingTimeOpen=false;dailySummaryOpen=false;render(true);window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>root.querySelector('[data-ap-analysis-back]')?.focus({preventScroll:true}));return}
+ if(analysisBack){analysisOpen=false;render(true);requestAnimationFrame(()=>{const button=root.querySelector('[data-ap-analysis-open]');if(button){button.focus({preventScroll:true});button.scrollIntoView({block:'center',behavior:'instant'})}});return}
+ if(analysisTab){analysisView=analysisTab.dataset.apAnalysisTab;render(true);return}
+ if(analysisCategory){selected=analysisCategory.dataset.apAnalysisCategory;analysisOpen=false;render(true);document.getElementById('apTab1')?.click();render(true);requestAnimationFrame(()=>root.querySelector('#apTab1')?.focus({preventScroll:true}));return}
  const missingOpen=e.target.closest('[data-ap-missing-open]'),missingBack=e.target.closest('[data-ap-missing-back]');
  if(missingOpen){dailySummaryOpen=false;missingTimeOpen=true;render(true);window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(()=>root.querySelector('[data-ap-missing-back]')?.focus({preventScroll:true}));return}
  if(missingBack){missingTimeOpen=false;render(true);requestAnimationFrame(()=>{const button=root.querySelector('[data-ap-missing-open]');if(button){button.focus({preventScroll:true});button.scrollIntoView({block:'center',behavior:'instant'})}});return}
@@ -7526,9 +7578,9 @@ body.ap-today #todayAPlus #apPage0 :is(button,summary):focus-visible{outline:2px
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view'],childList:true});
  window.addEventListener('resize',sync);window.addEventListener('scroll',queue,{passive:true});sync();
 })();</script><style id="today-v1-daily-summary">
-body.ap-today #todayAPlus:is(.ap-v1-daily-summary,.ap-v1-missing-time) > :is(.ap-header,.ap-tabs){display:none}
-body.ap-today:is(.ap-daily-summary-open,.ap-missing-time-open) header.top{display:none!important}
-body.ap-today #todayAPlus:is(.ap-v1-daily-summary,.ap-v1-missing-time) #apPage3{gap:8px}
+body.ap-today #todayAPlus:is(.ap-v1-daily-summary,.ap-v1-missing-time,.ap-v1-analysis) > :is(.ap-header,.ap-tabs){display:none}
+body.ap-today:is(.ap-daily-summary-open,.ap-missing-time-open,.ap-analysis-open) header.top{display:none!important}
+body.ap-today #todayAPlus:is(.ap-v1-daily-summary,.ap-v1-missing-time,.ap-v1-analysis) #apPage3{gap:8px}
 body.ap-today #todayAPlus .ap-v1-daily-header{display:flex;align-items:center;gap:9px;min-width:0}
 body.ap-today #todayAPlus .ap-v1-daily-header>button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid #397982;border-radius:50%;background:var(--ap-inset);color:var(--ap-accent);font-size:25px}
 body.ap-today #todayAPlus .ap-v1-daily-header h2{margin:0;min-width:0;font-size:22px;line-height:1.15}
@@ -7551,6 +7603,38 @@ body.ap-today #todayAPlus .ap-v1-missing-row button{display:grid;place-items:cen
 body.ap-today #todayAPlus.ap-light .ap-v1-missing-row button{color:#fff}
 body.ap-today #todayAPlus .ap-v1-missing-tip{margin:0;padding:10px;border:1px solid #397982;border-radius:10px;background:var(--ap-card);font-size:13px;line-height:1.4}
 body.ap-today #todayAPlus :is(.ap-v1-missing-open,.ap-v1-missing-row button):focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}
+body.ap-today #todayAPlus .ap-v1-analysis-title{display:grid;gap:2px;min-width:0}
+body.ap-today #todayAPlus .ap-v1-analysis-date{margin:0;color:var(--ap-muted);font-size:12px;line-height:1.2}
+body.ap-today #todayAPlus .ap-v1-analysis-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid #397982;border-radius:24px;background:var(--ap-card)}
+body.ap-today #todayAPlus .ap-v1-analysis-tabs button{min-width:0;min-height:44px;padding:4px 8px;border:0;border-radius:22px;background:transparent;color:inherit;font-size:14px;font-weight:700}
+body.ap-today #todayAPlus .ap-v1-analysis-tabs button[aria-pressed="true"]{background:var(--ap-accent);color:#062c25}
+body.ap-today #todayAPlus.ap-light .ap-v1-analysis-tabs button[aria-pressed="true"]{color:#fff}
+body.ap-today #todayAPlus .ap-v1-analysis-ring{--ap-analysis-empty:#355666;position:relative;width:210px;height:210px;max-width:100%;margin:0 auto}
+body.ap-today #todayAPlus.ap-light .ap-v1-analysis-ring{--ap-analysis-empty:#c5d8d5}
+body.ap-today #todayAPlus .ap-v1-analysis-ring svg{display:block;width:100%;height:100%}
+body.ap-today #todayAPlus .ap-v1-analysis-ring>div{position:absolute;inset:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+body.ap-today #todayAPlus .ap-v1-analysis-ring strong{max-width:100%;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+body.ap-today #todayAPlus .ap-v1-analysis-ring small{font-size:12px;color:var(--ap-muted)}
+body.ap-today #todayAPlus .ap-v1-analysis-categories{display:grid;gap:0}
+body.ap-today #todayAPlus .ap-v1-analysis-category{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px;width:100%;padding:3px 4px;border:0;border-bottom:1px solid #52657a44;background:transparent;color:inherit;text-align:left;font-size:14px}
+body.ap-today #todayAPlus .ap-v1-analysis-category i{width:11px;height:11px;border-radius:50%}
+body.ap-today #todayAPlus .ap-v1-analysis-category span{min-width:0;overflow-wrap:anywhere}
+body.ap-today #todayAPlus .ap-v1-analysis-category strong{text-align:right;font-size:14px}
+body.ap-today #todayAPlus .ap-v1-analysis-category small{font-size:12px;font-weight:400}
+body.ap-today #todayAPlus .ap-v1-analysis-chart{display:grid;gap:6px;min-width:0}
+body.ap-today #todayAPlus .ap-v1-analysis-chart h3,body.ap-today #todayAPlus .ap-v1-analysis-facts h3{margin:0;font-size:15px}
+body.ap-today #todayAPlus .ap-v1-analysis-bars{display:grid;grid-template-columns:repeat(var(--ap-hours),minmax(0,1fr));height:95px;padding-bottom:19px;border-bottom:1px solid #52657a66}
+body.ap-today #todayAPlus .ap-v1-analysis-hour{position:relative;min-width:0}
+body.ap-today #todayAPlus .ap-v1-analysis-hour>div{display:flex;flex-direction:column-reverse;justify-content:flex-start;height:100%;margin:0 1px}
+body.ap-today #todayAPlus .ap-v1-analysis-hour i{display:block;width:100%}
+body.ap-today #todayAPlus .ap-v1-analysis-hour>span{position:absolute;top:100%;left:50%;transform:translateX(-50%);color:var(--ap-muted);font-size:12px;white-space:nowrap}
+body.ap-today #todayAPlus .ap-v1-analysis-hour>span.ap-v1-analysis-first{left:0;transform:none}
+body.ap-today #todayAPlus .ap-v1-analysis-hour>span.ap-v1-analysis-last{left:auto;right:0;transform:none}
+body.ap-today #todayAPlus .ap-v1-analysis-chart summary{display:flex;align-items:center;min-height:44px;color:var(--ap-accent);font-size:13px;cursor:pointer}
+body.ap-today #todayAPlus.ap-light .ap-v1-analysis-chart summary{color:#075e4f}
+body.ap-today #todayAPlus .ap-v1-analysis-hour-rows>div{display:flex;justify-content:space-between;gap:8px;min-height:32px;padding:6px;border-bottom:1px solid #52657a44;font-size:13px}
+body.ap-today #todayAPlus .ap-v1-analysis-facts{display:grid;gap:8px}
+body.ap-today #todayAPlus :is(.ap-v1-analysis-tabs button,.ap-v1-analysis-category,.ap-v1-analysis-chart summary):focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px;border-radius:6px}
 body.ap-today #todayAPlus .ap-v1-daily-metrics{padding:0;border:0;background:transparent}
 body.ap-today #todayAPlus .ap-v1-daily-note{margin:0;color:var(--ap-muted);font-size:13px;line-height:1.4}
 body.ap-today #todayAPlus .ap-v1-daily-note:empty{display:none}
