@@ -144,7 +144,7 @@ Targeted visual and browser evidence: Agenda reuses the existing Track glyph for
 
 ### Timeline category selection
 
-Targeted local evidence: an absent category selection is cleared after date changes or explicit Track History classification edits, while a valid selection remains active. Synthetic tests cover both themes, empty and populated days, saved correction and reload, and preservation of original segments and unrelated records. The [scrolled chart comparison](../../design/today/current/v1-comparison-timeline-filter-reset.png) documents an additional state not shown by the reference. Complete Timeline gates remain partial.
+Targeted local evidence: an absent category selection is cleared after date changes or explicit Track History classification edits, while a valid selection remains active. Synthetic tests cover both themes, empty and populated days, saved correction and reload, and preservation of original segments and unrelated records. The [scrolled chart comparison](../../design/today/current/v1-comparison-timeline-filter-reset.png) documents an additional state not shown by the reference. This targeted evidence alone did not pass a complete gate.
 
 ### Timeline category icons
 
@@ -157,3 +157,7 @@ Targeted local model and browser checks now align the detailed Insights verified
 ### Insights Other / review integration
 
 Targeted local evidence: the secondary category report includes Other / review, honors the shared classification and explicit choices, excludes supported marked examples and shows unavailable evidence instead of a fabricated zero. A category disclosure reaches entries outside the first five and opens the all-time filtered Track History for individual correction; totals refresh after save. [Dark](../../design/insights/current/v1-other-review-dark.png) / [light](../../design/insights/current/v1-other-review-light.png) synthetic scrolled captures include a targeted light-contrast correction. Other Insights calculations, primary visual design and complete cross-section gates remain open.
+
+### Timeline functional gate
+
+Passed on the local `af76160` revision after the selected Timeline requirements and synthetic interaction, gap-save, stale-boundary, overlap, precision, high-volume and clock-change regressions passed; the detailed test mapping is in the [acceptance matrix](SUBSECTION_ACCEPTANCE.md#timeline-functional-gate). The visual gate and broader integration/browser gate remain partial; Android and user acceptance remain unverified.
