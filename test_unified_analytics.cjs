@@ -15,4 +15,14 @@ x=A.summarize({sessions:[{status:'running',startAt:7*h}]},{start:6*h,end:11*h,no
 x=A.summarize({sessions:[{status:'finished',segments:[{start:8*h,end:12*h}]}]},{start:0,end:13*h,now});assert.equal(x.summedRecordedMs,2*h);
 x=A.summarize({schedule:[{startAt:11*h,endAt:12*h}]},{start:0,end:13*h,now});assert.equal(x.summedPlannedMs,h);
 x=A.summarize({sessions:[{status:'running',segments:[{start:11*h,end:null}]}]},{start:11*h,end:13*h,now});assert.equal(x.summedRecordedMs,0);
+const ambiguous={sessions:[
+ {id:'same',name:'First',status:'finished',segments:[{start:-h,end:h}]},
+ {id:'same',name:'Second',status:'paused',segments:[{start:h,end:2*h},{start:2.5*h,end:3.5*h}]},
+ {name:'Missing ID',status:'finished',segments:[{start:2*h,end:4*h}]}
+],schedule:[{id:'plan',startAt:0,endAt:h}]};
+const originalAmbiguous=JSON.stringify(ambiguous),plain=A.summarize(ambiguous,{start:0,end:3*h,now}),sourced=A.summarize(ambiguous,{start:0,end:3*h,now,includeSourceIndex:true});
+assert.deepEqual(sourced.recorded.map(row=>row.sourceIndex),[0,1,1,2],'Each clipped interval retains its actual input position even when IDs collide or are missing');
+assert.deepEqual({...sourced,recorded:sourced.recorded.map(({sourceIndex,...row})=>row)},plain,'Opt-in source association must not change intervals, planned data or raw-duration accounting');
+assert(plain.recorded.every(row=>!('sourceIndex' in row)),'Default analytics output remains unchanged');
+assert.equal(JSON.stringify(ambiguous),originalAmbiguous,'Source association is read-only');
 console.log('Unified Analytics regression: PASS');

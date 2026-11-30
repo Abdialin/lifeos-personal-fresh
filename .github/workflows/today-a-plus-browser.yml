@@ -28,6 +28,8 @@ jobs:
       - run: TODAY_ATTENTION_CAPTURE=1 node tests/today-review-attention.cjs
       - run: TODAY_REVIEW_GAP_STATES_CAPTURE=1 node tests/today-review-gap-states.cjs
       - run: node tests/activity-averages.cjs
+      - run: node test_unified_analytics.cjs
+      - run: node test_main_analytics_integration.cjs
       - run: node tests/today-v250-colors.cjs
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-category-stale.cjs

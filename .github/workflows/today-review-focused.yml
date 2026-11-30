@@ -15,6 +15,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - run: node test_unified_analytics.cjs
+      - run: node tests/activity-identity-safety.cjs
       - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-daily-review-precision.cjs

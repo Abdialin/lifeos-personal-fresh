@@ -36,10 +36,14 @@ function intersectionDuration(left,right){
  while(i<a.length&&j<b.length){total+=Math.max(0,Math.min(a[i].end,b[j].end)-Math.max(a[i].start,b[j].start));if(a[i].end<=b[j].end)i++;else j++;}
  return total;
 }
-function summarize(workspace,{start,end,now=Date.now()}={}){
+function summarize(workspace,{start,end,now=Date.now(),includeSourceIndex=false}={}){
  if(!good(start)||!good(end)||end<=start||!good(now))throw new RangeError('Invalid analytics time window');
  const clip=(x,limit=end)=>{const a=Math.max(x.start,start),b=Math.min(x.end,end,limit);return b>a?{...x,start:a,end:b}:null;};
- const recorded=(Array.isArray(workspace?.sessions)?workspace.sessions:[]).flatMap(s=>intervals(s,now)).map(x=>clip(x,now)).filter(Boolean);
+ // The optional source index lets a read-only consumer associate an interval
+ // with its actual input record, even when legacy identifiers are ambiguous.
+ // This position is valid only for this call, is not an identifier and must
+ // not be persisted. It is absent from the default public result.
+ const recorded=(Array.isArray(workspace?.sessions)?workspace.sessions:[]).flatMap((s,i)=>{const parts=intervals(s,now);return includeSourceIndex?parts.map(x=>({...x,sourceIndex:i})):parts}).map(x=>clip(x,now)).filter(Boolean);
  const planned=(Array.isArray(workspace?.schedule)?workspace.schedule:[]).flatMap(planIntervals).map(x=>clip(x)).filter(Boolean);
  const summedRecordedMs=recorded.reduce((n,x)=>n+x.end-x.start,0),uniqueRecordedMs=unionDuration(recorded);
  const summedPlannedMs=planned.reduce((n,x)=>n+x.end-x.start,0);

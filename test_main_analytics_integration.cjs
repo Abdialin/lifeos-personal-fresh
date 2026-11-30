@@ -3,7 +3,7 @@ const html=fs.readFileSync('index.html','utf8');
 const engine=require('./lifeos_unified_analytics.js');
 for(const name of ['intervalMetrics','analyticsIntervals','analyticsMetrics'])assert.equal((html.match(new RegExp('function '+name+'\\(','g'))||[]).length,1,name+' must exist once');
 assert.match(html,/function intervalMetrics\(t=now\(\)\).*?LifeOSUnifiedAnalytics\.summarize/);
-assert.match(html,/function analyticsIntervals\(start,end,at=now\(\)\).*?if\(at<=start\)return \[\]/);
+assert.match(html,/function analyticsIntervals\(start,end,at=now\(\),withSource=false\)\s*\{\s*if\(at<=start\)return \[\]/);
 assert.match(html,/function analyticsMetrics\(intervals\).*?LifeOSUnifiedAnalytics\.unionDuration/);
 assert.match(html,/id="personalProgressSummary"/);
 const t=Date.now(),h=3600000;

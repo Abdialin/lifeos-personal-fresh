@@ -28,7 +28,7 @@ const serve = route => {
   await page.goto(origin + '/');await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosTodayAPlusSnapshot && window.lifeosActivityIdentityIssue);
   assert.equal(await page.evaluate(() => window.lifeosActivityIdentityIssue('shared')), '');
   for (const id of ['', null, 0, 'missing']) assert(await page.evaluate(id => !!window.lifeosActivityIdentityIssue(id), id), 'Reject invalid identity ' + id);
-  const original = await saved();
+  const original = await saved(), originalMetrics = await page.evaluate(() => window.lifeosTodayAPlusSnapshot().metrics);
   await page.locator('#lifeosNavigation [data-view="tracking"]').click();await page.locator('[data-ca-tab="history"]').click();
   const day = page.locator('#caHistory details[data-ca-day="2026-11-26"]');if (!(await day.evaluate(node => node.open))) await day.locator('summary').click();
   assert.equal(await day.locator('[data-ca-sheet="record"][data-ca-id="shared"]').count(),1);
@@ -50,6 +50,7 @@ const serve = route => {
       const duration = {id:'shared',type:'finish'};window.dispatchEvent(new CustomEvent('lifeos-v78-duration-action',{detail:duration}));
       const deletion = {id:'shared',options:{}};window.dispatchEvent(new CustomEvent('lifeos-v270-delete-reviewed-activity',{detail:deletion}));
       window.__identityResults = {category:category.result,timer:timer.result,duration:duration.result,deletion:deletion.promise};
+      window.__identityResults.snapshot = window.lifeosTodayAPlusSnapshot();
       const history = document.querySelector('#caHistory [data-ca-sheet="record"][data-ca-id="shared"]');
       if (!history) throw new Error('Synthetic history control was not retained');
       history.click();window.__identityResults.history = document.getElementById('caDialogBody').textContent;
@@ -61,14 +62,17 @@ const serve = route => {
      }
      return originalRandom();
     }});
-    document.getElementById('pastName').value = 'Rejected synthetic collision';
+    document.getElementById('pastName').value = 'Gym';
     document.getElementById('pastStart').value = '2026-11-26T14:00';
     document.getElementById('pastEnd').value = '2026-11-26T14:30';
     document.getElementById('pastForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
     delete crypto.randomUUID;
    });
-   const bad = await page.evaluate(async () => { const r=window.__identityResults;return {actions:[r.category,r.timer,r.duration,await r.deletion],history:r.history,historyContrast:r.historyContrast} });
+   const bad = await page.evaluate(async () => { const r=window.__identityResults;return {actions:[r.category,r.timer,r.duration,await r.deletion],history:r.history,historyContrast:r.historyContrast,snapshot:r.snapshot} });
    assert(bad.actions.every(result => !result.ok && /identifier/i.test(result.message)), JSON.stringify(bad));assert(bad.history.includes('shares an identifier')&&!bad.history.includes('Original activity'),'Track History must not open the wrong record');assert(bad.historyContrast.every(value=>value>=4.5),'Track warning contrast: '+JSON.stringify({theme,bad}));
+   const originalInterval=bad.snapshot.recorded.find(row=>row.name==='Original activity'),newInterval=bad.snapshot.recorded.find(row=>row.name==='Gym');
+   assert.equal(originalInterval?.category,'Sleep');assert.equal(newInterval?.category,'Fitness','A colliding identifier must not borrow the other record’s explicit category');assert.equal(newInterval?.precision,'retrospective-approximate','A colliding identifier must not borrow the other record’s precision');assert(!('sourceIndex' in newInterval),'Internal source positions are not exposed in the Today snapshot');
+   assert.equal(bad.snapshot.categories.find(row=>row.name==='Sleep')?.durationMs,3600000);assert.equal(bad.snapshot.categories.find(row=>row.name==='Fitness')?.durationMs,1800000);assert.equal(bad.snapshot.metrics.total,originalMetrics.total+1800000);assert.equal(bad.snapshot.metrics.unique,originalMetrics.unique+1800000,'Correct classification does not change raw time accounting');
    assert.equal(await saved(), original, 'A rejected ID collision must preserve the original in-memory activity, other records and events');
    assert.equal(await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic')), beforeCheckpoint, 'The prior checkpoint is not replaced');
    const dialog = page.locator('#loCADialog');assert(await dialog.isVisible());assert((await dialog.innerText()).includes('shares an identifier'));assert(!(await dialog.innerText()).includes('Original activity'));
@@ -84,6 +88,8 @@ const serve = route => {
    await close();
   }
   assert.equal(alerts.length,2);assert(alerts.every(message=>message.includes('NOT saved')));
+  const unavailableSource=await page.evaluate(()=>{const engine=window.LifeOSUnifiedAnalytics;window.LifeOSUnifiedAnalytics={...engine,summarize(...args){const result=engine.summarize(...args);return {...result,recorded:result.recorded.map(({sourceIndex,...row})=>row)}}};try{window.lifeosTodayAPlusSnapshot();return 'unexpected success'}catch(error){return error.message}finally{window.LifeOSUnifiedAnalytics=engine}});
+  assert.equal(unavailableSource,'Interval source unavailable','An outdated engine without source association must fail closed rather than guess a classification');assert.equal(await saved(),original,'Checking an unavailable source must not alter activity records');
   // A regular explicit change after the rejected attempts must not checkpoint
   // an accidentally deleted original, and must survive reload.
   const correction = await page.evaluate(() => {const detail={id:'unique',fields:{category:'Nutrition'}};window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));return detail.result});assert(correction.ok,correction.message);
