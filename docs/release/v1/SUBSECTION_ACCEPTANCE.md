@@ -46,6 +46,8 @@ The [larger activity-details comparison](../../design/today/current/v1-compariso
 
 The subsequent [rounded activity-details](../../design/today/current/v1-comparison-activity-details-reference.png) and [gap-entry](../../design/today/current/v1-comparison-gap-entry-reference.png) captures align the date, tabs and primary actions more closely with the board. Additional safety context and some typography and proportions remain different. The visual gate remains partial.
 
+Gap entry now wraps long preceding and following activity names, verified in [dark](../../design/today/current/v1-gap-context-dark.png) and [light](../../design/today/current/v1-gap-context-light.png) synthetic views. The form grows and needs scrolling in this exceptional state; essential controls remain browser-reachable. This does not pass another gate.
+
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
