@@ -198,6 +198,8 @@ The Timeline's current-time line no longer intercepts activity selection. A synt
 
 ## Today
 
+The new five-item legend clearance assertion failed on the `fbce04d` GitHub runner because its font wrapped Unlogged below navigation. A local follow-up reduces inter-item spacing and retains the original clearance check plus fallback-font separation; the correction still requires a GitHub pass. Denser and narrow layouts remain scrollable, and no visual gate is passed.
+
 The tighter mobile Today tab rail retains tested 44-pixel, keyboard-accessible controls in both themes. The [five-item Timeline fixture](../../design/today/current/v1-comparison-timeline-viewport-393.png) now fits its entire legend above navigation at 393 × 780 and passes direct hit tests; [denser legends](../../design/today/current/v1-comparison-timeline-tabs.png) and narrower views still scroll. Full visual gates remain partial.
 
 The Review action area now distinguishes a day with zero elapsed time at midnight. Synthetic normal, 23-hour and 25-hour boundary tests and [dark](../../design/today/current/v1-midnight-advice-dark.png) / [light](../../design/today/current/v1-midnight-advice-light.png) browser captures cover this exception; the overall Review gates remain partial.
