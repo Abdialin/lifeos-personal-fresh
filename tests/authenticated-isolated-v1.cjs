@@ -335,6 +335,13 @@ async function main() {
     const moveConsent=page.getByRole('dialog',{name:'Move this activity?'});await moveConsent.waitFor({state:'visible'});await moveConsent.getByRole('button',{name:'Move activity'}).click();await page.getByRole('heading',{name:'Activity moved'}).waitFor({state:'visible'});await page.locator('#loCADialog [data-ca-close]').last().click();
     const afterMove=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),moved=afterMove.sessions.find(s=>s.id===moveRecord.id),movedStart=Date.parse('2026-11-26T14:30:00+01:00');assert.equal(moved.startAt,movedStart);assert.equal(moved.endAt,movedStart+30*60000);assert.deepEqual(afterMove.sessions.filter(s=>s.id!==moveRecord.id),beforeMove.sessions.filter(s=>s.id!==moveRecord.id));assert.deepEqual(afterMove.schedule,beforeMove.schedule);assert(afterMove.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt));
 
+    // The dedicated Missing Time view uses the same guarded save and sync
+    // path, with an independent synthetic gap and no changes to other rows.
+    await page.locator('#apTab3').click();await page.getByRole('button',{name:'View all unlogged intervals'}).click();await page.locator('#apMissingTimeHeading').waitFor({state:'visible'});
+    const beforeMissing=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot()),missingStart=Date.parse('2026-11-26T14:00:00+01:00'),missingEnd=missingStart+15*60000,missingGap=beforeMissing.gaps.find(g=>g.a<=missingStart&&g.b>=missingEnd);assert(missingGap,'The moved synthetic record leaves a gap for the Missing Time test');
+    await page.locator('[data-ap-missing-gap][data-ap-live-id="'+missingGap.a+':'+missingGap.b+'"]').click();await page.locator('#caPastName').fill('Synthetic missing time entry');await page.locator('#caGapStartTime').fill('14:00');await page.locator('#caGapEndTime').fill('14:15');await page.locator('[data-ca-save-past]').click();await page.getByText('Activity saved',{exact:true}).waitFor({state:'visible'});await page.locator('#loCADialog [data-ca-close]').last().click();
+    const afterMissing=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(afterMissing.metrics.unique-beforeMissing.metrics.unique,15*60000);assert.equal(beforeMissing.metrics.unlogged-afterMissing.metrics.unlogged,15*60000);assert.equal(afterMissing.recorded.filter(x=>x.name==='Synthetic missing time entry').length,1);await page.locator('[data-ap-missing-back]').click();await page.waitForFunction(()=>document.activeElement?.matches('[data-ap-missing-open]'));
+
     // A weekly preference is saved and synced without creating a plan or timer.
     await nav('dashboard');await page.locator('#apTab2').click();const beforePreference=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
     await page.getByRole('button',{name:'Manage routines'}).click();await page.locator('#caRoutineName').fill('Synthetic weekly reading');await page.locator('#caRoutineTime').fill('20:15');await page.locator('#caRoutineMinutes').fill('20');
@@ -384,11 +391,13 @@ async function main() {
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-unverified')?.planOutcomeAuditV1?.at(-1)?.action,'commitment-confirm','The explicit untracked outcome reaches the isolated server');
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category, 'Study', 'The explicit category reaches the isolated server');
+    assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic missing time entry').length,1,'The Missing Time record reaches the isolated server once');
     assert.equal(remote.data.sessions.find(x => x.id === moveRecord.id)?.startAt, movedStart, 'The confirmed move reaches the isolated server');
     assert(remote.data.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt),'The previous time remains in the synced audit');
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic missing time entry').length),1,'The Missing Time record survives reload');
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-unverified')?.planOutcomeAuditV1?.at(-1)?.action),'commitment-confirm','The manual outcome survives reload');
@@ -458,7 +467,7 @@ async function main() {
     assert.equal(realServer.revision, realBeforeReset.revision, 'The simulated reset must not modify the real temporary server');
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     await context.close();
-    console.log('PASS: disposable login, authenticated SQLite sync, six-section mobile navigation, themes, reload and empty-server safety');
+    console.log('PASS: disposable login, Missing Time save and authenticated SQLite sync, six-section navigation, themes, reload and empty-server safety');
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');
