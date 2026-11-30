@@ -37,7 +37,7 @@ jobs:
       - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
       - run: node tests/today-plan-link-direction.cjs
-      - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
+      - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
       - run: node tests/today-midnight-coverage.cjs
       - run: node tests/today-render-stability.cjs
@@ -69,6 +69,8 @@ jobs:
             docs/design/today/current/v1-comparison-review-plan-link.png
             docs/design/today/current/v1-review-unverified-link-*.png
             docs/design/today/current/v1-comparison-review-unverified-links.png
+            docs/design/today/current/v1-agenda-unverified-link-*.png
+            docs/design/today/current/v1-comparison-agenda-unverified-links.png
             docs/design/today/current/v1-overview-life-area-precision-*.png
             docs/design/today/current/v1-comparison-overview-life-area-precision.png
             docs/design/today/current/v1-agenda-short-time-*.png
