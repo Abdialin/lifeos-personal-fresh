@@ -169,7 +169,7 @@ Passed locally against the supplied details and add-activity board in both theme
 
 ### Overview functional implementation
 
-The Overview functional gate is passed locally for the specified clock, activity, time-accounting, day-part, commitment, task, progress and intelligence actions, with detailed evidence in the [acceptance matrix](SUBSECTION_ACCEPTANCE.md#overview-functional-gate). This does not pass its separate visual or broader integration/browser gates, and the previously intermittent scenario is not declared permanently resolved.
+The Overview functional gate is passed locally for the specified clock, activity, time-accounting, day-part, commitment, task, progress and intelligence actions, with detailed evidence in the [acceptance matrix](SUBSECTION_ACCEPTANCE.md#overview-functional-gate). The [browser integration gate](SUBSECTION_ACCEPTANCE.md#overview-browser-and-integration-gate) also passed locally after cross-section, persistence, accessibility and repeated navigation checks. Its separate visual gate remains partial, and the precise cause of the earlier intermittent scenario is not declared permanently resolved.
 
 ### Agenda routine glyphs
 

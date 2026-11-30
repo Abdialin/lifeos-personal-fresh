@@ -18,6 +18,23 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
   const unchanged=await original.evaluate(node=>node.isConnected&&node===document.querySelector('#apPage0 [data-ap-live-action="pause"]'));const afterReturn=await page.evaluate(()=>({checkpoint:localStorage.getItem('lifeos-v4-stage21-atomic'),engineReady:!!window.LifeOSGoalEvidenceV175?.measure,clock:document.getElementById('apClock')?.textContent}));
   assert.equal(unchanged,true,'Read-only return to Today must not replace an unchanged activity control: '+JSON.stringify({checkpointChanged:initial.checkpoint!==afterReturn.checkpoint,engineBefore:initial.engineReady,engineAfter:afterReturn.engineReady,clockBefore:initial.clock,clockAfter:afterReturn.clock}));
   assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Read-only navigation must not change records');
+  // Exercise the original intermittent null-bounding-box scenario repeatedly
+  // after real cross-section navigation, without waiting for the control itself.
+  for(const theme of ['dark','light']){
+   if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
+   for(const size of [{width:360,height:650},{width:393,height:780}]){
+    await page.setViewportSize(size);
+    for(const view of ['tracking','schedule','goals','analytics','life']){
+     const pause=await page.locator('#apPage0 [data-ap-live-action="pause"]').elementHandle();
+     await page.locator('#lifeosNavigation [data-view="'+view+'"]').click();await page.waitForFunction(expected=>document.body.dataset.lifeosView===expected,view);
+     await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');await page.locator('#apPage0').waitFor({state:'visible'});
+     const rect=await page.locator('#apPage0 [data-ap-live-action="pause"]').boundingBox();
+     assert(rect&&rect.width>=44&&rect.height>=44,'The unchanged pause control has a usable bounding box immediately after navigation: '+JSON.stringify({theme,size,view,rect}));
+     await page.waitForTimeout(220);assert(await pause.evaluate(node=>node.isConnected&&node===document.querySelector('#apPage0 [data-ap-live-action="pause"]')),'A delayed read-only return must not replace the control: '+JSON.stringify({theme,size,view}));
+    }
+   }
+  }
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Repeated navigation and theme changes preserve all records');
   // Simulate bookkeeping-only checkpoint changes without changing the in-memory
   // synthetic workspace. Restore the exact checkpoint before any actual save.
   await page.evaluate(()=>{const key='lifeos-v4-stage21-atomic';window.__checkpointBeforeMeta=localStorage.getItem(key);const parsed=window.__checkpointBeforeMeta?JSON.parse(window.__checkpointBeforeMeta):{};parsed.__syntheticMetadataOnly='changed';localStorage.setItem(key,JSON.stringify(parsed))});await page.waitForTimeout(1200);
