@@ -98,11 +98,33 @@ function mount(){
   const bottom=nav&&getComputedStyle(nav).position==='fixed'?Math.min(viewportBottom,nav.getBoundingClientRect().top):viewportBottom;
   // The floating clock shows today's portion. For overnight activities keep
   // it visible, since the in-page clock shows a different full duration.
-  const visible=!!(rect&&rect.width>0&&rect.height>0&&rect.top>=visibleTop&&rect.bottom<=bottom&&String(shownId)===String(current)&&Array.isArray(segments)&&segments.length&&!priorDay);
+  const matching=!!(rect&&rect.width>0&&rect.height>0&&String(shownId)===String(current)&&Array.isArray(segments)&&segments.length&&!priorDay);
+  let visible=matching&&rect.top>=visibleTop&&rect.bottom<=bottom;
+  // At the top of Today the sticky row itself pushes the inline clock down.
+  // On a short viewport it can prevent that clock from fitting, even though
+  // the clock fits once this duplicate row is removed. Only predict this at
+  // scroll zero, where removing an earlier in-flow row cannot change scroll
+  // anchoring; scrolled positions keep the conservative direct check.
+  if(!visible&&matching&&stickyToday&&Math.abs(root.scrollY)<1&&(box.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_FOLLOWING)){
+   const flow=box.getBoundingClientRect().height+(parseFloat(timerStyle.marginTop)||0)+(parseFloat(timerStyle.marginBottom)||0);
+   visible=rect.top-flow>=top&&rect.bottom-flow<=bottom;
+  }
   box.classList.toggle('lo86-inline-visible',visible);
   if(!visible)measureTimerHeight();
  }
  function queueInlineVisibility(){if(!visibilityFrame)visibilityFrame=root.requestAnimationFrame(updateInlineVisibility)}
+ // Today can replace its inline clock as data or a selected section changes
+ // without a scroll event. Re-evaluate only when a relevant clock container or
+ // panel is replaced; ordinary clock text updates do not need another pass.
+ const todayRoot=document.getElementById('todayAPlus');
+ if(todayRoot&&root.MutationObserver){
+  const selector='.ap-v1-live-row,#apTimelineLiveDetails,#apAgendaLiveDetails,#apReviewLiveDetails';
+  const includesClock=node=>node.nodeType===1&&(node.matches(selector)||!!node.querySelector(selector));
+  new root.MutationObserver(records=>{
+   if(document.body.dataset.lifeosView!=='dashboard')return;
+   if(records.some(record=>record.type==='attributes'?record.target.matches('.ap-page'):[...record.addedNodes,...record.removedNodes].some(includesClock)))queueInlineVisibility();
+  }).observe(todayRoot,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ }
  function elapsed(s,now){return root.LifeOSTimerFocusV77?.duration?.(s,now)||0}
  function dayDuration(s,now){
  const d=new Date(now);d.setHours(0,0,0,0);const midnight=d.getTime();

@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+The Today sticky timer now notices a redrawn matching inline clock without needing another scroll. At scroll zero on a short viewport, it accounts for the space its own in-flow row would free before hiding. Synthetic checks cover the four Today tabs, both themes, small heights, unchanged records, and the existing different/overnight timer fallback. This is a targeted fix, not a complete Today acceptance pass or native verification.
+
 Synthetic linked sessions marked by `development-seed` or the Preview test-record note previously counted as real plan-confirmation evidence in Today and Plan Overview while Insights excluded them. Today, Plan, Insights and the Review export now agree for the tested example markers and retain explicitly confirmed plans. The records are not modified; this targeted integration fix does not complete the broader Review gate.
 
 Updated synthetic [Overview](../../design/today/current/v1-comparison-quiet-header-overview.png), [Timeline](../../design/today/current/v1-comparison-quiet-header-timeline.png), [Agenda](../../design/today/current/v1-comparison-quiet-header-agenda.png) and [Review](../../design/today/current/v1-comparison-quiet-header-review.png) comparisons show quieter global controls and compact Agenda row actions. Existing controls and their separate touch targets remain. Layout and content differences still prevent complete visual acceptance.

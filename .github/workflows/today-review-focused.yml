@@ -26,6 +26,7 @@ jobs:
       - run: TODAY_HABIT_IDENTITY_CAPTURE=1 node tests/today-habit-evidence-identity.cjs
       - run: node tests/today-review-inline-gap.cjs
       - run: TODAY_PLAN_EXAMPLES_CAPTURE=1 node tests/today-plan-example-confirmations.cjs
+      - run: TODAY_TIMER_REDRAW_CAPTURE=1 node tests/today-timer-inline-redraw.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -40,6 +41,7 @@ jobs:
             docs/design/today/current/v1-habit-source-identity-*.png
             docs/design/today/current/v1-plan-example-confirmations-*.png
             docs/design/today/current/v1-review-inline-timer-diagnostic-*.png
+            docs/design/today/current/v1-inline-redraw-*.png
             docs/design/today/current/v1-quiet-header-*.png
             docs/design/today/current/v1-comparison-quiet-header-*.png
             docs/design/today/current/v1-reference-icons-*.png
