@@ -1,7 +1,7 @@
 name: Today review focused verification
 on:
   push:
-    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127]
+    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: TODAY_WORK_LABEL_CAPTURE=1 TODAY_OVERVIEW_ENTRY_DENSITY_CAPTURE=1 TODAY_TIMELINE_PERIOD_TYPE_CAPTURE=1 TODAY_ACCEPTANCE_CURRENT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_CONTRAST_CAPTURE=1 TODAY_MARKER_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: node tests/today-timeline-periods.cjs
+      - run: node tests/activity-averages.cjs
+      - run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
+      - run: TODAY_REVIEW_LABEL_CAPTURE=1 node tests/today-review-shortcuts.cjs
       - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
       - run: TODAY_COMPACT_LIVE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
       - run: node tests/today-v250-volume.cjs
@@ -104,6 +107,8 @@ jobs:
         with:
           name: today-review-focused-screenshots
           path: |
+            docs/design/today/current/v1-review-unreadable-averages-*.png
+            docs/design/today/current/v1-review-shortcut-label-*.png
             docs/design/today/current/v1-current-20261201-*.png
             docs/design/today/current/v1-comparison-current-20261201-*.png
             docs/design/today/current/v1-timeline-period-type-*.png

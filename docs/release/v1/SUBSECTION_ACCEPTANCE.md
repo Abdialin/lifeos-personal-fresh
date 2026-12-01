@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The isolated candidate's [Review shortcut and uncertain-average evidence](../../design/today/current/v1-review-shortcut-evidence.md) records both themes, the targeted workflow and earlier failed fixture attempts. Its corrections do not pass another complete gate. The standard five workflows passed on verification commit `28f6c122c41e98a38dd47cf9aa70a0554ea3729d`; full candidate regression and cache-key verification remain outstanding.
+
 The [Timeline period comparison](../../design/today/current/v1-comparison-timeline-period-type.png) uses 12-pixel labels and retains the five separate period controls and proportional map. The tested browser states do not resolve the dense legend and other reference differences; the visual gate remains Partial.
 
 The populated [Overview comparison](../../design/today/current/v1-comparison-overview-entry-density.png) now keeps its existing Quick Actions entry above browser navigation at tested 390–412 × 780 widths while retaining its full target. “Commitments” stays on one line in tested fallback fonts. The inline shortcuts and other reference details still differ, so the Overview visual gate remains Partial.

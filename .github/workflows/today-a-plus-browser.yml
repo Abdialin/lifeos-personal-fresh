@@ -1,7 +1,7 @@
 name: Today A+ browser verification
 on:
   push:
-    branches: [today-a-plus-rebuild]
+    branches: [today-a-plus-rebuild, codex/today-average-review-20261201]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +33,7 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
       - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
       - run: node tests/activity-averages.cjs
+      - run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
       - run: node test_unified_analytics.cjs
       - run: node test_main_analytics_integration.cjs
       - run: node tests/today-v250-colors.cjs
@@ -227,6 +228,7 @@ jobs:
         with:
           name: today-a-plus-mobile-screenshots
           path: |
+            docs/design/today/current/v1-review-unreadable-averages-*.png
             docs/design/today/current/v1-current-20261201-*.png
             docs/design/today/current/v1-comparison-current-20261201-*.png
             docs/design/today/current/v1-timeline-period-type-*.png
