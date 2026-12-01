@@ -7030,8 +7030,8 @@ function render(force=false){
  const mini='<svg viewBox="0 0 320 '+(34*timelineScale)+'" aria-label="24-hour overview"><rect y="'+(4*timelineScale)+'" width="320" height="'+(12*timelineScale)+'" rx="4" fill="#304155"/>'+d.gaps.map(g=>'<rect data-ap-mini-gap x="'+pos(g.a)+'" y="'+(4*timelineScale)+'" width="'+(pos(g.b)-pos(g.a))+'" height="'+(12*timelineScale)+'" fill="#765224" stroke="#d6ac62" stroke-width="1" stroke-dasharray="2 1"/>').join('')+d.recorded.map(g=>'<rect x="'+pos(g.a)+'" y="'+(4*timelineScale)+'" width="'+(pos(g.b)-pos(g.a))+'" height="'+(12*timelineScale)+'" fill="'+(colors[g.category]||'#a6bcd0')+'"/>').join('')+'<rect x="'+pos(left)+'" y="'+(2*timelineScale)+'" width="'+(pos(right)-pos(left))+'" height="'+(16*timelineScale)+'" rx="3" fill="none" stroke="currentColor"/>'+(timelineDayAt===null?'<line x1="'+pos(d.at)+'" x2="'+pos(d.at)+'" y1="0" y2="'+(20*timelineScale)+'" stroke="#d6ac62" stroke-width="2"/>':'')+bounds.map((v,i)=>'<text x="'+Math.max(4,Math.min(316,pos(v)))+'" y="'+(30*timelineScale)+'" font-size="'+(12*timelineScale)+'" fill="currentColor" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+String(i*6).padStart(2,'0')+'</text>').join('')+'</svg>';
  // Scale every interval by the same elapsed-time factor in both map sizes.
  // Intervals too short to label remain available in the accessible list.
- const mapHeight=(timelineMapExpanded?360:192)*timelineScale,mapTop=27*timelineScale,labelFontSize=12*timelineScale;
- let svg='<svg class="ap-v1-timeline-map" tabindex="-1" aria-label="'+(timelineMapExpanded?'Expanded':'Compact')+' daily time map" viewBox="0 0 320 '+(mapHeight+36*timelineScale)+'"><text x="22" y="'+(15*timelineScale)+'" fill="currentColor" font-size="'+labelFontSize+'" text-anchor="middle">Time</text><text x="120" y="'+(15*timelineScale)+'" fill="currentColor" font-size="'+labelFontSize+'" text-anchor="middle">ACTUAL</text><text x="255" y="'+(15*timelineScale)+'" fill="currentColor" font-size="'+labelFontSize+'" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="'+mapTop+'" width="145" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/><rect x="201" y="'+mapTop+'" width="109" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/>';
+ const mapHeight=(timelineMapExpanded?360:192)*timelineScale,mapTop=27*timelineScale,labelFontSize=12*timelineScale,actualLaneWidth=152,actualContentWidth=actualLaneWidth-6;
+ let svg='<svg class="ap-v1-timeline-map" tabindex="-1" aria-label="'+(timelineMapExpanded?'Expanded':'Compact')+' daily time map" viewBox="0 0 320 '+(mapHeight+36*timelineScale)+'"><text x="22" y="'+(15*timelineScale)+'" fill="currentColor" font-size="'+labelFontSize+'" text-anchor="middle">Time</text><text x="124" y="'+(15*timelineScale)+'" fill="currentColor" font-size="'+labelFontSize+'" text-anchor="middle">ACTUAL</text><text x="255" y="'+(15*timelineScale)+'" fill="currentColor" font-size="'+labelFontSize+'" text-anchor="middle">PLANNED</text><rect data-ap-map-lane="actual" x="48" y="'+mapTop+'" width="'+actualLaneWidth+'" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/><rect x="201" y="'+mapTop+'" width="109" height="'+mapHeight+'" rx="5" fill="var(--ap-inset)"/>';
  const timelineFont=getComputedStyle(root).fontFamily;
  const tickSet=new Set([right]);for(let t=left;t<right;t+=3600000){tickSet.add(t);const twin=clockTwin(t);if(twin!==null&&twin>=left&&twin<=right)tickSet.add(twin)}const ticks=[...tickSet].sort((a,b)=>a-b);
  // Repeated or half-hour clock changes can put two real ticks closer than a
@@ -7064,13 +7064,13 @@ function render(force=false){
   }
   svg+='</g>';
  }
- d.gaps.forEach(g=>block('Unlogged',g.a,g.b,51,139,'#d6ac62',.7,'gap',g.a+':'+g.b));
+ d.gaps.forEach(g=>block('Unlogged',g.a,g.b,51,actualContentWidth,'#d6ac62',.7,'gap',g.a+':'+g.b));
  const savedPlansForIcons=new Map((workspace.schedule||[]).filter(uniquePlan).map(plan=>[String(plan.id),plan]));
  function lanesFor(items,planned){
   const groups=[];for(const x of items){const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;let g=groups[groups.length-1];if(!g||a>=g.end){g={end:b,items:[]};groups.push(g)}g.end=Math.max(g.end,b);g.items.push({x,a,b})}
   for(const g of groups){
    const lanes=[],assigned=[];for(const item of g.items){let i=lanes.findIndex(v=>v<=item.a);if(i<0)i=lanes.length;lanes[i]=item.b;assigned.push([item,i])}
-   const origin=planned?205:51,available=planned?101:139,widths=Array(lanes.length).fill(available/lanes.length);
+   const origin=planned?205:51,available=planned?101:actualContentWidth,widths=Array(lanes.length).fill(available/lanes.length);
    // When two simple labels both fit, share spare horizontal room between
    // lanes without squeezing either touch target or changing elapsed time.
    if(lanes.length===2&&timelineTextContext){

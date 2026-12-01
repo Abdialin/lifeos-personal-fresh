@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+On `d470d07`, the full and focused GitHub workflows failed a reference-shaped overlapping-label check in a wider fallback font. A local reproduction found that both names needed slightly more horizontal room. The follow-up gives the actual lane seven more SVG units within the existing map, preserves a separate planned lane and retains the strict label assertion. The [current comparison](../../design/today/current/v1-comparison-timeline-lane-wide.png) shows both themes. The full Timeline visual gate remains Partial pending fresh verification and the other documented discrepancies.
+
+
 A shared planned-duration evidence check now rejects a plan referenced by multiple activities before it reaches Overview, activity details or Review. Independent valid links and saved focus remain available; the original activities and plans are unchanged. The synthetic [Overview](../../design/today/current/v1-shared-plan-evidence-overview-dark.png) and [Review](../../design/today/current/v1-shared-plan-evidence-review-dark.png) show the tested case. This targeted safety correction does not pass a new complete development gate.
 
 

@@ -1,5 +1,8 @@
 # Development status
 
+GitHub's wider fallback font reproduced a truncated overlapping name on `d470d07`, causing two workflow failures. The follow-up expands the recorded lane within the existing map rather than shrinking text, and keeps the separate planned lane and original proportional time scale. [Current comparison](design/today/current/v1-comparison-timeline-lane-wide.png). Fresh GitHub checks are required; the Timeline visual gate remains Partial.
+
+
 A reproduced ambiguity in planned-duration evidence is now guarded by the shared plan-link index. If more than one activity references the same plan, Overview and activity details no longer display an assumed plan duration and Review does not choose that comparison; independently valid links remain available. Synthetic [Overview](design/today/current/v1-shared-plan-evidence-overview-dark.png) and [Review](design/today/current/v1-shared-plan-evidence-review-dark.png) browser captures document the tested case. Original records remain unchanged; this does not pass a new complete Today gate.
 
 

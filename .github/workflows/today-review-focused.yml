@@ -6,6 +6,25 @@ on:
 permissions:
   contents: read
 jobs:
+  timeline-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: node tests/today-timeline-lanes.cjs
+      - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: today-targeted-reference-evidence
+          path: |
+            docs/design/today/current/v1-timeline-lane-wide-*.png
+            docs/design/today/current/v1-shared-plan-evidence-*.png
   review:
     runs-on: ubuntu-latest
     steps:
@@ -98,7 +117,7 @@ jobs:
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
-      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
       - run: node tests/today-timeline-lanes.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
@@ -231,6 +250,8 @@ jobs:
             docs/design/today/current/v1-comparison-timeline-zoom.png
             docs/design/today/current/v1-timeline-balanced-*.png
             docs/design/today/current/v1-comparison-timeline-balanced.png
+            docs/design/today/current/v1-timeline-lane-wide-*.png
+            docs/design/today/current/v1-comparison-timeline-lane-wide.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png

@@ -1,5 +1,8 @@
 # Today V1 visual comparison
 
+The [current 393-pixel comparison](current/v1-comparison-timeline-lane-wide.png) follows the GitHub fallback-font failure. In the synthetic [dark](current/v1-timeline-lane-wide-fallback-dark.png) and [light](current/v1-timeline-lane-wide-fallback-light.png) DejaVu captures, both overlapping names now fit without changing the map’s elapsed-time scale. The planned lane remains separate. Short compact blocks, the header and legend still differ from the supplied image; this is not full visual acceptance.
+
+
 The [393-pixel Timeline comparison](current/v1-comparison-timeline-balanced.png) now shows the full University and Business names in the supplied reference-shaped two-way overlap. Both lanes remain separate and time geometry is unchanged. Wider fonts can still need truncation and the full item list; 20- and 25-minute names remain hidden in the compact map. Header, legend and other visual differences remain, so the visual gate is Partial.
 
 

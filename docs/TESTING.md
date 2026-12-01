@@ -1,5 +1,8 @@
 # Testing and evidence
 
+The [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46660931110) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46660931095) workflows on `d470d07` failed the strict 393-pixel overlapping-label assertion: the GitHub runner's fallback font displayed `Univer…`. A local DejaVu Sans reproduction measured 145.01 SVG units needed for both labels where 139 were available. The follow-up gives the recorded lane seven more units within the existing map and leaves the planned lane separate; the same full-name assertion is retained. The [dark/light comparison](design/today/current/v1-comparison-timeline-lane-wide.png) uses synthetic browser data. The change needs fresh GitHub verification.
+
+
 `tests/today-plan-evidence-integrity.cjs` reproduced a false planned-duration claim when two different activities referenced the same plan. Today now uses the shared read-only plan-link validator before exposing planned-duration evidence. The test covers active and finished sessions, Overview, activity details, Review, a valid independent link, duplicate session IDs, unavailable or throwing validators, independent saved focus, both themes, unchanged records and reload. The first UI run after the code change timed out because the fixture closed an already-open item disclosure on its second theme; the fixture now checks its state before opening it. Related link-direction, detail, Overview, Review, duration-pattern, V250 and integration checks passed locally. [Synthetic Review](design/today/current/v1-shared-plan-evidence-review-dark.png) · [light](design/today/current/v1-shared-plan-evidence-review-light.png).
 
 
