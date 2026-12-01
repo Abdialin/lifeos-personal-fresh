@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+Today and Plan Overview now exclude two previously missed example markers from linked plan-confirmation evidence. Synthetic checks compare Overview, Review, Plan, Insights and the Review export, retaining explicit confirmations and original records; [dark](../../design/today/current/v1-plan-example-confirmations-dark.png) · [light](../../design/today/current/v1-plan-example-confirmations-light.png). Another local Review test timed out once on timer handoff and then passed six isolated reruns; its cause remains open and diagnostic state is retained on recurrence. No complete Today gate changes.
+
 Additional local synthetic checks passed for current Agenda commitments, activation, scheduled routines and routine-plan integration, and for Review averages, linked-plan duration evidence, historical dates, overlap grouping, attention states and shortcuts. These checks cover selected functional and integration criteria; the broader Agenda and Review gates remain Partial.
 
 The Timeline pixel failure was reproduced with synthetic data: a sticky timer left the page flow between the fixture's text measurement and screenshot after a scroll to the top. The fixture now verifies the inline-timer handoff and stable captured positions, while keeping the original pixel assertion. Five local runs using the complete capture options passed; GitHub verification remains pending. This does not change a Today gate or establish native behavior.

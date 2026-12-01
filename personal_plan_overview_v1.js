@@ -8,7 +8,7 @@ const hours=ms=>(Math.round(ms/360000)/10).toLocaleString(undefined,{maximumFrac
 const duration=ms=>{const m=Math.round(Math.max(0,ms)/60000);return m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+'m'};
 const numeric=x=>(typeof x==='number'||typeof x==='string'&&!!x.trim())&&Number.isFinite(+x)&&Number.isFinite(new Date(+x).getTime());
 const validPlan=p=>p&&numeric(p.startAt)&&numeric(p.endAt)&&+p.endAt>+p.startAt&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase());
-const realSession=s=>s&&s.status!=='discarded'&&!s.assumed&&!s.isExample&&!s.developmentExample&&!s.seedBatch&&!['development-starter','assumed-demo','imported-example'].includes(s.source);
+const realSession=s=>s&&s.status!=='discarded'&&!s.assumed&&!s.isExample&&!s.developmentExample&&!s.seedBatch&&s.notes!=='Synthetic Preview test record'&&!['development-starter','development-seed','assumed-demo','imported-example'].includes(s.source);
 const intersects=(x,a,b)=>+x.startAt<b&&+x.endAt>a;
 const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&key(new Date(s+'T12:00:00').getTime())===s;
 function isoWeek(ms){const d=new Date(ms),u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7));const start=new Date(Date.UTC(u.getUTCFullYear(),0,1));return Math.ceil((((u-start)/86400000)+1)/7)}

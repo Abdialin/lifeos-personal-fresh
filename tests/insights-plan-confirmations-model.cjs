@@ -17,6 +17,11 @@ check('one-sided activity link',{sessions:[session('s',{plannedId:'p'})],schedul
 check('conflicting directions',{sessions:[session('s',{plannedId:'other'})],schedule:[plan('p',{sessionId:'s'})]},0);
 check('duplicate session identities',{sessions:[session('s'),session('s')],schedule:[plan('p',{sessionId:'s'})]},0);
 check('marked example session',{sessions:[session('s',{isExample:true})],schedule:[plan('p',{sessionId:'s'})]},0);
+for(const [name,marker] of [
+ ['seed batch',{seedBatch:'preview'}],['assumed',{assumed:true}],['example',{isExample:true}],['development example',{developmentExample:true}],
+ ['starter source',{source:'development-starter'}],['seed source',{source:'development-seed'}],['assumed source',{source:'assumed-demo'}],
+ ['imported example source',{source:'imported-example'}],['Preview synthetic note',{notes:'Synthetic Preview test record'}]
+]) check(name+' linked session',{sessions:[session('s',marker)],schedule:[plan('p',{sessionId:'s'})]},0);
 check('explicit completed plan',{sessions:[],schedule:[plan('p',{status:'completed'})]},1);
 check('untracked plan',{sessions:[],schedule:[plan('p',{status:'planned'})]},0);
 

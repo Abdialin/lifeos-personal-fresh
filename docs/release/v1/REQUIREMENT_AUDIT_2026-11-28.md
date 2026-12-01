@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+Synthetic linked sessions marked by `development-seed` or the Preview test-record note previously counted as real plan-confirmation evidence in Today and Plan Overview while Insights excluded them. Today, Plan, Insights and the Review export now agree for the tested example markers and retain explicitly confirmed plans. The records are not modified; this targeted integration fix does not complete the broader Review gate.
+
 Updated synthetic [Overview](../../design/today/current/v1-comparison-quiet-header-overview.png), [Timeline](../../design/today/current/v1-comparison-quiet-header-timeline.png), [Agenda](../../design/today/current/v1-comparison-quiet-header-agenda.png) and [Review](../../design/today/current/v1-comparison-quiet-header-review.png) comparisons show quieter global controls and compact Agenda row actions. Existing controls and their separate touch targets remain. Layout and content differences still prevent complete visual acceptance.
 
 A synthetic Agenda-to-habit regression found that two routine logs sharing an ID could cause the confirmation for the second displayed item to name the first. The evidence list and persistence boundary now reject missing or duplicate IDs and stale reviewed sources; sample records cannot be automatically linked. [Dark](../../design/today/current/v1-habit-source-identity-dark.png) · [light](../../design/today/current/v1-habit-source-identity-light.png). Source records are retained. The complete Agenda gates remain Partial.

@@ -71,6 +71,7 @@ jobs:
       - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
       - run: TODAY_PLAN_IDENTITY_CAPTURE=1 node tests/today-plan-confirmation-identity.cjs
+      - run: TODAY_PLAN_EXAMPLES_CAPTURE=1 node tests/today-plan-example-confirmations.cjs
       - run: PLAN_IDENTITY_CAPTURE=1 node tests/plan-detail-identity-safety.cjs
       - run: node tests/today-plan-link-direction.cjs
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
@@ -261,6 +262,8 @@ jobs:
             docs/design/today/current/v1-routine-time-backup-*.png
             docs/design/today/current/v1-habit-example-evidence-*.png
             docs/design/today/current/v1-habit-source-identity-*.png
+            docs/design/today/current/v1-plan-example-confirmations-*.png
+            docs/design/today/current/v1-review-inline-timer-diagnostic-*.png
             docs/design/today/current/v1-quiet-header-*.png
             docs/design/today/current/v1-comparison-quiet-header-*.png
             docs/design/today/current/v1-agenda-actions-*.png
