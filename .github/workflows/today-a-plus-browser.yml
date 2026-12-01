@@ -80,6 +80,7 @@ jobs:
       - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - run: UNPLACED_COMMITMENT_CAPTURE=1 node tests/today-unplaced-commitment-consistency.cjs
+      - run: TODAY_PAST_ROUTINE_CAPTURE=1 node tests/today-historical-routine-confirmation.cjs
       - run: node tests/insights-other-review-model.cjs
       - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
@@ -261,6 +262,7 @@ jobs:
             docs/design/today/current/v1-timeline-lane-wide-*.png
             docs/design/today/current/v1-accounting-*.png
             docs/design/today/current/v1-unplaced-commitment-*.png
+            docs/design/today/current/v1-past-routine-*.png
             docs/design/today/current/v1-comparison-accounting-*.png
             docs/design/today/current/v1-auth-local-*.png
             docs/design/today/current/v1-comparison-auth-local-*.png
