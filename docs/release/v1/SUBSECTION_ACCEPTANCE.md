@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The full GitHub browser workflow on `d0a5754` failed the Agenda routine-approval test after an intentionally uncertain write and reload. A local reproduction confirmed that the newer divergent-copy guard correctly blocked the test's attempted second approval. The test now separately verifies byte-preserving refusal and the independent post-write verification failure; both passed locally. The failed GitHub run remains a failure, new workflow verification is required, and Agenda's gates remain Partial.
+
 Review now offers a read-only Fitness History action when finished-session evidence across two completed seven-day periods meets the documented threshold. It displays both actual counts, recorded-day context and the unknown-time limitation. The [synthetic reference comparison](../../design/today/current/v1-comparison-review-fitness-pattern.png) shows both browser themes; classification corrections update the action. The broader Review gates remain Partial and Today's development total remains 7/15.
 
 The [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46762330936) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46762330832) workflows on `cfd7d45` failed a 320-pixel paused-timer clipping assertion with the runner's font. The subsequent narrower heading treatment passes the expanded six-font timer fixture locally; it needs fresh GitHub results. The earlier failures remain failures and no gate changes.

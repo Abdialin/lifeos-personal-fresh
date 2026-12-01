@@ -2,7 +2,7 @@
 
 For the current session's timestamped task, execution phase and exact next action, see [LIVE_PROGRESS.md](LIVE_PROGRESS.md) on the isolated verification branch. This document remains the comprehensive project and acceptance checkpoint.
 
-On 1 December at 23:40 UTC, a separate owner-authenticated Cloud test instance was prepared from a disposable copy with its own SQLite file and synthetic browser data. Local login, navigation, edit/reload and Timeline interaction passed; access through the user's authenticated portal session and lifetime remain unverified. It does not change or replace the existing Render Preview. The `d0a5754` full GitHub browser workflow subsequently failed an Agenda routine-approval recovery test and is under investigation; the focused workflow passed. See the live checkpoint for links and the exact next action.
+On 1 December at 23:40 UTC, a separate owner-authenticated Cloud test instance was prepared from a disposable copy with its own SQLite file and synthetic browser data. Local login, navigation, edit/reload and Timeline interaction passed; access through the user's authenticated portal session and lifetime remain unverified. It does not change or replace the existing Render Preview. The `d0a5754` full GitHub browser workflow failed an Agenda routine-approval recovery test; a local reproduction confirmed the newer divergent-copy safeguard was correctly blocking the older fixture's attempted follow-up save. The corrected fixture separately checks that refusal and the independent unverifiable-save case and passed locally; its new GitHub workflow is required. The focused workflow passed. See the live checkpoint for links and the exact next action.
 
 ## Current phase: V1 development checkpoint
 
