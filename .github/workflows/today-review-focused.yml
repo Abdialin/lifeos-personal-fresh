@@ -29,12 +29,14 @@ jobs:
       - run: TODAY_PLAN_EXAMPLES_CAPTURE=1 node tests/today-plan-example-confirmations.cjs
       - run: TODAY_TIMER_REDRAW_CAPTURE=1 node tests/today-timer-inline-redraw.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
+      - run: UNPLACED_COMMITMENT_CAPTURE=1 node tests/today-unplaced-commitment-consistency.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: today-targeted-reference-evidence
           path: |
             docs/design/today/current/v1-accounting-*.png
+            docs/design/today/current/v1-unplaced-commitment-*.png
             docs/design/today/current/v1-comparison-accounting-*.png
             docs/design/today/current/v1-auth-local-*.png
             docs/design/today/current/v1-comparison-auth-local-*.png

@@ -34,7 +34,16 @@ function planSummary(workspace,days=7,at=Date.now(),analytics=root.LifeOSUnified
  const from=at-days*DAY,to=at+days*DAY;
  const allPlans=Array.isArray(workspace?.schedule)?workspace.schedule:[];
  const stamp=value=>{if(!(typeof value==='number'||typeof value==='string'&&value.trim()))return null;const n=Number(value);return Number.isFinite(n)&&Number.isFinite(new Date(n).getTime())?n:null};
- let planTimesUnavailable=false;try{const inspect=analytics?.unplacedRoutinePlans;if(typeof inspect==='function'){const rows=inspect(workspace);planTimesUnavailable=!Array.isArray(rows)||rows.length>0}else planTimesUnavailable=allPlans.some(p=>p&&typeof p.idealProposalId==='string'&&!!p.idealProposalId.trim()&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase()))}catch(_){planTimesUnavailable=true}
+ let planTimesUnavailable=false;try{
+  if(workspace?.schedule!==undefined&&!Array.isArray(workspace.schedule))throw Error('Schedule unavailable');
+  const active=allPlans.filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase()));
+  const isRoutine=p=>typeof p.idealProposalId==='string'&&!!p.idealProposalId.trim();
+  const locallyUnplaced=active.filter(p=>{const start=stamp(p.startAt),end=stamp(p.endAt);return start===null||end===null||end<=start});
+  const unplaced=typeof analytics?.unplacedPlans==='function'?analytics.unplacedPlans(workspace):locallyUnplaced;
+  const routines=typeof analytics?.unplacedRoutinePlans==='function'?analytics.unplacedRoutinePlans(workspace):active.filter(isRoutine);
+  if(!Array.isArray(unplaced)||!Array.isArray(routines))throw Error('Plan time validation unavailable');
+  planTimesUnavailable=locallyUnplaced.length>0||unplaced.length>0||routines.length>0;
+ }catch(_){planTimesUnavailable=true}
  const plans=allPlans.filter(p=>{if(!p||sample(p)||['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase()))return false;const start=stamp(p.startAt),end=stamp(p.endAt);return start!==null&&end!==null&&end>start&&start>=from&&start<=to});
  const past=plans.filter(p=>Number(p.startAt)<=at);
  const ids=new Map();for(const p of allPlans)if(p?.id!=null&&String(p.id).trim()){const id=String(p.id);ids.set(id,(ids.get(id)||0)+1)}

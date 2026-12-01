@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+A reproduced ordinary-commitment case now receives the same conservative treatment as an unplaceable routine: Today lists it for recovery review and withholds uncertain plan counts and unscheduled windows, while Plan Overview and Insights withhold affected plan totals. Synthetic [dark](../../design/today/current/v1-unplaced-commitment-dark.png) · [light](../../design/today/current/v1-unplaced-commitment-light.png) captures document this exception. No record is changed; safe time correction, Calendar, Compare and Goals remain separate work. This does not pass a Today gate.
+
 The Timeline accounting labels and note are now 12 pixels in the tested mobile browser states, with the original calculations unchanged. The [reference-shaped comparison](../../design/today/current/v1-comparison-accounting-rich.png) covers both themes. The default map still omits names in some short blocks, and header and legend differences remain; no visual gate changes.
 
 A disposable authenticated local-server run on `ee407df` passed synthetic sync, gap saves, navigation, themes and reload. Its pre-typography [Overview](../../design/today/current/v1-comparison-auth-local-overview.png), [Timeline](../../design/today/current/v1-comparison-auth-local-timeline.png), [Agenda](../../design/today/current/v1-comparison-auth-local-agenda.png) and [Review](../../design/today/current/v1-comparison-auth-local-review.png) comparisons show populated states. They do not establish native or hosted Preview behavior.

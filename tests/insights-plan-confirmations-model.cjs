@@ -78,6 +78,28 @@ assert.equal(overview.build({sessions:[],schedule:[]},now,noDetector).planTimesU
 assert.throws(()=>analytics.unplacedRoutinePlans({schedule:{}}),/Schedule is unavailable/);
 const distinct=analytics.unplacedRoutinePlans({schedule:[legacy,damaged,cancelled]});
 assert.deepEqual(distinct,[damaged]);assert.equal(distinct[0],damaged,'Review retains the original record');
+const damagedOrdinary=plan('ordinary-damaged',{status:'planned',startAt:'not-a-time',endAt:null});
+for(const broken of [damagedOrdinary,{...damagedOrdinary,startAt:'',endAt:String(end)},{...damagedOrdinary,startAt:end,endAt:start},{...damagedOrdinary,startAt:8.64e15+1,endAt:8.64e15+2}]){
+ const workspace={sessions:[],schedule:[plan('valid'),broken,{...broken,id:'cancelled',status:'cancelled'}]},before=JSON.stringify(workspace);
+ const found=analytics.unplacedPlans(workspace),report=insights.planSummary(workspace,7,now,analytics),planResult=overview.build(workspace,now,analytics);
+ assert.deepEqual(found,[broken]);assert.equal(found[0],broken,'Unplaced-plan inspection retains the original record');
+ assert.equal(report.planTimesUnavailable,true);assert.equal(report.confirmed,null);assert.equal(report.upcoming,null);assert.equal(report.conflicts,null);
+ assert.equal(planResult.planTimesUnavailable,true);assert.equal(planResult.planTimeNoun,'plan');assert.equal(JSON.stringify(workspace),before);
+ for(const missing of [undefined,()=>{throw Error('unavailable')},()=>null,()=>[],()=>[null]]){
+  const engine={...analytics,unplacedPlans:missing};
+  assert.equal(insights.planSummary(workspace,7,now,engine).planTimesUnavailable,true);
+  assert.equal(overview.build(workspace,now,engine).planTimesUnavailable,true);
+ }
+}
+assert.deepEqual(analytics.unplacedPlans({schedule:[{...damagedOrdinary,status:'skipped'},{...damagedOrdinary,status:'deleted'},cancelled,legacy]}),[],'Removed and readable plans do not withhold totals');
+assert.throws(()=>analytics.unplacedPlans({schedule:{}}),/Schedule is unavailable/);
+const mixedUnplaced={sessions:[],schedule:[damaged,damagedOrdinary,legacy,cancelled]},mixedBefore=JSON.stringify(mixedUnplaced);
+assert.deepEqual(analytics.unplacedPlans(mixedUnplaced),[damaged,damagedOrdinary]);assert.deepEqual(analytics.unplacedRoutinePlans(mixedUnplaced),[damaged]);
+assert.equal(overview.build(mixedUnplaced,now,analytics).planTimeNoun,'plan');assert.equal(insights.planSummary(mixedUnplaced,7,now,analytics).confirmationUnavailable,true);assert.equal(JSON.stringify(mixedUnplaced),mixedBefore);
+const olderEngine={...analytics,unplacedPlans:undefined};
+assert.equal(insights.planSummary(readableWorkspace,7,now,olderEngine).planTimesUnavailable,false,'A readable routine remains usable with the local fallback');
+assert.equal(overview.build(readableWorkspace,now,olderEngine).planTimesUnavailable,false);
+assert.equal(insights.planSummary({sessions:[],schedule:[plan('valid')]},7,now,olderEngine).planTimesUnavailable,false,'A readable ordinary plan remains usable with the local fallback');
 const future=plan('future',{status:'planned',startAt:String(now+3600000),endAt:String(now+5400000)});
 const collision=plan('collision',{status:'planned',startAt:String(now+4200000),endAt:String(now+6000000)});
 const futureReport=insights.planSummary({sessions:[],schedule:[future,collision]},7,now,analytics);
