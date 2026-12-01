@@ -1,5 +1,8 @@
 # Testing and evidence
 
+`tests/today-notification-evidence.cjs` uses intercepted synthetic data to check that Today’s notification center does not infer a planned duration from an activity name. It covers saved duration limits, a uniquely linked current plan, an ambiguous plan, an invalid limit, pauses, a neutral long-running timer, second-level differences, both themes, reduced browser heights, sticky-header hit testing, stale and unavailable reminder revisions, a normal reminder save, synthetic delivery-history callback and reload. The old implementation reproduced a false warning for a 50-minute unplanned Prayer session. An initial local command used a nonexistent test filename; rerunning the actual `today-start-plan-link-safety.cjs` passed. Captures: [dark](design/today/current/v1-notification-evidence-dark.png) · [light](design/today/current/v1-notification-evidence-light.png). This does not verify native notifications.
+
+
 The [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46660931110) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46660931095) workflows on `d470d07` failed the strict 393-pixel overlapping-label assertion: the GitHub runner's fallback font displayed `Univer…`. A local DejaVu Sans reproduction measured 145.01 SVG units needed for both labels where 139 were available. The follow-up gives the recorded lane seven more units within the existing map and leaves the planned lane separate; the same full-name assertion is retained. The [dark/light comparison](design/today/current/v1-comparison-timeline-lane-wide.png) uses synthetic browser data. The change needs fresh GitHub verification.
 
 

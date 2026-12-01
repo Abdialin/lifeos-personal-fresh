@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+Today’s notification center no longer assigns an expected duration from an activity name. Saved limits and uniquely linked current plans supply evidence, while long unplanned timers receive a neutral check and unavailable evidence is flagged. Reminder actions reject changed plan revisions; the sticky header now covers scrolled content. [Synthetic browser captures](../../design/today/current/v1-notification-evidence-dark.png) · [light](../../design/today/current/v1-notification-evidence-light.png). This correction does not pass a complete Today gate or verify Android delivery.
+
+
 On `d470d07`, the full and focused GitHub workflows failed a reference-shaped overlapping-label check in a wider fallback font. A local reproduction found that both names needed slightly more horizontal room. The follow-up gives the actual lane seven more SVG units within the existing map, preserves a separate planned lane and retains the strict label assertion. The [current comparison](../../design/today/current/v1-comparison-timeline-lane-wide.png) shows both themes. The full Timeline visual gate remains Partial pending fresh verification and the other documented discrepancies.
 
 

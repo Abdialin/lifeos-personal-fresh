@@ -18,6 +18,7 @@ jobs:
       - run: TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
       - run: node tests/today-timeline-lanes.cjs
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
+      - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -25,6 +26,7 @@ jobs:
           path: |
             docs/design/today/current/v1-timeline-lane-wide-*.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
+            docs/design/today/current/v1-notification-evidence-*.png
   review:
     runs-on: ubuntu-latest
     steps:
@@ -93,6 +95,7 @@ jobs:
       - run: PLAN_IDENTITY_CAPTURE=1 node tests/plan-detail-identity-safety.cjs
       - run: node tests/today-plan-link-direction.cjs
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
+      - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
       - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
       - run: node tests/today-overview-life-areas.cjs
@@ -253,6 +256,7 @@ jobs:
             docs/design/today/current/v1-timeline-lane-wide-*.png
             docs/design/today/current/v1-comparison-timeline-lane-wide.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
+            docs/design/today/current/v1-notification-evidence-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png

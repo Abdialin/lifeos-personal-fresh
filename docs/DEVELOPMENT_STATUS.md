@@ -1,5 +1,8 @@
 # Development status
 
+Today’s notification center now bases duration warnings on saved timer limits or uniquely linked current plans; a long timer without either is described neutrally. Ambiguous or unavailable evidence is marked for review. A reminder action checks the plan revision shown when the panel opened, and the sticky header covers scrolled content. [Synthetic dark](design/today/current/v1-notification-evidence-dark.png) · [light](design/today/current/v1-notification-evidence-light.png). Device notification delivery remains unverified.
+
+
 GitHub's wider fallback font reproduced a truncated overlapping name on `d470d07`, causing two workflow failures. The follow-up expands the recorded lane within the existing map rather than shrinking text, and keeps the separate planned lane and original proportional time scale. [Current comparison](design/today/current/v1-comparison-timeline-lane-wide.png). Fresh GitHub checks are required; the Timeline visual gate remains Partial.
 
 
