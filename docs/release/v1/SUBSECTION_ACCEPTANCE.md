@@ -1,6 +1,6 @@
 # V1 subsection acceptance matrix
 
-The [Overview category comparison](../../design/today/current/v1-comparison-overview-work-label.png) keeps “Work & business” and the neighboring progress heading on one line in the tested 393-pixel default and Arial-compatible browser state, while preserving the chart text size and raw shares. Other fonts and widths may still wrap, and Quick actions remain below the first viewport. Overview's visual gate remains Partial.
+The [Overview category comparison](../../design/today/current/v1-comparison-overview-work-label.png) keeps “Work & business” on one line in tested 393-pixel default, Arial-compatible and DejaVu browser states. The visible mobile heading now reads “Plan progress”, with the full original accessible name; chart text size and raw shares are preserved. Progress labels may wrap with wider fonts or at other widths, and Quick actions remain below the first viewport. Overview's visual gate remains Partial.
 
 Today-only navigation labels are larger in synthetic [320](../../design/today/current/v1-comparison-navigation-labels-320.png), [360](../../design/today/current/v1-comparison-navigation-labels-360.png) and [393](../../design/today/current/v1-comparison-navigation-labels-393.png) comparisons. Local checks retain separate hit-tested navigation targets and keyboard access in both themes; cross-section visual consistency and native insets remain open. This does not pass a complete Today gate.
 
