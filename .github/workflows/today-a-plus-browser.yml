@@ -91,7 +91,8 @@ jobs:
       - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
-      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 TODAY_TIMELINE_WIDE_CAPTURE=1 TODAY_ACCOUNTING_RICH_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: TODAY_ACCOUNTING_TEXT_CAPTURE=1 node tests/today-timeline-accounting-legibility.cjs
       - run: node tests/today-timeline-lanes.cjs
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
@@ -257,6 +258,10 @@ jobs:
             docs/design/today/current/v1-timeline-balanced-*.png
             docs/design/today/current/v1-comparison-timeline-balanced.png
             docs/design/today/current/v1-timeline-lane-wide-*.png
+            docs/design/today/current/v1-accounting-*.png
+            docs/design/today/current/v1-comparison-accounting-*.png
+            docs/design/today/current/v1-auth-local-*.png
+            docs/design/today/current/v1-comparison-auth-local-*.png
             docs/design/today/current/v1-comparison-timeline-lane-wide.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png

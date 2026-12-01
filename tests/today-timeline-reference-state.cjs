@@ -48,6 +48,7 @@ const serve = route => { const req=route.request(), url=new URL(req.url()), file
       assert(visible.children.every((a,i)=>visible.children.every((b,j)=>i===j||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1)),'Legend controls and keys must not overlap: '+JSON.stringify({theme,width,font,legend:visible}));
       for(const item of visible.children.filter(item=>item.tag==='BUTTON'))assert.equal(item.title,item.text,'Full category names remain available to assistive technology and as titles');
       if(!font&&process.env.TODAY_TIMELINE_REFERENCE_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:`docs/design/today/current/v1-timeline-reference-state-${theme}-${width}.png`})}
+      if(!font&&width===393&&process.env.TODAY_ACCOUNTING_RICH_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:`docs/design/today/current/v1-accounting-rich-${theme}.png`})}
      }
     }
     await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');

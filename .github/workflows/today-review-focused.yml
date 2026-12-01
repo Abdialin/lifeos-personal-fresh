@@ -15,7 +15,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: TODAY_TIMELINE_WIDE_CAPTURE=1 TODAY_ACCOUNTING_RICH_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: TODAY_ACCOUNTING_TEXT_CAPTURE=1 node tests/today-timeline-accounting-legibility.cjs
       - run: node tests/today-timeline-lanes.cjs
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
       - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
@@ -33,6 +34,10 @@ jobs:
         with:
           name: today-targeted-reference-evidence
           path: |
+            docs/design/today/current/v1-accounting-*.png
+            docs/design/today/current/v1-comparison-accounting-*.png
+            docs/design/today/current/v1-auth-local-*.png
+            docs/design/today/current/v1-comparison-auth-local-*.png
             docs/design/today/current/v1-timeline-lane-wide-*.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png

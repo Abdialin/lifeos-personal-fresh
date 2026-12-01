@@ -1,5 +1,9 @@
 # V1 requirement and reference audit
 
+The Timeline accounting labels and note are now 12 pixels in the tested mobile browser states, with the original calculations unchanged. The [reference-shaped comparison](../../design/today/current/v1-comparison-accounting-rich.png) covers both themes. The default map still omits names in some short blocks, and header and legend differences remain; no visual gate changes.
+
+A disposable authenticated local-server run on `ee407df` passed synthetic sync, gap saves, navigation, themes and reload. Its pre-typography [Overview](../../design/today/current/v1-comparison-auth-local-overview.png), [Timeline](../../design/today/current/v1-comparison-auth-local-timeline.png), [Agenda](../../design/today/current/v1-comparison-auth-local-agenda.png) and [Review](../../design/today/current/v1-comparison-auth-local-review.png) comparisons show populated states. They do not establish native or hosted Preview behavior.
+
 The Today sticky timer now notices a redrawn matching inline clock without needing another scroll. At scroll zero on a short viewport, it accounts for the space its own in-flow row would free before hiding. Synthetic checks cover the four Today tabs, both themes, small heights, unchanged records, and the existing different/overnight timer fallback. This is a targeted fix, not a complete Today acceptance pass or native verification.
 
 Synthetic linked sessions marked by `development-seed` or the Preview test-record note previously counted as real plan-confirmation evidence in Today and Plan Overview while Insights excluded them. Today, Plan, Insights and the Review export now agree for the tested example markers and retain explicitly confirmed plans. The records are not modified; this targeted integration fix does not complete the broader Review gate.
