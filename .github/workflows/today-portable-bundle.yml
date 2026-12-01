@@ -15,6 +15,7 @@ jobs:
         run: |
           mkdir -p candidate-bundle/files
           git diff --binary 28f6c122c41e98a38dd47cf9aa70a0554ea3729d 257ce818399967ab2d07a1bddef8a50d6829f2fe > candidate-bundle/candidate.patch
+          git apply --check --reverse candidate-bundle/candidate.patch
           node <<'NODE'
           const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
           const base='28f6c122c41e98a38dd47cf9aa70a0554ea3729d',target='257ce818399967ab2d07a1bddef8a50d6829f2fe';
