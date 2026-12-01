@@ -42,6 +42,7 @@ jobs:
       - run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
       - run: TODAY_OVERVIEW_COMPACT_CAPTURE=1 node tests/today-overview-live-compact.cjs
+      - run: TODAY_LIVE_NAME_CAPTURE=1 node tests/today-overview-live-name.cjs
       - run: TODAY_PROGRESS_ICON_CAPTURE=1 TODAY_ROUTINE_COUNT_CAPTURE=1 node tests/today-overview-progress.cjs
       - run: node tests/today-finish-consent.cjs
       - run: node tests/today-start-plan-consent.cjs
@@ -147,6 +148,8 @@ jobs:
             docs/design/today/current/v1-routine-identity-*.png
             docs/design/today/current/v1-comparison-day-intelligence*.png
             docs/design/today/current/v1-overview-live-compact-*.png
+            docs/design/today/current/v1-overview-live-name-*.png
+            docs/design/today/current/v1-comparison-overview-live-name-*.png
             docs/design/today/current/v1-comparison-overview-live-compact*.png
             docs/design/today/current/v1-review-activity-identity-*.png
             docs/design/today/current/v1-review-plan-identity-*.png

@@ -1,5 +1,7 @@
 # Development status
 
+On narrow browser widths, the Overview live card now lets an activity name use up to two lines before truncation. The full name remains in its existing detail action. Synthetic [running](design/today/current/v1-comparison-overview-live-name-running.png) and [paused](design/today/current/v1-comparison-overview-live-name-paused.png) comparisons show the 320 × 600 layout; longer names may still be shortened and the taller card can require more scrolling. The full Overview visual gate remains Partial.
+
 The compact Today header now uses at least 12-pixel date and Preview text at the tested 320–412 browser widths. The narrower date uses the standard `Sep` abbreviation where the previous `Sept` would crowd the Preview label and clock; the full local date remains available to assistive technology. Synthetic [320](design/today/current/v1-comparison-overview-header-text-320.png) and [360](design/today/current/v1-comparison-overview-header-text-360.png) reference comparisons retain other layout differences, so the full Overview visual gate remains Partial.
 
 Overview and Timeline retain the shared category fills but give their small light-theme swatches a contrasting outline. Synthetic [Overview](design/today/current/v1-comparison-overview-markers.png) and [Timeline](design/today/current/v1-comparison-timeline-markers.png) comparisons show the current browser layout; the respective full visual gates remain Partial.

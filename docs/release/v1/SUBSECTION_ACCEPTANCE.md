@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The Overview live card can show a common activity name across two lines on narrow browser widths. [Running](../../design/today/current/v1-comparison-overview-live-name-running.png) · [paused](../../design/today/current/v1-comparison-overview-live-name-paused.png) comparisons document the taller 320 × 600 state; longer names can still be truncated and remain complete in details. The Overview visual gate remains Partial.
+
 Today’s compact header now retains a 12-pixel date and Preview label without crowding the clock in the tested synthetic browser widths and fonts. [320](../../design/today/current/v1-comparison-overview-header-text-320.png) · [360](../../design/today/current/v1-comparison-overview-header-text-360.png) comparisons show the remaining Overview differences; no complete gate is newly passed.
 
 Overview and Timeline category markers now have a contrasting boundary on light cards while retaining the shared recorded-category colours. Synthetic [Overview](../../design/today/current/v1-comparison-overview-markers.png) and [Timeline](../../design/today/current/v1-comparison-timeline-markers.png) comparisons and marker-contrast checks add targeted evidence; the full visual gates remain Partial.
