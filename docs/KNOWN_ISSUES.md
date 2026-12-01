@@ -2,7 +2,7 @@
 
 ## Malformed routine logs
 
-A null, undated or ambiguous personal-log entry is retained and makes the affected Today count or Plan recovery summary unavailable for review; Agenda warns that its visible log list may be incomplete. The existing History list filters out non-object entries and cannot repair their identities or dates; it must not be treated as a complete view of such damaged data. Keep existing backups and use a safe recovery review. Automatic repair and a complete integrity audit of other consumers remain open.
+A null, undated or ambiguous personal-log entry is retained and makes the affected Today count or Plan recovery summary unavailable for review; Agenda warns that its visible log list may be incomplete. History and My Life now also withhold uncertain summaries; History offers the existing recovery export and explicitly warns that a requested browser download is not a verified backup. The History list still filters out non-object entries and cannot repair their identities or dates, so it must not be treated as complete. Keep existing backups and use a safe recovery review. Automatic repair, native backup verification and a complete integrity audit of other consumers remain open.
 
 ## Device-only notes
 

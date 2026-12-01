@@ -70,6 +70,7 @@ jobs:
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
       - run: node tests/today-overview-life-areas.cjs
       - run: TODAY_ROUTINE_LOG_SAFETY_CAPTURE=1 node tests/today-routine-log-safety.cjs
+      - run: LIFE_ANALYTICS_THEME_CAPTURE=1 node tests/my-life-analytics-theme.cjs
       - run: node tests/today-midnight-coverage.cjs
       - run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
       - run: TODAY_REVIEW_DAY_COVERAGE_CAPTURE=1 TODAY_TIMELINE_DAY_COVERAGE_CAPTURE=1 node tests/today-review-day-coverage.cjs
@@ -229,5 +230,8 @@ jobs:
             docs/design/today/current/v1-comparison-overview-active-panel-*.png
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png
+            docs/design/my-life/current/v1-routine-history-review-*.png
+            docs/design/my-life/current/v1-routine-summary-review-*.png
+            docs/design/my-life/current/v1-activity-analytics-*.png
             docs/design/insights/current/v1-plan-confirmations-*.png
             docs/design/insights/current/v1-other-review-*.png

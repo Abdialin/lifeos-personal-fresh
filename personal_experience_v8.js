@@ -62,19 +62,20 @@ function goalValue(g,ws,begin,end){
  if(g.unit==='hours')return relevant.reduce((sum,s)=>sum+(s.segments||[]).reduce((n,p)=>n+(p.end!==null&&p.end>p.start?(p.end-p.start)/HOUR:0),0),0);
  return relevant.length;
 }
-function renderGoals(ws){
+function renderGoals(ws,routineNeedsReview=false){
  const d=new Date(),monday=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7).getTime(),end=new Date(monday);end.setDate(end.getDate()+7);
  const goals=(ws.goals||[]).slice(0,8);
  const rows=goals.map(g=>{
-  const value=goalValue(g,ws,monday,end.getTime()),goal=Number(g.target)||0,percent=goal>0?Math.min(100,Math.max(0,value/goal*100)):0;
+  const unavailable=routineNeedsReview&&g.category==='personal',value=unavailable?null:goalValue(g,ws,monday,end.getTime()),goal=Number(g.target)||0,percent=goal>0?Math.min(100,Math.max(0,value/goal*100)):0;
   const unit=g.unit==='quantity'?(g.quantityUnit||'units'):(g.unit||'sessions');
-  return '<div class="v8-goal-item"><div class="v8-goal-head"><strong>'+esc(g.name)+'</strong><span>'+short(value)+' / '+short(goal)+' '+esc(unit)+'</span></div><div class="v8-goal-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'" aria-label="'+esc(g.name)+'"><i style="width:'+percent.toFixed(1)+'%"></i></div></div>';
+  return '<div class="v8-goal-item"><div class="v8-goal-head"><strong>'+esc(g.name)+'</strong><span>'+(unavailable?'Routine evidence unavailable':short(value)+' / '+short(goal)+' '+esc(unit))+'</span></div>'+(unavailable?'':'<div class="v8-goal-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'" aria-label="'+esc(g.name)+'"><i style="width:'+percent.toFixed(1)+'%"></i></div>')+'</div>';
  }).join('');
- const sleep=(ws.personalLogs||[]).filter(x=>x.category==='Sleep'&&x.date>=dayKey(new Date(monday))&&Number(x.minutes)>0);
+ const sleep=routineNeedsReview?[]:(ws.personalLogs||[]).filter(x=>x.category==='Sleep'&&x.date>=dayKey(new Date(monday))&&Number(x.minutes)>0);
  const measured=sleep.filter(x=>x.precision==='measured'),estimated=sleep.filter(x=>x.precision==='estimated');
  const average=a=>a.length?short(a.reduce((n,x)=>n+Number(x.minutes),0)/a.length/60)+' h':'Not logged';
  const txt='<h3>Weekly goals</h3>'+(rows||'<p class="v8-visual-sub">No goals configured yet. Choose a suggested target in Goals.</p>')+
- '<div class="v8-kpis">'+progressMetric('Measured sleep avg.',average(measured))+progressMetric('Estimated sleep avg.',average(estimated))+progressMetric('Sleep logs',sleep.length)+'</div>'+
+ '<div class="v8-kpis">'+progressMetric('Measured sleep avg.',routineNeedsReview?'Unavailable':average(measured))+progressMetric('Estimated sleep avg.',routineNeedsReview?'Unavailable':average(estimated))+progressMetric('Sleep logs',routineNeedsReview?'Unavailable':sleep.length)+'</div>'+
+ (routineNeedsReview?'<p class="v8-visual-sub">Routine evidence needs review; keep the original data and verify a recovery backup.</p>':'')+
  '<p class="v8-visual-sub">A missing sleep log is unknown, not zero sleep. Generated activity examples are not verified attendance.</p>';
  safeSection('goalRecoveryPanel','v8GoalRecovery',txt);
  moveLegacyToDisclosure('goalRecoveryPanel','goalRecoveryResults',['goalRecoveryRefresh']);
@@ -98,7 +99,14 @@ function renderRoutines(ws){
  '<div class="v8-week-bars" role="img" aria-label="Personal routine logs recorded per day">'+rows.map(x=>'<div class="v8-week-bar"><b>'+x.count+'</b><div class="v8-bar-outer"><div class="v8-bar-fill" style="height:'+(x.count/max*100).toFixed(1)+'%"></div></div><small>'+esc(x.label)+'</small></div>').join('')+'</div>'+
  (top.length?'<p class="v8-visual-sub">Most logged: '+esc(top.map(([name,n])=>name+' ('+n+')').join(' · '))+'</p>':'<p class="v8-visual-sub">No routine logs in this period. Imported timer sessions are separate and are not automatically counted as personal logs.</p>');
  safeSection('personalActivityPanel','v8RoutineOverview',content);
- const panel=$('personalActivityPanel');if(!panel||panel.querySelector('#v8RoutineRaw'))return;
+ installRoutineHistory();
+}
+function installRoutineHistory(){
+ const panel=$('personalActivityPanel');if(!panel)return;
+ // The My Life focus layer may already have supplied this disclosure and
+ // given it an ID for Today’s History handoff. Do not add a second copy.
+ const existing=panel.querySelector('#v8RoutineRaw,.lo189-routine-history');
+ if(existing){const totals=$('personalLogSummary');if(totals&&!existing.contains(totals))existing.querySelector(':scope > summary')?.after(totals);return}
  const detail=document.createElement('details');detail.className='v8-raw-report';detail.id='v8RoutineRaw';
  const summary=document.createElement('summary');summary.textContent='Routine history and detailed calculations';detail.append(summary);
  for(const id of ['personalLogSummary','personalProgressSummary','personalLogList']){const el=$(id);if(el)detail.append(el)}
@@ -119,7 +127,18 @@ let busy=false;
 function refresh(){
  if(busy)return;
  const ws=snapshot();if(!ws)return;busy=true;
- try{renderWeekly(ws);renderGoals(ws);renderQuality(ws);renderRoutines(ws);optimizePlanning()}catch(e){console.warn('LifeOS V8 read-only report unavailable',e)}finally{busy=false}
+ try{
+  const api=window.LifeOSPersonalActivities;let routineNeedsReview=true;
+  try{if(typeof api?.logsNeedReview==='function')routineNeedsReview=api.logsNeedReview(ws.personalLogs,api.validDate)!==false}catch(_){}
+  renderWeekly(ws);
+  renderGoals(ws,routineNeedsReview);
+  if(routineNeedsReview){
+   const message='<p class="v8-visual-sub">Routine evidence is unavailable. Some saved logs need review; keep the original data and verify a recovery backup.</p>';
+   safeSection('personalActivityPanel','v8RoutineOverview','<h3>Routine tracking · last 7 days</h3>'+message);
+   installRoutineHistory();
+  }else renderRoutines(ws);
+  renderQuality(ws);optimizePlanning();
+ }catch(e){console.warn('LifeOS V8 read-only report unavailable',e)}finally{busy=false}
 }
 function init(){
  const field=$('qualityDate');if(field)field.addEventListener('change',refresh);

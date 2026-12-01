@@ -18,6 +18,7 @@ function ranges(){
 function goalValue(goal,ws,from,to){
  const logs=ws.personalLogs||[],sessions=ws.sessions||[],workouts=ws.workouts||[];
  if(goal.category==='personal'){
+  const api=window.LifeOSPersonalActivities;try{if(typeof api?.logsNeedReview!=='function'||api.logsNeedReview(ws.personalLogs,api.validDate)!==false)return null}catch(_){return null}
   const matches=logs.filter(x=>x&&typeof x.date==='string'&&x.category?.toLowerCase()===String(goal.match||'').trim().toLowerCase()&&(()=>{
    const time=new Date(x.date+'T12:00:00').getTime();return time>=from&&time<to;
   })());
@@ -46,10 +47,10 @@ function renderGoals(ws){
  const {weekStart,weekEnd}=ranges(),goals=Array.isArray(ws.goals)?ws.goals:[];
  const todos=Array.isArray(ws.todos)?ws.todos:[],open=todos.filter(x=>!x.done),done=todos.filter(x=>x.done);
  const cards=goals.slice(0,8).map(g=>{
-  const value=goalValue(g,ws,weekStart,weekEnd),targetValue=Number(g.target),valid=Number.isFinite(targetValue)&&targetValue>0&&Number.isFinite(value);
+  const value=goalValue(g,ws,weekStart,weekEnd),routineUnavailable=g.category==='personal'&&value===null,targetValue=Number(g.target),valid=Number.isFinite(targetValue)&&targetValue>0&&Number.isFinite(value);
   const progress=valid?Math.min(100,Math.max(0,value/targetValue*100)):0;
   const unit=g.unit==='quantity'?(g.quantityUnit||'units'):(g.unit||'sessions');
-  return '<div class="lo-goal-row"><div class="lo-goal-row-head"><strong>'+escapeHtml(g.name)+'</strong><span>'+ (valid?short(value)+' / '+short(targetValue)+' '+escapeHtml(unit):'Target unavailable')+'</span></div><div class="lo-goal-track" role="progressbar" aria-label="'+escapeHtml(g.name)+' weekly goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress)+'"><i style="width:'+progress.toFixed(1)+'%"></i></div></div>';
+  return '<div class="lo-goal-row"><div class="lo-goal-row-head"><strong>'+escapeHtml(g.name)+'</strong><span>'+ (routineUnavailable?'Routine evidence unavailable':valid?short(value)+' / '+short(targetValue)+' '+escapeHtml(unit):'Target unavailable')+'</span></div>'+(routineUnavailable?'':'<div class="lo-goal-track" role="progressbar" aria-label="'+escapeHtml(g.name)+' weekly goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress)+'"><i style="width:'+progress.toFixed(1)+'%"></i></div>')+'</div>';
  }).join('');
  target.innerHTML='<div class="lo-visual-head"><div><span class="lo-eyebrow">Your direction</span><h2>Goals at a glance</h2><p>Current week · Recorded progress only</p></div><span class="lo-soft-chip">Review, not a score</span></div>'+
  '<div class="lo-kpi-row lo-kpi-actions"><button type="button" data-lo-jump="goalForm" aria-label="Jump to weekly goals"><span>Goals defined</span><strong>'+goals.length+'</strong><small>View goals ↗</small></button><button type="button" data-lo-jump="todoForm" aria-label="Jump to your tasks"><span>Open tasks</span><strong>'+open.length+'</strong><small>View tasks ↗</small></button><div><span>Completed tasks</span><strong>'+done.length+'</strong></div></div>'+
@@ -63,7 +64,9 @@ function renderLife(ws){
  // routine day when it was focused, without pulling focus from another control.
  const active=document.activeElement;
  const focusedDay=target.contains(active)?active.closest('[data-lo-routine-day]')?.dataset.loRoutineDay:null;
- const {sevenStart,sevenEnd}=ranges(),logs=(ws.personalLogs||[]).filter(x=>x&&typeof x.date==='string'&&x.date>=sevenStart&&x.date<=sevenEnd);
+ const {sevenStart,sevenEnd}=ranges(),savedLogs=ws.personalLogs,api=window.LifeOSPersonalActivities;
+ let routineNeedsReview=true;try{if(typeof api?.logsNeedReview==='function')routineNeedsReview=api.logsNeedReview(savedLogs,api.validDate)!==false}catch(_){}
+ const logs=(Array.isArray(savedLogs)?savedLogs:[]).filter(x=>x&&typeof x.date==='string'&&x.date>=sevenStart&&x.date<=sevenEnd);
  const counts=new Map();for(const log of logs)counts.set(String(log.category||'Other'),(counts.get(String(log.category||'Other'))||0)+1);
  const top=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,7),max=Math.max(1,...top.map(x=>x[1]));
  const bar=top.map(([name,count])=>'<div class="lo-life-row"><span>'+escapeHtml(name)+'</span><div class="lo-life-track"><i style="width:'+(count/max*100).toFixed(1)+'%"></i></div><strong>'+count+'</strong></div>').join('');
@@ -73,7 +76,7 @@ function renderLife(ws){
  const uniqueDays=new Set(logs.map(x=>x.date)).size;
  const sleepLabel='Measured sleep average';
  const recent=items=>(items||[]).filter(x=>x&&x.date>=sevenStart&&x.date<=sevenEnd);
- const cards=[['fitness','Fitness & body',recent(ws.workouts).length,'Workout records'],['nutrition','Nutrition & meals',recent(ws.meals).length,'Meal records'],['routines','Routines & habits',logs.length,'Routine records'],['friends','Friends & challenges','↗','Manage challenges']];
+ const cards=[['fitness','Fitness & body',recent(ws.workouts).length,'Workout records'],['nutrition','Nutrition & meals',recent(ws.meals).length,'Meal records'],['routines','Routines & habits',routineNeedsReview?'Review':logs.length,'Routine records'],['friends','Friends & challenges','↗','Manage challenges']];
  const overviewCards='<div class="lo-kpi-row lo-kpi-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+cards.map(([key,label,count,unit])=>'<button type="button" data-lo-life-jump="'+key+'"><span>'+label+'</span><strong>'+count+'</strong><small>'+unit+'</small></button>').join('')+'</div>';
  const today=new Date(),daily=[];
  for(let daysAgo=6;daysAgo>=0;daysAgo--){
@@ -94,8 +97,9 @@ function renderLife(ws){
  // An unchanged refresh must not replace focused controls. A day choice only
  // changes the selected state and its detail; update those nodes in place.
  // The signature contains only fields used by this read-only presentation.
- const evidence=JSON.stringify([sevenStart,sevenEnd,logs.map(x=>[x.date,x.category,x.precision,x.minutes]),recent(ws.workouts).length,recent(ws.meals).length]);
+ const evidence=JSON.stringify([sevenStart,sevenEnd,routineNeedsReview,logs.map(x=>[x.date,x.category,x.precision,x.minutes]),recent(ws.workouts).length,recent(ws.meals).length]);
  const dayButtons=[...target.querySelectorAll('[data-lo-routine-day]')],dayDetail=target.querySelector('.lo-life-rhythm-detail');
+ if(target===lastLifeTarget&&evidence===lastLifeEvidence&&routineNeedsReview&&target.querySelector('[data-lo-routine-review]'))return;
  if(target===lastLifeTarget&&evidence===lastLifeEvidence&&dayButtons.length===7&&dayDetail&&dayButtons.some(button=>button.dataset.loRoutineDay===selected.key)){
   for(const button of dayButtons){const pressed=button.dataset.loRoutineDay===selected.key?'true':'false';if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed)}
   if(lastLifeDay!==selected.key){
@@ -103,10 +107,11 @@ function renderLife(ws){
   }
   lastLifeDay=selected.key;return;
  }
- target.innerHTML='<div class="lo-visual-head"><div><span class="lo-eyebrow">Personal wellbeing</span><h2>My Life overview</h2><p>Last seven calendar days</p></div><span class="lo-soft-chip">Recorded evidence</span></div>'+
- overviewCards+quick+'<div class="lo-kpi-row lo-kpi-actions"><button type="button" data-lo-life-jump="routines" aria-label="Open your routine records"><span>Personal logs</span><strong>'+logs.length+'</strong><small>View routines ↗</small></button><div><span>Days with logs</span><strong>'+uniqueDays+' <small>/ 7</small></strong></div><div><span>'+sleepLabel+'</span><strong>'+avg(measuredSleep)+'</strong></div></div>'+
+ const routineContent=routineNeedsReview?'<div class="lo-goal-card" data-lo-routine-review><h3>Routine evidence unavailable</h3><p>Some saved routine logs need review; counts and averages may be incomplete. Keep the original data and verify a recovery backup.</p><button type="button" class="btn outline" style="min-height:44px" data-lo-life-jump="routines" data-lo-life-target="personalLogList">Review routine history</button></div>':
+ '<div class="lo-kpi-row lo-kpi-actions"><button type="button" data-lo-life-jump="routines" aria-label="Open your routine records"><span>Personal logs</span><strong>'+logs.length+'</strong><small>View routines ↗</small></button><div><span>Days with logs</span><strong>'+uniqueDays+' <small>/ 7</small></strong></div><div><span>'+sleepLabel+'</span><strong>'+avg(measuredSleep)+'</strong></div></div>'+
  '<div class="lo-goal-card">'+rhythm+'<h3>Recorded routines by category</h3>'+(bar||'<p class="lo-no-data">No personal routine logs in the last seven dates. Add an entry below to populate this view.</p>')+
  '<p class="lo-small-note">Bars count log entries, not minutes or consistency. '+(estimatedSleep.length?'Estimated sleep average: '+avg(estimatedSleep)+'. ':'')+'Missing logs are unknown; this is not a recovery score.</p></div>';
+ target.innerHTML='<div class="lo-visual-head"><div><span class="lo-eyebrow">Personal wellbeing</span><h2>My Life overview</h2><p>Last seven calendar days</p></div><span class="lo-soft-chip">Recorded evidence</span></div>'+overviewCards+quick+routineContent;
  lastLifeTarget=target;lastLifeEvidence=evidence;lastLifeDay=selected.key;
  if(focusedDay&&(document.activeElement===document.body||document.activeElement===document.documentElement)){
   const replacement=[...target.querySelectorAll('[data-lo-routine-day]')].find(button=>button.dataset.loRoutineDay===focusedDay);

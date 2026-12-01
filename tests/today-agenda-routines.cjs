@@ -82,10 +82,10 @@ const serve = route => {
     assert.equal(await page.locator('#personalLogList img').count(), 0, 'Imported routine values must not become HTML');
     const history = page.locator('#personalLogList');
     assert.equal(await history.locator('.item').count(), 12);
-    assert((await history.innerText()).includes('Showing 12 of 32 records'));
+    assert((await history.innerText()).includes('Showing 12 of 32 readable records'));
     await history.locator('[data-personal-page="more"]').click();
     assert.equal(await history.locator('.item').count(), 24);
-    assert((await history.innerText()).includes('Showing 24 of 32 records'));
+    assert((await history.innerText()).includes('Showing 24 of 32 readable records'));
     assert(await history.locator('[data-personal-page="more"]').evaluate(element => document.activeElement === element));
     await captureHistory(page, 'dark');
     await history.locator('[data-personal-page="more"]').click();
