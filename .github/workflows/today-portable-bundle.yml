@@ -14,18 +14,19 @@ jobs:
       - name: Package committed changes and synthetic evidence
         run: |
           mkdir -p candidate-bundle/files
-          git diff --binary 28f6c122c41e98a38dd47cf9aa70a0554ea3729d 257ce818399967ab2d07a1bddef8a50d6829f2fe > candidate-bundle/candidate.patch
-          git apply --check --reverse candidate-bundle/candidate.patch
+          git diff --binary 28f6c122c41e98a38dd47cf9aa70a0554ea3729d 656119d6dba32306ca7611b38d001b2521c0da30 > candidate-bundle/candidate.patch
+          git worktree add --detach /tmp/lifeos-candidate-target 656119d6dba32306ca7611b38d001b2521c0da30
+          git -C /tmp/lifeos-candidate-target apply --check --reverse "$GITHUB_WORKSPACE/candidate-bundle/candidate.patch"
           git worktree add --detach /tmp/lifeos-candidate-base 28f6c122c41e98a38dd47cf9aa70a0554ea3729d
           git -C /tmp/lifeos-candidate-base apply --check "$GITHUB_WORKSPACE/candidate-bundle/candidate.patch"
           node <<'NODE'
           const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
-          const base='28f6c122c41e98a38dd47cf9aa70a0554ea3729d',target='257ce818399967ab2d07a1bddef8a50d6829f2fe';
+          const base='28f6c122c41e98a38dd47cf9aa70a0554ea3729d',target='656119d6dba32306ca7611b38d001b2521c0da30';
           const names=cp.execFileSync('git',['diff','--name-only','--diff-filter=AM','-z',base,target],{encoding:'utf8'}).split('\0').filter(Boolean);
           const manifest=[];
           for(const name of names){
             if(path.isAbsolute(name)||name.split('/').includes('..'))throw Error('Unsafe path');
-            const bytes=fs.readFileSync(name),destination=path.join('candidate-bundle','files',name);
+            const bytes=cp.execFileSync('git',['show',target+':'+name]),destination=path.join('candidate-bundle','files',name);
             fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,bytes);
             manifest.push({path:name,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
           }
@@ -35,7 +36,7 @@ jobs:
           NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: LifeOS-Today-Review-candidate-257ce818
+          name: LifeOS-Today-Review-verified-656119d6
           path: candidate-bundle/
           if-no-files-found: error
           retention-days: 90
