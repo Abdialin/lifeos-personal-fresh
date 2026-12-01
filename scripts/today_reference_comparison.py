@@ -16,6 +16,7 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "timeline-zoom": ("reference/Timeline.png", None, "v1-timeline-zoom-dark.png", "v1-timeline-zoom-light.png"),
     "timeline-reference-state-360": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-360.png", "v1-timeline-reference-state-light-360.png"),
     "timeline-reference-state-393": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-393.png", "v1-timeline-reference-state-light-393.png"),
     "timeline-reference-state-412": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-412.png", "v1-timeline-reference-state-light-412.png"),
@@ -224,7 +225,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "review-tomorrow-tasks", "review-primary", "timeline-accounting", "timeline-compact-legend", "timeline-filter-reset", "timeline-ordered-items", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
+        theme_suffix = " · scrolled" if section in {"timeline-zoom", "overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "review-tomorrow-tasks", "review-primary", "timeline-accounting", "timeline-compact-legend", "timeline-filter-reset", "timeline-ordered-items", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:

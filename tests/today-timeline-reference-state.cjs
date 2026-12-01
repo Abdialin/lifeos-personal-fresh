@@ -23,6 +23,7 @@ const serve = route => { const req=route.request(), url=new URL(req.url()), file
     const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
     await page.locator('#apTab1').click();await page.locator('#apPage1 [data-ap-live-period="1"]').click();
     const map=page.locator('#apPage1 svg.ap-v1-timeline-map'),legend=page.locator('#apPage1 .ap-v1-legend');
+    assert.equal(await map.getByRole('button',{name:/^Sleep ·/}).count(),1,'The compact map exposes its activity action to assistive technology');
     const metrics=await page.locator('#apPage1 .ap-v1-period-accounting .ap-grid>div strong').allInnerTexts();assert.deepEqual(metrics,['6h','3h','+3h','200%'],'Unique time, plan time and overlap must use actual records, not illustrative mockup values');
     const geometry=await map.evaluate(svg=>{const lane=svg.querySelector('[data-ap-map-lane="actual"]').getBBox(),blocks=[...svg.querySelectorAll('[data-ap-detail]')].map(node=>{const r=node.querySelector(':scope > rect').getBBox();return {kind:node.dataset.apDetail,id:node.dataset.apKey,x:r.x,y:r.y,width:r.width,height:r.height}});return {laneHeight:lane.height,blocks}});
     for(const [id,minutes] of [['sleep',60],['prayer',20],['food',25],['university',195],['work',120],['lecture',180]]){const block=geometry.blocks.find(x=>x.id===id);assert(block&&Math.abs(block.height/geometry.laneHeight-minutes/360)<.001,'Each block must retain proportional time geometry: '+JSON.stringify({id,geometry}));}
@@ -46,8 +47,48 @@ const serve = route => { const req=route.request(), url=new URL(req.url()), file
     assert(!narrow.overflow&&narrow.items.every(item=>item.top>=0&&item.bottom<=item.nav+1&&(item.tag==='SPAN'||item.width>=44&&item.height>=44&&item.hit)&&(!item.clipped||item.ellipsis==='ellipsis'&&item.title===item.text)),'A shorter narrow viewport retains reachable keys and complete accessible category names: '+JSON.stringify(narrow));
     await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');
     await page.setViewportSize({width:393,height:780});const sleep=map.locator('[data-ap-detail="record"][data-ap-key="sleep"]');await sleep.focus();await page.keyboard.press('Enter');assert((await page.locator('#caDialogBody').innerText()).includes('Sleep'));await page.locator('#loCADialog [data-ca-close]').last().click();
-    const disclosure=legend.locator('.ap-v1-legend-more');if(await disclosure.count())await disclosure.locator('summary').click();assert.equal(await legend.locator('[data-ap-live-cat]:visible').count(),5,'All category filters remain accessible');
+    const disclosure=legend.locator('.ap-v1-legend-more');if(await disclosure.count())await disclosure.locator('summary').click();assert.equal(await legend.locator('[data-ap-live-cat]:visible').count(),5,'All category filters remain accessible');if(await disclosure.count())await disclosure.locator('summary').click();
+    const items=page.locator('#apPage1 .ap-v250-access');await items.locator('summary').click();
+    const zoom=items.locator('[data-ap-map-zoom]');assert.equal(await zoom.count(),1,'The accessible item list offers an enlarged proportional map');
+    assert.equal(await zoom.getAttribute('aria-pressed'),'false');assert.match(await zoom.innerText(),/Enlarge map/);
+    await zoom.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+    const zoomTarget=await zoom.evaluate(node=>{const box=node.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2),style=getComputedStyle(node),lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0),fg=lum(style.color),bg=lum(style.backgroundColor);return {width:box.width,height:box.height,top:box.top,bottom:box.bottom,nav:nav.top,contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),hit:hit===node||node.contains(hit)}});
+    assert(zoomTarget.width>=44&&zoomTarget.height>=44&&zoomTarget.top>=0&&zoomTarget.bottom<=zoomTarget.nav&&zoomTarget.hit&&zoomTarget.contrast>=4.5,'The map-size control is readable and reachable above browser navigation: '+JSON.stringify(zoomTarget));
+    if(process.env.TODAY_TIMELINE_REFERENCE_CAPTURE){await page.evaluate(()=>document.activeElement?.blur());await page.screenshot({path:'docs/design/today/current/v1-timeline-zoom-control-'+theme+'.png'})}
+    await zoom.focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#apPage1 svg.ap-v1-timeline-map')?.viewBox.baseVal.height>228);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await zoom.getAttribute('aria-pressed'),'true');assert.match(await zoom.innerText(),/Use compact map/);
+    assert.equal(await map.evaluate(node=>document.activeElement===node),true,'Keyboard activation moves focus to the resized map');
+    assert.equal(await map.getByRole('button',{name:/^Sleep ·/}).count(),1,'The enlarged map exposes its activity action to assistive technology');
+    assert(await items.evaluate(node=>node.open),'The accessible item list remains open after changing map size');
+    for(const width of [360,393,412])for(const font of ['', 'Arial, sans-serif', 'DejaVu Sans, sans-serif']){
+     await page.setViewportSize({width,height:780});await page.locator('#todayAPlus').evaluate((node,value)=>node.style.fontFamily=value,font);
+     await page.locator('#apPage1 [data-ap-live-period="0"]').click();await page.locator('#apPage1 [data-ap-live-period="1"]').click();
+     for(const [id,name,minutes] of [['prayer','Prayer',20],['food','Eating',25]]){
+      const label=await map.locator('[data-ap-detail="record"][data-ap-key="'+id+'"]').evaluate(node=>{const box=node.querySelector(':scope > rect').getBBox(),text=node.querySelector(':scope > text'),lane=node.ownerSVGElement.querySelector('[data-ap-map-lane="actual"]').getBBox();if(!text)return null;const bounds=text.getBBox(),scale=node.ownerSVGElement.getScreenCTM().a;return {text:text.textContent,size:Number(text.getAttribute('font-size'))*scale,block:{left:box.x,right:box.x+box.width,top:box.y,bottom:box.y+box.height},label:{left:bounds.x,right:bounds.x+bounds.width,top:bounds.y,bottom:bounds.y+bounds.height},fraction:box.height/lane.height}});
+      assert(label&&label.text===name&&label.size>=12&&label.label.left>=label.block.left-1&&label.label.right<=label.block.right+1&&label.label.top>=label.block.top-1&&label.label.bottom<=label.block.bottom+1&&Math.abs(label.fraction-minutes/360)<.001,'Expanded map names fit inside their exact proportional intervals: '+JSON.stringify({theme,width,font,id,label}));
+     }
+     if(width===393&&!font&&process.env.TODAY_TIMELINE_REFERENCE_CAPTURE){await map.evaluate(node=>node.scrollIntoView({block:'start',behavior:'instant'}));await page.evaluate(()=>document.activeElement?.blur());await page.screenshot({path:'docs/design/today/current/v1-timeline-zoom-'+theme+'.png'})}
+    }
+    await page.locator('#todayAPlus').evaluate(node=>node.style.fontFamily='');await page.setViewportSize({width:393,height:780});
+    await zoom.scrollIntoViewIfNeeded();await zoom.focus();await page.keyboard.press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#apPage1 svg.ap-v1-timeline-map')?.viewBox.baseVal.height===228);
+    assert(await items.evaluate(node=>node.open),'Returning to compact view keeps the list open');
+    assert.equal(await zoom.getAttribute('aria-pressed'),'false');
+    // A newer focus or navigation action must win over the deferred map focus.
+    await page.evaluate(()=>{const button=document.querySelector('[data-ap-map-zoom]');button.focus();button.click();document.querySelector('#apTab2').focus()});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'apTab2','Map resizing does not steal newer keyboard focus');
+    await page.locator('#apTab2').click();await page.locator('#apTab1').click();
+    assert.equal(await page.locator('#apPage1 svg.ap-v1-timeline-map').getAttribute('aria-label'),'Expanded daily time map','The chosen map scale survives subsection navigation');
+    await page.evaluate(()=>{const button=document.querySelector('[data-ap-map-zoom]');button.click();document.querySelector('#apTab2').click()});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    assert.equal(await page.locator('#apTab2').getAttribute('aria-selected'),'true','Deferred map focus does not interrupt newer navigation');
     assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);assert.deepEqual(errors,[]);
+    await page.reload();await page.waitForFunction(()=>window.lifeosTodayAPlusSnapshot&&document.body.classList.contains('lo-ca-ready'));await page.locator('#apTab1').click();
+    assert.equal(await page.locator('#apPage1 svg.ap-v1-timeline-map').getAttribute('aria-label'),'Compact daily time map','A fresh visit uses the compact default');
+    assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Changing the map never writes activity records');assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
   console.log('PASS: Timeline reference-shaped synthetic data, true accounting, proportional overlaps, category access and themes');

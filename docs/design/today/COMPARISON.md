@@ -1,5 +1,8 @@
 # Today V1 visual comparison
 
+The [enlarged Timeline comparison](current/v1-comparison-timeline-zoom.png) shows an optional scrolled browser state next to the supplied reference. Prayer and Eating (20 and 25 minutes) have readable names at proportional heights in the tested fixture; the current overlapping University lane can still truncate its name, and very short blocks still use the item list. The [dark](current/v1-timeline-zoom-control-dark.png) and [light](current/v1-timeline-zoom-control-light.png) captures show how to open this view from the list. The compact map remains the default; header and legend differences remain, so the visual gate stays Partial.
+
+
 The [360](current/v1-comparison-timeline-reference-state-360.png), [393](current/v1-comparison-timeline-reference-state-393.png) and [412](current/v1-comparison-timeline-reference-state-412.png) comparisons recreate the supplied Timeline scene with five synthetic categories and a real overlap. The keys now fit above browser navigation with the longer University and Work & business labels in the tested default and fallback fonts. Planned and Unlogged are stacked rather than occupying the reference's single row; the extra categories remain in the disclosure. Values reflect the actual synthetic intervals, not the inconsistent illustrative totals. The 20- and 25-minute blocks cannot show a 12-pixel name at this map height; the proportional blocks stay selectable and the accessible list provides their names. Header composition, the density of category actions and short-block labels still differ from the reference, so the complete visual gate is Partial.
 
 

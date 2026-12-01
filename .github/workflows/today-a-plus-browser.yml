@@ -243,6 +243,8 @@ jobs:
             docs/design/today/current/v1-timeline-legend-disclosure-*.png
             docs/design/today/current/v1-timeline-reference-state-*.png
             docs/design/today/current/v1-comparison-timeline-reference-state-*.png
+            docs/design/today/current/v1-timeline-zoom-*.png
+            docs/design/today/current/v1-comparison-timeline-zoom.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png

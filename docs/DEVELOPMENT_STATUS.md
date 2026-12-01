@@ -1,5 +1,8 @@
 # Development status
 
+Timeline now has an optional larger proportional map in its accessible item list. It displays the tested 20- and 25-minute activity names without changing their times, while retaining the default compact map and the list for very short or narrow entries. [Dark/light comparison](design/today/current/v1-comparison-timeline-zoom.png) and the [entry control](design/today/current/v1-timeline-zoom-control-dark.png) use synthetic browser data. The larger view needs scrolling, an overlapping long name can still truncate, and the complete Timeline visual gate remains Partial. Today remains at 7/15 development gates.
+
+
 The [reference-shaped Timeline comparison](design/today/current/v1-comparison-timeline-reference-state-393.png) exposed a long-category case where Unlogged fell under browser navigation. The closed legend now stacks the two explanatory keys without reducing the 44-pixel category controls; the complete names remain accessible and the other categories remain in the disclosure. Its illustrative metrics are deliberately recalculated from synthetic records. Twenty- and 25-minute blocks still have insufficient height for their names at this scale and use the accessible item list. This does not pass the full Timeline visual gate.
 
 

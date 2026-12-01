@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+The optional [enlarged Timeline](../../design/today/current/v1-comparison-timeline-zoom.png) shows the tested 20- and 25-minute names at readable size without extending the recorded intervals. Its [dark](../../design/today/current/v1-timeline-zoom-control-dark.png) / [light](../../design/today/current/v1-timeline-zoom-control-light.png) control is inside the accessible item list. The enlarged map scrolls and can still truncate a name in an overlapping lane; the list retains full names. Header and legend differences also remain. Timeline visual is Partial and Today remains at 7/15 development gates; Android and user acceptance remain separate.
+
+
 The new [Timeline comparison](../../design/today/current/v1-comparison-timeline-reference-state-393.png) uses five synthetic categories resembling the reference and checks actual overlap accounting. Long visible category names previously pushed Unlogged below navigation; the closed legend now stacks the two non-interactive keys while retaining separate full-size category actions. The 20- and 25-minute blocks omit visible names at this proportional height, with full names available through the existing item list. Header and legend differences remain, so Timeline visual remains Partial and Today remains 7/15 development gates.
 
 
