@@ -7526,8 +7526,9 @@ root.addEventListener('click',e=>{
 // requests a backup but never treats a browser download as verified.
 root.addEventListener('click',e=>{
  const button=e.target.closest('[data-ap-routine-time-backup]');if(!button||routineTimeBackupBusy)return;
- routineTimeBackupBusy=true;routineTimeBackupMessage='Requesting recovery export. Verify that the file is saved.';render(true);
- void(async()=>{try{const message=typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():null;routineTimeBackupMessage=typeof message==='string'&&message.trim()?message:'Recovery export is unavailable. Keep existing data and use Settings recovery tools.'}catch(_){routineTimeBackupMessage='Recovery export could not be completed. Keep existing data and use Settings recovery tools.'}finally{routineTimeBackupBusy=false;render(true)}})();
+ const update=()=>{root.querySelectorAll('[data-ap-routine-time-backup]').forEach(node=>{node.disabled=routineTimeBackupBusy});root.querySelectorAll('.ap-v1-routine-time-backup-status').forEach(node=>{node.textContent=routineTimeBackupMessage})};
+ routineTimeBackupBusy=true;routineTimeBackupMessage='Requesting recovery export. Verify that the file is saved.';update();
+ void(async()=>{try{const message=typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():null;routineTimeBackupMessage=typeof message==='string'&&message.trim()?message:'Recovery export is unavailable. Keep existing data and use Settings recovery tools.'}catch(_){routineTimeBackupMessage='Recovery export could not be completed. Keep existing data and use Settings recovery tools.'}finally{routineTimeBackupBusy=false;update()}})();
 });
 // The larger map scales the entire period, never an individual activity.
 // Keep the list open and move focus to the new map only if no newer action
