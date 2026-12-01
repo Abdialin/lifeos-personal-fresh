@@ -1,5 +1,7 @@
 # Development status
 
+A small Overview width adjustment keeps the common “Work & business” label and adjacent progress heading on one line in the tested 393-pixel default and Arial-compatible browser states. The [dark/light reference comparison](design/today/current/v1-comparison-overview-work-label.png) keeps the chart text's rendered size; other fonts may still wrap and Quick actions remain below the initial viewport. This does not pass the full visual gate.
+
 Today navigation labels are larger at mobile browser widths, including 11 pixels in the tested 320-pixel view and 12 pixels at 390 pixels and above. The [320](design/today/current/v1-comparison-navigation-labels-320.png), [360](design/today/current/v1-comparison-navigation-labels-360.png) and [393](design/today/current/v1-comparison-navigation-labels-393.png) synthetic comparisons retain the other documented Overview differences. The change is scoped to Today; Android and the remaining sections' consistency have not been verified. No complete visual gate is passed.
 
 A follow-up prevents an unrelated historical routine-note edit from replacing a focused Timeline control in the synthetic no-goals case. The first version of the safeguard reproduced this focus regression; the narrower identity/date dependency passed the targeted local check. Broader Today acceptance remains unchanged.
