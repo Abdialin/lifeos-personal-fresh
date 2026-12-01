@@ -36,11 +36,15 @@ const damaged={sessions:[
  {id:'broken-before',name:'Study',status:'finished',startAt:0,endAt:2*h,segments:[{start:0,end:null}]},
  {id:'broken-after',name:'Study',status:'finished',startAt:4*h,endAt:5*h,segments:[{start:4*h,end:null}]},
  {id:'empty-segments',name:'Study',status:'finished',startAt:h,endAt:3*h,segments:[]},
+ {id:'null-segments',name:'Study',status:'finished',startAt:2*h,endAt:3*h,segments:null},
+ {id:'object-segments',name:'Study',status:'finished',startAt:2*h,endAt:3*h,segments:{}},
+ {id:'null-before',name:'Study',status:'finished',startAt:0,endAt:2*h,segments:null},
+ {id:'legacy',name:'Legacy',status:'finished',startAt:2*h,endAt:3*h},
  session('valid','Study',[{start:2*h,end:3*h}])
 ]};
 const damagedBefore=JSON.stringify(damaged),damagedResult=A.activityAverages(damaged,{start:2*h,end:4*h,now});
-assert.equal(damagedResult.excluded,3,'Potentially relevant unreadable segments require review even with no readable segment in the period');
-assert.equal(damagedResult.activities.length,1);assert.equal(damagedResult.activities[0].averageMs,h);
+assert.equal(damagedResult.excluded,6,'Potentially relevant unreadable segments require review even with no readable segment in the period');
+assert.equal(damagedResult.activities.length,2);assert.equal(damagedResult.activities.find(x=>x.name==='Study').averageMs,h);assert.equal(damagedResult.activities.find(x=>x.name==='Legacy').averageMs,h,'Legacy records without a segments field still use their saved start and end');
 assert.equal(A.activityAverages(damaged,{start:2*h,end:2*h,now}).excluded,0,'An empty period has no intersecting records');
 assert.equal(JSON.stringify(damaged),damagedBefore,'Incomplete records remain untouched');
 for(const [year,month,day,hours] of [[2026,3,29,23],[2026,10,25,25]]){

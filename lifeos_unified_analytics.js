@@ -84,9 +84,14 @@ function activityAverages(workspace,{start,end,now=Date.now()}={}){
   const finished=ms(session.endAt??session.end??session.endedAt);
   if(!good(finished)||finished>now)continue;
   if(session.seedBatch||session.assumed||session.isExample||session.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(session.source)||session.notes==='Synthetic Preview test record')continue;
-  const raw=intervals(session,now).slice().sort((a,b)=>a.start-b.start);
+  // Missing segments are supported legacy data. A present but invalid or
+  // empty segment collection is different: falling back to start/end would
+  // invent active time, potentially including a pause.
+  const hasSegments=Object.prototype.hasOwnProperty.call(session,'segments');
+  const invalidSegmentContainer=hasSegments&&(!Array.isArray(session.segments)||!session.segments.length);
+  const raw=invalidSegmentContainer?[]:intervals(session,now).slice().sort((a,b)=>a.start-b.start);
   const touching=raw.some(x=>x.end>start&&x.start<end&&x.start<now);
-  const malformedSegments=Array.isArray(session.segments)&&raw.length!==session.segments.length;
+  const malformedSegments=invalidSegmentContainer||(Array.isArray(session.segments)&&raw.length!==session.segments.length);
   if(!touching){
    // Unreadable parts may still belong to this period even if none of the
    // readable portions intersect it. Never infer their duration; disclose the
