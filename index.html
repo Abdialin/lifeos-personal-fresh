@@ -6475,7 +6475,7 @@ body.ap-today #todayAPlus :is(button,summary,input){scroll-margin-bottom:calc(va
 </style><script id="ap-consolidated-polish-script">
 (function(){
 const root=document.getElementById('todayAPlus'),header=document.querySelector('header.top'),nav=document.getElementById('lifeosNavigation');if(!root||!header||!nav)return;
-const bar=document.createElement('div');bar.className='ap-compact-brand';bar.innerHTML='<span aria-hidden="true">◇</span><strong>'+(location.hostname==='lifeos-today-aplus-preview.onrender.com'?'LifeOS Preview':'LifeOS Beta')+'</strong><button type="button" aria-label="Open app settings and actions" aria-expanded="false">⚙</button>';header.prepend(bar);
+const bar=document.createElement('div');bar.className='ap-compact-brand';bar.innerHTML='<span aria-hidden="true">◇</span><strong>'+(location.hostname==='lifeos-today-aplus-preview.onrender.com'?'LifeOS Preview':'LifeOS Beta')+'</strong><button type="button" aria-label="Open app settings and actions" aria-expanded="false">⋮</button>';header.prepend(bar);
 const toggle=bar.querySelector('button');function close(){header.classList.remove('ap-menu-open');toggle.setAttribute('aria-expanded','false')}
 toggle.addEventListener('click',()=>toggle.setAttribute('aria-expanded',String(header.classList.toggle('ap-menu-open'))));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -7878,7 +7878,11 @@ body.ap-today #todayAPlus.ap-light .ap-v1-agenda-task input{background:#fff;bord
 body.ap-today #todayAPlus.ap-light .ap-v1-agenda-task input:checked{background:#76e4d0;border-color:#087d69}
 /* The checkmark communicates completion; keep the activity name legible as in the approved Agenda reference. */
 body.ap-today #todayAPlus .ap-v1-agenda-task .ap-v1-done{text-decoration:none;color:inherit}
-body.ap-today #todayAPlus .ap-v1-agenda-task button{min-width:44px;font-size:20px}
+/* Keep the edit and detail actions as full touch targets without adding a
+   second filled card to every checklist row. */
+body.ap-today #todayAPlus .ap-v1-agenda-entries .ap-v1-agenda-task>button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--ap-accent);font-size:20px}
+body.ap-today #todayAPlus.ap-light .ap-v1-agenda-entries .ap-v1-agenda-task>button{color:#075e4f}
+body.ap-today #todayAPlus .ap-v1-agenda-entries .ap-v1-agenda-task>button:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px}
 body.ap-today #todayAPlus .ap-v1-routine-check label>.ap-v1-routine-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:#145044;color:#a7f8dc}
 body.ap-today #todayAPlus.ap-light .ap-v1-routine-check label>.ap-v1-routine-icon{background:#c9ece0;color:#075e50}
 body.ap-today #todayAPlus .ap-v1-routine-check label>.ap-v1-routine-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -7941,7 +7945,8 @@ body.ap-today #todayAPlus .ap-v1-commitment-copy small{font-size:13px;line-heigh
 body.ap-today #todayAPlus .ap-v1-commitment-status{flex:none;width:20px;height:20px;margin-left:auto;color:var(--ap-accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-next-line{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:start}
 body.ap-today #todayAPlus .ap-v1-next-line.ap-v1-next-no-actions{grid-template-columns:minmax(0,1fr)}
-body.ap-today #todayAPlus .ap-v1-next-actions>summary{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #52657a66;border-radius:10px;background:var(--ap-inset);cursor:pointer;list-style:none;font-size:22px;line-height:1}
+body.ap-today #todayAPlus .ap-v1-next-actions>summary{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ap-accent);cursor:pointer;list-style:none;font-size:22px;line-height:1}
+body.ap-today #todayAPlus.ap-light .ap-v1-next-actions>summary{color:#075e4f}
 body.ap-today #todayAPlus .ap-v1-next-actions>summary::-webkit-details-marker{display:none}
 body.ap-today #todayAPlus .ap-v1-next-actions>summary:focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}
 body.ap-today #todayAPlus .ap-v1-next-actions>.ap-grid{position:absolute;z-index:12;top:46px;right:0;width:min(260px,calc(100vw - 64px));padding:8px;border:1px solid #52657a88;border-radius:12px;background:var(--ap-card);box-shadow:0 8px 20px #0005}
@@ -8176,6 +8181,19 @@ body.ap-today #todayAPlus:not(.ap-light) .ap-v1-pair .ap-card{border-color:#1163
 body.ap-today #todayAPlus:not(.ap-light) .ap-now{background:#082c35;border-color:#11636c}
 body.ap-today:has(#todayAPlus:not(.ap-light)) #lifeosNavigation{background:#061d28!important;border-top-color:#196770!important}
 body.ap-today:has(#todayAPlus:not(.ap-light)) .ap-compact-brand button{background:#052b36;color:#8af6d5;border-color:#11636c}
+/* The reference uses quiet header icons. Keep the existing separate theme,
+   notification and settings targets without surrounding each in a card. */
+@media(max-width:750px){
+ body.ap-today #todayAPlus .ap-header button,body.ap-today header.top:not(.ap-menu-open) .ap-compact-brand button{background:transparent!important;border:0!important;color:#aaf6df!important;box-shadow:none}
+ body.ap-today:has(#todayAPlus.ap-light) #todayAPlus .ap-header button,body.ap-today:has(#todayAPlus.ap-light) header.top:not(.ap-menu-open) .ap-compact-brand button{color:#075e4f!important}
+ body.ap-today :is(#todayAPlus .ap-header button,header.top:not(.ap-menu-open) .ap-compact-brand button):focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+ @supports ((-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2F%3E")) or (mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2F%3E"))) {
+  body.ap-today #todayAPlus .ap-header button{display:grid;place-items:center;font-size:0!important}
+  body.ap-today #todayAPlus .ap-header button::before{content:"";display:block;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ap-theme-icon) center / contain no-repeat;mask:var(--ap-theme-icon) center / contain no-repeat}
+  body.ap-today #todayAPlus .ap-header button[aria-label="Switch to light mode"]{--ap-theme-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%202v2m0%2016v2M2%2012h2m16%200h2M4.93%204.93l1.42%201.42m11.3%2011.3%201.42%201.42M19.07%204.93l-1.42%201.42M6.35%2017.65l-1.42%201.42%22%2F%3E%3C%2Fsvg%3E")}
+  body.ap-today #todayAPlus .ap-header button[aria-label="Switch to dark mode"]{--ap-theme-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.2%2015.7A8.5%208.5%200%200%201%208.3%203.8%208.5%208.5%200%201%200%2020.2%2015.7Z%22%2F%3E%3C%2Fsvg%3E")}
+ }
+}
 /* Give every Overview action the same visible keyboard focus treatment,
    including the links and day-part buttons that used the browser default. */
 body.ap-today #todayAPlus #apPage0 :is(button,summary):focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px}

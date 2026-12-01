@@ -35,12 +35,17 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
             const controls=selectors.map(selector=>{
               const node=document.querySelector(selector),r=node.getBoundingClientRect();
               const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
-              return {selector,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:hit===node||node.contains(hit)};
+              const style=getComputedStyle(node),surface=getComputedStyle(document.getElementById('todayAPlus')).backgroundColor;
+              const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number),lum=value=>rgb(value).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,index)=>sum+x*[.2126,.7152,.0722][index],0),a=lum(style.color),b=lum(surface);
+              const icon=getComputedStyle(node,'::before');
+              return {selector,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,hit:hit===node||node.contains(hit),background:style.backgroundColor,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),iconWidth:parseFloat(icon.width),iconHeight:parseFloat(icon.height),mask:icon.maskImage||icon.webkitMaskImage};
             });
             const timer=document.getElementById('lo86-timer'),tr=timer.getBoundingClientRect();
             return {controls,timer:{visible:getComputedStyle(timer).display!=='none'&&!timer.hidden,left:tr.left,right:tr.right,top:tr.top,bottom:tr.bottom},scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};
           });
           for(const c of data.controls) assert(c.width>=44&&c.height>=44&&c.left>=0&&c.right<=size.width&&c.top>=0&&c.bottom<=size.height&&c.hit,'Header action inaccessible: '+JSON.stringify({theme,size,tab,c,data}));
+          for(const c of data.controls) assert(c.background==='rgba(0, 0, 0, 0)'&&c.contrast>=3,'Quiet header icons must remain visible on their surface: '+JSON.stringify({theme,size,tab,c}));
+          assert(data.controls[0].iconWidth>=20&&data.controls[0].iconHeight>=20&&data.controls[0].mask.includes('data:image/svg+xml'),'The theme action has a full-size, visible icon: '+JSON.stringify({theme,size,tab,control:data.controls[0]}));
           for(let i=0;i<data.controls.length;i++) for(let j=i+1;j<data.controls.length;j++) assert(data.controls[i].right<=data.controls[j].left+1 || data.controls[j].right<=data.controls[i].left+1,'Header actions must not overlap: '+JSON.stringify({theme,size,tab,data}));
           if(data.timer.visible) for(const c of data.controls) assert(c.top>=data.timer.bottom-1 || c.bottom<=data.timer.top+1,'Timer must not cover a header action: '+JSON.stringify({theme,size,tab,data}));
           assert(data.scrollWidth<=data.viewport+2,'Compact header must not cause horizontal overflow: '+JSON.stringify({theme,size,tab,data}));

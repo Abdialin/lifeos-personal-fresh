@@ -20,7 +20,7 @@ jobs:
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
       - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
       - run: TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
-      - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
+      - run: TODAY_REFERENCE_ICONS_CAPTURE=1 TODAY_HEADER_REFERENCE_CAPTURE=1 node tests/today-reference-icons.cjs
       - run: node tests/today-history-date.cjs
       - run: TODAY_HABIT_EXAMPLE_CAPTURE=1 node tests/today-habit-example-evidence.cjs
       - run: TODAY_HABIT_IDENTITY_CAPTURE=1 node tests/today-habit-evidence-identity.cjs
@@ -36,6 +36,8 @@ jobs:
             docs/design/today/current/v1-routine-time-backup-*.png
             docs/design/today/current/v1-habit-example-evidence-*.png
             docs/design/today/current/v1-habit-source-identity-*.png
+            docs/design/today/current/v1-quiet-header-*.png
+            docs/design/today/current/v1-comparison-quiet-header-*.png
             docs/design/today/current/v1-reference-icons-*.png
             docs/design/today/current/v1-comparison-reference-icons-*.png
             docs/design/plan/current/v1-unplaced-plan-*.png
@@ -124,7 +126,7 @@ jobs:
       - run: TODAY_AGENDA_LINK_CAPTURE=1 node tests/today-agenda-active-links.cjs
       - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
       - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
-      - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
+      - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 TODAY_AGENDA_ACTIONS_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
       - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_ROUTINE_LINK_CAPTURE=1 node tests/today-routine-activity-links.cjs
@@ -246,6 +248,8 @@ jobs:
             docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/today/current/v1-agenda-category-icons-*.png
             docs/design/today/current/v1-agenda-reference-first-*.png
+            docs/design/today/current/v1-agenda-actions-*.png
+            docs/design/today/current/v1-comparison-agenda-actions.png
             docs/design/today/current/v1-comparison-agenda-reference-first-*.png
             docs/design/today/current/v1-routine-time-review-*.png
             docs/design/today/current/v1-comparison-agenda-category-icons.png

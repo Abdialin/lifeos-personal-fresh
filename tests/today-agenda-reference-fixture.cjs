@@ -16,6 +16,25 @@ const serve = route => { const request=route.request(), url=new URL(request.url(
    const menu=commitmentCard.locator('.ap-v1-next-actions summary');await menu.click();
    assert(await commitmentCard.getByRole('button',{name:'Start now'}).isVisible());assert(await commitmentCard.getByRole('button',{name:'Remind me'}).isVisible());await menu.click();
    for(const width of [360,393,412]){await page.setViewportSize({width,height:780});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.waitForFunction(()=>{const n=document.getElementById('lifeosNavigation')?.getBoundingClientRect(),v=window.visualViewport;return n&&v&&Math.abs(n.bottom-v.offsetTop-v.height)<2});const geometry=await agenda.evaluate(node=>{const nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),bounds=selector=>[...node.querySelectorAll(selector)].map(e=>{const r=e.getBoundingClientRect();return {text:e.innerText,top:r.top,bottom:r.bottom,height:r.height}});return {navTop:nav.top,tasks:bounds('.ap-v1-agenda-tasks .ap-v1-agenda-task'),routines:bounds('.ap-v1-agenda-routines .ap-v1-agenda-task')}});assert(geometry.tasks.length===4&&geometry.routines.length===2&&geometry.tasks.concat(geometry.routines).every(item=>item.height>=44&&item.top>=0&&item.bottom<=geometry.navTop+1),'Four tasks and two routines remain usable above navigation in the reference-sized fixture: '+JSON.stringify({theme,width,geometry}));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(process.env.TODAY_AGENDA_REFERENCE_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:`docs/design/today/current/v1-agenda-reference-first-${theme}-${width}.png`})}}
+   await page.setViewportSize({width:393,height:780});await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   if(process.env.TODAY_AGENDA_ACTIONS_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:`docs/design/today/current/v1-agenda-actions-${theme}.png`})}
+   for(const size of [{width:320,height:600},{width:393,height:460},{width:393,height:780}]){
+    await page.setViewportSize(size);
+    const buttons=agenda.locator('.ap-v1-agenda-entries .ap-v1-agenda-task > button');
+    assert.equal(await buttons.count(),6);
+    for(const button of await buttons.all()){
+     await button.scrollIntoViewIfNeeded();
+     const metrics=await button.evaluate(node=>{
+      const bounds=node.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint((bounds.left+bounds.right)/2,(bounds.top+bounds.bottom)/2),style=getComputedStyle(node),parent=getComputedStyle(node.closest('.ap-v1-agenda-entries'));
+      const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number),lum=value=>rgb(value).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,index)=>sum+x*[.2126,.7152,.0722][index],0),a=lum(style.color),b=lum(parent.backgroundColor);
+      return {width:bounds.width,height:bounds.height,bottom:bounds.bottom,navTop:nav.top,hit:hit===node||node.contains(hit),background:style.backgroundColor,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+     });
+     assert(metrics.width>=44&&metrics.height>=44&&metrics.bottom<=metrics.navTop+1&&metrics.hit,'Agenda detail actions remain separate, reachable touch targets: '+JSON.stringify({theme,size,metrics}));
+     assert.equal(metrics.background,'rgba(0, 0, 0, 0)','Checklist chevrons share the card surface');
+     assert(metrics.contrast>=3,'Checklist chevrons remain distinguishable in both themes: '+JSON.stringify({theme,size,metrics}));
+    }
+    await page.keyboard.press('Tab');const first=buttons.first();await first.focus();assert.notEqual(await first.evaluate(node=>getComputedStyle(node).outlineStyle),'none','Keyboard focus remains visible');
+   }
    for(const selector of ['[data-ap-live-todo="task-3"]','[data-ap-live-routine="evening"]']){const control=agenda.locator(selector);await control.locator('xpath=..').scrollIntoViewIfNeeded();const reachable=await control.locator('xpath=..').evaluate(node=>{const r=node.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return r.height>=44&&r.bottom<=nav.top+1&&(hit===node||node.contains(hit))});assert(reachable,'Checklist remains reachable when scrolled: '+selector)}
    await agenda.getByRole('button',{name:/View all commitments/}).click();assert.equal(await agenda.locator('#apAgendaCommitments [data-ap-detail="plan"]').count(),4);assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);assert.deepEqual(errors,[]);
   }finally{await context.close()}

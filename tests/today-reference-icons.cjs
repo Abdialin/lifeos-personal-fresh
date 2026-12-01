@@ -39,6 +39,7 @@ const serve = route => { const request = route.request(), url = new URL(request.
         }
         await page.setViewportSize({ width: 393, height: 780 }); await page.evaluate(() => scrollTo(0, 0));
         if (process.env.TODAY_REFERENCE_ICONS_CAPTURE) { fs.mkdirSync('docs/design/today/current', { recursive: true }); await page.screenshot({ path: 'docs/design/today/current/v1-reference-icons-overview-' + theme + '.png' }); }
+        if (process.env.TODAY_HEADER_REFERENCE_CAPTURE) { fs.mkdirSync('docs/design/today/current', { recursive: true }); await page.screenshot({ path: 'docs/design/today/current/v1-quiet-header-overview-' + theme + '.png' }); }
         for (const [tab, section] of [[1, 'timeline'], [2, 'agenda'], [3, 'review']]) {
           await page.locator('#apTab' + tab).click();
           const date = page.locator('#apPage' + tab + ' .ap-v1-date-select'), icon = date.locator('svg.ap-v1-date-icon');
@@ -54,6 +55,7 @@ const serve = route => { const request = route.request(), url = new URL(request.
           await next.click(); await page.waitForFunction(selector => document.querySelector(selector)?.value === '2026-11-26', '#apPage' + tab + ' input[type="date"]');
           if (section === 'timeline') await page.locator('#apPage1 [data-ap-live-period="1"]').click();
           if (process.env.TODAY_REFERENCE_ICONS_CAPTURE) { await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); }); await page.screenshot({ path: 'docs/design/today/current/v1-reference-icons-' + section + '-' + theme + '.png' }); }
+          if (process.env.TODAY_HEADER_REFERENCE_CAPTURE) { await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); }); await page.screenshot({ path: 'docs/design/today/current/v1-quiet-header-' + section + '-' + theme + '.png' }); }
         }
         for (const view of ['tracking', 'schedule', 'goals', 'analytics', 'life', 'dashboard']) {
           await page.locator('#lifeosNavigation [data-view="' + view + '"]').click();
