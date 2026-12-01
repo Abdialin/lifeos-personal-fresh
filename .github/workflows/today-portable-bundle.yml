@@ -1,0 +1,38 @@
+name: Portable Today Review candidate
+on:
+  push:
+    branches: [codex/lifeos-review-bundle-20261201]
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Package committed changes and synthetic evidence
+        run: |
+          mkdir -p candidate-bundle/files
+          git diff --binary 28f6c122c41e98a38dd47cf9aa70a0554ea3729d 257ce818399967ab2d07a1bddef8a50d6829f2fe > candidate-bundle/candidate.patch
+          node <<'NODE'
+          const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process');
+          const base='28f6c122c41e98a38dd47cf9aa70a0554ea3729d',target='257ce818399967ab2d07a1bddef8a50d6829f2fe';
+          const names=cp.execFileSync('git',['diff','--name-only','--diff-filter=AM','-z',base,target],{encoding:'utf8'}).split('\0').filter(Boolean);
+          const manifest=[];
+          for(const name of names){
+            if(path.isAbsolute(name)||name.split('/').includes('..'))throw Error('Unsafe path');
+            const bytes=fs.readFileSync(name),destination=path.join('candidate-bundle','files',name);
+            fs.mkdirSync(path.dirname(destination),{recursive:true});fs.writeFileSync(destination,bytes);
+            manifest.push({path:name,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')});
+          }
+          fs.writeFileSync('candidate-bundle/MANIFEST.json',JSON.stringify({base,target,files:manifest},null,2)+'\n');
+          const readme=['LifeOS Today Review candidate','Base commit: '+base,'Candidate commit: '+target,'','This archive includes the tracked candidate changes, new synthetic screenshots, tests, and a binary-safe Git patch. It does not include untracked workspace files or personal data.','Use a clean separate checkout at the base commit. First run git apply --check candidate.patch, then git apply candidate.patch. Never reset or overwrite an existing checkout with uncommitted work.','The hosted Preview is not included or changed.'].join('\n')+'\n';
+          fs.writeFileSync('candidate-bundle/README.txt',readme);
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LifeOS-Today-Review-candidate-257ce818
+          path: candidate-bundle/
+          if-no-files-found: error
+          retention-days: 90
