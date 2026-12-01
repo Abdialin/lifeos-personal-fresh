@@ -7743,7 +7743,7 @@ body.ap-today #todayAPlus.ap-light .ap-v1-commitment-icon{background:#c9ece0;col
 body.ap-today #todayAPlus .ap-v1-commitment-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-commitment-copy{display:grid;min-width:0;gap:2px}
 body.ap-today #todayAPlus .ap-v1-commitment-copy strong{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
-body.ap-today #todayAPlus .ap-v1-commitment-copy small{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+body.ap-today #todayAPlus .ap-v1-commitment-copy small{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 body.ap-today #todayAPlus .ap-v1-commitment-status{flex:none;width:20px;height:20px;margin-left:auto;color:var(--ap-accent);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-next-line{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:start}
 body.ap-today #todayAPlus .ap-v1-next-actions>summary{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #52657a66;border-radius:10px;background:var(--ap-inset);cursor:pointer;list-style:none;font-size:22px;line-height:1}
@@ -7798,15 +7798,18 @@ body.ap-today #todayAPlus .ap-v1-review-more-narrow{display:none}
 body.ap-today #todayAPlus .ap-v1-review-categories{display:grid;gap:0}
 body.ap-today #todayAPlus .ap-v1-review-categories>.ap-item{grid-column:1/-1}
 body.ap-today #todayAPlus .ap-v1-review-extra{display:grid;gap:0;min-width:0}
-body.ap-today #todayAPlus button.ap-v1-review-category{display:grid;grid-template-columns:minmax(74px,1fr) minmax(36px,.8fr) 8.5em;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #52657a55;border-radius:0;background:var(--ap-bg);color:inherit;text-align:left;font-size:12px}
+body.ap-today #todayAPlus button.ap-v1-review-category{display:grid;grid-template-columns:minmax(74px,1fr) minmax(36px,.8fr) 8.5em;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 2px;border:0;border-bottom:1px solid #52657a55;border-radius:0;background:var(--ap-bg);color:inherit;text-align:left;font-size:13px;line-height:1.2}
 body.ap-today #todayAPlus button.ap-v1-review-category:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px}
 body.ap-today #todayAPlus .ap-v1-review-label{display:flex;align-items:center;gap:5px;min-width:0}
 body.ap-today #todayAPlus .ap-v1-review-label>i{width:9px;height:9px;border-radius:50%;flex:none}
 body.ap-today #todayAPlus .ap-v1-review-icon{box-sizing:border-box;width:26px;height:26px;padding:3px;flex:none;border-radius:7px;background:var(--ap-inset);fill:none;stroke:var(--ap-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.ap-today #todayAPlus .ap-v1-review-label>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
-body.ap-today #todayAPlus .ap-v1-review-track{display:block;min-width:0;height:6px;border-radius:8px;overflow:hidden;background:#52657a88}
+/* The reference gives category shares a clear visual weight. Keep the
+   existing full-size row targets and exact proportions while making the
+   bars easier to distinguish from their tracks on a mobile screen. */
+body.ap-today #todayAPlus .ap-v1-review-track{display:block;min-width:0;height:8px;border-radius:8px;overflow:hidden;background:#52657a88}
 body.ap-today #todayAPlus .ap-v1-review-track>i{display:block;height:100%;border-radius:inherit}
-body.ap-today #todayAPlus .ap-v1-review-category strong{white-space:normal;overflow-wrap:anywhere;text-align:right;font-size:12px}
+body.ap-today #todayAPlus .ap-v1-review-category strong{white-space:normal;overflow-wrap:anywhere;text-align:right;font-size:13px}
 /* Share column widths so bars represent comparable shares. Older WebViews
    use a fixed value column and wrap unusually long totals instead. */
 @supports (grid-template-columns:subgrid){
@@ -7908,7 +7911,7 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today #todayAPlus .ap-v1-progress-card>:is(h3,.ap-v1-progress){grid-column:1/-1}
  body.ap-today #todayAPlus .ap-v1-progress-card>.ap-link{min-width:0;line-height:1.2;white-space:nowrap;font-size:12px}
  body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) label>span{display:grid;min-width:0;gap:2px}
- body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) label small{font-size:12px;line-height:1.2}
+ body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) label small{font-size:13px;line-height:1.2}
  body.ap-today #todayAPlus :is(.ap-v1-routine-check,.ap-v1-task-review) input:disabled{opacity:.6}
  body.ap-today #todayAPlus .ap-v1-routine-message{margin:0;font-size:12px;line-height:1.4;color:#ffb8bb}
  body.ap-today #todayAPlus .ap-v1-routine-message[data-kind="success"]{color:#bdf4dd}

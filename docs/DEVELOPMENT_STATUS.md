@@ -1,5 +1,9 @@
 # Development status
 
+Agenda's commitment time and routine status text is larger in the [synthetic dark/light comparison](design/today/current/v1-comparison-agenda-status-legibility.png). The 393 × 780 populated fixture keeps both displayed routine controls above browser navigation across tested font fallbacks; narrower and shorter views can scroll. The complete Agenda visual, functional and browser gates remain Partial.
+
+Review gives the recorded-category bars more visual weight and uses 13-pixel names and values in the [synthetic dark/light reference comparison](design/today/current/v1-comparison-review-bar-weight.png), without changing their recorded-share calculations or row targets. Later Review actions still require scrolling and other differences remain; the complete Review visual gate is Partial.
+
 The Today-to-Habits evidence panel and its editor now use the existing light palette in light mode, and the habit details use at least 12-pixel body text in the tested browser state. [Current dark/light comparison](design/my-life/current/v1-habit-evidence-touch-comparison.png) and the [previous light capture](design/my-life/current/v1-habit-evidence-light-before-theme-320.png) use synthetic data. This is a targeted handoff correction, not full My Life visual acceptance or Android verification.
 
 The Today-to-Habits evidence flow had a separate 320-pixel layout defect: the habit content collapsed to a narrow column and the adjacent actions covered the confirmation control. The synthetic [before/dark/light comparison](design/my-life/current/v1-habit-evidence-touch-comparison.png) shows the wrapped layout and reachable control after the fix. A subsequent targeted correction gives this panel light surfaces; full My Life visual acceptance and native touch remain open.

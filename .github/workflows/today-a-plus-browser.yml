@@ -101,7 +101,7 @@ jobs:
       - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
       - run: TODAY_LIFE_AREAS_NARROW_CAPTURE=1 node tests/today-overview-life-areas.cjs
-      - run: TODAY_SECTION_HEADER_CAPTURE=1 TODAY_SHELL_COMPACT_CAPTURE=1 TODAY_REVIEW_COMPACT_CAPTURE=1 TODAY_CURRENT_CAPTURE=1 TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_AGENDA_SEPARATE_CAPTURE=1 TODAY_AGENDA_GROUP_CAPTURE=1 TODAY_AGENDA_TASKS_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_DISTRIBUTION_CAPTURE=1 TODAY_REVIEW_HEADER_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 TODAY_LIFE_AREA_CAPTURE=1 TODAY_OVERVIEW_LEGIBILITY_CAPTURE=1 TODAY_OVERVIEW_RING_CAPTURE=1 TODAY_OVERVIEW_DENSITY_CAPTURE=1 TODAY_OVERVIEW_ARC_CAPTURE=1 TODAY_GLANCE_LIVE_CAPTURE=1 TODAY_TIMELINE_PERIOD_CAPTURE=1 TODAY_TIMELINE_COMPACT_MAP_CAPTURE=1 TODAY_TIMELINE_FONT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_SECTION_HEADER_CAPTURE=1 TODAY_SHELL_COMPACT_CAPTURE=1 TODAY_REVIEW_COMPACT_CAPTURE=1 TODAY_CURRENT_CAPTURE=1 TODAY_RICH_CAPTURE=1 TODAY_AGENDA_ICON_CAPTURE=1 TODAY_AGENDA_SEPARATE_CAPTURE=1 TODAY_AGENDA_GROUP_CAPTURE=1 TODAY_AGENDA_TASKS_CAPTURE=1 TODAY_REVIEW_SUMMARY_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_DISTRIBUTION_CAPTURE=1 TODAY_REVIEW_BAR_CAPTURE=1 TODAY_REVIEW_HEADER_CAPTURE=1 TODAY_COMPACT_INDICATOR_CAPTURE=1 TODAY_OVERVIEW_ACTIONS_CAPTURE=1 TODAY_LIFE_AREA_CAPTURE=1 TODAY_OVERVIEW_LEGIBILITY_CAPTURE=1 TODAY_OVERVIEW_RING_CAPTURE=1 TODAY_OVERVIEW_DENSITY_CAPTURE=1 TODAY_OVERVIEW_ARC_CAPTURE=1 TODAY_GLANCE_LIVE_CAPTURE=1 TODAY_TIMELINE_PERIOD_CAPTURE=1 TODAY_TIMELINE_COMPACT_MAP_CAPTURE=1 TODAY_TIMELINE_FONT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_AGENDA_STATUS_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_OVERVIEW_MIDNIGHT_CAPTURE=1 TODAY_OVERVIEW_METRIC_ICONS_CAPTURE=1 node tests/today-overview-ring.cjs
       - run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
       - run: TODAY_REVIEW_DAY_COVERAGE_CAPTURE=1 TODAY_TIMELINE_DAY_COVERAGE_CAPTURE=1 node tests/today-review-day-coverage.cjs
@@ -307,6 +307,8 @@ jobs:
             docs/design/track/current/v1-short-category-*.png
             docs/design/track/current/v1-track-navigation-light.png
             docs/design/today/current/v1-review-distribution-*.png
+            docs/design/today/current/v1-review-bar-weight-*.png
+            docs/design/today/current/v1-comparison-review-bar-weight.png
             docs/design/today/current/v1-comparison-review-distribution.png
             docs/design/today/current/v1-review-heading-*.png
             docs/design/today/current/v1-comparison-review-heading.png
@@ -489,6 +491,8 @@ jobs:
             docs/design/today/current/v1-agenda-category-icons-*.png
             docs/design/today/current/v1-agenda-manage-*.png
             docs/design/today/current/v1-agenda-checklist-legibility-*.png
+            docs/design/today/current/v1-agenda-status-legibility-*.png
+            docs/design/today/current/v1-comparison-agenda-status-legibility.png
             docs/design/today/current/v1-comparison-agenda-checklist-legibility.png
             docs/design/today/current/v1-comparison-agenda-manage.png
             docs/design/today/current/v1-comparison-agenda-category-icons.png

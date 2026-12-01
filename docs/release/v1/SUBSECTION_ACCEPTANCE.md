@@ -1,5 +1,11 @@
 # V1 subsection acceptance matrix
 
+The [Agenda commitment and routine comparison](../../design/today/current/v1-comparison-agenda-status-legibility.png) uses more legible status text in both themes; the supplied board and the current layout still differ in timer and status composition. Scheduled-routine and linked-routine browser checks passed locally. The complete Agenda gates remain Partial.
+
+Review's [category-bar comparison](../../design/today/current/v1-comparison-review-bar-weight.png) adds visual weight and 13-pixel labels without changing the raw shares or category actions. The populated browser fixture passed locally in both themes; the broader Review visual, functional and browser gates remain Partial.
+
+The [full browser run on `9ea2649`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46540111851) failed a routine-recovery control's immediate post-resize geometry assertion. An unchanged local rerun and synthetic resize probes passed, but the cause remains unproven; see [verification](VERIFICATION_2026-11-27.md). Agenda's complete gates remain Partial.
+
 The Today-to-Habits evidence and editor handoff now uses light surfaces in light mode, with local contrast, target-size and linked-save checks. [Synthetic comparison](../../design/my-life/current/v1-habit-evidence-touch-comparison.png); no full Today or My Life gate is newly passed.
 
 The Today-to-Habits evidence handoff now avoids a reproduced 320-pixel overlap between the content and actions. Its synthetic [before/dark/light comparison](../../design/my-life/current/v1-habit-evidence-touch-comparison.png) has no matching detailed reference; a subsequent light-theme correction is recorded below, and no full Today or My Life gate is newly passed.
