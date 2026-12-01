@@ -161,6 +161,7 @@ jobs:
       - run: TODAY_AGENDA_CAPTURE=1 node tests/today-agenda-habits.cjs
       - run: TODAY_HABIT_INTEGRITY_CAPTURE=1 TODAY_HABIT_EVIDENCE_CAPTURE=1 node tests/today-habit-record-integrity.cjs
       - run: TODAY_HABIT_EXAMPLE_CAPTURE=1 node tests/today-habit-example-evidence.cjs
+      - run: TODAY_HABIT_IDENTITY_CAPTURE=1 node tests/today-habit-evidence-identity.cjs
       - run: TODAY_TASK_PROGRESS_CAPTURE=1 node tests/today-task-identity.cjs
       - run: TODAY_TASK_VALIDATOR_CAPTURE=1 node tests/today-task-validator-unavailable.cjs
       - run: TODAY_HABIT_VALIDATOR_CAPTURE=1 node tests/today-habit-validator-unavailable.cjs
@@ -259,6 +260,7 @@ jobs:
             docs/design/today/current/v1-notification-evidence-*.png
             docs/design/today/current/v1-routine-time-backup-*.png
             docs/design/today/current/v1-habit-example-evidence-*.png
+            docs/design/today/current/v1-habit-source-identity-*.png
             docs/design/today/current/v1-reference-icons-*.png
             docs/design/today/current/v1-comparison-reference-icons-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png

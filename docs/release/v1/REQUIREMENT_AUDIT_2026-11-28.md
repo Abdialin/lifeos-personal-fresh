@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+A synthetic Agenda-to-habit regression found that two routine logs sharing an ID could cause the confirmation for the second displayed item to name the first. The evidence list and persistence boundary now reject missing or duplicate IDs and stale reviewed sources; sample records cannot be automatically linked. [Dark](../../design/today/current/v1-habit-source-identity-dark.png) · [light](../../design/today/current/v1-habit-source-identity-light.png). Source records are retained. The complete Agenda gates remain Partial.
+
 A synthetic Agenda habit regression reproduced automatic completion from a record marked `developmentExample`. The habit evidence handoff now excludes the recognized sample markers from automatic checks and labels them before explicit linking; the user's confirmation is still required. Identity and stale-source checks for all linked evidence remain a separate audit. No Today gate changes.
 
 

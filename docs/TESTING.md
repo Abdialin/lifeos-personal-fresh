@@ -1,5 +1,7 @@
 # Testing and evidence
 
+`tests/today-habit-evidence-identity.cjs` reproduces an ambiguous routine selection and tests duplicate or missing routine and workout IDs, including collisions on other days, changed source/definition/check evidence, direct persistence calls with ambiguous or stale sources, automatic sample rejection, valid numeric source IDs, reload and existing-record preservation. It uses synthetic intercepted records and captures both themes. The fixture's initial sample-session case was malformed and timed out before the actual boundary check; adding required synthetic timestamps allowed the corrected fixture to pass locally.
+
 `tests/today-habit-example-evidence.cjs` reproduced a false automatic habit completion from `developmentExample` records. It now covers the supported example flags and sources, a newer sample alongside a real session, one-time automatic completion from real evidence, explicit example warnings and decline/confirm paths, sample timer/routine/workout labels, mobile targets, both themes, history preservation and reload. All requests and records are intercepted and synthetic.
 
 

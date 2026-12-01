@@ -11,6 +11,10 @@ const normal=v=>String(v||'').trim();
 // Match the example markers used by Today and the shared analytics. A sample
 // may be linked only after the user explicitly reviews its illustrative status.
 const exampleRecord=value=>Boolean(value&&(value.seedBatch||value.assumed||value.isExample||value.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(value.source)||value.notes==='Synthetic Preview test record'));
+// Evidence IDs address source records, not list positions. Count every record,
+// including other dates and nonmatching names, before offering a link.
+const evidenceId=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
+function evidenceIdCounts(records){const counts=new Map();for(const record of Array.isArray(records)?records:[]){const key=evidenceId(record?.id);if(key!==null)counts.set(key,(counts.get(key)||0)+1)}return counts}
 let habitSelectedDate=local(Date.now()),period=7,habitsInstalled=false,habitEditingId=null;
 let habitRenderedHost=null,habitRenderedMarkup=null;
 const fmtMs=v=>{const seconds=Math.max(0,Math.floor(v/1000));return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')};
@@ -83,8 +87,9 @@ function automaticHabitCandidates(def,day,workspace,at=Date.now()){
  if(!def.autoComplete||!def.matchText||def.targetMode==='quantity'||/quit|avoid/i.test(String(def.category||''))||!habitDue(def,day))return[];
  const term=normal(def.matchText).toLowerCase();
  const threshold=Number(def.targetAmount)||0;
- const since=Number(def.autoSince)||0;
+ const since=Number(def.autoSince)||0,counts=evidenceIdCounts(workspace.sessions);
  return (workspace.sessions||[]).filter(session=>{
+  const key=evidenceId(session?.id);if(key===null||counts.get(key)!==1)return false;
   if(session.status!=='finished'||!Number.isFinite(session.endAt)||session.endAt<since||session.endAt>at||local(session.endAt)!==day)return false;
   if(exampleRecord(session))return false;
   if(!String(session.name||'').toLowerCase().includes(term))return false;
@@ -110,7 +115,7 @@ function syncAutomaticHabits(){
     if(checks.some(c=>c.habitId===def.id&&c.date===day))continue; // include dismissed / manual checks
     const candidate=automaticHabitCandidates(def,day,w)[0];if(!candidate)continue;
     const next={id:id(),habitId:def.id,date:day,done:true,createdAt:Date.now(),checkSource:'auto-linked-evidence',evidenceType:'session',evidenceSourceId:candidate.id,evidenceSimulated:false};
-    const saved=bridge()?.saveReviewedHabitCheck?.({habitId:def.id,day,definition:JSON.stringify(def),previous:'null',next});
+    const saved=bridge()?.saveReviewedHabitCheck?.({habitId:def.id,day,definition:JSON.stringify(def),previous:'null',next,sourceRevision:JSON.stringify(candidate)});
     if(saved?.ok){checks.push(next);count++}else if(saved?.uncertain)return count;
    }
   }
@@ -121,24 +126,24 @@ function syncAutomaticHabits(){
 function evidenceSources(def,day){
  const term=normal(def.matchText).toLowerCase();
  if(!term)return[];
- const w=read(),found=[];
+ const w=read(),found=[],counts={session:evidenceIdCounts(w.sessions),personalLog:evidenceIdCounts(w.personalLogs),workout:evidenceIdCounts(w.workouts)};
  const hasTerm=value=>String(value||'').toLowerCase().includes(term);
  // Only finished timer sessions, with their own ID; do not create or extend session time.
  for(const s of w.sessions||[]){
   if(s.status!=='finished'||!Number.isFinite(s.endAt)||local(s.endAt)!==day)continue;
   if(!hasTerm(s.name))continue;
   const minutes=Math.round(timespan(s,s.endAt)/60000);
-  found.push({sourceType:'session',sourceId:s.id,title:s.name||'Finished activity',minutes,quantity:null,unit:'',origin:'Tracked timer',simulated:exampleRecord(s)});
+  found.push({sourceType:'session',sourceId:s.id,title:s.name||'Finished activity',minutes,quantity:null,unit:'',origin:'Tracked timer',simulated:exampleRecord(s),sourceRevision:JSON.stringify(s)});
  }
  for(const l of w.personalLogs||[]){
   if(l.date!==day||!hasTerm(l.category+' '+(l.notes||'')))continue;
-  found.push({sourceType:'personalLog',sourceId:l.id,title:l.category||'Routine log',minutes:l.minutes===null?null:Number(l.minutes),quantity:l.quantity==null?null:Number(l.quantity),unit:l.unit||'',origin:'Routine record',simulated:exampleRecord(l)});
+  found.push({sourceType:'personalLog',sourceId:l.id,title:l.category||'Routine log',minutes:l.minutes===null?null:Number(l.minutes),quantity:l.quantity==null?null:Number(l.quantity),unit:l.unit||'',origin:'Routine record',simulated:exampleRecord(l),sourceRevision:JSON.stringify(l)});
  }
  for(const x of w.workouts||[]){
   if(x.date!==day||!hasTerm(x.type+' '+(x.details||'')))continue;
-  found.push({sourceType:'workout',sourceId:x.id,title:x.type||'Workout',minutes:x.minutes==null?null:Number(x.minutes),quantity:null,unit:'',origin:'Fitness record',simulated:exampleRecord(x)});
+  found.push({sourceType:'workout',sourceId:x.id,title:x.type||'Workout',minutes:x.minutes==null?null:Number(x.minutes),quantity:null,unit:'',origin:'Fitness record',simulated:exampleRecord(x),sourceRevision:JSON.stringify(x)});
  }
- return found.slice(0,12);
+ return found.slice(0,12).map(candidate=>{const key=evidenceId(candidate.sourceId);return {...candidate,identityIssue:key===null||counts[candidate.sourceType].get(key)!==1?'Identifier needs review':''}});
 }
 function targetStatus(def,candidate){
  const amount=Number(def.targetAmount);
@@ -165,8 +170,8 @@ function evidenceMarkup(def,check,day){
  if(check?.done&&check?.evidenceSourceId&&check?.checkSource!=='manual')
   return '<p class="lo32-muted">Confirmed using a linked '+esc(check.evidenceType||'activity')+' record. No timer time was added.</p>';
  return '<div class="lo33-evidence-list">'+(found.length?found.map(x=>
-  '<div class="lo33-evidence"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.origin)+(x.simulated?' · Assumed example':'')+' · '+esc(targetStatus(def,x))+'</small></div>'+
-  '<button type="button" data-lo33-confirm="'+esc(def.id)+'" data-lo33-source-type="'+esc(x.sourceType)+'" data-lo33-source="'+esc(x.sourceId)+'">Confirm link</button></div>'
+  '<div class="lo33-evidence"><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.origin)+(x.simulated?' · Assumed example':'')+' · '+esc(targetStatus(def,x))+(x.identityIssue?' · '+esc(x.identityIssue):'')+'</small></div>'+
+  '<button type="button" data-lo33-confirm="'+esc(def.id)+'" data-lo33-source-type="'+esc(x.sourceType)+'" data-lo33-source="'+esc(x.sourceId)+'" data-lo33-day="'+esc(day)+'" data-lo33-evidence-revision="'+esc(JSON.stringify(x))+'" data-lo33-definition-revision="'+esc(JSON.stringify(def))+'" data-lo33-check-revision="'+esc(JSON.stringify(check||null))+'" '+(x.identityIssue?'disabled title="Identifier needs review"':'')+'>Confirm link</button></div>'
  ).join(''):'<p class="lo32-muted">No matching records for this date. You can still confirm a completed habit manually.</p>')+'</div>';
 }
 function habitUI(){
@@ -360,17 +365,29 @@ function setup(){
    }
    if(button.dataset.lo32Check)toggleHabit(button.dataset.lo32Check);
    if(button.dataset.lo33Confirm){
-    const b=bridge()?.read()||{},def=b.habitDefinitions?.find(x=>x.id===button.dataset.lo33Confirm);
-    if(!def)return;
-    const evidence=evidenceSources(def,habitSelectedDate).find(x=>x.sourceId===button.dataset.lo33Source&&x.sourceType===button.dataset.lo33SourceType);
-    if(!evidence||!habitDue(def,habitSelectedDate))return alert('No matching source or habit is not scheduled for this day.');
-    if(evidence.simulated&&!confirm('This evidence is an assumed example, not a real tracked result. Link it to the habit anyway?'))return;
-    const targetMessage=targetStatus(def,evidence);
-    if(!confirm('Confirm this habit completed using '+evidence.origin+': '+evidence.title+'? '+targetMessage+'. This will not create new tracked time.'))return;
-    const existing=b.habitChecks.find(c=>c.habitId===def.id&&c.date===habitSelectedDate);
-    const newCheck={...existing,id:existing?.id||id(),habitId:def.id,date:habitSelectedDate,done:true,createdAt:existing?.createdAt||Date.now(),
+    if(button.disabled)return;
+    const habitId=button.dataset.lo33Confirm,day=button.dataset.lo33Day,expectedDef=button.dataset.lo33DefinitionRevision,expectedCheck=button.dataset.lo33CheckRevision,expectedEvidence=button.dataset.lo33EvidenceRevision;
+    // Recheck the exact displayed habit, check and source before and after the
+    // confirmation. A changed record or duplicate ID must never select another.
+    const reviewed=()=>{
+     if(day!==habitSelectedDate||typeof window.lifeosHabitIdentityIssue!=='function')return null;
+     let issue;try{issue=window.lifeosHabitIdentityIssue(habitId,day)}catch(_){return null}if(typeof issue!=='string'||issue)return null;
+     const b=bridge()?.read()||{},defs=Array.isArray(b.habitDefinitions)?b.habitDefinitions.filter(x=>String(x?.id)===habitId):[],checks=Array.isArray(b.habitChecks)?b.habitChecks.filter(x=>String(x?.habitId)===habitId&&x.date===day):[];
+     if(defs.length!==1||checks.length>1)return null;const def=defs[0],existing=checks[0]||null;
+     if(JSON.stringify(def)!==expectedDef||JSON.stringify(existing)!==expectedCheck||!habitDue(def,day))return null;
+     const matches=evidenceSources(def,day).filter(x=>String(x.sourceId)===button.dataset.lo33Source&&x.sourceType===button.dataset.lo33SourceType);
+     if(matches.length!==1||matches[0].identityIssue||JSON.stringify(matches[0])!==expectedEvidence)return null;
+     return {def,existing,evidence:matches[0]};
+    };
+    let state=reviewed();if(!state)return alert('This habit or source changed or needs review. No records were changed.');
+    if(state.evidence.simulated&&!confirm('This evidence is an assumed example, not a real tracked result. Link it to the habit anyway?'))return;
+    const targetMessage=targetStatus(state.def,state.evidence);
+    if(!confirm('Confirm this habit completed using '+state.evidence.origin+': '+state.evidence.title+'? '+targetMessage+'. This will not create new tracked time.'))return;
+    state=reviewed();if(!state)return alert('This habit or source changed during confirmation. Review it again; no records were changed.');
+    const {def,existing,evidence}=state;
+    const newCheck={...existing,id:existing?.id||id(),habitId:def.id,date:day,done:true,createdAt:existing?.createdAt||Date.now(),
       checkSource:'linked-evidence',evidenceType:evidence.sourceType,evidenceSourceId:evidence.sourceId,evidenceSimulated:evidence.simulated};
-    const saved=bridge()?.saveReviewedHabitCheck?.({habitId:def.id,day:habitSelectedDate,definition:JSON.stringify(def),previous:JSON.stringify(existing||null),next:newCheck});
+    const saved=bridge()?.saveReviewedHabitCheck?.({habitId:def.id,day,definition:expectedDef,previous:expectedCheck,next:newCheck,sourceRevision:evidence.sourceRevision});
     if(!saved?.ok)return alert(saved?.error||'Evidence link was not saved.');
     habitUI();friendsUI();
    }

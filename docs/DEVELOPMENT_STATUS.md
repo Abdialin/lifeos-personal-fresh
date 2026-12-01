@@ -1,5 +1,7 @@
 # Development status
 
+The Agenda-to-habit evidence handoff now refuses missing or duplicate source IDs and rechecks the displayed habit, check and source before and after consent. The save boundary independently checks the exact source revision and rejects automatic links to marked examples. A synthetic duplicate-ID case previously selected the wrong routine. [Dark](design/today/current/v1-habit-source-identity-dark.png) · [light](design/today/current/v1-habit-source-identity-light.png) show the review-only state; existing source records remain unchanged. This targeted fix does not pass a complete Today gate.
+
 Agenda habit checks now exclude all example markers recognized by Today analytics from automatic completion. Explicit evidence review labels sample timers, routine logs and workouts, and still requires the user's confirmation. [Synthetic dark](design/today/current/v1-habit-example-evidence-dark.png) · [light](design/today/current/v1-habit-example-evidence-light.png). Existing habit records and activities remain unchanged until an explicit accepted action; this targeted correction does not pass a complete Today gate.
 
 
