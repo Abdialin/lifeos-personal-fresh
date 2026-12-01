@@ -19,6 +19,7 @@ jobs:
       - run: node tests/today-a-plus-integration.cjs
       - run: node tests/six-section-responsive.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
+      - run: TODAY_NAV_LABEL_CAPTURE=1 node tests/today-navigation-labels.cjs
       - run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
       - run: node tests/today-timeline-periods.cjs
       - run: node tests/today-v250.cjs
@@ -229,6 +230,8 @@ jobs:
             docs/design/today/current/v1-comparison-current-20261201-*.png
             docs/design/today/current/v1-routine-log-review-*.png
             docs/design/today/current/v1-agenda-routine-log-review-*.png
+            docs/design/today/current/v1-navigation-labels-*.png
+            docs/design/today/current/v1-comparison-navigation-labels-*.png
             docs/design/today/current/v1-quick-actions-*.png
             docs/design/today/current/v1-overview-quick-entry-*.png
             docs/design/today/current/v1-comparison-overview-quick-entry*.png

@@ -1,5 +1,7 @@
 # Development status
 
+Today navigation labels are larger at mobile browser widths, including 11 pixels in the tested 320-pixel view and 12 pixels at 390 pixels and above. The [320](design/today/current/v1-comparison-navigation-labels-320.png), [360](design/today/current/v1-comparison-navigation-labels-360.png) and [393](design/today/current/v1-comparison-navigation-labels-393.png) synthetic comparisons retain the other documented Overview differences. The change is scoped to Today; Android and the remaining sections' consistency have not been verified. No complete visual gate is passed.
+
 A follow-up prevents an unrelated historical routine-note edit from replacing a focused Timeline control in the synthetic no-goals case. The first version of the safeguard reproduced this focus regression; the narrower identity/date dependency passed the targeted local check. Broader Today acceptance remains unchanged.
 
 A malformed routine-log entry could stop Today from redrawing and leave the old count visible. The count now shows Review when saved entries or dates cannot be trusted; Agenda warns when its readable record list may be incomplete, and the existing Plan briefing withholds its recovery totals for the same evidence. Original records are retained; malformed entries still need a safe recovery review. Local synthetic reload, cross-navigation and regression checks are recorded in [testing](TESTING.md). This does not pass an additional Today acceptance gate.

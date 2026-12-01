@@ -6422,6 +6422,10 @@ body.ap-today #lifeosNavigation{align-items:center!important;gap:2px!important;p
 body.ap-today #lifeosNavigation button{min-width:0!important;min-height:53px!important;padding:5px 1px!important;margin:0!important;border-radius:11px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important}
 body.ap-today #lifeosNavigation .lifeos-tab-icon{font-size:19px!important;line-height:1.1!important}
 body.ap-today #lifeosNavigation .lifeos-tab-label{font-size:10px!important;line-height:1.2!important;white-space:nowrap!important}
+/* Preserve six full targets while giving the labels room to read. */
+html.lo254-ui body.ap-today #lifeosNavigation .lifeos-tab-label{font-size:11px!important}
+@media(min-width:390px){html.lo254-ui body.ap-today #lifeosNavigation .lifeos-tab-label{font-size:12px!important}}
+@media(max-width:359px){html.lo254-ui body.ap-today #lifeosNavigation{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.12fr) minmax(0,1fr)!important;gap:1px!important;padding-inline:4px!important}}
 body.ap-today .wrap{padding-bottom:calc(var(--ap-nav-measured,70px) + 16px)!important;min-height:0!important;height:auto!important}
 body.ap-today #todayAPlus :is(button,summary,input){scroll-margin-bottom:calc(var(--ap-nav-measured,70px) + 16px)}
 }

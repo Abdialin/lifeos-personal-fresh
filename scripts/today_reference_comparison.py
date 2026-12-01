@@ -16,6 +16,9 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "navigation-labels-320": ("reference/Overview.png", None, "v1-navigation-labels-dark-320.png", "v1-navigation-labels-light-320.png"),
+    "navigation-labels-360": ("reference/Overview.png", None, "v1-navigation-labels-dark-360.png", "v1-navigation-labels-light-360.png"),
+    "navigation-labels-393": ("reference/Overview.png", None, "v1-navigation-labels-dark-393.png", "v1-navigation-labels-light-393.png"),
     "current-20261201-overview": ("reference/Overview.png", None, "v1-current-20261201-overview-dark.png", "v1-current-20261201-overview-light.png"),
     "current-20261201-timeline": ("reference/Timeline.png", None, "v1-current-20261201-timeline-dark.png", "v1-current-20261201-timeline-light.png"),
     "current-20261201-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-current-20261201-agenda-dark.png", "v1-current-20261201-agenda-light.png"),
