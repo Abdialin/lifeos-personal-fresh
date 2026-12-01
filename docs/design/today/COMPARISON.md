@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+When upcoming-plan evidence needs review, Overview now offers a 44-pixel “Upcoming · Review” action that opens Agenda. The [dark](current/v1-overview-future-link-review-dark.png) and [light](current/v1-overview-future-link-review-light.png) synthetic views show this exceptional state. Smaller heights may scroll; no full visual or Android gate is implied.
+
 An unresolved future plan/activity link now remains visible in Agenda and other Today summaries with a factual review label. [Dark](current/v1-agenda-future-link-review-dark.png) · [light](current/v1-agenda-future-link-review-light.png) use synthetic records; this exceptional state is not shown in the approved reference and does not complete the Agenda visual gate.
 
 An Agenda commitment with a one-sided or unavailable activity link presents an explicit review label instead of offering an unsafe Start now action. The existing detail and reminder remain accessible in the synthetic [dark](current/v1-agenda-start-link-review-dark.png) and [light](current/v1-agenda-start-link-review-light.png) views. This exception is not depicted by the reference and does not complete Agenda's visual gate.

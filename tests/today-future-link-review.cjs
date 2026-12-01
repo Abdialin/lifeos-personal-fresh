@@ -21,7 +21,25 @@ const serve = route => { const request = route.request(), url = new URL(request.
         assert(text.includes('Research commitment'), 'A future commitment with an unresolved forward link remains visible: ' + text);
         assert(text.includes('Activity link needs review'), 'The unresolved link is identified without guessing the outcome');
         assert(!(text.includes('No upcoming commitments')), 'An unresolved record must not become a false empty state');
-        assert.equal(await page.locator('#apPage0 .ap-v1-glance .ap-row').filter({ hasText: 'Upcoming plans' }).locator('strong').innerText(), 'Review', 'An uncertain upcoming count is not presented as complete');
+        const glanceReview = page.getByRole('button', { name: 'Upcoming plans need review. Open Agenda' });
+        assert.equal(await glanceReview.locator('strong').innerText(), 'Review', 'An uncertain upcoming count is not presented as complete');
+        assert.equal(await glanceReview.evaluate(node => node.tagName), 'BUTTON', 'The review state is an actionable route to Agenda');
+        assert((await glanceReview.getAttribute('aria-label')).includes('Agenda'));
+        if (process.env.TODAY_FUTURE_LINK_CAPTURE && laterPlan) {
+          fs.mkdirSync('docs/design/today/current', { recursive: true });
+          await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+          await page.waitForFunction(() => { const timer = document.getElementById('lo86-timer'); return scrollY === 0 && timer && (getComputedStyle(timer).visibility === 'hidden' || getComputedStyle(timer).display === 'none'); });
+          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          await page.screenshot({ path: 'docs/design/today/current/v1-overview-future-link-review-' + theme + '.png' });
+        }
+        for (const size of [{ width: 320, height: 600 }, { width: 393, height: 460 }, { width: 393, height: 780 }]) {
+          await page.setViewportSize(size); await glanceReview.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          const layout = await glanceReview.evaluate(node => { const r = node.getBoundingClientRect(), nav = document.getElementById('lifeosNavigation').getBoundingClientRect(), hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2), l = value => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((n, x, i) => n + x * [.2126, .7152, .0722][i], 0), fg = l(getComputedStyle(node).color), bg = l(getComputedStyle(node.closest('.ap-card')).backgroundColor); return { width: r.width, height: r.height, top: r.top, bottom: r.bottom, nav: nav.top, hit: hit === node || node.contains(hit), contrast: (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05), clipped: node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1, overflow: document.documentElement.scrollWidth > innerWidth + 1 }; });
+          assert(layout.width >= 44 && layout.height >= 44 && layout.top >= 0 && layout.bottom <= layout.nav + 1 && layout.hit && layout.contrast >= 4.5 && !layout.clipped && !layout.overflow, 'The review action remains usable: ' + JSON.stringify({ theme, size, layout }));
+        }
+        await glanceReview.focus(); await page.keyboard.press('Enter'); assert.equal(await page.locator('#apTab2').getAttribute('aria-selected'), 'true');
+        assert((await page.locator('#apPage2 .ap-v1-next-card').innerText()).includes('Research commitment'));
+        await page.locator('#apTab0').click();
         if (laterPlan) assert(text.indexOf('Research commitment') < text.indexOf('Later meeting'), 'The earlier commitment remains first');
         await page.locator('#apPage0 [data-ap-intelligence-open]').click();
         const insight = await page.locator('#apPage0 [data-ap-intel-next]').innerText();
