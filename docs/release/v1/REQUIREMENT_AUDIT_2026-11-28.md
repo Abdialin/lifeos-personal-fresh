@@ -1,5 +1,7 @@
 # V1 requirement and reference audit
 
+Synthetic testing found a current-day routine action and a subsequent reload could overwrite a valid compatibility copy changed separately from the canonical checkpoint. The local safeguard blocks writes when divergence is detected, retains the canonical and raw mirrors and offers recovery export without selecting a winner. Exact full-checkpoint verification preserves safe actions even when unrelated legacy identifiers are invalid. [Dark](../../design/today/current/v1-routine-checkpoint-divergence-dark.png) · [light](../../design/today/current/v1-routine-checkpoint-divergence-light.png) document the exception, not native verification. This does not complete a Today gate or the broader recovery audit.
+
 A local authenticated test of the past-routine action timed out before it observed the saved outcome after stricter checkpoint verification was added. Five subsequent synthetic authenticated runs passed; the exact intermittent cause remains unconfirmed and is under investigation. The original failure is not counted as a pass.
 
 At 360–375 pixels, Overview now keeps the recorded-time ring beside its categories and gives the live activity more space while preserving the original icon size and action targets. [360 comparison](../../design/today/current/v1-comparison-overview-narrow-360.png) · [375 comparison](../../design/today/current/v1-comparison-overview-narrow-375.png) use synthetic browser data. Reference composition and native verification remain open; no Today acceptance gate changes.

@@ -1,5 +1,7 @@
 # Historical V4 diagnostic triage
 
+Separately from the 31-test diagnostic below, a local run of `test_stage21.cjs` failed its static source assertion for the literal `atomicCommit(data,remaining,`. That token is absent on both `ee407df` and `aa8cdbc`; the current sync path commits `nextData` and its pending calendar audit together. The later VM assertions in that file did not run, so the test is not counted as passed. Current behavioral recovery, checkpoint and authenticated-sync tests must be assessed independently; this finding does not resolve any of the 27 historical diagnostic cases.
+
 The [diagnostic on `813799b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46547547698) again reported **6 failures and 21 errors out of 31 tests**. The surrounding UI workflow completed successfully because the historical diagnostic is non-gating; it is not a pass for those 27 cases. The first-failure assessments and outstanding scenarios below remain applicable. This run precedes the later header-text follow-up.
 
 The [diagnostic on `8ec1da2`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46522098590) again reported **6 failures and 21 errors** in 31 tests. Its enclosing UI workflow is non-gating for that diagnostic; the first-failure triage and unresolved intermittent focus investigations remain open.

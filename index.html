@@ -762,15 +762,15 @@ function showRecoveryBlockedWarning(){
  const warning=document.createElement('section');warning.id='lifeosRecoveryWarning';warning.setAttribute('role','alert');
  warning.style.cssText='margin:10px 0;padding:12px;border:1px solid #d79061;border-radius:12px;background:#3b2625;color:#fff5e9;font-size:14px;line-height:1.4';
  const title=document.createElement('strong');title.textContent='Saved device data needs recovery';
- const message=document.createElement('p');message.textContent='LifeOS could not read saved data on this device. Saving and sync are paused to protect it. Export the recovery bundle and keep the original app data; do not clear storage or reinstall.';message.style.margin='6px 0';
+ const message=document.createElement('p');message.textContent=(legacyMirrorDiverged?'The saved device copies differ. Saving and sync are paused to protect both.':'LifeOS could not read saved data on this device. Saving and sync are paused to protect it.')+(legacyMirrorUploadInFlight?' An upload already in progress may still finish.':'')+' Export the recovery bundle and keep the original app data; do not clear storage or reinstall.';message.style.margin='6px 0';
  const button=document.createElement('button');button.type='button';button.textContent='Export recovery bundle';button.style.cssText='min-height:44px;padding:8px 12px;border:1px solid #f4c798;border-radius:8px;background:#624236;color:#fff;font-weight:700';button.addEventListener('click',()=>exportRecovery());
  warning.append(title,message,button);host.prepend(warning);
 }
-function blockLegacyMirror(error){
- legacyMirrorBlocked=true;atomicBlocked=true;lifeosLastSaveFailure='Saved device data needs recovery.';stopSync();
- syncStatus('SYNC BLOCKED: saved device data needs recovery. Export the recovery bundle and keep the original app data.');
+function blockLegacyMirror(error,diverged=false){
+ legacyMirrorUploadInFlight=legacyMirrorUploadInFlight||syncBusy;legacyMirrorBlocked=true;legacyMirrorDiverged=diverged;atomicBlocked=true;lifeosLastSaveFailure=diverged?'Saved device copies differ and need recovery review.':'Saved device data needs recovery.';stopSync();
+ syncStatus('SYNC BLOCKED: '+lifeosLastSaveFailure+' Export the recovery bundle and keep the original app data.');
  const status=$('status');if(status)status.textContent='⚠ Saved device data needs recovery. Saving is paused.';
- showRecoveryBlockedWarning();console.warn('Saved device workspace could not be read; original storage retained.',error);
+ showRecoveryBlockedWarning();console.warn(diverged?'Saved device copies differ; original storage retained.':'Saved device workspace could not be read; original storage retained.',error);
 }
 function load(){
  try{const raw=localStorage.getItem(KEY);if(raw===null)return;data=validateWorkspace(JSON.parse(raw));ensureModules()}
@@ -1574,6 +1574,25 @@ window.lifeosTodayAPlusGapValid=function(gap,a,b){
 };
 // Explicitly confirm only a scheduled occurrence the user approved from an
 // ideal routine. No timer, historical activity or other plan is created.
+// Compare all saved copies before writing; a legacy-only change from another
+// tab must not be silently replaced by this tab's older in-memory workspace.
+function routineIdentifierIssues(report){return report?.ok===false&&Array.isArray(report.issues)&&report.issues.length>0&&report.issues.every(issue=>['Invalid or duplicate sessions identifiers.','Invalid or duplicate schedule identifiers.','Invalid or duplicate events identifiers.'].includes(issue))}
+function todayRoutineBaseline(same,compare,allowExistingIdentifierIssues=false){
+ if(outboxCorrupt||atomicBlocked||legacyMirrorBlocked||canonicalRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)throw Error('Recovery needs review. No records changed.');
+ const self=compare(data,data);if(!self?.ok&&!(allowExistingIdentifierIssues&&routineIdentifierIssues(self)))throw Error('Some activity or plan identifiers need recovery review. No records changed.');
+ const values=[ATOMIC_KEY,KEY,OUTBOX_KEY,SYNC_META_KEY].map(key=>localStorage.getItem(key));
+ const sameRaw=(raw,current)=>{if(raw===null)return true;try{return same(JSON.parse(raw),current)}catch(_){return false}};
+ const changed=message=>{blockLegacyMirror(new Error(message),true);throw Error(message)};
+ if(values[0]!==null){
+  if(!canonicalCheckpointMatches()||!compactMode&&(!sameRaw(values[1],data)||!sameRaw(values[2],outbox))||!sameRaw(values[3],syncMeta))changed('Saved copies changed or need recovery review. No records changed.');
+ }else{
+  let saved;try{saved=JSON.parse(values[1])}catch(_){changed('The saved workspace needs recovery review. No records changed.')}
+  if(!saved||typeof saved!=='object'||Array.isArray(saved)||Object.keys(saved).some(key=>!same(data[key],saved[key]))||!sameRaw(values[2],outbox)||!sameRaw(values[3],syncMeta))changed('The saved workspace changed or needs recovery review. No records changed.');
+  for(const key of Object.keys(data))if(!Object.prototype.hasOwnProperty.call(saved,key)){const value=data[key],empty=value==null||Array.isArray(value)&&!value.length||value&&typeof value==='object'&&!Array.isArray(value)&&!Object.keys(value).length;if(!empty)changed('The saved workspace needs recovery review. No records changed.')}
+ }
+ if(syncBusy)throw Error('Synchronization is in progress. No records changed; try again when it finishes.');
+ return JSON.stringify([values,data,outbox,syncMeta,syncReady,syncRevision,syncEpoch]);
+}
 window.lifeosTodayRoutineToggle=function(id,expected,checked){
  const usableId=typeof id==='string'&&!!id.trim(),matches=usableId&&Array.isArray(data.schedule)?data.schedule.filter(p=>p?.id!=null&&String(p.id)===id):[],p=matches[0],at=now(),day=new Date(at);day.setHours(0,0,0,0);
  const end=new Date(day.getFullYear(),day.getMonth(),day.getDate()+1).getTime(),audit=Array.isArray(p?.planOutcomeAuditV1)?p.planOutcomeAuditV1:[];
@@ -1583,12 +1602,29 @@ window.lifeosTodayRoutineToggle=function(id,expected,checked){
  const valid=usableId&&matches.length===1&&p.id===id&&typeof checked==='boolean'&&typeof expected==='string'&&JSON.stringify(p)===expected&&typeof p.idealProposalId==='string'&&!!p.idealProposalId.trim()&&Number.isFinite(p.startAt)&&Number.isFinite(p.endAt)&&p.endAt>p.startAt&&p.startAt<end&&p.endAt>day.getTime()&&p.startAt<=at&&validationReady&&linkState==='none'&&confirmationState!=='stale'&&(!Object.prototype.hasOwnProperty.call(p,'planOutcomeAuditV1')||Array.isArray(p.planOutcomeAuditV1));
  const action=checked?'routine-confirm':'routine-reopen',ownConfirmation=confirmationState==='confirmed',allowed=checked?p?.status==='planned':p?.status==='completed'&&ownConfirmation;
  if(!valid||!allowed)return {ok:false,message:'This routine changed or cannot be confirmed here. Review the current plan.'};
- if(!trackingCommit(()=>{p.status=checked?'completed':'planned';p.updatedAt=at;p.planOutcomeAuditV1=[...audit,{action,at,previousStatus:checked?'planned':'completed',originalStartAt:p.startAt,originalEndAt:p.endAt,idealProposalId:p.idealProposalId}]}))return {ok:false,message:window.lifeosTrackingCheckpointUnverified?'The routine save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.':'The routine was not saved. Existing records were retained.'};
- let verified;try{verified=window.LifeOSPersistenceValidatorV70?.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)}catch(_){}
+ const validator=window.LifeOSPersistenceValidatorV70,same=validator?.same,verify=validator?.verify,compare=validator?.compareRecords;
+ if(typeof same!=='function'||typeof verify!=='function'||typeof compare!=='function')return {ok:false,message:'Routine verification is unavailable. No records changed.'};
+ let originalReport,expectedWorkspace,auditEntry;try{
+  originalReport=compare(data,data);todayRoutineBaseline(same,compare,true);if(!same(originalReport,compare(data,data)))throw Error('Routine validation changed. No records changed.');
+  expectedWorkspace=JSON.parse(JSON.stringify(data));const expectedPlan=expectedWorkspace.schedule[data.schedule.indexOf(p)];
+  auditEntry={action,at,previousStatus:checked?'planned':'completed',originalStartAt:p.startAt,originalEndAt:p.endAt,idealProposalId:p.idealProposalId};
+  expectedPlan.status=checked?'completed':'planned';expectedPlan.updatedAt=at;expectedPlan.planOutcomeAuditV1=[...(expectedPlan.planOutcomeAuditV1||[]),auditEntry];
+ }catch(error){return {ok:false,message:String(error?.message||'Recovery needs review. No records changed.')}}
+ if(!trackingCommit(()=>{p.status=checked?'completed':'planned';p.updatedAt=at;p.planOutcomeAuditV1=[...audit,auditEntry]}))return {ok:false,message:window.lifeosTrackingCheckpointUnverified?'The routine save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.':'The routine was not saved. Existing records were retained.'};
+ let verified;try{verified=verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)}catch(_){}
+ // An unrelated legacy identifier may make the keyed validator inconclusive.
+ // Accept only the exact reviewed change when the entire checkpoint, journal
+ // and all pre-existing records match and the same identifier issues remain.
+ let exact=false,identifierFallback=false;try{
+  exact=window.LifeOSPersistenceValidatorV70===validator&&validator.same===same&&validator.verify===verify&&validator.compareRecords===compare&&same(data,expectedWorkspace)&&canonicalCheckpointMatches();
+  if(exact&&!verified?.ok&&routineIdentifierIssues(originalReport)&&routineIdentifierIssues(verified)&&[1,2].includes(verified.format)){
+   const after=compare(data,data),issues=rows=>[...rows.issues].sort();identifierFallback=routineIdentifierIssues(after)&&same(issues(originalReport),issues(after))&&same(issues(originalReport),issues(verified));
+  }
+ }catch(_){}
+ if(!exact||!verified?.ok&&!identifierFallback){trackingCheckpointNeedsReview();return {ok:false,uncertain:true,message:'The routine save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.'}}
  try{render()}catch(error){console.warn('Routine saved; view refresh unavailable',error)}
- window.dispatchEvent(new CustomEvent('lifeos-v65-plan-committed',{detail:{planId:id}}));
- if(!verified?.ok)return {ok:false,committed:true,message:'The change was saved but could not be verified. Export a recovery backup before refreshing.'};
- return {ok:true,message:checked?'Routine confirmed.':'Routine confirmation undone.'};
+ try{window.dispatchEvent(new CustomEvent('lifeos-v65-plan-committed',{detail:{planId:id}}))}catch(error){console.warn('Routine saved; optional notification unavailable',error)}
+ return {ok:true,message:(checked?'Routine confirmed.':'Routine confirmation undone.')+(identifierFallback?' Other saved identifiers still need review.':'')};
 };
 // Past routine outcomes are optional confirmations, never inferred from the
 // absence of tracking. Review the exact occurrence and both local copies
@@ -1596,20 +1632,7 @@ window.lifeosTodayRoutineToggle=function(id,expected,checked){
 window.lifeosTodayConfirmHistoricalRoutine=async function(id,expected,checked,selectedDay,isCurrent){
  const analytics=window.LifeOSUnifiedAnalytics,validator=window.LifeOSPersistenceValidatorV70,same=validator?.same,verify=validator?.verify,compare=validator?.compareRecords;
  if(typeof analytics?.planLinkIndex!=='function'||typeof analytics?.routineConfirmationState!=='function'||typeof same!=='function'||typeof verify!=='function'||typeof compare!=='function')return {ok:false,message:'Routine review is unavailable. No records changed.'};
- const baseline=()=>{
-  if(outboxCorrupt||atomicBlocked||legacyMirrorBlocked||canonicalRecoveryBlocked||window.lifeosTrackingCheckpointUnverified||syncBusy)throw Error('Recovery or synchronization needs review. No records changed.');
-  if(!compare(data,data)?.ok)throw Error('Some activity or plan identifiers need recovery review. No records changed.');
-  const values=[ATOMIC_KEY,KEY,OUTBOX_KEY,SYNC_META_KEY].map(key=>localStorage.getItem(key));
-  const sameRaw=(raw,current)=>{if(raw===null)return true;try{return same(JSON.parse(raw),current)}catch(_){return false}};
-  if(values[0]!==null){
-   if(!canonicalCheckpointMatches()||!compactMode&&(!sameRaw(values[1],data)||!sameRaw(values[2],outbox))||!sameRaw(values[3],syncMeta))throw Error('Saved copies changed or need recovery review. No records changed.');
-  }else{
-   let saved;try{saved=JSON.parse(values[1])}catch(_){throw Error('The saved workspace needs recovery review. No records changed.')}
-   if(!saved||typeof saved!=='object'||Array.isArray(saved)||Object.keys(saved).some(key=>!same(data[key],saved[key]))||!sameRaw(values[2],outbox)||!sameRaw(values[3],syncMeta))throw Error('The saved workspace changed or needs recovery review. No records changed.');
-   for(const key of Object.keys(data))if(!Object.prototype.hasOwnProperty.call(saved,key)){const value=data[key],empty=value==null||Array.isArray(value)&&!value.length||value&&typeof value==='object'&&!Array.isArray(value)&&!Object.keys(value).length;if(!empty)throw Error('The saved workspace needs recovery review. No records changed.')}
-  }
-  return JSON.stringify([values,data,outbox,syncMeta,syncReady,syncRevision,syncEpoch]);
- };
+ const baseline=()=>todayRoutineBaseline(same,compare);
  const select=()=>{
   if(window.LifeOSUnifiedAnalytics!==analytics||window.LifeOSPersistenceValidatorV70!==validator||validator.same!==same||validator.verify!==verify||validator.compareRecords!==compare||typeof id!=='string'||!id.trim()||typeof expected!=='string'||typeof checked!=='boolean'||!Number.isFinite(selectedDay)||typeof isCurrent!=='function')return null;
   try{if(!isCurrent())return null}catch(_){return null}
@@ -2655,7 +2678,7 @@ function recoveryBundle(){
   }catch(_){problem='Canonical recovery record could not be read; keep original browser data.'}
  }
  if(canonicalRecoveryBlocked)problem='Canonical recovery record could not be read; keep original browser data.';
- const mirrorIssue=legacyMirrorBlocked?'Saved device workspace could not be read; the original mirror is retained below.':null;
+ const mirrorIssue=legacyMirrorBlocked?(legacyMirrorDiverged?'Saved device copies differ; the original mirror is retained below.':'Saved device workspace could not be read; the original mirror is retained below.'):null;
  return {format:'lifeos-recovery-v1',exportedAt:new Date().toISOString(),
   workspace:JSON.parse(JSON.stringify(data)),
   atomicCheckpoint:canonical,atomicCheckpointIssue:problem||mirrorIssue,
@@ -2673,7 +2696,7 @@ async function exportRecovery(){
  try{
   const bundle=recoveryBundle(),contents=JSON.stringify(bundle,null,2);
   if(bundle.atomicCheckpointIssue){
-   report('WARNING: Saved device data could not be decoded. Do not attempt storage repair; first preserve the original app data.');
+   report(legacyMirrorDiverged?'WARNING: Saved device copies differ. Preserve the original app data and review both copies before restoring.':'WARNING: Saved device data could not be decoded. Do not attempt storage repair; first preserve the original app data.');
   }
   if(window.LifeOSNative){
    const bridge=window.LifeOSV234BackupBridge;
@@ -3926,7 +3949,7 @@ $('bodyMetricsForm').addEventListener('submit',saveBodyMetrics);$('bodyMetricCan
 // Stage 21: one-key atomic commit for workspace + offline journal.
 // localStorage writes are atomic per key only; legacy keys remain compatibility mirrors.
 const ATOMIC_KEY='lifeos-v4-stage21-atomic';
-let atomicBlocked=false,legacyMirrorBlocked=false,canonicalRecoveryBlocked=false,lifeosLastSaveFailure='',compactMode=false;
+let atomicBlocked=false,legacyMirrorBlocked=false,legacyMirrorDiverged=false,legacyMirrorUploadInFlight=false,canonicalRecoveryBlocked=false,lifeosLastSaveFailure='',compactMode=false;
 // V71: prevent an older tab from overwriting a newer canonical workspace.
 let v71ObservedCheckpoint=localStorage.getItem(ATOMIC_KEY),v71StaleTab=false;
 function v71CheckpointUnchanged(current){return !v71StaleTab&&current===v71ObservedCheckpoint}
@@ -3984,6 +4007,14 @@ function atomicCommit(workspace,journal,meta){
   return false
  }
 }
+// A missing empty optional module has the same meaning as its initialized
+// default. Other differences, including unknown fields, need recovery review.
+function recoveryValuesMatch(a,b){const normalized=value=>{if(Array.isArray(value))return value.map(normalized);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalized(value[key])]));return value};return JSON.stringify(normalized(a))===JSON.stringify(normalized(b))}
+function recoveryWorkspacesMatch(a,b){
+ const optional=['todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares'];
+ const withDefaults=workspace=>{const copy={...workspace};for(const key of optional)if(!Object.prototype.hasOwnProperty.call(copy,key))copy[key]=[];if(!Object.prototype.hasOwnProperty.call(copy,'nutritionSettings'))copy.nutritionSettings={};return copy};
+ return recoveryValuesMatch(withDefaults(a),withDefaults(b));
+}
 function recoverAtomic(){
  const raw=localStorage.getItem(ATOMIC_KEY);
  if(raw===null)return false;
@@ -3996,7 +4027,9 @@ function recoverAtomic(){
   // A damaged compatibility copy may contain additional records. Do not
   // overwrite it merely because the canonical checkpoint is readable.
   const mirror=localStorage.getItem(KEY);
-  if(mirror!==null)try{validateWorkspace(JSON.parse(mirror))}catch(error){blockLegacyMirror(error)}
+  if(mirror!==null)try{const workspace=validateWorkspace(JSON.parse(mirror));if(!compactMode&&!recoveryWorkspacesMatch(workspace,valid.workspace))blockLegacyMirror(new Error('Saved workspace copies differ.'),true)}catch(error){blockLegacyMirror(error)}
+  const mirrorMatches=(key,expected)=>{const value=localStorage.getItem(key);if(value===null)return true;try{return recoveryValuesMatch(JSON.parse(value),expected)}catch(_){return false}};
+  if(!legacyMirrorBlocked&&(!compactMode&&!mirrorMatches(OUTBOX_KEY,valid.journal)||!mirrorMatches(SYNC_META_KEY,valid.meta)))blockLegacyMirror(new Error('Saved journal or sync metadata copies differ.'),true);
   // The compact canonical checkpoint is authoritative. Never duplicate its full journal again.
   if(!legacyMirrorBlocked)try{if(!compactMode)localStorage.setItem(KEY,JSON.stringify(data));if(!compactMode)localStorage.setItem(OUTBOX_KEY,JSON.stringify(outbox));localStorage.setItem(SYNC_META_KEY,JSON.stringify(syncMeta))}catch(_e){}
   return true;

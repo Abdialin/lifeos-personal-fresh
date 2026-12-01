@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Divergent saved copies
+
+The local development build now stops saving and sync when it detects a mismatch between saved copies during routine confirmation, and retains divergent noncompact recovery copies on startup. The recovery bundle includes the canonical checkpoint and raw mirrors, but there is no verified in-app workflow to compare and merge all divergent copies automatically. They must be preserved and reviewed before choosing a recovery path. The checks are not an atomic lock across uncooperative tabs, and an already-started upload may still finish. This safeguard has synthetic browser coverage; it has not been deployed or verified on Android.
+
 ## Unplaceable scheduled routines
 
 Today now preserves readable numeric-string timestamps as read-only routine entries and lists routines whose dates cannot be interpreted without assigning them to a day. It withholds affected Today plan counts, planned period totals and unscheduled windows rather than claiming completeness. There is no verified in-app repair for those dates; keep a recovery backup. Plan, Goals and Insights have not yet been comprehensively audited for these malformed schedule records and may omit them or show incomplete metrics. Do not treat this targeted Today safeguard as a cross-section data-integrity pass.

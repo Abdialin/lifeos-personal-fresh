@@ -31,6 +31,7 @@ jobs:
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - run: UNPLACED_COMMITMENT_CAPTURE=1 node tests/today-unplaced-commitment-consistency.cjs
       - run: TODAY_PAST_ROUTINE_CAPTURE=1 node tests/today-historical-routine-confirmation.cjs
+      - run: TODAY_ROUTINE_CHECKPOINT_CAPTURE=1 node tests/today-routine-checkpoint-safety.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -39,6 +40,7 @@ jobs:
             docs/design/today/current/v1-accounting-*.png
             docs/design/today/current/v1-unplaced-commitment-*.png
             docs/design/today/current/v1-past-routine-*.png
+            docs/design/today/current/v1-routine-checkpoint-divergence-*.png
             docs/design/today/current/v1-comparison-accounting-*.png
             docs/design/today/current/v1-auth-local-*.png
             docs/design/today/current/v1-comparison-auth-local-*.png
