@@ -1,5 +1,9 @@
 # V1 subsection acceptance matrix
 
+Review now offers a read-only Fitness History action when finished-session evidence across two completed seven-day periods meets the documented threshold. It displays both actual counts, recorded-day context and the unknown-time limitation. The [synthetic reference comparison](../../design/today/current/v1-comparison-review-fitness-pattern.png) shows both browser themes; classification corrections update the action. The broader Review gates remain Partial and Today's development total remains 7/15.
+
+The [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46762330936) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46762330832) workflows on `cfd7d45` failed a 320-pixel paused-timer clipping assertion with the runner's font. The subsequent narrower heading treatment passes the expanded six-font timer fixture locally; it needs fresh GitHub results. The earlier failures remain failures and no gate changes.
+
 Timeline's map heading now opens and focuses the existing ordered list, providing a direct route to short recorded and planned entries. Synthetic [reference/dark/light comparison](../../design/today/current/v1-comparison-timeline-quick-items.png) and the expanded [dark](../../design/today/current/v1-timeline-quick-items-open-dark.png) / [light](../../design/today/current/v1-timeline-quick-items-open-light.png) show the change. The compact map's shortest labels and other reference differences remain, so Timeline visual stays Partial and the Today count stays 7/15.
 
 The [full GitHub browser workflow on `813732d`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46749515255) failed the activity-move test when its fixture rewrote an older synthetic workspace after reload. Its setup now seeds only once; the original safety assertions remain and the corrected run requires fresh verification. No gate changes.

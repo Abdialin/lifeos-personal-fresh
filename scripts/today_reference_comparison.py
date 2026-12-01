@@ -20,6 +20,7 @@ SECTIONS = {
     "reference-icons-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-reference-icons-agenda-dark.png", "v1-reference-icons-agenda-light.png"),
     "reference-icons-timeline": ("reference/Timeline.png", None, "v1-reference-icons-timeline-dark.png", "v1-reference-icons-timeline-light.png"),
     "reference-icons-review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-reference-icons-review-dark.png", "v1-reference-icons-review-light.png"),
+    "review-fitness-pattern": ("reference/Supporting_screens.png", (1160, 0, 1536, 900), "v1-review-fitness-pattern-dark.png", "v1-review-fitness-pattern-light.png"),
     "quiet-header-overview": ("reference/Overview.png", None, "v1-quiet-header-overview-dark.png", "v1-quiet-header-overview-light.png"),
     "quiet-header-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-quiet-header-agenda-dark.png", "v1-quiet-header-agenda-light.png"),
     "quiet-header-timeline": ("reference/Timeline.png", None, "v1-quiet-header-timeline-dark.png", "v1-quiet-header-timeline-light.png"),
@@ -31,6 +32,9 @@ SECTIONS = {
     "auth-local-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-auth-local-agenda-dark.png", "v1-auth-local-agenda-light.png"),
     "auth-local-review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-auth-local-review-dark.png", "v1-auth-local-review-light.png"),
     "timeline-lane-wide": ("reference/Timeline.png", None, "v1-timeline-lane-wide-compact-dark.png", "v1-timeline-lane-wide-compact-light.png"),
+    "timeline-quick-items-320": ("reference/Timeline.png", None, "v1-timeline-quick-items-dark-320.png", "v1-timeline-quick-items-light-320.png"),
+    "timeline-wide-font-paused-320": ("reference/Timeline.png", None, "v1-timeline-wide-font-paused-dark-320.png", "v1-timeline-wide-font-paused-light-320.png"),
+    "timeline-wide-font-running-320": ("reference/Timeline.png", None, "v1-timeline-wide-font-running-dark-320.png", "v1-timeline-wide-font-running-light-320.png"),
     "timeline-balanced": ("reference/Timeline.png", None, "v1-timeline-balanced-compact-dark.png", "v1-timeline-balanced-compact-light.png"),
     "timeline-zoom": ("reference/Timeline.png", None, "v1-timeline-zoom-dark.png", "v1-timeline-zoom-light.png"),
     "timeline-reference-state-360": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-360.png", "v1-timeline-reference-state-light-360.png"),
@@ -242,7 +246,7 @@ def main(selected=None):
         canvas = Image.new("RGB", (1280, 890), "#0b1828")
         draw = ImageDraw.Draw(canvas)
         draw.text((20, 13), f"Today {section.replace('-', ' ').title()} — visual comparison", fill="#f1f6fb", font=title_font)
-        theme_suffix = " · scrolled" if section in {"timeline-zoom", "overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "review-tomorrow-tasks", "review-primary", "timeline-accounting", "timeline-compact-legend", "timeline-filter-reset", "timeline-ordered-items", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
+        theme_suffix = " · scrolled" if section in {"timeline-zoom", "overview-quick", "overview-intelligence-actions", "overview-life-area-precision", "review-takeaways", "review-inline-averages", "review-recorded-comparison", "review-unverified-links", "review-plan-duration", "review-duration-pattern", "review-improve-icons", "review-tomorrow-tasks", "review-fitness-pattern", "review-primary", "timeline-accounting", "timeline-compact-legend", "timeline-filter-reset", "timeline-ordered-items", "agenda-routine-icons", "agenda-routine-markers", "agenda-unverified-links", "agenda-empty-routines"} else ""
         for x, label, source in zip((20, 440, 860), ("Supplied reference · illustrative", "Actual · synthetic dark" + theme_suffix, "Actual · synthetic light" + theme_suffix), paths):
             draw.text((x, 52), label, fill="#b7cbdc", font=label_font)
             with Image.open(source) as opened:

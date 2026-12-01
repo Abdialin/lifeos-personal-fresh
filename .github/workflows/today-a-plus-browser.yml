@@ -34,6 +34,8 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
       - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
       - run: node tests/activity-averages.cjs
+      - run: node tests/today-review-fitness-pattern-model.cjs
+      - run: TODAY_FITNESS_PATTERN_CAPTURE=1 node tests/today-review-fitness-pattern.cjs
       - run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
       - run: node test_unified_analytics.cjs
       - run: node test_main_analytics_integration.cjs
@@ -61,7 +63,7 @@ jobs:
       - run: TODAY_LIVE_NAME_FONT_CAPTURE=1 node tests/today-overview-live-name.cjs
       - run: TODAY_TIMELINE_LABEL_CAPTURE=1 node tests/today-timeline-labels.cjs
       - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
-      - run: TODAY_COMPACT_LIVE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
+      - run: TODAY_COMPACT_LIVE_CAPTURE=1 TODAY_COMPACT_WIDE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
       - run: TODAY_TIMELINE_WRAP_CAPTURE=1 node tests/today-timeline-wrapping.cjs
       - run: TODAY_REVIEW_INLINE_GAP_CAPTURE=1 node tests/today-review-inline-gap.cjs
       - run: TODAY_GLANCE_CAPTURE=1 node tests/today-overview-glance.cjs
@@ -260,6 +262,9 @@ jobs:
             docs/design/today/current/v1-timeline-reference-state-*.png
             docs/design/today/current/v1-timeline-quick-items-*.png
             docs/design/today/current/v1-comparison-timeline-quick-items.png
+            docs/design/today/current/v1-comparison-timeline-quick-items-320.png
+            docs/design/today/current/v1-review-fitness-pattern-*.png
+            docs/design/today/current/v1-comparison-review-fitness-pattern.png
             docs/design/today/current/v1-comparison-timeline-reference-state-*.png
             docs/design/today/current/v1-timeline-zoom-*.png
             docs/design/today/current/v1-comparison-timeline-zoom.png
@@ -599,6 +604,8 @@ jobs:
             docs/design/today/current/v1-timeline-viewport-labels-*.png
             docs/design/today/current/v1-timeline-time-heading-*.png
             docs/design/today/current/v1-timeline-compact-live-*.png
+            docs/design/today/current/v1-timeline-wide-font-*.png
+            docs/design/today/current/v1-comparison-timeline-wide-font-*.png
             docs/design/today/current/v1-comparison-timeline-live-*.png
             docs/design/today/current/v1-timeline-compact-map-*.png
             docs/design/today/current/v1-timeline-no-records-*.png

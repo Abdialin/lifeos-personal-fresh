@@ -51,5 +51,34 @@ function notableCategory(comparison){
  const row=candidates[0];if(!row)return null;
  return {name:row.name,currentMs:row.currentMs,averageMs:row.averageMs,days:comparison.days,excludedDays:Number.isInteger(comparison.excludedDays)&&comparison.excludedDays>0?comparison.excludedDays:0};
 }
-return Object.freeze({compare,notableCategory});
+// Compare two complete local seven-day windows using only uniquely identified,
+// finished recordings. A lower recorded count is not proof of missed exercise.
+function fitnessPattern(workspace,{now=Date.now(),classify}={}){
+ if(!Number.isSafeInteger(now)||typeof classify!=='function'||!Array.isArray(workspace?.sessions))return null;
+ const day=new Date(now);if(!finite(day.getTime()))return null;
+ const boundaries=Array.from({length:15},(_,i)=>new Date(day.getFullYear(),day.getMonth(),day.getDate()-14+i).getTime());
+ if(boundaries.some((value,i)=>!finite(value)||(i>0&&value<=boundaries[i-1])))return null;
+ const counts=new Map();for(const s of workspace.sessions){if(s?.id!=null&&String(s.id).trim()){const id=String(s.id);counts.set(id,(counts.get(id)||0)+1)}}
+ const result={recentSessions:0,previousSessions:0,recentRecordedDays:new Set(),previousRecordedDays:new Set()};
+ for(const s of workspace.sessions){
+  if(!s||typeof s!=='object'||Array.isArray(s)||!['finished','running','paused'].includes(s.status))return null;
+  if(s.status!=='finished')continue;
+  // An undated finished session could belong to either window.
+  if(!Number.isSafeInteger(s.endAt)||s.endAt>now)return null;
+  if(s.endAt<=boundaries[0]||s.endAt>boundaries[14])continue;
+  if(!Number.isSafeInteger(s.startAt)||s.startAt>=s.endAt||s.endAt>now||typeof s.id!=='string'||!s.id.trim()||counts.get(s.id)!==1||example(s)||!Array.isArray(s.segments)||!s.segments.length)return null;
+  const segments=s.segments;
+  if(segments[0]?.start!==s.startAt||segments.some((part,i)=>!part||!Number.isSafeInteger(part.start)||!Number.isSafeInteger(part.end)||part.end<part.start||part.start<s.startAt||part.end>s.endAt||(i>0&&part.start<segments[i-1].end))||!segments.some(part=>part.end>part.start))return null;
+  let category;try{category=classify(s)}catch(_){return null}
+  if(typeof category!=='string'||!category.trim())return null;
+  const index=boundaries.findIndex((start,i)=>i<14&&start<s.endAt&&s.endAt<=boundaries[i+1]);
+  if(index<0)return null;
+  const recent=index>=7,days=recent?result.recentRecordedDays:result.previousRecordedDays;
+  days.add(index);if(category==='Fitness')result[recent?'recentSessions':'previousSessions']++;
+ }
+ const previousDays=result.previousRecordedDays.size,recentDays=result.recentRecordedDays.size;
+ if(previousDays<3||recentDays<3||result.previousSessions<3||result.previousSessions-result.recentSessions<2)return null;
+ return {recentSessions:result.recentSessions,previousSessions:result.previousSessions,recentRecordedDays:recentDays,previousRecordedDays:previousDays};
+}
+return Object.freeze({compare,notableCategory,fitnessPattern});
 });

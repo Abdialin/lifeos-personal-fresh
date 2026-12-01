@@ -1,0 +1,39 @@
+'use strict';
+// Synthetic local fixtures only. All requests to the Preview origin are intercepted.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&req.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'isolated synthetic Review fixture'})};
+(async()=>{
+ const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];
+ try{
+  page.on('pageerror',error=>errors.push(error.message));await page.route('**/*',serve);const now=new Date('2026-11-26T16:00:00+01:00');await page.clock.install({time:now});await page.clock.setFixedTime(now);
+  await page.addInitScript(()=>{
+   if(localStorage.getItem('review-fitness-fixture'))return;
+   const row=(id,name,category,day)=>{const start=Date.parse('2026-11-'+String(day).padStart(2,'0')+'T09:00:00+01:00'),end=start+1800000;return {id,name,status:'finished',createdAt:start,startAt:start,endAt:end,segments:[{start,end}],activityDetailsV252:{category}}};
+   const sessions=[row('past-a','Gym one','Fitness',18),row('past-b','Gym two','Fitness',17),row('past-c','Gym three','Fitness',16),row('recent-a','Gym four','Fitness',25),row('recent-b','Project','Work & business',24),row('recent-c','Sleep','Sleep',23),row('today','Reading','Study',26)];
+   localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[],schedule:[],todos:[]}));localStorage.setItem('review-fitness-fixture','1');
+  });
+  await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.LifeOSDailyReviewV1?.fitnessPattern&&window.lifeosTrackOpenCategoryHistory);
+  const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
+  await page.locator('#apTab3').click();const action=page.getByRole('button',{name:'Review recent Fitness recordings'});const description=await action.innerText();assert(description.includes('Fitness sessions finished: 1')&&description.includes('3 in the prior 7')&&description.toLowerCase().includes('unlogged time')&&!/missed|wasted|failed|distraction/i.test(description),'The prompt must describe recorded evidence without calling unlogged activity missed: '+description);
+  for(const theme of ['dark','light']){
+   if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
+   assert.equal(await action.count(),1);const text=await action.innerText();assert(text.includes('Fitness sessions finished: 1 in the last 7 complete days; 3 in the prior 7.'));assert(text.includes('All finished recordings cover 3 and 3 days. Unlogged time is unknown.'));assert(!/missed|failed|wasted/i.test(text));
+   for(const size of [{width:320,height:600},{width:393,height:460},{width:393,height:780},{width:412,height:780}]){
+    await page.setViewportSize(size);await action.scrollIntoViewIfNeeded();const box=await action.evaluate(node=>{const r=node.getBoundingClientRect(),nav=document.getElementById('lifeosNavigation').getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((v,x,i)=>v+x*[.2126,.7152,.0722][i],0),bg=lum(getComputedStyle(node).backgroundColor),labels=[...node.querySelectorAll('strong,small')];return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,left:r.left,right:r.right,nav:nav.top,hit:hit===node||node.contains(hit),labels:labels.map(label=>{const fg=lum(getComputedStyle(label).color);return {font:parseFloat(getComputedStyle(label).fontSize),contrast:(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05),clipped:label.scrollWidth>label.clientWidth+1||label.scrollHeight>label.clientHeight+1}})}});
+    assert(box.width>=44&&box.height>=44&&box.left>=0&&box.right<=size.width+1&&box.top>=0&&box.bottom<=box.nav+1&&box.hit&&box.labels.every(label=>label.font>=12&&label.contrast>=4.5&&!label.clipped),'The evidence action remains readable and reachable: '+JSON.stringify({theme,size,box}));
+   }
+   await page.setViewportSize({width:393,height:780});await action.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));await page.evaluate(()=>document.activeElement?.blur());if(process.env.TODAY_FITNESS_PATTERN_CAPTURE){fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-fitness-pattern-'+theme+'.png'})}
+  }
+  await action.focus();await page.clock.setFixedTime(new Date(now.getTime()+61000));await page.clock.fastForward(1000);await page.waitForFunction(()=>document.getElementById('apClock')?.textContent.includes('16:01'));assert(await action.evaluate(node=>node===document.activeElement),'A minute redraw preserves focus on the evidence action');
+  await page.locator('#apPage3 [data-ap-review-shift="-1"]').click();assert.equal(await action.count(),0,'A current-week comparison is not presented as a historical-day insight');await page.locator('#apPage3 [data-ap-review-shift="1"]').click();assert.equal(await action.count(),1);
+  await action.focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>document.body.dataset.lifeosView==='tracking'&&document.querySelector('#loTrackConceptA [data-ca-tab="history"]')?.getAttribute('aria-selected')==='true');assert.equal(await page.locator('#caHistory [data-ca-history-filter="category"]').inputValue(),'Fitness','The action opens the existing filtered Track History');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);
+  await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.locator('#apTab3').click();assert.equal(await action.count(),1);
+  const result=await page.evaluate(()=>{const detail={id:'past-c',fields:{category:'Work & business'}};window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));return detail.result});assert(result.ok,result.message);
+  await page.waitForFunction(()=>!document.querySelector('#apPage3 [data-ap-history-category="Fitness"]'));const after=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.equal(after.sessions.length,7);assert.equal(after.sessions.find(row=>row.id==='past-c').activityDetailsV252.category,'Work & business');const original=JSON.parse(before);for(const row of after.sessions){const old=original.sessions.find(item=>item.id===row.id);assert.deepEqual(row.segments,old.segments);assert.equal(row.startAt,old.startAt);assert.equal(row.endAt,old.endAt)}
+  await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&window.LifeOSDailyReviewV1?.fitnessPattern&&document.body.classList.contains('lo-ca-ready'));await page.locator('#apTab3').click();assert.equal(await action.count(),0,'The corrected category and recalculated evidence persist after reload');assert.deepEqual(errors,[]);
+  console.log('PASS: evidence-based Fitness review, filtered History, category correction, both themes, small viewports and reload');
+ }finally{await context.close();await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});
