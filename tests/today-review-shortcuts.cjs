@@ -48,6 +48,21 @@ const origin = 'https://lifeos-today-aplus-preview.onrender.com';
       await page.waitForFunction(tab => document.body.dataset.lifeosView === 'tracking' && document.querySelector('#loTrackConceptA [data-ca-tab="' + tab + '"]')?.getAttribute('aria-selected') === 'true', tab);
     };
     for (const theme of ['dark', 'light']) {
+      // The longest shortcut and its direction cue must stay together at phone
+      // widths and common fallback fonts, with an unobscured full-size target.
+      await todayReview();
+      const classification=page.locator('#apPage3 [data-ap-review-link="classification"]');
+      for(const width of [320,360,393,412]){
+        await page.setViewportSize({width,height:780});
+        for(const font of ['Arial','DejaVu Sans','Liberation Sans','monospace']){
+          await classification.evaluate((node,font)=>node.style.setProperty('font-family',font,'important'),font);
+          await classification.scrollIntoViewIfNeeded();
+          const geometry=await classification.evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2),range=document.createRange();range.selectNodeContents(node);return {lines:[...range.getClientRects()].filter(rect=>rect.width&&rect.height).length,width:r.width,height:r.height,hit:hit===node||node.contains(hit)}});
+          assert(geometry.lines===1&&geometry.width>=44&&geometry.height>=44&&geometry.hit,'Classification shortcut text and arrow must remain on one reachable line: '+JSON.stringify({theme,width,font,geometry}));
+        }
+      }
+      await classification.evaluate(node=>node.style.removeProperty('font-family'));
+      if(process.env.TODAY_REVIEW_LABEL_CAPTURE){await page.setViewportSize({width:393,height:780});await classification.scrollIntoViewIfNeeded();fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-review-shortcut-label-'+theme+'.png'})}
       for (const size of [{ width: 393, height: 780 }, { width: 393, height: 460 }]) {
         await page.setViewportSize(size);
         await todayReview();

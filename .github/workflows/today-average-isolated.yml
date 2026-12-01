@@ -19,6 +19,7 @@ jobs:
       - run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
       - run: node tests/today-review-inline-averages.cjs
       - run: node tests/today-activity-averages.cjs
+      - run: TODAY_REVIEW_LABEL_CAPTURE=1 node tests/today-review-shortcuts.cjs
       - name: Show synthetic screenshots in job log
         run: node -e 'const fs=require("fs"); for(const t of ["dark","light"]) console.log("SYNTHETIC_PNG_"+t+" "+fs.readFileSync("docs/design/today/current/v1-review-unreadable-averages-"+t+".png").toString("base64"))'
       - uses: actions/upload-artifact@v4
