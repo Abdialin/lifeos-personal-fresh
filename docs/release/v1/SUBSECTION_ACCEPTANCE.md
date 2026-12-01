@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The [Timeline period comparison](../../design/today/current/v1-comparison-timeline-period-type.png) uses 12-pixel labels and retains the five separate period controls and proportional map. The tested browser states do not resolve the dense legend and other reference differences; the visual gate remains Partial.
+
 The populated [Overview comparison](../../design/today/current/v1-comparison-overview-entry-density.png) now keeps its existing Quick Actions entry above browser navigation at tested 390–412 × 780 widths while retaining its full target. “Commitments” stays on one line in tested fallback fonts. The inline shortcuts and other reference details still differ, so the Overview visual gate remains Partial.
 
 The routine-history handoff now presents incomplete or ambiguous saved logs as needing review instead of an empty or complete summary, preserves readable entries and offers the existing recovery export. Its duplicate nested disclosure is consolidated. My Life's connected summary withholds uncertain counts, and the adjacent activity-intelligence light palette is more readable. [Synthetic History and analytics evidence](../../design/my-life/README.md) documents these exceptions; they do not pass a complete Today or My Life gate.

@@ -1,5 +1,7 @@
 # Development status
 
+Timeline's six-hour and Now controls now use 12-pixel labels. The [synthetic comparison](design/today/current/v1-comparison-timeline-period-type.png) preserves the map and control hierarchy; the dense legend and other reference differences remain. This is not a complete Timeline visual gate.
+
 The [populated Overview comparison](design/today/current/v1-comparison-overview-entry-density.png) removes unused card padding and places the existing Quick Actions entry above browser navigation in tested 390–412 × 780 states, without reducing text or touch-target size. A small spacing adjustment keeps “Commitments” on one line in tested default and fallback fonts. The inline shortcuts still scroll and the complete visual gate remains Partial.
 
 The Today-to-routine-history handoff now avoids a false empty summary when saved logs are malformed or have ambiguous identities, gives access to the existing recovery export, and uses one disclosure instead of nested copies. My Life's connected routine summary also withholds uncertain totals. The activity-intelligence panel has a readable light palette in locally tested empty and populated browser states. These are targeted corrections; Today remains at 7 of 15 development gates, and the current release is not accepted or deployed.

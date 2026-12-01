@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The [Timeline comparison](current/v1-comparison-timeline-period-type.png) uses 12-pixel period labels instead of 11 pixels, while retaining the proportional map and five separate 44-pixel controls. A synthetic browser fixture checked both themes, 320–412-pixel widths and five fonts. Dense legends and other Timeline composition differences remain, so its visual gate is Partial; Android rendering is unverified.
+
 The [populated Overview comparison](current/v1-comparison-overview-entry-density.png) reduces vertical card padding without shrinking type or controls. In tested 390/393/412 × 780 browser states and four fonts, the existing Quick Actions entry is fully above navigation, and “Commitments” no longer splits within the word. Its seven inline shortcuts still require scrolling, smaller or denser states may need more space, and the reference's other composition differences remain. This is not a complete visual or Android pass.
 
 The 393-pixel DejaVu fallback [dark](current/v1-overview-work-label-dejavu-dark.png) · [light](current/v1-overview-work-label-dejavu-light.png) captures supplement the category comparison below. They use synthetic records and do not establish the complete Overview visual gate or Android appearance.
