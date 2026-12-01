@@ -1,6 +1,10 @@
 # V1 subsection acceptance matrix
 
-The [focused GitHub workflow on `e7b074b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46702366413) failed a populated Timeline heading/date pixel assertion. The exact capture and later element geometry are now retained on failure to investigate whether the page moved or text was obscured. A single local run of the same capture setup passed; the cause remains unconfirmed and no gate changes.
+Additional local synthetic checks passed for current Agenda commitments, activation, scheduled routines and routine-plan integration, and for Review averages, linked-plan duration evidence, historical dates, overlap grouping, attention states and shortcuts. These checks cover selected functional and integration criteria; the broader Agenda and Review gates remain Partial.
+
+The Timeline pixel failure was reproduced with synthetic data: a sticky timer left the page flow between the fixture's text measurement and screenshot after a scroll to the top. The fixture now verifies the inline-timer handoff and stable captured positions, while keeping the original pixel assertion. Five local runs using the complete capture options passed; GitHub verification remains pending. This does not change a Today gate or establish native behavior.
+
+The [focused GitHub workflow on `e7b074b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46702366413) failed a populated Timeline heading/date pixel assertion. The same capture setup initially passed locally and then reproduced the measurement race described above; the GitHub workflow remains a failure and no gate changes.
 
 The current populated Today comparisons show a quieter header and compact Agenda actions in [Overview](../../design/today/current/v1-comparison-quiet-header-overview.png), [Timeline](../../design/today/current/v1-comparison-quiet-header-timeline.png), [Agenda](../../design/today/current/v1-comparison-quiet-header-agenda.png) and [Review](../../design/today/current/v1-comparison-quiet-header-review.png). The controls retain separate 44-pixel targets in the tested browser viewports. Header composition, the short Timeline labels and other listed visual differences remain, so the development total stays 7/15.
 
