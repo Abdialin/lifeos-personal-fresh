@@ -11,17 +11,24 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
   if(localStorage.getItem('unreadable-average-fixture'))return;
   const t=value=>Date.parse(value+'+01:00'),begin=t('2026-11-26T09:00:00'),finish=t('2026-11-26T10:00:00');
   const sessions=[
-   {id:'good',name:'Study',status:'finished',startAt:begin,endAt:finish,segments:[{start:begin,end:finish}]},
-   {id:'broken',name:'Study',status:'finished',startAt:begin,endAt:finish,segments:[{start:begin,end:null}]}
+   {id:'good',name:'Study',status:'finished',startAt:begin,endAt:finish,segments:[{start:begin,end:finish}]}
   ];
   localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[],schedule:[],todos:[]}));
   localStorage.setItem('unreadable-average-fixture','1');
  });
+ // The real loader rejects corrupt saved workspaces. Supply an unreadable
+ // record only through a read-only synthetic adapter to exercise consumers.
+ const injectUnreadable=()=>page.evaluate(()=>{
+  const actual=window.lifeosReadOnlyWorkspace;window.__actualWorkspaceForAverageTest=actual;
+  const start=Date.parse('2026-11-26T09:00:00+01:00'),end=Date.parse('2026-11-26T10:00:00+01:00');
+  window.lifeosReadOnlyWorkspace=()=>{const copy=actual();copy.sessions.push({id:'broken',name:'Study',status:'finished',startAt:start,endAt:end,segments:[{start,end:null}]});return copy};
+ });
  const panel=page.locator('#apPage3 .ap-v1-review-averages');
- const showToday=async()=>{await page.locator('#apTab3').click();const summary=panel.locator(':scope > summary');if(!(await panel.evaluate(node=>node.open)))await summary.click();await page.waitForFunction(()=>document.querySelector('#apPage3 .ap-v1-review-averages')?.textContent.includes('Some records need review and were excluded.'),null,{timeout:8000}).catch(async error=>{const diagnostic=await page.evaluate(()=>{const w=window.lifeosReadOnlyWorkspace(),at=Date.now(),d=new Date(at);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return {sessions:w.sessions,report:window.LifeOSUnifiedAnalytics.activityAverages(w,{start:+d,end:at,now:at}),panel:document.querySelector('#apPage3 .ap-v1-review-averages')?.textContent,theme:document.documentElement.getAttribute('data-lifeos-theme')}});console.log('SYNTHETIC DIAGNOSTIC '+JSON.stringify(diagnostic));throw error})};
+ const showToday=async()=>{await page.locator('#apTab3').click();const summary=panel.locator(':scope > summary');if(!(await panel.evaluate(node=>node.open)))await summary.click();await page.waitForFunction(()=>document.querySelector('#apPage3 .ap-v1-review-averages')?.textContent.includes('Some records need review and were excluded.'))};
  try{
   await page.goto(origin+'/');await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body.classList.contains('lo-ca-ready'));
   const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
+  await injectUnreadable();
   for(const theme of ['dark','light']){
    if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
    await showToday();
@@ -38,11 +45,20 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
    const trackText=await page.locator('#caReview .ca-activity-averages').innerText();assert(trackText.includes('Some sessions were excluded because their identifiers or segment timings need review.'),'Track must also disclose the exclusion: '+trackText);
    await page.locator('#lifeosNavigation [data-view="dashboard"]').click();
   }
-  assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Browsing must not repair or remove the original records');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.__actualWorkspaceForAverageTest())),before,'Browsing must not repair or remove the original records');
   assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);
   await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body.classList.contains('lo-ca-ready'));
   assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'The original records survive reload');
-  await showToday();assert.deepEqual(errors,[]);
+  await injectUnreadable();await showToday();assert.deepEqual(errors,[]);
+  const damaged=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'});
+  try{
+   const page2=await damaged.newPage();await page2.route('**/*',serve);await page2.clock.install({time:now});await page2.clock.setFixedTime(now);
+   await page2.addInitScript(()=>{if(localStorage.getItem('damaged-average-fixture'))return;const start=Date.parse('2026-11-26T09:00:00+01:00'),end=Date.parse('2026-11-26T10:00:00+01:00');const payload=JSON.stringify({version:1,sessions:[{id:'broken',name:'Study',status:'finished',startAt:start,endAt:end,segments:[{start,end:null}]}],events:[],schedule:[],todos:[]});localStorage.setItem('lifeos-live-v1',payload);localStorage.setItem('damaged-average-fixture',payload)});
+   await page2.goto(origin+'/');await page2.waitForFunction(()=>window.lifeosRecoveryBlocked===true);
+   const preserved=await page2.evaluate(()=>localStorage.getItem('lifeos-live-v1')===localStorage.getItem('damaged-average-fixture'));assert(preserved,'Rejected synthetic storage must be retained byte-for-byte');
+   assert((await page2.locator('#lifeosRecoveryWarning').innerText()).includes('Saving and sync are paused'));
+   await page2.reload();await page2.waitForFunction(()=>window.lifeosRecoveryBlocked===true);assert(await page2.evaluate(()=>localStorage.getItem('lifeos-live-v1')===localStorage.getItem('damaged-average-fixture')),'Rejected data remains after reload');
+  }finally{await damaged.close()}
   console.log('PASS: Today and Track disclose unreadable weekly-average evidence without changing records');
  }finally{await context.close();await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
