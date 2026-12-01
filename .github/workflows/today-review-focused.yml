@@ -21,6 +21,7 @@ jobs:
       - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
       - run: TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
+      - run: node tests/today-history-date.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - uses: actions/upload-artifact@v4
         if: always()

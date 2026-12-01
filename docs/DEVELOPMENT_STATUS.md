@@ -1,5 +1,8 @@
 # Development status
 
+The [full GitHub browser run on `54c96bf`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46681822505) reached the historical Timeline test and failed because that fixture also selected the second SVG by position. The follow-up targets the unique map and keeps its daylight-saving assertions; four other workflows passed on that commit. Fresh full verification is required.
+
+
 All five GitHub workflows passed on `40d7807`. Two workflows on `c71d5ac` then failed the repeated-hour fixture after a new calendar SVG shifted an ordinal selector; the map-specific test and original clock-change assertions are retained in the follow-up. Check the revised commit's workflows separately.
 
 

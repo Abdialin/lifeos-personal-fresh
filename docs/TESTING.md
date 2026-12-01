@@ -1,5 +1,8 @@
 # Testing and evidence
 
+The [full browser workflow on `54c96bf`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46681822505) passed through 174 steps and then failed the historical repeated-hour check for the same ordinal-SVG reason. `tests/today-history-date.cjs` now targets the unique Timeline map and retains both repeated-hour assertions; it has been added to the focused workflow so this failure is caught earlier. The four other workflows on `54c96bf` passed. The follow-up requires a fresh full workflow result.
+
+
 On `c71d5ac`, the [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46673903664) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46673904850) workflows failed the V250 repeated-hour assertion because a newly added calendar SVG shifted the ordinal selector from the Timeline map to the small overview. The follow-up selects `svg.ap-v1-timeline-map`, checks that exactly one map exists and retains both original repeated-hour assertions. All five workflows passed on the preceding `40d7807` code commit; the revised candidate needs fresh GitHub results.
 
 
