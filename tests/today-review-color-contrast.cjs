@@ -25,7 +25,12 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
    if(theme==='light')await page.locator('#todayAPlus .ap-header button').click();
    for(const size of [{width:320,height:600},{width:393,height:780}]){
     await page.setViewportSize(size);await page.locator('#apTab1').click();
-    const colors=await page.locator('#apPage1 .ap-v1-legend [data-ap-live-cat]').evaluateAll(nodes=>Object.fromEntries(nodes.map(node=>[node.dataset.apLiveCat,getComputedStyle(node.querySelector('i')).backgroundColor])));
+    const markers=await page.locator('#apPage1 .ap-v1-legend [data-ap-live-cat]').evaluateAll(nodes=>nodes.map(node=>{
+     const dot=node.querySelector('i'),style=getComputedStyle(dot),rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number),lum=color=>color.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,index)=>sum+x*[.2126,.7152,.0722][index],0),surface=lum(rgb(getComputedStyle(node.closest('.ap-card')).backgroundColor)),ratio=value=>{const x=lum(rgb(value));return (Math.max(x,surface)+.05)/(Math.min(x,surface)+.05)};
+     return {name:node.dataset.apLiveCat,color:style.backgroundColor,fill:ratio(style.backgroundColor),outline:style.outlineStyle,outlineWidth:parseFloat(style.outlineWidth),outlineContrast:ratio(style.outlineColor)};
+    }));
+    assert.equal(markers.length,10);assert(markers.every(marker=>marker.fill>=3||marker.outline!=='none'&&marker.outlineWidth>=1&&marker.outlineContrast>=3),'Timeline category markers need a visible boundary against the card: '+JSON.stringify({theme,size,markers}));
+    const colors=Object.fromEntries(markers.map(marker=>[marker.name,marker.color]));
     await page.locator('#apTab3').click();const toggle=page.locator('#apPage3 [data-ap-review-categories-toggle]');
     if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
     const rows=await page.locator('#apPage3 .ap-v1-review-category').filter({visible:true}).evaluateAll(nodes=>nodes.map(node=>{

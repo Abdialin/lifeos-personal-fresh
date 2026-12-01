@@ -7591,6 +7591,9 @@ body.ap-today #todayAPlus .ap-v1-distribution>div{min-width:0;flex:1;display:gri
 body.ap-today #todayAPlus .ap-v1-distribution>div>div{display:flex;gap:2px;align-items:center;font-size:12px;line-height:1.2;min-width:0}
 body.ap-today #todayAPlus .ap-v1-distribution i,body.ap-today #todayAPlus .ap-v1-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 body.ap-today #todayAPlus .ap-v1-distribution i{width:6px;height:6px}
+/* Light cards need a boundary around pale category swatches. The fill stays
+   the same shared category colour used by the map and Review. */
+body.ap-today #todayAPlus.ap-light :is(.ap-v1-distribution>div>div>i,.ap-v1-legend button[data-ap-live-cat]>i){outline:1px solid #304757}
 body.ap-today #todayAPlus .ap-v1-distribution>div>div span{min-width:0;overflow-wrap:normal;white-space:normal;flex:1}
 body.ap-today #todayAPlus .ap-v1-distribution strong{font-size:12px}
 body.ap-today #todayAPlus .ap-v1-distribution-more-narrow{display:none}

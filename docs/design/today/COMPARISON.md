@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The current synthetic [Overview](current/v1-comparison-overview-markers.png) and [Timeline](current/v1-comparison-timeline-markers.png) comparisons add a light-theme outline around the category swatches, whose fills retain the shared palette. At 393 × 780 the dense Timeline legend still extends below navigation and Overview's quick-action row still scrolls. The supplied references do not provide approved light-theme versions; these captures do not pass the full visual gates or verify Android.
+
 The [current Review contrast comparison](current/v1-comparison-review-bar-contrast.png) retains the Timeline category colours while making the unfilled track darker in light mode. [The preceding light capture](current/v1-review-bar-weight-light.png) shows the low-contrast track. The supporting board supplies a dark reference; this light treatment is a browser accessibility correction, not an approved light-theme reference. Other Review composition and scrolling differences remain.
 
 The [Agenda status comparison](current/v1-comparison-agenda-status-legibility.png) raises routine and commitment detail text to 13 browser pixels without removing their current status or actions. In the tested populated 393 × 780 fixture, both routine rows remain hit-testable above navigation with default, Arial and monospace fonts in both themes. The board uses a different timer and status composition; other data and shorter screens may require scrolling, so the full Agenda visual gate remains Partial.
