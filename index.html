@@ -1577,14 +1577,18 @@ window.lifeosTodayAPlusGapValid=function(gap,a,b){
 // Compare all saved copies before writing; a legacy-only change from another
 // tab must not be silently replaced by this tab's older in-memory workspace.
 function routineIdentifierIssues(report){return report?.ok===false&&Array.isArray(report.issues)&&report.issues.length>0&&report.issues.every(issue=>['Invalid or duplicate sessions identifiers.','Invalid or duplicate schedule identifiers.','Invalid or duplicate events identifiers.'].includes(issue))}
+function routineCanonicalMatches(raw,same){
+ try{const encoded=JSON.parse(raw);if(!encoded||![1,2].includes(encoded.format))return false;const record=encoded.format===2?window.LifeOSCompactRecovery?.unpack?.(encoded):encoded;return !!record?.workspace&&typeof record.workspace==='object'&&!Array.isArray(record.workspace)&&recoveryWorkspacesMatch(data,record.workspace)&&same(outbox,record.journal)&&same(syncMeta,record.meta)}catch(_){return false}
+}
 function todayRoutineBaseline(same,compare,allowExistingIdentifierIssues=false){
  if(outboxCorrupt||atomicBlocked||legacyMirrorBlocked||canonicalRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)throw Error('Recovery needs review. No records changed.');
  const self=compare(data,data);if(!self?.ok&&!(allowExistingIdentifierIssues&&routineIdentifierIssues(self)))throw Error('Some activity or plan identifiers need recovery review. No records changed.');
  const values=[ATOMIC_KEY,KEY,OUTBOX_KEY,SYNC_META_KEY].map(key=>localStorage.getItem(key));
  const sameRaw=(raw,current)=>{if(raw===null)return true;try{return same(JSON.parse(raw),current)}catch(_){return false}};
+ const sameWorkspace=(raw,current)=>{if(raw===null)return true;try{const saved=JSON.parse(raw);return !!saved&&typeof saved==='object'&&!Array.isArray(saved)&&recoveryWorkspacesMatch(saved,current)}catch(_){return false}};
  const changed=message=>{blockLegacyMirror(new Error(message),true);throw Error(message)};
  if(values[0]!==null){
-  if(!canonicalCheckpointMatches()||!compactMode&&(!sameRaw(values[1],data)||!sameRaw(values[2],outbox))||!sameRaw(values[3],syncMeta))changed('Saved copies changed or need recovery review. No records changed.');
+  if(!routineCanonicalMatches(values[0],same)||!compactMode&&(!sameWorkspace(values[1],data)||!sameRaw(values[2],outbox))||!sameRaw(values[3],syncMeta))changed('Saved copies changed or need recovery review. No records changed.');
  }else{
   let saved;try{saved=JSON.parse(values[1])}catch(_){changed('The saved workspace needs recovery review. No records changed.')}
   if(!saved||typeof saved!=='object'||Array.isArray(saved)||Object.keys(saved).some(key=>!same(data[key],saved[key]))||!sameRaw(values[2],outbox)||!sameRaw(values[3],syncMeta))changed('The saved workspace changed or needs recovery review. No records changed.');

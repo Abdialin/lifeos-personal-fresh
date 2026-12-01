@@ -1,5 +1,7 @@
 # Development status
 
+The local follow-up to `813732d` fixes a false recovery warning when an older standard or compact checkpoint omits known empty optional modules. Synthetic current- and past-routine checks cover unchanged historical activities and reload, and the surrounding local browser regressions passed; GitHub verification is tracked in `docs/TESTING.md`. Today remains at 7 of 15 development gates; this safety correction does not pass a new subsection gate. Preview deployment and native-device verification remain separate.
+
 The isolated verification branch's `aa8cdbc` commit passed the full Today browser, focused Today, Preview runtime, mobile visual and presentation GitHub workflows. The later local recovery safeguards below require fresh checks on their own commit. No hosted Preview deployment or native Android verification is implied.
 
 A synthetic two-tab test reproduced a current-day routine action overwriting a changed valid compatibility copy, and a follow-up reproduced the same loss on reload. The local correction pauses saving and sync when it sees divergent saved copies and retains workspace, journal and sync-metadata mirrors for recovery review. Its [dark](design/today/current/v1-routine-checkpoint-divergence-dark.png) · [light](design/today/current/v1-routine-checkpoint-divergence-light.png) exception captures use synthetic data. The change does not merge the copies and does not prove atomicity across uncooperative tabs; an in-flight upload may still finish. Native and hosted Preview verification remain open.
