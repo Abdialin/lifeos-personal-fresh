@@ -1,5 +1,7 @@
 # Development status
 
+The [populated Overview comparison](design/today/current/v1-comparison-overview-entry-density.png) removes unused card padding and places the existing Quick Actions entry above browser navigation in tested 390–412 × 780 states, without reducing text or touch-target size. A small spacing adjustment keeps “Commitments” on one line in tested default and fallback fonts. The inline shortcuts still scroll and the complete visual gate remains Partial.
+
 The Today-to-routine-history handoff now avoids a false empty summary when saved logs are malformed or have ambiguous identities, gives access to the existing recovery export, and uses one disclosure instead of nested copies. My Life's connected routine summary also withholds uncertain totals. The activity-intelligence panel has a readable light palette in locally tested empty and populated browser states. These are targeted corrections; Today remains at 7 of 15 development gates, and the current release is not accepted or deployed.
 
 A small Overview width adjustment keeps the common “Work & business” label on one line in tested 393-pixel default, Arial-compatible and DejaVu browser states. The visible mobile heading now says “Plan progress”; its accessible name remains “Today’s plan progress”. The [dark/light reference comparison](design/today/current/v1-comparison-overview-work-label.png) keeps the chart text's rendered size; progress labels can still wrap in wider fonts and Quick actions remain below the initial viewport. This does not pass the full visual gate.

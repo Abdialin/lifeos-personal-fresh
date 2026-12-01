@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The populated [Overview comparison](../../design/today/current/v1-comparison-overview-entry-density.png) now keeps its existing Quick Actions entry above browser navigation at tested 390–412 × 780 widths while retaining its full target. “Commitments” stays on one line in tested fallback fonts. The inline shortcuts and other reference details still differ, so the Overview visual gate remains Partial.
+
 The routine-history handoff now presents incomplete or ambiguous saved logs as needing review instead of an empty or complete summary, preserves readable entries and offers the existing recovery export. Its duplicate nested disclosure is consolidated. My Life's connected summary withholds uncertain counts, and the adjacent activity-intelligence light palette is more readable. [Synthetic History and analytics evidence](../../design/my-life/README.md) documents these exceptions; they do not pass a complete Today or My Life gate.
 
 The [Overview category comparison](../../design/today/current/v1-comparison-overview-work-label.png) keeps “Work & business” on one line in tested 393-pixel default, Arial-compatible and DejaVu browser states. The visible mobile heading now reads “Plan progress”, with the full original accessible name; chart text size and raw shares are preserved. Progress labels may wrap with wider fonts or at other widths, and Quick actions remain below the first viewport. Overview's visual gate remains Partial.

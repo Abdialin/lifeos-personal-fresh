@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The [populated Overview comparison](current/v1-comparison-overview-entry-density.png) reduces vertical card padding without shrinking type or controls. In tested 390/393/412 × 780 browser states and four fonts, the existing Quick Actions entry is fully above navigation, and “Commitments” no longer splits within the word. Its seven inline shortcuts still require scrolling, smaller or denser states may need more space, and the reference's other composition differences remain. This is not a complete visual or Android pass.
+
 The 393-pixel DejaVu fallback [dark](current/v1-overview-work-label-dejavu-dark.png) · [light](current/v1-overview-work-label-dejavu-light.png) captures supplement the category comparison below. They use synthetic records and do not establish the complete Overview visual gate or Android appearance.
 
 The [Overview category comparison](current/v1-comparison-overview-work-label.png) shows “Work & business” on one line in the synthetic 393-pixel default-font state; the adjacent mobile heading uses the shorter “Plan progress” wording and keeps its full accessible name. [Before dark](current/v1-overview-work-label-before-dark.png) · [before light](current/v1-overview-work-label-before-light.png) retain the earlier wrap. The ring is slightly narrower, with its center text kept at the previous rendered size. Other widths or wider fonts can still wrap progress labels, and Quick actions still scroll; the complete visual gate remains Partial.

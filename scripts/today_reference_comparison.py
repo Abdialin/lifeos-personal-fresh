@@ -16,6 +16,7 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "overview-entry-density": ("reference/Overview.png", None, "v1-overview-entry-density-dark.png", "v1-overview-entry-density-light.png"),
     "overview-work-label": ("reference/Overview.png", None, "v1-overview-work-label-dark.png", "v1-overview-work-label-light.png"),
     "navigation-labels-320": ("reference/Overview.png", None, "v1-navigation-labels-dark-320.png", "v1-navigation-labels-light-320.png"),
     "navigation-labels-360": ("reference/Overview.png", None, "v1-navigation-labels-dark-360.png", "v1-navigation-labels-light-360.png"),
