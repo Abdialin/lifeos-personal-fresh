@@ -1,5 +1,8 @@
 # V1 requirement and reference audit
 
+A synthetic Agenda habit regression reproduced automatic completion from a record marked `developmentExample`. The habit evidence handoff now excludes the recognized sample markers from automatic checks and labels them before explicit linking; the user's confirmation is still required. Identity and stale-source checks for all linked evidence remain a separate audit. No Today gate changes.
+
+
 Today reference-icon refinement replaces the date glyph with a calendar outline and uses outline navigation icons only while Today is active. Both themes, six-section navigation and reduced mobile viewports have targeted synthetic browser coverage; broader visual fidelity and native rendering remain open.
 
 

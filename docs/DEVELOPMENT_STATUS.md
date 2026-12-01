@@ -1,5 +1,8 @@
 # Development status
 
+Agenda habit checks now exclude all example markers recognized by Today analytics from automatic completion. Explicit evidence review labels sample timers, routine logs and workouts, and still requires the user's confirmation. [Synthetic dark](design/today/current/v1-habit-example-evidence-dark.png) · [light](design/today/current/v1-habit-example-evidence-light.png). Existing habit records and activities remain unchanged until an explicit accepted action; this targeted correction does not pass a complete Today gate.
+
+
 The [full GitHub browser run on `54c96bf`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46681822505) reached the historical Timeline test and failed because that fixture also selected the second SVG by position. The follow-up targets the unique map and keeps its daylight-saving assertions; four other workflows passed on that commit. Fresh full verification is required.
 
 

@@ -8,6 +8,9 @@ const dateTime=s=>new Date(s+'T12:00:00').getTime();
 const id=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'habit-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 const read=()=>{try{return window.lifeosReadOnlyWorkspace?.()||{}}catch{return {}}};
 const normal=v=>String(v||'').trim();
+// Match the example markers used by Today and the shared analytics. A sample
+// may be linked only after the user explicitly reviews its illustrative status.
+const exampleRecord=value=>Boolean(value&&(value.seedBatch||value.assumed||value.isExample||value.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(value.source)||value.notes==='Synthetic Preview test record'));
 let habitSelectedDate=local(Date.now()),period=7,habitsInstalled=false,habitEditingId=null;
 let habitRenderedHost=null,habitRenderedMarkup=null;
 const fmtMs=v=>{const seconds=Math.max(0,Math.floor(v/1000));return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')};
@@ -83,7 +86,7 @@ function automaticHabitCandidates(def,day,workspace,at=Date.now()){
  const since=Number(def.autoSince)||0;
  return (workspace.sessions||[]).filter(session=>{
   if(session.status!=='finished'||!Number.isFinite(session.endAt)||session.endAt<since||session.endAt>at||local(session.endAt)!==day)return false;
-  if(session.seedBatch||session.assumed||session.isExample||session.source==='assumed-demo'||session.source==='development-starter')return false;
+  if(exampleRecord(session))return false;
   if(!String(session.name||'').toLowerCase().includes(term))return false;
   const duration=timespan(session,session.endAt);
   return duration>0&&(def.targetMode!=='minutes'||duration/60000>=threshold);
@@ -125,15 +128,15 @@ function evidenceSources(def,day){
   if(s.status!=='finished'||!Number.isFinite(s.endAt)||local(s.endAt)!==day)continue;
   if(!hasTerm(s.name))continue;
   const minutes=Math.round(timespan(s,s.endAt)/60000);
-  found.push({sourceType:'session',sourceId:s.id,title:s.name||'Finished activity',minutes,quantity:null,unit:'',origin:'Tracked timer',simulated:Boolean(s.seedBatch||s.source==='development-starter')});
+  found.push({sourceType:'session',sourceId:s.id,title:s.name||'Finished activity',minutes,quantity:null,unit:'',origin:'Tracked timer',simulated:exampleRecord(s)});
  }
  for(const l of w.personalLogs||[]){
   if(l.date!==day||!hasTerm(l.category+' '+(l.notes||'')))continue;
-  found.push({sourceType:'personalLog',sourceId:l.id,title:l.category||'Routine log',minutes:l.minutes===null?null:Number(l.minutes),quantity:l.quantity==null?null:Number(l.quantity),unit:l.unit||'',origin:'Routine record',simulated:Boolean(l.seedBatch)});
+  found.push({sourceType:'personalLog',sourceId:l.id,title:l.category||'Routine log',minutes:l.minutes===null?null:Number(l.minutes),quantity:l.quantity==null?null:Number(l.quantity),unit:l.unit||'',origin:'Routine record',simulated:exampleRecord(l)});
  }
  for(const x of w.workouts||[]){
   if(x.date!==day||!hasTerm(x.type+' '+(x.details||'')))continue;
-  found.push({sourceType:'workout',sourceId:x.id,title:x.type||'Workout',minutes:x.minutes==null?null:Number(x.minutes),quantity:null,unit:'',origin:'Fitness record',simulated:Boolean(x.seedBatch||x.source==='assumed-demo')});
+  found.push({sourceType:'workout',sourceId:x.id,title:x.type||'Workout',minutes:x.minutes==null?null:Number(x.minutes),quantity:null,unit:'',origin:'Fitness record',simulated:exampleRecord(x)});
  }
  return found.slice(0,12);
 }

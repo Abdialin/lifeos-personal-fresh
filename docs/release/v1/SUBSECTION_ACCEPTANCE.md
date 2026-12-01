@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+A reproduced sample-evidence defect in the Agenda habit handoff is corrected: marked examples no longer trigger optional automatic habit checks, and explicit sample links display a warning and require consent. The [dark](../../design/today/current/v1-habit-example-evidence-dark.png) and [light](../../design/today/current/v1-habit-example-evidence-light.png) synthetic captures show the existing handoff, for which the supplied Today board has no detailed exception reference. Agenda's broader functional, visual and browser gates remain Partial.
+
+
 Current populated comparisons now cover [Overview](../../design/today/current/v1-comparison-reference-icons-overview.png), [Timeline](../../design/today/current/v1-comparison-reference-icons-timeline.png), [Agenda](../../design/today/current/v1-comparison-reference-icons-agenda.png) and [Review](../../design/today/current/v1-comparison-reference-icons-review.png) in both themes. Timeline, Agenda and Review date bars share reference-style arrows and retain full date controls. The comparisons still show header, density, short-label and content differences; all existing gate states remain unchanged.
 
 

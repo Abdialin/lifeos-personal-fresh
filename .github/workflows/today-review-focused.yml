@@ -22,6 +22,7 @@ jobs:
       - run: TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
       - run: node tests/today-history-date.cjs
+      - run: TODAY_HABIT_EXAMPLE_CAPTURE=1 node tests/today-habit-example-evidence.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -32,6 +33,7 @@ jobs:
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
             docs/design/today/current/v1-routine-time-backup-*.png
+            docs/design/today/current/v1-habit-example-evidence-*.png
             docs/design/today/current/v1-reference-icons-*.png
             docs/design/today/current/v1-comparison-reference-icons-*.png
             docs/design/plan/current/v1-unplaced-plan-*.png

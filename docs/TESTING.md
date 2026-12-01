@@ -1,5 +1,8 @@
 # Testing and evidence
 
+`tests/today-habit-example-evidence.cjs` reproduced a false automatic habit completion from `developmentExample` records. It now covers the supported example flags and sources, a newer sample alongside a real session, one-time automatic completion from real evidence, explicit example warnings and decline/confirm paths, sample timer/routine/workout labels, mobile targets, both themes, history preservation and reload. All requests and records are intercepted and synthetic.
+
+
 The [full browser workflow on `54c96bf`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46681822505) passed through 174 steps and then failed the historical repeated-hour check for the same ordinal-SVG reason. `tests/today-history-date.cjs` now targets the unique Timeline map and retains both repeated-hour assertions; it has been added to the focused workflow so this failure is caught earlier. The four other workflows on `54c96bf` passed. The follow-up requires a fresh full workflow result.
 
 
