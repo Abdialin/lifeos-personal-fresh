@@ -7068,7 +7068,13 @@ function render(force=false){
  const timelineDate='<div class="ap-v1-date" role="group" aria-label="Timeline date"><button type="button" data-ap-live-date="-1" aria-label="Previous day">‹</button><div class="ap-v1-date-select"><strong aria-hidden="true"><span class="ap-v1-date-icon">▦</span> '+esc(new Date(d.start).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</strong><input type="date" data-ap-timeline-date aria-label="Choose timeline date" value="'+new Date(d.start).toLocaleDateString('sv-SE')+'" max="'+todayKey+'"></div><button type="button" data-ap-live-date="1" aria-label="Next day" '+(timelineDayAt===null?'disabled':'')+'>›</button></div>';
  const timelineLiveOpen=!!root.querySelector('#apTimelineLiveDetails')?.open;
  const timelineLive='<details id="apTimelineLiveDetails" class="ap-v1-timeline-live'+(first?'':' ap-v1-empty-timer')+(first&&timer(first.elapsedMs).length>8?' ap-v1-long-clock':'')+'" '+(timelineLiveOpen?'open':'')+'><summary>'+(first?'<span class="ap-v1-timeline-live-kicker">'+(first.status==='paused'?'Ⅱ PAUSED':'● NOW')+'</span>':'')+'<span class="ap-v1-timeline-live-name">'+esc(first?.name||'No active timer')+'</span>'+(first?'<span class="ap-v1-timeline-live-clock">'+liveClock(first)+'</span>':'')+(active.length>1?'<span class="ap-v1-timeline-live-count">+'+(active.length-1)+'</span>':'')+'<span aria-hidden="true">⌄</span></summary><div class="ap-v1-timeline-live-list">'+(first?active.map(activeItem).join(''):item('No active timer',''))+(next?detail('<strong>Next: '+esc(next.name)+'</strong><small>'+clock(next.startAt)+'–'+clock(next.endAt)+(futureLinkNeedsReview(next)?' · Activity link needs review':'')+'</small>','plan',next.id,next.startAt):'')+(first?'<button type="button" class="ap-link" data-ap-live-action="timer-controls">Timer controls →</button>':'')+'</div></details>';
- const timelineLegend='<div class="ap-v1-legend">'+d.categories.map(c=>'<button type="button" data-ap-live-cat="'+esc(c.name)+'" aria-pressed="'+(selected===c.name)+'"><i style="background:'+(colors[c.name]||'#a6bcd0')+'"></i>'+esc(c.name)+'</button>').join('')+'<span><i class="ap-v1-planned"></i>Planned</span><span><i class="ap-v1-unlogged"></i>Unlogged</span></div>';
+ // Keep a dense legend compact without removing any category filter. The
+ // native disclosure remains keyboard accessible and its state survives the
+ // existing Today redraw. A hidden selected filter is still announced.
+ const timelineLegendOpen=!!root.querySelector('#apPage1 .ap-v1-legend-more')?.open,compactLegend=d.categories.length>3,visibleLegend=compactLegend?d.categories.slice(0,2):d.categories,extraLegend=compactLegend?d.categories.slice(2):[],hiddenSelection=extraLegend.find(c=>c.name===selected);
+ const legendButton=c=>'<button type="button" data-ap-live-cat="'+esc(c.name)+'" aria-pressed="'+(selected===c.name)+'"><i style="background:'+(colors[c.name]||'#a6bcd0')+'"></i>'+esc(c.name)+'</button>';
+ const moreLegend=extraLegend.length?'<details class="ap-v1-legend-more" '+(timelineLegendOpen?'open':'')+'><summary aria-label="'+esc(extraLegend.length+' additional categories'+(hiddenSelection?'. Filter active: '+hiddenSelection.name:''))+'" title="'+esc(extraLegend.length+' additional categories'+(hiddenSelection?' · Filter active: '+hiddenSelection.name:''))+'"><span class="ap-v1-legend-less" aria-hidden="true">−'+extraLegend.length+(hiddenSelection?'*':'')+'</span><span class="ap-v1-legend-plus" aria-hidden="true">+'+extraLegend.length+(hiddenSelection?'*':'')+'</span></summary><div>'+extraLegend.map(legendButton).join('')+'</div></details>':'';
+ const timelineLegend='<div class="ap-v1-legend">'+visibleLegend.map(legendButton).join('')+moreLegend+'<span><i class="ap-v1-planned"></i>Planned</span><span><i class="ap-v1-unlogged"></i>Unlogged</span></div>';
  const timelineHeading='<div class="ap-v1-timeline-heading"><div class="ap-v1-timeline-title"><h3>Daily time map</h3><small>Actual vs planned</small></div>'+(timelineDayAt===null?timelineLive:'')+'</div>';
  // The accessible alternative follows the same real start-time ordering as
  // the map. Sorting epoch timestamps, rather than displayed clock labels,
@@ -7921,12 +7927,23 @@ body.ap-today #todayAPlus .ap-v1-period-accounting>small{font-size:11px;line-hei
 @media(min-width:390px){body.ap-today #todayAPlus .ap-v1-period-accounting .ap-grid{grid-template-columns:minmax(0,1.22fr) minmax(0,.65fr) minmax(0,.9fr) minmax(0,1.23fr)}}
 body.ap-today #todayAPlus .ap-v1-clock-change{display:block;margin:2px 0;color:var(--ap-muted);font-size:11px;line-height:1.35}
 body.ap-today #todayAPlus .ap-v1-legend{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
+body.ap-today #todayAPlus .ap-v1-legend:has(.ap-v1-legend-more){column-gap:2px}
+body.ap-today #todayAPlus .ap-v1-legend:has(.ap-v1-legend-more)>span{gap:2px}
 body.ap-today #todayAPlus .ap-v1-legend button,body.ap-today #todayAPlus .ap-v1-legend span{display:inline-flex;align-items:center;gap:4px;padding:0;font-size:12px;line-height:1.2}
 body.ap-today #todayAPlus .ap-v1-legend button{min-width:44px;min-height:44px;background:transparent;border:0;box-shadow:none}
 /* Planned and Unlogged are explanatory labels, not touch controls. */
 body.ap-today #todayAPlus .ap-v1-legend>span{min-height:24px}
 body.ap-today #todayAPlus .ap-v1-legend button:focus-visible{outline:2px solid var(--ap-accent);outline-offset:2px;border-radius:4px}
 body.ap-today #todayAPlus .ap-v1-legend button[aria-pressed=true]{text-decoration:underline;color:var(--ap-accent)}
+body.ap-today #todayAPlus .ap-v1-legend-more>summary{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;padding:0;border:1px solid #52657a66;border-radius:8px;background:var(--ap-inset);color:inherit;font-size:12px;line-height:1;list-style:none;cursor:pointer}
+body.ap-today #todayAPlus .ap-v1-legend-more>summary::-webkit-details-marker{display:none}
+body.ap-today #todayAPlus .ap-v1-legend-more>summary:focus-visible{outline:2px solid var(--ap-accent);outline-offset:-2px}
+body.ap-today #todayAPlus .ap-v1-legend-more:not([open]) .ap-v1-legend-less,body.ap-today #todayAPlus .ap-v1-legend-more[open] .ap-v1-legend-plus{display:none}
+body.ap-today #todayAPlus .ap-v1-legend-more[open]{flex-basis:100%}
+body.ap-today #todayAPlus .ap-v1-legend-more>div{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}
+/* A wider phone otherwise scales the proportional SVG vertically as well.
+   Keep the map large and readable while leaving room for the legend. */
+@media (min-width:400px) and (max-width:430px){body.ap-today #todayAPlus #apPage1 svg.ap-v1-timeline-map{display:block;width:100%;max-width:342px;margin-inline:auto}}
 body.ap-today #todayAPlus .ap-v1-legend :is(i.ap-v1-planned,i.ap-v1-unlogged){box-sizing:border-box;width:10px;height:10px;background:transparent;border:2px dashed #83cafa}
 body.ap-today #todayAPlus .ap-v1-legend i.ap-v1-unlogged{border-color:#e6b65b}
 body.ap-today #todayAPlus.ap-light .ap-v1-legend i.ap-v1-planned{border-color:#12638c}

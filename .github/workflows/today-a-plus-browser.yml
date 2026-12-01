@@ -86,6 +86,7 @@ jobs:
       - run: node tests/today-timeline-now-hit.cjs
       - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
+      - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
@@ -236,6 +237,10 @@ jobs:
             docs/design/today/current/v1-comparison-overview-first-view.png
             docs/design/today/current/v1-agenda-start-link-review-*.png
             docs/design/today/current/v1-agenda-future-link-review-*.png
+            docs/design/today/current/v1-timeline-legend-disclosure-*.png
+            docs/design/today/current/v1-timeline-legend-expanded-*.png
+            docs/design/today/current/v1-timeline-legend-before-dark.png
+            docs/design/today/current/v1-comparison-timeline-legend-disclosure.png
             docs/design/today/current/v1-overview-future-link-review-*.png
             docs/design/today/current/v1-review-unreadable-averages-*.png
             docs/design/today/current/v1-current-20261201-*.png
