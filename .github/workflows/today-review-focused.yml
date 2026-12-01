@@ -42,7 +42,7 @@ jobs:
       - run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
       - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
       - run: TODAY_OVERVIEW_COMPACT_CAPTURE=1 node tests/today-overview-live-compact.cjs
-      - run: TODAY_LIVE_NAME_CAPTURE=1 node tests/today-overview-live-name.cjs
+      - run: TODAY_LIVE_NAME_FONT_CAPTURE=1 node tests/today-overview-live-name.cjs
       - run: TODAY_PROGRESS_ICON_CAPTURE=1 TODAY_ROUTINE_COUNT_CAPTURE=1 node tests/today-overview-progress.cjs
       - run: node tests/today-finish-consent.cjs
       - run: node tests/today-start-plan-consent.cjs
