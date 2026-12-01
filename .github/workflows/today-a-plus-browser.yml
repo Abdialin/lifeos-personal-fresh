@@ -90,6 +90,7 @@ jobs:
       - run: node test_stage76_activation.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: TODAY_TIMELINE_ACCESS_CAPTURE=1 node tests/today-timeline-accessibility.cjs
+      - run: TODAY_TIMELINE_QUICK_ITEMS_CAPTURE=1 node tests/today-timeline-quick-items.cjs
       - run: node tests/today-timeline-now-hit.cjs
       - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
@@ -257,6 +258,8 @@ jobs:
             docs/design/today/current/v1-agenda-future-link-review-*.png
             docs/design/today/current/v1-timeline-legend-disclosure-*.png
             docs/design/today/current/v1-timeline-reference-state-*.png
+            docs/design/today/current/v1-timeline-quick-items-*.png
+            docs/design/today/current/v1-comparison-timeline-quick-items.png
             docs/design/today/current/v1-comparison-timeline-reference-state-*.png
             docs/design/today/current/v1-timeline-zoom-*.png
             docs/design/today/current/v1-comparison-timeline-zoom.png

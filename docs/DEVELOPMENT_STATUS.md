@@ -1,5 +1,7 @@
 # Development status
 
+Timeline's map heading now opens the existing ordered list for short or overlapping items, retaining keyboard focus and original interval geometry. The synthetic [comparison](design/today/current/v1-comparison-timeline-quick-items.png) and expanded [dark](design/today/current/v1-timeline-quick-items-open-dark.png) / [light](design/today/current/v1-timeline-quick-items-open-light.png) are local browser evidence. The shortest compact blocks remain unlabeled, and Timeline's overall visual gate remains Partial.
+
 The local follow-up to `813732d` fixes a false recovery warning when an older standard or compact checkpoint omits known empty optional modules. Synthetic current- and past-routine checks cover unchanged historical activities and reload, and the surrounding local browser regressions passed; GitHub verification is tracked in `docs/TESTING.md`. Today remains at 7 of 15 development gates; this safety correction does not pass a new subsection gate. Preview deployment and native-device verification remain separate.
 
 The isolated verification branch's `aa8cdbc` commit passed the full Today browser, focused Today, Preview runtime, mobile visual and presentation GitHub workflows. The later local recovery safeguards below require fresh checks on their own commit. No hosted Preview deployment or native Android verification is implied.

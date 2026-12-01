@@ -49,6 +49,8 @@ Reviewed 28 November 2026 against the release specification, original master bri
 
 ## Today — active section
 
+The [Timeline heading shortcut](../../design/today/current/v1-comparison-timeline-quick-items.png) now directly opens the existing ordered list for short entries. Local browser checks cover themes, focus, small viewports and unchanged synthetic records; the shortest names still do not fit inside compact blocks, and the complete visual gate remains Partial.
+
 The [reference-shaped Agenda](../../design/today/current/v1-comparison-agenda-reference-first-393.png) and [Timeline](../../design/today/current/v1-comparison-timeline-reference-state-393.png) comparisons now cover both themes at 360, 393 and 412 browser pixels. Timeline short-block text and the documented header and composition differences remain. A targeted Agenda safeguard keeps readable legacy routine timestamps visible but read-only, and marks unplaceable timestamps and affected Today plan totals as needing review. The Plan, Goals and Insights treatment of unplaceable schedule records has not yet been comprehensively verified. These updates do not pass an additional complete development gate.
 
 Primary visual targets: [Overview](../../design/today/reference/Overview.png), [Timeline](../../design/today/reference/Timeline.png); Agenda and Review use the [full section board](../../design/today/reference/Full_section_board.png) and [supporting screens](../../design/today/reference/Supporting_screens.png). See the [current synthetic comparisons](../../design/today/COMPARISON.md). Every target must be compared in dark and light populated states at mobile widths and reduced heights; screenshots alone do not establish usability on Android.
