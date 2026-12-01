@@ -1,5 +1,8 @@
 # Testing and evidence
 
+`tests/today-reference-icons.cjs` checks the Today outline icons and selected-date controls across both themes, five mobile viewport sizes and all six section destinations with synthetic data. It verifies icon sizing, a single visible glyph, touch hit testing, the original Track glyph, unchanged records and recovery checkpoint. Initial local checks caught an Agenda scope error and a CSS specificity issue causing doubled icons; the corrected run passed. Screenshot comparisons are [Overview](design/today/current/v1-comparison-reference-icons-overview.png) and [Agenda](design/today/current/v1-comparison-reference-icons-agenda.png). Browser CSS mask support does not establish native Android behaviour.
+
+
 `tests/today-unplaced-plan-consistency.cjs` uses intercepted synthetic records to check Today Agenda, Plan Overview and Insights when one approved routine has an unreadable timestamp. It verifies readable legacy times, cancelled records, unavailable planned totals and conflict counts, factual recorded time, missing/throwing validators, mobile navigation clearance, both themes, unchanged recovery checkpoint and reload. `tests/insights-plan-confirmations-model.cjs` also covers malformed dates, numeric-string conflicts and read-only detection. Calendar, Compare, Goals and safe timestamp repair remain separate work. The [full browser run on 02c4c2f](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46669685047) initially failed during Ubuntu package downloads before tests; a retry was requested, and its result must be checked separately.
 
 

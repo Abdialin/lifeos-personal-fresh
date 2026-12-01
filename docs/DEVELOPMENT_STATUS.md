@@ -1,5 +1,8 @@
 # Development status
 
+Today now uses compact outline navigation and calendar icons closer to the supplied references, without changing the existing controls or Track's navigation glyphs. [Overview comparison](design/today/current/v1-comparison-reference-icons-overview.png) · [Agenda comparison](design/today/current/v1-comparison-reference-icons-agenda.png). Synthetic browser checks cover both themes, six destinations, date selection and mobile target geometry; Android rendering remains unverified. Header layout, spacing and the documented Today subsection differences remain open; the development count stays 7/15.
+
+
 A read-only routine-time safeguard now makes affected Plan Overview totals and Insights plan confirmations unavailable if an active approved routine cannot be assigned a valid date. Readable numeric-string times remain visible; cancelled routines do not block totals. [Synthetic Plan](design/plan/current/v1-unplaced-plan-dark.png) · [light](design/plan/current/v1-unplaced-plan-light.png) and [Insights](design/insights/current/v1-unplaced-plan-dark.png) · [light](design/insights/current/v1-unplaced-plan-light.png) show the exception. This does not repair the timestamp; Calendar, Compare and Goals still need separate consistency checks. Today remains at 7/15 development gates.
 
 

@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+Today’s outline navigation and date icons have fresh synthetic [Overview](../../design/today/current/v1-comparison-reference-icons-overview.png) and [Agenda](../../design/today/current/v1-comparison-reference-icons-agenda.png) comparisons in both themes. Track keeps its existing navigation glyphs. Icon shape is closer to the references, while the header, density and other listed visual differences remain; no complete visual gate is newly passed. Native Android remains unverified.
+
+
 Today Agenda, Plan Overview and Insights now share a read-only check for unplaceable approved routine times. Affected plan totals and confirmation counts are withheld without altering records; readable legacy times remain visible. Synthetic [Plan](../../design/plan/current/v1-unplaced-plan-dark.png) · [light](../../design/plan/current/v1-unplaced-plan-light.png) and [Insights](../../design/insights/current/v1-unplaced-plan-dark.png) · [light](../../design/insights/current/v1-unplaced-plan-light.png) captures document this narrow exception. Calendar, Compare, Goals and a safe timestamp-correction path remain unverified. No Today gate changes; the development total remains 7/15.
 
 

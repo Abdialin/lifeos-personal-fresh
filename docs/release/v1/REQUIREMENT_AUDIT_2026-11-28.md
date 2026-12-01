@@ -1,5 +1,8 @@
 # V1 requirement and reference audit
 
+Today reference-icon refinement replaces the date glyph with a calendar outline and uses outline navigation icons only while Today is active. Both themes, six-section navigation and reduced mobile viewports have targeted synthetic browser coverage; broader visual fidelity and native rendering remain open.
+
+
 A synthetic cross-section check found that readable legacy routine timestamps were omitted from the Insights plan summary and that an unplaceable routine could produce complete-looking Plan Overview and Insights counts. Both summaries now retain the readable records and withhold affected counts when approved routine times cannot be placed. Calendar, Compare, Goals and a safe repair path remain separately unverified; no complete subsection gate is newly passed.
 
 

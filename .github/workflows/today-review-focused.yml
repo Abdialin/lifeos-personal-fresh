@@ -20,6 +20,7 @@ jobs:
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
       - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
       - run: TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
+      - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -30,6 +31,8 @@ jobs:
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
             docs/design/today/current/v1-routine-time-backup-*.png
+            docs/design/today/current/v1-reference-icons-*.png
+            docs/design/today/current/v1-comparison-reference-icons-*.png
             docs/design/plan/current/v1-unplaced-plan-*.png
             docs/design/insights/current/v1-unplaced-plan-*.png
   review:
@@ -133,6 +136,7 @@ jobs:
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
       - run: TODAY_NAV_LABEL_CAPTURE=1 node tests/today-navigation-labels.cjs
+      - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
       - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 TODAY_HEADER_TEXT_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/track-live-controls.cjs
       - run: node tests/my-life-navigation-race.cjs
@@ -264,6 +268,8 @@ jobs:
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
             docs/design/today/current/v1-routine-time-backup-*.png
+            docs/design/today/current/v1-reference-icons-*.png
+            docs/design/today/current/v1-comparison-reference-icons-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png
