@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Unplaceable scheduled routines
+
+Today now preserves readable numeric-string timestamps as read-only routine entries and lists routines whose dates cannot be interpreted without assigning them to a day. It withholds affected Today plan counts, planned period totals and unscheduled windows rather than claiming completeness. There is no verified in-app repair for those dates; keep a recovery backup. Plan, Goals and Insights have not yet been comprehensively audited for these malformed schedule records and may omit them or show incomplete metrics. Do not treat this targeted Today safeguard as a cross-section data-integrity pass.
+
 ## Malformed routine logs
 
 A null, undated or ambiguous personal-log entry is retained and makes the affected Today count or Plan recovery summary unavailable for review; Agenda warns that its visible log list may be incomplete. History and My Life now also withhold uncertain summaries; History offers the existing recovery export and explicitly warns that a requested browser download is not a verified backup. The History list still filters out non-object entries and cannot repair their identities or dates, so it must not be treated as complete. Keep existing backups and use a safe recovery review. Automatic repair, native backup verification and a complete integrity audit of other consumers remain open.

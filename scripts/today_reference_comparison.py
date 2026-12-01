@@ -16,6 +16,12 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "timeline-reference-state-360": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-360.png", "v1-timeline-reference-state-light-360.png"),
+    "timeline-reference-state-393": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-393.png", "v1-timeline-reference-state-light-393.png"),
+    "timeline-reference-state-412": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-412.png", "v1-timeline-reference-state-light-412.png"),
+    "agenda-reference-first-360": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-reference-first-dark-360.png", "v1-agenda-reference-first-light-360.png"),
+    "agenda-reference-first-393": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-reference-first-dark-393.png", "v1-agenda-reference-first-light-393.png"),
+    "agenda-reference-first-412": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-reference-first-dark-412.png", "v1-agenda-reference-first-light-412.png"),
     "timeline-period-type": ("reference/Timeline.png", None, "v1-timeline-period-type-dark.png", "v1-timeline-period-type-light.png"),
     "overview-entry-density": ("reference/Overview.png", None, "v1-overview-entry-density-dark.png", "v1-overview-entry-density-light.png"),
     "overview-work-label": ("reference/Overview.png", None, "v1-overview-work-label-dark.png", "v1-overview-work-label-light.png"),

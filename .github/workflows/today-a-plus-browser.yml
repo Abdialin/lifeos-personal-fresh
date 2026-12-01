@@ -87,6 +87,7 @@ jobs:
       - run: TODAY_SHORT_GAP_CAPTURE=1 TODAY_CLOCK_GAP_CAPTURE=1 TODAY_IMPROVE_GAP_CAPTURE=1 node tests/today-short-gap-consistency.cjs
       - run: TODAY_TIMELINE_CONTRAST_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
+      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_V1_CAPTURE=1 node tests/today-release-v1.cjs
@@ -166,6 +167,8 @@ jobs:
       - run: TODAY_AGENDA_LINK_CAPTURE=1 node tests/today-agenda-active-links.cjs
       - run: TODAY_AGENDA_ALL_CAPTURE=1 node tests/today-agenda-commitments.cjs
       - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
+      - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
+      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
       - run: TODAY_START_PLAN_CAPTURE=1 TODAY_ACTION_FEEDBACK_CAPTURE=1 node tests/today-start-plan-consent.cjs
       - run: TODAY_MANUAL_COMMITMENT_CAPTURE=1 node tests/today-manual-commitment.cjs
@@ -238,6 +241,8 @@ jobs:
             docs/design/today/current/v1-agenda-start-link-review-*.png
             docs/design/today/current/v1-agenda-future-link-review-*.png
             docs/design/today/current/v1-timeline-legend-disclosure-*.png
+            docs/design/today/current/v1-timeline-reference-state-*.png
+            docs/design/today/current/v1-comparison-timeline-reference-state-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png
@@ -532,6 +537,9 @@ jobs:
             docs/design/today/current/v1-agenda-short-time-*.png
             docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/today/current/v1-agenda-category-icons-*.png
+            docs/design/today/current/v1-agenda-reference-first-*.png
+            docs/design/today/current/v1-comparison-agenda-reference-first-*.png
+            docs/design/today/current/v1-routine-time-review-*.png
             docs/design/today/current/v1-agenda-manage-*.png
             docs/design/today/current/v1-agenda-checklist-legibility-*.png
             docs/design/today/current/v1-agenda-status-legibility-*.png

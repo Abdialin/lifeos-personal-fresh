@@ -87,6 +87,8 @@ jobs:
       - run: TODAY_AGENDA_LINK_CAPTURE=1 node tests/today-agenda-active-links.cjs
       - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
       - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
+      - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
+      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_ROUTINE_LINK_CAPTURE=1 node tests/today-routine-activity-links.cjs
       - run: TODAY_AGENDA_MANAGE_CAPTURE=1 node tests/today-agenda-manage.cjs
@@ -95,6 +97,7 @@ jobs:
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
+      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
@@ -203,6 +206,9 @@ jobs:
             docs/design/today/current/v1-agenda-short-time-*.png
             docs/design/today/current/v1-comparison-agenda-short-time.png
             docs/design/today/current/v1-agenda-category-icons-*.png
+            docs/design/today/current/v1-agenda-reference-first-*.png
+            docs/design/today/current/v1-comparison-agenda-reference-first-*.png
+            docs/design/today/current/v1-routine-time-review-*.png
             docs/design/today/current/v1-comparison-agenda-category-icons.png
             docs/design/today/current/v1-agenda-routine-icons-*.png
             docs/design/today/current/v1-comparison-agenda-routine-icons.png
@@ -217,6 +223,8 @@ jobs:
             docs/design/today/current/v1-timeline-gap-legend-*.png
             docs/design/today/current/v1-timeline-compact-legend-*.png
             docs/design/today/current/v1-timeline-legend-disclosure-*.png
+            docs/design/today/current/v1-timeline-reference-state-*.png
+            docs/design/today/current/v1-comparison-timeline-reference-state-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png
