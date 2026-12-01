@@ -18,6 +18,8 @@ BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
     "reference-icons-overview": ("reference/Overview.png", None, "v1-reference-icons-overview-dark.png", "v1-reference-icons-overview-light.png"),
     "reference-icons-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-reference-icons-agenda-dark.png", "v1-reference-icons-agenda-light.png"),
+    "reference-icons-timeline": ("reference/Timeline.png", None, "v1-reference-icons-timeline-dark.png", "v1-reference-icons-timeline-light.png"),
+    "reference-icons-review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-reference-icons-review-dark.png", "v1-reference-icons-review-light.png"),
     "timeline-lane-wide": ("reference/Timeline.png", None, "v1-timeline-lane-wide-compact-dark.png", "v1-timeline-lane-wide-compact-light.png"),
     "timeline-balanced": ("reference/Timeline.png", None, "v1-timeline-balanced-compact-dark.png", "v1-timeline-balanced-compact-light.png"),
     "timeline-zoom": ("reference/Timeline.png", None, "v1-timeline-zoom-dark.png", "v1-timeline-zoom-light.png"),

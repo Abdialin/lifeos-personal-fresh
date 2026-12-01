@@ -1,5 +1,11 @@
 # Development status
 
+All five GitHub workflows passed on `40d7807`. Two workflows on `c71d5ac` then failed the repeated-hour fixture after a new calendar SVG shifted an ordinal selector; the map-specific test and original clock-change assertions are retained in the follow-up. Check the revised commit's workflows separately.
+
+
+The Timeline, Agenda and Review date bars (also reused in Daily Summary) now share reference-style transparent arrows while keeping 44-pixel controls and visible keyboard focus. New populated synthetic comparisons: [Overview](design/today/current/v1-comparison-reference-icons-overview.png), [Timeline](design/today/current/v1-comparison-reference-icons-timeline.png), [Agenda](design/today/current/v1-comparison-reference-icons-agenda.png) and [Review](design/today/current/v1-comparison-reference-icons-review.png). Current section headers, dense labels and several other visual differences remain; no Today gate changes.
+
+
 Today now uses compact outline navigation and calendar icons closer to the supplied references, without changing the existing controls or Track's navigation glyphs. [Overview comparison](design/today/current/v1-comparison-reference-icons-overview.png) · [Agenda comparison](design/today/current/v1-comparison-reference-icons-agenda.png). Synthetic browser checks cover both themes, six destinations, date selection and mobile target geometry; Android rendering remains unverified. Header layout, spacing and the documented Today subsection differences remain open; the development count stays 7/15.
 
 

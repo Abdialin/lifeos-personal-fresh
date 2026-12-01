@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+Current populated comparisons now cover [Overview](../../design/today/current/v1-comparison-reference-icons-overview.png), [Timeline](../../design/today/current/v1-comparison-reference-icons-timeline.png), [Agenda](../../design/today/current/v1-comparison-reference-icons-agenda.png) and [Review](../../design/today/current/v1-comparison-reference-icons-review.png) in both themes. Timeline, Agenda and Review date bars share reference-style arrows and retain full date controls. The comparisons still show header, density, short-label and content differences; all existing gate states remain unchanged.
+
+
 Today’s outline navigation and date icons have fresh synthetic [Overview](../../design/today/current/v1-comparison-reference-icons-overview.png) and [Agenda](../../design/today/current/v1-comparison-reference-icons-agenda.png) comparisons in both themes. Track keeps its existing navigation glyphs. Icon shape is closer to the references, while the header, density and other listed visual differences remain; no complete visual gate is newly passed. Native Android remains unverified.
 
 
