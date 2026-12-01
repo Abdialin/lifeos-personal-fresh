@@ -1,5 +1,7 @@
 # Development status
 
+For the current session's timestamped task, execution phase and exact next action, see [LIVE_PROGRESS.md](LIVE_PROGRESS.md) on the isolated verification branch. This document remains the comprehensive project and acceptance checkpoint.
+
 ## Current phase: V1 development checkpoint
 
 **Updated: 2026-12-01 23:20 UTC.** This section is the current status and resume point. The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
