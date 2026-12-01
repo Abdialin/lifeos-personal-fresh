@@ -1,7 +1,7 @@
 name: Today A+ mobile visual verification
 on:
   push:
-    branches: [today-a-plus-rebuild, codex/today-average-review-20261201]
+    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201]
   workflow_dispatch:
 jobs:
   mobile:

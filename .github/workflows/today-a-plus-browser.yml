@@ -1,7 +1,7 @@
 name: Today A+ browser verification
 on:
   push:
-    branches: [today-a-plus-rebuild, codex/today-average-review-20261201]
+    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201]
   workflow_dispatch:
 permissions:
   contents: read
@@ -100,6 +100,7 @@ jobs:
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
       - run: node tests/today-overview-shortcuts.cjs
       - run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
+      - run: TODAY_FIRST_VIEW_CAPTURE=1 node tests/today-overview-first-view.cjs
       - run: node tests/private-notes-safety.cjs
       - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
@@ -228,6 +229,9 @@ jobs:
         with:
           name: today-a-plus-mobile-screenshots
           path: |
+            docs/design/today/current/v1-overview-first-view-*.png
+            docs/design/today/current/v1-overview-shortcuts-320-*.png
+            docs/design/today/current/v1-comparison-overview-first-view.png
             docs/design/today/current/v1-review-unreadable-averages-*.png
             docs/design/today/current/v1-current-20261201-*.png
             docs/design/today/current/v1-comparison-current-20261201-*.png

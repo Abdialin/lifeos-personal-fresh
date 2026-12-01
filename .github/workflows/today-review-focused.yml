@@ -38,6 +38,7 @@ jobs:
       - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
       - run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
       - run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
+      - run: TODAY_FIRST_VIEW_CAPTURE=1 node tests/today-overview-first-view.cjs
       - run: node tests/private-notes-safety.cjs
       - run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
       - run: node tests/today-routine-identity-sync.cjs
@@ -107,6 +108,9 @@ jobs:
         with:
           name: today-review-focused-screenshots
           path: |
+            docs/design/today/current/v1-overview-first-view-*.png
+            docs/design/today/current/v1-overview-shortcuts-320-*.png
+            docs/design/today/current/v1-comparison-overview-first-view.png
             docs/design/today/current/v1-review-unreadable-averages-*.png
             docs/design/today/current/v1-review-shortcut-label-*.png
             docs/design/today/current/v1-current-20261201-*.png

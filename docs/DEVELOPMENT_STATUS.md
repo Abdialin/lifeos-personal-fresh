@@ -1,5 +1,7 @@
 # Development status
 
+The restored development environment now has a separate clean checkout of the latest verified isolated branch; the earlier workspace and its uncommitted changes remain preserved. A populated [Overview comparison](design/today/current/v1-comparison-overview-first-view.png) shows all seven existing direct actions above navigation in tested 390–412 × 780 browser views, while retaining both routes to the separate Quick Actions screen. Smaller or denser views can scroll. Other design differences remain, and Today remains at 7 of 15 development gates; no Android or user-acceptance gate has been passed.
+
 Timeline's six-hour and Now controls now use 12-pixel labels. The [synthetic comparison](design/today/current/v1-comparison-timeline-period-type.png) preserves the map and control hierarchy; the dense legend and other reference differences remain. This is not a complete Timeline visual gate.
 
 The [populated Overview comparison](design/today/current/v1-comparison-overview-entry-density.png) removes unused card padding and places the existing Quick Actions entry above browser navigation in tested 390–412 × 780 states, without reducing text or touch-target size. A small spacing adjustment keeps “Commitments” on one line in tested default and fallback fonts. The inline shortcuts still scroll and the complete visual gate remains Partial.
