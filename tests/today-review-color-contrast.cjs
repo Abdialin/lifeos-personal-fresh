@@ -23,6 +23,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
   const snapshot=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(snapshot.categories.length,10);
   for(const theme of ['dark','light']){
    if(theme==='light')await page.locator('#todayAPlus .ap-header button').click();
+   assert.equal(await page.locator('html').getAttribute('data-lifeos-theme'),theme,'The fixture must measure the intended theme');
    for(const size of [{width:320,height:600},{width:393,height:780}]){
     await page.setViewportSize(size);await page.locator('#apTab1').click();
     const markers=await page.locator('#apPage1 .ap-v1-legend [data-ap-live-cat]').evaluateAll(nodes=>nodes.map(node=>{
@@ -44,7 +45,7 @@ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com
     assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Viewing categories must not alter records');
    }
    const selected=page.locator('#apPage3 [data-ap-live-reviewcat="Sleep"]');await selected.scrollIntoViewIfNeeded();await selected.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#apTab1').getAttribute('aria-selected'),'true');assert.equal(await page.locator('#apPage1 .ap-v1-legend [data-ap-live-cat="Sleep"]').getAttribute('aria-pressed'),'true');
-   await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body.classList.contains('lo-ca-ready'));assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Reload retains the original activity records');
+   await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body.classList.contains('lo-ca-ready'));assert.equal(await page.locator('html').getAttribute('data-lifeos-theme'),theme,'The selected theme survives reload');assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Reload retains the original activity records');
   }
   assert.deepEqual(errors,[]);console.log('PASS: Review category colours retain contrast, raw proportions and Timeline consistency in both themes');
  }finally{await context.close();await browser.close()}

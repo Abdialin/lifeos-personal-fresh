@@ -88,7 +88,7 @@ jobs:
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
-      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
+      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 TODAY_HEADER_TEXT_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/track-live-controls.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
@@ -204,6 +204,8 @@ jobs:
             docs/design/today/current/v1-comparison-narrow-header-*.png
             docs/design/today/current/v1-ultra-narrow-header-*.png
             docs/design/today/current/v1-header-long-date-*.png
+            docs/design/today/current/v1-header-text-*.png
+            docs/design/today/current/v1-comparison-*-header-text-*.png
             docs/design/today/current/v1-day-progress-boundary-*.png
             docs/design/today/current/v1-review-day-coverage-*.png
             docs/design/today/current/v1-timeline-day-coverage-*.png

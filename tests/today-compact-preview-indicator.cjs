@@ -37,7 +37,7 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
        for(const global of layout.globals)for(const component of [layout.title,layout.note,layout.date,layout.clock,layout.theme])pairs.push([component,global]);
        if(width>=360)assert(await page.locator('#todayAPlus .ap-header-section').evaluate(node=>getComputedStyle(node).position!=='absolute'),'The selected subsection remains visibly named when space permits');
        if(width>=360)assert(layout.titleFont>=18&&layout.title.height<=layout.titleFont*1.3&&Math.max(layout.date.top,layout.note.top,layout.clock.top)<Math.min(layout.date.bottom,layout.note.bottom,layout.clock.bottom),'The title and date/Preview/clock each fit on one readable line: '+JSON.stringify({theme,width,font,name,layout}));
-       if(width>=390)assert(layout.dateFont>=12&&layout.noteFont>=12,'The date and Preview identifier are readable at wider mobile widths: '+JSON.stringify({theme,width,font,name,layout}));
+       if(width>=320)assert(layout.dateFont>=12&&layout.noteFont>=12,'The date and Preview identifier are readable at mobile widths: '+JSON.stringify({theme,width,font,name,layout}));
        if(width===393&&!font&&name==='Overview'){const contrast=await page.locator('#apDate').evaluate(node=>{const lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0),a=lum(getComputedStyle(node).color),b=lum(getComputedStyle(document.body).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)});assert(contrast>=4.5,'The header date needs readable contrast: '+JSON.stringify({theme,contrast}))}
        if(width<360){assert(layout.noteFont>=12&&layout.clockFont>=13&&Math.max(layout.date.top,layout.note.top,layout.clock.top)<Math.min(layout.date.bottom,layout.note.bottom,layout.clock.bottom),'The compact date, Preview label and clock share one readable line on narrow screens: '+JSON.stringify({theme,width,font,name,layout}));assert(await note.locator('.ap-preview-narrow').isVisible(),'The narrow header still visibly identifies Preview');assert((await note.textContent()).includes('Isolated Preview · test records only'),'The complete isolation notice remains available to assistive technology')}
        if(width===320&&!font){const contrast=await note.evaluate(node=>{const lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0),a=lum(getComputedStyle(node).color),b=lum(getComputedStyle(document.body).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)});assert(contrast>=4.5,'The narrow Preview identifier remains readable: '+JSON.stringify({theme,name,contrast}))}
@@ -45,6 +45,7 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
        assert.equal(await page.locator('#apDate > [aria-hidden="true"]:visible').count(),1,'Exactly one visual date variant is shown');
        if(process.env.TODAY_NARROW_HEADER_CAPTURE&&width===360&&!font){await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-narrow-header-'+name.toLowerCase()+'-'+theme+'.png'})}
        if(process.env.TODAY_ULTRA_NARROW_HEADER_CAPTURE&&width===320&&!font){await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-ultra-narrow-header-'+name.toLowerCase()+'-'+theme+'.png'})}
+       if(process.env.TODAY_HEADER_TEXT_CAPTURE&&[320,360].includes(width)&&!font){await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-header-text-'+name.toLowerCase()+'-'+width+'-'+theme+'.png'})}
       }
       for(const selector of ['.ap-notifications','.ap-compact-brand button:not(.ap-notifications)']){
        const g=await page.locator(selector).evaluate(node=>{const r=node.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {width:r.width,height:r.height,hit:hit===node||node.contains(hit)}});
@@ -79,14 +80,14 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
       assert(!layout.titleClipped&&!layout.dateClipped&&!layout.clockClipped&&!layout.overflow,'The heading and clock remain readable on the normal origin: '+JSON.stringify({theme,width,name,layout}));
       assert.equal(await normal.page.locator('#apDate > [aria-hidden="true"]:visible').count(),1,'Exactly one visual date variant is shown at each width');
       if(width>=360&&width<=750)assert(layout.titleFont>=18&&layout.titleHeight<=layout.titleFont*1.3,'The full subsection heading also stays on one line on the normal origin: '+JSON.stringify({theme,width,name,layout}));
-      if(width>=390&&width<=750)assert(layout.dateFont>=12,'The normal-origin date also remains readable: '+JSON.stringify({theme,width,name,layout}));
+      if(width>=320&&width<=750)assert(layout.dateFont>=12,'The normal-origin date also remains readable: '+JSON.stringify({theme,width,name,layout}));
      }
     }
    }
    assert.equal(await normal.page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.deepEqual(normal.errors,[]);
   }finally{await normal.context.close()}
   const longDate=await open('historic',origin,'2026-09-30T23:59:00+02:00');try{
-   const p=longDate.page,before=await p.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),expectedDate=await p.evaluate(()=>({wide:new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),narrow:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})}));assert((await p.locator('#apDate .ap-v1-sr-only').textContent()).includes('Wednesday 30 September'));
+   const p=longDate.page,before=await p.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),expectedDate=await p.evaluate(()=>({wide:new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),narrow:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}).replace(/\bSept\b/,'Sep')}));assert.equal(expectedDate.narrow,'30 Sep');assert((await p.locator('#apDate .ap-v1-sr-only').textContent()).includes('Wednesday 30 September'));
    for(const theme of ['dark','light']){
     if(theme==='light')await p.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
     for(const width of [320,345,360,374,375,384,385,389,390,393,411,412]){
@@ -99,8 +100,10 @@ const serve=route=>{const request=route.request(),url=new URL(request.url()),fil
       });
       const sameLine=Math.max(layout.date.top,layout.note.top,layout.clock.top)<Math.min(layout.date.bottom,layout.note.bottom,layout.clock.bottom),ordered=layout.date.right<=layout.note.left+1&&layout.note.right<=layout.clock.left+1;
       assert(sameLine&&ordered&&!layout.dateClipped&&!layout.noteClipped&&!layout.clockClipped&&!layout.overflow&&layout.visible.length===1,'Long month dates, Preview and clock must remain on one line: '+JSON.stringify({theme,width,font,layout}));
+      if(width>=320&&width<=384)assert.equal(layout.visible[0],expectedDate.narrow,'The narrow date stays legible without losing the full accessible date');
       if(width>=385&&width<=411&&expectedDate.wide.length>10)assert.equal(layout.visible[0],expectedDate.narrow,'The compact Preview uses the shorter long-month date');
       if(width>=412)assert.equal(layout.visible[0],expectedDate.wide,'Wider screens retain the abbreviated weekday');
+      if(process.env.TODAY_HEADER_TEXT_CAPTURE&&width===320&&!font){await p.evaluate(()=>document.activeElement?.blur());fs.mkdirSync('docs/design/today/current',{recursive:true});await p.screenshot({path:'docs/design/today/current/v1-header-text-september-320-'+theme+'.png'})}
       if(process.env.TODAY_LONG_DATE_CAPTURE&&width===393&&!font){await p.evaluate(()=>document.activeElement?.blur());fs.mkdirSync('docs/design/today/current',{recursive:true});await p.screenshot({path:'docs/design/today/current/v1-header-long-date-'+theme+'.png'})}
      }
     }

@@ -16,6 +16,14 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "overview-header-text-320": ("reference/Overview.png", None, "v1-header-text-overview-320-dark.png", "v1-header-text-overview-320-light.png"),
+    "overview-header-text-360": ("reference/Overview.png", None, "v1-header-text-overview-360-dark.png", "v1-header-text-overview-360-light.png"),
+    "timeline-header-text-320": ("reference/Timeline.png", None, "v1-header-text-timeline-320-dark.png", "v1-header-text-timeline-320-light.png"),
+    "timeline-header-text-360": ("reference/Timeline.png", None, "v1-header-text-timeline-360-dark.png", "v1-header-text-timeline-360-light.png"),
+    "agenda-header-text-320": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-header-text-agenda-320-dark.png", "v1-header-text-agenda-320-light.png"),
+    "agenda-header-text-360": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-header-text-agenda-360-dark.png", "v1-header-text-agenda-360-light.png"),
+    "review-header-text-320": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-header-text-review-320-dark.png", "v1-header-text-review-320-light.png"),
+    "review-header-text-360": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-header-text-review-360-dark.png", "v1-header-text-review-360-light.png"),
     "overview-markers": ("reference/Overview.png", None, "v1-overview-marker-contrast-dark.png", "v1-overview-marker-contrast-light.png"),
     "timeline-markers": ("reference/Timeline.png", None, "v1-timeline-marker-contrast-dark.png", "v1-timeline-marker-contrast-light.png"),
     "review-bar-contrast": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-bar-contrast-dark.png", "v1-review-bar-contrast-light.png"),

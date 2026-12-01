@@ -6678,7 +6678,9 @@ function render(force=false){
  root.dataset.apDataMode='live';
  if(timelineDayAt!==null&&timelineDayAt>=d.start)timelineDayAt=null;
  if(agendaDayAt!==null&&agendaDayAt===d.start)agendaDayAt=null;
- const currentDate=new Date(d.at),longDate=currentDate.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),shortDate=currentDate.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),narrowDate=currentDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'}),headerDate=document.getElementById('apDate');headerDate.classList.toggle('ap-date-long',shortDate.length>10);headerDate.innerHTML='<span class="ap-date-wide" aria-hidden="true">'+esc(shortDate)+'</span><span class="ap-date-narrow" aria-hidden="true">'+esc(narrowDate)+'</span><span class="ap-v1-sr-only">'+esc(longDate)+'</span>';document.getElementById('apClock').textContent=clock(d.at);
+ // The common "Sep" abbreviation keeps a 12px date beside the Preview badge
+ // and clock at narrow widths. The full local date remains available to AT.
+ const currentDate=new Date(d.at),longDate=currentDate.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),shortDate=currentDate.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),narrowDate=currentDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'}).replace(/\bSept\b/,'Sep'),headerDate=document.getElementById('apDate');headerDate.classList.toggle('ap-date-long',shortDate.length>10);headerDate.innerHTML='<span class="ap-date-wide" aria-hidden="true">'+esc(shortDate)+'</span><span class="ap-date-narrow" aria-hidden="true">'+esc(narrowDate)+'</span><span class="ap-v1-sr-only">'+esc(longDate)+'</span>';document.getElementById('apClock').textContent=clock(d.at);
  const raw=d.metrics, m=raw,p=pct(raw.unique,raw.dayLength),q=pct(raw.unique,raw.elapsed),active=d.active,first=active[0],future=d.plans.filter(x=>x.startAt>d.at&&x.status==='planned'&&!x.sessionId),next=future[0],tasks=d.todos.filter(x=>!x.done).sort((a,b)=>(b.priority==='high')-(a.priority==='high')||String(a.due||'9999').localeCompare(String(b.due||'9999'))),longest=d.gaps.reduce((a,b)=>!a||b.b-b.a>a.b-a.a?b:a,null);
  const nextDescription=next?(new Date(next.startAt).toLocaleDateString('sv-SE')!==currentDate.toLocaleDateString('sv-SE')?new Date(next.startAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ':'')+planningRange(next.startAt,next.endAt)+' · In '+displayDuration(next.startAt-d.at):'';
  const timelineSnapshot=timelineDayAt!==null?window.lifeosTodayAPlusSnapshot(Date.now(),timelineDayAt):d;
@@ -7891,7 +7893,7 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  body.ap-today:has(.wrap > :is(#lifeosRecoveryWarning,#lifeosSecondaryRecoveryWarning,#lifeosRoutineSaveWarning,#lifeosTaskSaveWarning,#lifeosTrackingSaveWarning)) header.top:not(.ap-menu-open){position:relative!important;top:auto!important;right:auto!important;justify-content:flex-end;margin:0 0 4px}
  body.ap-today #todayAPlus .ap-header{padding-right:100px;gap:4px}
  body.ap-today #todayAPlus .ap-header>div{min-width:0;flex:1}
- body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{box-sizing:border-box;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:11px;line-height:1.2;white-space:nowrap}
+ body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{box-sizing:border-box;margin:0;padding:2px 4px;border:1px solid #a27d42;border-radius:5px;color:var(--ap-muted);font-size:12px;line-height:1.2;white-space:nowrap}
  @media(max-width:359px){body.ap-today #todayAPlus .ap-header{padding-right:96px}body.ap-today #todayAPlus .ap-header-meta{column-gap:2px}body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{padding-inline:1px;font-size:12px}body.ap-today #todayAPlus .ap-header-meta:has(>.ap-compact-note) #apClock{font-size:13px}body.ap-today #todayAPlus .ap-preview-wide{display:none}body.ap-today #todayAPlus .ap-preview-narrow{display:inline}}
  @media(min-width:320px) and (max-width:384px){body.ap-today #todayAPlus #apDate .ap-date-wide{display:none}body.ap-today #todayAPlus #apDate .ap-date-narrow{display:inline}}
  @media(min-width:385px) and (max-width:411px){body.ap-today #todayAPlus .ap-header-meta:has(>.ap-compact-note) #apDate.ap-date-long .ap-date-wide{display:none}body.ap-today #todayAPlus .ap-header-meta:has(>.ap-compact-note) #apDate.ap-date-long .ap-date-narrow{display:inline}}
@@ -7901,9 +7903,8 @@ body.ap-today #todayAPlus.ap-light .ap-v1-pair .ap-card{border-color:#c5dcd8}
  /* On narrow screens the selected tab remains visible; retain the full
     heading for assistive technology without crowding the global actions. */
  @media(max-width:359px){body.ap-today #todayAPlus .ap-header-section{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
- body.ap-today #todayAPlus .ap-header small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- @media(min-width:360px){body.ap-today #todayAPlus .ap-header-meta{column-gap:2px}body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{padding-inline:2px}}
- @media(min-width:390px){body.ap-today #todayAPlus .ap-header small,body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{font-size:12px}}
+ body.ap-today #todayAPlus .ap-header small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ @media(min-width:360px){body.ap-today #todayAPlus .ap-header-meta{column-gap:2px}body.ap-today #todayAPlus .ap-header-meta>.ap-compact-note{padding-inline:1px}}
  body.ap-today #todayAPlus .ap-header strong{font-size:14px}
  /* The day ring already labels the metric. Keep its heading for assistive
     technology, and use the recovered space without shrinking the text. */

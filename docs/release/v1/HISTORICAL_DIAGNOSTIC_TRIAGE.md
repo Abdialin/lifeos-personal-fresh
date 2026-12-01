@@ -1,5 +1,7 @@
 # Historical V4 diagnostic triage
 
+The [diagnostic on `813799b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46547547698) again reported **6 failures and 21 errors out of 31 tests**. The surrounding UI workflow completed successfully because the historical diagnostic is non-gating; it is not a pass for those 27 cases. The first-failure assessments and outstanding scenarios below remain applicable. This run precedes the later header-text follow-up.
+
 The [diagnostic on `8ec1da2`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46522098590) again reported **6 failures and 21 errors** in 31 tests. Its enclosing UI workflow is non-gating for that diagnostic; the first-failure triage and unresolved intermittent focus investigations remain open.
 
 The [diagnostic on `5d01a9b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46518962792) again reported **6 failures and 21 errors** out of 31 tests. The surrounding UI workflow's non-gating conclusion does not establish those scenarios passed.

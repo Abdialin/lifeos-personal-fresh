@@ -1,5 +1,7 @@
 # Development status
 
+The compact Today header now uses at least 12-pixel date and Preview text at the tested 320–412 browser widths. The narrower date uses the standard `Sep` abbreviation where the previous `Sept` would crowd the Preview label and clock; the full local date remains available to assistive technology. Synthetic [320](design/today/current/v1-comparison-overview-header-text-320.png) and [360](design/today/current/v1-comparison-overview-header-text-360.png) reference comparisons retain other layout differences, so the full Overview visual gate remains Partial.
+
 Overview and Timeline retain the shared category fills but give their small light-theme swatches a contrasting outline. Synthetic [Overview](design/today/current/v1-comparison-overview-markers.png) and [Timeline](design/today/current/v1-comparison-timeline-markers.png) comparisons show the current browser layout; the respective full visual gates remain Partial.
 
 Review's light-theme category bars previously blended into their unfilled tracks. The unfilled portion now uses a darker track while the recorded-category colours and their raw proportions remain the same as Timeline. [Before](design/today/current/v1-review-bar-weight-light.png) · [current reference comparison](design/today/current/v1-comparison-review-bar-contrast.png). This targeted correction does not complete the Review gate.

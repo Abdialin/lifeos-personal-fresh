@@ -105,7 +105,7 @@ jobs:
       - run: TODAY_OVERVIEW_MIDNIGHT_CAPTURE=1 TODAY_OVERVIEW_METRIC_ICONS_CAPTURE=1 node tests/today-overview-ring.cjs
       - run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
       - run: TODAY_REVIEW_DAY_COVERAGE_CAPTURE=1 TODAY_TIMELINE_DAY_COVERAGE_CAPTURE=1 node tests/today-review-day-coverage.cjs
-      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
+      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 TODAY_HEADER_TEXT_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/today-compact-header.cjs
       - run: node tests/today-render-stability.cjs
       - run: TODAY_TIMER_CLEARANCE_CAPTURE=1 node tests/today-timer-clearance.cjs
@@ -250,6 +250,8 @@ jobs:
             docs/design/today/current/v1-comparison-narrow-header-*.png
             docs/design/today/current/v1-ultra-narrow-header-*.png
             docs/design/today/current/v1-header-long-date-*.png
+            docs/design/today/current/v1-header-text-*.png
+            docs/design/today/current/v1-comparison-*-header-text-*.png
             docs/design/today/current/v1-comparison-ultra-narrow-*.png
             docs/design/today/current/v1-comparison-overview-active-panel-*.png
             docs/design/today/current/v1-overview-concurrent-*.png
