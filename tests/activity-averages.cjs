@@ -27,6 +27,22 @@ const clipped=A.activityAverages(source,{start:3*h,end:4*h,now});
 assert.equal(clipped.activities.length,1);assert.equal(clipped.activities[0].name,'Sleep');assert.equal(clipped.activities[0].averageMs,h);
 assert.deepEqual(A.activityAverages(source,{start:5*h,end:5*h,now}).activities,[]);
 assert.throws(()=>A.activityAverages(source,{start:2,end:1,now}),RangeError);
+// An unreadable finished segment must not disappear silently when the saved
+// bounds leave open the possibility that it belongs to the selected period.
+const damaged={sessions:[
+ {id:'broken-in-window',name:'Study',status:'finished',startAt:h,endAt:3*h,segments:[{start:h,end:null}]},
+ {id:'broken-unknown-start',name:'Study',status:'finished',endAt:3*h,segments:[{start:'invalid',end:null}]},
+ {id:'broken-after-valid',name:'Study',status:'finished',startAt:0,endAt:3*h,segments:[{start:0,end:h},{start:2*h,end:null}]},
+ {id:'broken-before',name:'Study',status:'finished',startAt:0,endAt:2*h,segments:[{start:0,end:null}]},
+ {id:'broken-after',name:'Study',status:'finished',startAt:4*h,endAt:5*h,segments:[{start:4*h,end:null}]},
+ {id:'empty-segments',name:'Study',status:'finished',startAt:h,endAt:3*h,segments:[]},
+ session('valid','Study',[{start:2*h,end:3*h}])
+]};
+const damagedBefore=JSON.stringify(damaged),damagedResult=A.activityAverages(damaged,{start:2*h,end:4*h,now});
+assert.equal(damagedResult.excluded,3,'Potentially relevant unreadable segments require review even with no readable segment in the period');
+assert.equal(damagedResult.activities.length,1);assert.equal(damagedResult.activities[0].averageMs,h);
+assert.equal(A.activityAverages(damaged,{start:2*h,end:2*h,now}).excluded,0,'An empty period has no intersecting records');
+assert.equal(JSON.stringify(damaged),damagedBefore,'Incomplete records remain untouched');
 for(const [year,month,day,hours] of [[2026,3,29,23],[2026,10,25,25]]){
  const bounds=A.localDayBounds(year,month,day),complete=bounds.end+1;
  assert.equal(bounds.end-bounds.start,hours*h,'Local calendar-day length follows daylight-saving transitions');

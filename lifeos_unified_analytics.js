@@ -86,9 +86,17 @@ function activityAverages(workspace,{start,end,now=Date.now()}={}){
   if(session.seedBatch||session.assumed||session.isExample||session.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(session.source)||session.notes==='Synthetic Preview test record')continue;
   const raw=intervals(session,now).slice().sort((a,b)=>a.start-b.start);
   const touching=raw.some(x=>x.end>start&&x.start<end&&x.start<now);
-  if(!touching)continue;
+  const malformedSegments=Array.isArray(session.segments)&&raw.length!==session.segments.length;
+  if(!touching){
+   // Unreadable parts may still belong to this period even if none of the
+   // readable portions intersect it. Never infer their duration; disclose the
+   // exclusion unless the saved session bounds rule out an intersection.
+   const begun=ms(session.startAt??session.start??session.startedAt);
+   if(malformedSegments&&end>start&&finished>start&&(!good(begun)||begun<Math.min(end,now)))excluded++;
+   continue;
+  }
   const id=session.id===null||session.id===undefined?'':String(session.id);
-  if(!id.trim()||counts.get(id)!==1||(Array.isArray(session.segments)&&raw.length!==session.segments.length)||raw.some((x,i)=>x.end>finished||(i>0&&x.start<raw[i-1].end))){excluded++;continue}
+  if(!id.trim()||counts.get(id)!==1||malformedSegments||raw.some((x,i)=>x.end>finished||(i>0&&x.start<raw[i-1].end))){excluded++;continue}
   const value=raw.reduce((sum,x)=>sum+Math.max(0,Math.min(x.end,end,now)-Math.max(x.start,start)),0);
   if(!good(value)||value<=0){if(!good(value))excluded++;continue}
   const name=String(session.name??session.activity??session.label??'').trim()||'Unnamed activity';

@@ -1,0 +1,29 @@
+name: Isolated Today average evidence
+on:
+  push:
+    branches: [codex/today-average-review-20261201]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/activity-averages.cjs
+      - run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
+      - run: node tests/today-review-inline-averages.cjs
+      - run: node tests/today-activity-averages.cjs
+      - name: Show synthetic screenshots in job log
+        run: node -e 'const fs=require("fs"); for(const t of ["dark","light"]) console.log("SYNTHETIC_PNG_"+t+" "+fs.readFileSync("docs/design/today/current/v1-review-unreadable-averages-"+t+".png").toString("base64"))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-unreadable-average-screenshots
+          path: docs/design/today/current/v1-review-unreadable-averages-*.png
+          if-no-files-found: ignore
