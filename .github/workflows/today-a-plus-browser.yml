@@ -93,6 +93,7 @@ jobs:
       - run: node tests/today-overview-dayparts.cjs
       - run: TODAY_FINISH_CONSENT_CAPTURE=1 TODAY_ACTION_FEEDBACK_CAPTURE=1 node tests/today-finish-consent.cjs
       - run: TODAY_START_LINK_CAPTURE=1 node tests/today-start-plan-link-safety.cjs
+      - run: TODAY_FUTURE_LINK_CAPTURE=1 node tests/today-future-link-review.cjs
       - run: TODAY_OVERVIEW_PROGRESS_CAPTURE=1 TODAY_DUPLICATE_REVIEW_CAPTURE=1 TODAY_PROGRESS_ICON_CAPTURE=1 TODAY_ROUTINE_COUNT_CAPTURE=1 node tests/today-overview-progress.cjs
       - run: TODAY_OVERVIEW_CONCURRENT_CAPTURE=1 node tests/today-overview-concurrent.cjs
       - run: TODAY_LIVE_CATEGORY_CAPTURE=1 node tests/today-overview-live-category.cjs
@@ -234,6 +235,7 @@ jobs:
             docs/design/today/current/v1-overview-shortcuts-320-*.png
             docs/design/today/current/v1-comparison-overview-first-view.png
             docs/design/today/current/v1-agenda-start-link-review-*.png
+            docs/design/today/current/v1-agenda-future-link-review-*.png
             docs/design/today/current/v1-review-unreadable-averages-*.png
             docs/design/today/current/v1-current-20261201-*.png
             docs/design/today/current/v1-comparison-current-20261201-*.png
