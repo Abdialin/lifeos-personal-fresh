@@ -1,5 +1,8 @@
 # Development status
 
+A read-only routine-time safeguard now makes affected Plan Overview totals and Insights plan confirmations unavailable if an active approved routine cannot be assigned a valid date. Readable numeric-string times remain visible; cancelled routines do not block totals. [Synthetic Plan](design/plan/current/v1-unplaced-plan-dark.png) · [light](design/plan/current/v1-unplaced-plan-light.png) and [Insights](design/insights/current/v1-unplaced-plan-dark.png) · [light](design/insights/current/v1-unplaced-plan-light.png) show the exception. This does not repair the timestamp; Calendar, Compare and Goals still need separate consistency checks. Today remains at 7/15 development gates.
+
+
 Agenda’s warning for unplaceable routine times now links directly to the existing recovery export, without altering the saved routines or activity history. Its status explains that a browser download must be checked. [Synthetic dark](design/today/current/v1-routine-time-backup-dark.png) · [light](design/today/current/v1-routine-time-backup-light.png). Repairing those dates and auditing other sections remain open; the Agenda gates are still Partial.
 
 

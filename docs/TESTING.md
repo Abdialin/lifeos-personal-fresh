@@ -1,5 +1,8 @@
 # Testing and evidence
 
+`tests/today-unplaced-plan-consistency.cjs` uses intercepted synthetic records to check Today Agenda, Plan Overview and Insights when one approved routine has an unreadable timestamp. It verifies readable legacy times, cancelled records, unavailable planned totals and conflict counts, factual recorded time, missing/throwing validators, mobile navigation clearance, both themes, unchanged recovery checkpoint and reload. `tests/insights-plan-confirmations-model.cjs` also covers malformed dates, numeric-string conflicts and read-only detection. Calendar, Compare, Goals and safe timestamp repair remain separate work. The [full browser run on 02c4c2f](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46669685047) initially failed during Ubuntu package downloads before tests; a retry was requested, and its result must be checked separately.
+
+
 `tests/today-agenda-routine-legacy-times.cjs` now exports a synthetic recovery bundle directly from the unreadable-routine warning. It checks that sessions and plans match the original workspace, the bundle excludes a sync token, browser download is not represented as a verified backup, a pending export cannot be submitted twice, asynchronous completion preserves an unrelated focused control, and unavailable export does not alter records. It also checks the action in both themes and reduced browser viewports. [Dark](design/today/current/v1-routine-time-backup-dark.png) · [light](design/today/current/v1-routine-time-backup-light.png). A safe correction workflow for unplaceable records remains open.
 
 

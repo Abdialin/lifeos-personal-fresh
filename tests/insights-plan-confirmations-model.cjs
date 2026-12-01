@@ -49,4 +49,32 @@ const withoutOutcomeChecks=insights.planSummary({sessions:[],schedule:[manual]},
 assert.equal(withoutOutcomeChecks.confirmationUnavailable,true);assert.equal(withoutOutcomeChecks.confirmed,null);
 const ordinary=insights.planSummary({sessions:[],schedule:[plan('p',{status:'planned'})]},7,now,analytics);
 assert(insights.recommendation({all:[]},{rows:[]},ordinary).some(x=>x.body.includes('not assumed missed')),'Missing evidence is not called a missed plan');
+const legacy=plan('legacy',{status:'planned',sessionId:null,idealProposalId:'approved-legacy',startAt:String(start),endAt:String(end)}),damaged=plan('damaged',{status:'planned',sessionId:null,idealProposalId:'approved-damaged',startAt:'not-a-time',endAt:null}),cancelled={...damaged,id:'cancelled-damaged',status:'cancelled'};
+const readableWorkspace={sessions:[],schedule:[legacy]},readableBefore=JSON.stringify(readableWorkspace),readableInsights=insights.planSummary(readableWorkspace,7,now,analytics),readablePlan=overview.build(readableWorkspace,now,analytics);
+assert.equal(readableInsights.past,1,'Readable legacy timestamps remain present in Insights');assert.equal(readableInsights.unverified,1);assert.equal(readablePlan.todayPlans.length,1);assert.equal(readablePlan.planTimesUnavailable,false);assert.equal(JSON.stringify(readableWorkspace),readableBefore);
+for(const broken of [damaged,{...damaged,startAt:8.64e15+1,endAt:8.64e15+2},{...damaged,startAt:'',endAt:String(end)}]){
+ const workspace={sessions:[],schedule:[legacy,broken,cancelled]},before=JSON.stringify(workspace),report=insights.planSummary(workspace,7,now,analytics),planResult=overview.build(workspace,now,analytics);
+ assert.equal(report.planTimesUnavailable,true,'Unreadable routine time needs review');assert.equal(report.confirmationUnavailable,true);assert.equal(report.confirmed,null);assert.equal(report.unverified,null);assert.equal(report.past,null);assert.equal(report.upcoming,null);assert.equal(report.conflicts,null);
+ assert.equal(planResult.planTimesUnavailable,true);assert.equal(planResult.linkValidationUnavailable,true);assert.equal(JSON.stringify(workspace),before,'Unplaceable times stay untouched');
+}
+const removed=insights.planSummary({sessions:[],schedule:[cancelled]},7,now,analytics);assert.equal(removed.planTimesUnavailable,false,'Cancelled damaged routines do not make current totals unavailable');
+// Missing or throwing detection cannot certify routine totals; ordinary records
+// still work if there is no routine candidate to inspect.
+for (const missing of [undefined, () => { throw Error('unavailable'); }, () => null]) {
+ const engine={...analytics,unplacedRoutinePlans:missing};
+ const routineWorkspace={sessions:[],schedule:[legacy]},before=JSON.stringify(routineWorkspace);
+ assert.equal(insights.planSummary(routineWorkspace,7,now,engine).confirmationUnavailable,true);
+ assert.equal(overview.build(routineWorkspace,now,engine).planTimesUnavailable,true);
+ assert.equal(JSON.stringify(routineWorkspace),before);
+}
+const noDetector={...analytics,unplacedRoutinePlans:undefined};
+assert.equal(insights.planSummary({sessions:[],schedule:[plan('normal',{status:'planned'})]},7,now,noDetector).confirmationUnavailable,false);
+assert.equal(overview.build({sessions:[],schedule:[]},now,noDetector).planTimesUnavailable,false);
+assert.throws(()=>analytics.unplacedRoutinePlans({schedule:{}}),/Schedule is unavailable/);
+const distinct=analytics.unplacedRoutinePlans({schedule:[legacy,damaged,cancelled]});
+assert.deepEqual(distinct,[damaged]);assert.equal(distinct[0],damaged,'Review retains the original record');
+const future=plan('future',{status:'planned',startAt:String(now+3600000),endAt:String(now+5400000)});
+const collision=plan('collision',{status:'planned',startAt:String(now+4200000),endAt:String(now+6000000)});
+const futureReport=insights.planSummary({sessions:[],schedule:[future,collision]},7,now,analytics);
+assert.equal(futureReport.upcoming,2);assert.equal(futureReport.conflicts,2,'Numeric-string comparisons use numeric, not lexicographic, time');
 console.log('PASS: Insights and Plan use consistent, read-only plan confirmation evidence');

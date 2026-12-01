@@ -76,6 +76,7 @@ jobs:
       - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
       - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
+      - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - run: node tests/insights-other-review-model.cjs
       - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
@@ -447,6 +448,8 @@ jobs:
             docs/design/today/current/v1-comparison-activity-details-audit.png
             docs/design/today/current/v1-comparison-gap-entry-audit.png
             docs/design/insights/current/v1-plan-confirmations-*.png
+            docs/design/insights/current/v1-unplaced-plan-*.png
+            docs/design/plan/current/v1-unplaced-plan-*.png
             docs/design/insights/current/v1-other-review-*.png
             docs/design/today/current/v1-comparison-agenda-shell.png
             docs/design/today/current/v1-comparison-review-compact-current.png

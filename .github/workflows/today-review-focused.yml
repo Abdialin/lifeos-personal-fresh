@@ -20,6 +20,7 @@ jobs:
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
       - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
       - run: TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
+      - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -29,6 +30,8 @@ jobs:
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
             docs/design/today/current/v1-routine-time-backup-*.png
+            docs/design/plan/current/v1-unplaced-plan-*.png
+            docs/design/insights/current/v1-unplaced-plan-*.png
   review:
     runs-on: ubuntu-latest
     steps:
@@ -80,6 +83,7 @@ jobs:
       - run: node tests/plan-overview-model.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
       - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
+      - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - run: node tests/insights-other-review-model.cjs
       - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
       - run: node test_stage76_activation.cjs
@@ -301,4 +305,6 @@ jobs:
             docs/design/my-life/current/v1-routine-summary-review-*.png
             docs/design/my-life/current/v1-activity-analytics-*.png
             docs/design/insights/current/v1-plan-confirmations-*.png
+            docs/design/insights/current/v1-unplaced-plan-*.png
+            docs/design/plan/current/v1-unplaced-plan-*.png
             docs/design/insights/current/v1-other-review-*.png

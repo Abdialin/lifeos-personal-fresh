@@ -33,11 +33,13 @@ function goalsSummary(workspace,engine=root.LifeOSGoalEvidenceV175){
 function planSummary(workspace,days=7,at=Date.now(),analytics=root.LifeOSUnifiedAnalytics){
  const from=at-days*DAY,to=at+days*DAY;
  const allPlans=Array.isArray(workspace?.schedule)?workspace.schedule:[];
- const plans=allPlans.filter(p=>p&&!sample(p)&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase())&&Number.isFinite(p.startAt)&&Number.isFinite(p.endAt)&&p.endAt>p.startAt&&p.startAt>=from&&p.startAt<=to);
- const past=plans.filter(p=>p.startAt<=at);
+ const stamp=value=>{if(!(typeof value==='number'||typeof value==='string'&&value.trim()))return null;const n=Number(value);return Number.isFinite(n)&&Number.isFinite(new Date(n).getTime())?n:null};
+ let planTimesUnavailable=false;try{const inspect=analytics?.unplacedRoutinePlans;if(typeof inspect==='function'){const rows=inspect(workspace);planTimesUnavailable=!Array.isArray(rows)||rows.length>0}else planTimesUnavailable=allPlans.some(p=>p&&typeof p.idealProposalId==='string'&&!!p.idealProposalId.trim()&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase()))}catch(_){planTimesUnavailable=true}
+ const plans=allPlans.filter(p=>{if(!p||sample(p)||['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase()))return false;const start=stamp(p.startAt),end=stamp(p.endAt);return start!==null&&end!==null&&end>start&&start>=from&&start<=to});
+ const past=plans.filter(p=>Number(p.startAt)<=at);
  const ids=new Map();for(const p of allPlans)if(p?.id!=null&&String(p.id).trim()){const id=String(p.id);ids.set(id,(ids.get(id)||0)+1)}
  const uniquePlan=p=>{const id=p?.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;return usable&&ids.get(String(id))===1};
- let index=null,confirmationUnavailable=false;try{index=analytics?.planLinkIndex?.(workspace)||null}catch(_){/* Fail closed below for referenced links. */}
+ let index=null,confirmationUnavailable=planTimesUnavailable;try{index=analytics?.planLinkIndex?.(workspace)||null}catch(_){/* Fail closed below for referenced links. */}
  const confirmed=past.filter(p=>{
   if(!uniquePlan(p)){confirmationUnavailable=true;return false}
   const audit=Array.isArray(p.planOutcomeAuditV1)?p.planOutcomeAuditV1:[],last=audit.at(-1),reopened=last?.action==='commitment-reopen'&&p.status==='planned';
@@ -51,16 +53,16 @@ function planSummary(workspace,days=7,at=Date.now(),analytics=root.LifeOSUnified
   const explicit=['completed','finished'].includes(p.status)&&routine!=='stale'&&manual!=='stale'&&!missingOutcome;
   return explicit||!!realSession;
  });
- const future=plans.filter(p=>p.startAt>at);
+ const future=plans.filter(p=>Number(p.startAt)>at);
  const affected=new Set();
- for(let i=0;i<future.length;i++)for(let j=i+1;j<future.length;j++)if(future[i].startAt<future[j].endAt&&future[j].startAt<future[i].endAt){affected.add(String(future[i].id));affected.add(String(future[j].id))}
- return {past:past.length,confirmed:confirmationUnavailable?null:confirmed.length,unverified:confirmationUnavailable?null:past.length-confirmed.length,confirmationUnavailable,upcoming:future.length,conflicts:affected.size};
+ for(let i=0;i<future.length;i++)for(let j=i+1;j<future.length;j++)if(Number(future[i].startAt)<Number(future[j].endAt)&&Number(future[j].startAt)<Number(future[i].endAt)){affected.add(String(future[i].id));affected.add(String(future[j].id))}
+ return {past:planTimesUnavailable?null:past.length,confirmed:confirmationUnavailable?null:confirmed.length,unverified:confirmationUnavailable?null:past.length-confirmed.length,confirmationUnavailable,planTimesUnavailable,upcoming:planTimesUnavailable?null:future.length,conflicts:planTimesUnavailable?null:affected.size};
 }
 function recommendation(report,goals,plan){
  const result=[];
  if(report.available===false)result.push({tone:'warning',title:'Category insights unavailable',body:'Category totals could not be calculated. Your records are unchanged.'});
  if(plan.conflicts)result.push({tone:'warning',title:'Plan overlap needs review',body:plan.conflicts+' upcoming plans are involved in a time conflict. Review before changing any plans.'});
- if(plan.confirmationUnavailable)result.push({tone:'warning',title:'Plan confirmations unavailable',body:'Some saved plan identifiers, links or confirmations could not be verified. Your records are unchanged.'});
+ if(plan.confirmationUnavailable)result.push({tone:'warning',title:'Plan confirmations unavailable',body:'Some saved plan times, identifiers, links or confirmations could not be verified. Your records are unchanged.'});
  else if(plan.unverified)result.push({tone:'neutral',title:'Confirm planned activities',body:plan.unverified+' past plans need confirmation. Their outcome is unknown; they are not assumed missed.'});
  const incomplete=report.all.filter(v=>v.count>=2&&v.detailsCoverage<50).sort((a,b)=>b.count-a.count)[0];
  if(incomplete)result.push({tone:'neutral',title:'Improve '+incomplete.title+' insights',body:'Only '+incomplete.detailsCoverage+'% of its recorded sessions have details. Review a session for richer analytics.',category:incomplete.id});

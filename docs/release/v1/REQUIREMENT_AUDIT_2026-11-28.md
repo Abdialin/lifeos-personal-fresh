@@ -1,5 +1,8 @@
 # V1 requirement and reference audit
 
+A synthetic cross-section check found that readable legacy routine timestamps were omitted from the Insights plan summary and that an unplaceable routine could produce complete-looking Plan Overview and Insights counts. Both summaries now retain the readable records and withhold affected counts when approved routine times cannot be placed. Calendar, Compare, Goals and a safe repair path remain separately unverified; no complete subsection gate is newly passed.
+
+
 Additional local Today-to-My-Life evidence: the habit evidence panel and editor use light surfaces in light mode. Browser tests check text contrast, input size, touch geometry and the linked save in both themes. Full My Life reference fidelity and native checks remain open.
 
 Additional local Today-to-My-Life evidence: the linked-habit confirmation no longer sits beneath the action column at narrow browser widths. `tests/today-habit-record-integrity.cjs` checks actual hit testing, target size and navigation clearance in both themes and reduced heights. The [synthetic comparison](../../design/my-life/current/v1-habit-evidence-touch-comparison.png) shows the later light-surface correction; broader visual and native checks are open.

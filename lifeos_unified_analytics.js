@@ -19,6 +19,14 @@ function planIntervals(p){
  const a=ms(p.startAt??p.start),b=ms(p.endAt??p.end);
  return good(a)&&good(b)&&b>a?[{start:a,end:b,name:String(p.name||'Plan'),id:p.id||null}]:[];
 }
+// Approved routine occurrences with unreadable times cannot be assigned to a
+// day or period. Return the original records for review, without normalizing
+// or modifying their saved timestamps.
+function unplacedRoutinePlans(workspace){
+ const raw=workspace?.schedule;if(raw!==undefined&&!Array.isArray(raw))throw new TypeError('Schedule is unavailable');
+ const stamp=value=>{if(!(typeof value==='number'||typeof value==='string'&&value.trim()))return null;const n=Number(value);return Number.isFinite(n)&&Number.isFinite(new Date(n).getTime())?n:null};
+ return (raw||[]).filter(plan=>{if(!plan||typeof plan.idealProposalId!=='string'||!plan.idealProposalId.trim()||['cancelled','skipped','deleted'].includes(String(plan.status||'').trim().toLowerCase()))return false;const start=stamp(plan.startAt),end=stamp(plan.endAt);return start===null||end===null||end<=start});
+}
 function unionDuration(xs){
  const sorted=xs.filter(x=>good(x.start)&&good(x.end)&&x.end>x.start).slice().sort((a,b)=>a.start-b.start);
  let total=0,last=-Infinity;
@@ -169,5 +177,5 @@ function planDurationPatterns(workspace,{start,end,now=Date.now()}={}){
 }
 function localDayBounds(year,month,day){return {start:new Date(year,month-1,day).getTime(),end:new Date(year,month-1,day+1).getTime()};}
 function daily(workspace,{year,month,day,now=Date.now()}){return summarize(workspace,{...localDayBounds(year,month,day),now});}
-return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,planLinkIndex,planDurationPatterns,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState});
+return Object.freeze({summarize,daily,localDayBounds,unionDuration,intersectionDuration,sessionIntervals:intervals,activityAverages,planLinkIndex,planDurationPatterns,routineConfirmationState,commitmentReviewFingerprint,commitmentConfirmationState,unplacedRoutinePlans});
 });

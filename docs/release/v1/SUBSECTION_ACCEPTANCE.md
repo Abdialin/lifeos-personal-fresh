@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+Today Agenda, Plan Overview and Insights now share a read-only check for unplaceable approved routine times. Affected plan totals and confirmation counts are withheld without altering records; readable legacy times remain visible. Synthetic [Plan](../../design/plan/current/v1-unplaced-plan-dark.png) · [light](../../design/plan/current/v1-unplaced-plan-light.png) and [Insights](../../design/insights/current/v1-unplaced-plan-dark.png) · [light](../../design/insights/current/v1-unplaced-plan-light.png) captures document this narrow exception. Calendar, Compare, Goals and a safe timestamp-correction path remain unverified. No Today gate changes; the development total remains 7/15.
+
+
 Agenda’s unreadable-routine warning now offers the existing recovery export. Synthetic browser checks compare the downloaded activity and plan records with the original workspace and retain the unverified-download message. [Dark](../../design/today/current/v1-routine-time-backup-dark.png) · [light](../../design/today/current/v1-routine-time-backup-light.png). The export does not repair the timestamp; a safe correction path and the broader Agenda gates remain open.
 
 
