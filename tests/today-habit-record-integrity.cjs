@@ -151,11 +151,31 @@ const serve = route => {
           for (const size of [{ width: 320, height: 600 }, { width: 393, height: 460 }, { width: 393, height: 780 }]) {
             await page.setViewportSize(size); await page.waitForFunction(() => { const nav = document.getElementById('lifeosNavigation')?.getBoundingClientRect(), v = window.visualViewport; return nav && v && Math.abs(nav.bottom - (v.offsetTop + v.height)) < 2; });
             await confirmLink.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await page.waitForFunction(() => { const nav=document.getElementById('lifeosNavigation'),r=nav?.getBoundingClientRect(),v=window.visualViewport,hit=r&&document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return nav&&r&&v&&Math.abs(r.bottom-(v.offsetTop+v.height))<2&&getComputedStyle(nav).visibility==='visible'&&nav.contains(hit); });
             const box = await confirmLink.evaluate(node => { const r = node.getBoundingClientRect(), nav = document.getElementById('lifeosNavigation').getBoundingClientRect(), hit = document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2); return { width:r.width,height:r.height,top:r.top,bottom:r.bottom,navTop:nav.top,font:parseFloat(getComputedStyle(node).fontSize),hit:hit===node||node.contains(hit),hitElement:hit?.tagName,hitId:hit?.id,hitClass:hit?.getAttribute('class') }; });
             assert(box.width >= 44 && box.height >= 44 && box.font >= 12 && box.top >= 0 && box.bottom <= box.navTop + 1 && box.hit, 'Linked evidence remains readable and tappable above navigation: ' + JSON.stringify({ theme, size, box }));
+            const colours = await confirmLink.evaluate(node => {
+              const lum = value => value.match(/[\d.]+/g).slice(0,3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((n,x,i) => n + x * [.2126,.7152,.0722][i], 0);
+              const surface = el => { while (el) { const colour = getComputedStyle(el).backgroundColor, parts = colour.match(/[\d.]+/g) || []; if (parts.length < 4 || Number(parts[3]) > 0) return colour; el = el.parentElement; } return 'rgb(255,255,255)'; };
+              const card = node.closest('.lo32-habit'), panel = node.closest('.lo33-evidence-panel');
+              const elements = [card.querySelector('.lo33-habit-copy > strong'), card.querySelector('.lo33-habit-copy > small'), panel.querySelector('summary'), panel.querySelector('.lo33-evidence strong'), panel.querySelector('.lo33-evidence small'), node, ...card.querySelectorAll('.lo32-habit-actions button')];
+              return { card:lum(getComputedStyle(card).backgroundColor), panel:lum(getComputedStyle(panel).backgroundColor), text:elements.map(el => { const a=lum(getComputedStyle(el).color),b=lum(surface(el));return { name:el.textContent.trim().slice(0,40),font:parseFloat(getComputedStyle(el).fontSize),contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05) }; }) };
+            });
+            assert(colours.text.every(row => row.font >= 12 && row.contrast >= 4.5), 'Habit evidence and actions remain readable: ' + JSON.stringify({ theme, size, colours }));
+            if (theme === 'light') assert(colours.card > .75 && colours.panel > .75, 'Light mode must use light habit and evidence surfaces: ' + JSON.stringify(colours));
             if (process.env.TODAY_HABIT_EVIDENCE_CAPTURE && size.width === 320) { fs.mkdirSync('docs/design/my-life/current', { recursive: true }); await page.screenshot({ path: 'docs/design/my-life/current/v1-habit-evidence-touch-' + theme + '-320.png' }); }
           }
         }
+        const editorColours = await page.evaluate(() => {
+          const editor=document.querySelector('#lo32HabitHub details.lo188-habit-editor');editor.open=true;
+          const lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);
+          const fields=[editor.querySelector('input[name="title"]'),editor.querySelector('select[name="category"]')].map(node=>{const s=getComputedStyle(node),a=lum(s.color),b=lum(s.backgroundColor);return {font:parseFloat(s.fontSize),background:b,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});
+          const setting=editor.querySelector('.lo196-auto-setting'),style=getComputedStyle(setting),a=lum(style.color),b=lum(style.backgroundColor);editor.open=false;
+          return {fields,setting:{background:b,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}};
+        });
+        assert(editorColours.fields.every(row=>row.font>=16&&row.background>.75&&row.contrast>=4.5)&&editorColours.setting.background>.75&&editorColours.setting.contrast>=4.5,'The light habit editor keeps its fields and automation label readable: '+JSON.stringify(editorColours));
+        assert.deepEqual(await records(page), beforeRefresh, 'Theme changes and opening the editor must not change saved habits');
         await hub.locator('[data-lo33-confirm="h1"]').click();
         await page.waitForFunction(() => window.lifeosSocialHabitBridge.read().habitChecks.some(row => row.habitId === 'h1' && row.checkSource === 'linked-evidence'));
         assert((await hub.innerText()).includes('Confirmed from linked evidence'), 'A real saved change still refreshes the habit view');

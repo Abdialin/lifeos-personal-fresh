@@ -1,6 +1,8 @@
 # My Life visual evidence
 
-A synthetic [before/dark/light comparison](current/v1-habit-evidence-touch-comparison.png) shows the corrected 320-pixel evidence layout: the content no longer collapses behind the habit actions, and confirmation remains tappable. There is no supplied matching evidence-panel detail reference. The light capture still uses dark habit cards; full light-theme fidelity, My Life acceptance and Android behavior remain open.
+The targeted habit evidence and editor light-theme correction uses light card, evidence and field surfaces with readable text. Compare the [earlier synthetic light capture](current/v1-habit-evidence-light-before-theme-320.png) with the [current dark/light comparison](current/v1-habit-evidence-touch-comparison.png). No matching approved evidence-panel detail image was supplied; this does not pass the full My Life visual gate or establish Android appearance.
+
+A synthetic [before/dark/light comparison](current/v1-habit-evidence-touch-comparison.png) shows the corrected 320-pixel evidence layout: the content no longer collapses behind the habit actions, and confirmation remains tappable. There is no supplied matching evidence-panel detail reference. The light capture now uses light surfaces; full light-theme fidelity, My Life acceptance and Android behavior remain open.
 
 The current implementation includes Overview, Routines, Fitness, Nutrition and Friends views; the newer navigation groups the habits panel with routines. Synthetic captures: [Overview](current/overview.png), [Routines](current/routines.png), [Fitness](current/fitness.png), [Nutrition](current/nutrition.png), [Friends](current/friends.png).
 
