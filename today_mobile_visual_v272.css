@@ -29,3 +29,6 @@ body[data-lifeos-view="dashboard"] .panel .head h2{font-size:17px;letter-spacing
 @media(min-width:800px){body[data-lifeos-view="dashboard"] .today-stats{grid-template-columns:repeat(4,minmax(0,1fr))}body[data-lifeos-view="dashboard"] .today-stat{min-height:112px}body[data-lifeos-view="dashboard"] .today-overview{padding:22px}}
 @media(max-width:390px){body[data-lifeos-view="dashboard"] .today-overview{padding:12px}body[data-lifeos-view="dashboard"] .today-stat{padding:11px 9px}body[data-lifeos-view="dashboard"] .today-stat span{left:42px;font-size:10px}body[data-lifeos-view="dashboard"] .today-actions button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){body[data-lifeos-view="dashboard"] .today-overview *{transition:none!important;animation:none!important}}
+
+/* Keep the last unpaired Today Review shortcut's label and arrow together. */
+body.ap-today #todayAPlus .ap-v250-shortcuts>button:last-child:nth-child(odd){grid-column:1 / -1}
