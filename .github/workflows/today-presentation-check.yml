@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - index.html
+      - today_mobile_visual_v272.css
+      - lifeos_unified_analytics.js
       - .github/workflows/today-presentation-check.yml
   workflow_dispatch:
 permissions:
