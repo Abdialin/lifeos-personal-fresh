@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_CONTRAST_CAPTURE=1 TODAY_MARKER_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
+      - run: TODAY_ACCEPTANCE_CURRENT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_CONTRAST_CAPTURE=1 TODAY_MARKER_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
       - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
       - run: TODAY_COMPACT_LIVE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
       - run: node tests/today-v250-volume.cjs
@@ -69,6 +69,7 @@ jobs:
       - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
       - run: node tests/today-overview-life-areas.cjs
+      - run: TODAY_ROUTINE_LOG_SAFETY_CAPTURE=1 node tests/today-routine-log-safety.cjs
       - run: node tests/today-midnight-coverage.cjs
       - run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
       - run: TODAY_REVIEW_DAY_COVERAGE_CAPTURE=1 TODAY_TIMELINE_DAY_COVERAGE_CAPTURE=1 node tests/today-review-day-coverage.cjs
@@ -100,6 +101,10 @@ jobs:
         with:
           name: today-review-focused-screenshots
           path: |
+            docs/design/today/current/v1-current-20261201-*.png
+            docs/design/today/current/v1-comparison-current-20261201-*.png
+            docs/design/today/current/v1-routine-log-review-*.png
+            docs/design/today/current/v1-agenda-routine-log-review-*.png
             docs/design/today/current/v1-quick-actions-*.png
             docs/design/today/current/v1-overview-quick-entry-*.png
             docs/design/today/current/v1-comparison-overview-quick-entry*.png

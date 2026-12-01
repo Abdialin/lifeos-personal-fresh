@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The current synthetic [Overview](../../design/today/current/v1-comparison-current-20261201-overview.png), [Timeline](../../design/today/current/v1-comparison-current-20261201-timeline.png), [Agenda](../../design/today/current/v1-comparison-current-20261201-agenda.png) and [Review](../../design/today/current/v1-comparison-current-20261201-review.png) comparisons cover both themes. Their remaining layout and density differences keep their visual gates Partial. The latest read-only routine-log safeguard avoids a reproduced redraw error and withholds an uncertain count; it preserves the malformed data and does not pass a complete new gate.
+
 The live-name layout now reserves slightly more width for wider fonts, including the DejaVu fallback that clipped in a local test. Current synthetic [running](../../design/today/current/v1-comparison-overview-live-name-font-running.png) and [paused](../../design/today/current/v1-comparison-overview-live-name-font-paused.png) comparisons retain the taller 320 × 600 card; the full Overview visual gate remains Partial.
 
 The Overview live card can show a common activity name across two lines on narrow browser widths. [Running](../../design/today/current/v1-comparison-overview-live-name-running.png) · [paused](../../design/today/current/v1-comparison-overview-live-name-paused.png) comparisons document the taller 320 × 600 state; longer names can still be truncated and remain complete in details. The Overview visual gate remains Partial.

@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Malformed routine logs
+
+A null, undated or ambiguous personal-log entry is retained and makes the affected Today count or Plan recovery summary unavailable for review; Agenda warns that its visible log list may be incomplete. The existing History list filters out non-object entries and cannot repair their identities or dates; it must not be treated as a complete view of such damaged data. Keep existing backups and use a safe recovery review. Automatic repair and a complete integrity audit of other consumers remain open.
+
 ## Device-only notes
 
 Private notes remain separate from activity backups and must be exported independently. Editing is unavailable in browsers without Web Locks, to avoid uncoordinated writes; support in the installed Android WebView is not yet verified. Updated tabs use the same lock and check the stored revision, but an older version or other writer that does not cooperate with the lock can still race. Unreadable data and uncertain saves require export and recovery review; the application does not automatically repair them.

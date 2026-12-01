@@ -15,7 +15,14 @@ function planReview(w,now=Date.now()){
 }
 function recoveryReview(w,now=Date.now()){
  const first=new Date(now);first.setHours(12,0,0,0);first.setDate(first.getDate()-6);
- const records=(w.personalLogs||[]).filter(x=>x.date>=day(first)&&x.date<=day(now));
+ const logs=w.personalLogs,validDate=window.LifeOSPersonalActivities?.validDate;
+ // Undated or malformed entries may belong to this period. Keep them intact
+ // and avoid presenting partial recovery statistics as complete.
+ if(!Array.isArray(logs)||(logs.length&&typeof validDate!=='function'))return {unavailable:true};
+ try{if(logs.some(x=>!x||typeof x!=='object'||Array.isArray(x)||validDate(x.date)!==true))return {unavailable:true}}catch(_){return {unavailable:true}}
+ const records=logs.filter(x=>x.date>=day(first)&&x.date<=day(now)),ids=new Map();
+ for(const x of logs)if(typeof x.id==='string'&&x.id.trim()===x.id&&x.id)ids.set(x.id,(ids.get(x.id)||0)+1);
+ if(records.some(x=>typeof x.id!=='string'||!x.id||x.id.trim()!==x.id||ids.get(x.id)!==1))return {unavailable:true};
  const sleep=records.filter(x=>String(x.category||'').toLowerCase()==='sleep');
  const recovery=records.filter(x=>String(x.category||'').toLowerCase()==='recovery');
  const group=precision=>{
@@ -47,9 +54,10 @@ function render(){
  '<div class="lo39-columns"><section><h4>Next commitments</h4>'+(upcoming||'<p class="lo39-info">No upcoming saved LifeOS plans. Unlogged commitments remain unknown.</p>')+
  (summary.pairs.length?'<p class="lo39-caution">Some plans overlap. Check your calendar before adding a new one.</p>':'')+'</section>'+
  '<section><h4>Sleep & recovery records · last 7 days</h4>'+
+ (recovery.unavailable?'<p class="lo39-info">Recovery totals are unavailable. Saved logs or dates need review; History may be incomplete. Keep a backup.</p>':
  '<p class="lo39-info"><strong>Measured sleep:</strong> '+esc(avg(recovery.measured))+' ('+recovery.measured.known+' entries)</p>'+
  '<p class="lo39-info"><strong>Estimated sleep:</strong> '+esc(avg(recovery.estimated))+' ('+recovery.estimated.known+' entries)</p>'+
- '<p class="lo39-info">'+recovery.sleepDays+'/7 days with sleep logs · '+recovery.recoveryCount+' recovery logs · '+recovery.other.count+' unknown-precision sleep logs.</p>'+
+ '<p class="lo39-info">'+recovery.sleepDays+'/7 days with sleep logs · '+recovery.recoveryCount+' recovery logs · '+recovery.other.count+' unknown-precision sleep logs.</p>')+
  '<p class="lo39-info">No recovery score or readiness is inferred. Missing data is unknown.</p></section></div>'+
  '<div class="lo39-next"><h4>Next habit proposal</h4>'+
  (def?'<label>Habit <select id="lo39SelectHabit">'+choice+'</select></label>'+option:

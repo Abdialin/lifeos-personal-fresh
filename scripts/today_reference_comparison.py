@@ -16,6 +16,10 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "current-20261201-overview": ("reference/Overview.png", None, "v1-current-20261201-overview-dark.png", "v1-current-20261201-overview-light.png"),
+    "current-20261201-timeline": ("reference/Timeline.png", None, "v1-current-20261201-timeline-dark.png", "v1-current-20261201-timeline-light.png"),
+    "current-20261201-agenda": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-current-20261201-agenda-dark.png", "v1-current-20261201-agenda-light.png"),
+    "current-20261201-review": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-current-20261201-review-dark.png", "v1-current-20261201-review-light.png"),
     "overview-live-name-font-running": ("reference/Overview.png", None, "v1-overview-live-name-font-running-dark.png", "v1-overview-live-name-font-running-light.png"),
     "overview-live-name-font-paused": ("reference/Overview.png", None, "v1-overview-live-name-font-paused-dark.png", "v1-overview-live-name-font-paused-light.png"),
     "overview-live-name-running": ("reference/Overview.png", None, "v1-overview-live-name-running-dark.png", "v1-overview-live-name-running-light.png"),
