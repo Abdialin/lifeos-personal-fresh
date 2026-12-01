@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+Agenda’s unreadable-routine warning now offers the existing recovery export. Synthetic browser checks compare the downloaded activity and plan records with the original workspace and retain the unverified-download message. [Dark](../../design/today/current/v1-routine-time-backup-dark.png) · [light](../../design/today/current/v1-routine-time-backup-light.png). The export does not repair the timestamp; a safe correction path and the broader Agenda gates remain open.
+
+
 Today’s notification center no longer assigns an expected duration from an activity name. Saved limits and uniquely linked current plans supply evidence, while long unplanned timers receive a neutral check and unavailable evidence is flagged. Reminder actions reject changed plan revisions; the sticky header now covers scrolled content. [Synthetic browser captures](../../design/today/current/v1-notification-evidence-dark.png) · [light](../../design/today/current/v1-notification-evidence-light.png). This correction does not pass a complete Today gate or verify Android delivery.
 
 

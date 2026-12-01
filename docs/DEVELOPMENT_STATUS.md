@@ -1,5 +1,8 @@
 # Development status
 
+Agenda’s warning for unplaceable routine times now links directly to the existing recovery export, without altering the saved routines or activity history. Its status explains that a browser download must be checked. [Synthetic dark](design/today/current/v1-routine-time-backup-dark.png) · [light](design/today/current/v1-routine-time-backup-light.png). Repairing those dates and auditing other sections remain open; the Agenda gates are still Partial.
+
+
 Today’s notification center now bases duration warnings on saved timer limits or uniquely linked current plans; a long timer without either is described neutrally. Ambiguous or unavailable evidence is marked for review. A reminder action checks the plan revision shown when the panel opened, and the sticky header covers scrolled content. [Synthetic dark](design/today/current/v1-notification-evidence-dark.png) · [light](design/today/current/v1-notification-evidence-light.png). Device notification delivery remains unverified.
 
 

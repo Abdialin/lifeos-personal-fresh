@@ -171,7 +171,7 @@ jobs:
       - run: TODAY_AGENDA_ALL_CAPTURE=1 node tests/today-agenda-commitments.cjs
       - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
       - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
-      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
+      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
       - run: TODAY_START_PLAN_CAPTURE=1 TODAY_ACTION_FEEDBACK_CAPTURE=1 node tests/today-start-plan-consent.cjs
       - run: TODAY_MANUAL_COMMITMENT_CAPTURE=1 node tests/today-manual-commitment.cjs
@@ -254,6 +254,7 @@ jobs:
             docs/design/today/current/v1-comparison-timeline-lane-wide.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
+            docs/design/today/current/v1-routine-time-backup-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png

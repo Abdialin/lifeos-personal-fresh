@@ -19,6 +19,7 @@ jobs:
       - run: node tests/today-timeline-lanes.cjs
       - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
       - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
+      - run: TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -27,6 +28,7 @@ jobs:
             docs/design/today/current/v1-timeline-lane-wide-*.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
+            docs/design/today/current/v1-routine-time-backup-*.png
   review:
     runs-on: ubuntu-latest
     steps:
@@ -111,7 +113,7 @@ jobs:
       - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
       - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
       - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
-      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
+      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
       - run: TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
       - run: TODAY_ROUTINE_LINK_CAPTURE=1 node tests/today-routine-activity-links.cjs
       - run: TODAY_AGENDA_MANAGE_CAPTURE=1 node tests/today-agenda-manage.cjs
@@ -257,6 +259,7 @@ jobs:
             docs/design/today/current/v1-comparison-timeline-lane-wide.png
             docs/design/today/current/v1-shared-plan-evidence-*.png
             docs/design/today/current/v1-notification-evidence-*.png
+            docs/design/today/current/v1-routine-time-backup-*.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png
