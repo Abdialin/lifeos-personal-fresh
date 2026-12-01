@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+A shared planned-duration evidence check now rejects a plan referenced by multiple activities before it reaches Overview, activity details or Review. Independent valid links and saved focus remain available; the original activities and plans are unchanged. The synthetic [Overview](../../design/today/current/v1-shared-plan-evidence-overview-dark.png) and [Review](../../design/today/current/v1-shared-plan-evidence-review-dark.png) show the tested case. This targeted safety correction does not pass a new complete development gate.
+
+
 The [reference-shaped two-lane comparison](../../design/today/current/v1-comparison-timeline-balanced.png) shows both University and Business in the tested default 393-pixel browser font. Lane widths adjust only when both simple names fit and neither lane narrows below 44 CSS pixels; their time geometry is unchanged. Wider fonts or denser overlaps can still truncate, with full names in the item list. Compact short-block labels, header and legend differences remain, so no additional gate is passed.
 
 

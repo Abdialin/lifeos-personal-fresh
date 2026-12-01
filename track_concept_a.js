@@ -1278,7 +1278,11 @@ function todayActivityEvidence(session,workspace){
    const plan=linked[0],planId=key(plan.id),sessionId=key(plan.sessionId);
    const stamp=value=>(typeof value==='number'||typeof value==='string'&&!!value.trim())&&Number.isFinite(Number(value))?Number(value):NaN;
    const start=stamp(plan.startAt),end=stamp(plan.endAt);
-   if(planId&&plans.filter(p=>p&&key(p.id)===planId).length===1&&(!planned||planned===planId)&&(!present(plan.sessionId)||sessionId===id)&&Number.isFinite(start)&&Number.isFinite(end)&&Math.abs(start)<=Number.MAX_SAFE_INTEGER&&Math.abs(end)<=Number.MAX_SAFE_INTEGER&&end>start&&end-start<=Number.MAX_SAFE_INTEGER){plannedMs=end-start;plannedStatus=plan.status}
+   // A plan may be referenced by a second activity even when the current
+   // activity has just one matching plan. Use the same read-only identity
+   // validation as the rest of Today before displaying plan-duration facts.
+   let safelyLinked=false;try{const index=Array.isArray(workspace?.sessions)&&window.LifeOSUnifiedAnalytics?.planLinkIndex?.(workspace),result=index?.inspect?.(plan);safelyLinked=['linked','activity-only'].includes(result?.status)&&result.session===session}catch(_){}
+   if(safelyLinked&&planId&&plans.filter(p=>p&&key(p.id)===planId).length===1&&(!planned||planned===planId)&&(!present(plan.sessionId)||sessionId===id)&&Number.isFinite(start)&&Number.isFinite(end)&&Math.abs(start)<=Number.MAX_SAFE_INTEGER&&Math.abs(end)<=Number.MAX_SAFE_INTEGER&&end>start&&end-start<=Number.MAX_SAFE_INTEGER){plannedMs=end-start;plannedStatus=plan.status}
   }
  }
  const focus=[session?.activityDetailsV252?.studyFocus,session?.activityDetails?.focusLevel].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim());

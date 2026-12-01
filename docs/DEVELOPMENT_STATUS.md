@@ -1,5 +1,8 @@
 # Development status
 
+A reproduced ambiguity in planned-duration evidence is now guarded by the shared plan-link index. If more than one activity references the same plan, Overview and activity details no longer display an assumed plan duration and Review does not choose that comparison; independently valid links remain available. Synthetic [Overview](design/today/current/v1-shared-plan-evidence-overview-dark.png) and [Review](design/today/current/v1-shared-plan-evidence-review-dark.png) browser captures document the tested case. Original records remain unchanged; this does not pass a new complete Today gate.
+
+
 The [Timeline comparison](design/today/current/v1-comparison-timeline-balanced.png) now shows both University and Business in the reference-shaped two-lane overlap at 393 CSS pixels. When two simple names can both fit, their lanes share horizontal space while retaining the time scale and at least 44 CSS pixels per lane. Dense overlaps and wider fonts may still need the accessible item list. This does not pass the full Timeline visual gate.
 
 

@@ -1,5 +1,8 @@
 # Testing and evidence
 
+`tests/today-plan-evidence-integrity.cjs` reproduced a false planned-duration claim when two different activities referenced the same plan. Today now uses the shared read-only plan-link validator before exposing planned-duration evidence. The test covers active and finished sessions, Overview, activity details, Review, a valid independent link, duplicate session IDs, unavailable or throwing validators, independent saved focus, both themes, unchanged records and reload. The first UI run after the code change timed out because the fixture closed an already-open item disclosure on its second theme; the fixture now checks its state before opening it. Related link-direction, detail, Overview, Review, duration-pattern, V250 and integration checks passed locally. [Synthetic Review](design/today/current/v1-shared-plan-evidence-review-dark.png) · [light](design/today/current/v1-shared-plan-evidence-review-light.png).
+
+
 `tests/today-timeline-lanes.cjs` exercises balanced two-lane labels, lane reuse, a three-way overlap, isolated full-width blocks, planned blocks, mobile widths, fallback fonts, both themes, details and unchanged synthetic records. The reference-shaped fixture now checks the full University and Business labels at 393 CSS pixels and, in the enlarged map, checks that both names appear when measured width permits. The first run against the equal-lane renderer reproduced `Universi…`. A wider fallback font at 360 CSS pixels cannot fit both names at the existing scale and 44-pixel widths; the test retains the full accessible labels and no-overlap requirements for that case rather than claiming a visual fit. [Reference comparison](design/today/current/v1-comparison-timeline-balanced.png).
 
 
