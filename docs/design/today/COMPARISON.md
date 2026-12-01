@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The [360-pixel](current/v1-comparison-overview-narrow-360.png) and [375-pixel](current/v1-comparison-overview-narrow-375.png) boards compare the supplied Overview reference with synthetic before and after browser captures in both themes. The day and category summaries now remain side by side at these widths, and the active activity has more room without reducing its icon or timer targets. In the illustrated 375 × 780 state all seven shortcuts fit above navigation; 360 pixels retains two readable rows and may scroll. The reference's header, some proportions and evidence-based content still differ, so the complete visual gate remains Partial. These captures do not establish native Android rendering.
+
 The [current 393-pixel comparison](current/v1-comparison-timeline-lane-wide.png) follows the GitHub fallback-font failure. In the synthetic [dark](current/v1-timeline-lane-wide-fallback-dark.png) and [light](current/v1-timeline-lane-wide-fallback-light.png) DejaVu captures, both overlapping names now fit without changing the map’s elapsed-time scale. The planned lane remains separate. Short compact blocks, the header and legend still differ from the supplied image; this is not full visual acceptance.
 
 

@@ -7068,7 +7068,7 @@ function render(force=false){
   const fallback='<svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>';
   const status=timeReview?(['completed','finished'].includes(x.status)?'Saved completed · time needs review':'Time needs review'):ambiguous?'Needs review':linkState!=='none'?'Linked activity · review':done?'Confirmed':times.start>d.at?'Upcoming':'Not confirmed';
   const detailLabel=unique?'Review '+(x.name||'routine'):'Duplicate or missing routine identifier; review in Plan';
-  const actionLabel=ambiguous||linkState!=='none'?'Review ':editable?(done?'Undo confirmation of ':historical?'Confirm past ':'Confirm '):(done?'Confirmed ':'Review ');
+  const actionLabel=ambiguous||linkState!=='none'?'Review ':agendaIsToday?(done?'Undo confirmation of ':'Confirm '):editable?(done?'Undo confirmation of ':'Confirm past '):(done?'Confirmed ':'Review ');
   return '<div class="ap-v1-agenda-task ap-v1-routine-check"><label><span class="ap-v1-routine-icon" aria-hidden="true">'+(unique?planCategoryGlyph(x,fallback):fallback)+'</span><span><span class="'+(done?'ap-v1-done':'')+'">'+esc(x.name||'Routine')+'</span><small>'+esc(clock(times.start)+'–'+clock(times.end)+' · '+status)+'</small></span><input type="checkbox" data-ap-live-routine="'+esc(x.id)+'" data-ap-routine-revision="'+esc(JSON.stringify(x))+'" '+(historical?'data-ap-routine-historical="true" data-ap-routine-day="'+agendaSnapshot.start+'" ':'')+(done?'checked ':'')+(editable?'':'disabled ')+'aria-label="'+actionLabel+esc(x.name||'routine')+'"></label><button type="button" data-ap-detail="plan" data-ap-key="'+esc(x.id)+'" data-ap-at="'+times.start+'" aria-label="'+esc(detailLabel)+'" '+(unique?'':'disabled title="Review duplicate or missing identifiers in Plan"')+'>›</button></div>';
  };
  const agendaScheduledRoutines=routinesOnDay(agendaSnapshot.start,agendaSnapshot.end),agendaDoneRoutines=agendaScheduledRoutines.filter(x=>uniqueRoutine(x)&&!routineTimeNeedsReview(x)&&['completed','finished'].includes(x.status)&&!routineConfirmation(x).stale).length;
@@ -8314,6 +8314,34 @@ body.ap-today #todayAPlus #apPage0 :is(button,summary):focus-visible{outline:2px
  body.ap-today #todayAPlus #apPage0 .ap-v1-quick>div>button{padding:1px 0;min-height:48px;font-size:12px;line-height:14px;word-spacing:8px}
 }
 body.ap-today #todayAPlus .ap-v1-quick>.ap-v1-quick-more{min-height:44px;padding-inline:0;border:0;background:transparent;text-align:left;font-size:13px}
+/* Preserve the reference's side-by-side summaries on common narrow phones.
+   Keep the full-size timer controls and readable labels; the narrowest phones
+   retain the stacked distribution and two-row shortcut fallback. */
+@media (min-width:345px) and (max-width:389px){
+ body.ap-today #todayAPlus #apPage0 .ap-v1-top-pair{grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:4px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-pair:has(>.ap-v1-progress-card){grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:4px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-pair:has(>.ap-v1-progress-card)>.ap-card{padding:4px;gap:2px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-progress-card h3{font-size:13px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-pair:has(>.ap-v1-overview-intelligence){grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:4px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-pair:has(>.ap-v1-overview-intelligence)>.ap-card{padding:4px;gap:2px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-pair:has(>.ap-v1-overview-intelligence)>.ap-v1-life-areas{padding-top:6px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-overview-intelligence>h3{padding-right:48px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-live-panel{padding:3px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-live-main{gap:2px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-live-row{gap:3px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-live-actions{gap:1px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-distribution{display:flex;align-items:center;gap:4px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-distribution>div:not(.ap-v1-distribution-ring){width:auto;flex:1;min-width:0}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-distribution>.ap-v1-distribution-ring{width:60px;flex:0 0 60px}
+ body.ap-today #todayAPlus #apPage0 svg.ap-v1-category-ring{width:60px;height:60px}
+}
+@media (min-width:365px) and (max-width:480px){
+ body.ap-today #todayAPlus #apPage0 .ap-v1-quick{padding:3px 4px;gap:1px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-quick>h3{margin:0;font-size:13px;line-height:16px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-quick>div{display:flex;flex-wrap:wrap;gap:1px}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-quick>div>button{flex:1 0 max(44px,calc((100% - 12px)/7));min-width:min-content;padding:1px 0;min-height:48px;font-size:12px;line-height:14px;word-spacing:8px;overflow-wrap:normal;word-break:normal}
+ body.ap-today #todayAPlus #apPage0 .ap-v1-quick>div>button:last-child{flex-grow:0}
+}
 </style><style id="lifeos-v1-activity-intelligence-light">
 /* The legacy activity-intelligence card has inline dark surfaces. Give it
    a complete light palette without changing its data or other sections. */

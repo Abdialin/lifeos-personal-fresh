@@ -171,6 +171,8 @@ jobs:
           name: today-review-focused-screenshots
           path: |
             docs/design/today/current/v1-overview-first-view-*.png
+            docs/design/today/current/v1-overview-narrow-*.png
+            docs/design/today/current/v1-comparison-overview-narrow-*.png
             docs/design/today/current/v1-overview-shortcuts-320-*.png
             docs/design/today/current/v1-comparison-overview-first-view.png
             docs/design/today/current/v1-agenda-start-link-review-*.png

@@ -1,6 +1,8 @@
 # V1 requirement and reference audit
 
-A local authenticated test of the past-routine action timed out before it observed the saved outcome after stricter checkpoint verification was added. Four subsequent synthetic authenticated runs passed; the exact intermittent cause remains unconfirmed and is under investigation. The original failure is not counted as a pass.
+A local authenticated test of the past-routine action timed out before it observed the saved outcome after stricter checkpoint verification was added. Five subsequent synthetic authenticated runs passed; the exact intermittent cause remains unconfirmed and is under investigation. The original failure is not counted as a pass.
+
+At 360–375 pixels, Overview now keeps the recorded-time ring beside its categories and gives the live activity more space while preserving the original icon size and action targets. [360 comparison](../../design/today/current/v1-comparison-overview-narrow-360.png) · [375 comparison](../../design/today/current/v1-comparison-overview-narrow-375.png) use synthetic browser data. Reference composition and native verification remain open; no Today acceptance gate changes.
 
 Eligible ended past routine occurrences can now be explicitly confirmed or reopened from Agenda. The consent identifies the saved interval and UTC offsets, rechecks the displayed revision and local recovery state, adds an outcome audit and does not create tracked time. Synthetic [dark](../../design/today/current/v1-past-routine-consent-dark.png) · [light](../../design/today/current/v1-past-routine-consent-light.png) and the confirmed [dark](../../design/today/current/v1-past-routine-saved-dark.png) · [light](../../design/today/current/v1-past-routine-saved-light.png) are exception-state evidence; the supplied board does not depict this dialog. Future, linked, ambiguous and nonnumeric legacy cases remain read-only. No complete Today gate changes.
 
