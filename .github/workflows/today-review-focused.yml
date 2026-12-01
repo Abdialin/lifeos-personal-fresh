@@ -97,7 +97,8 @@ jobs:
       - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
       - run: TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 node tests/today-timeline-contrast.cjs
       - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
-      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - run: node tests/today-timeline-lanes.cjs
       - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
       - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
@@ -227,6 +228,8 @@ jobs:
             docs/design/today/current/v1-comparison-timeline-reference-state-*.png
             docs/design/today/current/v1-timeline-zoom-*.png
             docs/design/today/current/v1-comparison-timeline-zoom.png
+            docs/design/today/current/v1-timeline-balanced-*.png
+            docs/design/today/current/v1-comparison-timeline-balanced.png
             docs/design/today/current/v1-timeline-legend-expanded-*.png
             docs/design/today/current/v1-timeline-legend-before-dark.png
             docs/design/today/current/v1-comparison-timeline-legend-disclosure.png

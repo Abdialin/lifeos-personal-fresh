@@ -7068,7 +7068,25 @@ function render(force=false){
  const savedPlansForIcons=new Map((workspace.schedule||[]).filter(uniquePlan).map(plan=>[String(plan.id),plan]));
  function lanesFor(items,planned){
   const groups=[];for(const x of items){const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;let g=groups[groups.length-1];if(!g||a>=g.end){g={end:b,items:[]};groups.push(g)}g.end=Math.max(g.end,b);g.items.push({x,a,b})}
-  for(const g of groups){const lanes=[],assigned=[];for(const item of g.items){let i=lanes.findIndex(v=>v<=item.a);if(i<0)i=lanes.length;lanes[i]=item.b;assigned.push([item,i])}const origin=planned?205:51,w=(planned?101:139)/lanes.length;for(const [{x,a,b},i] of assigned){let span=1;while(i+span<lanes.length&&!assigned.some(([other,j])=>j===i+span&&other.a<b&&a<other.b))span++;const c=x.category||'Other / review';let iconCategory=planned?'':c;if(planned&&a<right&&b>left&&uniquePlan(x)){try{const saved=savedPlansForIcons.get(String(x.id));iconCategory=saved&&window.lifeosActivityClassification?.(saved)?.group||''}catch(_){}}block(x.name,a,b,origin+i*w,Math.max(1,w*span-2),planned?'#78b8ef':colors[c]||'#a6bcd0',planned?.8:!selected||selected===c?.9:.8,planned?'plan':'record',x.id,a,!planned&&selected===c,iconCategory)}}
+  for(const g of groups){
+   const lanes=[],assigned=[];for(const item of g.items){let i=lanes.findIndex(v=>v<=item.a);if(i<0)i=lanes.length;lanes[i]=item.b;assigned.push([item,i])}
+   const origin=planned?205:51,available=planned?101:139,widths=Array(lanes.length).fill(available/lanes.length);
+   // When two simple labels both fit, share spare horizontal room between
+   // lanes without squeezing either touch target or changing elapsed time.
+   if(lanes.length===2&&timelineTextContext){
+    timelineTextContext.font='600 '+labelFontSize+'px '+timelineFont;
+    const needed=[0,0];let simple=true;
+    for(const [{x,a,b},i] of assigned){
+     if(b<=left||a>=right||(Math.min(b,right)-Math.max(a,left))/span*mapHeight<16*timelineScale)continue;
+     const name=String(x.name);if(!name||name.length>64||/\s/u.test(name)){simple=false;break}
+     needed[i]=Math.max(needed[i],timelineTextContext.measureText(name).width+8);
+    }
+    const minimum=Math.max(available*.36,46*timelineScale),lower=Math.max(minimum,needed[0]),upper=Math.min(available-minimum,available-needed[1]);
+    if(simple&&needed.every(value=>value>0)&&lower<=upper){widths[0]=Math.max(lower,Math.min(upper,available/2));widths[1]=available-widths[0]}
+   }
+   const offsets=[0];for(const width of widths)offsets.push(offsets[offsets.length-1]+width);
+   for(const [{x,a,b},i] of assigned){let span=1;while(i+span<lanes.length&&!assigned.some(([other,j])=>j===i+span&&other.a<b&&a<other.b))span++;const c=x.category||'Other / review';let iconCategory=planned?'':c;if(planned&&a<right&&b>left&&uniquePlan(x)){try{const saved=savedPlansForIcons.get(String(x.id));iconCategory=saved&&window.lifeosActivityClassification?.(saved)?.group||''}catch(_){}}block(x.name,a,b,origin+offsets[i],Math.max(1,offsets[i+span]-offsets[i]-2),planned?'#78b8ef':colors[c]||'#a6bcd0',planned?.8:!selected||selected===c?.9:.8,planned?'plan':'record',x.id,a,!planned&&selected===c,iconCategory)}
+  }
  }
  lanesFor(d.recorded,false);lanesFor(d.plans.filter(x=>!['cancelled','skipped'].includes(x.status)),true);if(d.at>=left&&d.at<right){let y=mapTop+(d.at-left)/span*mapHeight;svg+='<line x1="45" x2="310" y1="'+y+'" y2="'+y+'" stroke="#d6ac62" stroke-width="2" pointer-events="none"/>'}svg+='</svg>';
  const unionInPeriod=intervals=>{let total=0,end=left;for(const [a,b] of intervals.map(([a,b])=>[Math.max(left,a),Math.min(right,b)]).filter(([a,b])=>b>a).sort((x,y)=>x[0]-y[0])){total+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b)}return total};

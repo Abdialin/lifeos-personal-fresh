@@ -16,6 +16,7 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "timeline-balanced": ("reference/Timeline.png", None, "v1-timeline-balanced-compact-dark.png", "v1-timeline-balanced-compact-light.png"),
     "timeline-zoom": ("reference/Timeline.png", None, "v1-timeline-zoom-dark.png", "v1-timeline-zoom-light.png"),
     "timeline-reference-state-360": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-360.png", "v1-timeline-reference-state-light-360.png"),
     "timeline-reference-state-393": ("reference/Timeline.png", None, "v1-timeline-reference-state-dark-393.png", "v1-timeline-reference-state-light-393.png"),

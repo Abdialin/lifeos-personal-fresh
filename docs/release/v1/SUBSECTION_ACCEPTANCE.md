@@ -1,5 +1,8 @@
 # V1 subsection acceptance matrix
 
+The [reference-shaped two-lane comparison](../../design/today/current/v1-comparison-timeline-balanced.png) shows both University and Business in the tested default 393-pixel browser font. Lane widths adjust only when both simple names fit and neither lane narrows below 44 CSS pixels; their time geometry is unchanged. Wider fonts or denser overlaps can still truncate, with full names in the item list. Compact short-block labels, header and legend differences remain, so no additional gate is passed.
+
+
 The optional [enlarged Timeline](../../design/today/current/v1-comparison-timeline-zoom.png) shows the tested 20- and 25-minute names at readable size without extending the recorded intervals. Its [dark](../../design/today/current/v1-timeline-zoom-control-dark.png) / [light](../../design/today/current/v1-timeline-zoom-control-light.png) control is inside the accessible item list. The enlarged map scrolls and can still truncate a name in an overlapping lane; the list retains full names. Header and legend differences also remain. Timeline visual is Partial and Today remains at 7/15 development gates; Android and user acceptance remain separate.
 
 

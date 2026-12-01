@@ -1,5 +1,8 @@
 # Today V1 visual comparison
 
+The [393-pixel Timeline comparison](current/v1-comparison-timeline-balanced.png) now shows the full University and Business names in the supplied reference-shaped two-way overlap. Both lanes remain separate and time geometry is unchanged. Wider fonts can still need truncation and the full item list; 20- and 25-minute names remain hidden in the compact map. Header, legend and other visual differences remain, so the visual gate is Partial.
+
+
 The [enlarged Timeline comparison](current/v1-comparison-timeline-zoom.png) shows an optional scrolled browser state next to the supplied reference. Prayer and Eating (20 and 25 minutes) have readable names at proportional heights in the tested fixture; the current overlapping University lane can still truncate its name, and very short blocks still use the item list. The [dark](current/v1-timeline-zoom-control-dark.png) and [light](current/v1-timeline-zoom-control-light.png) captures show how to open this view from the list. The compact map remains the default; header and legend differences remain, so the visual gate stays Partial.
 
 

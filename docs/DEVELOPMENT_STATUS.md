@@ -1,5 +1,8 @@
 # Development status
 
+The [Timeline comparison](design/today/current/v1-comparison-timeline-balanced.png) now shows both University and Business in the reference-shaped two-lane overlap at 393 CSS pixels. When two simple names can both fit, their lanes share horizontal space while retaining the time scale and at least 44 CSS pixels per lane. Dense overlaps and wider fonts may still need the accessible item list. This does not pass the full Timeline visual gate.
+
+
 Timeline now has an optional larger proportional map in its accessible item list. It displays the tested 20- and 25-minute activity names without changing their times, while retaining the default compact map and the list for very short or narrow entries. [Dark/light comparison](design/today/current/v1-comparison-timeline-zoom.png) and the [entry control](design/today/current/v1-timeline-zoom-control-dark.png) use synthetic browser data. The larger view needs scrolling, an overlapping long name can still truncate, and the complete Timeline visual gate remains Partial. Today remains at 7/15 development gates.
 
 
