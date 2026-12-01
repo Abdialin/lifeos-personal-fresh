@@ -16,6 +16,7 @@ OUTPUT = DESIGN / "current"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SECTIONS = {
+    "review-bar-contrast": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-bar-contrast-dark.png", "v1-review-bar-contrast-light.png"),
     "review-bar-weight": ("reference/Full_section_board.png", (874, 0, 1114, 490), "v1-review-bar-weight-dark.png", "v1-review-bar-weight-light.png"),
     "agenda-status-legibility": ("reference/Full_section_board.png", (638, 0, 874, 490), "v1-agenda-status-legibility-dark.png", "v1-agenda-status-legibility-light.png"),
     "acceptance-20261130-overview": ("reference/Overview.png", None, "v1-acceptance-20261130-overview-dark.png", "v1-acceptance-20261130-overview-light.png"),

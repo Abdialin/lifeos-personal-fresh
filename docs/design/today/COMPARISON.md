@@ -1,5 +1,7 @@
 # Today V1 visual comparison
 
+The [current Review contrast comparison](current/v1-comparison-review-bar-contrast.png) retains the Timeline category colours while making the unfilled track darker in light mode. [The preceding light capture](current/v1-review-bar-weight-light.png) shows the low-contrast track. The supporting board supplies a dark reference; this light treatment is a browser accessibility correction, not an approved light-theme reference. Other Review composition and scrolling differences remain.
+
 The [Agenda status comparison](current/v1-comparison-agenda-status-legibility.png) raises routine and commitment detail text to 13 browser pixels without removing their current status or actions. In the tested populated 393 × 780 fixture, both routine rows remain hit-testable above navigation with default, Arial and monospace fonts in both themes. The board uses a different timer and status composition; other data and shorter screens may require scrolling, so the full Agenda visual gate remains Partial.
 
 The [Review bar comparison](current/v1-comparison-review-bar-weight.png) gives the category shares a thicker track closer to the supporting board and increases names and values to 13 browser pixels while retaining actual category colours and raw proportions. Its synthetic browser fixture checks labels, aligned bars, row targets, light/dark themes and fallback fonts. The board's illustrative metrics are not used as data; later actions still scroll and Review's complete visual gate remains Partial.

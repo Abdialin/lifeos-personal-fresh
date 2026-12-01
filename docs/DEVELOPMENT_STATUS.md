@@ -1,5 +1,7 @@
 # Development status
 
+Review's light-theme category bars previously blended into their unfilled tracks. The unfilled portion now uses a darker track while the recorded-category colours and their raw proportions remain the same as Timeline. [Before](design/today/current/v1-review-bar-weight-light.png) · [current reference comparison](design/today/current/v1-comparison-review-bar-contrast.png). This targeted correction does not complete the Review gate.
+
 Agenda's commitment time and routine status text is larger in the [synthetic dark/light comparison](design/today/current/v1-comparison-agenda-status-legibility.png). The 393 × 780 populated fixture keeps both displayed routine controls above browser navigation across tested font fallbacks; narrower and shorter views can scroll. The complete Agenda visual, functional and browser gates remain Partial.
 
 Review gives the recorded-category bars more visual weight and uses 13-pixel names and values in the [synthetic dark/light reference comparison](design/today/current/v1-comparison-review-bar-weight.png), without changing their recorded-share calculations or row targets. Later Review actions still require scrolling and other differences remain; the complete Review visual gate is Partial.

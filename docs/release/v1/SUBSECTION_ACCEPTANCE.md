@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+Review's [current category-bar comparison](../../design/today/current/v1-comparison-review-bar-contrast.png) corrects a measured light-theme contrast defect while keeping Timeline's exact category colours and raw recorded shares. The populated and ten-category synthetic browser checks passed locally; the complete Review gates remain Partial.
+
 The [Agenda commitment and routine comparison](../../design/today/current/v1-comparison-agenda-status-legibility.png) uses more legible status text in both themes; the supplied board and the current layout still differ in timer and status composition. Scheduled-routine and linked-routine browser checks passed locally. The complete Agenda gates remain Partial.
 
 Review's [category-bar comparison](../../design/today/current/v1-comparison-review-bar-weight.png) adds visual weight and 13-pixel labels without changing the raw shares or category actions. The populated browser fixture passed locally in both themes; the broader Review visual, functional and browser gates remain Partial.

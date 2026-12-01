@@ -7808,6 +7808,10 @@ body.ap-today #todayAPlus .ap-v1-review-label>span{min-width:0;white-space:norma
    existing full-size row targets and exact proportions while making the
    bars easier to distinguish from their tracks on a mobile screen. */
 body.ap-today #todayAPlus .ap-v1-review-track{display:block;min-width:0;height:8px;border-radius:8px;overflow:hidden;background:#52657a88}
+/* In light mode the translucent dark track blended into the page and into
+   several category colours. Preserve those colours and darken the unfilled
+   portion so its extent stays distinguishable. */
+body.ap-today #todayAPlus.ap-light .ap-v1-review-track{background:#304757}
 body.ap-today #todayAPlus .ap-v1-review-track>i{display:block;height:100%;border-radius:inherit}
 body.ap-today #todayAPlus .ap-v1-review-category strong{white-space:normal;overflow-wrap:anywhere;text-align:right;font-size:13px}
 /* Share column widths so bars represent comparable shares. Older WebViews
