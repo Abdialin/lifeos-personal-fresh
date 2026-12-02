@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:21 UTC.
+- **Updated:** 2026-12-02 10:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; the current checkpoint includes the new Multiple-mode application batch. The preceding application revision [`123ffbee2260b7024a780226c5bc5d1804008fc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/123ffbee2260b7024a780226c5bc5d1804008fc7) has focused CI passed and full CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions.
 - **Phase:** Review and publish the locally verified Manual / distractions batch; monitor CI and verify on the separate synthetic Preview.
+
+## Latest checkpoint — 10:25 UTC, 2 December
+
+- The locally verified Manual / distractions batch is committed and pushed as [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Its [presentation workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625664) passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625560) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625587) remain running. Visual / Function are Passed locally; Browser remains Partial and the total is **26/75 locally** on their respective revisions.
+- The same source has been ported into the separate synthetic worktree without changing its demo-only isolation. Both guarded persistence blocks match the application branch exactly; its isolation and Multiple browser checks passed, and the remaining synthetic-port regressions are running. This port is uncommitted and has not been deployed. The live [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains `62f39d4`; storage is disposable.
+- **Exact next action:** collect the synthetic-port regression batch, verify no unrelated demo configuration changed, commit and push the demo branch, and manually deploy only that existing free synthetic service. Verify hosted Multiple review / save / reload with synthetic browser records, no server writes and unchanged original records. Monitor the application workflows and return immediately for any failure; only close Manual Browser after current focused / full CI and hosted checks pass. No personal data, existing Preview, signing or APK build is involved.
+- **Time:** approximately four minutes foreground wall time since 10:21 including the reviewed commit, CI launch and isolated demo-port checks; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:21 UTC, 2 December
 
