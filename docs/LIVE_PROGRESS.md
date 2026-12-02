@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:26 UTC.
+- **Updated:** 2026-12-02 03:31 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
-- **Phase:** Commit the locally verified Track Live batch and monitor its GitHub workflows.
+- **Phase:** Monitor the separate synthetic deployment and current-batch GitHub workflows; verify the hosted workload.
+
+## Latest checkpoint — 03:31 UTC, 2 December
+
+- Track Live source and evidence are committed and pushed on the isolated verification branch at [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc). Its [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682372), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682269) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682421) workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682425) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) workflows are still running. Track Live visual and functional gates are Passed locally; Browser remains Partial until its current-batch checks and hosted verification are assessed.
+- The separate demo-only port [`b74d3f578c8a9c0cd837ac2f365420a78bee25dc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b74d3f578c8a9c0cd837ac2f365420a78bee25dc) passed the synthetic isolation, login/sync/reload and Track switch/control/edit/start/pause/plan tests locally. Its banner, self-only content security policy, synthetic bootstrap and no-import protections were retained. Render deployment `dep-dc7p227lk1mc73flojog` is **building**, not yet live. The service is free, in the separate `LifeOS Synthetic Testing` workspace and has auto-deploy off. Its disposable synthetic server records may reset.
+- **Exact next action:** monitor the deploy to a terminal status, then verify health, synthetic login, Track details and controls, and isolation on the hosted service without writing over its server records. Capture synthetic evidence and record the result. Monitor the two GitHub workflows; investigate any failure without weakening assertions. Continue to Track Focus only while CI is pending, with a documented return if Track Live fails. No APK or personal-data migration. No user intervention is required.
+- **Time:** about five minutes of foreground wall time since the 03:26 checkpoint, including tests and waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 03:26 UTC, 2 December
 
