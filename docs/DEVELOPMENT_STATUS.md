@@ -10,9 +10,11 @@ At 00:24 UTC on 2 December, the [full browser workflow on `862dee2`](https://git
 
 Agenda's three development gates passed on 2 December at 00:38 UTC after direct [reference comparison](design/today/current/v1-comparison-agenda-gate-20261202.png), requirement mapping and a fresh authenticated local synthetic-server run. See the [Agenda checklist](release/v1/AGENDA_GATE_CHECKLIST.md). This is a re-evaluation of accumulated implementation and evidence using the user's clarified reference standard, not a claim that the subsection was built in nine minutes. Android, user acceptance and the latest full CI remain pending. [Scope priorities](release/v1/RELEASE_SCOPE_PRIORITIES.md) preserve all approved release requirements.
 
+At 00:55 UTC on 2 December, the full GitHub browser workflows on `42f83d8` and `589c511` had both failed the already-identified sync fixture; the [corrected full workflow on `8e2bb16`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189414) is running, and its focused, runtime and mobile-visual workflows passed. A separate synthetic-only Render branch is being tested locally; the existing Preview remains untouched. A separate free workspace is necessary to avoid consuming the existing workspace's shared free allowance, and its creation may require an account action. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for precise status and resume steps.
+
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 00:38 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 00:55 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 
