@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:14 UTC.
+- **Updated:** 2026-12-02 13:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** repeated-clock editor synthetic deployment and fresh CI.
+- **Phase:** future recurring-series editor implementation; earlier CI remains running.
+
+## Latest checkpoint — 13:21 UTC, 2 December
+
+- A future-series editor is **uncommitted, incomplete and unverified**. The draft uses a preview and explicit approval, excludes earlier / inactive occurrences and blocks linked, ambiguous or individually changed future records. It intends to preserve previous values in the existing plan audit and use one guarded checkpoint. Do not deploy or call this complete until the implementation is reviewed and tests pass.
+- **Recovery:** `/workspace/LifeOS_calendar_series_edit_wip_20261202_1321.zip`, SHA-256 `b47a5fcd68a4546333f2e7308b841abd857966462e5b68bf4a4b061aec99df43`, archive-tested on base `81be5fa`; it contains only the three modified source files. Preserve unrelated untracked files. The live synthetic Preview remains `7a44d5e` with the separately verified clock-choice control.
+- **Exact next action:** add an end-to-end synthetic series test covering preview / cancel / consent, historical and individual exceptions, linked / duplicate / stale records, conflict disclosure, skipped / repeated clocks, atomic failure / uncertain save, audit and reload. Correct any defects and run existing Calendar / recovery / Today / Track and authenticated-server regressions. Monitor the current GitHub workflows; do not change the original Preview, production, personal data, Android signing or APK.
 
 ## Latest checkpoint — 13:14 UTC, hosted verification
 
