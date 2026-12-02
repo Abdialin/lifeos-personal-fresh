@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:07 UTC.
+- **Updated:** 2026-12-02 17:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Compare completed its three development gates; Improve explicit partial-outcome regression verification is running.
+- **Phase:** Investigating the recovery-safety commit's failed full CI while preserving the Improve partial-outcome batch.
+
+## Latest checkpoint — 17:10 UTC, 2 December
+
+- The full browser workflow on recovery-safety `8107ce1` [failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46928253689) `today-routine-identity-repair.cjs`: after a reduced-height viewport resize, its repair button was measured partly above the viewport. The focused, runtime, mobile and presentation workflows passed. Cause is not yet established. An isolated demo-worktree reproduction is running; do not weaken the accessibility assertion or claim this full workflow passed. Earlier Compare `9fb0999` full / focused CI passed, so its development gate remains passed **on that revision**, with later changes needing their own passing CI.
+- Improve partial-outcome work is **uncommitted and not deployed**. The latest both-theme synthetic UI test passed explicit consent / cancellation, stale and rejected saves, changed-plan undo, Today Agenda / details, unchanged completion totals, reload and preservation of a running linked timer when clearing stale partial review. Prior surrounding regressions passed before the latest small guard adjustment and must be rerun where affected.
+- Verified recovery archive `/workspace/LifeOS_improve_partial_wip_20261202_171032.zip`, SHA-256 `21a24d39483bd5ea17720e988e2b2bf849e6f958df525dafbdf1ce3e8d8d90d8`, preserves the current patch, tests and synthetic captures on base `f70e66848ae68d68f5d7ffbcb052232c3417db0f`.
+- **Exact next action:** collect the isolated reproduction and diagnose the failed viewport step; correct the underlying issue or test timing only with evidence and retain full reachability assertions. Then rerun affected partial-outcome regressions, review and commit verified changes, and run fresh CI. The free hosted synthetic service remains `4a7a9ad`; production, original Preview, personal records, signing and APK remain untouched.
 
 ## Latest checkpoint — 17:07 UTC, 2 December
 
