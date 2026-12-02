@@ -1,66 +1,61 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-01 23:57 UTC
-- **Session status:** active; this is a point-in-time update, not proof that an agent is still running.
-- **Reporting branch:** `codex/preview-storage-safety-20261127`
-- **Application code:** `d0a57542e056f25524ae33f221747821c39cf49c`
-- **Last published test revision:** `862dee2` contains the locally passing routine-recovery regression correction; its focused and full GitHub workflows are still running.
-- **Section / subsection:** Today · Agenda; safe review of unreadable ordinary plan times.
-- **Phase:** implementation and focused safety/integration verification; this newer application change is not committed or deployed.
+- **Updated:** 2026-12-02 00:08 UTC.
+- **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
+- **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; last published parent `7e487acb8a11c6f06bfeb7e496511995701c46a7`. Check branch head for the commit containing this update.
+- **Current section / subsection:** Today · Agenda, finishing a limited plan-time recovery batch; next target is the Overview visual gate.
+- **Phase:** local verification and publication. The new application batch has passed its named local checks and is being reviewed for commit; GitHub CI and deployment are separate.
 
-## Current task
+## Completed since previous update
 
-The configured owner-authenticated Cloud portal now has a **temporary, synthetic-only** test instance: [disposable Cloud preview](https://11461c7fee548191b14058b2c3e09de6--3000--preview.chatgpt.site/). Its app copy comes from committed code, adapts the Preview-host checks to this portal and inserts a fresh-origin synthetic fixture; it is therefore a temporary test adaptation, not a byte-identical Render deployment. The process uses a separately created SQLite file, no inherited PostgreSQL, account or calendar credentials, and browser-local test records. Login, six-section navigation, a synthetic task edit/reload and Timeline details passed in a local browser against the actual process. An unauthenticated request to the owner portal returned 403 as expected; access through the user's authenticated portal session has not yet been verified. Data and service may disappear with the environment. No Render or staging resource was changed. Do not enter personal data into this instance.
+- `862dee2610c69fb3a8500cf29df68df8f3e4c692` corrects the routine-recovery fixture without bypassing divergent-copy protection. Its [focused Today](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791544), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791597), and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791606) workflows passed. The [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791537) was still running at the last successful check; a subsequent status query encountered a temporary connector error. The earlier [full run on d0a5754](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46767084655) remains a recorded failure.
+- A local Agenda batch allows a narrowly eligible, locally unlinked ordinary plan with unreadable time to be corrected only after both times and explicit confirmation. It retains the complete original plan in an audit, rejects uncertain clock times and stale state, and pauses saving/sync if a write cannot be verified. Linked, recurring and ambiguous records stay recovery-only. Links present only on other devices cannot be ruled out.
+- The new synthetic plan-time test passed in dark/light and reduced browser viewports, including cancellation, overlaps, changed copies, clock changes, persistence, Plan Overview refresh and failed or uncertain writes. The affected unplaced-commitment, draft-dismissal, routine-checkpoint, V250, Track live and six-section browser tests also passed locally. Syntax, workflow YAML and whitespace checks passed. [Dark](design/today/current/v1-plan-time-repair-dark.png) and [light](design/today/current/v1-plan-time-repair-light.png) captures have no matching reference for this exception and do not pass a visual gate.
+- The existing recovery test initially matched two status messages after the new status was added; its selector now targets the backup status while retaining the original assertion. The original failed run remains recorded in the local test log.
 
-Complete an Agenda batch against the existing acceptance matrix. The [full GitHub browser failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46767084655) reproduced locally: an intentionally uncertain save left the canonical and compatibility copies divergent, and the newer guard correctly refused the test's attempted second approval. The corrected regression is committed in `862dee2`; its GitHub verification remains in progress.
+## Next coherent acceptance target: Today Overview visual gate
 
-The current uncommitted batch adds an explicitly confirmed correction for a narrow class of uniquely identified, unlinked ordinary plans with unreadable times. It asks for both intended times, rejects skipped/repeated local clock times, preserves the complete original plan in the correction audit, rechecks saved copies and refuses ambiguous references. A first focused synthetic browser run passed. An expanded run then failed its immediate Plan Overview handoff assertion; the test now waits for the existing asynchronous Plan refresh and must be rerun before the behavior is considered verified. Linked, recurring, routine and otherwise ambiguous plans remain review-only. The broader Agenda visual/function/browser gates remain Partial.
+Overview function and browser gates are already Passed. Visual fidelity remains Partial. Complete a single coherent visual batch against the supplied [Overview reference](design/today/reference/Overview.png), not a collection of unrelated safety changes:
 
-## Checklist
+- [ ] Reconcile header/date hierarchy and controls with the reference while preserving access to current working actions and the Preview indicator.
+- [ ] Bring the evidence-based Life areas card and neighboring card proportions closer to the reference without inventing scores or targets.
+- [ ] Compare realistic populated dark and light mobile screenshots directly with the reference, including narrow, dense and reduced-height cases; preserve readable text, 44-pixel targets and reachable navigation.
+- [ ] Correct material differences and rerun affected Overview, navigation and theme regressions. Record discrepancies that remain; do not pass the gate merely because a screenshot exists.
 
-- [x] Preserve both existing workspaces and verify the current application commit.
-- [x] Check the existing focused Today workflow result: [passed on `d0a5754`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46767084953).
-- [x] Confirm a Cloud HTTP portal is configured and Render's separate free staging database is available with expiry 2026-12-08 06:15 UTC. This is metadata only; no database was accessed or changed.
-- [x] Start a disposable Cloud demo and verify login, synthetic fixture, navigation, local edit/reload and timeline details in a local browser. Owner-portal access and lifetime remain unverified.
-- [x] Diagnose the routine approval failure and locally verify the separated divergent-copy and unverifiable-write scenarios without weakening assertions.
-- [x] Review the test correction and its passing focused local result.
-- [ ] Monitor the [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791544) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791537) GitHub workflows for `862dee2`; runtime and mobile-visual checks passed.
-- [x] Identify a coherent Agenda batch: safe explicit correction of a limited unplaced ordinary plan, with original-record retention and recovery safeguards.
-- [ ] Complete the expanded focused tests and dark/light captures; review the implementation, including clock changes, stale input and failed writes.
-- [ ] Update the relevant acceptance and safety evidence and commit only after the batch passes its required checks.
-- [ ] Run consolidated regressions only where the batch or remaining acceptance criteria require them; update gate evidence honestly.
-- [ ] Update this file at meaningful milestones and roughly every 10–15 active execution minutes where feasible, using documentation-only `[skip ci]` commits.
+Today currently has **7/15** visual/function/browser gates passed, unchanged by the Agenda batch. Only activity details/gap entry has passed all three development gates. Android and user acceptance remain separate and unverified. See the [25-subsection matrix](release/v1/SUBSECTION_ACCEPTANCE.md) and [comprehensive status](DEVELOPMENT_STATUS.md).
 
-## Time and estimates
+## Testable Preview and storage
 
-This session began at approximately **23:30 UTC on 2026-12-01**. At this update about **27 minutes (0.45 hours) of foreground wall time** had elapsed with no recorded pause. This approximate active-session measure includes local tool/browser waits; it is not CPU time and does not include future CI or user waiting. The disposable setup and local verification took roughly 6 minutes; the recovery failure diagnosis and local regression correction took roughly 4 minutes, followed by the unplaced-plan implementation and initial tests. No additional full Today gate has passed yet. Codex does not continue executing after its turn or environment ends unless a new execution is started.
+The separate [temporary Cloud test preview](https://11461c7fee548191b14058b2c3e09de6--3000--preview.chatgpt.site/) uses a disposable app copy from `d0a5754`, a separate ephemeral SQLite file and synthetic browser data. Its copy adapts host checks and inserts a fresh-origin synthetic fixture; it is not a byte-identical Render deployment and does not yet contain the Agenda batch. Local login, six-section navigation, a synthetic edit/reload and Timeline details passed. An anonymous portal request returned 403; access from the user's authenticated portal session and service lifetime are not yet confirmed. Use synthetic data only; the service or its data may disappear when the environment ends.
 
-The recorded commits from 21:29 to 23:08 UTC span about **99 minutes of elapsed time**, with four application commits and **zero additional Today gates** passed. That is not measured uninterrupted active time and cannot yield a reliable gate-completion rate. The previous human-engineer estimates are not Codex forecasts. We will measure active time, focused-test duration and gate outcomes for the next coherent Agenda batch before extrapolating.
+The existing Render Preview was not redeployed: its SQLite storage is ephemeral and its authoritative data and verified independent backup are unknown. Free staging PostgreSQL metadata says available until 2026-12-08 06:15 UTC, but its data and isolation have not been established; it has not been used. A disposable test does not need durable PostgreSQL, while a stable multi-device Preview requires an approved isolated storage and verified backup/recovery plan. Do not provision Neon/Supabase, incur costs, migrate records, change signing or build an APK without the already specified prerequisites and approvals.
 
-| Scope | Estimated active Codex execution |
+## Execution time and estimate baseline
+
+This execution began approximately **2026-12-01 23:30 UTC**; at this update about **38 minutes (0.63 hours) of foreground wall time** have elapsed with no recorded pause, including local browser/tool waits. This is not measured CPU or uninterrupted productive time. Disposable preview setup and local verification took roughly 6 foreground minutes. The Agenda batch has produced one locally tested correction and **zero new full Today gates**. Prior commits between 21:29 and 23:08 spanned 99 elapsed minutes, with four application commits and zero additional Today gates; their active time was not recorded. Neither observation supports a reliable gate-completion forecast.
+
+| Scope | Estimated active Codex execution remaining |
 | --- | --- |
-| Today Overview | Not reliably estimable yet; visual gate remains partial. |
-| Today Timeline | Not reliably estimable yet; visual gate remains partial. |
-| Today Agenda | Not reliably estimable yet; use the next coherent batch to establish throughput. |
-| Today Review | Not reliably estimable yet; all three development gates remain partial. |
-| Today activity details / gap entry | Development gates passed; time for regressions depends on subsequent changes. |
-| Today overall | Not reliably estimable until at least one of the eight open gates is closed and timed. |
-| Track | Not reliably estimable before subsection-level batching and measured throughput. |
-| Plan | Not reliably estimable before subsection-level batching and measured throughput. |
-| Goals | Not reliably estimable before subsection-level batching and measured throughput. |
-| Insights | Not reliably estimable before subsection-level batching and measured throughput. |
-| My Life | Not reliably estimable before subsection-level batching and measured throughput. |
-| Full V1 | Not reliably estimable from the available gate evidence. |
-| Temporary Cloud test preview | Local setup and verification completed in roughly **6 foreground minutes**; owner-portal access and service lifetime are not yet verified. Further effort depends on those results. |
+| Today Overview | Not yet reliably estimable; next gate-closing batch is specified above. |
+| Today Timeline | Not yet reliably estimable; visual gate remains Partial. |
+| Today Agenda | Not yet reliably estimable; all three development gates remain Partial. |
+| Today Review | Not yet reliably estimable; all three development gates remain Partial. |
+| Today activity details / gap entry | All three development gates passed; future regression time depends on changes. |
+| Today overall | Not reliably estimable until a full open gate is timed and closed. |
+| Track | Not reliably estimable from the available subsection evidence. |
+| Plan | Not reliably estimable from the available subsection evidence. |
+| Goals | Not reliably estimable from the available subsection evidence. |
+| Insights | Not reliably estimable from the available subsection evidence. |
+| My Life | Not reliably estimable from the available subsection evidence. |
+| Entire V1 | Not reliably estimable; avoid converting human engineering estimates into Codex forecasts. |
+| Temporary Cloud preview | Locally established in roughly 6 foreground minutes; authenticated owner-portal access and persistence are unverified. |
 
-CI runtime is separate from active implementation. The full browser workflow [failed on `d0a5754`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46767084655) at the Agenda routine-approval test after an uncertain save/reload; the duplicate documentation-only [run also failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46768260149) at that step. The focused Today workflow passed, and both full runs passed the previously failing narrow-timer step before reaching this failure. Environment lifetime, provider approvals, usage limits, a user's device and any later deployment are separate elapsed-time dependencies with no reliable wait estimate.
+CI waits are separate; the `862dee2` full browser workflow has already run for over 20 minutes. Provider/account approval, device access, usage-limit interruption and user acceptance have no reliable elapsed-time estimate. Codex does not continue developing after its execution turn ends unless a new execution is started.
 
-## Blockers and handoff
+## Blockers and exact next action
 
-- **Local Today work:** no user intervention currently required.
-- **Existing Render Preview:** do not redeploy until its authoritative data, backup/recovery and storage plan are established. Neon/Supabase provisioning or data movement requires user approval. The existing staging database is not assumed empty or safe to reuse; its expiry makes it unsuitable for durable data.
-- **Temporary Cloud preview:** owner access and lifetime remain unverified; it is not a permanent deployment, subsection acceptance, Android verification or a release candidate. The existing Render preview remains untouched.
-- **Uncommitted work:** `index.html`, `track_concept_a.js`, `tests/today-unplaced-plan-repair.cjs`, and a synthetic dark screenshot. A local source patch is `/workspace/lifeos-plan-time-repair-wip-20261201.patch`; the new test is preserved in `/workspace/lifeos-plan-time-repair-wip-20261201.tar.gz`. Do not reset or overwrite them. The separate original workspace and its earlier archive remain untouched.
-- **Exact next action:** rerun the expanded unplaced-plan test after its asynchronous Plan refresh wait, investigate any failure without weakening assertions, inspect dark/light screenshots, then run only the affected integration and recovery regressions. The temporary demo is an earlier committed app snapshot and does not contain this uncommitted batch.
-
-The comprehensive status, 25-row gate matrix, historical verification and preservation details remain in [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) and [SUBSECTION_ACCEPTANCE.md](release/v1/SUBSECTION_ACCEPTANCE.md).
+- **User intervention:** none required for the next local implementation batch. The portal link may require the owner's connected Cloud session; owner access has not been verified.
+- **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
+- **Exact next action:** review and commit the locally verified Agenda batch, push it only to `codex/preview-storage-safety-20261127`, check its GitHub workflows, then work on the Overview visual checklist above. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.

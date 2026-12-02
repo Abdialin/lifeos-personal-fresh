@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Unplaceable ordinary plans
+
+Agenda offers an explicitly confirmed time correction for a narrow class of uniquely identified, locally unlinked ordinary plans. Both times must be entered, and the original plan is preserved in its correction audit. Routine, recurring, externally linked, already audited and ambiguous plans remain read-only; links present only on other devices cannot be ruled out. Synthetic browser tests cover the supported path and recovery checks, not native or deployed behavior. The broader Agenda gates remain partial.
+
 ## Divergent saved copies
 
 The local development build now stops saving and sync when it detects a mismatch between saved copies during routine confirmation, and retains divergent noncompact recovery copies on startup. The recovery bundle includes the canonical checkpoint and raw mirrors, but there is no verified in-app workflow to compare and merge all divergent copies automatically. They must be preserved and reviewed before choosing a recovery path. The checks are not an atomic lock across uncooperative tabs, and an already-started upload may still finish. This safeguard has synthetic browser coverage; it has not been deployed or verified on Android.

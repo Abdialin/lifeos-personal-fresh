@@ -449,3 +449,7 @@ The mobile Today tab rail has less outer padding while each tab remains at least
 A GitHub runner’s font wrapped the fifth legend entry below navigation in the 393-pixel fixture. The follow-up tightens inter-item spacing while keeping category buttons 44 pixels; updated [320](current/v1-comparison-timeline-viewport-320.png), [360](current/v1-comparison-timeline-viewport-360.png) and [393](current/v1-comparison-timeline-viewport-393.png) comparisons are local browser evidence; the previously failing GitHub step passed on the follow-up while its full workflow was still running. Larger legends can still wrap and scroll.
 
 An earlier Day Analysis refinement removed the ring’s transparent vertical gutters without shrinking its drawn diameter. Subsequent density changes, described at the top of this file, slightly reduce the ring and fit the full chart in the seven-category 393 × 780 fixture. This does not pass the complete Review visual gate.
+
+### Unplaced ordinary plan correction
+
+The synthetic [dark](current/v1-plan-time-repair-dark.png) and [light](current/v1-plan-time-repair-light.png) browser captures show the explicitly reviewed correction form at 393 × 780. The form retains the saved raw values for review, asks for both intended times and keeps a separate confirmation. No supplied visual reference depicts this exceptional state, so the captures are implementation evidence rather than a claimed design match. Agenda visual acceptance remains Partial, and the screenshots are not Android verification.

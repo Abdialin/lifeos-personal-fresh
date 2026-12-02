@@ -12,7 +12,7 @@ const e=(tag,cls,textValue)=>{
  return node;
 };
 const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
-let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,routineDraftBaseline=null,routineEditing=null,routineShowAll=false,dialogVersion=0,transitionPending=false;
+let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,selectedPlanRepair=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,planRepairDraftBaseline=null,routineDraftBaseline=null,routineEditing=null,routineShowAll=false,dialogVersion=0,transitionPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
 function htmlEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1066,7 +1066,7 @@ function refresh(){
  updateRealFocusScreen();
 }
 function openDialog(title,subtitle,content){
- restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
+ restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
  dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
@@ -1083,7 +1083,7 @@ function openDialog(title,subtitle,content){
  dialog.querySelector('.ca-x').focus();
 }
 function closeDialog(){
- selectedGap=null;selectedMove=null;moveDraftBaseline=null;routineDraftBaseline=null;
+ selectedGap=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;
  restoreTodayModalNavigation();gapDraftBaseline=null;dialogVersion++;
  if(!dialog)return;dialog.hidden=true;document.body.classList.remove('lo-ca-modal-open');
  dialog.querySelector('.ca-today-header-history')?.remove();
@@ -1112,10 +1112,12 @@ function syncTodayModalNavigation(){
  updateTodayModalNavHeight(nav);
 }
 function gapDraft(){return JSON.stringify(['caPastName','caPastStart','caPastEnd','caPastNotes','caPastCategory','caGapStartTime','caGapEndTime','caGapStartOccurrence','caGapEndOccurrence'].map(id=>$(id)?.value??null))}
+function planRepairDraft(){return JSON.stringify(['caPlanRepairStart','caPlanRepairEnd'].map(id=>$(id)?.value??null))}
 function todayDraftDirty(){
  if(!dialog||dialog.hidden)return false;
  if(dialog.dataset.caContext==='gap'&&gapDraftBaseline!==null&&$('caPastName'))return gapDraft()!==gapDraftBaseline;
  if(dialog.dataset.caContext==='details'&&selectedMove&&moveDraftBaseline!==null&&$('caMoveStart'))return moveDraft()!==moveDraftBaseline;
+ if(dialog.dataset.caContext==='details'&&selectedPlanRepair&&planRepairDraftBaseline!==null&&$('caPlanRepairStart'))return planRepairDraft()!==planRepairDraftBaseline;
  if(dialog.dataset.caContext==='details'&&routineDraftBaseline!==null&&$('caRoutineForm'))return todayRoutineDraft()!==routineDraftBaseline;
  const category=dialog.dataset.caContext==='details'?$('caTodayCategory'):null;
  return !!category&&!category.disabled&&category.value!==category.dataset.caSavedCategory;
@@ -1134,6 +1136,19 @@ function requestTodayTransition(action){
 function closeTodaySheetSafely(){
  if(dialog&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard')requestTodayTransition(()=>closeDialog());else closeDialog();
 }
+window.lifeosTrackOpenUnplacedPlan=function(id,expected){
+ let reviewed;try{reviewed=window.lifeosTodayUnplacedPlanReview?.(id,expected)}catch(_){}
+ if(!reviewed?.ok||!reviewed.plan)return false;
+ if(!dialog)build();if(!dialog)return false;
+ const plan=reviewed.plan,raw=key=>{if(!Object.prototype.hasOwnProperty.call(plan,key))return 'Not saved';const value=JSON.stringify(plan[key]);return typeof value==='string'&&value.length>120?value.slice(0,120)+'…':value};
+ const body='<div class="ca-editor-footnote"><strong>'+htmlEscape(plan.name||'Unnamed plan')+'</strong><br>Saved start: '+htmlEscape(raw('startAt'))+'<br>Saved finish: '+htmlEscape(raw('endAt'))+'</div>'+
+  '<p class="ca-editor-footnote">Enter the intended local times. The saved plan and its original values will remain in the correction history.</p>'+
+  '<label class="ca-form-label" for="caPlanRepairStart">Correct start<input class="ca-input" id="caPlanRepairStart" type="datetime-local" step="60" required></label>'+
+  '<label class="ca-form-label" for="caPlanRepairEnd">Correct finish<input class="ca-input" id="caPlanRepairEnd" type="datetime-local" step="60" required></label>'+
+  '<p class="ca-editor-footnote">Times skipped or repeated by a clock change need separate review. No tracked activity will be changed.</p>'+
+  '<p class="ca-inline-error" id="caPlanRepairStatus" role="status" aria-live="polite"></p><button type="button" class="ca-sheet-primary" data-ca-plan-time-save>Review corrected time</button>';
+ openDialog('Correct plan time','Review this saved plan before changing it.',body);selectedPlanRepair={id,expected};dialog.dataset.caContext='details';planRepairDraftBaseline=planRepairDraft();syncTodayModalNavigation();return true;
+};
 function gapContext(gap,day){
  const closest=(records,before)=>{
   const candidates=records.filter(x=>before?x.b<=gap.a:x.a>=gap.b);
@@ -1738,6 +1753,17 @@ function handleClick(event){
  const open=event.target.closest('[data-ca-sheet]');if(open)sheet(open.dataset.caSheet,open.dataset.caId,open.dataset.caDayKey);
 }
 async function handleDialogClick(event){
+ const repair=event.target.closest('[data-ca-plan-time-save]');
+ if(repair){
+  if(repair.disabled||!selectedPlanRepair)return;
+  const selected=selectedPlanRepair,version=dialogVersion,draft=planRepairDraft(),start=$('caPlanRepairStart')?.value,end=$('caPlanRepairEnd')?.value,status=$('caPlanRepairStatus');
+  if(typeof window.lifeosTodayRepairPlanTime!=='function'){if(status)status.textContent='Plan correction is unavailable. No records changed.';return}
+  repair.disabled=true;let result;try{result=await window.lifeosTodayRepairPlanTime(selected.id,selected.expected,start,end,()=>!dialog.hidden&&dialogVersion===version&&selectedPlanRepair===selected&&planRepairDraft()===draft&&document.body.dataset.lifeosView==='dashboard'&&$('apTab2')?.getAttribute('aria-selected')==='true')}catch(_){result={ok:false,uncertain:true,message:'The correction could not be verified. Preserve a recovery backup.'}}
+  if(dialog.hidden||dialogVersion!==version||selectedPlanRepair!==selected)return;
+  if(status)status.textContent=result?.message||'Plan correction is unavailable. No records changed.';
+  if(result?.ok){planRepairDraftBaseline=planRepairDraft();selectedPlanRepair=null;for(const input of [$('caPlanRepairStart'),$('caPlanRepairEnd')])if(input)input.disabled=true;return}
+  if(!result?.uncertain)repair.disabled=false;return;
+ }
  const todayTab=event.target.closest('[data-ca-today-tab]');
  if(todayTab){selectTodayDetailTab(todayTab.dataset.caTodayTab);return}
  const todayItem=event.target.closest('[data-ca-today-kind]');

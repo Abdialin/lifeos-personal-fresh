@@ -31,6 +31,7 @@ jobs:
       - run: TODAY_TIMER_REDRAW_CAPTURE=1 node tests/today-timer-inline-redraw.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
       - run: UNPLACED_COMMITMENT_CAPTURE=1 node tests/today-unplaced-commitment-consistency.cjs
+      - run: TODAY_PLAN_REPAIR_CAPTURE=1 node tests/today-unplaced-plan-repair.cjs
       - run: TODAY_PAST_ROUTINE_CAPTURE=1 node tests/today-historical-routine-confirmation.cjs
       - run: TODAY_ROUTINE_CHECKPOINT_CAPTURE=1 node tests/today-routine-checkpoint-safety.cjs
       - uses: actions/upload-artifact@v4
@@ -40,6 +41,7 @@ jobs:
           path: |
             docs/design/today/current/v1-accounting-*.png
             docs/design/today/current/v1-unplaced-commitment-*.png
+            docs/design/today/current/v1-plan-time-repair-*.png
             docs/design/today/current/v1-past-routine-*.png
             docs/design/today/current/v1-routine-checkpoint-divergence-*.png
             docs/design/today/current/v1-comparison-accounting-*.png
