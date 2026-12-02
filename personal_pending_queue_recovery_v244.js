@@ -12,14 +12,14 @@ const summaryRows=(local,remote)=>{
  const collections={};const otherDifferences=[];
  let localOnlyTotal=0,serverOnlyTotal=0,conflictTotal=0;
  for(const key of [...fields].sort()){
-  const a=local[key],b=remote[key];
+  const a=key==='dailyReviewEventsV1'&&local[key]===undefined?[]:local[key],b=key==='dailyReviewEventsV1'&&remote[key]===undefined?[]:remote[key],label=key==='dailyReviewEventsV1'?'Day review history':key;
   if(Array.isArray(a)||Array.isArray(b)){
-   if(!Array.isArray(a)||!Array.isArray(b)){otherDifferences.push(key+' has incompatible collection types');continue;}
+   if(!Array.isArray(a)||!Array.isArray(b)){otherDifferences.push(label+' has incompatible collection types');continue;}
    const scan=(rows,label)=>{
     const ids=new Map();
     for(const item of rows){
      if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.id!=='string'||!item.id||ids.has(item.id))
-      throw Error(key+' has invalid or duplicate IDs in '+label+'.');
+      throw Error((key==='dailyReviewEventsV1'?'Day review history':key)+' has invalid or duplicate IDs in '+label+'.');
      ids.set(item.id,item);
     }
     return ids;

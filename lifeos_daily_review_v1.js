@@ -80,5 +80,49 @@ function fitnessPattern(workspace,{now=Date.now(),classify}={}){
  if(previousDays<3||recentDays<3||result.previousSessions<3||result.previousSessions-result.recentSessions<2)return null;
  return {recentSessions:result.recentSessions,previousSessions:result.previousSessions,recentRecordedDays:recentDays,previousRecordedDays:previousDays};
 }
-return Object.freeze({compare,notableCategory,fitnessPattern});
+// Review markers are append-only events, separate from activity recordings.
+// A linked chain makes undo explicit and exposes divergent device histories
+// without choosing a winner based on a clock or deleting either copy.
+const invalidMarker=()=>({ok:false,reason:'Reviewed-day history needs recovery review. No records were changed.'});
+function validReviewDate(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const [year,month,day]=value.split('-').map(Number),x=new Date(Date.UTC(year,month-1,day));
+ return year>=100&&x.getUTCFullYear()===year&&x.getUTCMonth()===month-1&&x.getUTCDate()===day;
+}
+function reviewMarkerGroups(records){
+ if(!(records===undefined||Array.isArray(records)))return null;
+ const ids=new Set(),groups=new Map();
+ for(const row of records||[]){
+  if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string'||!row.id.trim()||ids.has(row.id)||
+    !validReviewDate(row.date)||!['review','reopen'].includes(row.action)||!Number.isSafeInteger(row.at)||row.at<0||
+    !(row.previousId===null||typeof row.previousId==='string'&&!!row.previousId.trim()))return null;
+  ids.add(row.id);if(!groups.has(row.date))groups.set(row.date,[]);groups.get(row.date).push(row);
+ }
+ return groups;
+}
+function reviewMarkerChain(day){
+ if(!day.length)return {ok:true,reviewed:false,tip:null};
+ const roots=[],children=new Map();
+ for(const row of day){
+  if(row.previousId===null)roots.push(row);
+  else{if(children.has(row.previousId))return invalidMarker();children.set(row.previousId,row)}
+ }
+ if(roots.length!==1||roots[0].action!=='review')return invalidMarker();
+ let current=roots[0],count=0;const visited=new Set();
+ while(current){
+  if(visited.has(current.id))return invalidMarker();visited.add(current.id);count++;
+  const next=children.get(current.id);if(next&&next.action===current.action)return invalidMarker();
+  if(!next)break;current=next;
+ }
+ if(count!==day.length)return invalidMarker();
+ return {ok:true,reviewed:current.action==='review',tip:current.id};
+}
+function reviewMarkerState(records,date){
+ if(!validReviewDate(date))return invalidMarker();
+ const groups=reviewMarkerGroups(records);return groups?reviewMarkerChain(groups.get(date)||[]):invalidMarker();
+}
+function reviewMarkerHistoryValid(records){
+ const groups=reviewMarkerGroups(records);return !!groups&&[...groups.values()].every(day=>reviewMarkerChain(day).ok);
+}
+return Object.freeze({compare,notableCategory,fitnessPattern,reviewMarkerState,reviewMarkerHistoryValid});
 });
