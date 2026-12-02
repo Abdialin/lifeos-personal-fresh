@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:25 UTC.
+- **Updated:** 2026-12-02 20:33 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Individual Goals editor / rule-history batch is uncommitted and under browser safety testing; prior focused and full CI are still running.
+- **Phase:** Investigating a Track History recovery assertion from focused CI; individual Goals editor work is preserved and uncommitted.
+
+## Latest checkpoint — 20:33 UTC, 2 December
+
+- `067b7b2` [focused workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407551) in `track-history-recovery.cjs`: the synthetic throwing-reader case did not show its unavailable notice at the later assertion. This is a potentially important recovery / empty-history distinction and requires investigation. The test temporarily restores the reader immediately after clicking, so a refresh race is one hypothesis; neither a test race nor an application defect is established. Reproduce with the `067b7b2` source and inspect the view while the reader is actually unavailable before changing any assertions. [Full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407432) remains running; runtime, mobile visual and presentation passed. Previous Track acceptance evidence remains tied to its earlier verified revision; reassess if an application defect is confirmed.
+- **Goals editor WIP:** a complete local synthetic run passed edit / approval / delete / create, both themes, old-target history, stale tab, failed and uncertain save, original-record preservation and reload. Afterward, small editor-density / light-theme and history-field safeguards were added and need a fresh run. The editor remains uncommitted / undeployed and does not pass a Goals gate; deadlines, wider periods, milestones and material visual requirements remain. [Earlier synthetic captures](design/goals/README.md) are not evidence for this editor draft.
+- Updated portable WIP `/workspace/LifeOS_goal_editor_wip_20261202_2033.zip`, SHA-256 `0588082a6847705c927230f857042358711cecd0232ce1677c16922bcee1fac9`, preserves all current source / tests and earlier synthetic editor captures on application `067b7b2` / docs `4b492e5`. **Exact next action:** diagnose the Track reader failure with a sustained unreadable reader and the unchanged app; fix any genuine data-display defect or proven timing race without weakening recovery assertions. Then rerun the final Goals editor / history / approval / deletion / recovery and cross-section browser suite, capture updated both-theme screenshots and commit only when verified. No user action is required; the separate synthetic Preview remains on `6ddd367`, and production, personal data, signing and APK remain untouched.
 
 ## Latest checkpoint — 20:25 UTC, 2 December
 
