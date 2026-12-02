@@ -22,9 +22,11 @@ At 01:06 UTC on 2 December, Review's visual gate passed after direct reference c
 
 At 01:09 UTC on 2 December, a separate Render workspace named `LifeOS Synthetic Testing` is visible and has no existing services or databases. Its billing settings cannot be read through the connector, so Hobby/no-payment-method confirmation was requested before creating the prepared free synthetic service. A demo-only login wording correction is under local verification. The existing Preview and its workspace remain unchanged. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for exact status.
 
+At 01:14 UTC on 2 December, after the user confirmed the new `LifeOS Synthetic Testing` workspace has no payment method, a separate free web service was created there using synthetic-only branch `codex/synthetic-preview-20261202` commit [`b8d5c7b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b8d5c7b76e346e54ac5f18e7e77e45addb3cf72c). Its initial deployment is **building**, not yet verified or live. Automatic deployment is off; server SQLite is explicitly disposable. The existing Preview, databases and personal records were not changed. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for deployment status and exact next action.
+
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 01:09 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 01:14 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 

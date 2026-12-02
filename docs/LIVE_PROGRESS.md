@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:09 UTC.
+- **Updated:** 2026-12-02 01:14 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
-- **Current section / subsection:** Today · Timeline development gates completed; Review is next. A separate synthetic Preview is prepared and awaits an isolated workspace.
-- **Phase:** Review visual gate closed; functional/browser gates await the undefined close-day behavior. A separate empty Render workspace is visible; billing status is being confirmed before a free service is created.
+- **Current section / subsection:** Today · Review; its visual gate passed and close-day semantics are awaiting a product answer. A separate synthetic Preview deployment is building.
+- **Phase:** Monitor and verify a new free synthetic service in the confirmed separate workspace. Review functional/browser gates await the close-day product answer.
+
+## Latest checkpoint — 01:14 UTC, 2 December
+
+- The user confirmed the separate `LifeOS Synthetic Testing` workspace has repository access and **no payment method**. Created exactly one new web service there: `lifeos-synthetic-testing-preview`, on the **free** compute plan, Frankfurt, one instance, automatic deployment off. The existing LifeOS workspace, services, databases and personal records were not changed.
+- The initial [Render service](https://dashboard.render.com/web/srv-dc7n1ee1egvs73955scg) deployment `dep-dc7n1f61egvs73955uf0` is **building**, not yet live. Render reports source commit [`b8d5c7b76e346e54ac5f18e7e77e45addb3cf72c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b8d5c7b76e346e54ac5f18e7e77e45addb3cf72c) on `codex/synthetic-preview-20261202`; its synthetic-only isolation and clarified login/logout regression passed locally. Planned URL: https://lifeos-synthetic-testing-preview.onrender.com . Do not call it accessible until hosted checks pass. Demo credentials are separate and stored outside the repository; never put them or the token in a GitHub document.
+- The free service uses a newly created temporary SQLite file on every process start. Its data can disappear on spin-down or restart; it is for synthetic testing only, not a persistent database, production release or backup. No card means Render suspends the free service if included bandwidth is exceeded and stops new builds if included build minutes are exhausted. Monitor its separate workspace quota.
+- Today remains **13/15** development gates; the Review close-day product clarification remains pending. Full browser CI on `8e2bb16` passed.
+- **Exact next action:** poll the specific deployment to `live` or failure, inspect build/runtime errors if needed, then verify HTTPS health, demo-only login, synthetic seeding, navigation, editing and refresh without personal data. Verify the published source SHA and free plan. Only then provide focused user testing instructions. While waiting, continue Review once the close-day answer arrives.
 
 ## Latest checkpoint — 01:09 UTC, 2 December
 
@@ -120,8 +128,8 @@ CI waits are separate; the `862dee2` full browser workflow ran for roughly 36 mi
 
 ## Blockers and exact next action
 
-- **User intervention:** the separate workspace now exists; confirmation that it is Hobby and has no payment method is needed because billing is not exposed by the connector. Close-day behavior also needs the requested product clarification. The temporary Cloud portal remains unverified.
+- **User intervention:** the user confirmed the new workspace has no payment method. The Review close-day behavior still needs the requested product clarification. The older temporary Cloud portal remains unverified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** finish and publish the demo login/logout safety fix, await confirmation of the new workspace billing boundary and the close-day clarification, and continue assessing safe review-marker persistence. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
-- **Uncommitted work:** the demo worktree contains the login/logout safety follow-up pending regression; Review gate documentation is committed as `ef202fc`; the synthetic branch is currently published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
+- **Exact next action:** monitor Render deployment `dep-dc7n1f61egvs73955uf0` and verify the isolated synthetic workload after it becomes live; await the close-day clarification. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Uncommitted work:** both main and demo worktrees have only previously noted untracked files; Review gate documentation is committed as `ef202fc`; the demo login/logout follow-up is published as `b8d5c7b`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.
