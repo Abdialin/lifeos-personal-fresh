@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:41 UTC.
+- **Updated:** 2026-12-02 09:48 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa), with focused and full CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`123ffbee2260b7024a780226c5bc5d1804008fc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/123ffbee2260b7024a780226c5bc5d1804008fc7), with focused and full CI running.
 - **Current section / subsection:** Track · Manual entry and distractions; History CI remains in flight.
-- **Phase:** Begin the coherent Manual entry / distractions batch while awaiting History CI; return immediately for a History failure.
+- **Phase:** Manual entry / distractions implementation while awaiting History CI; return immediately for a History failure.
+
+## Latest checkpoint — 09:48 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only `62f39d4`, porting manual duration `123ffbe`. The authenticated hosted browser passed duration feedback, reduced heights, both themes, two individually confirmed saves, reload and original synthetic record preservation; synthetic server state was unchanged and no API write was attempted. [Evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Direct system-trust health/login returned 200; hosted Chromium used the managed proxy with certificate errors ignored. Synthetic storage is disposable; physical Android and direct-phone TLS remain unverified.
+- History `b0fdc03` [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051) passed, while its [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599066) remains running; History Browser stays Partial and the matrix remains **23/75** locally. Manual `123ffbe` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339050) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339268) CI remain running; [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339090), mobile visual and presentation passed.
+- **Exact next action:** implement the still-open Multiple mode through existing atomic checkpoint persistence, explicit user review and safe recovery; do not describe successive individual saves as bulk. Add focused synthetic failure and reload tests first. Monitor History CI and return immediately on failure; if it passes, update its Browser gate. Then complete distraction review and consolidated regressions. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately seven minutes foreground wall time since 09:41, including hosting checks, CI review and preservation; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:41 UTC, 2 December
 
