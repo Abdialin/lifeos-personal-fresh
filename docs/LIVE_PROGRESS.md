@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:36 UTC.
+- **Updated:** 2026-12-02 10:40 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions, with Plan · Overview discovery while Track CI runs.
 - **Phase:** Hosted Track verification passed; inspect existing Plan Overview evidence while waiting for the remaining Track workflows. Return to Track immediately when either result is available or on any failure.
+
+## Latest checkpoint — 10:40 UTC, 2 December
+
+- While Track CI runs, a fresh synthetic [Plan Overview test](../tests/plan-overview.cjs) passed existing accounting, actions, reload, both themes, empty state and mobile viewports. Direct comparison with the approved [reference](design/release-v1/03_Plan/Overview.png) and fresh [dark](design/plan/current/v1-overview-gate-baseline-dark.png) / [light](design/plan/current/v1-overview-gate-baseline-light.png) captures confirms the existing six-group structure and a short scroll to Weekly Summary; preserve this approved visual standard. The focused [Plan Overview checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md) records remaining chart-accessibility, deadline-access and unknown-task-state checks. No Plan gate is newly passed.
+- Track `97610fd` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930) workflows remain in progress; return immediately when either finishes or fails. Manual Browser remains Partial and the development total remains **26/75 locally**.
+- **Exact next action:** add focused synthetic Plan Overview tests for daily workload values, access to additional deadlines and unknown completion states, then implement any reproduced corrections without redesigning the approved shell. Monitor Track CI continuously and close or repair its gate as soon as results arrive. No personal data, existing Preview, signing or APK build is involved.
 
 ## Latest checkpoint — 10:36 UTC, 2 December
 
