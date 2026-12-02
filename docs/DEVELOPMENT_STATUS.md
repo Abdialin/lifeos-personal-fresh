@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 12:36 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 12:39 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Calendar CI failure, 2 December 12:39 UTC:** The [focused workflow on `d160a22`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) failed the 320px Commitments-label check under a wider font. The failure reproduced with DejaVu Sans; an uncommitted content-sized column and stronger four-font test passed locally. Fresh CI is required; Calendar remains Partial. The synthetic deployment and hosted editor checks remain live, but this label fix and the compact-week experiment are not deployed. [Live checkpoint](LIVE_PROGRESS.md).
 
 **Current deployment, 2 December 12:36 UTC:** The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only `c8ddce6`, porting Calendar `d160a22`. [Hosted synthetic editor / consent / reload verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed without server writes; local isolation and disposable-server regressions passed. Runtime, mobile visual and presentation CI passed; focused/full CI remain open. A later compact-week visual experiment is uncommitted and not deployed. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
 

@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:36 UTC.
+- **Updated:** 2026-12-02 12:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar CI / hosted verification complete for the deployed batch; compact-week local visual correction under test.
+
+## Latest checkpoint — 12:39 UTC, 2 December
+
+- Calendar `d160a22` [focused CI failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) its new visual test: at 320px the Commitments label wrapped under the runner’s wider font. The failure reproduced locally with DejaVu Sans. An uncommitted content-sized KPI column and four-font strengthened test passed; the original failed run remains a failure. The full CI is still running. Calendar’s browser gate stays Partial.
+- A regular-week compact layout now fits seven 44px weekday targets at 393px in local both-theme screenshots, while clock-change weeks retain wider columns; proportional durations and the full-name timeline list are preserved. A single-line activity label refinement and its test are running. It is not yet committed or deployed. **Recovery:** `/workspace/LifeOS_calendar_compact_wip_20261202_1239.zip`, SHA-256 `840c900374b03267f76f3b6352b522574650a57314788a199e1a52a901f72507`, archive-tested on base `9ac53be`.
+- **Exact next action:** collect the strengthened visual run, test Today jump / sticky / DST and cross-section regressions, inspect both-theme screenshots and commit the coherent fix. Run fresh focused / full CI and only then update the authorized synthetic service after local demo-port verification. Monitor the earlier full run; keep the documented failure and preserve unrelated untracked files. No personal records, original Preview, signing or APK is involved.
 
 ## Latest checkpoint — 12:36 UTC, 2 December
 
