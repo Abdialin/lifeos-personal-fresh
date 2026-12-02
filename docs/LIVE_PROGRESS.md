@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:25 UTC.
+- **Updated:** 2026-12-02 18:33 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118), with fresh CI running.
-- **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview read-only preparation while workflows run. Return to Improve on CI completion or failure.
-- **Phase:** Improve hosted synthetic verification passed; fresh CI running. Goals Overview preparation only while waiting.
+- **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview implementation while workflows run. Return to Improve on CI completion or failure.
+- **Phase:** Improve hosted synthetic verification passed; fresh CI running. Goals Overview batch is uncommitted and under regression.
+
+## Latest checkpoint — 18:33 UTC, 2 December
+
+- Improve's hosted synthetic verification passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074960) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074755) CI on `f9c0118` are still running without a reported failure. Return immediately to either result. Improve remains **2/3 development gates** and the total remains **41/75** on respective revisions; Android and user acceptance are separate.
+- **Goals Overview is in progress while CI runs, not accepted or deployed.** The uncommitted batch replaces its oversized global header with a compact Goals header while keeping theme, settings, refresh, logout and the existing goal editor reachable. A weekly ring counts only valid targets on real, active saved goals; examples and explicit paused / completed / archived goals are excluded, and an unknown saved status withholds the aggregate. Paused and unknown statuses are disclosed; original records are not modified. This is not full lifecycle, milestone, deadline or visual acceptance. Its new both-theme synthetic test passes target / example / paused / archived / unsupported-status evidence, details, editor, reload and reduced viewports. An initial test correctly failed before the new header existed; a temporary duplicate variable name in the draft was corrected before the passing test.
+- The preceding draft passed existing Goals target, reading / overnight / DST and six-section responsive regressions. Those tests are running again after the status guard; their latest results must be collected. Updated populated / empty screenshots are being captured in `/workspace/lifeos-goals-overview-wip-captures-20261202-1833`. A verified WIP archive `/workspace/LifeOS_goals_overview_wip_20261202_1833.zip`, SHA-256 `ebcf0fe69d74be64b5df7a4fc0535959dd0591ed72a6d232efebd8e6fd66b76e`, preserves the patch and new test on base `195960b`.
+- **Exact next action:** collect the current Goals regressions and compare the new screenshots with the approved reference; fix material issues without weakening tests. Monitor the two Improve workflows, pause Goals if either fails, and close the Improve browser gate only after fresh full / focused CI passes. No user intervention is currently required. Preserve the original Preview, production, personal records, signing, worktrees and recovery archives; no APK.
 
 ## Latest checkpoint — 18:25 UTC, 2 December
 
