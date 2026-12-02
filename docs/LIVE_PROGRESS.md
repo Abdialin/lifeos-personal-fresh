@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:16 UTC.
+- **Updated:** 2026-12-02 06:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`3a06940af7820824b2470e755200ff8042b8f23e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3a06940af7820824b2470e755200ff8042b8f23e), with its own CI running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Commit the locally verified recovery-copy correction; run fresh CI and port the fix to the isolated synthetic Preview.
+- **Phase:** Verify the port of the committed recovery-copy correction, deploy only the synthetic service, and monitor fresh CI.
+
+## Latest checkpoint — 06:18 UTC, 2 December
+
+- The locally verified recovery-copy and empty-History correction is committed and pushed as [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335). Its [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428641) workflow passed; [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428673), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428703), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) are running. The earlier `3a06940` full workflow remains failed; do not restore the Today Browser gate until the correction's result is assessed.
+- The demo-only branch has an uncommitted port of the correction, retaining its isolation, bootstrap and import restrictions. Demo isolation and the new recovery-copy test passed locally; the unchanged past-save test and remaining synthetic recovery / empty / legacy-mirror checks are running. The live synthetic service still has the known recovery-display regression until the port is committed, deployed and hosted-verified.
+- **Exact next action:** collect the demo-local test batch; review and push only the ported application / tests, verify the same free synthetic service and branch, trigger its manual deployment, monitor it to live and run `/workspace/lifeos-hosted-recovery-copy-check-20261202.cjs` with synthetic divergent copies and server writes blocked. Monitor fresh CI and investigate any failure. Keep Today at **14/15**, overall **20/75** until browser verification; Track History gates remain Partial. No personal-data, signing, existing Preview or APK change is authorized.
+- **Time:** approximately two minutes foreground wall time since 06:16, including port and test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:16 UTC, 2 December
 
