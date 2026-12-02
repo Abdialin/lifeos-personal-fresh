@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:39 UTC.
+- **Updated:** 2026-12-02 19:42 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Testing a Goals lifecycle / cross-section batch while the Today focused workflow runs; runtime and mobile visual CI passed. Goals gates remain open.
+- **Phase:** Correcting a narrow-screen Goals spacing failure found by focused CI, while finishing the Goals lifecycle batch. Goals gates remain open.
+
+## Latest checkpoint — 19:42 UTC, 2 December
+
+- The `2b6ea5e` [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986790) **failed at a different check**: the unchanged `goals-overview-reference.cjs` measured 3.56 px between the progress ring and Details action at 320 × 480, below its 4 px requirement. The formerly failing routine-repair test passed in that workflow. The first job passed; later checks in the failed job were skipped. Runtime and mobile visual CI passed; full CI remains not visible. An explicit separate-column Goals layout with an 8 px grid gap is now being tested against the original unchanged clearance, responsiveness and visual assertions. Do not claim focused CI passed.
+- The uncommitted Goals lifecycle batch passed its latest both-theme synthetic tests, including explicit consent, preserved activity records / targets, status-based cross-section totals, history reactivation, reload, stale other tab and failed-storage rollback. Goals reference, banner, target validity, reading / overnight / DST, Today goal progress, six-section navigation, disposable authenticated server and cross-section model regressions also passed locally before the subsequent spacing change. The strengthened unknown-status check and fresh layout / lifecycle reruns are pending. This does not complete any Goals gate.
+- Portable updated WIP `/workspace/LifeOS_goals_lifecycle_wip_20261202_1942.zip`, SHA-256 `58c08a61e2cbb3cf99acd10b115f789e05e5fe5283e8f60f63fddd4c851310f0`, preserves the current source / workflow patch, new test and synthetic captures on `2b6ea5e` plus docs checkpoint `8867c4b`. Original untracked files and screenshots remain in place. **Exact next action:** collect the running Goals reference test; verify real grid separation across both themes, narrow / long names and control reachability; rerun strengthened lifecycle and affected visual tests; review the source and CI configuration, commit only the coherent tested batch and follow the new focused / full runs. No personal records, original Preview, paid resources, signing or APK were touched; user intervention is not required.
 
 ## Latest checkpoint — 19:39 UTC, 2 December
 
