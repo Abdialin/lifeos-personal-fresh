@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:20 UTC.
+- **Updated:** 2026-12-02 11:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
 - **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+
+## Latest checkpoint — 11:22 UTC, 2 December
+
+- Plan Overview Visual and Function are **Passed locally** after direct reference comparison, [dark](design/plan/current/v1-overview-gate-final-dark.png) / [light](design/plan/current/v1-overview-gate-final-light.png) synthetic mobile captures and the [functional / data-preservation suite](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md). Browser remains Partial until fresh CI and hosted synthetic checks. The deadline uncertainty and unavailable-validator regression tests passed. The previous Today and Track gates apply to their verified revisions; current shared-task changes need fresh CI.
+- The batch is still uncommitted. **Exact next action:** review and commit the listed source, tests, workflows, checklist and synthetic captures on the isolated verification branch; start fresh CI, then port to and test only the existing synthetic service. Retain all unrelated untracked workspace files. No personal data, original Preview, signing or APK build is involved.
+- **Recovery:** `/workspace/LifeOS_plan_overview_wip_20261202_1120.zip`, SHA-256 `558af4a37132c02155e9ea45b3e486aa2740e0952d5f4931407f165c6ea00129`; final comparison screenshots and checklist updates are newer and remain in the workspace. Update the archive before an interruption.
+- **Time:** approximately two minutes elapsed since 11:20 for the last tests and visual review; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:20 UTC, 2 December
 

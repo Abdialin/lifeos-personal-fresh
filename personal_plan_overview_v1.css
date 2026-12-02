@@ -70,6 +70,17 @@ body[data-lifeos-view="schedule"] main.wrap{max-width:1100px;padding-top:12px}
 #lifeosPlanOverview .pov-legend i{width:8px;height:8px;border-radius:50%;background:var(--pov-accent)}
 #lifeosPlanOverview .pov-legend div+div i{background:var(--pov-blue)}
 #lifeosPlanOverview .pov-legend small{color:var(--pov-muted);font-size:11px}
+#lifeosPlanOverview .pov-workload-details{border-top:1px solid var(--pov-line);margin-top:7px}
+#lifeosPlanOverview .pov-workload-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--pov-accent);font-size:12px;font-weight:700;cursor:pointer;list-style:none}
+#lifeosPlanOverview .pov-workload-details summary::-webkit-details-marker{display:none}
+#lifeosPlanOverview .pov-workload-details summary::after{content:'⌄';font-size:18px}
+#lifeosPlanOverview .pov-workload-details[open] summary::after{content:'⌃'}
+#lifeosPlanOverview .pov-workload-details summary:focus-visible{outline:2px solid var(--pov-accent);outline-offset:2px;border-radius:6px}
+#lifeosPlanOverview .pov-workload-details table{width:100%;border-collapse:collapse;color:var(--pov-text);font-size:12px}
+#lifeosPlanOverview .pov-workload-details :is(th,td){padding:7px 3px;border-bottom:1px solid var(--pov-line);text-align:right}
+#lifeosPlanOverview .pov-workload-details th:first-child{text-align:left}
+#lifeosPlanOverview .pov-workload-details tbody th{font-weight:600}
+#lifeosPlanOverview .pov-workload-details>small{display:block;margin-top:7px;color:var(--pov-muted);font-size:11px}
 #lifeosPlanOverview .pov-badge{display:grid;place-items:center;min-width:24px;height:22px;border-radius:12px;background:#663846;color:#ffe2e4;font-size:11px}
 #lifeosPlanOverview .pov-conflict-row{display:grid;gap:3px;width:100%;min-height:66px;padding:8px;border:1px solid #704959;border-left:4px solid #ef8f9b;border-radius:9px;background:#152b40;color:var(--pov-text);text-align:left}
 #lifeosPlanOverview .pov-deadline-row b{font-size:19px;color:var(--pov-muted)}

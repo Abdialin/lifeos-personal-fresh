@@ -2,6 +2,8 @@
 
 The [dark](current/v1-duplicate-identity-dark.png) and [light](current/v1-duplicate-identity-light.png) browser captures show an additional safety state: Plan's detail sheet refuses to choose between records with a shared identifier. The supplied design does not depict this exceptional state. The sheet retains a readable explanation and Close control; no record is changed. This is not acceptance of the complete Plan design.
 
+Plan Overview’s 2 December batch was compared directly with the [release reference](../release-v1/03_Plan/Overview.png): [current dark](current/v1-overview-gate-final-dark.png), [current light](current/v1-overview-gate-final-light.png), and [scrolled summary](current/v1-overview-gate-final-bottom.png). Its visual and functional development gates passed locally under the user’s illustrative-target standard; browser CI and hosted verification remain open. The accessible [daily values table](current/v1-overview-values-known-light.png) adds a disclosure and a short scroll at 393 × 780. The reference’s percentages and trend arrows are omitted when unsupported; labels, icons and proportions differ. Android appearance and user acceptance are not established. [Checklist and tests](../../release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md).
+
 The original images below were supplied by the user on 26 November 2026; their values are illustrations. Delivered captures use realistic synthetic records at 393×780 in an intercepted local browser. They do not show the user's history or establish Samsung/WebView behavior.
 
 | Subsection | Approved reference | Delivered dark browser capture | Delivered light browser capture |

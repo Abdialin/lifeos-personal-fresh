@@ -262,6 +262,9 @@ jobs:
       - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/plan-overview-model.cjs
       - run: PLAN_OVERVIEW_CAPTURE=1 node tests/plan-overview.cjs
+      - run: PLAN_OVERVIEW_EVIDENCE_CAPTURE=1 node tests/plan-overview-evidence-access.cjs
+      - run: TASK_UNKNOWN_CAPTURE=1 node tests/task-completion-unknown.cjs
+      - run: TASK_REPAIR_CAPTURE=1 node tests/task-completion-repair.cjs
       - run: node tests/plan-concept-a-model.cjs
       - run: node tests/plan-legacy-task-placement.cjs
       - run: PLAN_CAPTURE=1 node tests/plan-concept-a.cjs

@@ -66,7 +66,8 @@ function fixture() {
     { id: 'fixture-task', name: 'Prepare assignment', due: '2026-11-26', priority: 'high', done: false },
     { id: 'fixture-done', name: 'Review priorities', due: '2026-11-26', priority: 'normal', done: true, completedAt: t('2026-11-26T12:00:00') },
     { id: 'fixture-overdue', name: 'Overdue report', due: '2026-11-25', priority: 'high', done: false },
-    { id: 'fixture-upcoming', name: 'Lecture notes', due: '2026-11-27', priority: 'normal', done: false }
+    { id: 'fixture-upcoming', name: 'Lecture notes', due: '2026-11-27', priority: 'normal', done: false },
+    { id: 'fixture-task-unknown', name: 'Synthetic task requiring review', due: '2026-01-03', done: 'unknown', completedAt: 'unknown', notes: 'Keep this synthetic note' }
   ];
   const goals = [
     { id: 'fixture-goal-gym', name: 'Gym three times weekly', category: 'fitness', target: 3, unit: 'sessions' },
@@ -206,6 +207,29 @@ async function main() {
       await page.waitForTimeout(250);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), view + ' must not overflow horizontally');
     }
+    // Resolve only the explicitly reviewed synthetic task, then verify the
+    // guarded write and its original values reach the disposable server.
+    const beforeTaskReview = await page.evaluate(() => window.lifeosReadOnlyWorkspace());
+    await nav('schedule'); await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
+    await page.locator('#v136Workspace [data-v136-tab="tasks"]:visible').first().click();
+    await page.locator('#paTasks [data-pa-task-edit="fixture-task-unknown"]').first().click();
+    await page.locator('#paTaskSheet [data-task-status="open"]').click();
+    await page.getByRole('dialog', { name: 'Resolve task completion?' }).getByRole('button', { name: 'Confirm open' }).click();
+    await page.locator('#paTaskSheet').waitFor({ state: 'detached' });
+    const afterTaskReview = await page.evaluate(() => window.lifeosReadOnlyWorkspace());
+    const reviewedTask = afterTaskReview.todos.find(t => t.id === 'fixture-task-unknown');
+    assert.equal(reviewedTask.done, false); assert.equal(reviewedTask.completedAt, null);
+    assert.equal(reviewedTask.completionStatusReviewV1[0].previousDone, 'unknown');
+    assert.equal(reviewedTask.completionStatusReviewV1[0].previousCompletedAt, 'unknown');
+    assert.deepEqual(afterTaskReview.todos.filter(t => t.id !== reviewedTask.id), beforeTaskReview.todos.filter(t => t.id !== reviewedTask.id));
+    assert.deepEqual(afterTaskReview.sessions, beforeTaskReview.sessions);
+    let reviewRemote; const reviewDeadline = Date.now() + 15000;
+    while (Date.now() < reviewDeadline) {
+      reviewRemote = await (await context.request.get(origin + '/api/state', { headers })).json();
+      if (reviewRemote.data?.todos?.find(t => t.id === reviewedTask.id)?.completionStatusReviewV1?.length === 1) break;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    assert.deepEqual(reviewRemote.data?.todos?.find(t => t.id === reviewedTask.id), reviewedTask, 'Reviewed status and its prior values reach the isolated server');
     // Private notes use the separate device store, not the synced activity
     // workspace. Verify the actual authenticated server remains unchanged.
     const beforeNoteWorkspace = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
@@ -430,7 +454,7 @@ async function main() {
     await page.locator('#apAgendaCommitments [data-ap-detail="plan"][data-ap-key="fixture-unverified"]').click();await page.locator('[data-ca-today-plan-confirm]').click();const manualConsent=page.getByRole('dialog',{name:'Confirm completion?'});await manualConsent.waitFor({state:'visible'});await manualConsent.getByRole('button',{name:'Confirm completion',exact:true}).click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(p=>p.id==='fixture-unverified')?.status==='completed');const afterManual=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.deepEqual(afterManual.sessions,beforeManual.sessions,'Manual completion does not add or change tracked sessions');assert.equal(afterManual.schedule.find(p=>p.id==='fixture-unverified').planOutcomeAuditV1.at(-1).action,'commitment-confirm');await page.locator('#loCADialog [data-ca-close]').last().click();
 
     // Review an ended prior-day routine; the confirmation adds no tracked time.
-    await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});
+    try{await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000})}catch(error){console.error('Disposable sync did not settle:',JSON.stringify(await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47?.(),status:document.getElementById('syncStatus')?.textContent}))));throw error}
     const beforePastRoutine=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());await page.locator('#apPage2 [data-ap-live-routine="fixture-prior-routine"]').click();const pastRoutineConsent=page.getByRole('dialog',{name:'Confirm past routine?'});await pastRoutineConsent.waitFor({state:'visible'});await pastRoutineConsent.getByRole('button',{name:'Confirm routine',exact:true}).click();let outcome;try{const handle=await page.waitForFunction(()=>{const status=window.lifeosReadOnlyWorkspace()?.schedule?.find(p=>p.id==='fixture-prior-routine')?.status,message=document.getElementById('apRoutineMessage')?.textContent||'';return status==='completed'||/changed|needs review|not saved|unavailable|could not be verified/i.test(message)?{status,message}:false});outcome=await handle.jsonValue()}catch(error){const diagnostic=await page.evaluate(()=>({message:document.getElementById('apRoutineMessage')?.textContent,cloud:window.lifeosCloudStatusV47?.(),sync:document.getElementById('syncStatus')?.textContent,checkpointBlocked:!!window.lifeosTrackingCheckpointUnverified,planStatus:window.lifeosReadOnlyWorkspace()?.schedule?.find(p=>p.id==='fixture-prior-routine')?.status,validator:window.LifeOSPersistenceValidatorV70?.compareRecords(window.lifeosReadOnlyWorkspace(),window.lifeosReadOnlyWorkspace())}));console.error('Synthetic past-routine diagnostic:',JSON.stringify(diagnostic));throw error}assert.equal(outcome.status,'completed','Synthetic past routine: '+JSON.stringify(outcome));const afterPastRoutine=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.deepEqual(afterPastRoutine.sessions,beforePastRoutine.sessions);assert.deepEqual(afterPastRoutine.schedule.filter(p=>p.id!=='fixture-prior-routine'),beforePastRoutine.schedule.filter(p=>p.id!=='fixture-prior-routine'));assert.equal(afterPastRoutine.schedule.find(p=>p.id==='fixture-prior-routine').planOutcomeAuditV1.at(-1).action,'routine-confirm');
 
     // Create one explicitly submitted plan from a different Agenda day.
@@ -474,6 +498,7 @@ async function main() {
     assert(remote.data.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt),'The previous time remains in the synced audit');
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
+    assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Reviewed status survives reload');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lifeos.personal.notes.v170')).filter(note => note.text === 'Synthetic device-only note').length), 1, 'The separate note survives browser reload once');
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.historyTagsV1), 'Synthetic focus', 'The saved tag survives reload');
