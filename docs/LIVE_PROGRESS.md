@@ -1,11 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:35 UTC.
+- **Updated:** 2026-12-02 10:36 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
-- **Current section / subsection:** Track · Manual entry and distractions.
-- **Phase:** Monitor Manual / distractions focused and full CI; hosted synthetic verification passed.
+- **Current section / subsection:** Track · Manual entry and distractions, with Plan · Overview discovery while Track CI runs.
+- **Phase:** Hosted Track verification passed; inspect existing Plan Overview evidence while waiting for the remaining Track workflows. Return to Track immediately when either result is available or on any failure.
+
+## Latest checkpoint — 10:36 UTC, 2 December
+
+- Track Manual / distractions has passed local Visual and Function and hosted synthetic checks; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930) CI are still running, so its Browser gate remains Partial and the total is **26/75 locally**. No Track work has been postponed: return immediately to record the result or diagnose a failure.
+- **Exact next action:** while those workflows run, inspect the existing Plan Overview reference, current implementation and valid prior evidence to define its exact remaining criteria; do not repeat already verified work. Return to the Track gate as soon as either workflow completes. No personal data, existing Preview, signing or APK build is involved.
 
 ## Latest checkpoint — 10:35 UTC, 2 December
 
