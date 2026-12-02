@@ -66,6 +66,25 @@ function goalMilestoneState(goal){
  }catch(_){return fail()}
  return {ok:true,items,recordedHistory:history.length>0};
 }
+// Priority and notes are descriptive metadata; edits must not alter the goal's
+// counting rule or retroactively change recorded progress.
+function goalMetadataState(goal){
+ const fail=()=>({ok:false,reason:'Goal details need review.'});
+ if(!goal||typeof goal!=='object'||Array.isArray(goal))return fail();
+ const normalized=value=>{
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['priority','notes'].includes(key)))return null;
+  const priority=value.priority??null,notes=value.notes??'';
+  if(priority!==null&&!['low','medium','high'].includes(priority)||typeof notes!=='string'||notes.length>300)return null;
+  return {priority,notes};
+ };
+ const metadata=normalized(goal.goalMetadataV1===undefined?{}:goal.goalMetadataV1);if(!metadata)return fail();
+ const history=goal.goalMetadataHistoryV1;if(history===undefined)return {ok:true,metadata,recordedHistory:false};
+ if(!Array.isArray(history)||history.length>1000)return fail();
+ const same=(a,b)=>JSON.stringify(normalized(a))===JSON.stringify(normalized(b));let last=-Infinity;
+ for(let i=0;i<history.length;i++){const event=history[i];if(!event||event.version!==1||!Number.isSafeInteger(event.at)||event.at<=last||!normalized(event.before)||!normalized(event.after)||i>0&&!same(history[i-1].after,event.before))return fail();last=event.at}
+ if(history.length&&!same(history[history.length-1].after,metadata))return fail();
+ return {ok:true,metadata,recordedHistory:history.length>0};
+}
 // A local calendar week may contain 167 or 169 hours at a clock change.
 function localGoalWeek(at){
  if(!Number.isFinite(at))return null;
@@ -109,5 +128,5 @@ function goalPace(goal,evidence,at=Date.now()){
  const elapsed=Math.max(0,Math.min(1,(at-week.start)/(periodEnd-week.start)));
  return value/target>=elapsed?result('on_pace','On recorded pace'):result('below_pace','Below recorded pace');
 }
-return{summarize,localGoalWeek,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalDeadlineBoundary};
+return{summarize,localGoalWeek,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalDeadlineBoundary,goalMetadataState};
 });

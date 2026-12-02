@@ -359,3 +359,8 @@ html[data-lifeos-theme="light"] #gv161-app .gv-pace-status[data-gv-pace="deadlin
 #gv161-app.gv-editing-record:not(.gv169-reviewing) #gv161-legacy #goalList~:is(.divider,h3,p.note,p.sub){display:none!important}
 #gv161-app .goal-evidence-help{grid-column:1/-1;margin:4px 0}#gv161-app .goal-evidence-help summary{display:flex;align-items:center;min-height:44px;padding:8px 10px;border:1px solid #3b7080;border-radius:9px;color:#c4eee4;cursor:pointer;font-size:13px;font-weight:700}#gv161-app .goal-evidence-help summary:focus-visible{outline:3px solid #76f2c5;outline-offset:2px}
 html[data-lifeos-theme="light"] #gv161-app .goal-evidence-help summary{color:#174f47;border-color:#9dbeb6}
+#gv161-app .gv-goal-priority{display:block;font-size:12px;line-height:1.3;color:#f2d58f;text-transform:none}
+#gv161-app .gv-goal-notes{display:grid;gap:4px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d8e8eb}
+#gv161-app #goalNotes{grid-column:1/-1;min-height:68px;resize:vertical}
+html[data-lifeos-theme="light"] #gv161-app .gv-goal-priority{color:#73511d}
+html[data-lifeos-theme="light"] #gv161-app .gv-goal-notes{color:#284e57}

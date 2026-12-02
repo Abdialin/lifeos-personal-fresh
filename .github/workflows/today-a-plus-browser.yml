@@ -267,6 +267,8 @@ jobs:
       - run: node tests/goals-deadline-model.cjs
       - run: node tests/goals-deadline-evidence.cjs
       - run: node tests/goals-deadline-ui.cjs
+      - run: node tests/goals-metadata-model.cjs
+      - run: node tests/goals-metadata-ui.cjs
       - run: node tests/goals-lifecycle-safe.cjs
       - run: node tests/goals-nav-theme-clearance.cjs
       - run: node tests/goals-overview-reference.cjs

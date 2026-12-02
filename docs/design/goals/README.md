@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Priority and notes — 2 December 2026
+
+The supplied Create Goal reference and the scrolled synthetic editor are shown [side by side](current/v1-comparison-goal-details-20261202.png), with individual 393 × 780 browser captures in [dark](current/v1-goal-details-dark-20261202.png) and [light](current/v1-goal-details-light-20261202.png). The editor now accepts an optional priority and notes and displays them in a goal's details. These are descriptive and do not change the counting rule.
+
+The reference is substantially denser and places deadline and priority in one row, recurrence and milestones in the form, and save / cancel together. The current management sheet still requires scrolling and uses a separate milestone manager; daily / monthly / custom periods and threshold-based milestones remain open. These are synthetic browser captures, not native Android verification or user acceptance. No Goals development gate is passed by this batch.
+
 ## Weekly goal deadlines — 2 December 2026
 
 The supplied Create Goal reference is compared with the scrolled individual editor in [dark and light](current/v1-comparison-deadline-editor-20261202.png). Synthetic browser captures show the [dark](current/v1-deadline-overview-dark-20261202.png) / [light](current/v1-deadline-overview-light-20261202.png) Overview and [dark](current/v1-deadline-editor-dark-20261202.png) / [light](current/v1-deadline-editor-light-20261202.png) editor at 393 × 780. The editor now exposes an optional local deadline and keeps the detailed counting explanation in an expandable control.

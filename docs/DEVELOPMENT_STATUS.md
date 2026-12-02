@@ -1,5 +1,7 @@
 # Development status
 
+At 22:08 UTC on 2 December, optional Goals priority / notes and metadata-preserving recovery passed focused local browser and disposable-server tests and are being committed with fresh CI. Goals Overview remains 0/3 development gates, with broader periods and material reference differences open. The free synthetic Preview remains on `aca8664`; [visual evidence](design/goals/README.md) and [live checkpoint](LIVE_PROGRESS.md).
+
 At 22:03 UTC on 2 December, locally verified weekly goal deadlines were pushed as [`82f65f0`](https://github.com/Abdialin/lifeos-personal-fresh/commit/82f65f06f521068589ec431cc5db12f7fa3b5753); focused and full browser CI remain running. Priority / notes work is uncommitted and under regression review; Goals Overview remains 0/3 development gates. The separately hosted synthetic Preview remains on `aca8664`, with disposable storage. [Live checkpoint](LIVE_PROGRESS.md) records the recovery archive and exact next action.
 
 At 21:50 UTC on 2 December, the separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) passed hosted both-theme individual goal editing / cancellation / historic-target / reload checks on demo-only [`aca8664`](https://github.com/Abdialin/lifeos-personal-fresh/commit/aca86649348e8a05c2fe329a90d44c0502168a1b). Storage is disposable and native Android is unverified. The uncommitted weekly deadline batch passed its final local editor regression; Goals Overview remains 0/3 development gates. [Live checkpoint](LIVE_PROGRESS.md).
