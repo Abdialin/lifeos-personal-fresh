@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:27 UTC.
+- **Updated:** 2026-12-02 12:32 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
-- **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar direct editor and recovery verification while waiting.
-- **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+- **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
+- **Phase:** Calendar CI and synthetic-only branch port / local regression before authorized deployment.
+
+## Latest checkpoint — 12:32 UTC, 2 December
+
+- Plan Overview’s corrected [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46875801024) passed, as did corrected [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46872432686), runtime, mobile visual, presentation and hosted synthetic checks on `db699f8` / test-fixed `6f0e29f`. Earlier failed runs remain recorded. Overview now has **3/3 development gates**; with Today 15/15 and Track 12/12 that is **30/75 on their respective verified revisions**. Android and user acceptance remain separate.
+- Calendar application commit [`d160a22`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d160a2296834c89f28d95750b0566efc2981185c) is pushed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998), [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430084), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430058) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430107) CI are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430045) passed. Calendar remains Partial across all gates.
+- The Calendar source was applied to the separate synthetic branch with demo CSP, import block, banner and disposable database launcher preserved. The sequential port regression is running and logged at `/workspace/LifeOS_synthetic_calendar_port_regression_20261202.log`; no Calendar deployment has occurred yet.
+- **Exact next action:** collect the port regression and monitor current CI; review any failure. Commit/push only the synthetic branch, verify the authorized Render service is still free/manual and deploy it, then exercise the hosted editor with synthetic records and blocked API writes. Continue closing Calendar’s remaining material reference / functionality gaps; do not change the existing Preview, production, personal data, Android signing or APK.
 
 ## Latest checkpoint — 12:27 UTC, 2 December
 
