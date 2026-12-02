@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 07:59 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 08:13 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+History chart `f30311a` [failed focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429) because a custom-range label overflows at 320 pixels under the runner font. The failure reproduced locally; a separate sparse-worktree fix and expanded font test pass locally but are uncommitted. History Visual is temporarily Partial, leaving **21/75 development gates** on earlier verified evidence. Tag work is paused and archived; the current synthetic Preview still runs the earlier chart revision. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for recovery, disk space and the exact next action.
 
 The timer fix `0e30281` passed [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344) and [full GitHub browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) verification and hosted synthetic checks; Track Live is again **3/3** for development. Including Today **15/15**, Focus **3/3** and History Visual passed locally, the matrix is **22/75 locally**. The later chart change has its own CI running; Android and user acceptance are separate. Earlier Partial timer notes below are historical.
 

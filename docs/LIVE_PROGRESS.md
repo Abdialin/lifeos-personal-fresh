@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:59 UTC.
+- **Updated:** 2026-12-02 08:13 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f30311a9e20b18f35f590cbcbc13f047b811329b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f30311a9e20b18f35f590cbcbc13f047b811329b), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Investigate the remaining Track History functional requirements while monitoring current GitHub workflows.
+- **Phase:** Correct the failed History chart CI before resuming the preserved tag work.
+
+## Latest checkpoint — 08:13 UTC, 2 December
+
+- The chart revision `f30311a` [focused workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429): at 320 pixels a custom-range label extends past its card under the runner’s font. The unchanged failure reproduced exactly locally with DejaVu Sans. A correction in the sparse worktree `/workspace/lifeos-history-chart-ci-20261202` anchors edge labels and avoids crowding; its strengthened three-font, both-theme chart regression passed locally. It is not yet committed, deployed or GitHub-verified. The [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773366) remains running. History Visual is temporarily **Partial**, leaving **21/75** development gates on previously verified evidence; Function and Browser remain Partial.
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) still runs demo-only `7b6a073`; its previously passed hosted checks did not include the wider CI font. No personal records are involved. Today **15/15**, Track Live **3/3** and Focus **3/3** remain supported by earlier CI; Android and user acceptance are separate.
+- The in-progress tag model and test are paused in the original worktree, uncommitted. Their test first reproduced the missing feature; after an initial implementation it still fails because a seeded tag option is absent. Do not claim tag functionality is complete. Archive `/workspace/LifeOS_track_history_tags_wip_20261202_0807.zip`, SHA-256 `8f320d48c8d3daf1b4a40f745331fa224ca96bcc8490f11fa2e6a4da97a1dfc2`, passed its archive integrity check and preserves these source changes and test on base `2a9e21d`.
+- Disk space was nearly exhausted. The original repository and recovery worktrees were preserved; only the regenerable npm download cache was cleared, recovering about 90 MiB. A full diagnostic worktree could not be created; the separate sparse worktree above contains the fix and uses little space. Current available space is about 88 MiB and remains a risk for later screenshots or builds.
+- **Exact next action:** finish focused chart regressions and source review in the sparse worktree, integrate only the chart fix without overwriting the paused tag files, commit and run fresh CI. Port and verify that fix on the separate synthetic service, then return to the tag option failure and remaining History requirements. Investigate any other active CI failure immediately. No user intervention, personal-data change, signing or APK build is required.
+- **Time:** approximately 14 minutes foreground wall time since 07:59 including tag implementation, CI investigation and test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 07:59 UTC, 2 December
 
