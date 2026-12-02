@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:01 UTC.
+- **Updated:** 2026-12-02 01:03 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
 - **Current section / subsection:** Today · Timeline development gates completed; Review is next. A separate synthetic Preview is prepared and awaits an isolated workspace.
-- **Phase:** Timeline gate closed; map Review visual, functional and browser acceptance into one coherent batch while full GitHub regression and a separate-workspace account action are pending.
+- **Phase:** Timeline gate closed; map and verify Review as one coherent batch. Full GitHub regression passed; the separate-workspace account action is pending.
+
+## Latest checkpoint — 01:03 UTC, 2 December
+
+- The previously running [full GitHub browser workflow on `8e2bb16`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189414) **passed**, completing at 01:02 UTC after about 34 minutes of elapsed CI time. The earlier full runs on `862dee2`, `42f83d8` and `589c511` failed and remain recorded as failures. The corrected test's result does not prove every possible synchronization issue is solved.
+- Today remains **12/15** browser-development gates. Overview, Timeline, Agenda and activity details/gap entry are 3/3; Review is being assessed against the [release specification](release/v1/RELEASE_SPEC.md) and [direct comparison](design/today/current/v1-comparison-review-compact-current.png). A focused local six-test Review batch is in progress, covering averages, attention, overlap grouping, History, linked-plan durations and Daily Summary. Capture its actual result before deciding its gates.
+- The user has said they can create the requested separate free Render workspace, but has not yet confirmed it exists. Continue local work; verify the workspace and free quota before provisioning anything. No new service has been created.
+- **Exact next action:** collect the running local Review test results; document criterion-level Review evidence and any material gaps, then correct remaining required issues. Observe the current local test session rather than rerunning completed tests. Native Android and user acceptance are still pending.
 
 ## Latest checkpoint — 01:01 UTC, 2 December
 
@@ -100,6 +107,6 @@ CI waits are separate; the `862dee2` full browser workflow ran for roughly 36 mi
 
 - **User intervention:** creating a separate free Render Hobby workspace and connecting the repository has been requested for the hosted synthetic Preview; local Today work can continue independently. The temporary Cloud portal remains unverified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** map Review requirements and direct reference comparisons to its remaining visual, functional and browser gates, then implement and verify one coherent Review batch; monitor the pending full workflow. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Exact next action:** collect the active Review test results, map requirements and reference comparisons to its remaining development gates, and resolve any material gaps. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
 - **Uncommitted work:** Timeline gate documentation is being prepared for a documentation-only commit; the synthetic branch is published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.

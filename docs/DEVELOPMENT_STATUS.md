@@ -16,9 +16,11 @@ At 00:58 UTC on 2 December, Overview's visual gate passed under the clarified il
 
 At 01:01 UTC on 2 December, Timeline's visual gate passed under the clarified illustrative-reference standard, completing its three development gates. The [checklist](release/v1/TIMELINE_GATE_CHECKLIST.md) records the short-block label difference, proportional geometry, direct dark/light comparisons and fresh focused tests. Today now has 12/15 development gates; all three remaining development gates belong to Review. Android and user acceptance remain separate, and the full GitHub browser workflow is still running.
 
+At 01:02 UTC on 2 December, the [full GitHub browser workflow on `8e2bb16`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189414) completed successfully. This is the first full passing run after the locally reproduced concurrent-sync fixture correction; the earlier failed runs remain failures. Today still has 12/15 development gates; Review is under focused verification. Native, deployment and user acceptance remain separate.
+
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 01:01 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 01:03 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 
