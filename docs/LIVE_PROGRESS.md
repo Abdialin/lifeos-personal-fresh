@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:46 UTC.
+- **Updated:** 2026-12-02 07:56 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`0e30281ebab206af34d5753d63efc4af85024526`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e30281ebab206af34d5753d63efc4af85024526), with fresh CI running. The recovery correction `341a385` passed full CI but its focused timer test failed; the new batch includes the locally verified timer correction.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f30311a9e20b18f35f590cbcbc13f047b811329b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f30311a9e20b18f35f590cbcbc13f047b811329b), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Publish the locally verified History chart batch, then verify it on the isolated synthetic service; inspect the remaining functional requirements.
+- **Phase:** Investigate the remaining Track History functional requirements while monitoring current GitHub workflows.
+
+## Latest checkpoint — 07:56 UTC, 2 December
+
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`7b6a0738d0d88187fe1f04933ae76fffd3c20040`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7b6a0738d0d88187fe1f04933ae76fffd3c20040), deployment `dep-dc7ssnm8bjmc73cpddag`, porting application `f30311a`. Its local isolation, History chart, periods, timer, recovery and Log again checks passed. Hosted browser tests verified both-theme chart labels and full-value disclosure, 320–521-pixel browser widths, unchanged synthetic browser/server records and no API writes attempted. [Screenshots and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Python health/login returned 200 with the system trust store; Chromium used the managed proxy with certificate errors ignored. Server SQLite is disposable; native Android and direct phone TLS are unverified.
+- Application `f30311a`: [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773583), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773396) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773345) passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773366) are running. The earlier `0e30281` [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) is also running; its focused workflow passed. Today remains **15/15** on earlier verified evidence; the matrix is **21/75 locally**, with History Visual passed locally and History Function / Browser Partial. The existing personal Preview, personal records and signing are untouched.
+- **Exact next action:** investigate whether the existing activity schema can support explicit user tags and whether plan coverage can be computed from verifiable plan links without claiming untracked plans were missed. Implement safe, useful behavior where supported and keep unsupported data clearly unavailable; do not invent classifications or percentages. Monitor both existing full workflows and the new focused workflow; investigate any failure immediately. No new user intervention or APK build is required.
+- **Time:** approximately 10 minutes foreground wall time since 07:46 including demo tests, deployment, hosted verification and CI checks; active execution is not separately instrumented.
 
 ## Latest checkpoint — 07:46 UTC, 2 December
 
