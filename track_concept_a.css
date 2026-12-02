@@ -111,6 +111,25 @@ html[data-lifeos-theme="light"] #loTrackConceptA :is(#caHistory,#caReview) .ca-p
 #loCADialog .ca-choice{border:1px solid #3a586e;background:#1a3044;min-height:51px;border-radius:13px;color:#dcecf3;font-size:13px;text-align:left;padding:12px}
 #loCADialog .ca-sheet-primary{width:100%;min-height:53px;border:0;border-radius:15px;background:#78efb9;color:#092923;font-weight:830;font-size:15px;margin-top:13px}
 #loCADialog .ca-sheet-secondary{width:100%;min-height:48px;border:1px solid #3b6170;border-radius:14px;background:#1a3648;color:#c3f6e2;font-weight:700;margin-top:9px}
+#loCADialog[data-ca-context="track-past"] .ca-edit-textarea{min-height:76px}
+#loCADialog .ca-past-end-head{display:flex;align-items:end;justify-content:space-between;gap:8px}
+#loCADialog .ca-past-end-head .ca-form-label{margin:15px 0 7px}
+#loCADialog .ca-past-precision{min-height:44px;min-width:44px;padding:0 10px;border:1px solid #3b6170;border-radius:11px;background:#1a3648;color:#c3f6e2;font-size:12px;font-weight:700}
+#loCADialog #caPastPrecisionStatus:empty{display:none}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"]{color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-sheet{background:#f5fbfa;border-color:#b6d0d2}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] :is(.ca-sheet-head h2,.ca-form-label){color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] :is(.ca-sheet-head p,.ca-editor-footnote){color:#4b6978}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] :is(.ca-x,.ca-input){background:#fff;border-color:#b6d0d2;color:#173246;color-scheme:light}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-input::placeholder{color:#526e80;opacity:1}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-editor-footnote{background:#e8f5f1;border-color:#b6d8ca}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-sheet-primary{background:#08745f;color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-sheet-secondary{background:#e7f4f1;border-color:#a9c9c5;color:#124c45}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-precision{background:#e7f4f1;border-color:#a9c9c5;color:#124c45}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-inline-error:not(:empty){color:#a12638}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-success{background:#e6f5ee;border-color:#acd5c6;color:#173f38}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-success :is(strong,p){color:#173f38}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] :is(button,input,textarea,select):focus-visible{outline:2px solid #08745f;outline-offset:2px}
 #loCADialog .ca-sheet-metric{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #2f485f;padding:13px 0;font-size:13px}
 #loCADialog .ca-sheet-metric span{color:#b8cbd5}
 #loCADialog .ca-sheet-metric strong{color:#efffff;text-align:right}
@@ -831,9 +850,9 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
 #loCADialog[data-ca-context="gap"] .ca-gap-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #loCADialog[data-ca-context="gap"] .ca-gap-times label{display:grid;gap:4px;margin-top:4px;color:#c6d7df;font-size:14px}
 #loCADialog[data-ca-context="gap"] .ca-gap-times .ca-input{min-width:0;padding:0 8px;font-size:16px}
-#loCADialog[data-ca-context="gap"] .ca-gap-occurrence{display:grid;gap:4px;margin:4px 0 8px;min-width:0}
-#loCADialog[data-ca-context="gap"] .ca-gap-occurrence .ca-input{min-width:0;min-height:44px}
-#loCADialog[data-ca-context="gap"] .ca-gap-occurrence select:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
+#loCADialog:is([data-ca-context="gap"],[data-ca-context="track-past"]) .ca-gap-occurrence{display:grid;gap:4px;margin:4px 0 8px;min-width:0}
+#loCADialog:is([data-ca-context="gap"],[data-ca-context="track-past"]) .ca-gap-occurrence .ca-input{min-width:0;min-height:44px}
+#loCADialog:is([data-ca-context="gap"],[data-ca-context="track-past"]) .ca-gap-occurrence select:focus-visible{outline:2px solid #69e6c5;outline-offset:2px}
 #loCADialog[data-ca-context="gap"] .ca-gap-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #405d70;border-radius:999px;background:#102939}
 #loCADialog[data-ca-context="gap"] .ca-gap-modes button{min-width:0;min-height:44px;padding:5px 3px;border:0;border-radius:999px;background:transparent;color:#d9eeee;font-size:13px;font-weight:700}
 #loCADialog[data-ca-context="gap"] .ca-gap-modes button[aria-pressed="true"]{background:#76e4d0;color:#0d3530}
@@ -1101,6 +1120,8 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context^="focus-"] .ca-focus
 #loCADialog[data-ca-context="history-record"] .ca-history-related{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:5px 0;padding:8px 10px;border:1px solid #3a6d69;border-radius:10px;background:#133c3d;color:#e2fff0;font:inherit;font-size:12px}
 #loCADialog[data-ca-context="history-record"] .ca-history-related strong{flex:none;color:#9df4d1;font-size:11px}
 #loCADialog[data-ca-context="history-record"] .ca-record-foot{position:sticky;bottom:-18px;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0 4px;margin-top:8px;background:#11283a}
+#loCADialog[data-ca-context="history-record"] .ca-record-foot:has([data-ca-log-again]){grid-template-columns:repeat(4,minmax(0,1fr))}
+#loCADialog #caLogAgainStatus:empty{display:none}
 #loCADialog[data-ca-context="history-record"] .ca-record-foot button{min-width:0;min-height:44px;margin:0;font-size:12px}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="history-record"]{color:#173246}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="history-record"] .ca-sheet{background:#f5fbfa;border-color:#b6d0d2}

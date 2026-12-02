@@ -75,7 +75,12 @@ function mount(){
   const mobile=root.matchMedia('(max-width:750px)').matches,view=document.body.dataset.lifeosView,track=document.getElementById('loTrackConceptA');
   const tabs=mobile&&view==='tracking'&&['history','review'].includes(track?.dataset.caActiveTab)?track.querySelector('.ca-workspaces>.ca-tabs'):null;
   const row=header&&mobile&&view==='dashboard';
-  if(tabs){if(box.parentElement!==tabs.parentElement||box.previousElementSibling!==tabs)tabs.insertAdjacentElement('afterend',box)}
+  if(tabs){
+   // The Live tab may have hidden this duplicate clock. History and Review
+   // have no inline replacement, so clear that state in the same transition.
+   box.classList.remove('lo86-inline-visible');
+   if(box.parentElement!==tabs.parentElement||box.previousElementSibling!==tabs)tabs.insertAdjacentElement('afterend',box);
+  }
   else if(row){if(box.parentElement!==header.parentElement||box.previousElementSibling!==header)header.insertAdjacentElement('afterend',box)}
   else if(box.parentElement!==document.body)document.body.append(box);
  }

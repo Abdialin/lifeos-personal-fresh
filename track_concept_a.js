@@ -67,7 +67,7 @@ function gapLocalOccurrences(value){
 }
 function gapOccurrenceId(id){return id==='caPastStart'?'caGapStartOccurrence':'caGapEndOccurrence'}
 function refreshGapOccurrence(input){
- if(!selectedGap||!input||!['caPastStart','caPastEnd'].includes(input.id))return;
+ if((!selectedGap&&dialog?.dataset.caContext!=='track-past')||!input||!['caPastStart','caPastEnd'].includes(input.id))return;
  const id=gapOccurrenceId(input.id),wrapperId=id+'Wrap',options=gapLocalOccurrences(input.value);let wrapper=$(wrapperId);
  if(options.length<2){wrapper?.remove();return}
  if(!wrapper){
@@ -86,6 +86,7 @@ function refreshGapOccurrence(input){
  }
 }
 function missingGapOccurrence(){return ['caGapStartOccurrence','caGapEndOccurrence'].some(id=>$(id)&&!$(id).value)}
+function clearOccurrenceError(){const error=$('caPastError');if(!missingGapOccurrence()&&error?.textContent==='This local time occurs twice. Choose its first or second occurrence.')error.textContent=''}
 function gapInputTime(id){
  const input=$(id);if(!input?.value)return NaN;
  const options=gapLocalOccurrences(input.value),untouched=!input.dataset.gapEdited&&input.value===input.dataset.gapInitial;
@@ -218,17 +219,17 @@ window.lifeosTrackOpenTodayRoutines=function(at){
 };
 function syncGapTime(input){
  if(!selectedGap)return false;
- if(['caGapStartOccurrence','caGapEndOccurrence'].includes(input.id)){updateGapSummary();return true}
+ if(['caGapStartOccurrence','caGapEndOccurrence'].includes(input.id)){clearOccurrenceError();updateGapSummary();return true}
  const fullId=input.id==='caGapStartTime'?'caPastStart':input.id==='caGapEndTime'?'caPastEnd':null;
  if(fullId){
   const full=$(fullId);if(!full)return true;
   const date=full.value.slice(0,10)||selectedGap.simpleDate;
-  full.value=input.value?date+'T'+input.value:'';full.dataset.gapEdited='1';refreshGapOccurrence(full);updateGapSummary();return true;
+  full.value=input.value?date+'T'+input.value:'';full.dataset.gapEdited='1';refreshGapOccurrence(full);clearOccurrenceError();updateGapSummary();return true;
  }
  const compactId=input.id==='caPastStart'?'caGapStartTime':input.id==='caPastEnd'?'caGapEndTime':null;
  if(compactId){
   const compact=$(compactId);if(compact)compact.value=input.value.split('T')[1]||'';
-  input.dataset.gapEdited='1';refreshGapOccurrence(input);updateGapSummary();return true;
+  input.dataset.gapEdited='1';refreshGapOccurrence(input);clearOccurrenceError();updateGapSummary();return true;
  }
  return false;
 }
@@ -434,6 +435,7 @@ function build(){
  dialog.addEventListener('focusin',event=>{if(event.target.id==='caTodayCategory')revealTodayCategorySave()});
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
+  if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();return}
   if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
   if(event.target.id==='caExpectedMinutes'){updateTimerSave();return}
   if(event.target.id==='caDistractionTrigger'){updateDistractionSave();return}
@@ -445,6 +447,8 @@ function build(){
  });
  dialog.addEventListener('change',event=>{
   if(syncGapTime(event.target))return;
+  if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();return}
+  if(dialog.dataset.caContext==='track-past'&&['caGapStartOccurrence','caGapEndOccurrence'].includes(event.target.id)){clearOccurrenceError();return}
   if(event.target.id==='caFocusActivity'){const custom=$('caFocusCustomActivity');if(custom)custom.hidden=event.target.value!=='__focus_custom__';dialogBody.querySelectorAll('[data-ca-focus-preset]').forEach(button=>button.setAttribute('aria-pressed',String(event.target.value==='__focus_'+button.dataset.caFocusPreset+'__')));return}
   if(event.target.id==='caFocusDuration'){const custom=$('caFocusCustomDuration');if(custom)custom.hidden=event.target.value!=='custom';return}
   if(event.target.id==='caFocusCycles'){const auto=$('caFocusAutoBreak'),group=$('caFocusBreakOptions');if(auto){auto.disabled=Number(event.target.value)<2;if(auto.disabled)auto.checked=false}if(group)group.hidden=!auto?.checked;return}
@@ -1197,7 +1201,7 @@ function updateActiveActivityScreen(){
 }
 function openDialog(title,subtitle,content){
  restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
- delete dialog._caActivityRevision;
+ delete dialog._caActivityRevision;delete dialog._caRecordRevision;
  delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
@@ -1229,7 +1233,7 @@ function closeDialog(){
  delete dialog.dataset.caCompactDetails;
  delete dialog.dataset.caActivityId;
  delete dialog.dataset.caActivityStatus;
- delete dialog._caActivityRevision;
+ delete dialog._caActivityRevision;delete dialog._caRecordRevision;
  delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
@@ -1350,6 +1354,9 @@ window.lifeosTrackOpenGap=function(gap){
  if(!dialog)build();
  if(!dialog||!window.lifeosTodayAPlusGapValid?.(gap,gap.a,gap.b))return false;
  sheet('past');selectedGap={a:gap.a,b:gap.b};
+ const manualEndHead=dialogBody.querySelector('.ca-past-end-head'),manualEndLabel=manualEndHead?.querySelector('label');
+ if(manualEndHead&&manualEndLabel)manualEndHead.replaceWith(manualEndLabel);
+ $('caPastPrecisionStatus')?.remove();
  const d=window.lifeosTodayAPlusSnapshot(Date.now(),gap.a);
  const {before,after,moreBefore,moreAfter}=gapContext(gap,d);
  const context=e('p','ca-editor-footnote');context.id='caGapContext';
@@ -1385,11 +1392,6 @@ window.lifeosTrackOpenGap=function(gap){
   startLabel.before(dateLabel,advanced,times);startLabel.textContent='Start date and time';endLabel.textContent='End date and time';advanced.append(startLabel,start,endLabel,end);
   $('caGapStartTime').step=start.step;$('caGapEndTime').step=end.step;$('caGapStartTime').value=start.value.split('T')[1];$('caGapEndTime').value=end.value.split('T')[1];summaryAnchor=times;
  }
- const categoryLabel=e('label','ca-form-label');categoryLabel.htmlFor='caPastCategory';categoryLabel.textContent='Category (optional)';
- const category=e('select','ca-input');category.id='caPastCategory';
- category.add(new Option('Automatic / review',''));
- for(const name of activityCategories())category.add(new Option(name,name));
- const notesLabel=dialogBody.querySelector('label[for="caPastNotes"]');notesLabel.before(categoryLabel,category);
  const durationLabel=e('span','ca-form-label ca-gap-duration-label');durationLabel.id='caGapDurationLabel';durationLabel.textContent='Duration';
  const summary=e('p','ca-gap-summary');summary.id='caGapSummary';summary.setAttribute('role','status');summary.setAttribute('aria-labelledby',durationLabel.id);
  summaryAnchor.after(durationLabel,summary);$('caPastNotes').rows=1;refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'));updateGapSummary();
@@ -1640,12 +1642,14 @@ function sheet(type,id,dayKey){
   selectedGap=null;
   openDialog('Log a past activity','Record an activity that already happened.',
    '<label class="ca-form-label" for="caPastName">Activity name</label><input id="caPastName" maxlength="80" class="ca-input" placeholder="e.g. Studying, travelling, prayer" required>'
-   +'<label class="ca-form-label" for="caPastStart">Started</label><input id="caPastStart" type="datetime-local" step="0.001" class="ca-input" required>'
-   +'<label class="ca-form-label" for="caPastEnd">Finished</label><input id="caPastEnd" type="datetime-local" step="0.001" class="ca-input" required>'
+   +'<label class="ca-form-label" for="caPastStart">Started</label><input id="caPastStart" type="datetime-local" step="60" class="ca-input" required>'
+   +'<div class="ca-past-end-head"><label class="ca-form-label" for="caPastEnd">Finished</label><button type="button" class="ca-past-precision" data-ca-manual-precision aria-pressed="false">Use precise times</button></div><input id="caPastEnd" type="datetime-local" step="60" class="ca-input" required><p id="caPastPrecisionStatus" class="ca-inline-error" role="status"></p>'
+   +'<label class="ca-form-label" for="caPastCategory">Category (optional)</label><select id="caPastCategory" class="ca-input"><option value="">Automatic / review</option>'+activityCategories().map(category=>'<option value="'+htmlEscape(category)+'">'+htmlEscape(category)+'</option>').join('')+'</select>'
    +'<label class="ca-form-label" for="caPastNotes">Notes (optional)</label><textarea id="caPastNotes" rows="3" class="ca-input ca-edit-textarea" placeholder="Any relevant details"></textarea>'
    +'<p class="ca-editor-footnote">Only past times can be saved. Activities may overlap; overlapping time is not unique time.</p>'
    +'<p id="caPastError" class="ca-inline-error" role="alert" aria-live="polite"></p>'
    +'<button type="button" class="ca-sheet-primary" data-ca-save-past>Save past activity</button>');
+  dialog.dataset.caContext='track-past';
   return;
  }
  
@@ -1731,10 +1735,11 @@ function sheet(type,id,dayKey){
    }
   }
   content+='<h3 class="ca-history-detail-heading">Notes</h3><p class="ca-history-notes">'+htmlEscape(source?.notes||'No notes')+'</p>';
-  content+='<div class="ca-record-foot">'+(recoveryCopy?'':'<button type="button" class="ca-sheet-primary" data-ca-edit-record="'+htmlEscape(rec.id)+'">Edit</button>'
+  if(source&&!recoveryCopy)content+='<p id="caLogAgainStatus" class="ca-inline-error" role="status"></p>';
+  content+='<div class="ca-record-foot">'+(recoveryCopy?'':(source?'<button type="button" class="ca-sheet-secondary" data-ca-log-again="'+htmlEscape(rec.id)+'">Log again</button>':'')+'<button type="button" class="ca-sheet-primary" data-ca-edit-record="'+htmlEscape(rec.id)+'">Edit</button>'
    +'<button type="button" class="ca-sheet-secondary ca-record-delete" data-ca-delete-record="'+htmlEscape(rec.id)+'">Delete</button>')
    +'<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button></div>';
-  openDialog('Activity details','Saved activity record',content);dialog.dataset.caContext='history-record';return;
+  openDialog('Activity details','Saved activity record',content);dialog.dataset.caContext='history-record';dialog._caRecordRevision=source?JSON.stringify(source):null;return;
  }
  if(type==='editRecord'){
   // The original Edit dialog is the existing source of truth for stored records.
@@ -1959,7 +1964,7 @@ async function handleDialogClick(event){
   const message=$('caHistoryCategoryMessage');if(message){message.textContent=detail.result?.message||'Category could not be saved.';message.classList.toggle('ca-history-category-error',!detail.result?.ok)}
   if(detail.result?.ok){
    const value=$('caHistoryCategory')?.value||'Other / review',saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
-   if(saved)historyCategory.dataset.caCategoryRevision=JSON.stringify(saved);
+   if(saved){historyCategory.dataset.caCategoryRevision=JSON.stringify(saved);dialog._caRecordRevision=JSON.stringify(saved)}
    if($('caHistoryCategory'))$('caHistoryCategory').dataset.caSavedCategory=value;historyCategory.disabled=true;
    const categoryText=dialogBody.querySelector('[data-ca-record-category]'),hero=dialogBody.querySelector('[data-ca-record-hero-category]'),icon=dialogBody.querySelector('.ca-record-icon');
    if(categoryText)categoryText.textContent=value;if(hero)hero.textContent=value;if(icon)icon.innerHTML=categoryGlyph(value);
@@ -2144,6 +2149,25 @@ async function handleDialogClick(event){
  }
  const edit=event.target.closest('[data-ca-history-act]');
  if(edit){const ok=originalHistory(edit.dataset.caId,edit.dataset.caHistoryAct);if(ok)closeDialog();return}
+ const manualPrecision=event.target.closest('[data-ca-manual-precision]');
+ if(manualPrecision){
+  const inputs=[$('caPastStart'),$('caPastEnd')],precise=manualPrecision.getAttribute('aria-pressed')==='true',status=$('caPastPrecisionStatus');
+  if(precise&&inputs.some(input=>input?.value&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.000)?)?$/.test(input.value))){if(status)status.textContent='Change both times to whole minutes before switching.';return}
+  inputs.forEach(input=>{if(input)input.step=precise?'60':'0.001'});manualPrecision.setAttribute('aria-pressed',String(!precise));manualPrecision.textContent=precise?'Use precise times':'Use minute times';if(status)status.textContent='';return;
+ }
+ const logAgain=event.target.closest('[data-ca-log-again]');
+ if(logAgain){
+  const status=$('caLogAgainStatus'),id=logAgain.dataset.caLogAgain;let matches=[];
+  try{const rows=window.lifeosReadOnlyWorkspace?.()?.sessions;if(Array.isArray(rows))matches=rows.filter(row=>row&&sameTodayId(row.id,id))}catch(_){}
+  if(window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified){if(status)status.textContent='Saving needs recovery review. No activity was added.';return}
+  if(matches.length!==1||!dialog._caRecordRevision||JSON.stringify(matches[0])!==dialog._caRecordRevision||window.lifeosActivityIdentityIssue?.(id)){
+   if(status)status.textContent='This activity changed or needs review. Reopen it before logging again.';return;
+  }
+  const source=matches[0];let category='';try{const fact=window.lifeosActivityClassification?.(source);if(fact?.reason==='explicit'&&activityCategories().includes(fact.group))category=fact.group}catch(_){}
+  const returnFocus=previousFocus;sheet('past');previousFocus=returnFocus;
+  $('caPastName').value=String(source.name||'');$('caPastCategory').value=category;
+  $('caDialogSubtitle').textContent='Choose new past times. The original activity stays unchanged.';return;
+ }
  const deleteRecord=event.target.closest('[data-ca-delete-record]');
  if(deleteRecord){
   const rec=readHistory().find(x=>x.id===deleteRecord.dataset.caDeleteRecord);
@@ -2246,11 +2270,12 @@ async function handleDialogClick(event){
   const error=$('caPastError');
   const original=$('pastForm'),name=$('caPastName')?.value.trim()||'';
   const startString=$('caPastStart')?.value||'',endString=$('caPastEnd')?.value||'';
-  const start=selectedGap?gapInputTime('caPastStart'):new Date(startString).getTime(),end=selectedGap?gapInputTime('caPastEnd'):new Date(endString).getTime();
-  if(selectedGap&&missingGapOccurrence()){
+  if(!selectedGap){refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'))}
+  const start=gapInputTime('caPastStart'),end=gapInputTime('caPastEnd');
+  if(missingGapOccurrence()){
    if(error)error.textContent='This local time occurs twice. Choose its first or second occurrence.';return;
   }
-  if(selectedGap&&(!Number.isFinite(start)||!Number.isFinite(end))){
+  if(startString&&endString&&(!Number.isFinite(start)||!Number.isFinite(end))){
    if(error)error.textContent='Choose valid local times; some times do not exist when clocks change.';return;
   }
   if(!name||name.length>80||!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end>Date.now()){
@@ -2261,7 +2286,7 @@ async function handleDialogClick(event){
    if(error)error.textContent='The unlogged interval changed or your times are outside it. Close this form and select a remaining gap.';
    return;
   }
-  const category=selectedGap?($('caPastCategory')?.value||''):'';
+  const category=$('caPastCategory')?.value||'';
   if(category&&!activityCategories().includes(category)){if(error)error.textContent='Choose a valid activity category.';return}
   if(!original||typeof window.lifeosReadOnlyWorkspace!=='function'){
    if(error)error.textContent='The original LifeOS save system is unavailable. No record was added.';
@@ -2283,7 +2308,8 @@ async function handleDialogClick(event){
    // Dispatching a validated submit event avoids focus errors in the hidden original form.
    const gapGuard=selectedGap?{...selectedGap,startAt:start,endAt:end,category}:null;
    original.lifeosGapGuard=gapGuard;
-   try{original.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{delete original.lifeosGapGuard}
+   original.lifeosManualTimes=selectedGap?null:{startAt:start,endAt:end,category};
+   try{original.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{delete original.lifeosGapGuard;delete original.lifeosManualTimes}
    if(window.lifeosTrackingCheckpointUnverified){
     if(error)error.textContent='The activity save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved records before trying again.';
     savePastButton.disabled=true;
