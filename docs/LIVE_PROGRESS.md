@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:12 UTC.
+- **Updated:** 2026-12-02 07:14 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`0e30281ebab206af34d5753d63efc4af85024526`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e30281ebab206af34d5753d63efc4af85024526), with fresh CI running. The recovery correction `341a385` passed full CI but its focused timer test failed; the new batch includes the locally verified timer correction.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Commit the verified History / manual-entry and timer-transition batch, then run fresh CI and synthetic deployment checks.
+- **Phase:** Verify the committed History / manual-entry and timer batch in CI and on the separate synthetic service.
+
+## Latest checkpoint — 07:14 UTC, 2 December
+
+- The locally verified History Log again, manual classification / precision / clock-change and timer-transition batch is committed and pushed as [`0e30281ebab206af34d5753d63efc4af85024526`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e30281ebab206af34d5753d63efc4af85024526). Its [presentation workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655372) passed; [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655331), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655204), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) are running. The earlier focused timer failure remains recorded.
+- The source is ported but not yet committed on the demo-only branch. Its synthetic isolation, Log again, manual clock-change, timer, recovery-copy, gap precision and past-save recovery checks are running. Demo bootstrap, import restrictions and disposable storage remain unchanged; the live [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is still on `d4af062` until the port is verified and deployed.
+- **Exact next action:** collect the demo-local batch, correct any failures, commit and push the demo-only port, recheck its free service identity and manually deploy it. After Render reports live, run hosted synthetic History / timer and new-entry checks with server writes blocked and verify server state unchanged. Monitor all five GitHub workflows. Today has **15/15** on the previously verified revision and the matrix **20/75**; Track Live Browser and History remain Partial pending new CI. No personal data, existing Preview, Android signing or APK build is involved.
+- **Time:** approximately two minutes foreground wall time since 07:12, including the port and test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 07:12 UTC, 2 December
 
