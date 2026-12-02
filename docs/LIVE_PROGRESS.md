@@ -4,8 +4,14 @@
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Today · Timeline, investigating a current-head GitHub browser failure. Track Live is paused with its uncommitted work preserved.
-- **Phase:** Investigate the one-off Timeline accessibility timeout and monitor a full workflow retry; Track changes remain preserved and uncommitted.
+- **Current section / subsection:** Track · Live and concurrent activities, while the Today full-workflow retry runs. Timeline Browser remains Partial and the original timeout remains unexplained.
+- **Phase:** Review and strengthen the preserved Track Switch batch while monitoring Today CI; return to Today on a new failure.
+
+## Latest checkpoint — 02:23 UTC, 2 December: waiting for Today CI
+
+- Eight focused GitHub diagnostic iterations and a simulated four-times-slower-CPU local run passed the unchanged Timeline accessibility assertions. Together with prior exact-version local runs, no reproducible application defect or cause for the single full-run timeout has been established. The [full retry](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) is active; the Timeline Browser gate stays Partial and the original failure is not reclassified as passed.
+- Because the remaining Today evidence is waiting on that long workflow, resumed the already-started Track Live switch batch rather than leaving the execution idle. Its source and focused test remain uncommitted; review safe failure and stale-copy handling, then run the affected Track regressions. Monitor the Today retry and return immediately if it reports a failure. Do not mix the synthetic-demo changes into the verification branch.
+- **Exact next action:** test the switch against a changed legacy compatibility copy and an uncertain write; preserve both copies on conflict, expose honest feedback and retain the user's draft. Continue the [Track Live checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md) while CI runs. User intervention is not required.
 
 ## Latest checkpoint — 02:23 UTC, 2 December
 
