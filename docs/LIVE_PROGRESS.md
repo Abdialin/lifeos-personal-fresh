@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:32 UTC.
+- **Updated:** 2026-12-02 12:33 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar CI and synthetic-only branch port / local regression before authorized deployment.
+
+## Latest checkpoint — 12:33 UTC, 2 December
+
+- Calendar `d160a22` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430058), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430107) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430045) CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430084) remain running. Overview remains 3/3 on its earlier verified revision; Calendar remains Partial.
+- The synthetic-only port [`c8ddce6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c8ddce6ac703d53c10ef356e02c40e78387c9938) passed the local isolation, Calendar editor / unplaced / Today / visuals / clock change / sticky, Plan, Track Multiple and authenticated disposable-server regression. The synthetic banner, CSP and file-import block remain in place. The separate free, manual-deploy service was rechecked, and deploy `dep-dc810997lnhs738jkk30` is **building**, not yet live or hosted-verified; its old version remains the last verified live version.
+- **Exact next action:** monitor that specific deploy to a terminal result; after `live`, run hosted synthetic editor / overlap consent / reload and no-server-write checks, then document screenshots and results. Monitor current GitHub CI and diagnose any failure. Continue Calendar’s material reference and functionality gaps; do not change the original Preview, production, personal records, Android signing or APK.
 
 ## Latest checkpoint — 12:32 UTC, 2 December
 
