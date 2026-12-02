@@ -345,6 +345,16 @@ async function main() {
     assert(await todayDetails.getByRole('button', { name: /Synthetic reading break/ }).isVisible());
     await todayDetails.getByRole('button', { name: /Synthetic reading break/ }).click();
     assert((await page.locator('#caDialogBody').innerText()).includes('Study'));
+    const beforeTags=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    await page.locator('#loCADialog .ca-history-tags > summary').click();
+    await page.locator('#caHistoryTags').fill('Synthetic focus');
+    await page.locator('#loCADialog [data-ca-history-tags-save]').click();
+    assert.match(await page.locator('#caHistoryTagsMessage').innerText(),/saved/i);
+    const afterTags=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    const tagged=afterTags.sessions.find(s=>s.name==='Synthetic reading break');
+    assert.equal(tagged.activityDetailsV252.historyTagsV1,'Synthetic focus');
+    assert.deepEqual(afterTags.sessions.filter(s=>s.id!==tagged.id),beforeTags.sessions.filter(s=>s.id!==tagged.id),'Saving a tag cannot change other activities');
+    assert.deepEqual(afterTags.schedule,beforeTags.schedule);
     await page.locator('#loCADialog [data-ca-close]').last().click();
 
     // Move the synthetic single-interval record through the real Today sheet.
@@ -437,6 +447,7 @@ async function main() {
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-approved-routine')?.planOutcomeAuditV1?.at(-1)?.action,'routine-confirm');
     assert.equal(remote.data.schedule.find(x=>x.id==='fixture-unverified')?.planOutcomeAuditV1?.at(-1)?.action,'commitment-confirm','The explicit untracked outcome reaches the isolated server');
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category, 'Study', 'The explicit category reaches the isolated server');
+    assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.historyTagsV1, 'Synthetic focus', 'The explicit tag reaches the isolated server');
     assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic missing time entry').length,1,'The Missing Time record reaches the isolated server once');
     assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic intelligence entry').length,1,'The intelligence gap record reaches the isolated server once');
     assert.equal(remote.data.sessions.find(x => x.id === moveRecord.id)?.startAt, movedStart, 'The confirmed move reaches the isolated server');
@@ -445,6 +456,7 @@ async function main() {
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lifeos.personal.notes.v170')).filter(note => note.text === 'Synthetic device-only note').length), 1, 'The separate note survives browser reload once');
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
+    assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.historyTagsV1), 'Synthetic focus', 'The saved tag survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic missing time entry').length),1,'The Missing Time record survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic intelligence entry').length),1,'The intelligence gap record survives reload');
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');

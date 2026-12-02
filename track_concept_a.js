@@ -11,7 +11,7 @@ const e=(tag,cls,textValue)=>{
  if(textValue!==undefined)node.textContent=textValue;
  return node;
 };
-const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
+const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyTag:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
 let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,selectedPlanRepair=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,planRepairDraftBaseline=null,routineDraftBaseline=null,routineEditing=null,routineShowAll=false,dialogVersion=0,transitionPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
@@ -416,6 +416,7 @@ function build(){
   const key=event.target.dataset.caHistoryFilter;
   if(key==='category')state.historyCategory=event.target.value;
   else if(key==='activity')state.historyActivity=event.target.value;
+  else if(key==='tag')state.historyTag=event.target.value;
   else if(key==='order')state.historyOrder=event.target.value;
   else return;
   renderHistory();
@@ -439,6 +440,11 @@ function build(){
   if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
   if(event.target.id==='caExpectedMinutes'){updateTimerSave();return}
   if(event.target.id==='caDistractionTrigger'){updateDistractionSave();return}
+  if(event.target.id==='caHistoryTags'){
+   const button=dialogBody.querySelector('[data-ca-history-tags-save]'),message=$('caHistoryTagsMessage');
+   if(button)button.disabled=event.target.value===event.target.dataset.caSavedTags;
+   if(message)message.textContent='';return;
+  }
   if(event.target.id!=='caStartSearch')return;
   const value=event.target.value.trim().toLocaleLowerCase();
   for(const option of dialogBody.querySelectorAll('[data-ca-quick]')){
@@ -550,7 +556,7 @@ window.lifeosTrackOpenCategoryHistory=function(category){
  if(!shell||typeof category!=='string'||!category.trim())return false;
  const nav=document.querySelector('#lifeosNavigation [data-view="tracking"]');if(!nav)return false;
  nav.click();if(document.body.dataset.lifeosView!=='tracking')return false;
- state.historyPeriod='all';state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory=category;state.historyActivity='';state.historyOrder='newest';state.query='';chooseTab('history');return true;
+ state.historyPeriod='all';state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory=category;state.historyActivity='';state.historyTag='';state.historyOrder='newest';state.query='';chooseTab('history');return true;
 };
 function liveIcon(name){
  const paths={pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',finish:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',break:'<path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Zm12 1h2a3 3 0 0 1 0 6h-2M4 21h13"/>',switch:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',edit:'<path d="m4 20 4-.8L19 8l-3-3L5 16l-1 4Zm10-13 3 3"/>',details:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'};
@@ -695,6 +701,14 @@ function historyWindowLabel(period,window){
  return firstLabel+' – '+fmt(last);
 }
 function historyDuration(record){return Number.isFinite(record.rawDurationMs)?Math.max(0,record.rawDurationMs):durationMs(record.duration)}
+function historyTagValues(session){
+ if(!session||typeof session!=='object')return null;
+ const details=session.activityDetailsV252;
+ if(details==null)return [];
+ if(typeof details!=='object'||Array.isArray(details))return null;
+ if(!Object.prototype.hasOwnProperty.call(details,'historyTagsV1'))return [];
+ return typeof window.lifeosHistoryTagValues==='function'?window.lifeosHistoryTagValues(details.historyTagsV1):null;
+}
 function historyDaySpan(a,b){
  const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
  return Math.max(0,Math.round((day(b)-day(a))/86400000));
@@ -806,16 +820,22 @@ function renderHistory(){
  state.history=readHistory();
  const range=historyWindow(state.historyPeriod);
  const originals=new Map((workspace?.sessions||[]).map(s=>[String(s.id),s]));
- for(const item of state.history)item.category=window.lifeosActivityClassification?.(originals.get(String(item.id))||{name:item.name})?.group||'Other / review';
+ const identityCounts=new Map();for(const source of workspace.sessions){if(source?.id==null)continue;const id=String(source.id);identityCounts.set(id,(identityCounts.get(id)||0)+1)}
+ for(const item of state.history){
+  const id=String(item.id),source=identityCounts.get(id)===1?originals.get(id):null;
+  item.category=window.lifeosActivityClassification?.(source||{name:item.name})?.group||'Other / review';item.tags=historyTagValues(source);
+ }
  const periodItems=state.history.filter(x=>state.historyPeriod==='all'||(x.dateKey&&x.dateKey>=localKey(range.start)&&x.dateKey<localKey(range.limit)));
- const filtered=periodItems.filter(x=>(!state.historyCategory||x.category===state.historyCategory)&&(!state.historyActivity||x.name===state.historyActivity)
+ const tags=new Map();for(const item of periodItems)for(const tag of item.tags||[]){const key=tag.toLocaleLowerCase();if(!tags.has(key))tags.set(key,tag)}
+ if(state.historyTag&&!tags.has(state.historyTag))state.historyTag='';
+ const filtered=periodItems.filter(x=>(!state.historyCategory||x.category===state.historyCategory)&&(!state.historyActivity||x.name===state.historyActivity)&&(!state.historyTag||(x.tags||[]).some(tag=>tag.toLocaleLowerCase()===state.historyTag))
   &&(x.name+' '+x.time+' '+x.day).toLowerCase().includes(state.query.toLowerCase()));
  filtered.sort((a,b)=>{
   const direction=state.historyOrder==='oldest'?1:-1,day=(a.dateKey||'').localeCompare(b.dateKey||'');
   const first=Number(originals.get(String(a.id))?.startAt)||0,second=Number(originals.get(String(b.id))?.startAt)||0;
   return direction*(day||(first-second));
  });
- const signature=[recoveryCopy?'recovery-copy':'verified',state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category].join(':')).join('|')].join('|');
+ const signature=[recoveryCopy?'recovery-copy':'verified',state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyTag,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category,JSON.stringify(x.tags)].join(':')).join('|')].join('|');
  if(target.dataset.caSignature===signature){state.lastHistory=Date.now();return}
  const openDays=new Set(Array.from(target.querySelectorAll('details.ca-day[open]')).map(el=>el.dataset.caDay));
  const openWeeks=new Set(Array.from(target.querySelectorAll('details.ca-history-week[open]')).map(el=>el.dataset.caWeek));
@@ -848,7 +868,9 @@ function renderHistory(){
  const names=Array.from(new Set(periodItems.map(x=>x.name))).sort((a,b)=>a.localeCompare(b));
  const categories=Array.from(new Set(periodItems.map(x=>x.category))).sort((a,b)=>a.localeCompare(b));
  const select=(key,label,values,value)=>'<label><span class="ca-visually-hidden">'+label+'</span><select data-ca-history-filter="'+key+'" aria-label="'+label+'"><option value="">All '+(key==='activity'?'activities':'categories')+'</option>'+values.map(v=>'<option value="'+htmlEscape(v)+'" '+(v===value?'selected':'')+'>'+htmlEscape(v)+'</option>').join('')+'</select></label>';
- page+='<div class="ca-history-filters">'+select('activity','Filter activities',names,state.historyActivity)+select('category','Filter categories',categories,state.historyCategory)+'<label><span class="ca-visually-hidden">Sort activities</span><select data-ca-history-filter="order" aria-label="Sort activities"><option value="newest" '+(state.historyOrder==='newest'?'selected':'')+'>Newest</option><option value="oldest" '+(state.historyOrder==='oldest'?'selected':'')+'>Oldest</option></select></label></div>';
+ const tagOptions=Array.from(tags).sort((a,b)=>a[1].localeCompare(b[1])).map(([key,label])=>'<option value="'+htmlEscape(key)+'" '+(key===state.historyTag?'selected':'')+'>'+htmlEscape(label)+'</option>').join('');
+ page+='<div class="ca-history-filters">'+select('activity','Filter activities',names,state.historyActivity)+select('category','Filter categories',categories,state.historyCategory)+'<label><span class="ca-visually-hidden">Filter tags</span><select data-ca-history-filter="tag" aria-label="Filter tags"><option value="">All tags</option>'+tagOptions+'</select></label><label><span class="ca-visually-hidden">Sort activities</span><select data-ca-history-filter="order" aria-label="Sort activities"><option value="newest" '+(state.historyOrder==='newest'?'selected':'')+'>Newest</option><option value="oldest" '+(state.historyOrder==='oldest'?'selected':'')+'>Oldest</option></select></label></div>';
+ if(state.historyTag&&periodItems.some(item=>item.tags===null))page+='<p class="ca-history-time-note">Some saved tag data is unavailable and cannot be included in this filter.</p>';
  page+='<p class="ca-history-time-note">Summed activity time includes overlaps; it can exceed unique time.</p>';
  if(!filtered.length)page+='<div class="ca-panel ca-empty">No recorded sessions match these filters.</div>';
  // Each row is a recorded day portion. It belongs to exactly one day and week.
@@ -1727,6 +1749,14 @@ function sheet(type,id,dayKey){
    content+='<details class="ca-history-category"><summary>Correct category</summary><label class="ca-form-label" for="caHistoryCategory">Category</label><select id="caHistoryCategory" class="ca-input" data-ca-saved-category="'+htmlEscape(category)+'" '+(locked?'disabled':'')+'>'+activityCategories(category).map(c=>'<option '+(c===category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
    content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-history-category-save="'+htmlEscape(rec.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(source))+'" disabled>Save category</button><p id="caHistoryCategoryMessage" class="ca-history-category-status" role="status"></p>';
    content+='</details>';
+   const tags=historyTagValues(source),tagText=tags?.join(', ')||'';
+   content+='<details class="ca-history-tags"><summary>Tags'+(tags?.length?' ('+tags.length+')':'')+'</summary>';
+   if(tags===null)content+='<p class="ca-editor-footnote">Saved tags are unavailable in this version. Their original data is preserved.</p>';
+   else{
+    content+='<label class="ca-form-label" for="caHistoryTags">Tags for this activity</label><input id="caHistoryTags" class="ca-input" maxlength="240" autocomplete="off" placeholder="e.g. Project, Focus" value="'+htmlEscape(tagText)+'" data-ca-saved-tags="'+htmlEscape(tagText)+'" '+(locked?'disabled':'')+'><p class="ca-editor-footnote">Separate tags with commas. Tags are only added when you save them.</p>';
+    content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-history-tags-save="'+htmlEscape(rec.id)+'" data-ca-tags-revision="'+htmlEscape(JSON.stringify(source))+'" disabled>Save tags</button><p id="caHistoryTagsMessage" class="ca-history-category-status" role="status"></p>';
+   }
+   content+='</details>';
    const kinds=window.LifeOSAccountabilityV74?.CATEGORIES;
    if(category==='Distraction'&&Array.isArray(kinds)){
     const stored=typeof source.distractionCategory==='string'?source.distractionCategory:(source.activityDetailsV252?.distractionCategory||''),saved=kinds.includes(stored)?stored:'',trigger=String(typeof source.distractionTrigger==='string'?source.distractionTrigger:(source.activityDetailsV252?.distractionTrigger||''));
@@ -1874,14 +1904,14 @@ function handleClick(event){
   const error=$('caHistoryRangeError');
   if(!historyDate(from)||!historyDate(to)||from>to||to>today){if(error)error.textContent='Choose valid dates in order, ending no later than today.';return}
   state.historyFrom=state.historyDraftFrom=from;state.historyTo=state.historyDraftTo=to;
-  state.historyAnchor=to;state.historyMonth=to.slice(0,7);state.historyPeriod='custom';state.historyCategory='';state.historyActivity='';renderHistory();return;
+  state.historyAnchor=to;state.historyMonth=to.slice(0,7);state.historyPeriod='custom';state.historyCategory='';state.historyActivity='';state.historyTag='';renderHistory();return;
  }
  const period=event.target.closest('button[data-ca-period]');if(period){
   const previous=state.historyPeriod,next=period.dataset.caPeriod;
   if(previous==='month'&&next!=='month')state.historyAnchor=state.historyMonth+'-01';
   if(next==='month'&&previous!=='month')state.historyMonth=state.historyAnchor.slice(0,7);
   const custom=$('caHistoryCustom');if(custom)custom.hidden=true;
-  state.historyPeriod=next;state.historyCategory='';state.historyActivity='';renderHistory();return
+  state.historyPeriod=next;state.historyCategory='';state.historyActivity='';state.historyTag='';renderHistory();return
  }
  const move=event.target.closest('[data-ca-history-move]');
  if(move&&!move.disabled){
@@ -1909,7 +1939,7 @@ function handleClick(event){
   state.historyPeriod=state.reviewPeriod;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());
   state.historyCategory=state.reviewGrouping==='category'?drill.dataset.caReviewDrill:'';
   state.historyActivity=state.reviewGrouping==='activity'?drill.dataset.caReviewDrill:'';
-  state.historyOrder='newest';state.query='';chooseTab('history');return;
+  state.historyTag='';state.historyOrder='newest';state.query='';chooseTab('history');return;
  }
  const review=event.target.closest('[data-ca-review-period]');if(review){state.reviewPeriod=review.dataset.caReviewPeriod;renderReview();return}
  const act=event.target.closest('[data-ca-act]');if(act){
@@ -1966,13 +1996,33 @@ async function handleDialogClick(event){
   const message=$('caHistoryCategoryMessage');if(message){message.textContent=detail.result?.message||'Category could not be saved.';message.classList.toggle('ca-history-category-error',!detail.result?.ok)}
   if(detail.result?.ok){
    const value=$('caHistoryCategory')?.value||'Other / review',saved=window.lifeosReadOnlyWorkspace?.().sessions?.find(x=>String(x.id)===String(detail.id));
-   if(saved){historyCategory.dataset.caCategoryRevision=JSON.stringify(saved);dialog._caRecordRevision=JSON.stringify(saved)}
+   if(saved){historyCategory.dataset.caCategoryRevision=JSON.stringify(saved);dialog._caRecordRevision=JSON.stringify(saved);const tagSave=dialogBody.querySelector('[data-ca-history-tags-save]');if(tagSave)tagSave.dataset.caTagsRevision=JSON.stringify(saved)}
    if($('caHistoryCategory'))$('caHistoryCategory').dataset.caSavedCategory=value;historyCategory.disabled=true;
    const categoryText=dialogBody.querySelector('[data-ca-record-category]'),hero=dialogBody.querySelector('[data-ca-record-hero-category]'),icon=dialogBody.querySelector('.ca-record-icon');
    if(categoryText)categoryText.textContent=value;if(hero)hero.textContent=value;if(icon)icon.innerHTML=categoryGlyph(value);
    if(value==='Distraction'&&!$('caDistractionCategory')&&message)message.textContent+=' Reopen activity details to classify the distraction.';
    if(value!=='Distraction')$('caDistractionCategory')?.closest('details')?.setAttribute('hidden','');
    const history=$('caHistory');if(history)delete history.dataset.caSignature;renderHistory();renderReview();
+  }
+  return;
+ }
+ const historyTags=event.target.closest('button[data-ca-history-tags-save]');
+ if(historyTags){
+  const input=$('caHistoryTags'),message=$('caHistoryTagsMessage');
+  if(!input||historyTags.disabled)return;
+  const detail={id:historyTags.dataset.caHistoryTagsSave,fields:{historyTagsV1:input.value},expected:historyTags.dataset.caTagsRevision};
+  window.dispatchEvent(new CustomEvent('lifeos-v252-save-review',{detail}));
+  if(message){message.textContent=detail.result?.message||'Tags could not be saved.';message.classList.toggle('ca-history-category-error',!detail.result?.ok)}
+  if(detail.result?.ok){
+   const matches=(window.lifeosReadOnlyWorkspace?.()?.sessions||[]).filter(item=>item&&String(item.id)===String(detail.id)),saved=matches.length===1?matches[0]:null;
+   if(saved){
+    const revision=JSON.stringify(saved);historyTags.dataset.caTagsRevision=revision;dialog._caRecordRevision=revision;
+    const categorySave=dialogBody.querySelector('[data-ca-history-category-save]');if(categorySave)categorySave.dataset.caCategoryRevision=revision;
+    const tags=historyTagValues(saved);if(tags){input.value=tags.join(', ');input.dataset.caSavedTags=input.value}
+   }
+   historyTags.disabled=true;const history=$('caHistory');if(history)delete history.dataset.caSignature;renderHistory();renderReview();
+  }else if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked){
+   input.disabled=true;historyTags.disabled=true;if(message)message.textContent='The save could not be verified. Preserve your recovery backup before trying again.';
   }
   return;
  }
@@ -2100,7 +2150,7 @@ async function handleDialogClick(event){
  const sheetBack=event.target.closest('[data-ca-sheet]');
  if(sheetBack){sheet(sheetBack.dataset.caSheet,sheetBack.dataset.caId,sheetBack.dataset.caDayKey);return}
  if(event.target.closest('[data-ca-distraction-history]')){
-  state.historyPeriod=state.reviewPeriod;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory='Distraction';state.historyActivity='';state.historyOrder='newest';state.query='';closeDialog();chooseTab('history');return;
+  state.historyPeriod=state.reviewPeriod;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory='Distraction';state.historyActivity='';state.historyTag='';state.historyOrder='newest';state.query='';closeDialog();chooseTab('history');return;
  }
  const quick=event.target.closest('[data-ca-quick]');
  if(quick){const original=dialog._choices?.[Number(quick.dataset.caQuick)],status=$('caQuickStartStatus');if(original){delete original.dataset.lifeosStartResult;original.click();if(original.dataset.lifeosStartResult==='saved'){closeDialog();setTimeout(refresh,100)}else{if(status)status.textContent=trackStartFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)dialogBody.querySelectorAll('[data-ca-quick]').forEach(button=>{button.disabled=true})}}else if(status)status.textContent='Starting this activity is unavailable.';return}

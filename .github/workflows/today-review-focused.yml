@@ -183,6 +183,7 @@ jobs:
       - run: TRACK_HISTORY_EMPTY_CAPTURE=1 node tests/track-history-empty.cjs
       - run: TRACK_HISTORY_LOG_AGAIN_CAPTURE=1 node tests/track-history-log-again.cjs
       - run: TRACK_HISTORY_CHART_CAPTURE=1 node tests/track-history-chart-readability.cjs
+      - run: TRACK_HISTORY_TAGS_CAPTURE=1 node tests/track-history-tags.cjs
       - run: TRACK_MANUAL_DST_CAPTURE=1 node tests/track-manual-clock-change.cjs
       - run: TRACK_ACTIVE_DETAIL_CAPTURE=1 node tests/track-live-details.cjs
       - run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
@@ -222,6 +223,7 @@ jobs:
             docs/design/track/current/v1-history-empty-*.png
             docs/design/track/current/v1-history-log-again-*.png
             docs/design/track/current/v1-history-chart-*.png
+            docs/design/track/current/v1-history-tags-*.png
             docs/design/track/current/v1-manual-clock-change-*.png
             docs/design/today/current/v1-overview-first-view-*.png
             docs/design/today/current/v1-overview-reference-batch-*.png

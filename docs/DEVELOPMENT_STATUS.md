@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 08:38 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 08:46 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+Explicit Track History tags and filtering passed local safety, recovery, touch, category, data-consistency and authenticated disposable-SQLite server sync/reload checks. The [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md) links synthetic dark/light captures. Fresh GitHub CI and hosted verification are required; plan-time coverage remains an open functional requirement, so History Function / Browser stay Partial and the development count remains **22/75**.
 
 Chart correction `748d4e3` passed [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) and hosted wider-font synthetic verification; its full browser workflow remains in progress. An explicit activity-tag batch is locally under regression testing and is not yet committed. History Function and Browser remain Partial; **22/75 development gates** are currently supported. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for the WIP archive and exact next action.
 

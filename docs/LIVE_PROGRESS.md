@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:38 UTC.
+- **Updated:** 2026-12-02 08:46 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`748d4e39c92628f76334036d3f00c288d82ce175`](https://github.com/Abdialin/lifeos-personal-fresh/commit/748d4e39c92628f76334036d3f00c288d82ce175), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Continue the preserved History tag batch while monitoring chart CI.
+- **Phase:** Publish the verified History tag batch, then verify it on the isolated synthetic service and complete plan-time coverage.
+
+## Latest checkpoint — 08:46 UTC, 2 December
+
+- The explicit History tag batch is included with this application commit. Users can add and filter their own comma-separated labels; no labels are inferred. Unknown stored tag formats remain untouched and unavailable. The existing revision-checked, atomic activity save preserves other fields and records, rejects malformed / duplicate / excessive tags, and disables retry after an uncertain recovery state. [Synthetic detail dark](design/track/current/v1-history-tags-detail-dark.png) · [light](design/track/current/v1-history-tags-detail-light.png); [filtered History dark](design/track/current/v1-history-tags-filter-dark.png) · [light](design/track/current/v1-history-tags-filter-light.png).
+- Local browser tests passed tag filtering and validation, unchanged Today accounting, compact-checkpoint storage, rejected/stale saves, XSS-safe display, malformed formats, touch at 320 / 393 pixels, recovery, identity, category corrections, History details, Log again, Calendar periods, distractions, Today classification and six-section navigation. The unchanged calendar test first exposed a selector collision; separating tag and category controls made it pass without changing the test. An authenticated disposable SQLite test saved a synthetic tag through the real UI, confirmed it reached the temporary server and survived reload, and preserved other activities and schedules. Native Android remains unverified.
+- History Function remains **Partial** because the reference's plan coverage still needs an accurately defined, evidence-based measure; Browser remains Partial until this new commit’s CI and hosted checks pass. History Visual is Passed; Today **15/15**, Track Live **3/3**, Focus **3/3** and History Visual **1/3** give **22/75**. The chart correction’s [full GitHub run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) remains in progress; its focused run and hosted synthetic checks passed.
+- **Recovery:** `/workspace/LifeOS_track_history_tags_wip_20261202_0845.zip`, SHA-256 `99426239fac741006913ad0a280e206bbf1d911484b0c13ed4f8dfd2923a4a24`, passed archive verification and preserves the tag files and synthetic screenshots before this commit.
+- **Exact next action:** push this reviewed batch and monitor its fresh CI; port and test it on the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com), then verify hosted behavior without personal data or server writes. Complete a clearly labeled scheduled-time overlap calculation using existing interval logic, without calling untracked plans missed or implying attendance. Monitor all active workflows and investigate failures immediately. No existing Preview, signing or APK change is involved.
+- **Time:** approximately eight minutes foreground wall time since 08:38 including the affected tests, authenticated disposable-server test and source review; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:38 UTC, 2 December
 
