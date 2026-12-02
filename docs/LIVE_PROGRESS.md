@@ -7,6 +7,12 @@
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** repeated-clock editor synthetic deployment and fresh CI.
 
+## Latest checkpoint — 13:14 UTC, hosted verification
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on `7a44d5e`, deploy `dep-dc81idd9el5s739htfo0`, porting `9991dc7`. [Hosted clock-choice / offset / consent / reload checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed in both themes with original synthetic records and server state unchanged; non-GET API writes were blocked and none attempted. System-trust health / login returned 200, hosted Chromium used the managed proxy with certificate errors ignored, and no app error-level logs appeared. SQLite remains disposable; Android, direct-phone TLS and user acceptance remain unverified.
+- The prior compact Calendar [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925) passed. The new `9991dc7` runtime, mobile visual and presentation workflows passed; focused / full CI remain running. Calendar Visual remains Passed locally; Function / Browser remain Partial for linked / recurring editing and current CI. The earlier wider-font failure remains recorded.
+- **Exact next action:** inspect existing recurrence model and safe editing boundaries, then implement a coherent explicitly reviewed future-series edit without overwriting linked, historical, ambiguous or individually changed records; add data-preservation, stale, conflict, DST and reload tests. Monitor current CI and correct failures. Keep the original Preview, production, personal data, Android signing and APK unchanged.
+
 ## Latest checkpoint — 13:14 UTC, 2 December
 
 - The corrected compact Calendar `4e84834` [focused GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925) passed in full. The earlier `d160a22` focused font failure remains recorded; its full workflow and the later `4e84834` / `9991dc7` full workflows remain separate. `9991dc7` runtime, mobile visual and presentation passed; its focused and full workflows are still running. Calendar Function / Browser remain Partial.
