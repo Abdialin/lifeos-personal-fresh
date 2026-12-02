@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:00 UTC.
+- **Updated:** 2026-12-02 04:09 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and Today · Overview, investigating a current-batch sync regression. Focus WIP is paused.
 - **Phase:** Reproduce and correct the in-flight-sync interaction without weakening the existing regression or losing data.
+
+## Latest checkpoint — 04:09 UTC, 2 December
+
+- The unchanged `sync-concurrent-edit.cjs` failure reproduced locally on the exact application revision, then passed after a targeted uncommitted correction in `/workspace/lifeos-track-sync-guard-20261202`. The correction allows timer changes to append to the existing ordered journal during an upload only after the saved copies pass their existing checks; reviewed routine and day-marker operations retain their prior stricter rule.
+- A new synthetic held-upload test passed for pause, resume, quick start, switch, edit and finish, then verified the queued snapshots reached the fake server. A separate divergent-copy case preserved the newer saved copy and blocked the action. A wider Track / Today / recovery regression batch is still running. The failing GitHub result remains a failure, and the affected gates remain Partial until a corrected revision is verified.
+- **WIP backup:** `/workspace/LifeOS_track_sync_guard_wip_20261202_0407.zip`, SHA-256 `e6d5e83ca5d5ecf535526f75fcfd02b8db8871a83d4b3ce740df23757e578f40`, contains the clean-worktree fix and synthetic test. The original Focus WIP and its separate `0359` archive remain untouched.
+- **Exact next action:** collect the remaining local regressions, review the isolated fix, integrate only its source/test/workflow changes without staging the paused Focus WIP, then push and monitor fresh CI. Port the fix to the separate synthetic service only after its safety test. No personal database, existing Preview or APK is touched. No user intervention is required.
+- **Time:** about nine minutes of foreground wall time since 04:00 UTC, including tests and waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 04:00 UTC, 2 December
 
