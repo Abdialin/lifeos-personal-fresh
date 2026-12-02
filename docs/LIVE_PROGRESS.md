@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:57 UTC.
+- **Updated:** 2026-12-02 04:00 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Focus, during Track Live's remaining GitHub workflow wait. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
-- **Phase:** Focus requirement-level discovery and synthetic data-safety tests; return to Track Live immediately if CI fails.
+- **Current section / subsection:** Track · Live and Today · Overview, investigating a current-batch sync regression. Focus WIP is paused.
+- **Phase:** Reproduce and correct the in-flight-sync interaction without weakening the existing regression or losing data.
+
+## Latest checkpoint — 04:00 UTC, 2 December
+
+- The `da06cda` [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) **failed** `tests/sync-concurrent-edit.cjs`: the new timer guard refused a pause while an upload was in flight, so the test never reached its deliberately uncertain-save scenario. The current status was “Synchronization is in progress.” This is a real availability regression in a Today / Track control; existing task edits use a queue during an upload. The focused, runtime, mobile visual and presentation workflows passed. Today Overview Function and Browser and Track Live Function are provisionally Partial, leaving Today **13/15** development gates and **14/75** locally passed across the matrix while corrected.
+- Focus WIP is paused intact in `/workspace/lifeos-v1-verified-20261201`. A newer recovery archive `/workspace/LifeOS_track_focus_wip_20261202_0359.zip`, SHA-256 `bf70494511b1af25c8ebc1549f062aaef7a60efdb2fd7e9dcaf7a2cd15bb3435`, preserves its source, tests and synthetic captures based on `811df1d`. The separate clean worktree `/workspace/lifeos-track-sync-guard-20261202`, branch `codex/track-sync-guard-20261202`, is based on the same application revision and is used for the sync correction. No workspace was reset.
+- **Exact next action:** inspect the atomic checkpoint and queue behavior during uploads; make live actions safe and available when saved copies are consistent, without bypassing changed-copy or uncertain-write safeguards. Reproduce and rerun the unchanged failed test plus targeted successful in-flight timer/edit/start/switch tests. Integrate only the verified sync fix into the isolated verification branch, rerun CI and update the synthetic service after isolation checks. Resume the preserved Focus batch once the regression is resolved. The deployed demo remains disposable; no user intervention is required.
+- **Time:** about three minutes of foreground wall time since 03:57 UTC, including test and workflow waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 03:57 UTC, 2 December
 

@@ -1,6 +1,6 @@
 # Track Live: development-gate checklist
 
-Updated 2026-12-02 03:23 UTC. This assessment concerns the current Track Live source batch; its deployment and current CI results are separate from the local checks. Native Android and user acceptance are separate. Review the current [live checkpoint](../../LIVE_PROGRESS.md) before resuming.
+Updated 2026-12-02 04:00 UTC. The [full GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) failed because the timer guard refused a pause while sync was uploading. Function and Browser are provisionally Partial while this regression is corrected. Native Android and user acceptance remain separate. Review the current [live checkpoint](../../LIVE_PROGRESS.md) before resuming.
 
 ## Visual implementation — Passed locally
 
@@ -9,7 +9,9 @@ Updated 2026-12-02 03:23 UTC. This assessment concerns the current Track Live so
 - [x] The [pause dark](../../design/track/current/v1-live-pauses-dark.png) / [light](../../design/track/current/v1-live-pauses-light.png) captures show the optional pause disclosure. Touch, both themes, 320–412-pixel widths and reduced heights are covered by focused browser tests.
 - **Documented reference differences:** the approved existing Track layout has Live / History / Review tabs and a compact sheet, rather than the reference's Today tab and scenic full-screen session image. It presents unique and total recorded time instead of the illustrative daily target; it shows a planned-duration bar only when a valid linked plan exists. The reference's separate session tabs and Extend tile are not reproduced: notes and edits use the existing editor, significant pauses use the disclosure, and timer settings / Focus remain available from Track Live. No target or schedule change is fabricated. These are intentional design and availability differences, not Android or user approval.
 
-## Functional completeness — Passed locally
+## Functional completeness — Partial
+
+- [ ] Restore live timer actions during an in-flight sync when saved copies are consistent; retain protection for divergent copies and uncertain writes.
 
 - [x] Quick and custom start, start alongside, Switch, pause / resume / break, explicit Finish confirmation, edit, category and notes use the existing tracking engine. A previously hidden Switch form is available in the Track sheet and preserves other running sessions. Failed or stale actions retain drafts and present feedback.
 - [x] Before starting, switching, editing or changing a live timer, the batch checks the existing recovery copies. Synthetic tests reproduce and guard changed compatibility copies with and without a canonical checkpoint; rejected writes retain the previous workspace, and uncertain writes pause further saves and sync. Normal edits preserve original seconds and milliseconds unless changed. Raw activity and pause records are not discarded.

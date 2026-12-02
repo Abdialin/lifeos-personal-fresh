@@ -1,5 +1,7 @@
 # Today Overview: development-gate checklist
 
+**2026-12-02 04:00 UTC:** Function and Browser gates are provisionally Partial: the [full `da06cda` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) exposed a new guard that refuses a live timer action while a sync upload is in progress. A correction and targeted in-flight tests are underway; the older successful Overview evidence remains historical. Visual, Android and user gates are unchanged.
+
 Updated 2026-12-02 00:58 UTC. This checklist makes the three development gates measurable; it does not replace the [release checklist](RELEASE_CHECKLIST.md), Android checks or user acceptance. It evaluates the supplied design as an illustrative target, as the user directed: structure, hierarchy, identity, readable controls and intended behavior matter; exact example values and minor cosmetic differences do not.
 
 ## Visual implementation — Passed
