@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:50 UTC.
+- **Updated:** 2026-12-02 04:58 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Focus. The corrected Track Live / Today batch has completed its current GitHub checks.
-- **Phase:** Verify the preserved Focus batch and compare its synthetic mobile states to the approved reference; return to an affected prior subsection if new regressions appear.
+- **Phase:** Commit the locally verified Focus batch, run fresh GitHub checks, then port it to the isolated synthetic service.
+
+## Latest checkpoint — 04:58 UTC, 2 December
+
+- Focus's Visual and Function gates now **Pass locally** against the user's illustrative-reference standard. The [checklist](release/v1/TRACK_FOCUS_GATE_CHECKLIST.md) records the direct dark/light and short-screen comparisons, the retained Track sheet, missing scenic artwork / ambient-sound selection / illustrative daily target, and the separate Android limitations. Its Browser gate remains Partial pending its own GitHub and hosted results. This gives **20/75 development gates locally** in the current working tree; the committed `cd3e3ff` baseline has **18/75**, including all **15/15 Today** gates and Track Live's three gates. No native or user acceptance is claimed.
+- The Focus batch adds Study / Deep work / Gym and custom setup, duration editing, manual and explicitly selected automatic cycles, and guards stale or unverifiable Focus / alarm changes. The latest synthetic Focus setup, empty state, cycle, safety, alarm, edit, reduced-viewport, existing Focus, Track Live, Today Review and in-flight sync tests passed; the original Python alarm browser test passed after its snooze regression was fixed. Native bridge tests used mocks only. A recent reproduced race is guarded and its unchanged safety assertions passed. Browser storage does not provide atomic cross-process compare-and-swap, and Android cycle-boundary alerts remain unverified; both limitations are documented.
+- **Exact next action:** review and commit the explicit Focus source, tests, workflows, checklist and synthetic screenshots without staging unrelated files; push the verification branch and record its new workflows. Port the verified application changes to the separate demo-only branch, retaining its sandbox and import protections, then deliberately deploy and verify that free synthetic service. Continue to monitor any failed workflow and return to its cause. Do not touch the existing Preview, personal records or APK signing. No user intervention is required.
+- **Recovery:** `/workspace/LifeOS_track_focus_wip_20261202_0454.zip`, SHA-256 `a5fe520875fbb162d867ba059f5504ff2ad5bb9869ea7b435d71b5950d7fdbec`, preserves an earlier Focus WIP on base `d3d1ddf`; it predates the final preset, responsive and explanatory changes. The working tree remains intact.
+- **Time:** approximately eight minutes of foreground wall time since 04:50, including tests and tool waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 04:50 UTC, 2 December
 

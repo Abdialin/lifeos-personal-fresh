@@ -183,6 +183,13 @@ jobs:
       - run: node tests/track-live-control-safety.cjs
       - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
       - run: node tests/track-live-sync-inflight.cjs
+      - run: node tests/track-focus-mode.cjs
+      - run: node tests/track-focus-safety.cjs
+      - run: TRACK_FOCUS_SETUP_CAPTURE=1 node tests/track-focus-setup.cjs
+      - run: TRACK_FOCUS_CYCLE_CAPTURE=1 node tests/track-focus-cycles.cjs
+      - run: TRACK_FOCUS_EDIT_CAPTURE=1 node tests/track-focus-edit.cjs
+      - run: node tests/track-focus-alarm.cjs
+      - run: TRACK_FOCUS_RESPONSIVE_CAPTURE=1 node tests/track-focus-responsive.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/today-review-categories.cjs
@@ -199,6 +206,10 @@ jobs:
             docs/design/track/current/v1-live-detail-*.png
             docs/design/track/current/v1-live-plan-*.png
             docs/design/track/current/v1-live-pauses-*.png
+            docs/design/track/current/v1-focus-entry-*.png
+            docs/design/track/current/v1-focus-cycle-break-*.png
+            docs/design/track/current/v1-focus-edit-*.png
+            docs/design/track/current/v1-focus-short-*.png
             docs/design/today/current/v1-overview-first-view-*.png
             docs/design/today/current/v1-overview-reference-batch-*.png
             docs/design/today/current/v1-comparison-overview-reference-batch.png
