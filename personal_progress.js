@@ -16,6 +16,34 @@ function summarize(logs,from,to){
  const average=arr=>arr.length?Math.round(arr.reduce((a,x)=>a+x.minutes,0)/arr.length):null;
  return {quran:{newPages:sum(newPages),revisionPages:sum(revision),uncategorizedLogs:uncategorized.length,days:new Set(q.map(x=>x.date)).size},sleep:{logs:sleep.length,measuredCount:measuredSleep.length,measuredAverageMinutes:average(measuredSleep),estimatedCount:estimatedSleep.length,estimatedAverageMinutes:average(estimatedSleep)},note:'Manual personal logs are not added to timer totals; unknown durations are excluded from averages.'};
 }
+// Preserve the exact supported counting rule when a user edits a goal. A
+// period containing a rule change cannot be represented by one target.
+const goalRuleFields=['name','category','match','unit','target','quantityUnit','period','recurrence','frequency','deadline','dueDate','startDate','endDate','startAt','endAt'];
+function goalRuleSnapshot(goal){
+ if(!goal||typeof goal!=='object'||Array.isArray(goal))return null;
+ const result={};for(const key of goalRuleFields)if(Object.prototype.hasOwnProperty.call(goal,key))result[key]=goal[key];return result;
+}
+function validGoalRuleSnapshot(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ return Object.keys(value).every(key=>goalRuleFields.includes(key)&&(value[key]===null||typeof value[key]==='string'||typeof value[key]==='number'&&Number.isFinite(value[key])));
+}
+function goalRuleForRange(goal,from,to){
+ const fail=reason=>({ok:false,reason});
+ if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from)return fail('Goal period needs review.');
+ let current=goalRuleSnapshot(goal);if(!validGoalRuleSnapshot(current))return fail('Saved goal rule needs review.');
+ const history=goal.goalDefinitionHistoryV1;if(history===undefined)return {ok:true,goal,recordedHistory:false};
+ if(!Array.isArray(history)||history.length>1000)return fail('Goal rule history needs review.');
+ const same=(a,b)=>JSON.stringify(goalRuleSnapshot(a))===JSON.stringify(goalRuleSnapshot(b));
+ let previous=-Infinity;
+ for(let i=0;i<history.length;i++){
+  const event=history[i];if(!event||event.version!==1||!Number.isSafeInteger(event.at)||event.at<=previous||!validGoalRuleSnapshot(event.before)||!validGoalRuleSnapshot(event.after))return fail('Goal rule history needs review.');
+  if(i>0&&!same(history[i-1].after,event.before))return fail('Goal rule history needs review.');previous=event.at;
+ }
+ if(history.length&&!same(history[history.length-1].after,current))return fail('Goal rule history does not match the current rule.');
+ for(let i=history.length-1;i>=0;i--){const event=history[i];if(event.at>=to)current=event.before;else if(event.at>from)return fail('The goal rule changed during this period.');else break}
+ const result={...goal};for(const key of goalRuleFields)delete result[key];Object.assign(result,current);
+ return {ok:true,goal:result,recordedHistory:history.length>0};
+}
 // A local calendar week may contain 167 or 169 hours at a clock change.
 function localGoalWeek(at){
  if(!Number.isFinite(at))return null;
@@ -38,11 +66,13 @@ function goalPace(goal,evidence,at=Date.now()){
  const hasBoundary=['deadline','dueDate','startDate','endDate','startAt','endAt'].some(key=>goal[key]!=null&&goal[key]!=='');
  if(!['week','weekly'].includes(period)||!['week','weekly'].includes(recurrence)||!['week','weekly'].includes(frequency)||hasBoundary||!allowed[category]?.includes(unit)||!matching||(unit==='quantity'&&!norm(goal.quantityUnit)))return result('rule_review','Counting rule needs review');
  const value=evidence?.value,records=evidence?.records,week=localGoalWeek(at);
- if(!week||!Number.isFinite(value)||value<0||!Number.isSafeInteger(records)||records<0||(value>0&&records===0))return result('evidence_review','Recorded evidence needs review');
+ if(!week)return result('evidence_review','Recorded evidence needs review');
+ if(goal.goalDefinitionHistoryV1!==undefined&&!goalRuleForRange(goal,week.start,week.end).ok)return result('rule_review','Counting rule needs review');
+ if(!Number.isFinite(value)||value<0||!Number.isSafeInteger(records)||records<0||(value>0&&records===0))return result('evidence_review','Recorded evidence needs review');
  if(value>=target)return result('reached','Target reached');
  if(value===0||records===0)return result('no_evidence','No recorded progress');
  const elapsed=Math.max(0,Math.min(1,(at-week.start)/(week.end-week.start)));
  return value/target>=elapsed?result('on_pace','On recorded pace'):result('below_pace','Below recorded pace');
 }
-return{summarize,localGoalWeek,goalPace};
+return{summarize,localGoalWeek,goalPace,goalRuleSnapshot,goalRuleForRange};
 });
