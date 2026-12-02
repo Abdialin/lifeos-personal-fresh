@@ -115,7 +115,8 @@ function reminders(){
  const now=new Date(),today=ymd(now),time=Date.now();
  const due=(ws.todos||[]).filter(t=>{
   if(t.done||!t.due||!(t.startTime||t.dueTime)||t.reminder===false)return false;
-  const at=new Date(t.due+'T'+(t.startTime||t.dueTime)+':00').getTime(),delta=at-time;
+  const clock=String(t.startTime||t.dueTime);if(!/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/.test(clock))return false;
+  const at=new Date(t.due+'T'+clock+(clock.length===5?':00':'')).getTime(),delta=at-time;
   return delta<=10*60000&&delta>=-10*60000;
  });
  if(!list&&!due.length)return;

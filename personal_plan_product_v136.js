@@ -24,7 +24,14 @@ function getDayRows(data,key){const from=startday(key),to=startday(datekey(from+
  return [...real.map(s=>({name:s.name||'Activity',start:s.startAt,end:s.endAt,kind:'record',category:cat(s.name),flag:suspicious(s),source:s})),...plans.filter(p=>!real.some(s=>String(s.plannedId||'')===String(p.id)||String(p.sessionId||'')===String(s.id))).map(p=>({name:p.name||'Plan',start:p.startAt,end:p.endAt,kind:'plan',category:cat(p.name),flag:false,source:p}))]
  .sort((a,b)=>a.start-b.start||a.kind.localeCompare(b.kind));
 }
-function tabs(){host.querySelectorAll('[data-v136-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v136Tab===selected)));host.querySelectorAll('.v136-screen').forEach(x=>x.hidden=x.dataset.v136Screen!==selected)}
+function tabs(){
+ host.dataset.v136Active=selected;
+ const title=host.querySelector('.pov-title h2'),subtitle=host.querySelector('.pov-subtitle'),taskView=selected==='tasks';
+ if(title)title.textContent=taskView?'Tasks':'Plan';
+ if(subtitle)subtitle.textContent=taskView?'Manage, prioritise and complete your to-dos.':'Organise your time. Build a better week.';
+ host.querySelectorAll('[data-v136-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v136Tab===selected)));
+ host.querySelectorAll('.v136-screen').forEach(x=>x.hidden=x.dataset.v136Screen!==selected);
+}
 function overview(){const d=all(),begin=startday(datekey(Date.now())),finish=startday(datekey(begin+86400000)),plans=d.plans.filter(x=>intersect(x,begin,finish)),records=d.real.filter(x=>intersect(x,begin,finish)),alerts=records.filter(suspicious).length;
  const next=d.plans.filter(x=>+x.startAt>Date.now()).sort((a,b)=>a.startAt-b.startAt)[0];
  $('v136TodayOverview').innerHTML='<div class="v136-kpi-row"><div><strong>'+plans.length+'</strong><span>Planned today</span></div><div><strong>'+records.length+'</strong><span>Finished sessions</span></div><div><strong>'+alerts+'</strong><span>Review duration</span></div></div>'+
