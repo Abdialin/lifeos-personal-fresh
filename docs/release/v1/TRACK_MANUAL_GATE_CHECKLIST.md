@@ -24,6 +24,8 @@ At 09:48 UTC the separate synthetic Preview deployment `62f39d4` passed authenti
 
 ## Integration and browser verification — Partial
 
+At 10:35 UTC the reviewed Multiple-mode batch passed [hosted synthetic verification](SYNTHETIC_HOSTED_VERIFICATION.md), including both themes, cancellation, one guarded save, two audit events, reload and unchanged synthetic server state. The `97610fd` runtime, mobile visual and presentation workflows passed; focused and full CI remain running. Browser stays Partial until they finish successfully.
+
 The first synthetic-port distraction run failed because its empty-distraction fixture expected zero total sessions even though the demo preloads sample sessions. The corrected test compares all existing sessions before and after review and passed in both worktrees. This preserves the original no-automatic-distraction requirement; the failed run remains recorded. The application `97610fd` runtime, mobile visual and presentation workflows passed; focused and full CI and hosted verification remain open.
 
 - [ ] Local affected manual, Today gap / DST / recovery, History, six-section responsive and authenticated disposable SQLite sync / reload tests passed. Fresh focused and full GitHub workflows and hosted verification for this new batch remain required. Maintain synthetic-only data in the separate Preview and document hosted checks.

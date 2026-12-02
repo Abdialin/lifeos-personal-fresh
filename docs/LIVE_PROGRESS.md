@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:33 UTC.
+- **Updated:** 2026-12-02 10:35 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions.
-- **Phase:** Review and publish the locally verified Manual / distractions batch; monitor CI and verify on the separate synthetic Preview.
+- **Phase:** Monitor Manual / distractions focused and full CI; hosted synthetic verification passed.
+
+## Latest checkpoint — 10:35 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`939a3da3752aa6ff7f6cc64034da13d7eeb2864f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/939a3da3752aa6ff7f6cc64034da13d7eeb2864f), deployment `dep-dc7v7klg1s2s73887id0`, porting application `97610fd`. Hosted authenticated checks passed Multiple drafts, cancel, review, one guarded save with two audits, both themes, mobile browser sizes, original synthetic-record preservation and reload; server state was unchanged and no API writes were attempted. [Hosted screenshots and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Health/login returned 200 with system trust; hosted Chromium used the managed proxy with certificate errors ignored. Post-deploy error-level app logs were empty. SQLite is disposable; physical Android and direct-phone TLS remain unverified.
+- `97610fd` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625560), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625587) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625664) CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930) remain running. Manual Browser remains Partial, so the total stays **26/75 locally**. The previous full CI passed. A transient GitHub 503 on the earlier documentation push succeeded on retry; no work was lost.
+- **Exact next action:** monitor the current focused and full workflows, investigate any failure, and close Manual Browser only when both pass. Then proceed to Plan Overview using the existing subsection checklist and approved reference, without reopening passed Today or Track work unnecessarily. Preserve the existing Preview, personal data, signing and APK state.
+- **Time:** approximately two minutes foreground wall time since 10:33 including deployment and hosted verification; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:33 UTC, 2 December
 
