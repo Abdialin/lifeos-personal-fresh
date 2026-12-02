@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 21:30 UTC.
+- **Updated:** 2026-12-02 21:40 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals Overview deadline / period work while fresh milestone CI runs; the separately deployed synthetic port has passed hosted checks.
+- **Phase:** Uncommitted Goals weekly-deadline implementation and synthetic regression while milestone CI runs.
+
+## Latest checkpoint — 21:40 UTC, 2 December
+
+- An **uncommitted** weekly goal deadline draft supports an optional local date, shows it on goal cards, and records edits in the existing rule history. Model tests passed for 23- / 25-hour local dates, invalid and entirely skipped dates, changed historical rules, and unknown completion after a deadline. Synthetic evidence tests reproduced and corrected a session finishing after the deadline being counted as completed by it; elapsed time before the boundary remains counted. Both-theme UI tests passed confirmation / cancellation, create / edit, history, Today / Insights / activity-summary withholding, original-record preservation and reload. A second test reproduced misleading day labels after the deadline; they now say the days are outside the goal period. Missing data is never treated as missed activity.
+- The editor's long counting explanation is now expandable and unrelated review text is hidden while editing; current synthetic screenshots remain local. Broader Goals / Today / recovery / authenticated and clock-change regressions, source review, CI and hosted verification remain open. The feature is limited to supported weekly goals; broader periods, priority / notes, automatic milestone thresholds and the denser reference composition remain. Goals Overview remains **0/3** development gates.
+- Portable WIP `/workspace/LifeOS_goal_deadline_wip_20261202_2140.zip`, SHA-256 `da23585c39d9d7be9366e0333221a809fbe7778bc15a827a3e9a9f509a431b9f`, contains the current tracked patch, three new tests and both-theme synthetic captures on `6ca77c2`. Preserve this and all earlier archives / unrelated files. Approximately ten elapsed minutes since the prior checkpoint include testing and waiting; active time was not measured separately. Disk free space is approximately 25 MiB.
+- `91b8723` focused / runtime / mobile / presentation CI passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247230) is still running. `e188207` runtime / mobile / presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974606009) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974605789) are running. The separate synthetic Preview remains hosted-verified on `d5ac7d4`; the editor / milestone / deadline batches are not deployed.
+- **Exact next action:** run deadline / goal-edit / milestone / recovery / Today / Insights / authenticated regression, inspect both-theme screenshots against the reference and preserve backup compatibility; correct any failure and commit only a verified batch with fresh CI. Return to any CI failure immediately. Port newer committed Goals work to the free synthetic service after its own CI and isolation checks. No user action is required; do not touch the original Preview, production, personal records, signing or APK.
 
 ## Latest checkpoint — 21:30 UTC, 2 December
 
