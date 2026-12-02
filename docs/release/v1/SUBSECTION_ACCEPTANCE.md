@@ -1,4 +1,4 @@
-**Current checkpoint, 2026-12-02 01:06 UTC:** Review's Visual development gate is Passed under the illustrative-reference standard after direct dark/light reference review. Its Function and Browser gates remain Partial: the reference's “Review & Close Day” action is not implemented and its behavior is undefined. The [criterion-level checklist](REVIEW_GATE_CHECKLIST.md) records tested behavior and the pending clarification. Today has **13/15** development gates; Android and user acceptance remain separate. The full GitHub browser workflow on `8e2bb16` passed.
+**Current checkpoint, 2026-12-02 01:49 UTC:** The user-selected reversible reviewed-day marker and its guarded persistence, recovery and synchronization passed local synthetic model and browser tests. Review's Visual, Function and Browser gates are Passed; [criterion-level evidence](REVIEW_GATE_CHECKLIST.md) and [dark](../../design/today/current/v1-review-marker-dark.png) / [light](../../design/today/current/v1-review-marker-light.png) captures document it. Today has **15/15 development gates**, with current-commit GitHub workflows and hosted deployment still pending. Android and user acceptance are separate and remain Not started. Earlier dated checkpoints below describe historical states.
 
 **Current checkpoint, 2026-12-02 01:03 UTC:** The [full GitHub browser workflow on `8e2bb16`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189414) passed. Earlier failed workflows remain recorded as failures. Today remains 12/15 development gates; Review assessment is in progress, and Android/user acceptance are separate.
 
@@ -277,7 +277,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Today · Overview | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](OVERVIEW_GATE_CHECKLIST.md) |
 | Today · Timeline | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](TIMELINE_GATE_CHECKLIST.md) |
 | Today · Agenda | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](AGENDA_GATE_CHECKLIST.md) |
-| Today · Review | Passed | Partial | Partial | Not started | Not started | [Checklist and open decision](REVIEW_GATE_CHECKLIST.md) |
+| Today · Review | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](REVIEW_GATE_CHECKLIST.md); current-commit CI pending |
 | Today · Activity details and gap entry | Passed | Passed | Passed | Not started | Not started | [Details and reference](#today) |
 | Track · Live and concurrent activities | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
 | Track · Focus | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |

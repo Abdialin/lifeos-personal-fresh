@@ -70,6 +70,9 @@ jobs:
       - run: TODAY_DAILY_SUMMARY_CAPTURE=1 TODAY_DAILY_SUMMARY_LEGIBILITY_CAPTURE=1 TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
       - run: node tests/today-daily-review-precision.cjs
       - run: node tests/today-daily-review-model.cjs
+      - run: node tests/today-review-marker-model.cjs
+      - run: TODAY_REVIEW_MARKER_CAPTURE=1 node tests/today-review-marker.cjs
+      - run: node tests/today-review-marker-sync.cjs
       - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
       - run: TODAY_PLAN_IDENTITY_CAPTURE=1 node tests/today-plan-confirmation-identity.cjs
@@ -389,6 +392,7 @@ jobs:
             docs/design/today/current/v1-comparison-daily-summary-metric-legibility.png
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-action-priority-*.png
+            docs/design/today/current/v1-review-marker-*.png
             docs/design/today/current/v1-review-primary-*.png
             docs/design/today/current/v1-review-saved-focus-*.png
             docs/design/today/current/v1-comparison-review-saved-focus.png

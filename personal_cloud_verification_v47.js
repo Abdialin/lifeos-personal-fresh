@@ -107,7 +107,7 @@ async function check(){
   if(!parity.same){
    verdict.level='different';
    verdict.label='Some saved LifeOS data differ from PostgreSQL';
-   verdict.detail='The read-only comparison found differences in '+[...new Set(parity.differences.map(d=>d.section))].join(', ')+'. Do not overwrite either device. Export a recovery backup and review both copies.';
+   verdict.detail='The read-only comparison found differences in '+[...new Set(parity.differences.map(d=>d.section==='dailyReviewEventsV1'?'day review history':d.section))].join(', ')+'. Do not overwrite either device. Export a recovery backup and review both copies.';
   }
   checkedAt=new Date().toLocaleString();
   renderResult({status:endStatus,backend:storage.backend,revision:remote.revision,

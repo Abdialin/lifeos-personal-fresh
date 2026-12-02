@@ -130,6 +130,9 @@ jobs:
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-daily-review-precision.cjs
       - run: node tests/today-daily-review-model.cjs
+      - run: node tests/today-review-marker-model.cjs
+      - run: TODAY_REVIEW_MARKER_CAPTURE=1 node tests/today-review-marker.cjs
+      - run: node tests/today-review-marker-sync.cjs
       - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
       - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
       - run: TODAY_PLAN_IDENTITY_CAPTURE=1 node tests/today-plan-confirmation-identity.cjs
@@ -180,6 +183,7 @@ jobs:
         with:
           name: today-review-focused-screenshots
           path: |
+            docs/design/today/current/v1-review-marker-*.png
             docs/design/today/current/v1-overview-first-view-*.png
             docs/design/today/current/v1-overview-reference-batch-*.png
             docs/design/today/current/v1-comparison-overview-reference-batch.png

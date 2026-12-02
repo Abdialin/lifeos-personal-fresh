@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:41 UTC.
+- **Updated:** 2026-12-02 01:49 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
-- **Current section / subsection:** Today · Review; visual gate passed. The user selected a reversible day-reviewed marker, and a separate synthetic Preview is live and browser-tested.
-- **Phase:** Review and test the uncommitted reversible review marker with guarded storage, recovery and sync; the current synthetic Preview is live on the preceding application revision.
+- **Current section / subsection:** Today · Review; all three development gates now have local visual, functional and browser evidence. Current-commit CI and hosted deployment are separate pending checks.
+- **Phase:** Commit the locally verified reviewed-day marker, push to the isolated verification branch and monitor CI. The live synthetic Preview is still on the preceding application revision.
+
+## Latest checkpoint — 01:49 UTC, 2 December
+
+- The selected reversible day-reviewed marker passed local synthetic model, browser, reload, dark/light, short viewport, recovery merge, local authenticated SQLite sync and remote-conflict tests. Active timers and activity records remain unchanged; ambiguous, stale or uncertain states refuse a write. [Review checklist](release/v1/REVIEW_GATE_CHECKLIST.md) · [dark](design/today/current/v1-review-marker-dark.png) · [light](design/today/current/v1-review-marker-light.png). The three new tests are added to the focused and full browser workflows; their new GitHub runs have not yet occurred.
+- All **15/15 Today development gates** are locally Passed, including Review's last two gates. This is not native Android or user acceptance, a current-commit CI result, or an entire V1 release. The broad local Review, recovery, Track timer, six-section navigation and sync regressions passed. `test_stage70_persistence.cjs`, `test_cloud_parity_v210.cjs`, `test_conflict_plan_v212.cjs` and `test_pending_queue_recovery_v244.cjs` passed from the repository root; an initial command used an incorrect `tests/` path and ran no assertion. One browser launch was refused by the default sandbox; the permitted browser configuration passed.
+- **Exact next action:** review and commit the explicit marker source/tests/docs, push the verification branch and record workflow links. Once locally verified changes are safely ported to the demo-only branch, deploy that separate free service deliberately; its disposable synthetic server data can reset. Do not push `today-a-plus-rebuild` or alter the existing Preview. While CI runs, move to Track Live only after recording the reason, and return to Today if CI finds a regression.
+- **Time:** review-marker implementation spans the earlier recorded work plus roughly 8 minutes of current foreground wall time since the 01:41 checkpoint, including browser and tool waits; active execution is not separately instrumented. Do not extrapolate this into a whole-V1 estimate. User intervention is not presently required.
 
 ## Latest checkpoint — 01:41 UTC, 2 December
 
