@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:07 UTC.
+- **Updated:** 2026-12-02 06:16 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`3a06940af7820824b2470e755200ff8042b8f23e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3a06940af7820824b2470e755200ff8042b8f23e), with its own CI running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Fix the failed past-activity recovery regression, preserve read-only recovery access and rerun affected verification.
+- **Phase:** Commit the locally verified recovery-copy correction; run fresh CI and port the fix to the isolated synthetic Preview.
+
+## Latest checkpoint — 06:16 UTC, 2 December
+
+- The unchanged `today-past-checkpoint-uncertain.cjs` that failed [full CI on `3a06940`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) now passes locally against the uncommitted correction. New tests confirm a validated divergent checkpoint is labeled as a read-only recovery copy, both originals survive export/reload, and an unverified or changed checkpoint is withheld. The source also requires a conflict discovered after loading to be revalidated on reload before presenting a recovery copy. The recovered copy cannot be edited or deleted. The light-theme empty-History panel is also corrected.
+- The affected synthetic History timer, recovery, empty, period and detail tests; uncertain-save, legacy-mirror, reviewed-recovery, routine-approval and concurrent-sync tests; category / Insights / distraction tests; and Track live and six-section responsive / contrast checks passed locally. Static asset routes, syntax, workflow YAML and patch whitespace passed. [Reference comparison and remaining differences](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md). The correction is not yet committed or on Preview; the earlier failed workflow remains a failure.
+- **Recovery:** `/workspace/LifeOS_track_recovery_followup_wip_20261202_0613.zip`, SHA-256 `091a5ccc6ecc777fb1c53d5cc7f36dc9239843b8d0456ce50959784bda6e013b`, contains source, workflows, tests and synthetic captures on base `03f45a2`; it predates later documentation/capture additions. The original workspace and earlier archives remain intact.
+- **Exact next action:** review and commit the explicit source, tests, workflows and synthetic screenshots to the isolated verification branch; monitor fresh GitHub workflows. Port the validated source to the demo-only branch, run isolation and recovery tests, then redeploy and verify only the separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com). Test a real divergent-copy fixture there without server writes. No user intervention or APK build is required. Today remains **14/15**, overall **20/75** until the committed correction's full verification; History gates remain Partial.
+- **Time:** approximately nine minutes foreground wall time since 06:07, including the affected browser tests and source review; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:07 UTC, 2 December
 
