@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:10 UTC.
+- **Updated:** 2026-12-02 19:14 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals synthetic deployment building; local checks passed. Fresh CI dispatches were accepted but run records have not appeared yet; all Goals gates remain open.
+- **Phase:** Goals synthetic deployment live; hosted reload diagnostic running. Fresh CI dispatches were accepted but run records have not appeared; all Goals gates remain open.
+
+## Latest checkpoint — 19:14 UTC, 2 December
+
+- The separate free synthetic Preview is live on demo-only `6ddd367`, deploy `dep-dc86q5qfngtc73ck32j0`, carrying Goals application `144b70a`. Health / login returned 200 using the system trust store, and error-level app logs were empty. The first hosted Goals check completed dark-theme interactions and captures but **timed out waiting for the browser `load` event after reload**; it navigated to the Goals URL, but reload / light-theme / unchanged-server assertions did not complete. This is a failure, not a hosted pass. Diagnostic `/workspace/lifeos-hosted-goals-reload-diagnostic-20261202-1913.cjs` is running with the original assertions and records pending requests and app readiness on timeout.
+- All five requested GitHub workflow dispatches returned successfully, but neither GitHub's CLI nor connector has exposed new `144b70a` run records. Reading repository Actions permissions returned HTTP 403 for the connected integration, so configuration / quota cannot be established from that endpoint. The cause of missing run records is unknown; do not repeatedly dispatch or claim CI passed. Earlier Improve `f9c0118` focused / full CI passed and remains valid for that revision.
+- **Exact next action:** collect the hosted reload diagnostic; diagnose any pending request or app failure, retain full reload / data-preservation assertions, and fix or rerun with an evidence-supported readiness condition. Continue seeking the five `144b70a` workflow records and document the precise blocker if they remain unavailable. Then continue Goals lifecycle / deadlines / milestones with a verified checkpoint strategy. No personal records, original Preview, signing, APK or paid resources were touched. No user intervention is yet required.
 
 ## Latest checkpoint — 19:10 UTC, 2 December
 
