@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:52 UTC.
+- **Updated:** 2026-12-02 07:04 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
 - **Phase:** Verify the reproduced timer-transition correction and the coherent Log again / manual-category batch.
+
+## Latest checkpoint — 07:04 UTC, 2 December
+
+- The [full GitHub browser workflow on `341a385`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) **passed**, including the unchanged previously failed past-save recovery test. Today activity details / gap entry Browser is restored on that committed revision: Today **15/15** development gates and **20/75** overall. The separate [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) failed the independently reproduced Live → History timer transition; Track Live Browser stays Partial until a new commit and CI verify its local fix. Native Android and user acceptance remain separate.
+- In the uncommitted History batch, Log again preserves the original, reuses explicit classifications and requires fresh times. A new manual clock-change test reproduced ambiguous retrospective times being silently interpreted. The local correction requires an explicit first/second occurrence, rejects nonexistent local times and preserves exact instants; synthetic Stockholm and New York cases, both themes, passed with reload and original-record preservation. An outdated warning after choosing occurrences was also corrected; affected gap / recovery / authenticated regressions are running or being rerun. These are local changes, not yet committed or deployed.
+- **Recovery:** `/workspace/LifeOS_track_log_again_timer_wip_20261202_0704.zip`, SHA-256 `c2dd86792ab4d17832bc6df2db91fbc824f4e5d556d83702f1098dbfc2cfc20f`, contains the current uncommitted source, workflows, tests and synthetic captures on base `867950f`; it predates later changes. The original workspace and prior archives remain intact.
+- **Exact next action:** collect the running combined tests; rerun the two clock-change tests after the warning update, review the shared manual save, timer and cache changes, then commit the coherent batch and monitor its fresh CI. Port and locally verify the demo-only branch before updating the free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com). Do not touch personal data, the existing Preview or Android signing; no APK or user intervention is required.
+- **Time:** approximately twelve minutes foreground wall time since 06:52, including manual clock-change reproduction and test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:52 UTC, 2 December
 

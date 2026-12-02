@@ -8,7 +8,7 @@ At 05:43 UTC a new synthetic test confirmed that a recovery-blocked workspace wa
 
 At 06:07 UTC the [full GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) failed an unchanged past-save recovery test: the guard hid a valid divergent recovery copy after reload. A follow-up shows a clearly provisional read-only copy while retaining both originals; its new recovery-copy test, the unchanged failed test, legacy-mirror preservation, concurrent-sync and affected Track / Today / Insights regressions passed locally. It hides the copy immediately if its checkpoint changes. A reproduced light-theme empty-state defect was also corrected and tested. The correction is committed as `341a385` and its [synthetic deployment](SYNTHETIC_HOSTED_VERIFICATION.md) passed hosted recovery-copy checks; its fresh CI is running and the earlier workflow remains failed.
 
-At 06:32 UTC the [focused GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) failed the Live → History timer-visibility assertion. Its cause is under investigation; the new Log again work is uncommitted and paused. Do not infer that the earlier timer checks passed on this revision.
+At 06:32 UTC the [focused GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) failed the Live → History timer-visibility assertion. A same-task synthetic reproduction found a stale hidden class; the local correction and strengthened test passed but remain uncommitted. The [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) passed separately. Log again and manual clock-change work are also uncommitted; fresh CI is required.
 
 ## Visual implementation — Partial
 
