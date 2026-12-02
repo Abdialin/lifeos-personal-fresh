@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:45 UTC.
+- **Updated:** 2026-12-02 15:59 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`4c92aa4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4c92aa4bd8df94731e5975f9130ab2bc2f24895a); its CI is running.
 - **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 15:59 UTC, 2 December
+
+- The Compare unplaced-plan safety correction is committed as [`4c92aa4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4c92aa4bd8df94731e5975f9130ab2bc2f24895a); its runtime / mobile / presentation CI passed and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46918423712) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46918423757) are running. The synthetic Preview remains hosted-verified on `981823a`, predating this correction.
+- While waiting for Tasks CI, the **uncommitted** Compare visual batch removed the duplicate heading, restored the correct heading when switching Plan tabs, enlarged period controls, fixed low-contrast light-mode advanced comparison and replaced an empty chart with a concise truthful state. Populated / empty synthetic captures in both themes, an evidence-backed four-series fixture, 320 / 393px control and disclosure tests passed locally. The targeted regression in `/workspace/LifeOS_compare_final_local_20261202.log` is still running; no new gate is claimed yet. The original test initially had an ambiguous summary selector; its direct-child selector was corrected and the full test passed.
+- Recovery archive `/workspace/LifeOS_compare_visual_wip_20261202_155857.zip`, SHA-256 `5dabfe457a7faee6079319a4281973e1954aaf88c0d5e33dd30a78048bf18a68`, verified on base `4c92aa4bd8df94731e5975f9130ab2bc2f24895a`; includes the source patch, synthetic test and all current Compare screenshots. Preserve unrelated untracked files. Local disk has approximately 8 MiB free before this archive; avoid deleting or overwriting existing work and monitor space.
+- Tasks Visual / Function remain Passed locally and its hosted check passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) CI still runs. Return immediately on any result or failure.
+- **Exact next action:** collect the final Compare regression, compare final dark / light and empty captures with the reference, update the checklist, and commit only the verified visual batch. Monitor disk and CI; preserve original Preview, production, personal data, signing and APK.
 
 ## Latest checkpoint — 15:45 UTC, 2 December
 
