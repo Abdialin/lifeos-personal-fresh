@@ -73,6 +73,13 @@ function commitmentReviewFingerprint(plan){
 }
 function commitmentConfirmationState(plan,now=Date.now()){
  const audit=Array.isArray(plan?.planOutcomeAuditV1)?plan.planOutcomeAuditV1:[],last=audit.at(-1);
+ // A partial outcome carries no quantity or recorded time. It applies only
+ // to the same unlinked occurrence the user explicitly reviewed.
+ if(last?.action==='commitment-partial'){
+  const fingerprint=commitmentReviewFingerprint(plan),routineTag=plan.idealProposalId!=null&&(typeof plan.idealProposalId!=='string'||!!plan.idealProposalId.trim());
+  return plan.status==='planned'&&plan.sessionId==null&&!routineTag&&typeof plan.id==='string'&&!!plan.id.trim()&&Number.isFinite(plan.startAt)&&Number.isFinite(plan.endAt)&&plan.endAt>plan.startAt&&Number.isFinite(last.at)&&Number.isFinite(now)&&last.at>=plan.endAt&&last.at<=now&&last.previousStatus==='planned'&&typeof last.reviewedFingerprint==='string'&&!!fingerprint&&last.reviewedFingerprint===fingerprint?'partial':'stale';
+ }
+ if(last?.action==='commitment-partial-reopen')return null;
  if(last?.action!=='commitment-confirm')return last?.action==='commitment-reopen'?(plan.status==='planned'?null:'stale'):audit.some(entry=>entry?.action==='commitment-confirm')?'stale':null;
  const fingerprint=commitmentReviewFingerprint(plan);
  const priorAllowed=last.previousStatus==='planned'||last.previousStatus==='completed'&&audit.at(-2)?.action==='commitment-confirm';

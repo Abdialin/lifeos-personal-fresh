@@ -1673,7 +1673,7 @@ window.lifeosTrackOpenTodayItem=function(kind,key,at){
  const a=planned?x.startAt:x.a,b=planned?x.endAt:x.b;
  const source=workspace.sessions,original=planned?planSource:Array.isArray(source)?source.find(z=>z&&sameTodayId(z.id,x.id)):null;
  const status=String(planned?(x.status||'planned'):(x.status||'finished'));
- const statusLabel=planned&&(x.routineConfirmation==='stale'||x.manualConfirmation==='stale')?'Confirmation needs review':planned&&x.manualConfirmation==='confirmed'?'Completed · manually confirmed':status.charAt(0).toUpperCase()+status.slice(1);
+ const statusLabel=planned&&(x.routineConfirmation==='stale'||x.manualConfirmation==='stale')?'Confirmation needs review':planned&&x.manualConfirmation==='partial'?'Partially complete · amount unknown':planned&&x.manualConfirmation==='confirmed'?'Completed · manually confirmed':status.charAt(0).toUpperCase()+status.slice(1);
  const category=planned?(original?(window.lifeosActivityClassification?.(original)?.group||'Other / review'):'Unavailable'):x.category;
  const evidence=!planned&&original?todayActivityEvidence(original,workspace):{plannedMs:null,focus:null};
  const locked=!planned&&original&&(original.seedBatch||['development-starter','assumed-demo'].includes(original.source));

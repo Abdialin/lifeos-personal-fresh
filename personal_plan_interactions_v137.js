@@ -27,6 +27,9 @@ function modal(){
   if(!action)return;
   if(action==='start')startPlan();
   if(action==='skip')skipPlan();
+  if(action==='confirm-complete')confirmPlanOutcome(true);
+  if(action==='confirm-partial')confirmPlanOutcome('partial');
+  if(action==='undo-partial')confirmPlanOutcome('undo-partial');
   if(action==='track')goTrack();
   if(action==='schedule')alternatePlan();
   if(action==='details')showOriginal();
@@ -61,7 +64,8 @@ function show(kind,id,trigger){
  $('v137ActivityModal').removeAttribute('aria-describedby');
  activeRevision=JSON.stringify(item);
  const start=+item.startAt,end=item.endAt==null?NaN:+item.endAt;
- const status=kind==='plan'?(item.status?String(item.status).charAt(0).toUpperCase()+String(item.status).slice(1):'Saved'):(item.status==='finished'?'Finished':item.status==='running'?'Running':item.status==='paused'?'Paused':'Recorded');
+ const manual=kind==='plan'?(()=>{try{return window.LifeOSUnifiedAnalytics?.commitmentConfirmationState?.(item,Date.now())??null}catch(_){return 'stale'}})():null;
+ const status=kind==='plan'?(manual==='partial'?'Partially complete':manual==='stale'?'Confirmation needs review':item.status?String(item.status).charAt(0).toUpperCase()+String(item.status).slice(1):'Saved'):(item.status==='finished'?'Finished':item.status==='running'?'Running':item.status==='paused'?'Paused':'Recorded');
  $('v137ActivityTitle').textContent=item.name||'Activity';
  $('v137ActivityEyebrow').textContent=kind==='plan'?'SCHEDULED ACTIVITY':'TRACKED ACTIVITY';
  const length=kind==='record'?mins(elapsed(item,Date.now())):Number.isFinite(end)&&Number.isFinite(start)&&end>=start?mins(end-start):'Unknown';
@@ -71,13 +75,14 @@ function show(kind,id,trigger){
  '<div class="v137-detail-line"><span>Duration</span><strong>'+esc(length)+'</strong></div>'+
  '<div class="v137-detail-line"><span>Status</span><strong>'+esc(status)+'</strong></div>'+
  (item.notes?'<div class="v137-note">'+esc(item.notes)+'</div>':'')+
- '<p class="v137-muted">'+source+'</p>';
+ '<p class="v137-muted">'+source+'</p>'+(manual==='partial'?'<p class="v137-muted">The completed and remaining amounts are unknown. No tracked time was added.</p>':'');
  const startable=kind==='plan'&&item.status==='planned'&&!item.sessionId;
  let editCheck={ok:false,message:'Plan editing is unavailable.'};if(kind==='plan'&&item.status==='planned')try{editCheck=window.lifeosCalendarPlanEditReview?.(String(item.id),activeRevision)||editCheck}catch(_){}
  let seriesCheck={ok:false,message:'Series editing is unavailable.'};if(kind==='plan'&&item.status==='planned'&&item.seriesId)try{seriesCheck=window.lifeosCalendarSeriesReview?.(String(item.id),activeRevision)||seriesCheck}catch(_){}
- $('v137ActivityActions').innerHTML=(startable?'<button class="v137-primary" type="button" data-v137-action="start">▶ Start tracking</button><div class="v137-actions-secondary"><button type="button" data-v137-action="schedule">Plan alternative</button><button type="button" data-v137-action="skip">Skip plan</button></div>':
+ $('v137ActivityActions').innerHTML=(startable?'<button class="v137-primary" type="button" data-v137-action="start">▶ Start tracking</button><div class="v137-actions-secondary"><button type="button" data-v137-action="schedule">Plan alternative</button>'+(canUndoPartial(item,kind)?'':'<button type="button" data-v137-action="skip">Skip plan</button>')+'</div>':
  kind==='record'?'<button class="v137-primary" type="button" data-v137-action="track">Review in Track →</button>':
  '<button class="v137-primary" type="button" data-v137-action="details">View original plan →</button>')+
+ (manualCandidate(item,kind)||canUndoPartial(item,kind)?'<div class="v137-outcome-actions">'+(manualCandidate(item,kind)?'<button type="button" data-v137-action="confirm-complete">Confirm completion</button>':'')+(canUndoPartial(item,kind)?'<button type="button" data-v137-action="undo-partial">Undo partial confirmation</button>':manual===null?'<button type="button" data-v137-action="confirm-partial">Mark partially complete</button>':'')+'</div>':'')+
  (kind==='plan'&&item.status==='planned'?'<button class="v137-link" type="button" data-v137-action="edit" '+(editCheck.ok?'':'disabled title="'+esc(editCheck.message)+'"')+'>Edit plan</button>':'')+
  (kind==='plan'&&item.status==='planned'&&item.seriesId?'<button class="v137-link" type="button" data-v137-action="series-edit" '+(seriesCheck.ok?'':'disabled title="'+esc(seriesCheck.message)+'"')+'>Edit future series</button>':'')+
  (kind==='plan'?'<button class="v137-link" type="button" data-v137-action="details">View full plan details</button>':'');
@@ -153,6 +158,19 @@ function refreshPlan(){
  const picker=$('scheduleDay');if(picker){picker.value=local(p.startAt);picker.dispatchEvent(new Event('change',{bubbles:true}))}
 }
 function status(s){const n=$('v137ActionStatus');if(n)n.textContent=s}
+function manualCandidate(item,kind){
+ if(kind!=='plan'||!item||typeof item.id!=='string'||!item.id.trim()||item.status!=='planned'||item.sessionId!=null||!Number.isFinite(item.startAt)||!Number.isFinite(item.endAt)||item.endAt<=item.startAt||item.endAt>Date.now()||(item.idealProposalId!=null&&(typeof item.idealProposalId!=='string'||!!item.idealProposalId.trim()))||typeof window.lifeosTodayConfirmCommitment!=='function'||typeof window.LifeOSUnifiedAnalytics?.commitmentConfirmationState!=='function')return false;
+ const sessions=read().sessions;return Array.isArray(sessions)&&!sessions.some(s=>s?.plannedId!=null&&String(s.plannedId)===item.id);
+}
+function canUndoPartial(item,kind){return kind==='plan'&&item&&typeof item.id==='string'&&!!item.id.trim()&&['planned','started','completed','finished'].includes(item.status)&&Array.isArray(item.planOutcomeAuditV1)&&item.planOutcomeAuditV1.at(-1)?.action==='commitment-partial'&&typeof window.lifeosTodayConfirmCommitment==='function'}
+async function confirmPlanOutcome(decision){
+ if(editBusy)return;const item=plan();if(!item||!(decision==='undo-partial'?canUndoPartial(item,'plan'):manualCandidate(item,'plan'))){changed();return}
+ const id=String(item.id),revision=activeRevision,buttons=[...$('v137ActivityActions').querySelectorAll('button')].map(node=>({node,disabled:node.disabled})),isCurrent=()=>activeKind==='plan'&&String(activeId)===id&&activeRevision===revision&&!$('v137ActivityModal').hidden;
+ editBusy=true;buttons.forEach(({node})=>node.disabled=true);status('Review the confirmation before saving.');
+ try{const result=await window.lifeosTodayConfirmCommitment(id,revision,decision,isCurrent);if(result?.ok){const trigger=closeFocus;show('plan',id,trigger);status(result.message);document.dispatchEvent(new Event('lifeos-v137-plan-updated'))}else status(result?.message||'Confirmation was not saved. No records changed.')}
+ catch(_){status('Confirmation is unavailable. No records changed.')}
+ finally{editBusy=false;buttons.forEach(({node,disabled})=>{if(node.isConnected)node.disabled=disabled})}
+}
 function startPlan(){
  const p=plan();if(!p){changed();return}if(p.status!=='planned'||p.sessionId){status('This plan can no longer be started.');return}
  const detail={type:'start',id:String(p.id),expected:activeRevision,result:{ok:false}};
@@ -162,6 +180,7 @@ function startPlan(){
 }
 async function skipPlan(){
  const p=plan();if(!p){changed();return}if(p.status!=='planned'||p.sessionId){status('This plan cannot be skipped from its current state.');return}
+ if(p.planOutcomeAuditV1?.at(-1)?.action==='commitment-partial'){status('Undo the partial confirmation before marking the whole plan skipped.');return}
  const button=$('v137ActivityActions')?.querySelector('[data-v137-action="skip"]');if(button?.disabled)return;
  if(typeof window.lifeosPlanSkip!=='function'){status('Skip is unavailable. No change was made.');return}
  if(button)button.disabled=true;status('Confirmation opened. No change has been made.');
