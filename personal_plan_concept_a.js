@@ -86,7 +86,7 @@ function lanes(rows){
 function taskGroups(todos,now){
  const today=key(now),groups={review:[],overdue:[],today:[],upcoming:[],anytime:[],completed:[]};
  for(const t of todos||[]){if(!t||typeof t!=='object')continue;const due=String(t.due||'').slice(0,10),validDate=/^\d{4}-\d{2}-\d{2}$/.test(due)&&key(new Date(due+'T12:00:00'))===due;
-  if(!knownTaskState(t)){groups.review.push(t);continue}if(t.done===true){groups.completed.push(t);continue}if(!validDate){groups.anytime.push(t);continue}
+  if(!knownTaskState(t)){groups.review.push(t);continue}if(t.done===true){groups.completed.push(t);if(validDate&&due===today)groups.today.push(t);continue}if(!validDate){groups.anytime.push(t);continue}
   const deadline=t.dueTime&&/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/.test(t.dueTime)?new Date(due+'T'+t.dueTime).getTime():null;
   if(due<today||(due===today&&deadline!==null&&deadline<now))groups.overdue.push(t);else if(due===today)groups.today.push(t);else groups.upcoming.push(t);
  }
@@ -281,12 +281,31 @@ function taskEditor(id,options){
  const remove=shade.querySelector('[data-task-delete]');if(remove)remove.onclick=async()=>{remove.disabled=true;try{finish(await root.lifeosPlanTaskDelete(id,expected))}finally{if(remove.isConnected&&!form.querySelector('input:disabled'))remove.disabled=false}};
  shade.querySelector('#paTaskSheetTitle').focus({preventScroll:true});return true;
 }
+function taskGroupIcon(id){
+ const shape=id==='overdue'||id==='review'?'<path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v4.5M12 17h.01"/>':id==='completed'?'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.4"/>':id==='anytime'?'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>';
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
+}
 function tasks(){
  const target=$('paTasks');if(!target)return;const w=read(),now=Date.now(),groups=taskGroups(w.todos||[],now),start=state.taskAnchor,end=shift(start,7),inWeek=(w.todos||[]).filter(t=>{const d=String(t.due||'').slice(0,10),completed=t.completedAt?+t.completedAt:null;return !sample(t)&&((d>=key(start)&&d<key(end))||(completed!==null&&completed>=start&&completed<end))}),done=inWeek.filter(t=>t.done===true).length,taskIssue=inWeek.map(taskStatusIssue).find(Boolean),pct=!taskIssue&&inWeek.length?Math.round(done/inWeek.length*100):null;
  const progress=card('<div class="pa-task-progress"><div class="pa-ring" style="--pa-pct:'+(pct||0)+'"><span>'+(pct===null?'—':pct+'%')+'</span></div><div><strong>'+(taskIssue?'Needs review':pct===null?'No tasks':done+' of '+inWeek.length+' done')+'</strong><small>Tasks due or completed this week</small></div><div class="pa-week-control"><button type="button" data-pa-task-move="-1" aria-label="Previous week">‹</button><span>Week '+fmtWeek(start)+'<small>'+labelPeriod(start,end)+'</small></span><button type="button" data-pa-task-move="1" aria-label="Next week">›</button></div></div>');
  const openStates=new Map([...target.querySelectorAll('[data-pa-task-group]')].map(x=>[x.dataset.paTaskGroup,x.open]));
- const specs=[['review','Needs review','!'],['overdue','Overdue','!'],['today','Today','▣'],['upcoming','Upcoming','▣'],['anytime','Anytime','◷'],['completed','Completed','✓']];
- const sections=specs.map(([id,name,icon])=>{const rows=groups[id];if(['anytime','review'].includes(id)&&!rows.length)return '';const body=rows.length?rows.map(t=>{const identity=taskIdentityIssue(t.id),issue=taskStatusIssue(t),disabled=issue?'disabled title="'+esc(issue)+'" ':'',editDisabled=identity?'disabled title="'+esc(identity)+'" ':'',completed=t.done===true;return '<div class="pa-task-row"><label><input type="checkbox" data-pa-task-toggle="'+esc(t.id)+'" data-pa-task-revision="'+esc(JSON.stringify(t))+'" '+(completed?'checked ':'')+disabled+'aria-label="'+(issue?'Review task: ':completed?'Mark open: ':'Complete: ')+esc(t.name)+'"></label><button type="button" class="pa-task-main'+(completed?' is-done':'')+'" data-pa-task-edit="'+esc(t.id)+'" '+editDisabled+'><strong>'+esc(t.name||'Task')+'</strong><small>'+(sample(t)?'Example · ':'')+esc(taskDate(t))+(t.dueTime?' · '+esc(t.dueTime):t.startTime?' · '+esc(t.startTime)+(t.endTime?'–'+esc(t.endTime):''):'')+(Number.isInteger(t.estimatedMinutes)&&t.estimatedMinutes>0?' · '+t.estimatedMinutes+' min':'')+' · <em class="pa-priority '+esc(t.priority||'normal')+'">'+esc(t.priority||'normal')+'</em>'+(issue?' · Needs review':'')+'</small></button><button type="button" class="pa-chevron" data-pa-task-edit="'+esc(t.id)+'" '+editDisabled+'aria-label="Edit '+esc(t.name)+'">›</button></div>'}).join(''):empty('No '+name.toLowerCase()+' tasks.');return '<details class="pa-task-group pa-'+id+'" data-pa-task-group="'+id+'" '+((openStates.has(id)?openStates.get(id):id!=='completed')?'open':'')+'><summary><span class="pa-group-icon">'+icon+'</span><strong>'+name+' ('+rows.length+')</strong><b>⌄</b></summary>'+body+'</details>'}).join('');
+ const specs=[['review','Needs review'],['overdue','Overdue'],['today','Today'],['upcoming','Upcoming'],['anytime','Anytime'],['completed','Completed']];
+ const actualToday=groups.today.filter(t=>!sample(t)),todayIssue=actualToday.map(taskStatusIssue).find(Boolean)||groups.review.some(t=>!sample(t)&&String(t.due||'').slice(0,10)===key(now)),todayDone=actualToday.filter(t=>t.done===true).length;
+ const todayProgress=todayIssue?'Needs review':actualToday.length?todayDone+' of '+actualToday.length+' done · '+Math.round(todayDone/actualToday.length*100)+'%':'';
+ const priorityLabel=value=>value==='low'?'Low':value==='normal'?'Medium':value==='high'?'High':value;
+ const sections=specs.map(([id,name])=>{
+  const rows=groups[id];if(['anytime','review'].includes(id)&&!rows.length)return '';
+  // Completed-today tasks remain in the completed count but have one set of
+  // controls, in Today. Explain that location rather than duplicating them.
+  const visible=id==='completed'?rows.filter(t=>String(t.due||'').slice(0,10)!==key(now)):rows,shownToday=rows.length-visible.length;
+  const body=visible.length?visible.map(t=>{
+   const identity=taskIdentityIssue(t.id),issue=taskStatusIssue(t),disabled=issue?'disabled title="'+esc(issue)+'" ':'',editDisabled=identity?'disabled title="'+esc(identity)+'" ':'',completed=t.done===true,priority=t.priority||'normal';
+   return '<div class="pa-task-row"><label><input type="checkbox" data-pa-task-toggle="'+esc(t.id)+'" data-pa-task-revision="'+esc(JSON.stringify(t))+'" '+(completed?'checked ':'')+disabled+'aria-label="'+(issue?'Review task: ':completed?'Mark open: ':'Complete: ')+esc(t.name)+'"></label><button type="button" class="pa-task-main'+(completed?' is-done':'')+'" data-pa-task-edit="'+esc(t.id)+'" '+editDisabled+'><strong>'+esc(t.name||'Task')+'</strong><small>'+(sample(t)?'Example · ':'')+esc(taskDate(t))+(t.dueTime?' · '+esc(t.dueTime):t.startTime?' · '+esc(t.startTime)+(t.endTime?'–'+esc(t.endTime):''):'')+(Number.isInteger(t.estimatedMinutes)&&t.estimatedMinutes>0?' · '+t.estimatedMinutes+' min':'')+' · <em class="pa-priority '+esc(priority)+'">'+esc(priorityLabel(priority))+'</em>'+(issue?' · Needs review':'')+'</small></button><button type="button" class="pa-chevron" data-pa-task-edit="'+esc(t.id)+'" '+editDisabled+'aria-label="Edit '+esc(t.name)+'">›</button></div>';
+  }).join(''):shownToday?'':empty('No '+name.toLowerCase()+' tasks.');
+  const location=shownToday?'<p class="pa-completed-location">'+shownToday+' completed '+(shownToday===1?'task is':'tasks are')+' shown in Today.</p>':'';
+  const summary=id==='today'&&(todayProgress||rows.some(sample))?'<span class="pa-group-progress">'+esc(todayProgress)+(rows.some(sample)?(todayProgress?' · ':'')+'Examples excluded':'')+'</span>':'';
+  return '<details class="pa-task-group pa-'+id+'" data-pa-task-group="'+id+'" '+((openStates.has(id)?openStates.get(id):id!=='completed')?'open':'')+'><summary><span class="pa-group-icon">'+taskGroupIcon(id)+'</span><strong>'+name+' ('+rows.length+')</strong>'+summary+'<b>⌄</b></summary>'+body+location+'</details>';
+ }).join('');
  const identityNotice=(w.todos||[]).map(taskStatusIssue).find(Boolean);
  target.innerHTML='<div class="pa-section-heading"><div><h3>Tasks</h3><p>Manage, prioritise and complete your to-dos.</p></div></div>'+progress+'<p class="pa-task-feedback" role="status">'+esc(state.taskFeedback||identityNotice||'')+'</p>'+sections;
 }

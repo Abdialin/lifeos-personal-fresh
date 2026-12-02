@@ -128,6 +128,7 @@ jobs:
       - run: node tests/plan-calendar-sticky.cjs
       - run: TASK_UNKNOWN_CAPTURE=1 node tests/task-completion-unknown.cjs
       - run: TASK_REPAIR_CAPTURE=1 node tests/task-completion-repair.cjs
+      - run: PLAN_TASKS_FIX_CAPTURE=1 node tests/plan-tasks-today-visual.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
       - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
@@ -325,6 +326,7 @@ jobs:
             docs/design/plan/current/v1-duplicate-identity-*.png
             docs/design/plan/current/v1-calendar-dst-edit-*.png
             docs/design/plan/current/v1-calendar-series-edit-*.png
+            docs/design/plan/current/v1-tasks-today-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-daily-summary-compact-*.png
             docs/design/today/current/v1-daily-summary-metric-legibility-*.png

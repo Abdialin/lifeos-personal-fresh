@@ -273,6 +273,7 @@ jobs:
       - run: PLAN_CALENDAR_VISUAL_CAPTURE=1 node tests/plan-calendar-visual.cjs
       - run: TASK_UNKNOWN_CAPTURE=1 node tests/task-completion-unknown.cjs
       - run: TASK_REPAIR_CAPTURE=1 node tests/task-completion-repair.cjs
+      - run: PLAN_TASKS_FIX_CAPTURE=1 node tests/plan-tasks-today-visual.cjs
       - run: node tests/plan-concept-a-model.cjs
       - run: node tests/plan-legacy-task-placement.cjs
       - run: PLAN_CAPTURE=1 node tests/plan-concept-a.cjs
@@ -693,6 +694,7 @@ jobs:
             docs/design/plan/current/v1-calendar-sticky-*.png
             docs/design/plan/current/v1-calendar-dst-*.png
             docs/design/plan/current/v1-calendar-series-edit-*.png
+            docs/design/plan/current/v1-tasks-today-*.png
             docs/design/plan/current/v1-skip-*.png
             docs/design/plan/current/v1-series-consent-*.png
             docs/design/plan/current/v1-reminder-*.png

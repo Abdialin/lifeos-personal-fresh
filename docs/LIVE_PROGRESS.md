@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:21 UTC.
+- **Updated:** 2026-12-02 14:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar full-browser CI pending; complete the focused Tasks batch while waiting and return on the workflow result.
+
+## Latest checkpoint — 14:22 UTC, 2 December
+
+- Calendar application `57839ca` is hosted-verified on the separate free synthetic service `2cb387b`; focused / runtime / mobile / presentation CI passed. Its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) is still running. Calendar Visual / Function pass; Browser remains Partial on this revision, with 32/75 development gates on their respective revisions. Return immediately on a Calendar workflow result.
+- The coherent Tasks grouping / readability batch passed its focused synthetic both-theme, mobile, truthful-count and reload test. The unchanged identity test and affected task editor, status repair, Plan, recovery and disposable-server tests passed after fixing the duplicate-control failure; the final saved-priority display guard passed the focused test. [Checklist and screenshots](release/v1/PLAN_TASKS_GATE_CHECKLIST.md). Task recurrence, broader acceptance, fresh CI and hosted verification remain open; no Tasks gate has passed.
+- **Exact next action:** commit the reviewed Tasks source / test / screenshots and add its focused test to CI, then monitor its new workflows and the earlier Calendar full workflow. Port to the disposable synthetic service only after the relevant checks and verify it there. Keep the original Preview, production, personal records, signing and APK unchanged; preserve unrelated untracked files.
 
 ## Latest checkpoint — 14:21 UTC, 2 December
 
