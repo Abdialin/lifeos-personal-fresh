@@ -1154,7 +1154,7 @@ function trackingStartBaseline(){
  if(typeof same!=='function'||typeof compare!=='function')throw Error('Recovery verification is unavailable. No activity started.');
  if(outboxCorrupt||atomicBlocked||legacyMirrorBlocked||canonicalRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)throw Error('Recovery needs review. No activity started.');
  const canonical=localStorage.getItem(ATOMIC_KEY),mirror=localStorage.getItem(KEY);
- if(canonical!==null||mirror!==null)return todayRoutineBaseline(same,compare,true);
+ if(canonical!==null||mirror!==null)return todayRoutineBaseline(same,compare,true,true);
  const empty=Object.entries(data).every(([key,value])=>key==='version'?value===1:value==null||Array.isArray(value)&&value.length===0||value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===0);
  const rawOutbox=localStorage.getItem(OUTBOX_KEY),rawMeta=localStorage.getItem(SYNC_META_KEY);
  if(!empty||syncBusy||outbox.length||syncMeta.dirty||syncMeta.revision!==null||rawOutbox!==null&&!same(JSON.parse(rawOutbox),outbox)||rawMeta!==null&&!same(JSON.parse(rawMeta),syncMeta))throw Error('Saved workspace or synchronization needs review. No activity started.');
@@ -1245,7 +1245,7 @@ function trackingTimerActionBaseline(){
  const validator=window.LifeOSPersistenceValidatorV70;
  try{
   if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function')throw Error('Recovery verification is unavailable. No timer changes were saved.');
-  todayRoutineBaseline(validator.same,validator.compareRecords,true);
+  todayRoutineBaseline(validator.same,validator.compareRecords,true,true);
   return true;
  }catch(error){
   lifeosLastSaveFailure=String(error?.message||'Saved copies need recovery review. No timer changes were saved.');
@@ -1408,7 +1408,7 @@ function switchSession(id,proposedName){
  if(!clean||clean.length>80)return {ok:false,message:'Enter an activity name (1–80 characters).'};
  const validator=window.LifeOSPersistenceValidatorV70;
  if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function')return {ok:false,message:'Recovery verification is unavailable. No activities were changed.'};
- try{todayRoutineBaseline(validator.same,validator.compareRecords,true)}catch(error){return {ok:false,message:String(error?.message||'Saved copies need recovery review. No activities were changed.')}}
+ try{todayRoutineBaseline(validator.same,validator.compareRecords,true,true)}catch(error){return {ok:false,message:String(error?.message||'Saved copies need recovery review. No activities were changed.')}}
  try{
   if(!window.LifeOSLiveTrackingV2?.switchActivity)return {ok:false,message:'Switching module is unavailable.'};
   const ok=trackingCommit(()=>LifeOSLiveTrackingV2.switchActivity(data,old.id,clean,now(),uid()));
@@ -1469,7 +1469,7 @@ async function saveEdit(){
  // confirmation dialog above can yield to another tab or a sync update.
  const validator=window.LifeOSPersistenceValidatorV70;
  if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function')return editFailure('Recovery verification is unavailable. No changes were saved.');
- try{todayRoutineBaseline(validator.same,validator.compareRecords,true)}catch(error){return editFailure(String(error?.message||'Saved copies need recovery review. No changes were saved.'))}
+ try{todayRoutineBaseline(validator.same,validator.compareRecords,true,true)}catch(error){return editFailure(String(error?.message||'Saved copies need recovery review. No changes were saved.'))}
  // A finished activity with one segment can be shortened or moved freely.
  // Preserve its raw timestamps unless the user changed the displayed value.
  const saved=trackingCommit(()=>{
@@ -1626,7 +1626,7 @@ function routineCanonicalMatches(raw,same){
   return !!record?.workspace&&typeof record.workspace==='object'&&!Array.isArray(record.workspace)&&recoveryWorkspacesMatch(data,record.workspace)&&same(outbox,record.journal)&&same(syncMeta,{revision,dirty});
  }catch(_){return false}
 }
-function todayRoutineBaseline(same,compare,allowExistingIdentifierIssues=false){
+function todayRoutineBaseline(same,compare,allowExistingIdentifierIssues=false,allowInFlight=false){
  if(outboxCorrupt||atomicBlocked||legacyMirrorBlocked||canonicalRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)throw Error('Recovery needs review. No records changed.');
  const self=compare(data,data);if(!self?.ok&&!(allowExistingIdentifierIssues&&routineIdentifierIssues(self)))throw Error('Some activity or plan identifiers need recovery review. No records changed.');
  const values=[ATOMIC_KEY,KEY,OUTBOX_KEY,SYNC_META_KEY].map(key=>localStorage.getItem(key));
@@ -1640,7 +1640,10 @@ function todayRoutineBaseline(same,compare,allowExistingIdentifierIssues=false){
   if(!saved||typeof saved!=='object'||Array.isArray(saved)||Object.keys(saved).some(key=>!same(data[key],saved[key]))||!sameRaw(values[2],outbox)||!sameRaw(values[3],syncMeta))changed('The saved workspace changed or needs recovery review. No records changed.');
   for(const key of Object.keys(data))if(!Object.prototype.hasOwnProperty.call(saved,key)){const value=data[key],empty=value==null||Array.isArray(value)&&!value.length||value&&typeof value==='object'&&!Array.isArray(value)&&!Object.keys(value).length;if(!empty)changed('The saved workspace needs recovery review. No records changed.')}
  }
- if(syncBusy)throw Error('Synchronization is in progress. No records changed; try again when it finishes.');
+ // Timer changes use the ordered checkpoint journal and may safely append a
+ // new snapshot during an upload. Other reviewed actions keep their original
+ // stricter rule because they compare this baseline across confirmation.
+ if(syncBusy&&!allowInFlight)throw Error('Synchronization is in progress. No records changed; try again when it finishes.');
  return JSON.stringify([values,data,outbox,syncMeta,syncReady,syncRevision,syncEpoch]);
 }
 // An unreadable ordinary plan remains available for an explicit, audited
