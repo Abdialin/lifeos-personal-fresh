@@ -49,6 +49,16 @@ function mount(){
   body[data-lifeos-view="dashboard"]:has(#todayAPlus.ap-light) .wrap>#lo86-timer #lo86-day-label{color:#405f73}
   html:has(body[data-lifeos-view="dashboard"] .wrap>#lo86-timer:not([hidden]):not(.lo86-inline-visible)){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
   body[data-lifeos-view="dashboard"] #todayAPlus :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+  /* History and Review keep the same real timer in their own sticky row so
+     its controls remain available without floating over filters or charts. */
+  html body.lo-ca-ready[data-lifeos-view="tracking"]:not(.lo-ca-modal-open):not(.lo200-modal-open):not(.lo-track-dialog-open){overflow-x:clip}
+  body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer{position:sticky;top:max(34px,env(safe-area-inset-top,0px));right:auto!important;bottom:auto;width:100%!important;max-width:none!important;margin:0 0 8px;padding:4px 8px!important;border-radius:11px}
+  body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer #lo86-name{display:block!important;max-width:none;font-size:12px}
+  html[data-lifeos-theme="light"] body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer{background:#eaf4f1;color:#183047;border-color:#a3c7c0;box-shadow:0 4px 14px #274f4a33}
+  html[data-lifeos-theme="light"] body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
+  html[data-lifeos-theme="light"] body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer :is(#lo86-status,#lo86-day-label){color:#405f73}
+  html:has(body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer:not([hidden])){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + max(34px,env(safe-area-inset-top,0px)) + 8px)}
+  body[data-lifeos-view="tracking"] #loTrackConceptA :is(#caHistory,#caReview) :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + max(34px,env(safe-area-inset-top,0px)) + 8px)}
  }
  @media(max-width:520px){#lo86-timer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
  `;document.head.append(style);
@@ -59,11 +69,14 @@ function mount(){
  // measurement so sticky controls are not placed under it when it returns.
  const measureTimerHeight=()=>{const height=Math.ceil(box.getBoundingClientRect().height);if(height>0)document.documentElement.style.setProperty('--lo86-timer-height',height+'px')};
  const header=document.querySelector('main.wrap > header.top');
- // Only Today uses the in-flow row. Keeping the original body placement on
- // other screens avoids inheriting their view-specific content-hiding rules.
+ // Today uses a row after the header; Track History and Review use a row
+ // inside their visible workspace. Other screens keep the original fallback.
  function placeTimer(){
-  const row=header&&document.body.dataset.lifeosView==='dashboard'&&root.matchMedia('(max-width:750px)').matches;
-  if(row){if(box.parentElement!==header.parentElement||box.previousElementSibling!==header)header.insertAdjacentElement('afterend',box)}
+  const mobile=root.matchMedia('(max-width:750px)').matches,view=document.body.dataset.lifeosView,track=document.getElementById('loTrackConceptA');
+  const tabs=mobile&&view==='tracking'&&['history','review'].includes(track?.dataset.caActiveTab)?track.querySelector('.ca-workspaces>.ca-tabs'):null;
+  const row=header&&mobile&&view==='dashboard';
+  if(tabs){if(box.parentElement!==tabs.parentElement||box.previousElementSibling!==tabs)tabs.insertAdjacentElement('afterend',box)}
+  else if(row){if(box.parentElement!==header.parentElement||box.previousElementSibling!==header)header.insertAdjacentElement('afterend',box)}
   else if(box.parentElement!==document.body)document.body.append(box);
  }
  placeTimer();
@@ -174,9 +187,10 @@ function mount(){
  root.addEventListener('resize',()=>{placeTimer();queueInlineVisibility()},{passive:true});
  root.visualViewport?.addEventListener('resize',queueInlineVisibility,{passive:true});
  root.visualViewport?.addEventListener('scroll',queueInlineVisibility,{passive:true});
- document.addEventListener('click',e=>{if(e.target.closest('#lifeosNavigation [data-view],#loTrackConceptA [data-ca-tab],#todayAPlus [data-ap-tab]'))queueInlineVisibility()});
+ document.addEventListener('click',e=>{if(e.target.closest('#lifeosNavigation [data-view],#loTrackConceptA [data-ca-tab],#todayAPlus [data-ap-tab]')){placeTimer();queueInlineVisibility()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
  if(root.MutationObserver)new root.MutationObserver(()=>{placeTimer();queueInlineVisibility()}).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view']});
+ if(root.MutationObserver)new root.MutationObserver(records=>{if(records.some(record=>record.target.id==='loTrackConceptA')){placeTimer();queueInlineVisibility()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-ca-active-tab']});
  root.addEventListener('pageshow',render);root.addEventListener('focus',render);
  root.setInterval(()=>{if(!document.hidden)render()},1000);render();
 }

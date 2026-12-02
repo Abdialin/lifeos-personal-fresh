@@ -764,12 +764,32 @@ function historyChart(records,period,window){
  const undated=records.filter(r=>!historyDate(r.dateKey)).length;
  return html+'<small class="ca-history-chart-note">'+(groupedEarlier?'Earlier '+unit+'s grouped · ':'')+'Recorded duration, including concurrent time.'+(undated?' '+undated+' undated '+(undated===1?'entry':'entries')+' excluded from chart.':'')+'</small></div>';
 }
+function historyWorkspace(){
+ // A blocked recovery or an unverified save is not an empty history. Keep
+ // presentation read-only until the existing recovery flow can verify it.
+ if(window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)return null;
+ try{
+  if(typeof window.lifeosReadOnlyWorkspace!=='function')return null;
+  const workspace=window.lifeosReadOnlyWorkspace();
+  return workspace&&Array.isArray(workspace.sessions)?workspace:null;
+ }catch(_){return null}
+}
+function renderHistoryUnavailable(target,review){
+ const signature='activity-history-unavailable';
+ if(target.dataset.caSignature!==signature){
+  target.innerHTML='<div class="ca-section-head"><span class="ca-section-icon">'+(review?'▥':'▣')+'</span><div><h2>'+(review?'Review & Insights':'Activity History')+'</h2></div></div>'+
+   '<div class="ca-panel ca-history-unavailable" data-ca-history-unavailable role="status"><strong>Activity history unavailable</strong><p>Saved activity data could not be verified. Totals and activity details are unavailable. If a recovery warning is shown, use its recovery export and keep your existing app data.</p></div>';
+  target.dataset.caSignature=signature;
+ }
+ if(review)state.lastReview=Date.now();else{state.history=[];state.lastHistory=Date.now()}
+}
 function renderHistory(){
  if(!shell)return;
- if(state.tab==='history')updateHistorySource();
  const target=$('caHistory');if(!target)return;
+ const workspace=historyWorkspace();if(!workspace){renderHistoryUnavailable(target,false);return}
+ if(state.tab==='history')updateHistorySource();
  state.history=readHistory();
- const range=historyWindow(state.historyPeriod),workspace=window.lifeosReadOnlyWorkspace?.();
+ const range=historyWindow(state.historyPeriod);
  const originals=new Map((workspace?.sessions||[]).map(s=>[String(s.id),s]));
  for(const item of state.history)item.category=window.lifeosActivityClassification?.(originals.get(String(item.id))||{name:item.name})?.group||'Other / review';
  const periodItems=state.history.filter(x=>state.historyPeriod==='all'||(x.dateKey&&x.dateKey>=localKey(range.start)&&x.dateKey<localKey(range.limit)));
@@ -880,10 +900,11 @@ function readOverview(){
 function renderReview(){
  if(!shell)return;
  const target=$('caReview');if(!target)return;
+ const workspace=historyWorkspace();if(!workspace){renderHistoryUnavailable(target,true);return}
  const stats=readOverview();
  const today=window.lifeosTodayAPlusSnapshot?.().metrics;
  const records=readHistory().filter(x=>matchesPeriod(x,state.reviewPeriod));
- const workspace=window.lifeosReadOnlyWorkspace?.(),originals=new Map((workspace?.sessions||[]).map(s=>[String(s.id),s]));
+ const originals=new Map(workspace.sessions.map(s=>[String(s.id),s]));
  for(const record of records)record.category=window.lifeosActivityClassification?.(originals.get(String(record.id))||{name:record.name})?.group||'Other / review';
  const at=Date.now(),begin=new Date(at);begin.setHours(0,0,0,0);
  if(state.reviewPeriod==='week')begin.setDate(begin.getDate()-(begin.getDay()+6)%7);
@@ -1110,8 +1131,9 @@ function updateRealFocusScreen(){
 }
 function refresh(){
  if(state.tab==='live')renderLive();
- if(state.tab==='history'&&Date.now()-state.lastHistory>8000)renderHistory();
- if(state.tab==='review'&&Date.now()-state.lastReview>8000)renderReview();
+ const recoveryBlocked=window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified;
+ if(state.tab==='history'&&((recoveryBlocked&&!$('caHistory')?.querySelector('[data-ca-history-unavailable]'))||Date.now()-state.lastHistory>8000))renderHistory();
+ if(state.tab==='review'&&((recoveryBlocked&&!$('caReview')?.querySelector('[data-ca-history-unavailable]'))||Date.now()-state.lastReview>8000))renderReview();
  updateActiveActivityScreen();
  updateRealFocusScreen();
 }
