@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:02 UTC.
+- **Updated:** 2026-12-02 11:09 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
-- **Current section / subsection:** Track · Manual entry and distractions, with Plan · Overview discovery while Track CI runs.
-- **Phase:** Hosted Track verification passed; inspect existing Plan Overview evidence while waiting for the remaining Track workflows. Return to Track immediately when either result is available or on any failure.
+- **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
+- **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+
+## Latest checkpoint — 11:09 UTC, 2 December
+
+- Track Manual / distractions Browser is **Passed** on [`97610fd`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248): [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930), runtime, mobile visual, presentation and hosted synthetic checks passed. Track has **12/12 development gates** on its verified revisions; alongside Today’s earlier 15/15 this is **27/75 on those revisions**, not on the current uncommitted cross-section batch. Android and user acceptance remain separate.
+- Plan Overview remains uncommitted. A user-reviewed correction for unknown task completion now preserves previous values. A local recovery test exposed the need to protect this audit when merging older task copies; the new conflict guard and reviewed backup / reload test passed. The authenticated disposable-server check is running. Fresh final regressions and CI remain required.
+- **Recovery:** `/workspace/LifeOS_plan_overview_wip_20261202_1106.zip`, SHA-256 `e673520ef29ba89e025f3db448be3e3a2cc278a319a19f7b82af24eb55d98b73`, archive-tested; the current recovery-merge and authenticated-test changes are newer and remain in the workspace. Update the archive before any interruption.
+- **Exact next action:** collect the disposable-server task-review check; rerun the affected Today / Plan / recovery / navigation tests on the final source, review and commit the coherent batch, run fresh CI, then update only the separate synthetic Preview. Do not modify personal data, the original Preview, signing or build an APK.
+- **Time:** about seven minutes elapsed since 11:02, including review, recovery-safety implementation and tests; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:02 UTC, 2 December
 
