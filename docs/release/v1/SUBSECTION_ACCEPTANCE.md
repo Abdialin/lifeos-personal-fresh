@@ -316,7 +316,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Track · History, review and activity details | Passed | Passed | Passed | Not started | Not started | [History checklist](TRACK_HISTORY_GATE_CHECKLIST.md): `b0fdc03` focused/full CI and hosted synthetic checks passed; later shared-entry changes need their own verification |
 | Track · Manual entry and distractions | Passed | Passed | Passed | Not started | Not started | [Checklist](TRACK_MANUAL_GATE_CHECKLIST.md): `97610fd` focused / full CI and hosted synthetic checks passed; native and user acceptance remain separate |
 | Plan · Overview | Passed | Passed | Partial | Not started | Not started | [Overview checklist](PLAN_OVERVIEW_GATE_CHECKLIST.md): visual / function passed locally; current CI and hosted verification remain open |
-| Plan · Calendar | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
+| Plan · Calendar | Partial | Partial | Partial | Not started | Not started | [Calendar checklist](PLAN_CALENDAR_GATE_CHECKLIST.md): reference review begun; unplaceable-plan totals need correction |
 | Plan · Tasks | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
 | Plan · Compare | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
 | Plan · Improve | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |

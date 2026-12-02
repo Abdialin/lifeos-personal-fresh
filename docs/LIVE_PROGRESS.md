@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:35 UTC.
+- **Updated:** 2026-12-02 11:37 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar reference discovery only while waiting.
 - **Phase:** Plan Overview CI after hosted verification. Inspect Calendar references and existing evidence only while those workflows run; return immediately on a result or failure.
+
+## Latest checkpoint — 11:37 UTC, 2 December
+
+- While Overview CI runs, Calendar discovery compared its reference and current browser capture and established a [criterion-level checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md). A read-only synthetic browser probe reproduced an unplaced-time inconsistency: Overview withholds a planned total while Calendar presents a definite partial number and no warning. No saved data changed. Calendar remains Partial across all development gates.
+- **Exact next action:** monitor the corrected [Overview focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46872432686) and original [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618); return immediately on either result or failure. While waiting, prepare a coherent Calendar fix and regression using the existing unplaced-plan review flow. Keep the illustrative full-day / scrolling differences visible in the checklist. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately two minutes elapsed since 11:35 for reference / test inspection and the synthetic probe; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:35 UTC, 2 December
 
