@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:24 UTC.
+- **Updated:** 2026-12-02 11:29 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
 - **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+
+## Latest checkpoint — 11:29 UTC, 2 December
+
+- Plan Overview’s local high-volume test passed with 96 synthetic tasks, 14 mutually overlapping plans and 10 concurrent sessions, in both themes and reduced viewports. It checks raw unique / summed durations, 91 actual conflicts, 64 unresolved deadlines, reachability and the full Tasks handoff. [Dark](design/plan/current/v1-overview-high-volume-dark.png) · [light](design/plan/current/v1-overview-high-volume-light.png). Its test and future CI entries are included with this checkpoint; the existing `db699f8` workflows do not include this later test.
+- The synthetic port passed isolation, Plan / task-status, Track Multiple and disposable authenticated-server checks. Its first empty-state test failed because the demo seeded its default examples; an explicit empty synthetic fixture retained all original assertions and passed on rerun. The port is [`48cf4c4e21a6c9c0f4064f491dd2bc80e2557e44`](https://github.com/Abdialin/lifeos-personal-fresh/commit/48cf4c4e21a6c9c0f4064f491dd2bc80e2557e44). The existing free service’s deployment `dep-dc801k7lk1mc7382cebg` is building. The service remains separate, synthetic-only and disposable; do not use personal records.
+- Application CI on `db699f8`: runtime and presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540434), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540428) remain in progress. The Plan Overview Browser gate is Partial until current CI and hosted checks pass.
+- **Exact next action:** observe the synthetic deployment, then run the prepared hosted Overview and reviewed-task checks with synthetic browser records and blocked server writes. Monitor current CI and investigate failures immediately. Record hosted evidence and continue the next subsection only while current CI is pending, returning to its results. No original Preview, personal data, signing or APK build is involved.
+- **Time:** approximately five minutes elapsed since 11:24 for the port tests, corrected fixture, high-volume test and deployment; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:24 UTC, 2 December
 

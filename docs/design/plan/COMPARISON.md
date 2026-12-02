@@ -4,6 +4,8 @@ The [dark](current/v1-duplicate-identity-dark.png) and [light](current/v1-duplic
 
 Plan Overview’s 2 December batch was compared directly with the [release reference](../release-v1/03_Plan/Overview.png): [current dark](current/v1-overview-gate-final-dark.png), [current light](current/v1-overview-gate-final-light.png), and [scrolled summary](current/v1-overview-gate-final-bottom.png). Its visual and functional development gates passed locally under the user’s illustrative-target standard; browser CI and hosted verification remain open. The accessible [daily values table](current/v1-overview-values-known-light.png) adds a disclosure and a short scroll at 393 × 780. The reference’s percentages and trend arrows are omitted when unsupported; labels, icons and proportions differ. Android appearance and user acceptance are not established. [Checklist and tests](../../release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md).
 
+A crowded synthetic Overview was also checked with 96 tasks, 14 overlapping plans and 10 concurrent recorded sessions: [dark](current/v1-overview-high-volume-dark.png) · [light](current/v1-overview-high-volume-light.png). Its compact cards and Tasks handoff remain usable at tested browser sizes; more scrolling is necessary for longer names.
+
 The original images below were supplied by the user on 26 November 2026; their values are illustrations. Delivered captures use realistic synthetic records at 393×780 in an intercepted local browser. They do not show the user's history or establish Samsung/WebView behavior.
 
 | Subsection | Approved reference | Delivered dark browser capture | Delivered light browser capture |
