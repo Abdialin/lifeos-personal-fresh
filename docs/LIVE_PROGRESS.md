@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:16 UTC.
+- **Updated:** 2026-12-02 02:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Today · Timeline, investigating a current-head GitHub browser failure. Track Live is paused with its uncommitted work preserved.
 - **Phase:** Reproduce the Timeline accessibility timeout on an isolated exact-commit worktree; diagnose before modifying assertions or resuming Track.
+
+## Latest checkpoint — 02:20 UTC, 2 December
+
+- Exact application `f390da4` passed five instrumented Timeline accessibility runs locally on Playwright 1.65.2 / Chromium 159, and three further instrumented runs with GitHub's exact Node 22.23.5 as well. The same unchanged assertions passed on both GitHub's focused run and the earlier full run through that step, but failed once in the `f390da4` full run. The version difference alone is therefore not an established cause. The failed result remains recorded; Timeline Browser stays Partial.
+- A single focused [GitHub runner diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46794007211) is being run on isolated branch `codex/timeline-scroll-diagnostic-20261202` commit `836a087`, based on `f390da4`. It repeats the original test with the same assertions and logs item geometry, scroll position and node connection if scrolling times out. This branch is not used by either Preview service and does not build Android. The original Timeline test and application source are unchanged by the diagnostic.
+- **Exact next action:** inspect that focused runner result and its failure geometry if reproduced; check the still-running earlier full workflow. Fix only the demonstrated cause, then run appropriate regression and full CI. Preserve the Track WIP noted below and return to it once the Today failure is resolved. User intervention is not required.
 
 ## Latest checkpoint — 02:16 UTC, 2 December
 
