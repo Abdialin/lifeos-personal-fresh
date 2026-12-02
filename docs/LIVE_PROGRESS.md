@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:31 UTC.
+- **Updated:** 2026-12-02 07:46 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`0e30281ebab206af34d5753d63efc4af85024526`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e30281ebab206af34d5753d63efc4af85024526), with fresh CI running. The recovery correction `341a385` passed full CI but its focused timer test failed; the new batch includes the locally verified timer correction.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Verify Track History chart readability and monitor the committed batch CI.
+- **Phase:** Publish the locally verified History chart batch, then verify it on the isolated synthetic service; inspect the remaining functional requirements.
+
+## Latest checkpoint — 07:46 UTC, 2 December
+
+- The Track History chart batch and its regression evidence are included with this checkpoint. All affected local tests passed, including dense week / month / year / all / custom charts in both themes and 320–768 browser pixels, keyboard/touch access to every value, records unchanged, recovery, identity, details, category consistency and six-section responsiveness. Its screenshot comparison supports **History Visual Passed locally**; Function is Partial because tag filtering and plan coverage still need a supported data model and definition, and Browser is Partial pending fresh CI and hosted checks. Today is **15/15** on earlier verified evidence; the matrix is **21/75 locally**. Android and user approval are separate.
+- Application `0e30281` now has four passed workflows, including [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344), which exercised the prior failed timer transition. Its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) remains running; return immediately to diagnose a failure. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) still runs demo-only `36bbb06`; chart changes are not yet deployed.
+- **Exact next action:** push the reviewed chart batch and monitor its new CI; port its source to the demo-only branch while preserving isolation, run targeted synthetic tests, then deploy only that free service and verify chart usability and unchanged server state. Inspect the existing activity and plan schemas to determine how the remaining tag and coverage requirements can be implemented without guessing or altering personal data. No user intervention, production data, Android signing or APK build is needed.
+- **Recovery:** `/workspace/LifeOS_track_history_chart_wip_20261202_0731.zip`, SHA-256 `cfb9c3c336a50b3cae0b1ee86859dec7bcda131a8eac3ac93826069e88df2585`, retains the source and synthetic test batch before this commit. The original checkout and earlier archives remain untouched.
+- **Time:** approximately 15 minutes foreground wall time since 07:31, including the consolidated regression batch and reference review; active execution is not separately instrumented.
 
 ## Latest checkpoint — 07:31 UTC, 2 December
 
