@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:25 UTC.
+- **Updated:** 2026-12-02 15:31 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`4a89187`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4a891873cfb954b168a0ecad8e7ceb57a46cc8ff); its CI is running.
 - **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
-- **Phase:** Tasks visual gate passed locally; correct task reminders and finish functional / browser verification.
+- **Phase:** Tasks visual and functional gates passed locally; commit the current-status label and complete browser verification.
+
+## Latest checkpoint — 15:31 UTC, 2 December
+
+- **Tasks Visual and Function pass locally:** the [checklist](release/v1/PLAN_TASKS_GATE_CHECKLIST.md) now maps grouping / counts, editor / deletion, reminder, recurrence, unknown identity, recovery and persistence to actual local tests. The selected-week summary now visibly says **Current status**; a late-completed synthetic task reproduced the prior ambiguity, and both-theme 320 / 393px checks and updated populated screenshots passed. Browser remains Partial pending the latest revision’s CI and hosted check. Today 15/15, Track 12/12, Plan Overview 3/3, Calendar 3/3 and Tasks 2/3 total **35/75 development gates on respective revisions**. Android and user acceptance remain separate.
+- The label / test / screenshots are **uncommitted** at this checkpoint. Recovery archive `/workspace/LifeOS_task_week_status_wip_20261202_153122.zip`, SHA-256 `d3fd09e8c89d8673fc649fd68f287bad6b0c1d57b27c3a3c6b3798c4a53520eb`, tested on base `c21bc00`, preserves the tracked patch and new regression. Preserve unrelated untracked files.
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live / hosted-verified on `5c3903a` and predates this label clarification. `4a89187` runtime / mobile visual / presentation CI passed; focused / full remain running. Synthetic storage is disposable; native Android and direct-phone TLS are unverified.
+- **Exact next action:** commit the reviewed label / test / screenshot / checklist batch, push and monitor its CI. Narrowly port the label to the demo branch, verify isolation and hosted behavior, then complete the Tasks Browser assessment. Return to any active workflow failure. Preserve original Preview, production, personal data, signing and APK.
 
 ## Latest checkpoint — 15:25 UTC, 2 December
 
