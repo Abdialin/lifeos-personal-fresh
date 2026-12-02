@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:18 UTC.
+- **Updated:** 2026-12-02 18:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118), with fresh CI running.
-- **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** hosted synthetic verification and fresh CI for Improve; visual and function gates passed locally.
+- **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview read-only preparation while workflows run. Return to Improve on CI completion or failure.
+- **Phase:** Improve hosted synthetic verification passed; fresh CI running. Goals Overview preparation only while waiting.
+
+## Latest checkpoint — 18:20 UTC, 2 December
+
+- The hosted synthetic service `0a2955c` passed both-theme recovery suggestion, contradictory-link / malformed-segment disclosure, explicit-consent cancellation, 320 × 480 / 393 × 780 reachability and reload. Browser API writes were blocked and none attempted; synthetic server state and the running activity were unchanged. System-trust health / login returned 200 and error-level app logs were empty. [Hosted screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Direct-phone TLS and Android remain unverified; SQLite is disposable.
+- Improve remains **2/3 development gates**, with its Browser gate awaiting fresh [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074755) / [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074960) CI on `f9c0118`; runtime, mobile and presentation passed. Overall **41/75 development gates** pass on respective revisions. Native and user gates remain separate.
+- **Why Goals is being inspected:** while the two Improve workflows run, read the Goals Overview reference, existing acceptance requirements and active implementation to prepare its next coherent batch. Do not treat this as completion or abandon Improve. **Return immediately** when either workflow fails or both finish; diagnose failures before proceeding. No user intervention is currently needed.
+- **Exact next action:** collect the pending CI result, complete / correct Improve's browser gate as appropriate, and only then continue the Goals Overview implementation. Preserve all existing data, worktrees, recovery archives, signing and the original Preview; do not build an APK or provision storage.
 
 ## Latest checkpoint — 18:18 UTC, 2 December
 
