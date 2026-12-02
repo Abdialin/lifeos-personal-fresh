@@ -186,6 +186,7 @@ jobs:
       - run: TRACK_HISTORY_TAGS_CAPTURE=1 node tests/track-history-tags.cjs
       - run: TRACK_HISTORY_COVERAGE_CAPTURE=1 node tests/track-history-plan-coverage.cjs
       - run: TRACK_MANUAL_DST_CAPTURE=1 node tests/track-manual-clock-change.cjs
+      - run: TRACK_MANUAL_DURATION_CAPTURE=1 node tests/track-manual-duration.cjs
       - run: TRACK_ACTIVE_DETAIL_CAPTURE=1 node tests/track-live-details.cjs
       - run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
       - run: node tests/track-live-edit-safety.cjs
@@ -227,6 +228,7 @@ jobs:
             docs/design/track/current/v1-history-tags-*.png
             docs/design/track/current/v1-history-plan-overlap-*.png
             docs/design/track/current/v1-manual-clock-change-*.png
+            docs/design/track/current/v1-manual-duration-*.png
             docs/design/today/current/v1-overview-first-view-*.png
             docs/design/today/current/v1-overview-reference-batch-*.png
             docs/design/today/current/v1-comparison-overview-reference-batch.png

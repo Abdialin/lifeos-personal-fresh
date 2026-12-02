@@ -98,6 +98,18 @@ function gapInputTime(id){
  const original=Number(input.dataset.gapExact),originalChoice=options.find(value=>new Date(value).getTimezoneOffset()===new Date(original).getTimezoneOffset());
  return Number.isFinite(original)&&originalChoice!==undefined?original+selected-originalChoice:NaN;
 }
+function updateManualPastDuration(){
+ const output=dialog?.dataset.caContext==='track-past'?dialogBody?.querySelector('[data-ca-manual-duration]'):null;
+ if(!output)return;
+ const startInput=$('caPastStart'),endInput=$('caPastEnd');
+ if(!startInput?.value||!endInput?.value){output.textContent='Choose start and finish';return}
+ if(missingGapOccurrence()){output.textContent='Choose each time occurrence';return}
+ const start=gapInputTime('caPastStart'),end=gapInputTime('caPastEnd');
+ if(!Number.isFinite(start)||!Number.isFinite(end)){output.textContent='Choose valid local times';return}
+ if(end<=start){output.textContent='Finish must follow start';return}
+ if(end>Date.now()){output.textContent='Finish must be in the past';return}
+ const duration=end-start;output.textContent=(duration%1000?'≈':'')+exactDuration(duration);
+}
 // Move is limited to a finished, uninterrupted record. Complex pause histories
 // stay in the existing detailed editor rather than being flattened or guessed.
 function movableTodayRecord(record){
@@ -436,7 +448,7 @@ function build(){
  dialog.addEventListener('focusin',event=>{if(event.target.id==='caTodayCategory')revealTodayCategorySave()});
  dialog.addEventListener('input',event=>{
   if(syncGapTime(event.target))return;
-  if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();return}
+  if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();updateManualPastDuration();return}
   if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
   if(event.target.id==='caExpectedMinutes'){updateTimerSave();return}
   if(event.target.id==='caDistractionTrigger'){updateDistractionSave();return}
@@ -453,8 +465,8 @@ function build(){
  });
  dialog.addEventListener('change',event=>{
   if(syncGapTime(event.target))return;
-  if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();return}
-  if(dialog.dataset.caContext==='track-past'&&['caGapStartOccurrence','caGapEndOccurrence'].includes(event.target.id)){clearOccurrenceError();return}
+  if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();updateManualPastDuration();return}
+  if(dialog.dataset.caContext==='track-past'&&['caGapStartOccurrence','caGapEndOccurrence'].includes(event.target.id)){clearOccurrenceError();updateManualPastDuration();return}
   if(event.target.id==='caFocusActivity'){const custom=$('caFocusCustomActivity');if(custom)custom.hidden=event.target.value!=='__focus_custom__';dialogBody.querySelectorAll('[data-ca-focus-preset]').forEach(button=>button.setAttribute('aria-pressed',String(event.target.value==='__focus_'+button.dataset.caFocusPreset+'__')));return}
   if(event.target.id==='caFocusDuration'){const custom=$('caFocusCustomDuration');if(custom)custom.hidden=event.target.value!=='custom';return}
   if(event.target.id==='caFocusCycles'){const auto=$('caFocusAutoBreak'),group=$('caFocusBreakOptions');if(auto){auto.disabled=Number(event.target.value)<2;if(auto.disabled)auto.checked=false}if(group)group.hidden=!auto?.checked;return}
@@ -1425,6 +1437,7 @@ window.lifeosTrackOpenGap=function(gap){
  if(!dialog)build();
  if(!dialog||!window.lifeosTodayAPlusGapValid?.(gap,gap.a,gap.b))return false;
  sheet('past');selectedGap={a:gap.a,b:gap.b};
+ $('caPastDuration')?.remove();
  const manualEndHead=dialogBody.querySelector('.ca-past-end-head'),manualEndLabel=manualEndHead?.querySelector('label');
  if(manualEndHead&&manualEndLabel)manualEndHead.replaceWith(manualEndLabel);
  $('caPastPrecisionStatus')?.remove();
@@ -1715,8 +1728,9 @@ function sheet(type,id,dayKey){
    '<label class="ca-form-label" for="caPastName">Activity name</label><input id="caPastName" maxlength="80" class="ca-input" placeholder="e.g. Studying, travelling, prayer" required>'
    +'<label class="ca-form-label" for="caPastStart">Started</label><input id="caPastStart" type="datetime-local" step="60" class="ca-input" required>'
    +'<div class="ca-past-end-head"><label class="ca-form-label" for="caPastEnd">Finished</label><button type="button" class="ca-past-precision" data-ca-manual-precision aria-pressed="false">Use precise times</button></div><input id="caPastEnd" type="datetime-local" step="60" class="ca-input" required><p id="caPastPrecisionStatus" class="ca-inline-error" role="status"></p>'
+   +'<div id="caPastDuration" class="ca-past-duration"><span>Duration</span><strong data-ca-manual-duration role="status">Choose start and finish</strong></div>'
    +'<label class="ca-form-label" for="caPastCategory">Category (optional)</label><select id="caPastCategory" class="ca-input"><option value="">Automatic / review</option>'+activityCategories().map(category=>'<option value="'+htmlEscape(category)+'">'+htmlEscape(category)+'</option>').join('')+'</select>'
-   +'<label class="ca-form-label" for="caPastNotes">Notes (optional)</label><textarea id="caPastNotes" rows="3" class="ca-input ca-edit-textarea" placeholder="Any relevant details"></textarea>'
+   +'<label class="ca-form-label" for="caPastNotes">Notes (optional)</label><textarea id="caPastNotes" rows="2" class="ca-input ca-edit-textarea" placeholder="Any relevant details"></textarea>'
    +'<p class="ca-editor-footnote">Only past times can be saved. Activities may overlap; overlapping time is not unique time.</p>'
    +'<p id="caPastError" class="ca-inline-error" role="alert" aria-live="polite"></p>'
    +'<button type="button" class="ca-sheet-primary" data-ca-save-past>Save past activity</button>');
@@ -2252,7 +2266,7 @@ async function handleDialogClick(event){
  if(manualPrecision){
   const inputs=[$('caPastStart'),$('caPastEnd')],precise=manualPrecision.getAttribute('aria-pressed')==='true',status=$('caPastPrecisionStatus');
   if(precise&&inputs.some(input=>input?.value&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::00(?:\.000)?)?$/.test(input.value))){if(status)status.textContent='Change both times to whole minutes before switching.';return}
-  inputs.forEach(input=>{if(input)input.step=precise?'60':'0.001'});manualPrecision.setAttribute('aria-pressed',String(!precise));manualPrecision.textContent=precise?'Use precise times':'Use minute times';if(status)status.textContent='';return;
+  inputs.forEach(input=>{if(input)input.step=precise?'60':'0.001'});manualPrecision.setAttribute('aria-pressed',String(!precise));manualPrecision.textContent=precise?'Use precise times':'Use minute times';if(status)status.textContent='';updateManualPastDuration();return;
  }
  const logAgain=event.target.closest('[data-ca-log-again]');
  if(logAgain){
@@ -2363,6 +2377,7 @@ async function handleDialogClick(event){
   if(day){for(let p=day;p;p=p.parentElement?.closest('details'))p.open=true;day.scrollIntoView({block:'center',behavior:'smooth'})}
   return;
  }
+ if(event.target.closest('[data-ca-past-again]')){sheet('past');return}
  const savePastButton=event.target.closest('[data-ca-save-past]');
  if(savePastButton){
   if(savePastButton.disabled)return;
@@ -2435,6 +2450,7 @@ async function handleDialogClick(event){
    const remainingLabel=g=>{const seconds=g.b-g.a<60000,showOffset=gapClockChangeDay(remainingDay);return gapClock(g.a,seconds,showOffset)+'–'+gapClock(g.b,seconds,showOffset)+(seconds?' · '+gapDuration(g.b-g.a):'')};
    dialogBody.innerHTML='<div class="ca-past-success"><span aria-hidden="true">✓</span><strong>Activity saved</strong><p>'+htmlEscape(name)+' · '+htmlEscape(gapDuration(end-start))+'</p></div>'
      +'<button type="button" class="ca-sheet-primary" data-ca-view-past="'+htmlEscape(dateKey)+'">View in History</button>'
+     +(!selectedGap?'<button type="button" class="ca-sheet-secondary" data-ca-past-again>Log another activity</button>':'')
      +(remaining.length?'<p class="ca-editor-footnote">Remaining unlogged in the selected interval: '+htmlEscape(gapDuration(remaining.reduce((n,g)=>n+g.b-g.a,0)))+'</p>'+remaining.map(g=>'<button type="button" class="ca-sheet-secondary" data-ca-gap="'+g.a+':'+g.b+'">Log remaining '+htmlEscape(remainingLabel(g))+'</button>').join(''):'')
      +'<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
   }catch(ex){

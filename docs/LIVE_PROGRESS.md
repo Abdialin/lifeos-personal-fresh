@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:38 UTC.
+- **Updated:** 2026-12-02 09:41 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa), with focused and full CI running.
 - **Current section / subsection:** Track · Manual entry and distractions; History CI remains in flight.
 - **Phase:** Begin the coherent Manual entry / distractions batch while awaiting History CI; return immediately for a History failure.
+
+## Latest checkpoint — 09:41 UTC, 2 December
+
+- The Track manual-duration batch is included with this application commit. It shows the chosen duration, reports invalid / repeated local times without guessing, keeps the existing gap form's separate summary, and offers **Log another activity** after an explicitly confirmed individual save. [Synthetic dark](design/track/current/v1-manual-duration-dark.png) · [light](design/track/current/v1-manual-duration-light.png). The supporting reference's multiple-entry mode is still open; sequential single saves are not an atomic bulk operation.
+- Local tests passed manual duration, overnight and clock-change inputs, double-click protection, successive saves and reload, original-record preservation, existing manual precision, Today gap modes / compact layout / DST / stale boundaries / uncertain checkpoints, V250 and six-section navigation. The authenticated disposable SQLite test also checked the displayed overnight duration without changing records. Static asset routes, syntax and workflow YAML passed. No Manual gate has passed yet; current CI and hosted verification are required.
+- History `b0fdc03` passed [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051) and hosted checks; its [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599066) remains running. History Browser stays Partial; **23/75 development gates locally**. Return immediately if History CI fails.
+- **Recovery:** `/workspace/LifeOS_track_manual_duration_wip_20261202_0940.zip`, SHA-256 `f5d4bc2e63be95c82b74bec59ec28b7b58c478fdef2f777090a5d655d2ef596a`, passed archive verification and preserves this batch before commit.
+- **Exact next action:** push the duration batch, run fresh CI, port and verify it on the isolated [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com). Then implement a real multiple-entry flow using existing guarded persistence with explicit review and no silent partial saves. Monitor History full CI; close its Browser gate only after it passes. No personal data, existing Preview, signing or APK build is involved.
+- **Time:** approximately three minutes foreground wall time since 09:38 including completed regressions, disposable-server test and review; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:38 UTC, 2 December
 

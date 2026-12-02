@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 09:38 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 09:41 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+Track manual duration and explicit successive individual entries passed the affected local browser, Today gap / recovery and authenticated disposable-server checks; [screenshots and remaining requirements](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md). Fresh CI and hosted verification are required, and the reference’s separate multiple-entry flow remains open. No Manual gate has passed; History full CI remains in progress.
 
 History `b0fdc03` passed [focused GitHub CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051) and hosted synthetic verification; its full workflow is still running. The next Track Manual batch adds locally tested duration feedback and explicit successive saves, while the reference’s separate multiple-entry mode remains open. The changes are uncommitted and under shared-gap regressions. [Manual checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md) · [live checkpoint](LIVE_PROGRESS.md).
 

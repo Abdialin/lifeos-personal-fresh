@@ -358,6 +358,12 @@ async function main() {
     assert.deepEqual(afterTags.sessions.filter(s=>s.id!==tagged.id),beforeTags.sessions.filter(s=>s.id!==tagged.id),'Saving a tag cannot change other activities');
     assert.deepEqual(afterTags.schedule,beforeTags.schedule);
     await page.locator('#loCADialog [data-ca-close]').last().click();
+    const beforeManualPreview=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    await page.locator('#caHistory [data-ca-sheet="past"]').click();
+    await page.locator('#caPastStart').fill('2026-11-25T23:30');await page.locator('#caPastEnd').fill('2026-11-26T00:45');
+    assert.match(await page.locator('[data-ca-manual-duration]').innerText(),/1h 15m/,'The served manual form shows its actual overnight duration');
+    await page.locator('#loCADialog [data-ca-close]').last().click();
+    assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),beforeManualPreview,'Previewing a duration cannot change any saved records');
 
     // Move the synthetic single-interval record through the real Today sheet.
     // This uses the temporary server and keeps all other records unchanged.
