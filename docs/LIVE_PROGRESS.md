@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:40 UTC.
+- **Updated:** 2026-12-02 10:46 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions, with Plan · Overview discovery while Track CI runs.
 - **Phase:** Hosted Track verification passed; inspect existing Plan Overview evidence while waiting for the remaining Track workflows. Return to Track immediately when either result is available or on any failure.
+
+## Latest checkpoint — 10:46 UTC, 2 December
+
+- Track `97610fd` [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524) has passed. Its [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930) is still running; Manual Browser remains Partial until that result, leaving **26/75 development gates locally**. Return immediately to record or diagnose the full result.
+- Plan Overview has uncommitted changes for a touch / keyboard-accessible daily workload table, a route to additional deadlines, and withholding an unknown task-completion state. Initial synthetic both-theme checks passed, as did the existing Overview and task-checkpoint / editor / identity tests. The affected Today, navigation and authenticated-server regression batch remains running. Source inspection also found that other Today and Plan Tasks views may treat an invalid truthy completion value as completed; verify and resolve that cross-section discrepancy before claiming integrated acceptance. No saved records have been changed.
+- **Recovery:** `/workspace/LifeOS_plan_overview_wip_20261202_1046.zip`, SHA-256 `70a8ec42a4f483d981214506509e6f57223b591903505a4b34e1624ffd21c290`, archive-tested with the Plan source, workflow additions, new test and synthetic captures on base `bdff366`.
+- **Exact next action:** collect the running regression batch, reproduce the unknown task-state issue across Today and Plan Tasks without altering originals, and make the smallest coherent correction needed for consistent evidence. Continue monitoring Track full CI. Then review, commit, run relevant CI and verify on the separate synthetic Preview. No personal data, existing Preview, signing or APK build is involved.
+- **Time:** approximately six minutes foreground wall time since 10:40, including the Plan implementation, initial tests and CI monitoring; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:40 UTC, 2 December
 

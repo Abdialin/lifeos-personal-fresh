@@ -10,6 +10,8 @@ Started 2 December 2026 while Track Manual / distractions' final focused and ful
 
 ## Functional completeness — Partial
 
+At 10:46 UTC an uncommitted batch adds an expandable daily workload table and a direct Tasks handoff for additional deadlines. It withholds Plan Overview task progress when the saved completion value is not Boolean. Initial both-theme synthetic tests passed; the existing Overview and task safety tests also passed, and further regressions are running. Source inspection indicates Today and Plan Tasks may still treat a truthy invalid status as completed. Reproduce and resolve that cross-section discrepancy before passing the integration gate; preserve the original saved value.
+
 - [x] Existing `plan-overview-model.cjs` and `plan-overview.cjs` cover local-day / DST week bounds, overnight and paused activities, unique and summed raw durations, explicit plan confirmation, overlapping plans, task actions, search, settings, a real new plan and Track entry, six-section navigation and reload. Unknown plan times and ambiguous identities have separate existing tests.
 - [ ] Expose the seven underlying workload values accessibly on touch and keyboard: the current chart has per-bar `title` text but its image label does not expose the values, and touch users cannot hover. Preserve raw interval calculations and distinguish recorded from planned time.
 - [ ] Ensure users can reach all important deadlines when more than the two displayed items exist, without obscuring other controls or duplicating the Tasks data model.
