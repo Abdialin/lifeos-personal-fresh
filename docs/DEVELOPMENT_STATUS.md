@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 06:25 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 06:32 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Current timer investigation:** The [focused workflow on `341a385`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) failed the Live → History timer-visibility assertion. Track Live Browser is temporarily Partial on that revision; combined with the pending Today recovery CI, the current matrix is **19/75** development gates and Today **14/15**. The cause is not yet established. Log again changes are preserved locally and paused while the timer failure is investigated.
 
 **Current regression:** The [full browser workflow on `3a06940`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) failed because the new History guard hid an inspectable, validated recovery copy after an uncertain past save and reload. Correction `341a385` passed the unchanged failed test locally; its demo-only port `d4af062` passed hosted divergent-copy and normal History checks. Today activity details / gap entry Browser remains Partial, giving **14/15 Today** and **20/75 overall** development gates pending the correction’s full GitHub workflow. The known synthetic Preview regression is corrected; personal records were not involved.
 
@@ -49,7 +51,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Today · Agenda | Implemented | ✓ / ✓ / ✓ | 100% | Native and user verification remain separate; monitor full CI and preserve recovery limitations. |
 | Today · Review | Implemented | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/REVIEW_GATE_CHECKLIST.md); `f390da4` CI passed on retry and marker is on synthetic Preview; native and user acceptance remain separate. |
 | Today · Activity details and gap entry | Implemented; recovery regression under correction | ✓ / ✓ / P | 67% | Unchanged past-save recovery test failed on `3a06940`; retest the read-only recovery-copy fix and fresh CI. |
-| Track · Live and concurrent activities | Implemented and on synthetic Preview | ✓ / ✓ / ✓ | 100% | [Active checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md): `cd3e3ff` CI and hosted synthetic checks passed. Native and user acceptance remain separate. |
+| Track · Live and concurrent activities | Implemented; timer transition under investigation | ✓ / ✓ / P | 67% | Focused CI on `341a385` failed Live → History timer visibility; earlier `cd3e3ff` evidence remains historical. |
 | Track · Focus | Implemented, committed and on synthetic Preview | ✓ / ✓ / ✓ | 100% | [Focus checklist](release/v1/TRACK_FOCUS_GATE_CHECKLIST.md): focused/full CI passed; native cycle alerts, permissions and user acceptance later. |
 | Track · History, review and details | P | P / P / P | 0% | [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md): timer obstruction, reference parity, supported plan/tag evidence and complete coverage. |
 | Track · Manual entry and distractions | P | P / P / P | 0% | Complete form, classification, rollback and browser visual checks. |

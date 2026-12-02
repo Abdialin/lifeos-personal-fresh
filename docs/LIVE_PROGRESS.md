@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:25 UTC.
+- **Updated:** 2026-12-02 06:32 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Continue the coherent Track History work, including the reference Log again action and safe category handling, while monitoring fresh CI.
+- **Phase:** Investigate the failed Track timer transition before resuming the in-progress Log again batch.
+
+## Latest checkpoint — 06:32 UTC, 2 December
+
+- The [focused workflow on `341a385`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) **failed** `track-history-timer-dock.cjs`: immediately after switching Track Live → History, the test observed the timer hidden. The [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) remains running and has passed the previously failed past-save recovery test. The timer failure is under investigation; do not dismiss it as flaky or weaken its assertion. On this revision Track Live Browser is Partial pending correction and re-verification, leaving Today **14/15** and **19/75** development gates overall. Earlier successful runs remain recorded.
+- The coherent History Log again / manual-category work is uncommitted and paused. Its first synthetic tests passed, including unchanged original activity and a new entry with explicit category; additional stale, recovery and reload coverage was added but has not completed after the latest edit. No claim of a passed new History gate is made.
+- **Recovery:** `/workspace/LifeOS_track_log_again_wip_20261202_0632.zip`, SHA-256 `beebec0bf1e69d41da66484230926b14121efc6cece00dd6ce976f732e25ba66`, contains the current Log again source, tests and synthetic captures on base `ad7d969`; no personal records or credentials. Earlier archives and the original workspace remain intact.
+- **Exact next action:** reproduce and diagnose the Live → History hidden-timer transition on the current browser runtime; correct the cause and retain or strengthen the existing assertion. Run the affected timer / navigation tests and monitor full CI. Then resume the paused Log again batch, complete its tests and commit / verify the combined coherent correction. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified `d4af062`; physical Android is unverified. No user intervention, personal-data access, existing Preview change or APK build is required.
+- **Time:** approximately seven minutes foreground wall time since 06:25, including new work and workflow investigation; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:25 UTC, 2 December
 
