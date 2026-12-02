@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:13 UTC.
+- **Updated:** 2026-12-02 04:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Live and Today · Overview, investigating a current-batch sync regression. Focus WIP is paused.
-- **Phase:** Verify the corrected in-flight sync behavior in GitHub and the separate synthetic service.
+- **Current section / subsection:** Track · Focus, while the corrected Track Live / Today sync batch runs in GitHub and the synthetic service deploys.
+- **Phase:** Resume the preserved Focus batch while monitoring the corrected deployment and CI; return to the failing subsection on any new regression.
+
+## Latest checkpoint — 04:15 UTC, 2 December
+
+- The `cd3e3ff` sync correction was ported to demo-only commit [`c8d88757916a4d13c4a8279e051f03709cb7a129`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c8d88757916a4d13c4a8279e051f03709cb7a129). The demo isolation, held-upload, unchanged concurrent-sync and divergent-copy safety tests all passed locally. Render deployment `dep-dc7pmjlg1s2s73fo8s6g` is **building**, not yet verified live. The existing Preview and production remain untouched; demo server records may reset.
+- `cd3e3ff` [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961722) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961814) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961872) and [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961780) were running at the last check. The earlier `da06cda` failure remains recorded. Today Overview and Track Live Browser remain Partial pending current CI and hosted verification.
+- **Exact next action:** verify the new synthetic deployment after Render reports it live, without writing hosted server state; record evidence. While CI and deployment run, resume the preserved Track Focus safety and setup batch and its remaining cycle/break requirements. Return immediately to Track Live / Today if the current CI or hosted checks fail. Focus WIP remains uncommitted and is not in the synthetic deployment. No user intervention is required.
+- **Time:** about two minutes of foreground wall time since 04:13 UTC, including test and tool waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 04:13 UTC, 2 December
 
