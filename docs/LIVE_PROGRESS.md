@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:50 UTC.
+- **Updated:** 2026-12-02 20:02 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Investigating a six-section tablet navigation failure from full CI; Goals lifecycle / rule-consistency batch remains uncommitted and under test.
+- **Phase:** Verifying the Goals theme / tablet navigation correction and the uncommitted lifecycle / rule-consistency batch.
+
+## Latest checkpoint — 20:02 UTC, 2 December
+
+- **Full-CI obstruction reproduced and fixed locally:** on `2b6ea5e`, tablet navigation occupied y=24–68 while the separate Goals theme control occupied y=16–60 and x=584–628; part of the My Life button lay underneath it. The center hit was font-dependent, explaining why 192 local center-hit transitions did not reproduce the CI result. A new geometry regression first reproduced the actual overlap at 768 px. The original theme button is now placed within the Goals header and restored on leaving; the old delayed header organizer respects that placement. The regression passed at 320 / 393 / 768 / 1280 widths in both themes, including after the organizer's scheduled refresh, without removing the six navigation hit checks. The existing Goals reference and synthetic banner tests also passed after the correction. Fresh CI and native Android verification remain required.
+- **Goals WIP:** pause / resume, complete / reactivate and archive / reactivate retain targets / records and require confirmation, stale checks and verified atomic saving; an uncertain save blocks further writes and exposes recovery. Local browser tests previously passed both themes, cross-section status, stale-tab and failed / uncertain-save cases. A further read-only correction withholds Today, Insights and activity comparisons when a goal's saved period or evidence cannot support a weekly comparison. The corrected saved-monthly fixture and complete affected regression suite have not yet been rerun after the latest changes; no Goals gate is passed. The earlier CI narrow-card spacing failure passed a strengthened 6 px local test, but needs fresh CI.
+- Current portable WIP `/workspace/LifeOS_goals_lifecycle_wip_20261202_2002.zip`, SHA-256 `6851b6426d5edaf55f2d9c5f312715d5ae902259d298bdcf9157fef024123e68`, preserves source / workflow patch and both new tests on source `2b6ea5e` / docs checkpoint `1d71fac`. The included screenshots predate theme relocation and are not final evidence. **Exact next action:** verify Today refreshes when the goal-evidence engine becomes available, rerun the corrected lifecycle / monthly rule and affected Goals / Today / Insights / navigation / authenticated synthetic regressions, capture current dark / light screenshots, review and commit the batch, then monitor fresh focused and full workflows. No user action is required. The separate synthetic Preview is still on `6ddd367`; no personal data, original Preview, paid resource, Android signing or APK changed.
 
 ## Latest checkpoint — 19:50 UTC, 2 December
 
