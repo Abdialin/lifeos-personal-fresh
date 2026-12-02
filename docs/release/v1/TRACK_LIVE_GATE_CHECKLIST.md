@@ -1,6 +1,6 @@
 # Track Live: development-gate checklist
 
-Updated 2026-12-02 04:00 UTC. The [full GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) failed because the timer guard refused a pause while sync was uploading. Function and Browser are provisionally Partial while this regression is corrected. Native Android and user acceptance remain separate. Review the current [live checkpoint](../../LIVE_PROGRESS.md) before resuming.
+Updated 2026-12-02 04:12 UTC. The [full `da06cda` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) failed because the timer guard refused a pause while sync was uploading. Correction `cd3e3ff` passed the original test and new held-upload / divergent-copy tests locally. Function is Passed locally again; Browser remains Partial pending current CI and hosted verification. Native Android and user acceptance remain separate. Review the current [live checkpoint](../../LIVE_PROGRESS.md) before resuming.
 
 ## Visual implementation — Passed locally
 
@@ -9,9 +9,9 @@ Updated 2026-12-02 04:00 UTC. The [full GitHub workflow](https://github.com/Abdi
 - [x] The [pause dark](../../design/track/current/v1-live-pauses-dark.png) / [light](../../design/track/current/v1-live-pauses-light.png) captures show the optional pause disclosure. Touch, both themes, 320–412-pixel widths and reduced heights are covered by focused browser tests.
 - **Documented reference differences:** the approved existing Track layout has Live / History / Review tabs and a compact sheet, rather than the reference's Today tab and scenic full-screen session image. It presents unique and total recorded time instead of the illustrative daily target; it shows a planned-duration bar only when a valid linked plan exists. The reference's separate session tabs and Extend tile are not reproduced: notes and edits use the existing editor, significant pauses use the disclosure, and timer settings / Focus remain available from Track Live. No target or schedule change is fabricated. These are intentional design and availability differences, not Android or user approval.
 
-## Functional completeness — Partial
+## Functional completeness — Passed locally
 
-- [ ] Restore live timer actions during an in-flight sync when saved copies are consistent; retain protection for divergent copies and uncertain writes.
+- [x] Restore live timer actions during an in-flight sync when saved copies are consistent; retain protection for divergent copies and uncertain writes. The original failed test and a separate held-upload regression passed locally on `cd3e3ff`.
 
 - [x] Quick and custom start, start alongside, Switch, pause / resume / break, explicit Finish confirmation, edit, category and notes use the existing tracking engine. A previously hidden Switch form is available in the Track sheet and preserves other running sessions. Failed or stale actions retain drafts and present feedback.
 - [x] Before starting, switching, editing or changing a live timer, the batch checks the existing recovery copies. Synthetic tests reproduce and guard changed compatibility copies with and without a canonical checkpoint; rejected writes retain the previous workspace, and uncertain writes pause further saves and sync. Normal edits preserve original seconds and milliseconds unless changed. Raw activity and pause records are not discarded.
@@ -21,7 +21,7 @@ Updated 2026-12-02 04:00 UTC. The [full GitHub workflow](https://github.com/Abdi
 
 - [x] Local synthetic checks passed for `track-live-switch`, `track-live-start-safety`, `track-live-controls`, `track-live-control-safety`, `track-live-edit-safety`, `track-live-details`, `track-live-plan`, `track-live-pauses`, `track-live-acceptance`, Track History details, Today finish / planned-start consent, uncertain checkpoints, concurrent sync, browser background-clock simulation and six-section responsive navigation. A disposable authenticated SQLite server also passed login, sync, reload, gap logging, themes and navigation; Today integration, Timeline accessibility and the Today/Track floating-timer regression passed locally on the current batch.
 - [ ] Obtain the focused and consolidated GitHub workflow results for this batch on the isolated verification branch. The existing successful Today workflow on `f390da4` remains valid for that revision; it does not verify newer Track code.
-- [x] The reviewed source was ported to the separate disposable synthetic service; its isolation test and [hosted verification](SYNTHETIC_HOSTED_VERIFICATION.md) passed. SQLite storage can reset and must contain synthetic data only. The earlier banner-obstruction failure and follow-up are recorded there.
+- [ ] Port and verify `cd3e3ff` on the separate disposable synthetic service. The preceding `da06cda` port's isolation test and [hosted verification](SYNTHETIC_HOSTED_VERIFICATION.md) passed before its later in-flight-sync regression was found. SQLite storage can reset and must contain synthetic data only.
 
 ## Separate release gates
 
