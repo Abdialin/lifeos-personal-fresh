@@ -1,5 +1,7 @@
 # Development status
 
+At 17:30 UTC on 2 December, Plan Improve partial commitment outcomes and audit-preserving edits [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5) passed local both-theme, data-preservation, cross-section and disposable authenticated-server tests. Fresh CI runs and the separate synthetic port are in progress; no new Improve gate or physical Android verification is claimed. [Checklist](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md) · [live checkpoint](LIVE_PROGRESS.md).
+
 At 17:20 UTC on 2 December, the intermittent `8107ce1` routine-repair viewport failure was not reproduced locally or in eight unchanged-assertion [GitHub diagnostic runs](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46932477935). Its root cause is unconfirmed and the original full run remains failed; fresh full CI is required. Improve partial outcomes are in progress, with isolated sync testing running; [live checkpoint](LIVE_PROGRESS.md).
 
 At 17:10 UTC on 2 December, the `8107ce1` [full browser workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46928253689) when a routine identity-repair control was measured partly above the viewport after resizing. Focused / runtime / mobile / presentation passed; the cause is under investigation. Earlier Compare `9fb0999` full CI passed, but later source changes require their own passing regression. Current WIP and recovery archive are documented in [live progress](LIVE_PROGRESS.md).

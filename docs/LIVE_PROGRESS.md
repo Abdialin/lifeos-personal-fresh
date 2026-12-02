@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:20 UTC.
+- **Updated:** 2026-12-02 17:30 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve partial outcomes and safe editing; disposable-server sync verification is running after the CI diagnostic.
+- **Phase:** Improve partial outcomes committed and locally verified; the isolated synthetic port is under test and fresh CI is running.
+
+## Latest checkpoint — 17:30 UTC, 2 December
+
+- Improve partial outcomes and safe audited editing are committed / pushed as [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5). Both-theme UI, stale / rejected saves, changed-plan edit / audit preservation, running-timer preservation, Today / Plan / Insights consistency, real disposable authenticated sync / undo / remote conflict, broader authenticated server and affected Calendar / recovery regressions passed locally. Sync must currently be reconnected explicitly after a reload; the offline undo stays queued. [Evidence and remaining criteria](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md). Improve remains 0/3 until its complete visual / functional / browser assessment.
+- Fresh [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407518), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407521), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407552), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407577) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407546) CI is running. The earlier `8107ce1` full run remains failed; eight unchanged-assertion diagnostic runs passed without establishing its root cause. Compare remains 3/3 on its earlier verified revision; **39/75 development gates** pass on respective revisions.
+- The narrow `78ebec5` source / test port is **uncommitted** in `/workspace/lifeos-render-synthetic-20261202` while synthetic-isolation / UI / server regressions run. Its source change hunks match the verification branch, including the demo's intentional pre-existing differences. The hosted service remains on `4a7a9ad`. Two existing routine-identity screenshots in that worktree were refreshed by the diagnostic capture; their committed originals remain in Git and the refreshed files remain unstaged and preserved. Other untracked files remain untouched.
+- **Exact next action:** collect the isolated port regressions, review / commit only its intended source and tests, verify the free service target and deploy if safe, then run a hosted synthetic partial-outcome check with API writes blocked. Monitor `78ebec5` CI and investigate any failure. Continue Improve's direct visual comparison and remaining criteria. Preserve original Preview, production, personal data, signing and APK.
 
 ## Latest checkpoint — 17:20 UTC, 2 December
 
