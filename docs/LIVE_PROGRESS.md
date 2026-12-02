@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:33 UTC.
+- **Updated:** 2026-12-02 20:37 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Investigating a Track History recovery assertion from focused CI; individual Goals editor work is preserved and uncommitted.
+- **Phase:** Publishing the strengthened Track recovery test; individual Goals editor work remains uncommitted.
+
+## Latest checkpoint — 20:37 UTC, 2 December
+
+- The `067b7b2` [focused CI failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407551) was reproduced against its exact source: while the synthetic reader threw, Track displayed “Activity history unavailable” and no metrics; after the test restored the reader, the scheduled refresh correctly displayed the saved 1h 30m. The original assertion raced that recovery. The strengthened test holds missing / throwing / invalid readers through the one-second refresh, verifies the warning, no totals or false empty state, restores the reader and verifies the saved records / unchanged storage. It passed both exact `067b7b2` source and the current WIP. [Testing details](TESTING.md). The failed run remains recorded; fresh CI is required.
+- The Goals individual editor / versioned target-history work is still uncommitted and not deployed. Its prior complete synthetic safety run passed before the final small layout / rule-field changes; a fresh run and broader regression remain necessary. WIP archive `/workspace/LifeOS_goal_editor_wip_20261202_2033.zip`, SHA-256 `0588082a6847705c927230f857042358711cecd0232ce1677c16922bcee1fac9`, preserves that work; existing untracked files remain intact. Goals remains 0/3 development gates.
+- **Exact next action:** commit only the Track test / documentation and start fresh CI without staging Goals WIP, then return to the Goals editor: rerun its final both-theme / history / stale-tab / failed-and-uncertain-save tests, inspect updated screenshots and historical views, run affected regressions, and commit only a verified batch. Monitor [full browser CI on `067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407432), still running, and correct any failure. The synthetic Preview remains on `6ddd367`; no personal data, original Preview, paid resources, Android signing or APK changed. No user action is required.
 
 ## Latest checkpoint — 20:33 UTC, 2 December
 

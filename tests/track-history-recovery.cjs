@@ -42,8 +42,19 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
       await page.evaluate(()=>{window.lifeosTrackingCheckpointUnverified=false});
      }
      for(const mode of ['missing','throws','invalid'])for(const tab of ['history','review']){
-      await page.evaluate(({mode,tab})=>{const original=window.lifeosReadOnlyWorkspace;try{window.lifeosReadOnlyWorkspace=mode==='missing'?undefined:mode==='throws'?()=>{throw Error('Synthetic reader failure')}:()=>({sessions:null});document.querySelector('[data-ca-tab="'+tab+'"]').click()}finally{window.lifeosReadOnlyWorkspace=original}},{mode,tab});
-      const panel=page.locator(tab==='history'?'#caHistory':'#caReview');assert(await panel.locator('[data-ca-history-unavailable]').isVisible(),mode+' reader must not be reported as an empty history');assert.equal(await panel.locator('.ca-history-metrics,.ca-metrics').count(),0);
+      await page.evaluate(mode=>{window.__historyRecoveryOriginalReader=window.lifeosReadOnlyWorkspace;window.lifeosReadOnlyWorkspace=mode==='missing'?undefined:mode==='throws'?()=>{throw Error('Synthetic reader failure')}:()=>({sessions:null})},mode);
+      const panel=page.locator(tab==='history'?'#caHistory':'#caReview'),notice=panel.locator('[data-ca-history-unavailable]');
+      try{
+       await page.locator('[data-ca-tab="'+tab+'"]').click();await notice.waitFor({state:'visible'});
+       for(let check=0;check<2;check++){
+        assert(await notice.isVisible(),mode+' reader must not be reported as an empty history');assert.match(await notice.innerText(),/unavailable/i);assert.match(await notice.innerText(),/recovery/i);
+        assert.equal(await panel.locator('[data-ca-history-total],.ca-history-metrics,.ca-metrics,.ca-donut,[data-ca-sheet="past"]').count(),0,'Unreadable history must not show totals or editing');
+        assert.doesNotMatch(await panel.innerText(),/No recorded sessions|No finished activity time|0 Activities/i);
+        if(check===0)await page.waitForTimeout(1100); // Exercise the one-second Track refresh while the reader remains unavailable.
+       }
+      }finally{await page.evaluate(()=>{window.lifeosReadOnlyWorkspace=window.__historyRecoveryOriginalReader;delete window.__historyRecoveryOriginalReader})}
+      await page.locator('[data-ca-tab="'+tab+'"]').click();await panel.locator(tab==='history'?'[data-ca-history-total]':'.ca-metrics').first().waitFor({state:'visible'});
+      assert.match(await panel.innerText(),/1h 30m/,'Verified records return when the reader recovers');assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-live-v1')),raw);
      }
      await page.locator('[data-ca-tab="history"]').click();await page.locator('#caHistory [data-ca-history-total]').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-live-v1')),raw);
     }else{
