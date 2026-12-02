@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 13:12 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 13:14 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Corrected Calendar CI, 2 December 13:14 UTC:** The complete [focused workflow on `4e84834`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925) passed, including the exact wider-font visual assertion that failed on `d160a22`. The failure remains recorded. The newer clock-choice `9991dc7` runtime / mobile / presentation passed; focused and full CI are still running. The synthetic service reports `7a44d5e` live and its hosted clock-choice test is running. Calendar Function / Browser remain Partial. [Live checkpoint](LIVE_PROGRESS.md).
 
 **Synthetic deployment in progress, 2 December 13:12 UTC:** Demo-only `7a44d5e` ports Calendar repeated-clock editing `9991dc7` and passed isolation, clock, editor, Today gap / unplaced-plan and disposable-server tests locally. The separate free service is building it; `d15f1bb` remains the last verified live revision. The application’s runtime, mobile visual and presentation CI passed; focused / full CI and hosted clock-choice verification are pending. Calendar Function / Browser remain Partial. [Live checkpoint](LIVE_PROGRESS.md).
 

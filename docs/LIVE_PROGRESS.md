@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:12 UTC.
+- **Updated:** 2026-12-02 13:14 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** repeated-clock editor synthetic deployment and fresh CI.
+
+## Latest checkpoint — 13:14 UTC, 2 December
+
+- The corrected compact Calendar `4e84834` [focused GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925) passed in full. The earlier `d160a22` focused font failure remains recorded; its full workflow and the later `4e84834` / `9991dc7` full workflows remain separate. `9991dc7` runtime, mobile visual and presentation passed; its focused and full workflows are still running. Calendar Function / Browser remain Partial.
+- The separate free synthetic service reports deploy `dep-dc81idd9el5s739htfo0` **live** on `7a44d5e`, porting `9991dc7`. The hosted repeated-clock interaction test is running; no pass is claimed yet. Direct system-trust health / login returned 200, and the post-deploy error-level app log query was empty. The prior `d15f1bb` hosted verification remains valid for its revision.
+- **Exact next action:** collect the hosted clock-choice / consent / reload check and record results, then continue Calendar’s linked / recurring-edit requirements while monitoring all current CI. Do not change the original Preview, personal records, production, Android signing or APK.
 
 ## Latest checkpoint — 13:12 UTC, 2 December
 
