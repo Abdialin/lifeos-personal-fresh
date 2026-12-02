@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:10 UTC.
+- **Updated:** 2026-12-02 09:16 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`64ef3cd78419cd8441ca085f3ff804f9210f92be`](https://github.com/Abdialin/lifeos-personal-fresh/commit/64ef3cd78419cd8441ca085f3ff804f9210f92be), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Complete the remaining History plan-time coverage while monitoring GitHub workflows.
+- **Phase:** Publish the locally verified History plan-overlap batch, then verify it on the isolated synthetic service.
+
+## Latest checkpoint — 09:16 UTC, 2 December
+
+- Track History’s remaining plan-time measure and its test are included with this application commit. The percentage uses unique raw intervals from selected History records against the union of elapsed current saved plans. It excludes canceled, skipped, future and marked example intervals; malformed or unverified evidence is unavailable. The display retains active days and explains that clock overlap does not prove completion and unrecorded time is unknown. [Synthetic dark](design/track/current/v1-history-plan-overlap-dark.png) · [light](design/track/current/v1-history-plan-overlap-light.png).
+- The local plan test passed overlapping plans and sessions, filters and tags, plan changes, overnight and repeated-hour pauses, unknown formats, empty periods and sub-percent boundaries in both themes. Affected History chart, tags, periods, timer, recovery, details, category, Today, navigation and shared analytics regressions passed. The authenticated disposable SQLite test checked the calculated measure from real synced synthetic records, along with tag sync, reload and unrelated-record preservation. Static assets, syntax and workflow YAML passed. History Function is **Passed locally** and Visual **Passed**; Browser remains Partial pending this commit’s GitHub and hosted verification. This gives **23/75 development gates locally**; Android and user acceptance remain separate.
+- **Recovery:** `/workspace/LifeOS_history_plan_overlap_wip_20261202_0916.zip`, SHA-256 `7d097faa88950fd0d4d98804d36c7999ed5ec1ad8063f9fdff73730498133e08`, passed archive verification and preserves this batch before commit. The original worktrees and earlier archives remain intact. The tag commit’s [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452028) is still running; its focused, runtime, mobile visual, presentation and hosted synthetic checks passed.
+- **Exact next action:** push this reviewed batch and monitor fresh CI. Port it to the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com), run synthetic isolation and History tests, then verify hosted calculation, both themes and unchanged server state. If current CI fails, return immediately. After History’s Browser gate passes, begin Track Manual entry and distractions, keeping any native Android and user-acceptance gates pending. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately six minutes foreground wall time since 09:10 including consolidated local tests, disposable-server verification and source review; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:10 UTC, 2 December
 

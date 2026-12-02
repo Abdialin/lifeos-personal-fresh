@@ -709,6 +709,48 @@ function historyTagValues(session){
  if(!Object.prototype.hasOwnProperty.call(details,'historyTagsV1'))return [];
  return typeof window.lifeosHistoryTagValues==='function'?window.lifeosHistoryTagValues(details.historyTagsV1):null;
 }
+function historyPlanOverlap(workspace,range,period,items,periodItems,identityCounts,originals){
+ const explanation='Clock overlap does not prove completion; unrecorded time remains unknown.';
+ const unavailable=reason=>({label:'—',note:reason+' '+explanation});
+ const engine=window.LifeOSUnifiedAnalytics,now=Date.now();
+ if(window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)return unavailable('Plan overlap is unavailable while saved copies need review.');
+ if(!engine?.summarize||!engine?.unplacedPlans||!engine?.sessionIntervals||!Array.isArray(workspace?.schedule))return unavailable('Saved plan data is unavailable.');
+ if(state.historyTag&&periodItems.some(item=>item.tags===null))return unavailable('Some saved tags need review before filtered plan overlap can be calculated.');
+ const example=value=>!!(value?.seedBatch||value?.assumed||value?.isExample||value?.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(value?.source)||value?.notes==='Synthetic Preview test record');
+ let excludedExamples=false;const plans=[];
+ for(const plan of workspace.schedule){
+  if(!plan||typeof plan!=='object'||Array.isArray(plan))return unavailable('Some saved plans need review.');
+  if(['cancelled','canceled','skipped','deleted'].includes(String(plan.status||'').trim().toLowerCase()))continue;
+  if(example(plan)){excludedExamples=true;continue}
+  if(!Number.isSafeInteger(Number(plan.startAt))||!Number.isSafeInteger(Number(plan.endAt)))return unavailable('Some saved plans need review.');
+  plans.push(plan);
+ }
+ try{if(engine.unplacedPlans({schedule:plans}).length)return unavailable('Some saved plans need review.')}catch(_){return unavailable('Saved plan data is unavailable.')}
+ const sessions=[],seen=new Set();
+ for(const item of items){
+  const id=String(item.id||'');if(!id||identityCounts.get(id)!==1)return unavailable('Some activity identities need review.');
+  if(seen.has(id))continue;seen.add(id);
+  const source=originals.get(id);if(!source)return unavailable('Some activity records need review.');
+  if(example(source)){excludedExamples=true;continue}
+  let parts;try{parts=engine.sessionIntervals(source,now)}catch(_){return unavailable('Some activity intervals need review.')}
+  if(!parts.length||(Array.isArray(source.segments)&&parts.length!==source.segments.length)||parts.some(part=>!Number.isSafeInteger(part.start)||!Number.isSafeInteger(part.end)||part.end<=part.start))return unavailable('Some activity intervals need review.');
+  sessions.push(source);
+ }
+ if(!plans.length)return unavailable('No elapsed scheduled time in this period.'+(excludedExamples?' Examples are excluded.':''));
+ const midnight=date=>new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();
+ const earliest=plans.reduce((value,plan)=>Math.min(value,Number(plan.startAt)),now);
+ const start=period==='all'?midnight(new Date(earliest)):midnight(range.start),end=Math.min(now,midnight(range.end));
+ // All-history ends now rather than at the ordinary day window's end.
+ const limit=period==='all'?now:end;
+ if(!Number.isFinite(start)||!Number.isFinite(limit)||limit<=start)return unavailable('No elapsed scheduled time in this period.');
+ let report;try{report=engine.summarize({sessions,schedule:plans},{start,end:limit,now})}catch(_){return unavailable('Plan overlap could not be calculated.')}
+ const scheduled=report.uniquePlannedMs,recorded=report.recordedDuringPlannedMs;
+ if(!Number.isSafeInteger(scheduled)||!Number.isSafeInteger(recorded)||scheduled<0||recorded<0||recorded>scheduled)return unavailable('Plan overlap could not be verified.');
+ if(!scheduled)return unavailable('No elapsed scheduled time in this period.');
+ const percent=100*recorded/scheduled,label=percent===0?'0%':percent>=100?'100%':percent<1?'<1%':percent>99?'>99%':Math.round(percent)+'%';
+ const format=value=>value>0&&value<1000?'<1s':value>0&&value<3600000&&value%60000?exactDuration(value):durationLabel(value);
+ return {label,note:format(recorded)+' of '+format(scheduled)+' elapsed scheduled time overlaps selected History records. Based on current saved plans. '+explanation+(excludedExamples?' Examples are excluded.':'')};
+}
 function historyDaySpan(a,b){
  const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
  return Math.max(0,Math.round((day(b)-day(a))/86400000));
@@ -835,8 +877,13 @@ function renderHistory(){
   const first=Number(originals.get(String(a.id))?.startAt)||0,second=Number(originals.get(String(b.id))?.startAt)||0;
   return direction*(day||(first-second));
  });
+ const planOverlap=historyPlanOverlap(workspace,range,state.historyPeriod,filtered,periodItems,identityCounts,originals);
  const signature=[recoveryCopy?'recovery-copy':'verified',state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyTag,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category,JSON.stringify(x.tags)].join(':')).join('|')].join('|');
- if(target.dataset.caSignature===signature){state.lastHistory=Date.now();return}
+ if(target.dataset.caSignature===signature){
+  const value=target.querySelector('[data-ca-history-plan-overlap]'),note=target.querySelector('[data-ca-history-plan-note]');
+  if(value)value.textContent=planOverlap.label;if(note)note.textContent=planOverlap.note;
+  state.lastHistory=Date.now();return
+ }
  const openDays=new Set(Array.from(target.querySelectorAll('details.ca-day[open]')).map(el=>el.dataset.caDay));
  const openWeeks=new Set(Array.from(target.querySelectorAll('details.ca-history-week[open]')).map(el=>el.dataset.caWeek));
  const openMonths=new Set(Array.from(target.querySelectorAll('details.ca-history-month[open]')).map(el=>el.dataset.caMonth));
@@ -863,7 +910,7 @@ function renderHistory(){
  const first=Array.from(dates).sort()[0],avgStart=state.historyPeriod==='all'?historyDate(first):range.start;
  const days=avgStart?historyDaySpan(avgStart,state.historyPeriod==='all'?new Date(range.today.getFullYear(),range.today.getMonth(),range.today.getDate()+1,12):range.limit):0;
  const avg=days&&!filtered.some(r=>!r.dateKey)?durationLabel(sum/days):'—';
- page+='<div class="ca-history-metrics"><div><strong data-ca-history-total>'+htmlEscape(durationLabel(sum))+'</strong><small>Recorded</small></div><div><strong data-ca-history-average>'+htmlEscape(avg)+'</strong><small>Daily average</small></div><div><strong data-ca-history-count>'+new Set(filtered.map(r=>r.id)).size+'</strong><small>Activities</small></div><div><strong data-ca-history-days>'+dates.size+'</strong><small>Active days</small></div></div>';
+ page+='<div class="ca-history-metrics"><div><strong data-ca-history-total>'+htmlEscape(durationLabel(sum))+'</strong><small>Recorded</small></div><div><strong data-ca-history-average>'+htmlEscape(avg)+'</strong><small>Daily average</small></div><div><strong data-ca-history-count>'+new Set(filtered.map(r=>r.id)).size+'</strong><small>Activities</small></div><div><strong data-ca-history-plan-overlap aria-describedby="caHistoryPlanNote">'+htmlEscape(planOverlap.label)+'</strong><small>Plan-time overlap</small></div></div>';
  page+=historyChart(filtered,state.historyPeriod,range);
  const names=Array.from(new Set(periodItems.map(x=>x.name))).sort((a,b)=>a.localeCompare(b));
  const categories=Array.from(new Set(periodItems.map(x=>x.category))).sort((a,b)=>a.localeCompare(b));
@@ -871,7 +918,7 @@ function renderHistory(){
  const tagOptions=Array.from(tags).sort((a,b)=>a[1].localeCompare(b[1])).map(([key,label])=>'<option value="'+htmlEscape(key)+'" '+(key===state.historyTag?'selected':'')+'>'+htmlEscape(label)+'</option>').join('');
  page+='<div class="ca-history-filters">'+select('activity','Filter activities',names,state.historyActivity)+select('category','Filter categories',categories,state.historyCategory)+'<label><span class="ca-visually-hidden">Filter tags</span><select data-ca-history-filter="tag" aria-label="Filter tags"><option value="">All tags</option>'+tagOptions+'</select></label><label><span class="ca-visually-hidden">Sort activities</span><select data-ca-history-filter="order" aria-label="Sort activities"><option value="newest" '+(state.historyOrder==='newest'?'selected':'')+'>Newest</option><option value="oldest" '+(state.historyOrder==='oldest'?'selected':'')+'>Oldest</option></select></label></div>';
  if(state.historyTag&&periodItems.some(item=>item.tags===null))page+='<p class="ca-history-time-note">Some saved tag data is unavailable and cannot be included in this filter.</p>';
- page+='<p class="ca-history-time-note">Summed activity time includes overlaps; it can exceed unique time.</p>';
+ page+='<p class="ca-history-time-note"><span data-ca-history-days>'+dates.size+'</span> active '+(dates.size===1?'day':'days')+' · Summed activity time includes overlaps; it can exceed unique time.<span id="caHistoryPlanNote" data-ca-history-plan-note>'+htmlEscape(planOverlap.note)+'</span></p>';
  if(!filtered.length)page+='<div class="ca-panel ca-empty">No recorded sessions match these filters.</div>';
  // Each row is a recorded day portion. It belongs to exactly one day and week.
  const dayGroups=new Map();

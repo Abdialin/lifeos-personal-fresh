@@ -340,6 +340,8 @@ async function main() {
     await nav('tracking');
     await page.locator('[data-ca-tab="history"]').click();
     await page.locator('[data-ca-period="today"]').click();
+    assert.equal(await page.locator('[data-ca-history-plan-overlap]').innerText(),'80%','History computes recorded overlap with elapsed saved plans from the isolated server');
+    assert.match(await page.locator('[data-ca-history-plan-note]').innerText(),/does not prove completion.*unrecorded time remains unknown/i);
     const todayDetails = page.locator('#caHistory details.ca-day[data-ca-day="2026-11-26"]');
     if (!(await todayDetails.evaluate(element => element.open))) await todayDetails.locator('summary').click();
     assert(await todayDetails.getByRole('button', { name: /Synthetic reading break/ }).isVisible());

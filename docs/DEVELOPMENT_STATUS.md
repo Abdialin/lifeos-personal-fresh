@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 09:10 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 09:16 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+Track History Function has passed locally: explicit tags and a clearly labeled plan-time overlap measure passed synthetic edge cases, affected regressions and authenticated disposable-server verification. History Visual is Passed and Browser is Partial pending fresh CI and hosted verification, giving **23/75 development gates locally**. Android and user acceptance remain separate. [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md) links evidence; [LIVE_PROGRESS.md](LIVE_PROGRESS.md) gives the exact next action.
 
 History tags `64ef3cd` passed [focused GitHub CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452125) and hosted synthetic verification; full CI remains running. A read-only plan-time overlap metric passes initial local interval and data-integrity checks but is uncommitted and under broader regression testing. History Function / Browser remain Partial; **22/75 development gates**. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for recovery and next action.
 

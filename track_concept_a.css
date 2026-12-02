@@ -651,6 +651,7 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
  border:1px solid #355c60;background:#102b38;color:#bdd7d5;
  font-size:11px;line-height:1.55;
 }
+#loTrackConceptA .ca-history-time-note [data-ca-history-plan-note]{display:block;margin-top:6px}
 /* In the single-month view the selector already names that month;
    keep the hierarchy but don't repeat its parent card title. */
 #loTrackConceptA #caHistory[data-ca-period="month"] .ca-history-month{
