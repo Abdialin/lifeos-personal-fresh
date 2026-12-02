@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:25 UTC.
+- **Updated:** 2026-12-02 14:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1278e55`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1278e55f8351fbcc23cda8a03fa4db8dd95ef664); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar full-browser CI and Tasks batch CI pending; inspect recurring-task requirements while waiting and return on either workflow result.
+- **Phase:** Calendar and Tasks CI pending; implement the reference’s recurring-task control with reviewed, guarded persistence.
+
+## Latest checkpoint — 14:27 UTC, 2 December
+
+- Calendar `57839ca` is hosted-verified on the separate synthetic service; its [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) remains running. Tasks grouping / readability `1278e55` is pushed; its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246473) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246804) workflows are running. Return immediately on either result or failure.
+- The supplied [Plan supporting board](design/release-v1/03_Plan/Supplementary_board.png) shows a Repeat control in task creation / details. The current task model and integrated editor have no recurring-task implementation. The next coherent Tasks requirement is a finite, explicitly reviewed series using the existing task checkpoint, with individual occurrence identity, no automatic historical changes, current-date / daylight-saving validation, no duplicate submission, cancel / stale / failure safety, recovery and cross-section tests. The UI must disclose its finite end date and any unsupported case; do not claim completion before tests and design comparison.
+- **Exact next action:** implement and test a reusable task-validation path, then an explicit preview / approval series in the existing editor and guarded task persistence. Preserve all existing task workflows. Continue monitoring both CI revisions; port the already committed Tasks batch only to the synthetic service after relevant checks. No original Preview, production, personal data, signing or APK changes.
 
 ## Latest checkpoint — 14:25 UTC, 2 December
 
