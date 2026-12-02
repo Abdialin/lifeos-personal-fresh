@@ -1,6 +1,6 @@
 # Track Focus: development-gate checklist
 
-Updated 2026-12-02 05:10 UTC. The locally verified source, synthetic tests and screenshots are committed as [`e327952`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10). Runtime, mobile visual and presentation workflows passed; the [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) workflows are running. Its demo-only port passed local isolation and Focus checks, and the [live synthetic deployment](SYNTHETIC_HOSTED_VERIFICATION.md) passed hosted Focus checks without server writes. The earlier Track Live / Today batch is `cd3e3ff`; the two sets of evidence are distinct. Native Android and user acceptance are separate gates.
+Updated 2026-12-02 05:43 UTC. The locally verified source, synthetic tests and screenshots are committed as [`e327952`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10). Runtime, mobile visual, presentation, [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) workflows all passed on this revision. Its demo-only port passed local isolation and Focus checks, and the [live synthetic deployment](SYNTHETIC_HOSTED_VERIFICATION.md) passed hosted Focus checks without server writes. The earlier Track Live / Today batch is `cd3e3ff`; the two sets of evidence are distinct. Native Android and user acceptance are separate gates.
 
 ## Visual implementation — Passed locally
 
@@ -15,12 +15,12 @@ Updated 2026-12-02 05:10 UTC. The locally verified source, synthetic tests and s
 - [x] Synthetic regressions reproduce and guard approval of an older session, changed sessions before controls, changed revisions after save, stale alarm dismissal / snooze / next cycle, invalid state, rejected saves, unverifiable saves, editing and reload. An unverifiable save blocks retries and reports uncertainty rather than claiming the previous value was retained. The Focus key remains local and the implementation does not provide atomic compare-and-swap across simultaneous browser processes; keep this limitation visible rather than treating the guarded checks as a transactional storage guarantee.
 - [x] Sound and vibration preferences use the existing alert engine; notification requests and Android settings remain explicit. LifeOS does not silently enable Do Not Disturb. Android can alert at an intermediate cycle boundary and background execution can be delayed: actual device delivery, alarms, permissions and DND are unverified and remain a native gate.
 
-## Integration and browser verification — Partial
+## Integration and browser verification — Passed
 
 - [x] Local synthetic browser checks passed for Focus setup including empty and populated workspaces, safety and stale-session races, manual / automatic cycles, edit, alarm/snooze, short screens in both themes, existing Focus controls, saved-Focus Review, Track live controls, in-flight sync, and mocked native bridge initialization. The original Python Focus alarm browser regression also passed after it exposed an open-sheet regression; the latter was corrected and the test was not weakened. Pure Focus, alert and mocked native projection tests passed. These checks are browser or mock evidence, not physical Android verification.
 - [x] Commit and push the complete batch and port it to the demo-only branch; the port passed local isolation and Focus tests.
 - [x] Verify the new deployment on the separate disposable synthetic service; its hosted Focus checks preserved synthetic activity and server state.
-- [ ] Obtain focused and full GitHub workflow results. Browser verification of later code cannot be inferred from the earlier `cd3e3ff` workflows.
+- [x] Focused and full GitHub workflows passed on `e327952`; later Track History changes require their own verification.
 
 ## Separate release gates
 

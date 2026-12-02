@@ -1,8 +1,10 @@
 # Track History, review and activity details: development-gate checklist
 
-Started 2026-12-02 while the committed Focus batch's [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) workflows run. Return immediately to Focus if either fails; assess its Browser gate when both finish. Keep the existing Track Concept A navigation, historical records, accounting and recovery mechanisms.
+Started 2026-12-02 while the committed Focus batch’s CI ran. Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) workflows have passed; Focus Browser is Passed. Keep the existing Track Concept A navigation, historical records, accounting and recovery mechanisms.
 
 At 05:35 UTC the focused Focus workflow has passed and the full workflow is still running. A new synthetic test reproduced the History filter obstruction; the local in-flow timer correction passed selected touch / theme / responsive checks before a follow-up spacing change. An affected regression batch is running. The timer, spacing and screenshots are uncommitted and no History gate has passed yet.
+
+At 05:43 UTC a new synthetic test confirmed that a recovery-blocked workspace was incorrectly shown as zero History / Review activity despite the global warning. An uncommitted correction withholds totals, detail actions and misleading empty states until data can be verified; its synthetic duplicate-ID and uncertain-save tests passed in both themes and confirmed saved bytes persist through reload. Existing recovery export is retained. The timer, recovery correction and screenshots still require consolidated regressions, review, commit and CI; no History gate has passed.
 
 ## Visual implementation — Partial
 

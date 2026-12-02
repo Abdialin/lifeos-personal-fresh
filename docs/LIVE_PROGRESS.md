@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:35 UTC.
+- **Updated:** 2026-12-02 05:43 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10), following the Track Live correction [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485).
-- **Current section / subsection:** Track · History, review and activity details, while Focus's GitHub workflows finish.
-- **Phase:** Verify the History / Review timer-dock correction during the documented Focus CI wait; return to Focus immediately when a workflow fails or its results permit gate assessment.
+- **Current section / subsection:** Track · History, review and activity details.
+- **Phase:** Verify and commit the coherent History / Review timer-dock and recovery-state correction.
+
+## Latest checkpoint — 05:43 UTC, 2 December
+
+- Focus [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) workflows passed on `e327952`, completing its Visual / Function / Browser gates. Today remains **15/15**, Track Live **3/3**, Focus **3/3**; **21/75 development gates** overall. Native Android and user acceptance remain separate. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `920496a` with disposable data.
+- History's in-flow live timer, browser-only bottom clearance and both-theme screenshots passed the affected local Track / Today / navigation regression batch. A second synthetic reproduction showed recovery-blocked History displaying zero activities. The local correction makes both History and Review show unavailable data instead; duplicate-ID and uncertain-save fixtures passed, including saved-byte preservation and reload. These source changes and screenshots remain uncommitted. No History gate has passed; consolidated recovery and browser regressions, review and CI remain.
+- **Recovery:** `/workspace/LifeOS_track_history_wip_20261202_0543.zip`, SHA-256 `5273023769ef1aec0efc8ddc412c4a47aad4339116d0fd11f6cfbfe48c4bb48f`, contains current source, tests and screenshots on base `a618716`; no credentials or personal records. Earlier archives and the original workspace are untouched.
+- **Exact next action:** add the recovery regression to CI; run affected History, recovery, Today and Track tests. Review and commit only the coherent verified batch, then run fresh CI and port it to the separate synthetic Preview without altering its safety isolation. No user intervention, APK build or existing Preview change is required.
+- **Time:** approximately eight minutes foreground wall time since 05:35, including tests and waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 05:35 UTC, 2 December
 
