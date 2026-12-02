@@ -6,4 +6,4 @@ COPY . ./
 RUN mkdir -p /data
 ENV PORT=8080 LIFEOS_DB=/data/lifeos.sqlite3
 EXPOSE 8080
-CMD ["python", "server.py"]
+CMD ["python", "scripts/run_synthetic_preview.py"]
