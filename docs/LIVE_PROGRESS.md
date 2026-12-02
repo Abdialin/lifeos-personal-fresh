@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:03 UTC.
+- **Updated:** 2026-12-02 19:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`34cbd82`](https://github.com/Abdialin/lifeos-personal-fresh/commit/34cbd82) carries the locally tested Goals Overview batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals recorded-pace batch locally tested; fresh CI is next and all Goals gates remain open.
+- **Phase:** Goals synthetic deployment building; local checks passed. Fresh CI dispatches were accepted but run records have not appeared yet; all Goals gates remain open.
+
+## Latest checkpoint — 19:10 UTC, 2 December
+
+- Goals recorded-pace application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) is committed and pushed. Its local browser / server / model tests passed; the [reference comparison](design/goals/current/v1-comparison-overview-pace-20261202.png) still has material lifecycle, deadline, milestone and density gaps. Goals remains 0/3 development gates; Plan remains 15/15 and the total is **42/75** on respective verified revisions.
+- GitHub did not expose the expected automatic workflow runs after the push. The existing focused, full browser, runtime, mobile visual and presentation workflows were explicitly dispatched against the verified branch head; the CLI accepted all five requests, but the API has not yet returned run records. Do not claim CI passed. Query the run records and investigate any failure or persistent dispatch issue.
+- Demo-only port [`6ddd367`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6ddd367) passed local Goals model / reference / banner and synthetic isolation checks. The original goal-target test initially failed its empty fixture because this demo automatically seeds a fresh browser; a temporary demo-only adapter preloaded an explicitly empty workspace while preserving every assertion, and the test then passed. Reading / overnight / DST and isolation also passed. Existing unstaged routine screenshots were preserved.
+- The separate free synthetic service is building `6ddd367` in deploy `dep-dc86q5qfngtc73ck32j0`; hosted verification has not yet run. The original Preview, production and personal data remain untouched. The service uses disposable SQLite, not durable personal storage; no APK or signing changes.
+- **Exact next action:** collect the Render deploy result and run `/workspace/lifeos-hosted-goals-overview-20261202-1908.cjs`, blocking API writes and comparing synthetic server state. Locate the five dispatched CI runs and return to any failure. Continue Goals lifecycle / deadlines / milestones only as a coherent, data-safe batch. No user intervention is currently needed.
 
 ## Latest checkpoint — 19:03 UTC, 2 December
 
