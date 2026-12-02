@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:20 UTC.
+- **Updated:** 2026-12-02 15:23 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`4a89187`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4a891873cfb954b168a0ecad8e7ceb57a46cc8ff); its CI is running.
 - **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual gate passed locally; correct task reminders and finish functional / browser verification.
+
+## Latest checkpoint — 15:23 UTC, 2 December
+
+- Demo-only [`5c3903a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5c3903aa9f4e2070b001ee57223e857c30ebf021), porting Tasks visual and reminder application `4a89187`, passed local synthetic isolation, populated / empty both-theme visuals, 320px controls, reminder preference / editor, recurring-task UI and authenticated disposable-server tests. The remote branch and isolated free service / no-auto-deploy setting were rechecked. Render deploy `dep-dc83fk68bjmc73dbbv4g` is **building**, not yet live or hosted-verified; the previous demo `2cb387b` remains live until replacement. Synthetic data is disposable.
+- Application `4a89187` runtime, mobile visual and presentation CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46913272891) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46913272779) remain running. A targeted Tasks acceptance assessment is running in `/workspace/LifeOS_task_gate_assessment_20261202.log`; Tasks Function / Browser remain Partial and the total remains 34/75 development gates on respective revisions. Earlier full `7c1e69b` and focused / full `1a14194` also remain running.
+- **Exact next action:** collect the focused Tasks assessment and correct any failure. Monitor the synthetic deployment to live, then run `/workspace/lifeos-hosted-task-repeat-check-20261202.cjs` with API writes blocked, health / logs, and record the results and screenshots. Monitor all running CI and return to failures. Do not use the service for personal data; preserve original Preview, production, signing and APK.
 
 ## Latest checkpoint — 15:20 UTC, 2 December
 
