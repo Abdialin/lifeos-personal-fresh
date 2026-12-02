@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:26 UTC.
+- **Updated:** 2026-12-02 19:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** The Today viewport test waits for observable navigation layout and passed three local runs; fresh CI is required. Goals hosted synthetic retry passed; Goals gates remain open.
+- **Phase:** Testing a Goals lifecycle / cross-section batch while the Today focused workflow runs; runtime and mobile visual CI passed. Goals gates remain open.
+
+## Latest checkpoint — 19:39 UTC, 2 December
+
+- **Current uncommitted Goals Overview batch:** explicit pause / resume, complete / reactivate and archive / reactivate actions retain the original target, activity records and an audit of status transitions. Confirmation rechecks the displayed revision, unique ID, recovery state and active subsection. The saved atomic checkpoint is verified; failed saves roll back only when the checkpoint is unchanged, while uncertain saves pause sync and expose recovery. Today, Insights and activity-intelligence current summaries exclude paused / completed / archived goals and withhold unknown statuses. This is not yet committed or deployed and does not complete a Goals gate; target editing, deadlines, milestones and remaining reference fidelity still need work.
+- The first synthetic lifecycle run revealed that an ordinary background redraw invalidated the pending button; the action now tracks actual subsection changes instead, and a subsequent full dark / light run passed confirmation / cancellation, all lifecycle transitions, target and record preservation, current cross-section totals, reload, duplicate / unknown / malformed records, stale expected values, changed subsection, another tab saving during confirmation, storage failure rollback, 320 × 480 / 393 × 780 touch geometry and contrast. The latest revision adds goal-specific accessible button names and is under test. Prior synthetic dark / light action captures exist in `/workspace/lifeos-goal-lifecycle-20261202-1938/`; they are not visual acceptance. A portable WIP archive is `/workspace/LifeOS_goals_lifecycle_wip_20261202_1939.zip`, SHA-256 `2ac14b2c7db6bd87ff02c1c26fc9d2aed89a50f06decd7b898c3672ab1f67f01`, based on `2b6ea5e`.
+- **CI:** viewport test commit [`2b6ea5e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2b6ea5e) has passed [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986910) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986889); its [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986790) is still running and the full run is not yet visible. These results do not test the uncommitted Goals batch. The failed `144b70a` run remains recorded. Synthetic Preview remains on `6ddd367`; its data is disposable and does not contain this WIP.
+- **Exact next action:** collect the running lifecycle retest, inspect both-theme synthetic screenshots, run affected Goals, Today, Insights and six-section regressions, review the source and persistence edge cases, add the lifecycle test to CI, then commit the coherent batch and verify new workflows. Return immediately to any failed `2b6ea5e` CI. Approximately 13 elapsed minutes since 19:26 includes browser / workflow waits; separate active time is not measured. No user intervention is required. Production, personal data, existing Preview, signing and APK remain untouched.
 
 ## Latest checkpoint — 19:26 UTC, 2 December
 
