@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The `862dee2` full browser workflow later failed its concurrent-sync fixture after an uncertain synthetic save and reload. The test expected an automatic reconnect despite divergent saved copies. Its correction checks byte-preserving refusal, then separately tests a consistent queued reconnect and a remote revision conflict; it passed locally and needs fresh CI. No application safeguard was removed and no Today gate changes.
+
 The latest synthetic [Overview reference comparison](../../design/today/current/v1-comparison-overview-reference-batch.png) groups the existing Life areas facts within an inset and keeps the complete Overview title visible at 320 browser pixels. Both themes, font fallbacks, inset contrast, narrow and short viewports, and existing Overview flows have selected local regression coverage. The reference's date navigation and balance score are not reproduced; no overall score is invented, and header, proportions and some icon differences remain. Overview Visual stays Partial; Today remains 7/15 development gates.
 
 Agenda has a local, explicitly confirmed correction for a limited class of unplaced ordinary plan times. Synthetic browser coverage includes preservation and recovery checks; linked, recurring and ambiguous records remain recovery-only. The supplied references do not depict this exceptional state. This is selected functional evidence, not a passed Agenda gate: Today remains 7/15 development gates.

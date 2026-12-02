@@ -14,7 +14,7 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
   const armHold = ordinal => { holdAt=ordinal;held=new Promise(resolve=>{signal=resolve});gate=new Promise(resolve=>{release=resolve}); };
   armHold(1);
   const browser = await chromium.launch({headless:true}), context = await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true});
-  const page = await context.newPage(), errors=[];
+  const page = await context.newPage(), errors=[];let conflictContext;
   page.on('pageerror', error => errors.push(error.message));
   page.on('dialog', dialog => dialog.accept()); // Accept only the disposable fixture's reviewed pull.
   await page.route('**/*', async route => {
@@ -77,18 +77,62 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     assert.equal(uncertain,false);const warning=page.locator('#lifeosTrackingSaveWarning');await warning.waitFor({state:'visible'});assert((await warning.innerText()).includes('upload already in progress may still finish'));assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).blocked,true);
     const candidate=await page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));assert.equal(candidate.workspace.sessions.find(x=>x.id==='timer').status,'paused');assert.equal(candidate.journal.at(-1).snapshot.sessions.find(x=>x.id==='timer').status,'paused');
     release();await page.waitForFunction(()=>!window.lifeosCloudStatusV47().uploading,null,{timeout:15000});assert.equal(writes,3,'No later snapshot is uploaded while recovery is blocked');assert.equal(remote.revision,4);assert.equal(remote.data.sessions.find(x=>x.id==='timer').status,'running','Only the previously in-flight snapshot reaches the fake server');
-    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='paused');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().todos.find(x=>x.id==='first').done),false);
-    await page.evaluate(()=>{document.getElementById('syncToken').value='synthetic-local-token';document.getElementById('connectSync').click()});await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47();return state.connected&&!state.uploading&&state.queuedOperations===0&&!state.dirty},null,{timeout:15000});
-    assert.equal(writes,4,'Explicit synthetic reconnection uploads the remaining change once');assert.equal(remote.revision,5);assert.equal(remote.data.sessions.find(x=>x.id==='timer').status,'paused');assert.equal(remote.data.todos.find(x=>x.id==='first').done,false);assert.equal(remote.data.todos.find(x=>x.id==='second').done,true);
-    // A real external revision still stops the queue without overwriting either copy.
-    remote={revision:remote.revision+1,data:structuredClone(remote.data)};remote.data.todos.find(task=>task.id==='second').name='Changed on another device';
-    assert((await toggle('first',true)).ok);await page.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('SYNC CONFLICT'),null,{timeout:15000});
-    const conflict=await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47(),workspace:window.lifeosReadOnlyWorkspace(),checkpoint:JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))}));
-    assert.equal(conflict.cloud.connected,false);assert.equal(conflict.cloud.queuedOperations,1);assert.equal(writes,4,'A real revision conflict must not upload');assert.equal(remote.data.todos.find(task=>task.id==='second').name,'Changed on another device');assert.equal(remote.data.todos.find(task=>task.id==='first').done,false);assert.equal(conflict.workspace.todos.find(task=>task.id==='first').done,true);assert.equal(conflict.checkpoint.journal.length,1);
-    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='paused');assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().todos.find(task=>task.id==='first').done),true,'The conflicting local edit survives reload');assert.deepEqual(errors,[]);
-    console.log('PASS: concurrent uploads preserve later edits and reconcile an in-flight request after an uncertain synthetic checkpoint');
+    const rawCopies=()=>page.evaluate(()=>Object.fromEntries(['lifeos-v4-stage21-atomic','lifeos-live-v1','lifeos-v4-stage11-outbox','lifeos-v4-sync-meta'].map(key=>[key,localStorage.getItem(key)])));
+    const beforeReload=await rawCopies();
+    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='paused'&&window.lifeosRecoveryBlocked===true);
+    assert.deepEqual(await rawCopies(),beforeReload,'Reload retains every divergent saved copy byte for byte');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().todos.find(x=>x.id==='first').done),false);
+    assert((await page.locator('#lifeosRecoveryWarning').innerText()).includes('saved device copies differ'));
+    const recoveredCopies=await rawCopies(),canonical=JSON.parse(recoveredCopies['lifeos-v4-stage21-atomic']),mirror=JSON.parse(recoveredCopies['lifeos-live-v1']);
+    assert.equal(canonical.workspace.sessions.find(x=>x.id==='timer').status,'paused');
+    assert.equal(mirror.sessions.find(x=>x.id==='timer').status,'running','The older copy is retained rather than silently replaced');
+    assert(canonical.journal.some(x=>x.snapshot.sessions.find(s=>s.id==='timer')?.status==='paused'),'The uncertain change remains in the recovery journal');
+    await page.evaluate(()=>{document.getElementById('syncToken').value='synthetic-local-token';document.getElementById('connectSync').click()});
+    await page.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('SYNC BLOCKED'));
+    await page.waitForTimeout(400);
+    assert.equal((await page.evaluate(()=>window.lifeosCloudStatusV47())).connected,false);
+    assert.equal(writes,3,'Reconnection cannot upload an unreviewed divergent checkpoint');assert.equal(remote.revision,4);
+    assert.equal(remote.data.sessions.find(x=>x.id==='timer').status,'running');
+    assert.deepEqual(await rawCopies(),recoveredCopies,'Blocked reconnection preserves every saved copy');
+
+    // Independently exercise a real remote-revision conflict in a fresh,
+    // internally consistent synthetic workspace. The blocked recovery above
+    // must not be bypassed just to reach this unrelated assertion.
+    const conflictFixture=structuredClone(remote.data);let conflictRemote={revision:1,data:structuredClone(conflictFixture)},conflictWrites=0;
+    conflictContext=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true});const conflictPage=await conflictContext.newPage();
+    conflictPage.on('pageerror',error=>errors.push(error.message));conflictPage.on('dialog',dialog=>dialog.accept());
+    await conflictPage.route('**/*',async route=>{const request=route.request(),url=new URL(request.url());
+      if(url.origin===origin&&url.pathname==='/api/state'){
+        if(request.method()==='GET')return route.fulfill({status:200,json:conflictRemote});
+        if(request.method()==='PUT'){conflictWrites++;const payload=request.postDataJSON();if(payload.revision!==conflictRemote.revision)return route.fulfill({status:409,json:{error:'Synthetic revision conflict'}});conflictRemote={revision:conflictRemote.revision+1,data:payload.data};return route.fulfill({status:200,json:{revision:conflictRemote.revision}})}
+      }
+      const file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&request.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic conflict fixture'});
+    });
+    await conflictPage.addInitScript(workspace=>{if(localStorage.getItem('lifeos-v4-stage21-atomic')!==null)return;localStorage.setItem('lifeos-live-v1',JSON.stringify(workspace));localStorage.setItem('lifeos-v4-stage21-atomic',JSON.stringify({format:1,workspace,journal:[],meta:{revision:1,dirty:false},committedAt:Date.now()}));localStorage.setItem('lifeos-v4-sync-meta',JSON.stringify({revision:1,dirty:false}))},conflictFixture);
+    await conflictPage.goto(origin+'/');await conflictPage.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosCloudStatusV47);
+    await conflictPage.evaluate(()=>{document.getElementById('syncToken').value='synthetic-local-token';document.getElementById('connectSync').click()});await conflictPage.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('server has saved data'));
+    await conflictPage.evaluate(()=>document.getElementById('pullSync').click());await conflictPage.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('Loaded from server'));
+    // A consistent offline edit is still uploaded once after a deliberate
+    // reconnect, including across reload. This is distinct from the unsafe
+    // divergent-copy reconnect refused above.
+    await conflictPage.reload();await conflictPage.waitForFunction(()=>window.lifeosCloudStatusV47&&window.lifeosReadOnlyWorkspace);
+    assert.equal((await conflictPage.evaluate(()=>window.lifeosCloudStatusV47())).connected,false);
+    assert((await conflictPage.evaluate(()=>{const task=window.lifeosReadOnlyWorkspace().todos.find(item=>item.id==='first');return window.lifeosTaskToggle('first',JSON.stringify(task),true)})).ok);
+    assert.equal((await conflictPage.evaluate(()=>window.lifeosCloudStatusV47())).queuedOperations,1);assert.equal(conflictWrites,0);
+    await conflictPage.reload();await conflictPage.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().todos.find(x=>x.id==='first')?.done===true);
+    assert.equal(await conflictPage.evaluate(()=>!!window.lifeosRecoveryBlocked),false,'A consistent queued edit does not require recovery');
+    await conflictPage.evaluate(()=>{document.getElementById('syncToken').value='synthetic-local-token';document.getElementById('connectSync').click()});
+    await conflictPage.waitForFunction(()=>{const state=window.lifeosCloudStatusV47();return state.connected&&!state.uploading&&state.queuedOperations===0&&!state.dirty},null,{timeout:15000});
+    assert.equal(conflictWrites,1,'The consistent queued edit uploads exactly once');assert.equal(conflictRemote.revision,2);assert.equal(conflictRemote.data.todos.find(task=>task.id==='first').done,true);assert.equal(conflictRemote.data.sessions.find(x=>x.id==='timer').status,'running');
+    conflictRemote={revision:conflictRemote.revision+1,data:structuredClone(conflictRemote.data)};conflictRemote.data.todos.find(task=>task.id==='second').name='Changed on another device';
+    assert((await conflictPage.evaluate(()=>{const task=window.lifeosReadOnlyWorkspace().todos.find(item=>item.id==='first');return window.lifeosTaskToggle('first',JSON.stringify(task),false)})).ok);
+    await conflictPage.waitForFunction(()=>document.getElementById('syncStatus')?.textContent.includes('SYNC CONFLICT'),null,{timeout:15000});
+    const conflict=await conflictPage.evaluate(()=>({cloud:window.lifeosCloudStatusV47(),workspace:window.lifeosReadOnlyWorkspace(),checkpoint:JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))}));
+    assert.equal(conflict.cloud.connected,false);assert.equal(conflict.cloud.queuedOperations,1);assert.equal(conflictWrites,1,'A real revision conflict must not upload');assert.equal(conflictRemote.data.todos.find(task=>task.id==='second').name,'Changed on another device');assert.equal(conflictRemote.data.todos.find(task=>task.id==='first').done,true);assert.equal(conflict.workspace.todos.find(task=>task.id==='first').done,false);assert.equal(conflict.checkpoint.journal.length,1);
+    await conflictPage.reload();await conflictPage.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().sessions.find(x=>x.id==='timer')?.status==='running');assert.equal(await conflictPage.evaluate(()=>window.lifeosReadOnlyWorkspace().todos.find(task=>task.id==='first').done),false,'The conflicting local edit survives reload');assert.deepEqual(errors,[]);
+    console.log('PASS: concurrent uploads preserve later edits, block divergent recovery, reconnect a consistent queue and detect revision conflicts');
   }catch(error){
     console.error('Synthetic concurrency state:',JSON.stringify(await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47?.(),status:document.getElementById('syncStatus')?.textContent}))));
     throw error;
-  }finally{release();await context.close();await browser.close()}
+  }finally{release();if(conflictContext)await conflictContext.close();await context.close();await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
