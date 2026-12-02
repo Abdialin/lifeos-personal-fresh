@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:28 UTC.
+- **Updated:** 2026-12-02 16:30 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4) plus test-only [`9fb0999`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9fb0999563707a8cd767931b21c7e74bd9a4e7bf); CI is running.
 - **Current section / subsection:** Plan · Compare; Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Tasks completed its development gates. Compare visual passed locally; functional and browser verification continue.
+- **Phase:** Tasks completed its development gates. Compare visual / function and hosted checks passed; focused / full CI remains pending.
+
+## Latest checkpoint — 16:30 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo `d043db7`, porting Compare application `98be660` and test fix `9fb0999`. Hosted synthetic checks passed incomplete-plan / partial-prediction disclosure, 7 / 14 / 30-day controls, Agenda review, both themes, 320 × 480 / 393 × 780 controls and reload. API writes were blocked and none attempted; server state was unchanged. Health / login returned 200; no error-level app logs appeared. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Synthetic SQLite is disposable; direct-phone TLS, native Android and user acceptance remain unverified.
+- Compare Visual / Function pass locally; Browser remains Partial pending latest [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539) CI. `98be660` runtime / mobile / presentation passed, with [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46924544693) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46924544737) running. Total remains **38/75 development gates on respective revisions**.
+- **Exact next action:** monitor current / earlier CI and return immediately to failures or completion. While waiting, begin only the Plan Improve reference / acceptance discovery, then return to Compare for its browser gate. Preserve production, original Preview, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 16:28 UTC, 2 December
 
