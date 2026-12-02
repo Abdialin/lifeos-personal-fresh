@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: node tests/today-a-plus-browser.cjs
+      - run: TODAY_BROWSER_OUTPUT=today-verification node tests/today-a-plus-browser.cjs
       - run: node tests/today-a-plus-integration.cjs
       - run: node tests/six-section-responsive.cjs
       - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
@@ -287,6 +287,7 @@ jobs:
       - run: node tests/plan-improve-partial-model.cjs
       - run: PLAN_IMPROVE_PARTIAL_CAPTURE=1 node tests/plan-improve-partial-ui.cjs
       - run: node tests/plan-improve-partial-sync.cjs
+      - run: PLAN_IMPROVE_REFERENCE_CAPTURE=1 node tests/plan-improve-reference-state.cjs
       - run: node tests/plan-tasks-gate-empty.cjs
       - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs

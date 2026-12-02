@@ -26,9 +26,9 @@ function getDayRows(data,key){const from=startday(key),to=startday(datekey(from+
 }
 function tabs(){
  host.dataset.v136Active=selected;
- const title=host.querySelector('.pov-title h2'),subtitle=host.querySelector('.pov-subtitle'),taskView=selected==='tasks',compareView=selected==='compare';
- if(title)title.textContent=taskView?'Tasks':compareView?'Compare':'Plan';
- if(subtitle)subtitle.textContent=taskView?'Manage, prioritise and complete your to-dos.':compareView?'See Reality, Planned, Predicted and Ideal schedules side by side.':'Organise your time. Build a better week.';
+ const title=host.querySelector('.pov-title h2'),subtitle=host.querySelector('.pov-subtitle'),taskView=selected==='tasks',compareView=selected==='compare',improveView=selected==='improve';
+ if(title)title.textContent=taskView?'Tasks':compareView?'Compare':improveView?'Improve':'Plan';
+ if(subtitle)subtitle.textContent=taskView?'Manage, prioritise and complete your to-dos.':compareView?'See Reality, Planned, Predicted and Ideal schedules side by side.':improveView?'Review, recover and make your plan work better.':'Organise your time. Build a better week.';
  host.querySelectorAll('[data-v136-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v136Tab===selected)));
  host.querySelectorAll('.v136-screen').forEach(x=>x.hidden=x.dataset.v136Screen!==selected);
 }

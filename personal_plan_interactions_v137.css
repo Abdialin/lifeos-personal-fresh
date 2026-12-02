@@ -127,3 +127,5 @@ html[data-lifeos-theme="light"] #v137ActivityModal .v137-actions-secondary butto
 #v137ActivityModal .v137-outcome-actions button:only-child{grid-column:1 / -1}
 #v137ActivityModal .v137-outcome-actions button:disabled{opacity:.55;cursor:not-allowed}
 html[data-lifeos-theme="light"] #v137ActivityModal .v137-outcome-actions button{background:#e1f0ec;color:#173940;border-color:#9abfb8}
+
+#v137ActivityModal .v137-link + .v137-link{margin-left:12px}

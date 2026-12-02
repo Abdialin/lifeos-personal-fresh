@@ -133,3 +133,16 @@ html[data-lifeos-theme="light"] .pa-task-sheet{background:#f4faf9;color:#102f38;
 html[data-lifeos-theme="light"] .pa-task-repeat-extra{background:#eaf6f2;border-color:#a5c9bc}html[data-lifeos-theme="light"] .pa-task-repeat-extra p,html[data-lifeos-theme="light"] .pa-task-repeat-info,html[data-lifeos-theme="light"] .pa-task-repeat-extra details{color:#365c5a}html[data-lifeos-theme="light"] .pa-task-repeat-extra button,html[data-lifeos-theme="light"] .pa-task-sheet form>.pa-task-state-recovery{background:#e3f3ed;color:#075548;border-color:#a5c9bc}
 html[data-lifeos-theme="light"] .pa-task-reminder-hint{color:#365c5a}
 html[data-lifeos-theme="light"] .pa-task-state-review{background:#fff7e9;color:#4b3a22;border-color:#d7b885}html[data-lifeos-theme="light"] .pa-task-state-review button{background:#e3f3ed;color:#075548;border-color:#a5c9bc}
+
+/* Improve: use the shared Plan header and concise, evidence-labeled groups. */
+#v136Workspace #paImprove .pa-kpis>div{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 6px}
+#v136Workspace #paImprove .pa-improve-kpi-icon,#v136Workspace #paImprove .pa-improve-row-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:9px;background:#14564e;color:#83f2d1}
+#v136Workspace #paImprove .pa-improve-kpi-icon svg,#v136Workspace #paImprove .pa-improve-row-icon svg,#v136Workspace #paImprove .pa-recommend-icon svg,#v136Workspace #paImprove .pa-improve-heading-icon svg{display:block;width:19px;height:19px}
+#v136Workspace #paImprove .pa-improve-kpi-copy{display:grid;gap:2px;min-width:0}
+#v136Workspace #paImprove .pa-improve-kpi-copy small{margin:0;overflow-wrap:anywhere}
+#v136Workspace #paImprove .pa-recommendation{min-height:44px;padding:1px 3px}
+#v136Workspace #paImprove .pa-improve-period{margin:0 2px;color:var(--pov-muted);font-size:11px;line-height:1.3}
+#v136Workspace #paImprove .pa-improve-heading-icon{display:grid;place-items:center;flex:none;width:22px;height:22px;color:var(--pov-accent)}
+#v136Workspace #paImprove .pa-improve-row-icon{width:27px;height:27px;margin-right:6px}
+#v136Workspace #paImprove :is(.pa-recommendation button,.pa-recovery-actions button,.pa-recovery-select select,.pa-link,.pa-outline){min-height:44px}
+html[data-lifeos-theme="light"] #v136Workspace #paImprove :is(.pa-improve-kpi-icon,.pa-improve-row-icon){background:#d5f1e7;color:#08745b}

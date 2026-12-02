@@ -1,9 +1,12 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs');
+const path=require('node:path');
+// Preserve existing local screenshots; CI can explicitly select its artifact directory.
+const output=process.env.TODAY_BROWSER_OUTPUT||(fs.existsSync('today-verification')?fs.mkdtempSync(path.join(process.cwd(),'today-verification-run-')):'today-verification');
 const assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({headless:true});
- fs.mkdirSync('today-verification',{recursive:true});
+ fs.mkdirSync(output,{recursive:true});
  try{
  const html=fs.readFileSync('index.html','utf8');
  const css=[...html.matchAll(/<style[^>]*id="(?:today-a-plus-foundation|ap-verification-fixes|ap-visual-refinements)"[^>]*>[\s\S]*?<\/style>/g)].map(x=>x[0]);
@@ -22,7 +25,7 @@ const assert=require('node:assert/strict');
  assert(!(await page.locator('#loTrackConceptA').isVisible()));
  assert(!(await page.locator('#todayOverview').isVisible()));
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+width+' tab '+i);
- await page.screenshot({path:'today-verification/'+width+'-tab-'+i+'.png',fullPage:true});
+ await page.screenshot({path:path.join(output,width+'-tab-'+i+'.png'),fullPage:true});
  }
  await page.locator('#apTab1').click();
  await page.locator('[data-ap-period="0"]').click();
@@ -37,7 +40,7 @@ const assert=require('node:assert/strict');
  await page.locator('#todayAPlus .ap-header button').click();
  assert(await page.locator('#todayAPlus.ap-light').count());
  assert.equal(await page.locator('html').getAttribute('data-lifeos-theme'),'light');
- await page.screenshot({path:'today-verification/'+width+'-light.png',fullPage:true});
+ await page.screenshot({path:path.join(output,width+'-light.png'),fullPage:true});
  await page.evaluate(()=>{document.querySelector('[data-view=dashboard]').removeAttribute('aria-current');document.querySelector('[data-view=tracking]').setAttribute('aria-current','page')});
  await page.locator('#todayAPlus').waitFor({state:'hidden'});
  assert(await page.locator('#loTrackConceptA').isVisible());

@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:35 UTC.
+- **Updated:** 2026-12-02 17:46 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5); CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5) plus the locally verified Improve visual batch in this checkpoint; CI for `78ebec5` is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve partial outcomes are hosted-verified; direct visual refinement is under way while CI runs.
+- **Phase:** Improve visual gate passed locally; implementing the remaining evidence-backed scheduling action while CI runs.
+
+## Latest checkpoint — 17:46 UTC, 2 December
+
+- **Gate milestone:** Improve Visual passed locally against the illustrative reference: [comparison](design/plan/current/v1-comparison-improve-reference-20261202.png), both-theme populated / empty captures, evidence-window labels, 44px controls, contrast, short viewports and affected Plan / Today regressions. [Checklist and honest differences](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md). Improve Function / Browser remain Partial; **40/75 development gates** pass on their respective revisions. A selectable week-specific Improve review is not implemented; the displayed windows are 28-day plans, 14-day duration checks and current / future conflicts. Native Android and user acceptance remain separate.
+- A legacy Today browser test wrote 15 synthetic screenshots over existing untracked outputs. New images and older candidate copies are preserved in `/workspace/LifeOS_today_screenshot_recovery_20261202_174420.zip`, SHA-256 `5072283d4714c1960b19887a124e208a2f4a5ac4dc9a89ce79a752a560cd072f`; the candidate copies cannot be confirmed byte-identical to the overwritten versions. No personal or application data was involved. The test now creates a unique output directory when the default exists; a repeat verified the existing files remained unchanged. The two refreshed routine diagnostic screenshots in the demo worktree remain unstaged and preserved.
+- The visual / test-output batch is committed with CI skipped intentionally so the remaining coherent Improve functionality can receive one consolidated run. Recovery archive `/workspace/LifeOS_improve_visual_wip_20261202_174616.zip`, SHA-256 `9f98d3a8477246dd635068e23b86948a38b0404160d543a0cb83b0f9dc735a53`, preserves the visual patch, new test and captures on base `873b7c2105b5021638bc6e9e251e0a654cd84c26`. Hosted synthetic service remains `195ffd7`. `78ebec5` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407518) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407521) CI is still running; return to any failure.
+- **Exact next action:** implement and test an evidence-backed, explicitly reviewed recovery-slot recommendation using the existing guarded recovery engine, without inventing completion or changing plans automatically. Complete the Improve functional assessment, then run consolidated CI and update only the free synthetic Preview. Preserve production, original Preview, personal records, signing, APK and unrelated files.
 
 ## Latest checkpoint — 17:35 UTC, 2 December
 
