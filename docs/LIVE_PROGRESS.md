@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 22:21 UTC.
+- **Updated:** 2026-12-02 22:31 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c605903`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6059037bf4b9c1205e92f1394712cb794208341) carries locally verified Goals Overview density and pace presentation; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Continuing Goals Overview and monitoring CI; the milestone batch has passed hosted verification on the separate synthetic service.
+- **Phase:** Implementing explicit daily / monthly goal periods and cross-section safety; the milestone batch has passed hosted verification on the separate synthetic service.
+
+## Latest checkpoint — 22:31 UTC, 2 December
+
+- **Uncommitted, incomplete period WIP:** an explicit `goalPeriodV1` model distinguishes daily / weekly / monthly targets from unsupported legacy period fields, uses local calendar boundaries including DST, and records period changes in the existing rule history. Initial synthetic model / evidence tests passed, including provenance checks, overnight hours, completed-session boundaries and cross-section raw comparisons. The form, Goals presentation and Today weekly summary are being connected; new-period UI / recovery / visual / full regression remain unverified. Do not deploy or treat this as a completed gate. Goal changes must not rewrite past counting rules or treat missing data as missed activity.
+- A local goal-editor regression timed out waiting for the prior “New weekly goal” text after the WIP renamed it. The default wording has been restored and now updates when a new period is selected; a fresh test is required. An earlier period-evidence test also correctly failed before the daily-range implementation was added, then passed. These are WIP results, not fresh CI.
+- Recovery archive `/workspace/LifeOS_goal_period_wip_20261202_223114.zip`, SHA-256 `1a66df7e9793a869d9c7942f9968ae7fbd15593f493aca421aa02054e6d6c566`, contains the five changed source files and two new tests on doc checkpoint `02b9258`. Preserve all older archives, unrelated work and screenshots. About 11 MiB remains free; no workspace files have been deleted. Ten elapsed minutes since the last checkpoint include local coding and test waits; active time was not measured separately.
+- Deadline application `82f65f0` has passed focused / runtime / mobile / presentation CI; its [full browser run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46978993675) remains running. `ea7b9a8` and `c605903` runtime / mobile / presentation passed; focused and full runs remain in progress. The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `936521a`; its storage is disposable, and newer deadlines / metadata / density / period work are not deployed. Goals Overview is **0/3** development gates.
+- **Exact next action:** finish period-aware form / history / Insights / My Life labeling and ensure the weekly-only adjustment workflow refuses nonweekly recommendations; add both-theme synthetic create / edit / consent / historical / cross-section / reload / restore tests, rerun the failing goal-editor test and affected regressions, review screenshots and commit only when verified. Monitor CI and investigate failures; port deadline only after full CI and isolation checks. No user action is currently required. Do not touch original Preview, production, personal records, signing or an APK.
 
 ## Latest checkpoint — 22:21 UTC, 2 December
 
