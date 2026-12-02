@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:33 UTC.
+- **Updated:** 2026-12-02 11:35 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
-- **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
-- **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+- **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar reference discovery only while waiting.
+- **Phase:** Plan Overview CI after hosted verification. Inspect Calendar references and existing evidence only while those workflows run; return immediately on a result or failure.
+
+## Latest checkpoint — 11:35 UTC, 2 December
+
+- The disclosure timing test and hosted evidence are committed as [`f42bc08`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f42bc08ac8d0122e673ab37fce1d88752e56eb5c), with unchanged application code. The corrected [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46872432686) is running on that revision. The original [focused failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540434) remains recorded. The original [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618) remains running; runtime, mobile visual and presentation passed on the same application code `db699f8`.
+- The updated [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) passed hosted checks on deployment `dep-dc801k7lk1mc7382cebg`; demo branch `7db6dae` adds only the same test fix after deployed `48cf4c4` and does not require redeployment. All Preview records are disposable synthetic data.
+- **Exact next action:** while Overview CI runs, inspect the Calendar requirements, reference images and existing tests without changing unrelated application behavior. Return immediately to close Overview’s browser gate if focused / full CI pass, or diagnose a failure. Android and user acceptance remain separate; no personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately three minutes elapsed since 11:32, including three local reruns, evidence and focused CI dispatch; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:32 UTC, 2 December
 
