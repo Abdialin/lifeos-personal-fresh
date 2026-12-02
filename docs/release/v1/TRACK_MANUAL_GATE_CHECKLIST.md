@@ -4,6 +4,8 @@ Started 2026-12-02 while History's current focused and full GitHub workflows run
 
 ## Visual implementation — Partial
 
+At 09:38 UTC a compact duration row and a post-save Log another action pass initial local both-theme and timestamp-safety tests. Shared Today gap regressions are running. These are uncommitted; true multiple-entry / bulk saving remains open and is not implied by successive individual saves.
+
 - [x] Compared the manual-entry examples in [Track supporting screens](../../design/release-v1/02_Track/Supporting_screens.png) and [additional flows](../../design/release-v1/02_Track/Additional_flows.png) with the current synthetic [dark](../../design/track/current/v1-history-log-again-form-dark.png) / [light](../../design/track/current/v1-history-log-again-form-light.png) past-entry sheet. The current sheet has explicit name, times, category, notes and save, but no visible calculated duration and no multiple-entry mode shown in the illustrative reference. It uses a compact sheet rather than a full-screen editor.
 - [ ] Show the selected duration clearly and keep the form compact, readable and reachable in both themes and reduced mobile heights. Compare fresh populated and empty screenshots directly to the supporting screens; document material differences without inventing sample data.
 - [ ] Present multiple manual entries only if the controls perform real, explicitly approved saves. Do not add a decorative or nonfunctional Bulk / Multiple tab. Preserve the existing gap form's single-interval behavior.

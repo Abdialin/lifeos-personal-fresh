@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:28 UTC.
+- **Updated:** 2026-12-02 09:38 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa), with focused and full CI running.
 - **Current section / subsection:** Track · Manual entry and distractions; History CI remains in flight.
 - **Phase:** Begin the coherent Manual entry / distractions batch while awaiting History CI; return immediately for a History failure.
+
+## Latest checkpoint — 09:38 UTC, 2 December
+
+- History `b0fdc03` passed its [focused GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051), including the new plan-overlap regression; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599066) remains running. Hosted synthetic verification and the other three GitHub workflows passed. History Browser remains Partial until full CI finishes; the matrix remains **23/75 locally**.
+- The uncommitted Track manual sheet now shows a live, human-readable duration without changing raw timestamps and offers **Log another activity** only after a confirmed individual save. Local both-theme tests passed empty / invalid inputs, overnight records, skipped and repeated local times, precise seconds, double-click protection, sequential explicit saves, original-record preservation and reload. The same unchanged Today gap / DST / recovery regressions are in progress; the duration row is removed from the separate gap form, which retains its existing gap summary. An authenticated disposable-server check still needs to run. The reference's actual multiple-entry mode remains open; successive individual saves are not described as an atomic bulk save.
+- **Recovery:** `/workspace/LifeOS_track_manual_duration_wip_20261202_0938.zip`, SHA-256 `c98a2c9eb1293e6c015603935c320a7f88335c5735c72b6a789ad27ee4080069`, passed archive verification and preserves current uncommitted source, tests, workflows and synthetic screenshots on base `dc3107d`. About 78 MiB disk remains; other worktrees and prior archives are unchanged.
+- **Exact next action:** collect the active manual / gap regressions, run the authenticated disposable-server check, review and commit only the verified duration batch, then port and hosted-verify it on the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com). Continue monitoring History full CI and return immediately on failure. Implement the separate multiple-entry requirement only through safe explicit persistence and recovery. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately 10 minutes foreground wall time since 09:28 including implementation, focused browser tests and CI monitoring; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:28 UTC, 2 December
 
