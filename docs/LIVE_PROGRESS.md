@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:08 UTC.
+- **Updated:** 2026-12-02 02:16 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Today · Timeline, investigating a current-head GitHub browser failure. Track Live is paused with its uncommitted work preserved.
 - **Phase:** Reproduce the Timeline accessibility timeout on an isolated exact-commit worktree; diagnose before modifying assertions or resuming Track.
+
+## Latest checkpoint — 02:16 UTC, 2 December
+
+- The full browser failure remains recorded and Timeline Browser stays Partial. Four exact-commit local runs of the unchanged accessibility test passed using Chromium 151. Three instrumented local runs also passed. GitHub used Playwright 1.65.2 / Chromium 159 (revision 1255), while earlier local checks used Playwright 1.62.1 / Chromium 151 (revision 1234); this difference was identified from the failed runner log, not assumed to be the cause. The matching browser and a diagnostic copy that records layout and connection state on failure are now being exercised against exact `f390da4`. An attempted Node 22 package install was blocked by npm's install-script policy; a separate architecture package is being checked. Installing the newer browser automatically removed the old cached headless binary, which was restored with Playwright garbage collection disabled; both browser revisions are now present. No source workspace was reset.
+- The `f390da4` focused Today, runtime, presentation and mobile visual workflows have passed; its full browser workflow failed. The earlier `143d0ef` full browser run passed the Timeline step and is still running later checks. The Track Live switch source, test and screenshots remain uncommitted and archived as described below.
+- **Exact next action:** collect the matched-browser diagnostic repetitions. If they reproduce the failure, use the captured state to distinguish app movement from automation timing and fix it without weakening assertions. Otherwise investigate CI-specific evidence and obtain a fresh consolidated run, explicitly retaining the unresolved intermittent result until justified. Then return to the paused Track switch batch. The separate synthetic Preview remains live and no user action is required.
 
 ## Latest checkpoint — 02:08 UTC, 2 December
 

@@ -1,5 +1,7 @@
 # Today Timeline: development-gate checklist
 
+**2026-12-02 02:16 UTC:** Browser gate temporarily Partial while investigating the [full CI scroll-stability timeout](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) in the ordered-list accessibility test. The same test passed in the earlier full run and current focused run, and four exact-commit local repetitions passed with Chromium 151. GitHub used Chromium 159, so a matching local browser is now installed for focused diagnostics. No root cause or passing replacement full workflow has been established. The visual and function evidence below remains valid; Android and user acceptance remain separate.
+
 Updated 2026-12-02 01:01 UTC. This checklist records the browser-development gates independently from Android verification and user acceptance. The supplied design is an illustrative target for structure, hierarchy, identity and intended behavior, not a requirement to copy sample numbers or make text unreadably small.
 
 ## Visual implementation — Passed
