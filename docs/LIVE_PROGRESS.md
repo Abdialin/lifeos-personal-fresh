@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:09 UTC.
+- **Updated:** 2026-12-02 11:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
 - **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+
+## Latest checkpoint — 11:20 UTC, 2 December
+
+- Plan Overview’s uncommitted workload disclosure, deadline access and explicit unknown-task correction passed the broad targeted Plan / Today / six-section / reviewed-recovery suite. The disposable authenticated SQLite test verified the task correction and original values on the synthetic server and after reload. A first run timed out after an extra mid-test reload disconnected the sync session; the reload assertion was moved to the existing reload point, the original sync assertions were retained, and the revised run passed. The failed run is not counted as passed.
+- A further narrow safeguard withholds the deadline count when a candidate task's status or identity is uncertain; its targeted Plan Overview / validator tests and final synthetic captures are running. The previous acceptance count is **27/75 on earlier verified revisions**; Plan’s current changes and affected Today evidence need current CI and hosted verification.
+- **Recovery:** `/workspace/LifeOS_plan_overview_wip_20261202_1120.zip`, SHA-256 `558af4a37132c02155e9ea45b3e486aa2740e0952d5f4931407f165c6ea00129`, archive-tested with the current source, new and updated tests, workflow additions, data-integrity note and synthetic captures on base `58d05f6`. The running screenshot test may update captures after this archive.
+- **Exact next action:** collect the three running focused checks; review final populated dark/light screenshots against the Plan Overview reference and document remaining differences, then commit the coherent batch and run fresh CI. Port only the verified change to the separate synthetic branch and deploy its existing free service after the necessary checks. No personal data, the original Preview, signing or APK build is involved.
+- **Time:** approximately eleven minutes elapsed since 11:09 including the local regression batches and preservation checks; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:09 UTC, 2 December
 
