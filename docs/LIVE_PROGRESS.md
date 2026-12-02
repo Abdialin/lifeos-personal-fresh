@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:32 UTC.
+- **Updated:** 2026-12-02 06:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Investigate the failed Track timer transition before resuming the in-progress Log again batch.
+- **Phase:** Verify the reproduced timer-transition correction and the coherent Log again / manual-category batch.
+
+## Latest checkpoint — 06:39 UTC, 2 December
+
+- The focused CI timer failure was reproduced on an exact detached `341a385` worktree. Track Live hides the duplicate floating timer; after switching to History, that stale hidden class persisted until the next animation frame. The local fix clears it in the same transition; a new same-task test covers both History and Review and the original CI assertion remains unchanged. The timer test, Today / Track inline timers and live controls passed locally. The [failed focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) remains a failure until a new commit is verified.
+- The same History batch adds the reference’s Log again action. It opens a new manual draft with blank timestamps and no copied notes, preserves an explicitly saved classification, rejects a changed source or blocked recovery, and does not alter the original until an explicit new save. Manual past entry now accepts an optional category in the existing atomic save, and gap logging still uses the existing guarded boundaries. The expanded synthetic Log again test passed in both themes, including stale details, recovery refusal, invalid category, normal manual save and reload. The combined affected regression batch is running; no new History gate is Passed.
+- **Recovery:** `/workspace/LifeOS_track_log_again_timer_wip_20261202_0638.zip`, SHA-256 `294c3a1e2f1e59de7abd6942c52b592252f6ad65d13d8e330029656c3483aabf`, contains uncommitted source, workflows, tests and synthetic captures on base `d8be21e`; it predates later edits. Existing workspaces and earlier archives remain intact.
+- **Exact next action:** collect the current combined History, gap, category, navigation and authenticated synthetic-server regressions. Correct failures without weakening tests; review the shared manual save and timer code, commit the coherent batch, run fresh CI, then port / verify only the separate free synthetic service. Monitor the still-running [full `341a385` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661). Today remains **14/15** and overall **19/75** on the last committed revision while relevant workflows are unresolved. No personal-data, existing Preview, signing or APK change is required.
+- **Time:** approximately seven minutes foreground wall time since 06:32, including deterministic reproduction and browser tests; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:32 UTC, 2 December
 
