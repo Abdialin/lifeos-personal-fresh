@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:43 UTC.
+- **Updated:** 2026-12-02 13:48 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** future recurring-series editor implementation; earlier CI remains running.
+
+## Latest checkpoint — 13:48 UTC, 2 December
+
+- The deployed `9991dc7` Calendar revision passed [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216466), focused, runtime, mobile visual, presentation and hosted synthetic clock-choice checks. Calendar Visual and Browser pass on their respective locally compared / verified revisions; Function remains Partial. With Today 15/15, Track 12/12 and Plan Overview 3/3, **32/75 development gates** pass on their respective revisions. The older `d160a22` font failures remain recorded; Android and user acceptance remain separate.
+- The later future-series editor remains **uncommitted and not deployed**. Its final synthetic 366-occurrence / safety test and individual-editor field-preservation test passed; the disposable authenticated-server regression is running on the exact latest source. Earlier broad Calendar / recovery / Today / Track / six-section regressions passed, with final targeted tests rerun after source changes. **Recovery:** `/workspace/LifeOS_calendar_series_edit_wip_20261202_1348.zip`, SHA-256 `86b4dbcef7c7bf8cbe42c63933a4732c656a08b16fb7bc579c4363b1a92b19bf`, archive-tested on base `ec51867`; preserve unrelated untracked files.
+- **Exact next action:** collect the final authenticated-server result, review the series transaction and audit, update the checklist, commit with fresh CI, and port only the reviewed batch to the synthetic service. Its new revision must pass its own CI / hosted checks; do not treat the earlier browser gate as evidence for unverified changes. Preserve the original Preview, production, personal data, signing and APK.
 
 ## Latest checkpoint — 13:43 UTC, 2 December
 
