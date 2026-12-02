@@ -1028,6 +1028,9 @@ html[data-lifeos-theme="light"] #loTrackConceptA #caLive .ca-empty strong{color:
 #loTrackConceptA .ca-history-bar{height:88px;max-width:30px;width:72%;display:flex;flex-direction:column-reverse;justify-content:flex-start;border-radius:4px 4px 0 0;overflow:hidden}
 #loTrackConceptA .ca-history-bar span{width:100%;flex:none}
 #loTrackConceptA .ca-history-bar-column small{height:17px;color:#c6dce0;font-size:11px;white-space:nowrap}
+/* Keep edge labels inside the plot even when a device uses wider fonts. */
+#loTrackConceptA .ca-history-bars:is([data-ca-density="dense"],[data-ca-density="crowded"]) .ca-history-bar-column:first-child small{align-self:flex-start}
+#loTrackConceptA .ca-history-bars:is([data-ca-density="dense"],[data-ca-density="crowded"]) .ca-history-bar-column:last-child small{align-self:flex-end}
 #loTrackConceptA .ca-history-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin:8px 0 0}
 #loTrackConceptA .ca-history-legend span{display:inline-flex;align-items:center;gap:4px;color:#c8dce0;font-size:11px;line-height:1.2}
 #loTrackConceptA .ca-history-legend i{width:8px;height:8px;border-radius:50%;flex:none}
@@ -1046,6 +1049,7 @@ html[data-lifeos-theme="light"] #loTrackConceptA #caLive .ca-empty strong{color:
  #loTrackConceptA .ca-history-bars[data-ca-density="dense"] .ca-history-bar-column:not(:first-child):not(:last-child):not(:nth-child(3n+1)) small,
  #loTrackConceptA .ca-history-bars[data-ca-density="dense"] .ca-history-bar-column:nth-last-child(2) small{visibility:hidden}
 }
+@media(max-width:420px){#loTrackConceptA .ca-history-bars[data-ca-density="dense"] .ca-history-bar-column:nth-last-child(3):not(:first-child) small{visibility:hidden}}
 #loTrackConceptA .ca-history-chart-empty{margin:4px;text-align:center;color:#bcd0d8;font-size:12px}
 #loTrackConceptA .ca-history-filters{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:5px;margin:8px 0}
 #loTrackConceptA .ca-history-filters label{min-width:0}
