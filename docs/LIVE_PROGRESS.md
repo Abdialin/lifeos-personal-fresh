@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:00 UTC.
+- **Updated:** 2026-12-02 14:06 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar CI and hosted-deployment preparation; mapping Plan Tasks requirements only while those workflows run.
+- **Phase:** Calendar CI and hosted-deployment preparation; a focused Tasks grouping / readability batch while those workflows run.
+
+## Latest checkpoint — 14:06 UTC, 2 December
+
+- Calendar application `57839ca`: runtime, mobile visual and presentation workflows passed; the series-specific GitHub test passed within [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729020), which is still running, as is [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069). Demo-only port `2cb387b` passed local isolation and editor / server tests but has not been deployed. Return immediately if a workflow completes or fails.
+- While waiting, Tasks was directly compared with the [reference](design/release-v1/03_Plan/Tasks.png) in synthetic [dark](design/plan/current/v1-tasks-baseline-dark-top-20261202.png) / [light](design/plan/current/v1-tasks-baseline-light-bottom-20261202.png) screenshots. [Checklist](release/v1/PLAN_TASKS_GATE_CHECKLIST.md) records the missing completed-today row, light advanced-tools contrast, small secondary text and outstanding recurrence / verification. No Tasks gate has passed.
+- **Temporary parallel work:** implement and locally test only the coherent Tasks grouping, summary and readability fixes while Calendar CI runs; do not deploy this new Tasks draft. Keep the Calendar port separate. Review the CI results as soon as available, then return to Calendar deployment / hosted verification before continuing the Tasks subsection.
+- **Exact next action:** add a failing synthetic Tasks grouping / contrast regression, correct the identified defects and run focused tests, while monitoring Calendar's workflows. Preserve unrelated untracked work, all personal data, the original Preview, production, signing and APK.
 
 ## Latest checkpoint — 14:00 UTC, 2 December
 
