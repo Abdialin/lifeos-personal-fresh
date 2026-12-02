@@ -26,7 +26,7 @@ function applyPreset(p,doc){
  const fields=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,doc.getElementById(id)]));
  if(Object.values(fields).some(x=>!x))return false;
  fields.name.value=p.name;fields.category.value=p.category;fields.match.value=p.match;fields.target.value=String(p.target);
- fields.unit.value=p.unit;fields.quantityUnit.value='';
+ fields.unit.value=p.unit;fields.quantityUnit.value='';const period=doc.getElementById('goalPeriod');if(period){period.value='weekly';period.dispatchEvent(new Event('change',{bubbles:true}))}
  for(const key of ['name','category','match','target','unit'])fields[key].dispatchEvent(new Event('change',{bubbles:true}));
  return true;
 }

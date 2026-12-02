@@ -105,7 +105,7 @@ function categoryGoals(workspace,id,engine=root.LifeOSGoalEvidenceV175,catalog=r
   const actual=Number(row?.cur?.value),target=Number(row?.t);
   if(!Number.isFinite(target)||target<=0)continue;
   const assessment=engine.assessGoal?.(row);if(!assessment||!['reached','on_pace','below_pace','no_evidence'].includes(assessment.code)||!Number.isFinite(actual)||actual<0)return {available:false,items:[]};
-  list.push({title:String(g.name||'Goal').slice(0,80),actual,target,ratio:Math.max(0,actual/target),unit:String(engine?.unit?.(g)||'').slice(0,30),records:Number(row?.cur?.records)||0});
+  list.push({title:String(g.name||'Goal').slice(0,80),actual,target,ratio:Math.max(0,actual/target),unit:String(engine?.unit?.(g)||'').slice(0,30),period:({daily:'day',weekly:'week',monthly:'month'})[g.goalPeriodV1||'weekly']||'period',records:Number(row?.cur?.records)||0});
  }
  return {available:true,items:list};
 }
@@ -164,7 +164,7 @@ function mount(){
    const row=doc.createElement('div');row.className='lo258-goal-row';
    const heading=doc.createElement('div');heading.className='lo258-goal-line';
    const label=doc.createElement('span');label.textContent=item.title;
-   const value=doc.createElement('strong');value.textContent=(Math.round(item.actual*10)/10)+' / '+(Math.round(item.target*10)/10)+' '+item.unit;
+   const value=doc.createElement('strong');value.textContent=(Math.round(item.actual*10)/10)+' / '+(Math.round(item.target*10)/10)+' '+item.unit+' / '+item.period;
    heading.append(label,value);row.append(heading);
    const track=doc.createElement('div');track.className='lo258-goal-rail';
    const bar=doc.createElement('div');bar.className='lo258-goal-fill';bar.style.width=Math.min(100,Math.round(item.ratio*100))+'%';track.append(bar);row.append(track);

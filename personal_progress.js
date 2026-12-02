@@ -18,7 +18,7 @@ function summarize(logs,from,to){
 }
 // Preserve the exact supported counting rule when a user edits a goal. A
 // period containing a rule change cannot be represented by one target.
-const goalRuleFields=['name','category','match','unit','target','quantityUnit','period','recurrence','frequency','deadline','dueDate','startDate','endDate','startAt','endAt'];
+const goalRuleFields=['name','category','match','unit','target','quantityUnit','period','recurrence','frequency','deadline','dueDate','startDate','endDate','startAt','endAt','goalDeadlineV1','goalPeriodV1'];
 function goalRuleSnapshot(goal){
  if(!goal||typeof goal!=='object'||Array.isArray(goal))return null;
  const result={};for(const key of goalRuleFields)if(Object.prototype.hasOwnProperty.call(goal,key))result[key]=goal[key];return result;
@@ -66,6 +66,25 @@ function goalMilestoneState(goal){
  }catch(_){return fail()}
  return {ok:true,items,recordedHistory:history.length>0};
 }
+// Priority and notes are descriptive metadata; edits must not alter the goal's
+// counting rule or retroactively change recorded progress.
+function goalMetadataState(goal){
+ const fail=()=>({ok:false,reason:'Goal details need review.'});
+ if(!goal||typeof goal!=='object'||Array.isArray(goal))return fail();
+ const normalized=value=>{
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['priority','notes'].includes(key)))return null;
+  const priority=value.priority??null,notes=value.notes??'';
+  if(priority!==null&&!['low','medium','high'].includes(priority)||typeof notes!=='string'||notes.length>300)return null;
+  return {priority,notes};
+ };
+ const metadata=normalized(goal.goalMetadataV1===undefined?{}:goal.goalMetadataV1);if(!metadata)return fail();
+ const history=goal.goalMetadataHistoryV1;if(history===undefined)return {ok:true,metadata,recordedHistory:false};
+ if(!Array.isArray(history)||history.length>1000)return fail();
+ const same=(a,b)=>JSON.stringify(normalized(a))===JSON.stringify(normalized(b));let last=-Infinity;
+ for(let i=0;i<history.length;i++){const event=history[i];if(!event||event.version!==1||!Number.isSafeInteger(event.at)||event.at<=last||!normalized(event.before)||!normalized(event.after)||i>0&&!same(history[i-1].after,event.before))return fail();last=event.at}
+ if(history.length&&!same(history[history.length-1].after,metadata))return fail();
+ return {ok:true,metadata,recordedHistory:history.length>0};
+}
 // A local calendar week may contain 167 or 169 hours at a clock change.
 function localGoalWeek(at){
  if(!Number.isFinite(at))return null;
@@ -73,6 +92,36 @@ function localGoalWeek(at){
  start.setHours(0,0,0,0);start.setDate(start.getDate()-(start.getDay()+6)%7);
  const end=new Date(start);end.setDate(end.getDate()+7);
  return {start:start.getTime(),end:end.getTime()};
+}
+// New period choices are explicitly versioned. Existing legacy period or
+// recurrence fields remain separate and are never interpreted by this helper.
+function goalPeriodState(goal){
+ if(!goal||typeof goal!=='object'||Array.isArray(goal))return {ok:false};
+ const period=goal.goalPeriodV1===undefined?'weekly':goal.goalPeriodV1;
+ return ['daily','weekly','monthly'].includes(period)?{ok:true,period}:{ok:false};
+}
+function localGoalPeriod(period,at,offset=0){
+ if(!['daily','weekly','monthly'].includes(period)||!Number.isFinite(at)||!Number.isSafeInteger(offset))return null;
+ const reference=new Date(at);if(!Number.isFinite(reference.getTime()))return null;
+ const start=new Date(reference);start.setHours(0,0,0,0);
+ if(period==='daily'){
+  // Reject a civil date skipped entirely by a time-zone transition.
+  const expected=new Date(0);expected.setUTCFullYear(reference.getFullYear(),reference.getMonth(),reference.getDate()+offset);expected.setUTCHours(0,0,0,0);
+  start.setDate(start.getDate()+offset);
+  if(start.getFullYear()!==expected.getUTCFullYear()||start.getMonth()!==expected.getUTCMonth()||start.getDate()!==expected.getUTCDate())return null;
+ }else if(period==='weekly')start.setDate(start.getDate()-(start.getDay()+6)%7+7*offset);
+ else {start.setDate(1);start.setMonth(start.getMonth()+offset)}
+ const end=new Date(start);if(period==='daily')end.setDate(end.getDate()+1);else if(period==='weekly')end.setDate(end.getDate()+7);else end.setMonth(end.getMonth()+1);
+ end.setHours(0,0,0,0);const a=start.getTime(),b=end.getTime();return Number.isFinite(a)&&Number.isFinite(b)&&b>a?{start:a,end:b}:null;
+}
+function goalDeadlineBoundary(value){
+ if(value===undefined||value===null||value==='')return {ok:true,start:null,end:null};
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return {ok:false};
+ const [year,month,day]=value.split('-').map(Number);if(year<1||month<1||month>12||day<1||day>31)return {ok:false};
+ const start=new Date(0);start.setHours(0,0,0,0);start.setFullYear(year,month-1,day);start.setHours(0,0,0,0);
+ if(!Number.isFinite(start.getTime())||start.getFullYear()!==year||start.getMonth()!==month-1||start.getDate()!==day)return {ok:false};
+ const end=new Date(start);end.setDate(end.getDate()+1);end.setHours(0,0,0,0);
+ return Number.isFinite(end.getTime())&&end>start?{ok:true,start:start.getTime(),end:end.getTime()}:{ok:false};
 }
 function goalPace(goal,evidence,at=Date.now()){
  const result=(code,label)=>({code,label});
@@ -87,14 +136,20 @@ function goalPace(goal,evidence,at=Date.now()){
  const matching=category==='sessions'?norm(goal.match||goal.name):['personal','habit'].includes(category)?norm(goal.match):'ok';
  const hasBoundary=['deadline','dueDate','startDate','endDate','startAt','endAt'].some(key=>goal[key]!=null&&goal[key]!=='');
  if(!['week','weekly'].includes(period)||!['week','weekly'].includes(recurrence)||!['week','weekly'].includes(frequency)||hasBoundary||!allowed[category]?.includes(unit)||!matching||(unit==='quantity'&&!norm(goal.quantityUnit)))return result('rule_review','Counting rule needs review');
- const value=evidence?.value,records=evidence?.records,week=localGoalWeek(at);
- if(!week)return result('evidence_review','Recorded evidence needs review');
- if(goal.goalDefinitionHistoryV1!==undefined&&!goalRuleForRange(goal,week.start,week.end).ok)return result('rule_review','Counting rule needs review');
+ const selected=goalPeriodState(goal);if(!selected.ok)return result('rule_review','Counting period needs review');
+ const value=evidence?.value,records=evidence?.records,range=localGoalPeriod(selected.period,at),deadline=goalDeadlineBoundary(goal.goalDeadlineV1);
+ if(!range)return result('evidence_review','Recorded evidence needs review');
+ if((selected.period!=='weekly'||evidence?.periodStart!==undefined||evidence?.periodEnd!==undefined)&&(evidence?.periodStart!==range.start||evidence?.periodEnd!==range.end))return result('evidence_review','Recorded evidence needs review');
+ if(!deadline.ok)return result('rule_review','Deadline needs review');
+ if(deadline.end!==null&&deadline.end<=range.start)return result('deadline_review','Deadline passed · review');
+ const periodEnd=deadline.end===null?range.end:Math.min(range.end,deadline.end);
+ if(goal.goalDefinitionHistoryV1!==undefined&&!goalRuleForRange(goal,range.start,periodEnd).ok)return result('rule_review','Counting rule needs review');
  if(!Number.isFinite(value)||value<0||!Number.isSafeInteger(records)||records<0||(value>0&&records===0))return result('evidence_review','Recorded evidence needs review');
  if(value>=target)return result('reached','Target reached');
+ if(deadline.end!==null&&at>=deadline.end)return result('deadline_review','Deadline passed · review');
  if(value===0||records===0)return result('no_evidence','No recorded progress');
- const elapsed=Math.max(0,Math.min(1,(at-week.start)/(week.end-week.start)));
+ const elapsed=Math.max(0,Math.min(1,(at-range.start)/(periodEnd-range.start)));
  return value/target>=elapsed?result('on_pace','On recorded pace'):result('below_pace','Below recorded pace');
 }
-return{summarize,localGoalWeek,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState};
+return{summarize,localGoalWeek,localGoalPeriod,goalPeriodState,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalDeadlineBoundary,goalMetadataState};
 });

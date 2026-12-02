@@ -52,7 +52,7 @@ const serve = route => {
     assert.equal(await card('Decimal').locator('.gv161-ring').innerText(), '40%');
     assert.equal(await card('Exceeded').locator('.gv161-ring').innerText(), '200%', 'An exceeded target reports the actual ratio');
     assert.equal(await card('Exceeded').locator('.gv161-ring').evaluate(el => el.style.getPropertyValue('--progress')), '100', 'The ring geometry remains bounded');
-    assert((await page.locator('#gv161-overview .gv165-kpis').innerText()).includes('Targets reached'));
+    assert.match(await page.locator('#gv161-overview .gv-week-summary').innerText(),/Targets\s+reached/i,'The summary ring labels recorded targets reached');
     const firstRow = await card('Missing').boundingBox(), secondRow = await card('Empty').boundingBox();
     assert(secondRow.y >= firstRow.y + firstRow.height - 1 && Math.abs(firstRow.x - secondRow.x) < 1, 'Mobile goal cards use full-width rows');
     const detail = card('Missing').locator('[data-v161-detail]');

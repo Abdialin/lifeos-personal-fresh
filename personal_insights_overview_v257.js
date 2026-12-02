@@ -30,7 +30,7 @@ function goalsSummary(workspace,engine=root.LifeOSGoalEvidenceV175){
   const target=Number(r?.t),actual=Number(r?.cur?.value);
   if(!Number.isFinite(target)||target<=0)continue;
   const assessment=engine.assessGoal?.(r);if(!assessment||!['reached','on_pace','below_pace','no_evidence'].includes(assessment.code)||!Number.isFinite(actual)||actual<0)return {available:false,rows:[],reason:'Some goal rules or evidence need review. Saved records are unchanged.'};
-  output.push({title,target,actual,ratio:Math.max(0,actual/target),unit:String(engine?.unit?.(r.g)||'').slice(0,40),records:Number(r.cur?.records)||0,excluded:Number(r.cur?.excluded)||0});
+  output.push({title,target,actual,ratio:Math.max(0,actual/target),unit:String(engine?.unit?.(r.g)||'').slice(0,40),period:({daily:'day',weekly:'week',monthly:'month'})[r.g.goalPeriodV1||'weekly']||'period',records:Number(r.cur?.records)||0,excluded:Number(r.cur?.excluded)||0});
  }
  return {available:true,rows:output};
 }
@@ -121,7 +121,7 @@ function mount(){
   else if(!goals.rows.length)goal.append(create('p','lo257-empty','No measurable goals configured yet.'));
   for(const row of goals.rows.slice(0,5)){
    const item=create('div','lo257-goal');
-   const top=create('div','lo257-goal-head');top.append(create('strong','',row.title),create('span','',money(row.actual)+' / '+money(row.target)+' '+row.unit));item.append(top);
+   const top=create('div','lo257-goal-head');top.append(create('strong','',row.title),create('span','',money(row.actual)+' / '+money(row.target)+' '+row.unit+' / '+row.period));item.append(top);
    const rail=create('div','lo257-goal-rail'),fill=create('div','lo257-goal-fill');fill.style.width=Math.min(100,row.ratio*100)+'%';rail.append(fill);item.append(rail);
    const meta=create('small','',row.records+' qualifying records'+(row.excluded?' · '+row.excluded+' excluded examples':''));item.append(meta);goal.append(item);
   }
@@ -153,7 +153,7 @@ if(root.document&&!root.document.getElementById('lo259-script')){
   if(!root.document.getElementById('lo259-style')){
    const css=root.document.createElement('link');css.id='lo259-style';css.rel='stylesheet';css.href='/personal_goal_setup_v259.css?v=260';root.document.head.appendChild(css);
   }
-  const js=root.document.createElement('script');js.id='lo259-script';js.src='/personal_goal_setup_v259.js?v=260';js.defer=true;root.document.head.appendChild(js);
+  const js=root.document.createElement('script');js.id='lo259-script';js.src='/personal_goal_setup_v259.js?v=v1-goal-period-1';js.defer=true;root.document.head.appendChild(js);
  };
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',load,{once:true});else load();
 }
