@@ -1,5 +1,7 @@
 # Development status
 
+At 17:35 UTC on 2 December, the free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo `195ffd7`, porting partial commitment application `78ebec5`. Local and hosted checks passed; [screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Improve's visual / functional / browser gates remain open and fresh CI is running.
+
 At 17:30 UTC on 2 December, Plan Improve partial commitment outcomes and audit-preserving edits [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5) passed local both-theme, data-preservation, cross-section and disposable authenticated-server tests. Fresh CI runs and the separate synthetic port are in progress; no new Improve gate or physical Android verification is claimed. [Checklist](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md) · [live checkpoint](LIVE_PROGRESS.md).
 
 At 17:20 UTC on 2 December, the intermittent `8107ce1` routine-repair viewport failure was not reproduced locally or in eight unchanged-assertion [GitHub diagnostic runs](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46932477935). Its root cause is unconfirmed and the original full run remains failed; fresh full CI is required. Improve partial outcomes are in progress, with isolated sync testing running; [live checkpoint](LIVE_PROGRESS.md).

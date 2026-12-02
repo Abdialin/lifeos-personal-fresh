@@ -22,4 +22,5 @@ Use the [approved reference](../../design/release-v1/03_Plan/Improve.png), [rele
 - [x] The hosted synthetic safety batch passed legacy conflict refusal, consent cancellation, unreadable-plan disclosure, Agenda handoff and reload without server writes or data changes; [evidence and limitations](SYNTHETIC_HOSTED_VERIFICATION.md).
 - [x] The partial-outcome sync / undo test passed on a disposable authenticated local SQLite server, including a conflicting remote revision without overwriting it. After reload the existing app requires an explicit sync reconnection; the offline undo stayed queued and synchronized after reconnecting. The first test expected automatic connection and timed out; the diagnostic showed the server retained the earlier state.
 - [x] The broader `authenticated-isolated-v1.cjs` regression passed on a disposable local server after this batch.
-- [ ] Run the completed subsection's focused / full CI and remaining hosted synthetic checks. Native device and user acceptance are not implied by browser results.
+- [x] Hosted synthetic partial confirmation, cancellation, undo and reload passed without server writes or changes; [evidence](SYNTHETIC_HOSTED_VERIFICATION.md).
+- [ ] Run the completed subsection's focused / full CI and final hosted synthetic checks. Native device and user acceptance are not implied by browser results.

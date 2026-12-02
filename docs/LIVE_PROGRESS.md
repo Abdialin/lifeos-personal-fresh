@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:30 UTC.
+- **Updated:** 2026-12-02 17:35 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve partial outcomes committed and locally verified; the isolated synthetic port is under test and fresh CI is running.
+- **Phase:** Improve partial outcomes are hosted-verified; direct visual refinement is under way while CI runs.
+
+## Latest checkpoint — 17:35 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo `195ffd7`, porting application `78ebec5`. Synthetic partial confirmation, cancellation, undo and reload preserved a running activity; API writes were blocked and none attempted and server state was unchanged. Health / login returned 200 and error-level app logs were empty. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). SQLite remains disposable; direct-phone TLS, native Android and user acceptance are unverified.
+- Improve's next visual test is **uncommitted** and initially reproduced a duplicated heading: its shared header still says Plan while a second Improve title consumes space. Reference-based populated / empty mobile captures were made in both themes. Improve remains 0/3 and the total is **39/75 development gates** on their respective revisions. `78ebec5` runtime / mobile / presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407518) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407521) CI is running. The earlier intermittent routine-repair failure remains documented.
+- **Exact next action:** refine Improve's heading, information density, evidence-window labels, icons and touch controls against the approved reference without inventing recommendations. Capture both themes and empty / populated states, run focused and cross-section tests, then assess remaining functional criteria. Monitor current CI and return to failures. Preserve original Preview, production, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 17:30 UTC, 2 December
 
