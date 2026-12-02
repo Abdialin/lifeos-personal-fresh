@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:21 UTC.
+- **Updated:** 2026-12-02 13:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** future recurring-series editor implementation; earlier CI remains running.
+
+## Latest checkpoint — 13:27 UTC, 2 December
+
+- The `9991dc7` [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216424) passed in full, joining runtime, mobile visual, presentation and hosted synthetic checks. Its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216466) remains running. The older `d160a22` [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430084) failed the same previously reproduced wider-font Commitments-label assertion; both older failures remain recorded. The corrected `4e84834` focused workflow passed.
+- The **uncommitted** future-series editor passed a synthetic both-theme test for preview, named conflicts / incomplete conflict evidence, cancel / explicit approval, earlier and inactive preservation, individual / linked / duplicate / unplaceable exceptions, skipped / repeated clocks, stale draft / workspace / expiry, rejected and uncertain checkpoints, audit and reload. The first local test stopped on a case-sensitive `review` text assertion; matching the same word case-insensitively corrected that test, and the expanded run passed. It has not had cross-section, authenticated-server, GitHub or hosted verification and is not deployed. Calendar Function / Browser remain Partial.
+- **Recovery:** `/workspace/LifeOS_calendar_series_edit_wip_20261202_1327.zip`, SHA-256 `569ab18b6ef194c961685f80b5a720027023ab903310f05b9c3474adbc0835a8`, archive-tested on base `f024ad3`; includes source, test and synthetic screenshots. Preserve unrelated untracked files.
+- **Exact next action:** review the series transaction and audit, then run existing Calendar / recurrence / recovery / Today / Track, six-section and disposable authenticated-server regressions; add a real synthetic-server series sync case. Correct any failure, document limitations, commit and run fresh CI before a synthetic-only port. No original Preview, production, personal data, Android signing or APK is involved.
 
 ## Latest checkpoint — 13:21 UTC, 2 December
 
