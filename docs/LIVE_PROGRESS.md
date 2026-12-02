@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:27 UTC.
+- **Updated:** 2026-12-02 13:32 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** future recurring-series editor implementation; earlier CI remains running.
+
+## Latest checkpoint — 13:32 UTC, 2 December
+
+- The corrected compact Calendar `4e84834` [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884845289) passed, as did its focused, runtime, mobile visual, presentation and hosted synthetic checks. The later `9991dc7` focused / runtime / mobile / presentation and hosted clock-choice checks passed; its [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216466) remains running. Earlier `d160a22` focused and full font failures remain recorded. Calendar Function / Browser remain Partial for the current series batch and latest CI.
+- The **uncommitted** future-series editor passed its expanded local safety test, and a disposable authenticated SQLite server received both reviewed synthetic occurrences and their original-value audits exactly once, with unrelated records preserved and reload verified. A subsequent small UI safeguard disables both preview and save after an uncertain checkpoint; the final series / recovery / Today / Track / six-section / authenticated regression is running, so those latest results are not yet claimed. [Dark draft](design/plan/current/v1-calendar-series-edit-dark.png) · [light](design/plan/current/v1-calendar-series-edit-light.png).
+- **Recovery:** `/workspace/LifeOS_calendar_series_edit_wip_20261202_1332.zip`, SHA-256 `1674645f5197615d91d11a0a9590a6182a4a2744eb83bddc92902591ee793459`, archive-tested on base `8435385`; includes source, synthetic tests, authenticated-server test and screenshots. Preserve unrelated untracked files.
+- **Exact next action:** collect the final regression and inspect any failures, then review atomic commit / audit / stale checks and update the acceptance checklist. Add the series test to CI, commit and run fresh workflows before porting only to the synthetic service. Monitor the newer full workflow; do not touch the original Preview, personal data, production, signing or APK.
 
 ## Latest checkpoint — 13:27 UTC, 2 December
 

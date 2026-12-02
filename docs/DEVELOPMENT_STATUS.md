@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 13:27 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 13:32 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Calendar full CI, 2 December 13:32 UTC:** Corrected `4e84834` [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884845289) passed, as did its focused / runtime / visual / presentation CI and hosted synthetic checks. The newer `9991dc7` focused / runtime / mobile / presentation and hosted clock-choice checks passed; its full workflow remains running. An uncommitted future-series editor passed a local safety test and disposable authenticated-server sync / reload before one final UI safeguard; consolidated regression on the latest draft is running. Calendar Function / Browser remain Partial. [Live checkpoint](LIVE_PROGRESS.md).
 
 **Calendar CI and series draft, 2 December 13:27 UTC:** The `9991dc7` [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216424) passed; its full workflow remains running. The older `d160a22` [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430084) failed the same wider-font assertion as its focused workflow, and both failures remain recorded. A future-series editor is uncommitted and has passed its first expanded synthetic safety test; cross-section, authenticated-server, CI and hosted verification remain. Calendar Function / Browser remain Partial. [Live checkpoint](LIVE_PROGRESS.md).
 
