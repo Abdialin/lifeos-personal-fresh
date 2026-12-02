@@ -1,3 +1,5 @@
+**Current checkpoint, 2026-12-02 00:58 UTC:** Today Overview's Visual, Function and Browser development gates are Passed after direct reference review under the user's illustrative-target standard and fresh focused browser checks. See the [criterion-level checklist](OVERVIEW_GATE_CHECKLIST.md), [393-pixel comparison](../../design/today/current/v1-comparison-overview-reference-batch.png), and [narrow comparison](../../design/today/current/v1-comparison-overview-narrow-360.png). The reference's Overview date arrows and aggregate balance score remain explicitly absent; historical date navigation exists in Agenda and Timeline, and no unsupported score is fabricated. Native Android and user acceptance remain Not started. Today has **11/15** development gates; full CI remains separate.
+
 # V1 subsection acceptance matrix
 
 **Current checkpoint, 2026-12-02 00:38 UTC:** Today Agenda's Visual, Function and Browser development gates are Passed following the user's clarification that the references are illustrative rather than pixel-exact. The [requirement-level checklist](AGENDA_GATE_CHECKLIST.md), [current reference comparison](../../design/today/current/v1-comparison-agenda-gate-20261202.png), focused GitHub results and a fresh authenticated synthetic local-server run support that assessment. The additional header/actions and minor icon/spacing differences are documented; short views scroll. Android and user acceptance remain Not started. The overall `862dee2` browser workflow failed a separate sync fixture; its correction passed locally and newer full CI remains pending. Today now has **10/15** development gates, not a release-ready section. Earlier dated notes below describe their historical gate state.
@@ -266,7 +268,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
-| Today · Overview | Partial | Passed | Passed | Not started | Not started | [Details and reference](#today) |
+| Today · Overview | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](OVERVIEW_GATE_CHECKLIST.md) |
 | Today · Timeline | Partial | Passed | Passed | Not started | Not started | [Details and reference](#today) |
 | Today · Agenda | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](AGENDA_GATE_CHECKLIST.md) |
 | Today · Review | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |

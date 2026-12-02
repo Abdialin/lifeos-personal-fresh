@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 00:55 UTC.
+- **Updated:** 2026-12-02 00:58 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
-- **Current section / subsection:** Today · Agenda development-gate review completed; investigating a safe, accessible test Preview and then the next Today subsection.
-- **Phase:** Separate synthetic Render test preparation and isolation regression. `8e2bb16` corrects the sync fixture; full CI and deployment are separate.
+- **Current section / subsection:** Today · Overview development-gate review completed; Timeline visual gate is next. A separate synthetic Preview is prepared and awaits an isolated workspace.
+- **Phase:** Overview gate closed; prepare the Timeline reference review while the full GitHub regression and separate-workspace account action are pending.
+
+## Latest checkpoint — 00:58 UTC, 2 December
+
+- **Overview is now 3/3 development gates Passed**, so Today is **11/15**. The [criterion-level checklist](release/v1/OVERVIEW_GATE_CHECKLIST.md) documents direct [393-pixel](design/today/current/v1-comparison-overview-reference-batch.png) and [narrow](design/today/current/v1-comparison-overview-narrow-360.png) reference comparisons, explicitly absent date arrows/unsupported aggregate score, and remaining differences. Fresh `today-overview-acceptance.cjs`, `today-overview-first-view.cjs` and `today-overview-life-areas.cjs` passed. The approximately three-minute gate review and targeted reruns reuse extensive prior implementation/evidence and are not a general implementation speed. Native Android and user acceptance remain pending.
+- The dedicated [synthetic Preview branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/synthetic-preview-20261202) was committed and pushed as [`dc95203`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dc95203). Its local isolation test passed fresh SQLite and scrubbed inherited DB/account settings, guarded synthetic seeding, disabled file inputs, login, sync, navigation and reload. [Operating limits and setup](../docs/preview/SYNTHETIC_RENDER.md) exist on that branch. It is not deployed and is not durable.
+- User account action has been requested: create a separate free Render Hobby workspace, without adding a card or selecting a paid plan, and connect the repository. The connector cannot create workspaces, and a service in the existing workspace could exhaust its shared free allowance. Continue Today work while awaiting a reply. If a separate workspace is ready, verify its identity, free quota and absence of costs before creating the synthetic service; otherwise do not deploy.
+- [Full browser workflow on `8e2bb16`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189414) remains in progress. Earlier full workflows on `42f83d8` and `589c511` failed the old sync fixture. Monitor the current result and act on any genuine regression.
+- **Exact next action:** assess Timeline's visual criteria and direct reference comparisons as a single coherent gate; preserve proportional mapping, short-block accessibility and existing interactions. Run only the focused browser checks necessary to close or identify the remaining gate. Then proceed to Review, not Track, until all Today development gates pass.
 
 ## Latest checkpoint — 00:55 UTC, 2 December
 
@@ -36,16 +44,16 @@ I moved from Agenda to Overview because Overview had only one open development g
 
 Today is now **10/15** development gates: Agenda and activity details/gap entry have all three; Overview and Timeline each retain a visual gate; Review retains three. The nine-minute Agenda review reused substantial earlier work and cannot be extrapolated as the time to build another subsection. [V1 scope priorities](release/v1/RELEASE_SCOPE_PRIORITIES.md) distinguish mandatory/safety work from explicitly optional later enhancements without removing approved requirements. After this completed subsection, the next coherent target is Overview. If a pending workflow identifies an Agenda issue, return to Agenda and record the outcome.
 
-## Next coherent acceptance target: Today Overview visual gate
+## Completed target: Today Overview visual gate
 
-Overview function and browser gates are already Passed. Visual fidelity remains Partial. Complete a single coherent visual batch against the supplied [Overview reference](design/today/reference/Overview.png), not a collection of unrelated safety changes:
+Overview function, browser and visual gates now Passed; see the latest checkpoint. The prior target was to complete a single coherent visual batch against the supplied [Overview reference](design/today/reference/Overview.png), not a collection of unrelated safety changes:
 
 - [ ] Reconcile header/date hierarchy and controls with the reference while preserving access to current working actions and the Preview indicator.
 - [ ] Bring the evidence-based Life areas card and neighboring card proportions closer to the reference without inventing scores or targets.
 - [ ] Compare realistic populated dark and light mobile screenshots directly with the reference, including narrow, dense and reduced-height cases; preserve readable text, 44-pixel targets and reachable navigation.
 - [ ] Correct material differences and rerun affected Overview, navigation and theme regressions. Record discrepancies that remain; do not pass the gate merely because a screenshot exists.
 
-Today currently has **10/15** visual/function/browser gates passed. Agenda and activity details/gap entry have passed all three development gates. Android and user acceptance remain separate and unverified. See the [25-subsection matrix](release/v1/SUBSECTION_ACCEPTANCE.md) and [comprehensive status](DEVELOPMENT_STATUS.md).
+Today currently has **11/15** visual/function/browser gates passed. Overview, Agenda and activity details/gap entry have passed all three development gates. Android and user acceptance remain separate and unverified. See the [25-subsection matrix](release/v1/SUBSECTION_ACCEPTANCE.md) and [comprehensive status](DEVELOPMENT_STATUS.md).
 
 ## Testable Preview and storage
 
@@ -83,8 +91,8 @@ CI waits are separate; the `862dee2` full browser workflow ran for roughly 36 mi
 
 ## Blockers and exact next action
 
-- **User intervention:** none required for the next local implementation batch. The portal link may require the owner's connected Cloud session; owner access has not been verified.
+- **User intervention:** creating a separate free Render Hobby workspace and connecting the repository has been requested for the hosted synthetic Preview; local Today work can continue independently. The temporary Cloud portal remains unverified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** publish the Agenda gate evidence and scope classification without triggering CI; investigate a reliable isolated Preview without risking shared free-service limits; then continue the Overview gate. Return to Agenda if its pending CI reveals a relevant failure. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
-- **Uncommitted work:** the dedicated synthetic Render worktree contains the in-progress isolated launcher, bootstrap and regression; main verification worktree has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
+- **Exact next action:** review the Timeline visual gate against its reference and existing evidence, then run focused tests; monitor the pending full workflow and return to any subsection if a relevant failure appears. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Uncommitted work:** Overview gate documentation is being prepared for a documentation-only commit; the synthetic branch is published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.
