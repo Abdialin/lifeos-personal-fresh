@@ -2,6 +2,8 @@
 
 Started 2026-12-02 while Track Live's current GitHub workflows run. Track Live must be revisited immediately if those checks fail. Native Android and user acceptance are separate from the development gates.
 
+At 04:40 UTC, the uncommitted Focus batch has local synthetic coverage for setup, automatic and manual cycles, stale or uncertain saves, and editing a running, paused or breaking Focus without changing tracked activities. One test reproduced an old alarm deleting a replacement in a post-save race; the local correction and its regression passed. A broader alert and bridge run is in progress after subsequent edits. Screenshots and source are not yet committed or deployed; the full reference comparison and gate decisions remain open. See [live progress](../../LIVE_PROGRESS.md) for the exact resume point.
+
 ## Visual implementation — Partial
 
 - [ ] Compare the supplied [Focus reference](../../design/release-v1/02_Track/Focus_mode.png) with current [setup](../../design/track/current/v1-focus-setup.png), [running dark](../../design/track/current/v1-focus-running.png) and [running light](../../design/track/current/v1-focus-running-light.png) synthetic browser captures. Preserve Track's approved identity and a prominent readable countdown; the reference is an illustrative target, not permission to invent activity totals or a daily goal.

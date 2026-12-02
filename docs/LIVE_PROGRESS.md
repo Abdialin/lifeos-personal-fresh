@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:27 UTC.
+- **Updated:** 2026-12-02 04:40 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Focus, while the corrected Track Live / Today sync batch runs in GitHub.
 - **Phase:** Verify the preserved Focus batch and compare its synthetic mobile states to the approved reference; return to the original subsection on any new regression.
+
+## Latest checkpoint — 04:40 UTC, 2 December
+
+- Application `cd3e3ff` [focused Today / Track](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961872), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961780), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961722) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961814) now pass. Its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812) is still running. Today remains **14/15** locally passed development gates and Track Live Browser remains Partial pending that result. The earlier `da06cda` failure and Timeline intermittent remain documented.
+- The coherent Focus batch remains uncommitted and is not on the [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com), which remains live on demo-only `c8d8875`. A new synthetic test reproduced an old alarm dismissing a newer Focus in a narrow post-save race. The local correction binds the alert to its own revision and passed that test; it also offers a way to review the replacement. The original failed test result was retained. This is a local change, not a deployed safety claim.
+- Focus editing is now implemented locally for a name and total duration, preserving elapsed milliseconds, pauses, the current or next cycle and separate activity records. Its new synthetic test passed running, paused, automatic-break, invalid, stale, rejected and uncertain-write cases. A wider Focus / alarm / notification-bridge regression batch is running after these changes. One initial new edit test exposed a selector collision, which was corrected without weakening its assertions. Both-theme captures are local and uncommitted. The visual reference still has material differences and Focus's three development gates remain Partial pending the complete evaluation.
+- **Recovery:** `/workspace/LifeOS_track_focus_wip_20261202_0438.zip`, SHA-256 `b31ac968bbe370b7e9ae54b4038d8dc13f80bec224b8d1a0c0d875d3fee2946f`, preserves current Focus WIP on base `8d3e124`; regression results and later changes must still be assessed. The original checkout and earlier archives remain intact.
+- **Exact next action:** collect the running regression batch and investigate any failure. Verify Focus editing, alert recovery, touch targets and both themes against the supplied reference; add honest limitations to the Focus checklist. Review and commit the focused application batch only after checks pass, then port and verify it on the demo-only branch. Monitor the original full GitHub workflow and return to Today / Track Live immediately if it fails. No user action is currently required.
+- **Time:** approximately 13 minutes of foreground wall time since 04:27, including browser and CI waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 04:27 UTC, 2 December
 
