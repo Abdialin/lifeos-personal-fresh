@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:18 UTC.
+- **Updated:** 2026-12-02 06:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Verify the port of the committed recovery-copy correction, deploy only the synthetic service, and monitor fresh CI.
+- **Phase:** Monitor the synthetic recovery-fix deployment and fresh CI; verify a real divergent-copy fixture on the hosted service.
+
+## Latest checkpoint — 06:20 UTC, 2 December
+
+- Application `341a385` is committed with the recovery-copy regression correction; its [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428641), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428673) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428703) workflows passed. The [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) workflows remain running. The prior full workflow on `3a06940` remains failed.
+- Demo-only [`d4af0621c8813f30ecf0589bf14b259807dfa171`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d4af0621c8813f30ecf0589bf14b259807dfa171) ports the correction. Demo isolation, divergent recovery copy, unchanged past-save regression, unreadable recovery, empty History and legacy-mirror preservation passed locally. The existing synthetic bootstrap / import restrictions were preserved. Render service and free plan were rechecked, and deployment `dep-dc7rh8rm8hqs73ddj350` was triggered; it is **building**, not yet live.
+- **Exact next action:** monitor the deployment to a terminal state; after live, run `/workspace/lifeos-hosted-recovery-copy-check-20261202.cjs` against only the dedicated synthetic service, with real divergent synthetic browser copies and all non-GET API writes blocked. Confirm both originals and server state survive reload; publish evidence and monitor current GitHub workflows. The earlier synthetic deployment `ca51908` retains the known recovery-display regression until replacement. Today remains **14/15**, overall **20/75** pending new full CI; History gates remain Partial. No user intervention, personal-data access or APK build is required.
+- **Time:** approximately two minutes foreground wall time since 06:18, including demo test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:18 UTC, 2 December
 
