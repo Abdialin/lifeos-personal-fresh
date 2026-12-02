@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:49 UTC.
+- **Updated:** 2026-12-02 14:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar development gates passed; Tasks CI and isolated synthetic verification remain.
+- **Phase:** Calendar development gates passed; finish the Tasks week-control accessibility batch while its CI and synthetic port await verification.
+
+## Latest checkpoint — 14:57 UTC, 2 December
+
+- Calendar development gates remain **3/3 Passed** on `57839ca`, giving 33/75 gates on their respective revisions; native Android and user acceptance are separate. Tasks `1278e55` [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246473) passed; its full workflow and later recurring-task `7c1e69b` focused / full workflows remain running. The latter's three Tasks-specific CI tests passed so far. Demo port `777b762` passed local isolation / editor / server checks and is pushed but not deployed.
+- The uncommitted Tasks week-control batch corrects a reproduced 32px arrow target and text overflow in the shared Plan tabs at 320px under a wider font. The focused test now passes 44px controls, readable summary, four fonts, both themes, 320 × 480 / 393 × 780, accurate week changes and unchanged records. [Dark 320px](design/plan/current/v1-tasks-week-control-dark-320.png) · [light 320px](design/plan/current/v1-tasks-week-control-light-320.png). The related Tasks, Calendar, Overview and six-section regressions are running; no new gate is claimed.
+- **Recovery:** `/workspace/LifeOS_task_week_wip_20261202_1453.zip`, SHA-256 `e4a31fee9b4d97fbf8f9155616a7900c5513cfe551ee288c610323511ec9edf0`, archive-tested on base `453dc1b`; includes source / workflow patch, new test and synthetic screenshots. Preserve unrelated untracked files.
+- **Exact next action:** collect the affected regressions and correct any failure, then commit the coherent week-control batch with its CI test. Monitor all running workflows; when relevant Tasks CI passes, deploy only demo `777b762` and run the prepared hosted test. Keep the original Preview, production, personal data, signing and APK unchanged.
 
 ## Latest checkpoint — 14:49 UTC, 2 December
 
