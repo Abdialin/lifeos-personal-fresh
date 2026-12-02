@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:56 UTC.
+- **Updated:** 2026-12-02 17:07 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve explicit partial-outcome implementation; Compare focused CI passed and full CI remains pending.
+- **Phase:** Compare completed its three development gates; Improve explicit partial-outcome regression verification is running.
+
+## Latest checkpoint — 17:07 UTC, 2 December
+
+- **Completed subsection:** Plan Compare has 3/3 development gates Passed on `9fb0999`. Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539) workflows passed; local and hosted synthetic checks passed earlier. [Checklist, screenshots and limitations](release/v1/PLAN_COMPARE_GATE_CHECKLIST.md). The total is now **39/75 development gates** on their respective revisions; native Android and user acceptance remain separate.
+- Improve's partial-outcome batch remains **uncommitted and not deployed**. Both-theme synthetic tests now pass explicit consent / cancellation, stale review, rejected storage, undo including a changed plan, Today Agenda / details, unchanged recorded sessions, Plan / Insights completed totals and reload. Surrounding regressions are completing; later application CI and hosted checks remain required. The hosted synthetic service remains on `4a7a9ad`.
+- Verified WIP archive `/workspace/LifeOS_improve_partial_wip_20261202_170645.zip`, SHA-256 `4846ce5a475849639c05005bc5e8e1345e49cdd5aa9e7ead3a8df8ed57af6a0c`, preserves the source / CI patch, tests and synthetic captures on base `5b76ba3949b68935b0caee9909b7730aeb333264`.
+- **Exact next action:** collect the final partial-outcome regression results, review the change and its data-safety behavior, document and commit only the verified batch, then continue Improve's direct visual comparison and remaining acceptance criteria. Preserve production, original Preview, personal records, signing, APK and unrelated files.
 
 ## Latest checkpoint — 16:56 UTC, 2 December
 
