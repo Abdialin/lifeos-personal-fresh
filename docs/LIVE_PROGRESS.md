@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:20 UTC.
+- **Updated:** 2026-12-02 06:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Monitor the synthetic recovery-fix deployment and fresh CI; verify a real divergent-copy fixture on the hosted service.
+- **Phase:** Continue the coherent Track History work, including the reference Log again action and safe category handling, while monitoring fresh CI.
+
+## Latest checkpoint — 06:25 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is **live and hosted-verified** on demo-only [`d4af0621c8813f30ecf0589bf14b259807dfa171`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d4af0621c8813f30ecf0589bf14b259807dfa171), deployment `dep-dc7rh8rm8hqs73ddj350`, porting `341a385`. An authenticated browser used two actually divergent synthetic copies and verified a provisional, read-only recovery copy, no edit/delete, preserved copies after reload and identical server state. Ordinary History / Review timer, touch controls and themes also passed; non-GET API writes were blocked with zero attempted. [Captures and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The first hosted attempt stopped on an ambiguous test selector; the selector was narrowed and the complete test passed. Python health/login returned 200 with the system trust store; browser TLS used the managed proxy with certificate errors ignored. Synthetic SQLite is disposable; native Android and phone TLS remain unverified.
+- Application `341a385` [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428641), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428673) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428703) workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) are running. The earlier `3a06940` full run remains failed. Today remains **14/15**, overall **20/75** until fresh full CI; History gates remain Partial.
+- **Exact next action:** remain on Track History: implement the supplied reference’s missing Log again action using an explicit new manual entry, preserving the original record and its explicit category without copying old timestamps or silently saving. Verify stale/recovery behavior, manual and gap logging, exact persistence and both themes. Monitor both CI workflows and investigate any failure immediately. No personal-data, existing Preview, signing or APK change is required.
+- **Time:** approximately five minutes foreground wall time since 06:20, including deploy and hosted test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:20 UTC, 2 December
 
