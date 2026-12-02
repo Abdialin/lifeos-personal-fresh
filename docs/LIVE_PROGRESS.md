@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:57 UTC.
+- **Updated:** 2026-12-02 20:59 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Final review and publication of the locally tested Goals editor / recovery batch; fresh CI and hosted verification remain outstanding.
+- **Phase:** Goals Overview completion while fresh CI runs; the editor / recovery batch is committed, but hosted verification remains outstanding.
+
+## Latest checkpoint — 20:59 UTC, 2 December
+
+- The locally verified Goals individual editor / recovery batch is committed and pushed as [`91b8723`](https://github.com/Abdialin/lifeos-personal-fresh/commit/91b872328b528ef56fa5c55ccda7f1f9f38ad808). Its [presentation workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247266) passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247239), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247230), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247216) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247282) are running. The earlier `2ccf47b` focused / full workflows also remain running. There are no tracked source changes after this commit; unrelated untracked files and recovery archives remain preserved.
+- Goals Overview remains **0/3 development gates**: deadlines, milestones, additional goal periods and material visual discrepancies remain. [Current reference comparison](design/goals/README.md). The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `6ddd367` with disposable data; `91b8723` is not deployed. Physical Android, user acceptance and durable personal storage remain separate.
+- **Exact next action:** continue the Goals Overview requirements as a coherent batch, starting with the data model and preservation rules for deadlines / milestones. Return immediately to any CI failure. Once the earlier focused / full CI passes, port only verified committed changes to the authorized free synthetic service and verify them there. No production, personal data, signing, APK or paid-resource changes; no user action is required.
 
 ## Latest checkpoint — 20:57 UTC, 2 December
 
