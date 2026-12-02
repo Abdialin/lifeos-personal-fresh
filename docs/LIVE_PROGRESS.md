@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:20 UTC.
+- **Updated:** 2026-12-02 02:23 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Today · Timeline, investigating a current-head GitHub browser failure. Track Live is paused with its uncommitted work preserved.
-- **Phase:** Reproduce the Timeline accessibility timeout on an isolated exact-commit worktree; diagnose before modifying assertions or resuming Track.
+- **Phase:** Investigate the one-off Timeline accessibility timeout and monitor a full workflow retry; Track changes remain preserved and uncommitted.
+
+## Latest checkpoint — 02:23 UTC, 2 December
+
+- The focused [GitHub runner diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46794007211) passed all eight repetitions of the original accessibility assertions with Playwright 1.65.2, Chromium 159 and Node 22.23.5. The exact application also passed twelve focused local runs across both browser versions, including three with matching Node 22. The original `f390da4` full-workflow timeout did not reproduce, so its cause remains unknown; no application or acceptance assertion was changed and Timeline Browser remains Partial. A further focused run with simulated slower CPU is active.
+- One [retry of the failed full job](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) is active to exercise the later regression steps as well. GitHub's attempt history retains the original failure; a successful retry alone would not explain that failure. The earlier full `143d0ef` run is still active. Current-head focused Today, runtime, presentation and mobile visual passed. The synthetic Preview remains live on `9bdb994`.
+- **Exact next action:** collect the slower-device diagnostic and both full-workflow outcomes, investigate any new failure using its actual logs, and document the unresolved intermittent risk if it does not recur. Preserve all uncommitted Track files and its WIP archive. Resume the coherent Track batch only after assessing the Today evidence. No user intervention is required.
 
 ## Latest checkpoint — 02:20 UTC, 2 December
 
