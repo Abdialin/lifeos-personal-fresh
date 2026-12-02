@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:48 UTC.
+- **Updated:** 2026-12-02 14:49 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar and Tasks CI pending; prepare the reviewed Tasks batches for isolated synthetic verification.
+- **Phase:** Calendar development gates passed; Tasks CI and isolated synthetic verification remain.
+
+## Latest checkpoint — 14:49 UTC, 2 December
+
+- **Completed subsection milestone:** Plan Calendar’s Visual, Function and Browser development gates passed on `57839ca`; its [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) passed alongside focused / runtime / mobile / presentation CI and [hosted synthetic checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Today 15/15, Track 12/12, Plan Overview 3/3 and Calendar 3/3 now give **33/75 development gates on their respective revisions**. Linked or ambiguous records remain protected exceptions. Native Android and user acceptance are separate and remain open.
+- Tasks grouping / repeat application `7c1e69b` is locally verified and its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985662) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985825) CI is running. Demo-only `777b762` passed local isolation / editor / server checks and is pushed but not yet deployed; the [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified Calendar demo `2cb387b`.
+- **Exact next action:** monitor Tasks CI, deploy only the free synthetic port after relevant checks, and run `/workspace/lifeos-hosted-task-repeat-check-20261202.cjs` with non-GET API writes blocked. Continue the Tasks visual / functional gate assessment, including documented finite-series limitations. Preserve the original Preview, production, personal data, signing, APK and unrelated untracked files.
 
 ## Latest checkpoint — 14:48 UTC, 2 December
 
