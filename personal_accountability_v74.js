@@ -67,7 +67,7 @@ function debtReport(workspace,at=Date.now(),days=7){
   if(linked){
    if(linked.status==='finished'&&actual<planned)records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned-actual,reason:'tracked-shortfall',plannedMs:planned,actualMs:actual});
    else if(linked.status!=='finished')pending.push({id:p.id,name:p.name||'Planned activity',reason:'still-tracking'});
-  }else pending.push({id:p.id,name:p.name||'Planned activity',reason:'completion-unverified'});
+  }else pending.push({id:p.id,name:p.name||'Planned activity',reason:analytics?.commitmentConfirmationState?.(p,at)==='partial'?'partially-complete':'completion-unverified'});
  }
  return {confirmed:records,totalMs:records.reduce((a,b)=>a+b.outstandingMs,0),unverified:pending,manualConfirmed:manual,confirmedCount:records.length,unverifiedCount:pending.length,manualConfirmedCount:manual.length};
 }

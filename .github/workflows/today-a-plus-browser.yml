@@ -284,6 +284,9 @@ jobs:
       - run: node tests/plan-compare-duration-consistency.cjs
       - run: node tests/plan-improve-recovery-safety.cjs
       - run: PLAN_IMPROVE_SAFETY_CAPTURE=1 node tests/plan-improve-recovery-safety-ui.cjs
+      - run: node tests/plan-improve-partial-model.cjs
+      - run: PLAN_IMPROVE_PARTIAL_CAPTURE=1 node tests/plan-improve-partial-ui.cjs
+      - run: node tests/plan-improve-partial-sync.cjs
       - run: node tests/plan-tasks-gate-empty.cjs
       - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs
