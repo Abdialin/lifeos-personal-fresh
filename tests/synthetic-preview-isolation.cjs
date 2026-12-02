@@ -28,7 +28,14 @@ async function ready(origin,server){for(let i=0;i<100;i++){if(server.exitCode!==
    await page.locator('#apTab2').click();const task=page.locator('#apPage2 [data-ap-live-todo="cloud-demo-task-1"]');await task.check();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().todos.find(x=>x.id==='cloud-demo-task-1')?.done);
    let remote;for(let i=0;i<100;i++){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='cloud-demo-task-1')?.done)break;await new Promise(resolve=>setTimeout(resolve,100))}
    assert(remote.data?.todos?.find(x=>x.id==='cloud-demo-task-1')?.done,'A synthetic task edit reaches only the disposable server');assert.equal(remote.data.sessions.length,before.sessions.length);
-   for(const view of ['tracking','schedule','goals','analytics','life','dashboard']){await page.locator('#lifeosNavigation [data-view="'+view+'"]').click();await page.waitForFunction(v=>document.body.dataset.lifeosView===v,view);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))}
+   for(const view of ['tracking','schedule','goals','analytics','life','dashboard']){
+    await page.locator('#lifeosNavigation [data-view="'+view+'"]').click();await page.waitForFunction(v=>document.body.dataset.lifeosView===v,view);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(view==='tracking'){
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.waitForFunction(()=>scrollY===0);
+     const banner=await page.locator('#lifeos-synthetic-banner').evaluate(node=>{const r=node.getBoundingClientRect(),strip=getComputedStyle(document.body,'::before');return {top:r.top,bottom:r.bottom,strip:strip.position==='fixed'?parseFloat(strip.height)||0:0}});
+     assert(banner.top>=banner.strip-1&&banner.bottom<=780,'The synthetic-only warning is not hidden beneath the Track status strip: '+JSON.stringify(banner));
+    }
+   }
    await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace?.().todos.find(x=>x.id==='cloud-demo-task-1')?.done);const after=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.equal(after.sessions.length,before.sessions.length,'Reload does not duplicate sample records');const logout=await context.request.get(origin+'/logout');assert((await logout.text()).includes('Test records may reset'),'Logout states the demo storage limit');assert.equal(fs.readFileSync(sentinel,'utf8'),contents,'Inherited database path is never read or overwritten');assert.deepEqual(errors,[]);
   }finally{await context.close()}
   // An existing LifeOS workspace on the same origin is not reseeded or erased.
