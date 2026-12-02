@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:22 UTC.
+- **Updated:** 2026-12-02 11:24 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
 - **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+
+## Latest checkpoint — 11:24 UTC, 2 December
+
+- Plan Overview’s locally verified batch is committed and pushed as [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Visual and Function remain Passed locally; Browser remains Partial. Fresh [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540434), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540439), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540428) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540511) workflows are running. Inspect failures rather than treating the launch as a pass.
+- The application patch is applied but uncommitted in the separate synthetic worktree. Changed Plan assets and the checkpoint / recovery blocks match the application revision; the demo-only bootstrap and banner remain. Synthetic isolation, Plan / Today and disposable-server port tests are running. The hosted service still runs the prior Track revision and uses disposable storage.
+- **Exact next action:** collect the synthetic-port test results and repair any failure without disabling isolation. Commit and push the demo port, then deploy only the already approved free synthetic service when checks support it; verify the hosted browser flow with synthetic records and no server writes. Return immediately to investigate any CI failure. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately two minutes elapsed since 11:22 for the commit, workflow start and synthetic-port setup; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:22 UTC, 2 December
 
