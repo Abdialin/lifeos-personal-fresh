@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:51 UTC.
+- **Updated:** 2026-12-02 11:54 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar coherent correction batch while waiting.
 - **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 11:54 UTC, 2 December
+
+- The original Overview [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618) failed the same pre-toggle assertion as the original focused run. Its [replacement full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46875801024) is running on the corrected test; the corrected [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46872432686) passed. Both failed runs remain recorded. Overview Browser remains Partial pending replacement full CI.
+- The uncommitted Calendar batch passed its full targeted local regression, including clock changes, recurrence / skip, notification obstruction, Today, six-section navigation and disposable authenticated SQLite sync / reload. [Recovery archive](#latest-checkpoint--1147-utc-2-december) remains available. Source review identified that the existing Calendar details handoff reaches legacy plan controls without an obvious direct edit / reschedule action; verify and address this before passing the Calendar functional gate.
+- **Exact next action:** monitor the replacement full CI and return immediately on its result. Inspect and verify the existing plan edit / reviewed reschedule path using synthetic records, then finish the Calendar acceptance batch and its tests. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately three minutes elapsed since 11:51 for the final local regressions, failure diagnosis and full CI dispatch; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:51 UTC, 2 December
 
