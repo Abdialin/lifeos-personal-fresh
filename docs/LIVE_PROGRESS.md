@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:06 UTC.
+- **Updated:** 2026-12-02 15:07 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1a14194`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1a1419484d97f97f8d4dc22614f2de66d7cb0180); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Tasks visual gate passed locally; correct task reminders and finish functional / browser verification.
+
+## Latest checkpoint — 15:07 UTC, 2 December
+
+- The Tasks visual / narrow-layout batch is pushed as [`1a14194`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1a1419484d97f97f8d4dc22614f2de66d7cb0180). Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583496), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583408), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583317), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583336) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583681) workflows are running. Direct reference comparison, both-theme populated / empty and 320px screenshots, week-control / four-font tests, and affected Tasks / Calendar / Overview / six-section tests passed locally. Tasks Visual passes locally; Function / Browser remain Partial. The development-gate total is 34/75 on respective revisions; Android and user acceptance are separate.
+- The finite recurring-task `7c1e69b` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985662) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985825) workflows remain running; its specific Tasks CI steps and local port tests passed. Synthetic demo `777b762` is pushed but not deployed; hosted service remains on Calendar `2cb387b`.
+- **Exact next action:** reproduce and correct the discovered task reminder preference / time-precision issue with focused synthetic browser tests; preserve planned notifications. Monitor all active workflows and return on failures. When relevant Tasks checks pass, deploy only the free synthetic port and run hosted verification. No original Preview, production, personal data, signing or APK changes.
 
 ## Latest checkpoint — 15:06 UTC, 2 December
 
