@@ -1,18 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 00:08 UTC.
+- **Updated:** 2026-12-02 00:09 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; last published parent `7e487acb8a11c6f06bfeb7e496511995701c46a7`. Check branch head for the commit containing this update.
-- **Current section / subsection:** Today · Agenda, finishing a limited plan-time recovery batch; next target is the Overview visual gate.
-- **Phase:** local verification and publication. The new application batch has passed its named local checks and is being reviewed for commit; GitHub CI and deployment are separate.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; application revision [`42f83d85b65e82a71db569d5d7b3661f48856fb2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/42f83d85b65e82a71db569d5d7b3661f48856fb2); this documentation-only checkpoint follows it.
+- **Current section / subsection:** Today · Overview; the preceding limited Agenda plan-time recovery batch is committed.
+- **Phase:** reference comparison and implementation. The Agenda application batch passed its named local checks and was pushed to the verification branch; GitHub CI and deployment are separate.
 
 ## Completed since previous update
 
 - `862dee2610c69fb3a8500cf29df68df8f3e4c692` corrects the routine-recovery fixture without bypassing divergent-copy protection. Its [focused Today](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791544), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791597), and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791606) workflows passed. The [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791537) was still running at the last successful check; a subsequent status query encountered a temporary connector error. The earlier [full run on d0a5754](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46767084655) remains a recorded failure.
-- A local Agenda batch allows a narrowly eligible, locally unlinked ordinary plan with unreadable time to be corrected only after both times and explicit confirmation. It retains the complete original plan in an audit, rejects uncertain clock times and stale state, and pauses saving/sync if a write cannot be verified. Linked, recurring and ambiguous records stay recovery-only. Links present only on other devices cannot be ruled out.
+- Commit `42f83d8` allows a narrowly eligible, locally unlinked ordinary plan with unreadable time to be corrected only after both times and explicit confirmation. It retains the complete original plan in an audit, rejects uncertain clock times and stale state, and pauses saving/sync if a write cannot be verified. Linked, recurring and ambiguous records stay recovery-only. Links present only on other devices cannot be ruled out.
 - The new synthetic plan-time test passed in dark/light and reduced browser viewports, including cancellation, overlaps, changed copies, clock changes, persistence, Plan Overview refresh and failed or uncertain writes. The affected unplaced-commitment, draft-dismissal, routine-checkpoint, V250, Track live and six-section browser tests also passed locally. Syntax, workflow YAML and whitespace checks passed. [Dark](design/today/current/v1-plan-time-repair-dark.png) and [light](design/today/current/v1-plan-time-repair-light.png) captures have no matching reference for this exception and do not pass a visual gate.
-- The existing recovery test initially matched two status messages after the new status was added; its selector now targets the backup status while retaining the original assertion. The original failed run remains recorded in the local test log.
+- The Agenda batch was pushed and its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46776345093), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46776345159), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46776345459), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46776345166) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46776345110) workflows are running. The existing recovery test initially matched two status messages after the new status was added; its selector now targets the backup status while retaining the original assertion. The original failed run remains recorded in the local test log.
 
 ## Next coherent acceptance target: Today Overview visual gate
 
@@ -33,7 +33,7 @@ The existing Render Preview was not redeployed: its SQLite storage is ephemeral 
 
 ## Execution time and estimate baseline
 
-This execution began approximately **2026-12-01 23:30 UTC**; at this update about **38 minutes (0.63 hours) of foreground wall time** have elapsed with no recorded pause, including local browser/tool waits. This is not measured CPU or uninterrupted productive time. Disposable preview setup and local verification took roughly 6 foreground minutes. The Agenda batch has produced one locally tested correction and **zero new full Today gates**. Prior commits between 21:29 and 23:08 spanned 99 elapsed minutes, with four application commits and zero additional Today gates; their active time was not recorded. Neither observation supports a reliable gate-completion forecast.
+This execution began approximately **2026-12-01 23:30 UTC**; at this update about **39 minutes (0.65 hours) of foreground wall time** have elapsed with no recorded pause, including local browser/tool waits. This is not measured CPU or uninterrupted productive time. Disposable preview setup and local verification took roughly 6 foreground minutes. The Agenda batch has produced one locally tested correction and **zero new full Today gates**. Prior commits between 21:29 and 23:08 spanned 99 elapsed minutes, with four application commits and zero additional Today gates; their active time was not recorded. Neither observation supports a reliable gate-completion forecast.
 
 | Scope | Estimated active Codex execution remaining |
 | --- | --- |
@@ -57,5 +57,5 @@ CI waits are separate; the `862dee2` full browser workflow has already run for o
 
 - **User intervention:** none required for the next local implementation batch. The portal link may require the owner's connected Cloud session; owner access has not been verified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** review and commit the locally verified Agenda batch, push it only to `codex/preview-storage-safety-20261127`, check its GitHub workflows, then work on the Overview visual checklist above. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Exact next action:** work on the Overview visual checklist above while monitoring the new `42f83d8` GitHub workflows. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.
