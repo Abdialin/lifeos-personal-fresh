@@ -50,6 +50,8 @@ Additional local checks passed `track-history-chart-readability`, `track-calenda
 
 ## Integration and browser verification — Partial
 
+At 09:26 UTC the plan-time measure passed [hosted synthetic verification](SYNTHETIC_HOSTED_VERIFICATION.md) with browser/server records unchanged and no API writes; its focused and full GitHub workflows remain in progress. The preceding tag batch passed both workflows. Do not mark Browser passed until the current workflows complete.
+
 - [ ] Local affected tests passed for History timer, unavailable/recovery-copy and empty states, calendar periods, record details, uncertain checkpoints, legacy mirrors, activity identity, reviewed recovery merge, routine approval, concurrent sync, category consistency, Insights, distraction review, Track live controls, six-section responsive navigation and navigation contrast. Static asset routes, JS syntax, workflow YAML and patch whitespace also passed. The follow-up still needs its own committed GitHub CI and broader remaining subsection verification; do not infer native Android results.
 - [x] The local batch was ported to the separate disposable synthetic Preview and [hosted checks passed](SYNTHETIC_HOSTED_VERIFICATION.md), with browser/server data unchanged. The hosted recovery state was simulated; this browser evidence does not establish Android or user acceptance. The broader History Browser gate and its remaining criteria stay Partial.
 

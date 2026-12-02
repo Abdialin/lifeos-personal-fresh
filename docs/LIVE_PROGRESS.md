@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:16 UTC.
+- **Updated:** 2026-12-02 09:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`64ef3cd78419cd8441ca085f3ff804f9210f92be`](https://github.com/Abdialin/lifeos-personal-fresh/commit/64ef3cd78419cd8441ca085f3ff804f9210f92be), with focused and full CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Publish the locally verified History plan-overlap batch, then verify it on the isolated synthetic service.
+- **Phase:** Await History CI while preparing the next Track Manual entry / distractions subsection; return immediately for a History failure.
+
+## Latest checkpoint — 09:26 UTC, 2 December
+
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`2ece3b0a9c1909eab642fd6e317d086e5ca85038`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2ece3b0a9c1909eab642fd6e317d086e5ca85038), deployment `dep-dc7u6gmc6qcc73dlm8t0`, porting History plan overlap `b0fdc03`. Local demo isolation, plan, tag, chart, calendar, recovery and timer tests passed. Hosted synthetic browser checks verified overlapping activities / plans, elapsed cutoff, category filtering, both themes, 320–521-pixel widths and reload; browser/server records were unchanged and no API writes were attempted. [Screenshots and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Hosted Chromium used the managed proxy with certificate errors ignored; server SQLite is disposable and Android / phone TLS remain unverified.
+- Tags `64ef3cd` passed its [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452028) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452125) GitHub workflows. Plan overlap `b0fdc03` passed [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599031) including authenticated disposable-server calculation, [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599100) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599125); its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599066) are running. History Visual is Passed and Function Passed locally; Browser remains Partial until both current CI runs finish. **23/75 development gates locally.**
+- While History CI runs, inspect the next Track Manual entry / distractions subsection against the supporting reference and the existing save / recovery tests. The current form supports individual past records, categories, precision and clock-change safeguards, but its visible duration and the reference's multiple-entry mode need assessment. Do not represent unsupported bulk saving as implemented. Return immediately to History if either active workflow fails. Native Android and user acceptance remain separate.
+- **Exact next action:** collect History CI results; if successful, close its Browser gate with evidence. In the meantime, define and implement the smallest coherent Manual / distractions batch, preserving the shared gap-entry workflow and existing recovery. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately 10 minutes foreground wall time since 09:16 including demo isolation tests, deployment, hosted verification and reference inspection; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:16 UTC, 2 December
 

@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 09:16 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 09:26 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) now runs demo-only `2ece3b0`, porting plan-time overlap `b0fdc03`; [hosted browser checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed on synthetic records without API writes. Its runtime (including authenticated disposable-server calculation), presentation and mobile-visual CI passed; focused/full CI remain running. Tags `64ef3cd` passed focused and full CI. History remains **2/3 locally** until current CI finishes. Manual / distractions reference inspection is beginning while CI runs; return to History immediately if it fails.
 
 Track History Function has passed locally: explicit tags and a clearly labeled plan-time overlap measure passed synthetic edge cases, affected regressions and authenticated disposable-server verification. History Visual is Passed and Browser is Partial pending fresh CI and hosted verification, giving **23/75 development gates locally**. Android and user acceptance remain separate. [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md) links evidence; [LIVE_PROGRESS.md](LIVE_PROGRESS.md) gives the exact next action.
 
