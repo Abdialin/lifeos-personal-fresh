@@ -259,7 +259,7 @@ function activeSessions(){
 }
 function originalAction(id,action){
  const control=Array.from(document.querySelectorAll('#sessions [data-act]')).find(b=>b.dataset.id===id&&b.dataset.act===action);
- if(control){control.click();return true}return false;
+ if(control){delete control.dataset.lifeosActionResult;control.click();return control.dataset.lifeosActionResult!=='failed'}return false;
 }
 function pendingFinish(id){
  const expires=finishPending.get(String(id))||0;
@@ -269,8 +269,9 @@ function pendingFinish(id){
 function finishActivity(id){
  const control=Array.from(document.querySelectorAll('#sessions [data-act="finish"]')).find(b=>b.dataset.id===id);
  if(!control)return {ok:false,pending:false};
+ delete control.dataset.lifeosActionResult;
  control.click();
- if(window.lifeosTrackingCheckpointUnverified){finishPending.delete(String(id));return {ok:false,pending:false}}
+ if(control.dataset.lifeosActionResult==='failed'||window.lifeosTrackingCheckpointUnverified){finishPending.delete(String(id));return {ok:false,pending:false}}
  const saved=window.lifeosReadOnlyWorkspace?.()?.sessions?.find(s=>String(s.id)===String(id));
  const finished=!!saved&&saved.status==='finished',pending=!finished&&/tap again to finish/i.test(control.textContent||'');
  if(pending)finishPending.set(String(id),Date.now()+15000);else finishPending.delete(String(id));
@@ -504,6 +505,7 @@ function build(){
   if(state.tab==='live')renderLive();
  });
  window.setInterval(()=>{if(document.body.dataset.lifeosView==='tracking')refresh()},1000);
+ window.addEventListener('focus',()=>{if(document.body.dataset.lifeosView==='tracking')refresh()});
 }
 function chooseTab(name){
  if(!['live','history','review'].includes(name))return;
@@ -526,7 +528,7 @@ window.lifeosTrackOpenCategoryHistory=function(category){
  state.historyPeriod='all';state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory=category;state.historyActivity='';state.historyOrder='newest';state.query='';chooseTab('history');return true;
 };
 function liveIcon(name){
- const paths={pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',finish:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',break:'<path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Zm12 1h2a3 3 0 0 1 0 6h-2M4 21h13"/>',details:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'};
+ const paths={pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',finish:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',break:'<path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Zm12 1h2a3 3 0 0 1 0 6h-2M4 21h13"/>',switch:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',edit:'<path d="m4 20 4-.8L19 8l-3-3L5 16l-1 4Zm10-13 3 3"/>',details:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'};
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.details)+'</svg>';
 }
 function categoryGlyph(category){
@@ -547,7 +549,7 @@ function liveMarkup(today){
  const metrics=today?.metrics||{},firstLive=today?.active?.find(x=>String(x.id)===String(first?.id));
  const time=firstLive&&Number.isFinite(firstLive.startAt)?new Date(firstLive.startAt).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'';
  const category=today?.recorded?.find(x=>String(x.id)===String(first?.id))?.category,activityIcon=categoryGlyph(category);
- let markup='<div class="ca-live-overview"><div class="ca-live-count" aria-label="'+rows.length+' active sessions"><strong>'+rows.length+'</strong><small>Active '+(rows.length===1?'session':'sessions')+'</small></div><div class="ca-live-overview-stats"><div><span>Unique tracked today</span><strong data-ca-live-unique>'+htmlEscape(durationLabel(metrics.unique||0))+'</strong></div><div><span>Total recorded today</span><strong data-ca-live-total>'+htmlEscape(durationLabel(metrics.total||0))+'</strong></div><small>Overlapping time is counted once in unique time.</small></div></div>';
+ let markup='<div class="ca-live-overview"><div class="ca-live-count" aria-label="'+rows.length+' active sessions"><strong>'+rows.length+'</strong><small>Active '+(rows.length===1?'session':'sessions')+'</small></div><div class="ca-live-overview-stats"><div><span>Unique tracked today</span><strong data-ca-live-unique>'+htmlEscape(durationLabel(metrics.unique||0))+'</strong></div><div><span>Total recorded today</span><strong data-ca-live-total>'+htmlEscape(durationLabel(metrics.total||0))+'</strong></div><small>Overlapping time is counted once in unique time.</small></div></div><p id="caTimerActionStatus" class="ca-live-start-status" role="alert"></p>';
  if(first){
   markup+='<div class="ca-panel ca-primary"><div class="ca-overline"><span>Current session</span><span class="ca-pill">'+htmlEscape(first.status==='running'?'● Running':'Ⅱ Paused')+'</span></div>';
   markup+='<div class="ca-live-primary-row"><div class="ca-live-activity-icon" aria-hidden="true">'+activityIcon+'</div><div class="ca-live-primary-copy"><div class="ca-activity-name">'+htmlEscape(first.name)+'</div><p class="ca-timer-meta">'+(time?'Started '+htmlEscape(time)+' · ':'')+'Total session time</p></div><div class="ca-clock" id="caMainClock">'+htmlEscape(first.clock)+'</div></div>';
@@ -568,7 +570,7 @@ function liveMarkup(today){
  }
  const available=Array.from(document.querySelectorAll('#quick button[data-name]'));
  const options=[['Studying','Study'],['Work','Work'],['Fitness','Exercise'],['Reading','Reading'],['Eating','Eating'],['Sleep','Sleep'],['Prayer','Prayer']].map(([name,label])=>({name,label,source:available.find(b=>b.dataset.name===name)})).filter(x=>x.source);
- markup+='<section class="ca-live-quick"><div class="ca-live-quick-head"><h3>Quick start</h3><button type="button" data-ca-sheet="start">＋ Custom</button></div><div class="ca-live-quick-grid">';
+ markup+='<section class="ca-live-quick"><div class="ca-live-quick-head"><h3>Quick start</h3><button type="button" data-ca-sheet="start">＋ Custom</button></div><p id="caLiveStartStatus" class="ca-live-start-status" role="status"></p><div class="ca-live-quick-grid">';
  for(const option of options)markup+='<button type="button" data-ca-quick-start="'+htmlEscape(option.name)+'" aria-label="Start '+htmlEscape(option.name)+(rows.length?' alongside current sessions':'')+'"><span aria-hidden="true">'+(option.source.querySelector('.lo-quick-glyph')?.innerHTML||'▷')+'</span><strong>'+htmlEscape(option.label)+'</strong></button>';
  markup+='<button type="button" data-ca-sheet="start"><span aria-hidden="true">⋯</span><strong>More</strong></button></div></section>';
  markup+='<button type="button" class="ca-main-button" data-ca-sheet="start">＋ &nbsp; Start Activity</button>';
@@ -1063,16 +1065,66 @@ function refresh(){
  if(state.tab==='live')renderLive();
  if(state.tab==='history'&&Date.now()-state.lastHistory>8000)renderHistory();
  if(state.tab==='review'&&Date.now()-state.lastReview>8000)renderReview();
+ updateActiveActivityScreen();
  updateRealFocusScreen();
+}
+function activePlanFact(id){
+ try{
+  const workspace=window.lifeosReadOnlyWorkspace?.(),matches=(workspace?.sessions||[]).filter(s=>s&&String(s.id)===String(id));
+  if(matches.length!==1||typeof window.LifeOSTimerFocusV77?.duration!=='function')return null;
+  const evidence=todayActivityEvidence(matches[0],workspace),planned=evidence?.plannedMs,elapsed=window.LifeOSTimerFocusV77.duration(matches[0],Date.now());
+  if(!['planned','started'].includes(evidence?.plannedStatus)||!Number.isFinite(planned)||planned<=0||!Number.isFinite(elapsed)||elapsed<0)return null;
+  const percent=Math.round(elapsed/planned*100);if(!Number.isFinite(percent))return null;
+  return {planned,elapsed,percent};
+ }catch(_){return null}
+}
+function activePauseFacts(session,time){
+ const segments=session?.segments;if(!Array.isArray(segments)||!segments.length)return {rows:[],incomplete:true};
+ const rows=[];let incomplete=false;
+ for(let i=0;i<segments.length;i++){
+  const part=segments[i],start=part?.start==null?NaN:Number(part.start),end=part?.end==null?null:Number(part.end),valid=t=>Number.isFinite(t)&&Number.isFinite(new Date(t).getTime())&&t<=time;
+  if(!valid(start)||end!==null&&(!valid(end)||end<start)||end===null&&(i!==segments.length-1||session.status!=='running')||i===segments.length-1&&session.status==='running'&&end!==null)incomplete=true;
+  if(i){const previous=segments[i-1],from=Number(previous?.end),previousStart=previous?.start==null?NaN:Number(previous.start),to=start;if(previous?.end==null||!valid(previousStart)||!valid(from)||from<previousStart||!valid(to)||to<from)incomplete=true;else if(to-from>=60000)rows.push({from,to})}
+ }
+ if(session.status==='paused'){
+  const last=segments[segments.length-1],from=Number(last?.end);
+  if(last?.end==null||last?.start==null||!Number.isFinite(from)||!Number.isFinite(new Date(from).getTime())||from>time||!Number.isFinite(Number(last.start))||from<Number(last.start))incomplete=true;
+  else if(time-from>=60000)rows.push({from,to:null});
+ }
+ return {rows,incomplete};
+}
+function updateActiveActivityScreen(){
+ if(!dialog||dialog.hidden||dialog.dataset.caContext!=='track-activity')return;
+ const id=dialog.dataset.caActivityId,row=activeSessions().find(item=>String(item.id)===id),notice=$('caActivityChangedStatus');
+ let revision=null,source=null;try{const rows=(window.lifeosReadOnlyWorkspace?.()?.sessions||[]).filter(item=>item&&String(item.id)===id);if(rows.length===1){source=rows[0];revision=JSON.stringify(source)}}catch(_){}
+ if(!row||row.status!==dialog.dataset.caActivityStatus||!revision||revision!==dialog._caActivityRevision){if(notice)notice.textContent='This activity changed. Close and reopen it before using its controls.';dialogBody.querySelectorAll('[data-ca-act]').forEach(button=>{button.disabled=true});return}
+ for(const node of dialogBody.querySelectorAll('[data-ca-active-clock]'))if(node.textContent!==row.clock)node.textContent=row.clock;
+ const pausePanel=dialogBody.querySelector('[data-ca-active-pauses]');
+ if(pausePanel){
+  const time=Date.now(),facts=activePauseFacts(source,time),count=pausePanel.querySelector('[data-ca-pause-count]'),list=pausePanel.querySelector('[data-ca-pause-list]');
+  count.textContent=String(facts.rows.length);
+  const format=at=>new Date(at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const lines=facts.rows.map(item=>'<div class="ca-active-pause-row"><span>'+htmlEscape(format(item.from))+' – '+htmlEscape(item.to===null?'Now':format(item.to))+'</span><strong>'+htmlEscape(exactDuration((item.to??time)-item.from))+'</strong></div>').join('');
+  const text=lines+(facts.incomplete?'<p>Some pause times need review.</p>':facts.rows.length?'':'<p>No pauses of one minute or longer.</p>');
+  if(list.innerHTML!==text)list.innerHTML=text;
+ }
+ const plan=dialogBody.querySelector('[data-ca-active-plan]'),fact=activePlanFact(row.id);
+ if(plan){
+  plan.hidden=!fact;
+  if(fact){const remain=Math.abs(fact.planned-fact.elapsed),label=fact.percent+'% of planned time · '+exactDuration(remain)+(fact.elapsed>fact.planned?' over plan':' remaining'),bar=plan.querySelector('[role="progressbar"]');plan.querySelector('[data-ca-plan-duration]').textContent=exactDuration(fact.planned);plan.querySelector('[data-ca-plan-label]').textContent=label;bar.setAttribute('aria-valuenow',String(Math.min(100,fact.percent)));bar.setAttribute('aria-valuetext',label);bar.firstElementChild.style.width=Math.min(100,fact.percent)+'%'}
+ }
 }
 function openDialog(title,subtitle,content){
  restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
+ delete dialog._caActivityRevision;
  dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
  delete dialog.dataset.caEditRecord;
  delete dialog.dataset.caCompactDetails;
+ delete dialog.dataset.caActivityId;
+ delete dialog.dataset.caActivityStatus;
  previousFocus=document.activeElement;
  $('caDialogTitle').textContent=title;
  $('caDialogSubtitle').textContent=subtitle||'';
@@ -1091,6 +1143,9 @@ function closeDialog(){
  delete dialog.dataset.caFocusStarting;
  delete dialog.dataset.caContext;
  delete dialog.dataset.caCompactDetails;
+ delete dialog.dataset.caActivityId;
+ delete dialog.dataset.caActivityStatus;
+ delete dialog._caActivityRevision;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
 }
@@ -1513,10 +1568,11 @@ function sheet(type,id,dayKey){
  const current=id?live.find(x=>x.id===id):live[0];
  if(type==='start'){
   let choices=Array.from(document.querySelectorAll('#quick button')).filter(x=>!/(show all|hide|more)/i.test(x.textContent||'')).slice(0,10);
-  let content='<div class="ca-toolbar"><input id="caStartSearch" class="ca-input" placeholder="Search or choose an activity..." aria-label="Search activities"></div><div class="ca-sheet-grid" id="caQuickChoices">';
+  let content='<div class="ca-toolbar"><input id="caStartSearch" class="ca-input" placeholder="Search or choose an activity..." aria-label="Search activities"></div><p id="caQuickStartStatus" class="ca-inline-error" role="status" aria-live="polite"></p><div class="ca-sheet-grid" id="caQuickChoices">';
   for(let i=0;i<choices.length;i++)content+='<button type="button" class="ca-choice" data-ca-quick="'+i+'">▷ &nbsp;'+htmlEscape(choices[i].textContent.trim())+'</button>';
-  content+='</div><label class="ca-form-label" for="caCustomName">Custom activity</label><input class="ca-input" id="caCustomName" placeholder="e.g. Studying, LifeOS planning"><button class="ca-sheet-primary" data-ca-custom-start>＋ Start activity</button>';
+  content+='</div><label class="ca-form-label" for="caCustomName">Custom activity</label><input class="ca-input" id="caCustomName" maxlength="80" placeholder="e.g. Studying, LifeOS planning"><p id="caStartStatus" class="ca-inline-error" role="status" aria-live="polite"></p><button class="ca-sheet-primary" data-ca-custom-start>＋ Start activity</button>';
   openDialog('Start Activity','Choose a recent activity or create a new one.',content);
+  dialog.dataset.caContext='track-start';
   dialog.dataset.choices=choices.length;dialog._choices=choices;
   return;
  }
@@ -1525,18 +1581,27 @@ function sheet(type,id,dayKey){
   if(issue){showActivityIdentityReview(issue,'history-record');return}
   let content='<div class="ca-detail-hero"><span class="ca-detail-kicker">◎ &nbsp; ACTIVE ACTIVITY</span>'
    +'<div class="ca-detail-title">'+htmlEscape(current.name)+'</div>'
-   +'<div class="ca-detail-big-clock">'+htmlEscape(current.clock)+'</div>'
+   +'<div class="ca-detail-big-clock" data-ca-active-clock role="timer" aria-label="Elapsed activity time">'+htmlEscape(current.clock)+'</div>'
    +'<div class="ca-detail-status"><i></i>'+htmlEscape(current.status==='running'?'Currently running':'Currently paused')+'</div></div>';
-  content+='<div class="ca-detail-metrics"><div><span>Current status</span><strong>'+htmlEscape(current.status)+'</strong></div>'
-   +'<div><span>Recorded time</span><strong>'+htmlEscape(current.clock)+'</strong></div></div>';
-  content+='<div class="ca-detail-information"><div class="ca-detail-line"><span>Session information</span><strong>'+htmlEscape(current.meta)+'</strong></div></div>';
+  content+='<section class="ca-active-plan" data-ca-active-plan hidden><div><span>Planned duration</span><strong data-ca-plan-duration></strong></div><div class="ca-active-plan-bar" role="progressbar" aria-label="Time against current plan" aria-valuemin="0" aria-valuemax="100"><i></i></div><small data-ca-plan-label></small></section>';
   content+='<h3 class="ca-detail-heading">Activity controls</h3><div class="ca-detail-actions">'
-   +'<button class="ca-detail-action ca-detail-action-mint" data-ca-act="'+(current.status==='running'?'pause':'resume')+'" data-ca-id="'+htmlEscape(current.id)+'"><b>'+(current.status==='running'?'Ⅱ':'▷')+'</b><span>'+(current.status==='running'?'Pause':'Resume')+'</span></button>'
-   +'<button class="ca-detail-action" data-ca-act="break" data-ca-id="'+htmlEscape(current.id)+'" '+(current.status==='paused'?'disabled aria-label="Resume this activity before starting a break"':'')+'><b>☕</b><span>Break</span></button>'
-   +'<button class="ca-detail-action" data-ca-act="switch" data-ca-id="'+htmlEscape(current.id)+'"><b>⇄</b><span>Switch</span></button>'
-   +'<button class="ca-detail-action" data-ca-act="edit" data-ca-id="'+htmlEscape(current.id)+'"><b>✎</b><span>Edit</span></button></div>';
-  content+='<button class="ca-detail-finish" data-ca-act="finish" data-ca-id="'+htmlEscape(current.id)+'">■ &nbsp; '+(pendingFinish(current.id)?'Confirm finish':'Finish activity')+'</button>';
-  openDialog('Activity in progress','Timer details and advanced controls',content);return;
+   +'<button class="ca-detail-action ca-detail-action-mint" data-ca-act="'+(current.status==='running'?'pause':'resume')+'" data-ca-id="'+htmlEscape(current.id)+'"><b>'+liveIcon(current.status==='running'?'pause':'play')+'</b><span>'+(current.status==='running'?'Pause':'Resume')+'</span></button>'
+   +'<button class="ca-detail-action" data-ca-act="break" data-ca-id="'+htmlEscape(current.id)+'" '+(current.status==='paused'?'disabled aria-label="Resume this activity before starting a break"':'')+'><b>'+liveIcon('break')+'</b><span>Break</span></button>'
+   +'<button class="ca-detail-action" data-ca-act="switch" data-ca-id="'+htmlEscape(current.id)+'"><b>'+liveIcon('switch')+'</b><span>Switch</span></button>'
+   +'<button class="ca-detail-action" data-ca-act="edit" data-ca-id="'+htmlEscape(current.id)+'"><b>'+liveIcon('edit')+'</b><span>Edit</span></button></div>';
+  content+='<p id="caActivityChangedStatus" class="ca-inline-error" role="status" aria-live="polite"></p><button class="ca-detail-finish" data-ca-act="finish" data-ca-id="'+htmlEscape(current.id)+'">■ &nbsp; '+(pendingFinish(current.id)?'Confirm finish':'Finish activity')+'</button>';
+  content+='<div class="ca-detail-metrics"><div><span>Current status</span><strong>'+htmlEscape(current.status==='running'?'Running':'Paused')+'</strong></div>'
+   +'<div><span>Recorded time</span><strong data-ca-active-clock>'+htmlEscape(current.clock)+'</strong></div></div>';
+  const source=timerSession(current.id),startAt=source?.startAt==null?NaN:Number(source.startAt),startDate=new Date(startAt);
+  const sessionInfo=Number.isFinite(startDate.getTime())?'Started '+startDate.toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):current.meta.replace(/\s*·\s*Total\s+\d+:\d{2}:\d{2}.*$/i,'');
+  let category=null;try{if(source)category=window.lifeosActivityClassification?.(source)?.group||null}catch(_){}
+  content+='<div class="ca-detail-information"><div class="ca-detail-line"><span>Session information</span><strong>'+htmlEscape(sessionInfo)+'</strong></div>'+(category?'<div class="ca-detail-line"><span>Category</span><strong>'+htmlEscape(category)+'</strong></div>':'')+(source?.notes?'<div class="ca-detail-line"><span>Notes</span><strong>'+htmlEscape(source.notes)+'</strong></div>':'')+'</div>';
+  content+='<details class="ca-active-pauses" data-ca-active-pauses><summary>Pauses (<span data-ca-pause-count>0</span>)</summary><div data-ca-pause-list></div><small>Pauses shorter than one minute stay in the original record.</small></details>';
+  openDialog('Activity in progress','Timer details and advanced controls',content);
+  dialog.dataset.caContext='track-activity';dialog.dataset.caActivityId=String(current.id);dialog.dataset.caActivityStatus=current.status;
+  try{const matches=(window.lifeosReadOnlyWorkspace?.()?.sessions||[]).filter(s=>s&&String(s.id)===String(current.id));dialog._caActivityRevision=matches.length===1?JSON.stringify(matches[0]):null}catch(_){dialog._caActivityRevision=null}
+  updateActiveActivityScreen();
+  return;
  }
  if(type==='record'){
   const issue=window.lifeosActivityIdentityIssue?.(id);
@@ -1607,7 +1672,7 @@ function sheet(type,id,dayKey){
   const content='<div class="ca-focus-hero"><div class="ca-focus-icon">☕</div><h3>Time to recharge</h3><p>Pause briefly, then return to what matters.</p></div>'
    +'<div class="ca-focus-ring"><div><strong>10:00</strong><small>Suggested break · no timer set</small></div></div>'
    +'<div class="ca-sheet-metric"><span>Activity</span><strong>'+htmlEscape(activity?.name||'No active activity')+'</strong></div>'
-   +'<div class="ca-break-tips"><strong>Break suggestions</strong><span>Get some fresh air</span><span>Stretch and move your body</span><span>Hydrate and rest your eyes</span></div>'
+   +'<div class="ca-break-tips"><strong>Break suggestions</strong><span>Get some fresh air</span><span>Stretch and move your body</span><span>Hydrate and rest your eyes</span></div><p id="caActivityChangedStatus" class="ca-inline-error" role="alert"></p>'
    +(activity?'<button class="ca-sheet-primary" data-ca-act="break" data-ca-id="'+htmlEscape(activity.id)+'">☕ Start break</button>':'');
   openDialog('Break Mode','Take a short break and recharge.',content);return;
  }
@@ -1693,9 +1758,17 @@ function sheet(type,id,dayKey){
  }
 
 }
+function trackStartFailure(){
+ if(window.lifeosTrackingCheckpointUnverified)return 'The save could not be verified. Saving and sync are paused; export a recovery backup before trying again.';
+ if(window.lifeosRecoveryBlocked)return 'Saved copies need recovery review. No activity was started.';
+ return 'Activity was not started. Existing records were retained; check storage and try again.';
+}
+function trackTimerFailure(){
+ return ($('lifeosTimerActionFeedback')?.textContent||'The timer change was not saved. Review recovery before retrying.').replace(/^[✓⚠]\s*/,'');
+}
 function handleClick(event){
  const tab=event.target.closest('[data-ca-tab]');if(tab){chooseTab(tab.dataset.caTab);return}
- const quick=event.target.closest('[data-ca-quick-start]');if(quick){const source=Array.from(document.querySelectorAll('#quick button[data-name]')).find(b=>b.dataset.name===quick.dataset.caQuickStart);if(source){source.click();setTimeout(refresh,60)}return}
+ const quick=event.target.closest('[data-ca-quick-start]');if(quick){const source=Array.from(document.querySelectorAll('#quick button[data-name]')).find(b=>b.dataset.name===quick.dataset.caQuickStart),status=$('caLiveStartStatus');if(source){delete source.dataset.lifeosStartResult;source.click();if(source.dataset.lifeosStartResult!=='saved'&&status)status.textContent=trackStartFailure();setTimeout(refresh,60)}else if(status)status.textContent='Starting this activity is unavailable.';return}
  const customToggle=event.target.closest('[data-ca-history-custom-toggle]');
  if(customToggle){const panel=$('caHistoryCustom');if(panel){panel.hidden=!panel.hidden;customToggle.setAttribute('aria-expanded',String(!panel.hidden))}return}
  if(event.target.closest('[data-ca-history-apply]')){
@@ -1745,10 +1818,10 @@ function handleClick(event){
   if(act.dataset.caAct==='break'){sheet('break',act.dataset.caId);return}
   if(act.dataset.caAct==='finish'){
    const result=finishActivity(act.dataset.caId);
-   if(!result.ok){act.textContent=window.lifeosTrackingCheckpointUnverified?'Save needs review':'Unable to finish; try again';if(window.lifeosTrackingCheckpointUnverified)act.disabled=true;return}
+   if(!result.ok){act.textContent='Save needs review';const status=$('caTimerActionStatus');if(status)status.textContent=trackTimerFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)act.disabled=true;return}
    renderLive();return;
   }
-  originalAction(act.dataset.caId,act.dataset.caAct);setTimeout(refresh,60);return;
+  if(!originalAction(act.dataset.caId,act.dataset.caAct)){const status=$('caTimerActionStatus');if(status)status.textContent=trackTimerFailure()}setTimeout(refresh,60);return;
  }
  const open=event.target.closest('[data-ca-sheet]');if(open)sheet(open.dataset.caSheet,open.dataset.caId,open.dataset.caDayKey);
 }
@@ -1932,19 +2005,42 @@ async function handleDialogClick(event){
   state.historyPeriod=state.reviewPeriod;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory='Distraction';state.historyActivity='';state.historyOrder='newest';state.query='';closeDialog();chooseTab('history');return;
  }
  const quick=event.target.closest('[data-ca-quick]');
- if(quick){const original=dialog._choices?.[Number(quick.dataset.caQuick)];if(original){original.click();closeDialog();setTimeout(refresh,100)}return}
+ if(quick){const original=dialog._choices?.[Number(quick.dataset.caQuick)],status=$('caQuickStartStatus');if(original){delete original.dataset.lifeosStartResult;original.click();if(original.dataset.lifeosStartResult==='saved'){closeDialog();setTimeout(refresh,100)}else{if(status)status.textContent=trackStartFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)dialogBody.querySelectorAll('[data-ca-quick]').forEach(button=>{button.disabled=true})}}else if(status)status.textContent='Starting this activity is unavailable.';return}
  if(event.target.closest('[data-ca-custom-start]')){
-  const text=$('caCustomName')?.value.trim();
-  if(!text)return;
+  const text=$('caCustomName')?.value.trim(),status=$('caStartStatus');
+  if(!text){if(status)status.textContent='Enter an activity name.';return}
   const input=$('customName'),button=$('startCustom');
-  if(input&&button){input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));button.click();closeDialog();setTimeout(refresh,100)}
+  if(input&&button){delete button.dataset.lifeosStartResult;input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));button.click();if(button.dataset.lifeosStartResult==='saved'){closeDialog();setTimeout(refresh,100)}else{if(status)status.textContent=trackStartFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)event.target.closest('[data-ca-custom-start]').disabled=true}}else if(status)status.textContent='Starting this activity is unavailable.';
   return;
  }
  const act=event.target.closest('[data-ca-act]');
  if(act){
+  if(act.dataset.caAct==='switch'){
+   const id=act.dataset.caId,expected=dialog._caActivityRevision;
+   const current=()=>{try{const rows=(window.lifeosReadOnlyWorkspace?.()?.sessions||[]).filter(s=>s&&String(s.id)===String(id));return rows.length===1?JSON.stringify(rows[0]):null}catch(_){return null}};
+   const showError=message=>{let status=dialogBody.querySelector('#caSwitchStatus');if(!status){status=e('p','ca-inline-error');status.id='caSwitchStatus';status.setAttribute('role','alert');dialogBody.append(status)}status.textContent=message};
+   if(!expected||current()!==expected||window.lifeosActivityIdentityIssue?.(id)){showError('This activity changed or needs review. Reopen it before switching.');return}
+   if(!originalAction(id,'switch')){showError('Switching is unavailable. No activity changed.');return}
+   const form=$('lifeosInlineSwitch'),input=form?.querySelector('input'),submit=form?.querySelector('button[type="submit"]'),cancel=form?.querySelector('button[type="button"]'),save=form?.onsubmit;
+   if(!form||!input||!submit||!cancel||typeof save!=='function'){form?.remove();showError('Switching is unavailable. No activity changed.');return}
+   form.style.cssText='';form.className='ca-switch-form';input.removeAttribute('style');input.className='ca-input';input.id='caSwitchName';
+   submit.className='ca-sheet-primary';submit.id='caSwitchSubmit';cancel.className='ca-sheet-secondary';cancel.dataset.caSwitchCancel='';
+   const description=e('p','ca-switch-explanation');description.textContent='Finishes “'+String(JSON.parse(expected).name||'this activity')+'” and starts the named activity. Other timers continue unchanged.';
+   const label=e('label','ca-form-label');label.htmlFor=input.id;label.textContent='Activity to switch to';
+   const status=e('p','ca-inline-error');status.id='caSwitchStatus';status.setAttribute('role','alert');status.setAttribute('aria-live','polite');
+   form.prepend(description,label);form.insertBefore(status,submit);
+   form.onsubmit=function(evt){
+    if(current()!==expected||window.lifeosActivityIdentityIssue?.(id)){evt.preventDefault();status.textContent='This activity changed. Reopen it before switching.';return}
+    try{save.call(form,evt)}catch(_){evt.preventDefault();status.textContent='Switch was not confirmed. Keep your existing records and review recovery.';return}
+    if(!form.isConnected){closeDialog();setTimeout(refresh,100)}
+    else{status.textContent=($('lifeosTimerActionFeedback')?.textContent||'Switch was not saved. Existing activities were retained.').replace(/^[✓⚠]\s*/,'');if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)submit.disabled=true}
+   };
+   cancel.onclick=()=>{const origin=previousFocus;if(activeSessions().some(row=>String(row.id)===String(id))){sheet('activity',id);previousFocus=origin}else closeDialog()};
+   dialogVersion++;dialog.dataset.caContext='track-switch';$('caDialogTitle').textContent='Switch activity';$('caDialogSubtitle').textContent='Choose the next activity.';dialogBody.replaceChildren(form);input.focus();return;
+  }
   if(act.dataset.caAct==='finish'){
    const result=finishActivity(act.dataset.caId);
-   if(!result.ok){act.textContent=window.lifeosTrackingCheckpointUnverified?'Save needs review':'Unable to finish; try again';if(window.lifeosTrackingCheckpointUnverified)act.disabled=true;return}
+   if(!result.ok){act.textContent='Save needs review';const status=$('caActivityChangedStatus');if(status)status.textContent=trackTimerFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)act.disabled=true;return}
    if(result.pending){
     act.textContent='Confirm finish';
     let note=dialogBody.querySelector('.ca-finish-confirmation');if(!note){note=e('p','ca-editor-footnote ca-finish-confirmation');note.setAttribute('role','status');act.before(note)}
@@ -1953,7 +2049,7 @@ async function handleDialogClick(event){
    }else{closeDialog();setTimeout(refresh,100)}
    return;
   }
-  const ok=originalAction(act.dataset.caId,act.dataset.caAct);if(ok){closeDialog();setTimeout(refresh,100)}return;
+  const ok=originalAction(act.dataset.caId,act.dataset.caAct);if(ok){closeDialog();setTimeout(refresh,100)}else{const status=$('caActivityChangedStatus');if(status)status.textContent=trackTimerFailure()}return;
  }
  const edit=event.target.closest('[data-ca-history-act]');
  if(edit){const ok=originalHistory(edit.dataset.caId,edit.dataset.caHistoryAct);if(ok)closeDialog();return}

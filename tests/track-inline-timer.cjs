@@ -149,9 +149,12 @@ const serve = route => {
     const primary = await page.locator('#caLive .ca-primary [data-ca-id]').first().getAttribute('data-ca-id');
     const other = primary === 'study' ? 'work' : 'study';
     if (await page.locator('#lo86-select').inputValue() !== primary) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await waitVisibility(true);
       await page.locator('#lo86-toggle').click();
       await page.locator('#lo86-select').selectOption(primary);
       await page.locator('#lo86-toggle').click();
+      await page.evaluate(() => window.scrollTo(0, 0));
     }
     await waitVisibility(false);
     assert(!(await visible()), 'Do not cover Track controls with the duplicate of the visible in-page timer');
@@ -168,12 +171,19 @@ const serve = route => {
     await page.evaluate(() => window.scrollTo(0, 0));
     await waitVisibility(true);
     await page.locator('#lo86-toggle').click();
+    await waitVisibility(false);
+    assert.equal(await page.locator('#lo86-select').inputValue(), other, 'The selected concurrent session is retained');
+    const otherInline=page.locator('#caLive .ca-mini-item').filter({has:page.locator('[data-ca-id="'+other+'"]')});
+    const otherBounds=await otherInline.evaluate(node=>{const rect=node.getBoundingClientRect(),nav=document.querySelector('#lifeosNavigation').getBoundingClientRect();return {top:rect.top,bottom:rect.bottom,navTop:nav.top,clock:node.querySelector('time')?.textContent}});
+    assert(otherBounds.top>=0&&otherBounds.bottom<=otherBounds.navTop&&otherBounds.clock,'A fully visible concurrent row supplies the selected clock without an overlapping duplicate');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await waitVisibility(true);
-    assert.equal(await page.locator('#lo86-select').inputValue(), other, 'A different selected session remains visible even when the first is on the page');
+    assert.equal(await page.locator('#lo86-select').inputValue(), other, 'The selected timer returns when its inline row is offscreen');
     await page.locator('#lo86-toggle').click();
     await page.locator('#lo86-select').selectOption(primary);
     assert(await visible(), 'Expanded controls remain visible until the user closes them');
     await page.locator('#lo86-toggle').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await waitVisibility(false);
     await page.locator('[data-ca-tab="history"]').click();
     await waitVisibility(true);
