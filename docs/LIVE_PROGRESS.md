@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:49 UTC.
+- **Updated:** 2026-12-02 16:50 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve recovery safety committed and deployed to the disposable service; hosted checks running. Compare focused / full CI remains pending.
+- **Phase:** Improve recovery safety committed, deployed and hosted-verified on the disposable service. Compare focused / full CI remains pending.
+
+## Latest checkpoint — 16:50 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on `4a7a9ad`: legacy conflicts are rejected, unplaceable plans and unavailable totals are disclosed, cancellation and Agenda review work, and reload preserves synthetic records. Browser API writes were blocked and none attempted; server state was unchanged. Health / login returned 200 and error-level app logs were empty. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). This is not native Android or durable personal-data verification.
+- Compare's [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539) workflows remain in progress; 38/75 development gates pass on their respective revisions. Improve remains 0/3, with explicit partial / manual outcomes and direct reference comparison still open.
+- **Exact next action:** continue Improve's outstanding outcomes and visual assessment; monitor and return to Compare immediately upon CI completion or failure. Preserve existing services, personal records, signing, APK and unrelated workspace files.
 
 ## Latest checkpoint — 16:49 UTC, 2 December
 
