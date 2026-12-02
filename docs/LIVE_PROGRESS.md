@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:22 UTC.
+- **Updated:** 2026-12-02 14:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1278e55`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1278e55f8351fbcc23cda8a03fa4db8dd95ef664); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar full-browser CI pending; complete the focused Tasks batch while waiting and return on the workflow result.
+- **Phase:** Calendar full-browser CI and Tasks batch CI pending; inspect recurring-task requirements while waiting and return on either workflow result.
+
+## Latest checkpoint — 14:25 UTC, 2 December
+
+- Tasks grouping / readability application commit [`1278e55`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1278e55f8351fbcc23cda8a03fa4db8dd95ef664) is pushed. Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246473), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246804), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246492), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902247240) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246445) workflows have started or queued. Focused local grouping / contrast / unknown / examples / persistence and affected task identity, editor, recovery, Plan and disposable-server regressions passed. No Tasks gate is yet passed; recurrence and complete acceptance remain open. [Checklist](release/v1/PLAN_TASKS_GATE_CHECKLIST.md).
+- Calendar's earlier [`57839ca` full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) is still running. Its focused / runtime / mobile / presentation and hosted synthetic checks passed; the separate free service remains live on demo `2cb387b`, without the newer Tasks batch. Calendar Browser is Partial pending full CI. With Today 15/15, Track 12/12, Plan Overview 3/3 and Calendar Visual / Function, 32/75 development gates pass on their respective revisions. Return immediately on either workflow result.
+- **Exact next action:** monitor both application revisions' workflows. While waiting, inspect the existing task model, reference repeat control, guarded checkpoint / recovery and cross-section integration to prepare a safe recurring-task implementation. After relevant Tasks checks pass, port only its reviewed batch to the synthetic branch, verify isolation and deploy there; never touch original Preview, production, personal records, signing or APK. Native and user acceptance remain separate.
 
 ## Latest checkpoint — 14:22 UTC, 2 December
 
