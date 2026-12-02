@@ -16,13 +16,17 @@ Synthetic local tests passed the 366-task limit, dates / DST, duplicate and ID-c
 
 ## Functional completeness — Partial
 
+- [ ] Correct and verify the combined browser reminder behavior: the current task reminder code ignores an explicit disabled setting and does not consistently parse second-precision times. Preserve planned-activity notifications; native delivery remains a separate verification.
 - [ ] Verify and correct grouping, count / progress denominators and date boundaries, including completed-today tasks, overdue times, unknown completion, undated records, sample records and week navigation. Do not infer completion or use example percentages.
 - [ ] Verify add, edit, check / uncheck and confirmed delete, including existing task timing / priority / estimate / notes / reminders, exact field preservation, stale or duplicate identifiers and failed / uncertain saves. Keep the existing advanced controls available with sufficient light/dark contrast.
 - [x] Implement and locally test the reference’s repeat control as the finite, explicitly reviewed series described above; current limits remain visible and no automatic renewal or whole-series edit is claimed.
 - [ ] Verify the behavior of ambiguous identifiers and appropriate recovery review without automatically rewriting records.
 
-## Visual and browser verification — Partial
+## Visual implementation — Passed locally
 
-- [ ] Correct material hierarchy, readability, contrast, spacing, icons and compact group presentation in both themes while preserving working controls and the shared Plan design. Minor cosmetic differences can remain documented under the illustrative-reference standard.
-- [ ] Capture fresh populated and empty mobile screenshots, directly compare them with the reference, and test reduced heights, touch access, scroll / navigation clearance and light/dark contrast.
-- [ ] Run focused grouping, CRUD, recovery, stale-save, Today integration and reload tests with synthetic data, plus the relevant consolidated CI and hosted checks. Track native Android and user acceptance separately.
+- [x] Compared the [approved reference](../../design/release-v1/03_Plan/Tasks.png) directly with populated synthetic [dark top](../../design/plan/current/v1-tasks-gate-final-dark-top-20261202.png) / [bottom](../../design/plan/current/v1-tasks-gate-final-dark-bottom-20261202.png) and [light top](../../design/plan/current/v1-tasks-gate-final-light-top-20261202.png) / [bottom](../../design/plan/current/v1-tasks-gate-final-light-bottom-20261202.png), plus empty [dark](../../design/plan/current/v1-tasks-gate-empty-dark.png) / [light](../../design/plan/current/v1-tasks-gate-empty-light.png). The shared Plan header now displays Tasks without repeating the heading; Overview restores its original heading. Cards, task progress, groups, icons and priority chips follow the reference. The extra Anytime group preserves undated tasks, the editor is a scrollable sheet, and the reference's illustrative figures and Completed bar are not invented. Populated lists may require a short scroll. These differences are acceptable locally under the user’s illustrative-reference standard; Android and user approval remain separate.
+- [x] The previously 32px week arrows are now 44px targets; summary type and narrow Plan tab fit were verified at 320 × 480 / 393 × 780 with four fonts and both themes. [Dark 320](../../design/plan/current/v1-tasks-week-control-dark-320.png) · [light 320](../../design/plan/current/v1-tasks-week-control-light-320.png). Empty / populated, high-volume Overview-to-Tasks, Calendar, Overview and six-section browser regressions passed locally. The initial narrow-control test failed before the fix; it passed afterwards without weakening assertions.
+
+## Integration and browser verification — Partial
+
+- [ ] Run the new revision’s focused / full GitHub workflows and hosted synthetic checks. Prior local grouping, CRUD, recovery, stale-save, Today integration and reload tests passed. Track native Android and user acceptance separately.

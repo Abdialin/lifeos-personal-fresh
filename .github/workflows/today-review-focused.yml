@@ -129,6 +129,9 @@ jobs:
       - run: TASK_UNKNOWN_CAPTURE=1 node tests/task-completion-unknown.cjs
       - run: TASK_REPAIR_CAPTURE=1 node tests/task-completion-repair.cjs
       - run: PLAN_TASKS_FIX_CAPTURE=1 node tests/plan-tasks-today-visual.cjs
+      - run: PLAN_TASK_WEEK_CAPTURE=1 node tests/plan-tasks-week-control.cjs
+      - run: node tests/plan-tasks-gate-empty.cjs
+      - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs
       - run: PLAN_TASK_SERIES_CAPTURE=1 node tests/plan-task-series-ui.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
@@ -329,6 +332,9 @@ jobs:
             docs/design/plan/current/v1-calendar-dst-edit-*.png
             docs/design/plan/current/v1-calendar-series-edit-*.png
             docs/design/plan/current/v1-tasks-today-*.png
+            docs/design/plan/current/v1-tasks-week-control-*.png
+            docs/design/plan/current/v1-tasks-gate-empty-*.png
+            docs/design/plan/current/v1-tasks-gate-final-*.png
             docs/design/plan/current/v1-task-repeat-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-daily-summary-compact-*.png

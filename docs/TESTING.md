@@ -757,3 +757,6 @@ An earlier Day Analysis regression checked ring gutters, a visible hourly headin
 
 
 The local recurring-task batch adds `tests/plan-task-series-model.cjs` for finite date generation, 366 records, monthly missing dates, DST ambiguity, duplicate and identifier-collision refusal, explicit consent, stale state, checkpoint failures and reload. `tests/plan-task-series-ui.cjs` covers the integrated editor, both themes, reduced browser heights, cancel / approval, individual edits, Today Agenda, uncertain saves and reload. The disposable authenticated-server test checks three generated tasks arrive exactly once; reviewed recovery merges an older backup while retaining both synthetic repeated tasks. These are browser / disposable-server checks, not native Android verification. Fresh CI and hosted verification are required.
+
+
+`tests/plan-tasks-week-control.cjs` checks the Tasks-specific heading and restoration of the Overview heading, accurate selected-week values without writes, 44px week controls, readable summary and non-overlapping five-tab labels under four fonts at 320px. `tests/plan-tasks-gate-empty.cjs` and `tests/plan-tasks-gate-final.cjs` capture isolated empty / populated dark and light states. Affected Calendar, Overview, task editor and six-section browser regressions passed locally; fresh CI and hosted checks remain required.

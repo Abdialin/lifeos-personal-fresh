@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:57 UTC.
+- **Updated:** 2026-12-02 15:06 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar development gates passed; finish the Tasks week-control accessibility batch while its CI and synthetic port await verification.
+- **Phase:** Tasks visual gate passed locally; correct task reminders and finish functional / browser verification.
+
+## Latest checkpoint — 15:06 UTC, 2 December
+
+- **Tasks visual gate passed locally** against the [reference](design/release-v1/03_Plan/Tasks.png): [populated dark](design/plan/current/v1-tasks-gate-final-dark-top-20261202.png) · [light](design/plan/current/v1-tasks-gate-final-light-top-20261202.png), [empty dark](design/plan/current/v1-tasks-gate-empty-dark.png) · [light](design/plan/current/v1-tasks-gate-empty-light.png), [320px dark](design/plan/current/v1-tasks-week-control-dark-320.png) · [light](design/plan/current/v1-tasks-week-control-light-320.png). Header, 44px week controls, four-font tab fit and selected-week values passed focused tests; affected task, Calendar, Overview and six-section regressions passed locally. The reference’s missing / illustrative data is not fabricated. Together with Today 15/15, Track 12/12, Plan Overview 3/3 and Calendar 3/3, **34/75 development gates pass on their respective revisions**. Native Android and user acceptance remain separate.
+- **Functional issue discovered:** `personal_reminder_experience_v16.js` currently treats any timed task as eligible for browser notification even when its `reminder` is explicitly false, and its minute-only parser ignores second-precision times. The V11 in-app reminder parser also appends seconds to already precise values. Investigate and correct with focused synthetic notification tests while preserving planned-activity reminders. Tasks Function / Browser remain Partial.
+- **Exact next action:** commit this visual / accessibility batch and run its CI, then add a failing synthetic reminder-preference / precision regression, implement the correction and rerun relevant planned-notification / Tasks tests. Monitor `7c1e69b` focused / full CI; demo port `777b762` is locally tested but not deployed. Preserve the original Preview, production, personal data, signing, APK and unrelated untracked files.
 
 ## Latest checkpoint — 14:57 UTC, 2 December
 

@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 14:49 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 15:06 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Tasks visual gate, 2 December 15:06 UTC:** Direct reference comparison, both-theme populated / empty captures, compact heading, 44px week controls and four-font 320px tab checks pass locally. [Checklist and screenshots](release/v1/PLAN_TASKS_GATE_CHECKLIST.md) record accepted illustrative differences. Function and Browser remain Partial: the combined reminder code ignores an explicit disabled task setting and mishandles second-precision times; fresh CI / hosted checks are needed. With Today 15/15, Track 12/12, Plan Overview 3/3, Calendar 3/3 and Tasks Visual, **34/75 development gates pass on their respective revisions**. Native and user acceptance remain separate.
 
 **Calendar development gates complete, 2 December 14:49 UTC:** The [full browser workflow on `57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) passed, joining focused, runtime, mobile visual, presentation and [hosted synthetic checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Calendar’s three development gates are Passed on that revision; native Android and user acceptance remain open. Today 15/15, Track 12/12, Plan Overview 3/3 and Calendar 3/3 give **33/75 development gates on their respective revisions**. Later Tasks code has separate CI. [Calendar checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md).
 
@@ -131,7 +133,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Track · Manual entry and distractions | Implemented and browser-verified on `97610fd` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md): focused / full CI and hosted synthetic verification passed; native and user acceptance remain separate. |
 | Plan · Overview | Implemented and browser-verified on `db699f8` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md): corrected CI and hosted synthetic verification passed; native and user acceptance are separate. |
 | Plan · Calendar | Three development gates passed on `57839ca`; native and user acceptance pending | ✓ / ✓ / ✓ | 100% development gates | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): protected linked / ambiguous exceptions remain; later changes have separate CI. |
-| Plan · Tasks | P | P / P / P | 0% | Finite recurring-task creation is locally tested; broader visual / functional assessment, CI, hosted checks and safe identifier review remain. |
+| Plan · Tasks | Visual passed locally; functionality and browser verification partial | ✓ / P / P | 33% development gates | [Checklist](release/v1/PLAN_TASKS_GATE_CHECKLIST.md): task reminder preference / precision, CI and hosted checks remain; finite repeat and identity exceptions documented. |
 | Plan · Compare | P | P / P / P | 0% | Evidence-backed 7/14/30-day comparisons and historical ideal limitations. |
 | Plan · Improve | P | P / P / P | 0% | Approval/recovery flows, partial outcomes and evidence-backed recommendations. |
 | Goals · Overview | P | P / P / P | 0% | Reference, target lifecycle, milestones and shared evidence. |
