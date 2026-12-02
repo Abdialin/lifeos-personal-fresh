@@ -19,7 +19,7 @@ Updated 2026-12-02 03:23 UTC. This assessment concerns the current Track Live so
 
 - [x] Local synthetic checks passed for `track-live-switch`, `track-live-start-safety`, `track-live-controls`, `track-live-control-safety`, `track-live-edit-safety`, `track-live-details`, `track-live-plan`, `track-live-pauses`, `track-live-acceptance`, Track History details, Today finish / planned-start consent, uncertain checkpoints, concurrent sync, browser background-clock simulation and six-section responsive navigation. A disposable authenticated SQLite server also passed login, sync, reload, gap logging, themes and navigation; Today integration, Timeline accessibility and the Today/Track floating-timer regression passed locally on the current batch.
 - [ ] Obtain the focused and consolidated GitHub workflow results for this batch on the isolated verification branch. The existing successful Today workflow on `f390da4` remains valid for that revision; it does not verify newer Track code.
-- [ ] Port only reviewed changes to the separate disposable synthetic service, run its isolation checks and verify the deployed revision. Its SQLite storage can reset and must contain synthetic data only.
+- [x] The reviewed source was ported to the separate disposable synthetic service; its isolation test and [hosted verification](SYNTHETIC_HOSTED_VERIFICATION.md) passed. SQLite storage can reset and must contain synthetic data only. The earlier banner-obstruction failure and follow-up are recorded there.
 
 ## Separate release gates
 

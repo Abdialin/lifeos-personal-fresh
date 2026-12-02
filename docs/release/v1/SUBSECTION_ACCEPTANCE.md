@@ -280,7 +280,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Today · Review | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](REVIEW_GATE_CHECKLIST.md); `f390da4` CI passed on retry |
 | Today · Activity details and gap entry | Passed | Passed | Passed | Not started | Not started | [Details and reference](#today) |
 | Track · Live and concurrent activities | Passed locally | Passed locally | Partial | Not started | Not started | [Active checklist](TRACK_LIVE_GATE_CHECKLIST.md); current-batch CI and synthetic deployment remain pending |
-| Track · Focus | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
+| Track · Focus | Partial | Partial | Partial | Not started | Not started | [Focus checklist](TRACK_FOCUS_GATE_CHECKLIST.md) and [reference](../../design/release-v1/02_Track/Focus_mode.png) |
 | Track · History, review and activity details | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
 | Track · Manual entry and distractions | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
 | Plan · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |

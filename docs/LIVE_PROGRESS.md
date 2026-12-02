@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:39 UTC.
+- **Updated:** 2026-12-02 03:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Live and concurrent activities. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
-- **Phase:** Monitor the separate synthetic deployment and current-batch GitHub workflows; verify the hosted workload.
+- **Current section / subsection:** Track · Focus, during Track Live's remaining GitHub workflow wait. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
+- **Phase:** Focus requirement-level discovery and synthetic data-safety tests; return to Track Live immediately if CI fails.
+
+## Latest checkpoint — 03:45 UTC, 2 December
+
+- The corrected demo-only revision [`013aefd3432a46f8b40457b64b0101bcff006145`](https://github.com/Abdialin/lifeos-personal-fresh/commit/013aefd3432a46f8b40457b64b0101bcff006145) is live on the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com). Hosted synthetic login, readable warning, Track details / Switch / pause / resume / reload, and reviewed-day mark / undo / reload passed with non-GET API requests blocked and unchanged synthetic server state. [Hosted evidence and captures](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The first warning-visibility assertion failed on `b74d3f5`; the corrected local and hosted tests passed. Direct phone TLS and native behavior remain unverified; server data is disposable.
+- `da06cda` runtime, mobile visual and presentation workflows passed. The [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682425) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) workflows remain in progress without a reported failure; Track Live Browser remains Partial pending their results.
+- The next coherent subsection is Track Focus, started only while those workflows run. The [Focus checklist](release/v1/TRACK_FOCUS_GATE_CHECKLIST.md) maps the reference to existing Focus/alarm behavior and outstanding controls. A new synthetic safety test reproduced a stale replacement: approval for an older Focus session overwrote a newer saved session. The test failed at that assertion; later test cases have not run yet. No Focus application change has been made yet.
+- **Exact next action:** correct the reproduced stale Focus replacement in the existing engine, then run the test's remaining stale-dialog and uncertain-write cases and the existing Focus regressions. Continue monitoring Track Live CI and immediately return for any failure. No user intervention is required. The new `tests/track-focus-safety.cjs` is uncommitted and intentionally fails until the correction is made.
+- **Time:** about six minutes of foreground wall time since 03:39 UTC, including deployment and test waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 03:39 UTC, 2 December
 
