@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:44 UTC.
+- **Updated:** 2026-12-02 14:48 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar and Tasks CI pending; prepare the reviewed Tasks batches for isolated synthetic verification.
+
+## Latest checkpoint — 14:48 UTC, 2 December
+
+- Both Tasks batches were narrowly ported to demo-only [`777b762`](https://github.com/Abdialin/lifeos-personal-fresh/commit/777b7626cc01e6b1e9245ed8fd1d19c352a11c4c). Local synthetic-branch isolation, grouping, recurring model / UI, existing editor and authenticated disposable-server tests passed. Its launcher, disposable SQLite and file-import block remain intact. The port is pushed but **not deployed**; the service remains on hosted-verified `2cb387b`.
+- Calendar `57839ca` [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) is in its final authenticated-server steps; its focused / runtime / mobile / presentation and hosted checks passed. Tasks `7c1e69b` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985662) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985825) workflows are running; the preceding `1278e55` focused / full also remain running. Return immediately on any result or failure.
+- **Exact next action:** collect Calendar full CI and update its gate if successful. When the relevant `7c1e69b` checks pass, deploy only the confirmed free synthetic service on `777b762`, run `/workspace/lifeos-hosted-task-repeat-check-20261202.cjs` with API writes blocked, verify health and logs, and record screenshots. Continue the Tasks gate assessment; do not touch the original Preview, production, personal data, signing or APK.
 
 ## Latest checkpoint — 14:44 UTC, 2 December
 
