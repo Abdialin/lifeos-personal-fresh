@@ -18,7 +18,8 @@ Started 2 December 2026 while the corrected Plan Overview CI runs. This is the n
 ## Integration and browser verification — Partial
 
 - [x] Local focused Calendar editor / unplaced / current-time / DST / sticky, plan detail / recurrence / skip, recovery merge, scheduled-prompt, task correction, reviewed-day, six-section and disposable authenticated-server regressions passed; visual checks passed in both themes at 320 × 480 and 393 × 780, including populated / empty states, three fonts, contrast and horizontal overflow. The first visual test exposed a narrow KPI wrap and a CSS font override; both were fixed and the test reran successfully.
-- [ ] Run fresh GitHub CI and hosted synthetic editor / reload verification on the final application revision. Native Android and user approval are separate.
+- [x] The [hosted synthetic Preview](SYNTHETIC_HOSTED_VERIFICATION.md) passed editor, overlap consent, cancellation, original-record preservation and reload in both themes without server writes on `c8ddce6` / `d160a22`.
+- [ ] Finish fresh focused / full GitHub CI and final usability / functionality review on the final application revision. Native Android and user approval are separate.
 
 ## Separate release gates
 

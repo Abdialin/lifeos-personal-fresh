@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:33 UTC.
+- **Updated:** 2026-12-02 12:36 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar CI and synthetic-only branch port / local regression before authorized deployment.
+- **Phase:** Calendar CI / hosted verification complete for the deployed batch; compact-week local visual correction under test.
+
+## Latest checkpoint — 12:36 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is **live** on demo-only `c8ddce6`, deploy `dep-dc810997lnhs738jkk30`, porting Calendar `d160a22`. [Hosted synthetic editing / overlap consent / cancel / reload checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed in both themes with unrelated records and synthetic server state unchanged, and all non-GET API writes blocked / none attempted. Health / login returned 200 using system trust; hosted Chromium used the managed proxy with certificate errors ignored. No app error-level logs appeared after deploy. Synthetic server storage is disposable; Android / phone TLS remain unverified.
+- The remaining Calendar comparison showed only part of the week at a normal phone width. An **uncommitted, unverified** compact-week experiment changes regular weeks to seven minimum-44px day columns at 393px, retains wider columns during clock changes, and preserves proportional time geometry and the accessible item list. It is not in the deployed Preview. `index.html`, `personal_plan_concept_a.js`, `.css` and `tests/plan-calendar-visual.cjs` are modified; preserve unrelated untracked files.
+- **Exact next action:** run the strengthened both-theme compact-week visual test, then Today jump / sticky / clock-change / recurrence / six-section regressions; inspect screenshots against the reference and fix any failures. Monitor Calendar [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881430084) CI for `d160a22`. Document, archive and commit only after checking the experiment. No original Preview, production, personal records, Android signing or APK is involved.
 
 ## Latest checkpoint — 12:33 UTC, 2 December
 
