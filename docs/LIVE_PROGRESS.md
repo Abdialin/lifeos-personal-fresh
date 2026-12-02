@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 23:26 UTC.
+- **Updated:** 2026-12-02 23:43 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f48a7c6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f48a7c6c008adeb32067436849fedce47766231e) carries locally verified recorded milestone thresholds; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`72ec17f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/72ec17f60f3bb1a3f6111583fe4a084b0bd22937) carries locally verified lifecycle and inactive-milestone safeguards; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing the locally tested lifecycle-period and inactive-milestone batch; earlier CI continues.
+- **Phase:** Verifying the live synthetic goal-period deployment and local custom-period work.
+
+## Latest checkpoint — 23:43 UTC, 2 December
+
+- The lifecycle / inactive-milestone batch is pushed as [`72ec17f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/72ec17f60f3bb1a3f6111583fe4a084b0bd22937). Its runtime, mobile and presentation workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46994599981) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46994600107) are running. `6cc527d` passed all five workflows; `f48a7c6` passed four with [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46991653447) running.
+- The verified `6cc527d` source was ported to separate demo commit [`ccf64fe`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ccf64fe9ad1252ceed67a2bf877637ee25c50c79). Synthetic isolation, goal-period UI and reviewed-recovery tests passed locally. Render deployment `dep-dc8an3nb9u1s7384k3i0` reports live and system-trust HTTPS health returned 200; authenticated hosted verification is still running. This service is disposable and must not receive personal data.
+- **Uncommitted custom-period work:** a user-chosen start date and repeating local-day target period passed initial synthetic model, DST, both-theme browser, cross-section, reviewed-recovery and adjacent regression checks. A validation message was subsequently corrected and needs a fresh targeted browser run. Custom periods are not committed or deployed. Remaining work includes source review, stronger boundary / stale / recovery tests, screenshots, fresh CI and hosted verification. Goals Overview stays 0/3; no native / user acceptance is implied.
+- The command runner briefly disconnected and timed out on recovery; a separate desktop terminal confirmed the workspace intact and created `/workspace/LifeOS_custom_period_wip_20261202_2340.tar.gz`, SHA-256 `650d3d1982269f25087d2fb6e83ba8391461800712f3540d1dedb57634f76879`. The runner then recovered without resetting the workspace. Approximately 17 minutes elapsed since the prior checkpoint, including the interruption; exact active time is unavailable.
+- **Exact next action:** collect the in-flight hosted check; rerun the corrected custom-period UI and relevant regressions, review period-boundary / recovery behavior, then document and commit only verified files with fresh CI. Continue Goals Overview and monitor pending workflows. No user intervention is required.
 
 ## Latest checkpoint — 23:26 UTC, 2 December
 
