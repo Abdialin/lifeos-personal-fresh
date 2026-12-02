@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:23 UTC.
+- **Updated:** 2026-12-02 15:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`4a89187`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4a891873cfb954b168a0ecad8e7ceb57a46cc8ff); its CI is running.
 - **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual gate passed locally; correct task reminders and finish functional / browser verification.
+
+## Latest checkpoint — 15:25 UTC, 2 December
+
+- The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo `5c3903a`, deployment `dep-dc83fk68bjmc73dbbv4g`, porting Tasks application `4a89187`. Authenticated hosted synthetic grouping, repeated-task preview / cancel / approval, Today handoff and reload passed, with API writes blocked and server state unchanged. Health / login returned 200; no error-level application logs appeared. [Hosted screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Data is disposable; direct-phone TLS, Android and user acceptance remain unverified.
+- The Tasks unknown-status, review / audit, rejected / uncertain checkpoint and Plan model tests passed locally on `4a89187`. Its focused / full CI remains running; runtime / mobile visual / presentation passed. Tasks Function / Browser remain Partial. The selected-week progress shows current task status, but its wording may imply an as-of-week-end historical result. Assess that interpretation before passing the gate; do not invent historical completion.
+- **Exact next action:** review and, if necessary, explicitly label the current-status selected-week metric, add a synthetic regression and run affected Tasks checks. Monitor focused / full CI and return on failures. Preserve original Preview, production, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 15:23 UTC, 2 December
 
