@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:20 UTC.
+- **Updated:** 2026-12-02 18:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118), with fresh CI running.
 - **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview read-only preparation while workflows run. Return to Improve on CI completion or failure.
 - **Phase:** Improve hosted synthetic verification passed; fresh CI running. Goals Overview preparation only while waiting.
+
+## Latest checkpoint — 18:25 UTC, 2 December
+
+- Improve's hosted synthetic verification passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074960) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074755) CI on `f9c0118` are still running. No failure is currently reported. Return to either result immediately. Improve remains **2/3** development gates; total remains **41/75**, on their respective revisions.
+- While waiting, a fresh isolated Goals Overview baseline was captured in both themes using synthetic data, and the existing target-validity / overlap / mobile regression passed. The [direct comparison](design/goals/current/v1-comparison-overview-baseline-20261202.png) shows the header consumes much of the first viewport; the weekly summary, compact goal cards, statuses and milestone presentation differ materially from the approved reference. These images are not a passed visual gate. No Goals source has been changed yet.
+- **Next coherent Goals Overview batch:** bring its header, weekly summary and goal rows closer to the reference while retaining details, add/edit, themes, accessibility and existing counting rules. Use explicit evidence and valid targets only; unknown tracking must not be called missed and unsupported milestones must not be invented. Lifecycle, deadlines and milestones require further implementation / verification. Test populated / empty / invalid-target / overlap cases in both themes and compare screenshots before considering any gate.
+- **Exact next action:** inspect pending Improve CI first; if still running, prepare the Goals Overview batch in the isolated checkout, recording any unfinished work. If CI fails, pause Goals and repair Improve. Do not claim Goals accepted or redeploy it without verification. Preserve personal records, existing services, signing, worktrees, recovery archives and untracked files.
 
 ## Latest checkpoint — 18:20 UTC, 2 December
 
