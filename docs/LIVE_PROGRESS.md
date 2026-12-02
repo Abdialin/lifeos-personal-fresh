@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:36 UTC.
+- **Updated:** 2026-12-02 15:40 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a); its CI is running.
 - **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 15:40 UTC, 2 December
+
+- **Compare discovery while Tasks CI runs:** a synthetic model test reproduced an incomplete planned total presented as complete when a saved plan has unreadable times. An **uncommitted** correction now withholds daily / total / category planned values when the existing validator finds an unplaceable plan or is unavailable, leaves recorded values visible, and links the user to Agenda review. The model test and both-theme 320 / 393px synthetic UI / review-handoff test pass locally; broader regression, CI and hosted verification remain open. It does not change saved records and no Compare gate is claimed.
+- Recovery archive `/workspace/LifeOS_compare_unplaced_wip_20261202_154132.zip`, SHA-256 `d5d2790288e915cbce8ea8aa9895116be92fd5f09f3c1a1c75de6190c6149e7a`, verified on base `5d2b5b57ccf017c5f660297cc87a8c32fd208a57`; contains the current source patch and the two new synthetic tests. Preserve unrelated untracked files.
+- Tasks Visual / Function pass locally; hosted synthetic verification passed on `981823a`. Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) CI remain running. Runtime / mobile visual / presentation passed. **Return immediately to Tasks when results arrive or fail.**
+- **Exact next action:** run the existing Compare chart / unplaced-plan / cross-section regressions, verify any failure, capture the new synthetic warning in both themes, and assess the approved Compare reference. Add the focused tests to CI and commit only once verified. The original Preview, production, personal data, signing and APK remain untouched.
 
 ## Latest checkpoint — 15:36 UTC, 2 December
 
