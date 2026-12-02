@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 22:18 UTC.
+- **Updated:** 2026-12-02 22:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ea7b9a8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ea7b9a8ed0006b299837bd2ec9d33688d0c5996d) carries locally verified goal priority / notes; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c605903`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6059037bf4b9c1205e92f1394712cb794208341) carries locally verified Goals Overview density and pace presentation; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing locally verified Overview density changes and deploying the CI-verified milestone batch to the separate synthetic service.
+- **Phase:** Continuing Goals Overview and monitoring CI; the milestone batch has passed hosted verification on the separate synthetic service.
+
+## Latest checkpoint — 22:21 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo-only [`936521a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/936521a9163df7c40f32c99659af1ce4cbd156ba), deployment `dep-dc89hol9fdbs73b2sek0`, porting application `e188207` after all five CI workflows passed. Local isolation / recovery tests passed. Authenticated hosted dark / light checks passed adding and manually completing a milestone, preserving the original synthetic activity and reload; API writes were blocked and none attempted, and synthetic server state stayed unchanged. Health returned 200 and post-deploy error logs were empty. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The database is disposable and unsuitable for personal data; direct-phone TLS and native Android remain unverified.
+- The compact Goals Overview batch is pushed as [`c605903`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6059037bf4b9c1205e92f1394712cb794208341), with [local checks and visual comparison](design/goals/README.md); fresh CI is required. `82f65f0` and `ea7b9a8` focused / full CI are still running; their runtime, mobile and presentation runs passed. Deadline, metadata and density changes are not in the hosted deployment. Goals Overview remains **0/3** development gates: broader periods / recurrence, evidence-backed milestone thresholds and material visual differences remain.
+- Three elapsed minutes since the previous checkpoint included deployment and hosted checks; active execution time was not separately measured. Disk free space is approximately 12 MiB; preserve all existing work and unrelated files. **Exact next action:** continue the remaining Goals Overview requirements while monitoring pending workflows, then port later batches only after their own verification and repeat isolation / hosted checks. Do not modify production, original Preview, personal records or Android signing, and do not build an APK. No user action is currently required.
 
 ## Latest checkpoint — 22:18 UTC, 2 December
 

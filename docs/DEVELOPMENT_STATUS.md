@@ -1,5 +1,7 @@
 # Development status
 
+At 22:21 UTC on 2 December, milestone application `e188207` passed all five CI workflows and its separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) port `936521a` passed hosted both-theme milestone / original-activity / reload verification. Storage is disposable; Android is unverified. Locally verified Overview density is pushed as `c605903` with fresh CI pending. Goals Overview remains 0/3 development gates. [Evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) · [live checkpoint](LIVE_PROGRESS.md).
+
 At 22:18 UTC on 2 December, Goals Overview density / pace grouping passed local synthetic browser checks; [reference comparison](design/goals/README.md) and [live checkpoint](LIVE_PROGRESS.md). Milestone application `e188207` passed all five CI workflows and its isolated synthetic port is building on Render; hosted verification remains open. Goals Overview remains 0/3 development gates.
 
 At 22:08 UTC on 2 December, optional Goals priority / notes and metadata-preserving recovery passed focused local browser and disposable-server tests and are being committed with fresh CI. Goals Overview remains 0/3 development gates, with broader periods and material reference differences open. The free synthetic Preview remains on `aca8664`; [visual evidence](design/goals/README.md) and [live checkpoint](LIVE_PROGRESS.md).
