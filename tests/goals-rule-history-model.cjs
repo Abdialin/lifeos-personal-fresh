@@ -1,0 +1,31 @@
+'use strict';
+// No records or storage are changed: this tests synthetic rule histories.
+process.env.TZ='Europe/Stockholm';
+const assert=require('node:assert/strict'),api=require('../personal_progress.js');
+const monday=Date.parse('2026-11-23T00:00:00+01:00'),next=Date.parse('2026-11-30T00:00:00+01:00'),change=Date.parse('2026-11-26T16:00:00+01:00');
+const old={name:'Study',category:'sessions',match:'Study',unit:'hours',target:4,quantityUnit:null},updated={...old,target:6,match:'Exam study'},goal={id:'goal-1',...updated,notes:'Preserve me',goalDefinitionHistoryV1:[{version:1,at:change,before:old,after:updated}]},before=JSON.stringify(goal);
+const period=(g,a,b)=>api.goalRuleForRange(g,a,b);
+assert.equal(period(goal,monday,change).goal.target,4,'A range ending at the change uses its prior rule');
+assert.equal(period(goal,change,next).goal.target,6,'A range starting at the change uses the new rule');
+assert.equal(period(goal,monday,next).ok,false,'A range spanning the change has no single target');
+assert.equal(period(goal,monday-7*86400000,monday).goal.match,'Study');
+assert.equal(period(goal,next,next+7*86400000).goal.match,'Exam study');
+assert.equal(period(goal,next,next+7*86400000).goal.notes,'Preserve me');
+assert.equal(JSON.stringify(goal),before,'History reads do not mutate the saved goal');
+const legacy={id:'legacy',...old};assert.equal(period(legacy,monday,next).goal.target,4);assert.equal(period(legacy,monday,next).recordedHistory,false);
+assert.equal(period({...goal,goalDefinitionHistoryV1:{}},monday,next).ok,false);
+assert.equal(period({...goal,target:99},monday,next).ok,false,'A mismatched current rule cannot silently rewrite history');
+assert.equal(period({...goal,period:'monthly'},monday,next).ok,false,'An externally changed period cannot silently rewrite history');
+assert.equal(period({...goal,goalDefinitionHistoryV1:[{version:2,at:change,before:old,after:updated}]},monday,next).ok,false);
+const second={...updated,target:8},two={...goal,...second,goalDefinitionHistoryV1:[...goal.goalDefinitionHistoryV1,{version:1,at:next,before:updated,after:second}]};
+assert.equal(period(two,next,next+86400000).goal.target,8);assert.equal(period(two,change,next).goal.target,6);assert.equal(period(two,monday,change).goal.target,4);
+assert.equal(period({...two,goalDefinitionHistoryV1:[two.goalDefinitionHistoryV1[0],{...two.goalDefinitionHistoryV1[1],at:change}]},monday,next).ok,false,'Same-time or unordered revisions require review');
+assert.equal(period({...two,goalDefinitionHistoryV1:[two.goalDefinitionHistoryV1[0],{...two.goalDefinitionHistoryV1[1],before:old}]},monday,next).ok,false,'A broken revision chain is not guessed');
+const spring=api.localGoalWeek(Date.parse('2026-03-29T12:00:00+02:00'));assert.equal(spring.end-spring.start,167*3600000);const springChange=spring.start+1000,springGoal={...goal,goalDefinitionHistoryV1:[{version:1,at:springChange,before:old,after:updated}]};assert.equal(period(springGoal,spring.start,spring.end).ok,false,'DST periods preserve real boundary ordering');
+// A different saved rule history on another device is a conflict, not a safe merge.
+const conflicts=require('../personal_conflict_plan_v212.js'),parity=require('../personal_cloud_parity_v210.js');
+const workspace={version:1,nutritionSettings:{}};for(const key of new Set([...conflicts.GROUPS,...parity.ARRAYS]))workspace[key]=[];workspace.goals=[structuredClone(goal)];
+const other=structuredClone(workspace);other.goals[0].target=9;other.goals[0].goalDefinitionHistoryV1[0].after.target=9;
+const originalWorkspace=JSON.stringify(workspace),originalOther=JSON.stringify(other),plan=conflicts.inspect(workspace,other,1,1),comparison=parity.compare(workspace,other);
+assert.equal(plan.reason,'conflicting-records');assert.equal(plan.groups.find(x=>x.name==='goals').modified,1);assert.equal(comparison.same,false);assert.equal(comparison.sections.find(x=>x.name==='goals').changed,1);assert.equal(JSON.stringify(workspace),originalWorkspace);assert.equal(JSON.stringify(other),originalOther);
+console.log('PASS: goal rule history preserves past targets, detects mid-period changes and refuses broken chains');

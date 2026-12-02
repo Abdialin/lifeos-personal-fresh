@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:47 UTC.
+- **Updated:** 2026-12-02 20:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals editor safety, historical-unit correction and cross-section regression; individual Goals editor work remains uncommitted.
+- **Phase:** Final review and publication of the locally tested Goals editor / recovery batch; fresh CI and hosted verification remain outstanding.
+
+## Latest checkpoint — 20:57 UTC, 2 December
+
+- The local Goals editor batch now preserves individual weekly rule revisions and displays each historical unit correctly. A synthetic restore test reproduced a recovery risk: a local goal could silently replace a backup with newer or divergent goal-rule history. The new guard permits a known older revision while blocking conflicting, newer, duplicate, unrecognized and unverifiable histories; its export / restore / reload and distinct-record preservation test passed. It also fails closed if the rule validator is unavailable. The existing reviewed-recovery regression passed after the guard.
+- Final local tests passed: both-theme edit / consent / draft / stale-tab / rollback / uncertain-save / deletion / creation, historic units and midnight rule changes, old/new backup handling, Goals Overview / target / reading checks, Today goal integration, reviewed-day mark / undo, the disposable authenticated SQLite flow, cross-section fitness, persistence model and six-section browser navigation. [Screenshots and material reference differences](design/goals/README.md) · [test details](TESTING.md). These checks do not establish a full Goals gate or Android behavior; deadlines, milestones, additional periods and the reference layout remain open.
+- WIP archive `/workspace/LifeOS_goal_editor_recovery_wip_20261202_2058.zip`, SHA-256 `13d186d28c78e14e02c7d1a505daf72a29176b85aecd3bbda65825753ed48503`, preserves tracked changes, five synthetic tests and captures on `f939168`. The archive was written at 20:57 UTC despite the filename suffix. Existing untracked files and earlier archives remain intact. Approximately ten elapsed minutes since the previous checkpoint includes tests and waiting; active execution time was not separately measured.
+- `067b7b2` [full browser CI passed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407432); its earlier focused failure remains recorded. On `2ccf47b`, runtime and mobile visual passed, while [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46965491610) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46965491579) are still running. The separate synthetic Preview remains `6ddd367`; no personal data, production, signing or APK changed.
+- **Exact next action:** review and commit this scoped batch, push it to the isolated verification branch without skipping CI, then monitor its focused / full results. Return immediately to any workflow failure. When the earlier `2ccf47b` CI passes, port only committed, verified changes to the authorized free synthetic Preview and run hosted checks. Continue Goals Overview's missing deadlines, milestones, supported periods and material design work while CI runs; do not pass its gates prematurely. No user intervention is required.
 
 ## Latest checkpoint — 20:47 UTC, 2 December
 
