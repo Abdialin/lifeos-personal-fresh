@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:31 UTC.
+- **Updated:** 2026-12-02 15:33 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`4a89187`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4a891873cfb954b168a0ecad8e7ceb57a46cc8ff); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a); its CI is running.
 - **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
-- **Phase:** Tasks visual and functional gates passed locally; commit the current-status label and complete browser verification.
+- **Phase:** Tasks visual and functional gates passed locally; port the current-status label and complete browser verification.
+
+## Latest checkpoint — 15:33 UTC, 2 December
+
+- The selected-week current-status label, new regression and functional checklist are committed as [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a). Visual / Function pass locally; Browser remains Partial. The new [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707750), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707780) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707792) workflows are running. Earlier `4a89187` focused / full remain running. Return to any failure.
+- The narrow label port is **uncommitted** in the synthetic worktree on demo `5c3903a`; its isolation and task-status checks are running in `/workspace/LifeOS_task_week_status_demo_20261202.log`. The current service is already live and hosted-verified on `5c3903a` but predates the label clarification. A new hosted check is prepared at `/workspace/lifeos-hosted-task-week-status-20261202.cjs`; it uses only synthetic browser records and blocks API writes.
+- **Exact next action:** collect the demo tests, commit / push the narrow port and verify the free target before deploying. Run the prepared hosted status / repeat / reload check, health and logs; record evidence. Monitor all CI, then assess the Tasks Browser gate. Keep original Preview, production, personal data, signing and APK untouched.
 
 ## Latest checkpoint — 15:31 UTC, 2 December
 
