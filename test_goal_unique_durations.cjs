@@ -8,11 +8,12 @@ class FixedDate extends Date {
   static now() { return fixed; }
 }
 const context = {
-  window: { lifeosActivityClassification: session => ({ group: /^gym/i.test(session.name) ? 'Fitness' : 'Other / review' }) },
+  window: { LifeOSPersonalProgress: require('./personal_progress.js'), lifeosActivityClassification: session => ({ group: /^gym/i.test(session.name) ? 'Fitness' : 'Other / review' }) },
   document: { readyState: 'loading', addEventListener() {} }, Date: FixedDate, console, setTimeout
 };
 vm.runInNewContext(fs.readFileSync(require.resolve('./personal_goals_visual_v161.js'), 'utf8'), context);
 const engine = context.window.LifeOSGoalEvidenceV175, { measure } = engine;
+assert.equal(engine.sample({source:'imported-example'}), true, 'Explicitly imported examples are excluded from goal evidence');
 const t = value => Date.parse(value);
 const session = (id, name, parts, extra = {}) => ({
   id, name, status: 'finished', startAt: t(parts[0][0]), endAt: t(parts.at(-1)[1]),
@@ -83,4 +84,9 @@ assert.equal(insights.rows.length, 1, 'Insights excludes targets that cannot sup
 const activity = require('./personal_activity_analytics_v253.js').categoryGoals(crossSection, 'study', engine, { match: () => ({ id: 'study' }) });
 assert.equal(activity.items[0].actual, 1.75, 'Activity intelligence uses the same unique goal evidence');
 assert.equal(activity.items.length, 1);
+const unsupported = { ...crossSection, goals: [{ ...crossSection.goals[0], period: 'monthly' }] };
+assert.equal(require('./personal_insights_overview_v257.js').goalsSummary(unsupported, engine).available, false, 'Insights must not compare a monthly rule to weekly evidence');
+assert.equal(require('./personal_activity_analytics_v253.js').categoryGoals(unsupported, 'study', engine, { match: () => ({ id: 'study' }) }).available, false, 'Activity intelligence must not invent weekly progress for a monthly rule');
+const invalidEvidenceEngine = { ...engine, rows: () => [{ g: crossSection.goals[0], t: 3, cur: { value: Infinity, records: 1 } }] };
+assert.equal(require('./personal_insights_overview_v257.js').goalsSummary(crossSection, invalidEvidenceEngine).available, false, 'Invalid goal evidence withholds the cross-section comparison');
 console.log('PASS: Goals unique elapsed durations, linked evidence, pauses, overnight and DST');

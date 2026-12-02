@@ -23,9 +23,13 @@ function goalsSummary(workspace,engine=root.LifeOSGoalEvidenceV175){
  if(!Array.isArray(rows))return {available:false,rows:[],reason:'Goal comparisons will appear when goal evidence is available.'};
  const output=[];
  for(const r of rows){
-  const title=String(r?.g?.name||'Goal');
+  const g=r?.g||{};if(engine.sample?.(g))continue;const state=engine.goalState?.(g)??'unknown';
+  if(state==='unknown')return {available:false,rows:[],reason:'Some goal statuses need review. Saved records are unchanged.'};
+  if(state!=='active')continue;
+  const title=String(g.name||'Goal');
   const target=Number(r?.t),actual=Number(r?.cur?.value);
-  if(!Number.isFinite(target)||target<=0||!Number.isFinite(actual)||actual<0)continue;
+  if(!Number.isFinite(target)||target<=0)continue;
+  const assessment=engine.assessGoal?.(r);if(!assessment||!['reached','on_pace','below_pace','no_evidence'].includes(assessment.code)||!Number.isFinite(actual)||actual<0)return {available:false,rows:[],reason:'Some goal rules or evidence need review. Saved records are unchanged.'};
   output.push({title,target,actual,ratio:Math.max(0,actual/target),unit:String(engine?.unit?.(r.g)||'').slice(0,40),records:Number(r.cur?.records)||0,excluded:Number(r.cur?.excluded)||0});
  }
  return {available:true,rows:output};
@@ -129,7 +133,7 @@ function mount(){
    advice.append(card);
   }
  }
- period.onchange=paint;root.addEventListener?.('lifeos-v77-tracking-changed',paint);
+ period.onchange=paint;root.addEventListener?.('lifeos-v77-tracking-changed',paint);root.addEventListener?.('lifeos-goal-changed',paint);
  doc.addEventListener('submit',e=>{if(e.target?.id==='goalForm')root.setTimeout?.(paint,80)});
  doc.addEventListener('click',e=>{if(e.target?.closest?.('#goalList [data-delete]'))root.setTimeout?.(paint,80)});
  root.addEventListener?.('lifeos-v65-plan-committed',paint);

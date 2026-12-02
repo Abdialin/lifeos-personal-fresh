@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:02 UTC.
+- **Updated:** 2026-12-02 20:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Verifying the Goals theme / tablet navigation correction and the uncommitted lifecycle / rule-consistency batch.
+- **Phase:** Goals lifecycle / rule-consistency and navigation batch passed local regressions; committing for fresh CI.
+
+## Latest checkpoint — 20:12 UTC, 2 December
+
+- The coherent Goals Overview batch is locally implemented and tested: explicit, reversible lifecycle actions preserve target / evidence and audit changes; stale identities, changed views, another tab, failed storage and an uncertain committed save are handled conservatively. Today, Insights and activity intelligence exclude inactive goals and withhold unsupported rules or evidence rather than inventing weekly comparisons. The original theme control no longer overlaps tablet navigation or disappears during the delayed header organizer; a light-mode transition contrast issue was corrected. [Current reference and both-theme synthetic captures](design/goals/README.md).
+- Local lifecycle / saved-monthly / cross-section / recovery / theme / keyboard / reduced viewport tests, Goals reference / banner / target / reading, Today progress including unavailable and restored goal model, six-section navigation, navigation contrast, disposable authenticated SQLite / reload, unique-duration / overnight / DST and Goals–Fitness integration passed. The narrow Goals clearance assertion was strengthened to 6 px. Initial failures and their corrections remain in [testing evidence](TESTING.md). [Earlier focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986790) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986783) CI on `2b6ea5e` failed as documented; fresh CI for this batch has not yet run.
+- **Acceptance:** no new Goal gate is passed. Individual goal editing with history, deadlines, milestones and material reference-density differences remain. The first 42/75 development gates remain based on their respective earlier verified revisions; native Android and user acceptance are separate. Synthetic Preview remains on `6ddd367`, without this batch; use disposable data only.
+- **Exact next action:** review the final diff / workflow syntax, commit and push the scoped source, tests, synthetic captures and documentation to the isolated verification branch without skipping CI. Locate and monitor fresh focused / full runs; fix any failures. Continue the next coherent Goals Overview target-editing / deadline / milestone batch while workflows run, returning to failures. Only port to the separate free synthetic service after relevant verification. No user intervention is needed; production, original Preview, personal data, Android signing and APK remain untouched.
 
 ## Latest checkpoint — 20:02 UTC, 2 December
 
