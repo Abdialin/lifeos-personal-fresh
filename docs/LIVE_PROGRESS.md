@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 22:08 UTC.
+- **Updated:** 2026-12-02 22:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`82f65f0`](https://github.com/Abdialin/lifeos-personal-fresh/commit/82f65f06f521068589ec431cc5db12f7fa3b5753) carries locally verified weekly goal deadlines; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ea7b9a8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ea7b9a8ed0006b299837bd2ec9d33688d0c5996d) carries locally verified goal priority / notes; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing the locally verified priority / notes batch while milestone and deadline CI runs; a separately deployed synthetic editor has passed hosted checks.
+- **Phase:** Committing locally verified Overview density changes and deploying the CI-verified milestone batch to the separate synthetic service.
+
+## Latest checkpoint — 22:18 UTC, 2 December
+
+- The compact Goals Overview batch passed local reference / target-validity tests after the final wording change, including both themes, empty / populated states, narrow and reduced-height controls, contrast, pace counts and a no-evidence goal. Earlier lifecycle, metadata, Today and six-section regressions passed before the wording-only adjustment. [Direct reference comparison](design/goals/README.md) shows remaining visual differences. The first reference run failed a one-line label assertion after the same words moved into a two-line ring; the rerun retained the label requirement and passed. This batch is being committed with fresh CI; Goals Overview remains **0/3** development gates.
+- Milestone application [`e188207`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e188207c7161fdf48d55b43b9784b4d24690381a) passed all five GitHub workflows. Synthetic-only port `936521a9163df7c40f32c99659af1ce4cbd156ba` matches the verified files with the prior demo-only index changes preserved. Local isolation / seed guard / import block / login / sync / reload, milestone and reviewed-recovery tests passed. Render deploy `dep-dc89hol9fdbs73b2sek0` is **building** for the separate free [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com); its previous live revision is `aca8664`. A trigger is not a successful deployment. Storage is disposable and must not contain personal data.
+- Deadline `82f65f0` and metadata `ea7b9a8` have runtime / mobile / presentation CI successes; their focused and full browser workflows are still running. Neither is in the synthetic deployment above. Approximately ten elapsed minutes since the previous checkpoint include tests and CI / deploy waits; active execution was not separately measured. Disk free space is about 13 MiB. Preserve existing work and unrelated untracked files.
+- **Exact next action:** push the locally verified density batch; monitor the specific Render deploy until live and run hosted synthetic milestone / preservation / reload, health and log checks. Return to any CI failure. Continue Goals Overview broader periods, evidence-backed milestones and remaining visual requirements; native Android and user acceptance remain separate. Do not touch production, the original Preview, personal records, signing or APK. No user action is currently required.
 
 ## Latest checkpoint — 22:08 UTC, 2 December
 

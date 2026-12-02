@@ -364,3 +364,14 @@ html[data-lifeos-theme="light"] #gv161-app .goal-evidence-help summary{color:#17
 #gv161-app #goalNotes{grid-column:1/-1;min-height:68px;resize:vertical}
 html[data-lifeos-theme="light"] #gv161-app .gv-goal-priority{color:#73511d}
 html[data-lifeos-theme="light"] #gv161-app .gv-goal-notes{color:#284e57}
+
+/* Keep the goal summary and recorded evidence compact without hiding controls. */
+@media(max-width:650px){
+ #gv161-app .gv-week-summary{padding:9px 10px;gap:9px}
+ #gv161-app .gv-summary-content .gv165-kpis{margin:4px 0}
+ #gv161-app #gv161-overview .gv165-grid .gv161-card{padding:7px 10px}
+ #gv161-app #gv161-overview .gv165-grid .gv161-top h3{margin:1px 0}
+ #gv161-app #gv161-overview .gv165-grid .gv161-metrics{gap:4px;margin:1px 0}
+ #gv161-app #gv161-overview .gv165-grid .gv161-metrics>div:not(:last-child){display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;min-width:0}
+ #gv161-app #gv161-overview .gv165-grid .gv161-metrics small{display:inline}
+}

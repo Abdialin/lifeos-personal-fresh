@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Compact Overview comparison — 2 December 2026
+
+The [reference, preceding synthetic implementation and current Overview](current/v1-comparison-overview-density-20261202.png) are compared directly, with current 393 × 780 browser captures in [dark](current/v1-overview-density-dark-20261202.png) and [light](current/v1-overview-density-light-20261202.png). The summary shows on-recorded-pace, below-recorded-pace and paused counts; goals without evidence are not labelled below pace. It retains saved-goal and evidence counts and the detailed actions. More goal rows fit above the browser navigation without shrinking text or touch controls.
+
+The reference still shows denser rows, deadline presentation, different icons and a monthly milestones strip within the first viewport. Current milestones are explicitly confirmed and summarized across saved goals, not inferred monthly threshold achievements. These screenshots use synthetic records and are not native Android verification or user acceptance; broader goal periods and functionality remain open. No Goals gate is passed by this comparison.
+
 ## Priority and notes — 2 December 2026
 
 The supplied Create Goal reference and the scrolled synthetic editor are shown [side by side](current/v1-comparison-goal-details-20261202.png), with individual 393 × 780 browser captures in [dark](current/v1-goal-details-dark-20261202.png) and [light](current/v1-goal-details-light-20261202.png). The editor now accepts an optional priority and notes and displays them in a goal's details. These are descriptive and do not change the counting rule.
