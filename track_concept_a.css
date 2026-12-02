@@ -101,6 +101,58 @@ body[data-lifeos-view="tracking"] #loTrackConceptA{display:block!important;width
 #loCADialog .ca-sheet-metric span{color:#b8cbd5}
 #loCADialog .ca-sheet-metric strong{color:#efffff;text-align:right}
 #loCADialog .ca-inline-error{color:#ffd0c4;font-size:12px;margin:8px 0}
+#loCADialog[data-ca-context="track-switch"] .ca-switch-explanation{margin:0 0 10px;color:#bbd5dc;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#loCADialog[data-ca-context="track-switch"] .ca-inline-error:empty{display:none}
+#loCADialog[data-ca-context="track-start"] .ca-inline-error:empty{display:none}
+#loCADialog[data-ca-context="track-activity"] .ca-inline-error:empty{display:none}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan{margin:0 0 12px;padding:10px 12px;border:1px solid #3a756e;border-radius:12px;background:#102d38;font-size:12px}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan[hidden]{display:none}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan>div:first-child{display:flex;justify-content:space-between;gap:8px;color:#bdd9d4}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan strong{color:#edfff7}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan-bar{height:7px;margin:8px 0 5px;border-radius:8px;background:#345766;overflow:hidden}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan-bar i{display:block;height:100%;background:#77efba}
+#loCADialog[data-ca-context="track-activity"] .ca-active-plan small{color:#bdd9d4}
+#loCADialog[data-ca-context="track-activity"] .ca-detail-finish{margin-bottom:14px}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pauses{margin:0 0 12px;padding:0 12px 9px;border:1px solid #365569;border-radius:12px;background:#102638;font-size:12px}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pauses:not([open]){padding-bottom:0}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pauses summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:700;color:#e9f9fa}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pause-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:#b8cbd5}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pause-row strong{color:#e9f9fa;white-space:nowrap}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pauses p{margin:4px 0;color:#b8cbd5}
+#loCADialog[data-ca-context="track-activity"] .ca-active-pauses small{display:block;margin-top:6px;color:#b8cbd5}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"]{color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] .ca-sheet{background:#f5fbfa;border-color:#b6d0d2}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] :is(.ca-sheet-head h2,.ca-form-label){color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] :is(.ca-sheet-head p,.ca-switch-explanation){color:#4b6978}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] :is(.ca-x,.ca-input){background:#fff;border-color:#b6d0d2;color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] .ca-sheet-primary{background:#08745f;color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] .ca-sheet-secondary{background:#e9f4f2;border-color:#b6d0d2;color:#173f4b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-switch"] .ca-inline-error:not(:empty){color:#a12638}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"]{color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"] .ca-sheet{background:#f5fbfa;border-color:#b6d0d2}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"] :is(.ca-sheet-head h2,.ca-form-label){color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"] .ca-sheet-head p{color:#4b6978}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"] :is(.ca-x,.ca-input,.ca-choice){background:#fff;border-color:#b6d0d2;color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"] .ca-sheet-primary{background:#08745f;color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-start"] .ca-inline-error:not(:empty){color:#a12638}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"]{color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-sheet{background:#f5fbfa;border-color:#b6d0d2}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] :is(.ca-sheet-head h2,.ca-detail-big-clock,.ca-detail-heading){color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] :is(.ca-sheet-head p,.ca-detail-status,.ca-detail-line span,.ca-detail-metrics span){color:#4b6978}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] :is(.ca-x,.ca-detail-metrics>div,.ca-detail-information,.ca-detail-action){background:#fff;border-color:#b6d0d2;color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-detail-hero{background:#e6f5ee;border-color:#b6d8ca}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] :is(.ca-detail-kicker,.ca-detail-title,.ca-detail-metrics strong,.ca-detail-action b){color:#075e4f}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-detail-line strong{color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-detail-action.ca-detail-action-mint{background:#08745f;border-color:#08745f;color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-detail-action.ca-detail-action-mint b{color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-detail-finish{background:#f7ebed;border-color:#d8b7bf;color:#7c2737}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-inline-error:not(:empty){color:#a12638}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-active-plan{background:#e6f5ee;border-color:#b6d8ca}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-active-plan :is(span,strong,small){color:#173f4b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-active-plan-bar{background:#bfd8d1}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-active-plan-bar i{background:#08745f}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-active-pauses{background:#fff;border-color:#b6d0d2;color:#173246}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-activity"] .ca-active-pauses :is(summary,.ca-active-pause-row,.ca-active-pause-row strong,p,small){color:#173f4b}
 body.lo-ca-modal-open{overflow:hidden!important}
 @media(min-width:780px){
  body[data-lifeos-view="tracking"] #loTrackConceptA{padding-left:23px;padding-right:23px}
@@ -285,6 +337,7 @@ body.lo-ca-ready[data-lifeos-view="tracking"] #loTrackConceptA{scroll-margin-top
  gap:5px;min-width:0;padding:8px 4px;
 }
 #loCADialog .ca-detail-action b{font-size:20px;line-height:1.1;font-weight:780;color:#a6f5db}
+#loCADialog .ca-detail-action b svg{display:block;width:20px;height:20px}
 #loCADialog .ca-detail-action span{font-size:11px;font-weight:760;white-space:nowrap}
 #loCADialog .ca-detail-action.ca-detail-action-mint{
  background:#7aefb8;border-color:#7aefb8;color:#072b27;
@@ -863,6 +916,9 @@ html:not([data-lifeos-theme="light"]) body.ap-today #loCADialog[data-ca-context=
 #loTrackConceptA .ca-live-quick{margin:12px 0}
 #loTrackConceptA .ca-live-quick-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #loTrackConceptA .ca-live-quick-head h3{font-size:15px;margin:0;color:#f2fffb}
+#loTrackConceptA .ca-live-start-status{margin:4px 0;color:#ffd0c4;font-size:12px;line-height:1.4}
+#loTrackConceptA .ca-live-start-status:empty{display:none}
+html[data-lifeos-theme="light"] #loTrackConceptA .ca-live-start-status{color:#a12638}
 #loTrackConceptA .ca-live-quick-head button{min-height:44px;border:0;background:transparent;color:var(--ca-mint);font-weight:700}
 #loTrackConceptA .ca-live-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #loTrackConceptA .ca-live-quick-grid button{min-width:0;min-height:60px;padding:5px 2px;border:1px solid #315366;border-radius:11px;background:#102a38;color:#d9f8ed;display:grid;place-items:center;gap:2px;font:inherit}

@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:20 UTC.
+- **Updated:** 2026-12-02 03:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
-- **Phase:** Consolidated local regression and source review of the uncommitted Track Live batch.
+- **Phase:** Commit the locally verified Track Live batch and monitor its GitHub workflows.
+
+## Latest checkpoint — 03:26 UTC, 2 December
+
+- Track Live's visual and functional gates are Passed locally after direct comparison with both supplied references and synthetic dark/light screenshots. Its browser/integration gate stays Partial pending current-batch GitHub and hosted checks; native and user acceptance stay separate. The [Track checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md) records the compact-sheet, tabs, target and Extend differences explicitly. This raises the locally passed development total to **17/75**, including Today 15/15; it is not an entire V1 release.
+- Local regressions passed for timer start, switch, pause/resume/break/finish, edit safety, segmented pauses, populated/empty screens, linked-plan evidence, Track History, Today consent, uncertain writes, concurrent sync and six-section navigation. A disposable authenticated SQLite test passed login, sync, reload, gap logging and themes; Today integration, Timeline accessibility and inline/floating timer regressions also passed. Source, workflow syntax and diff checks passed. The earlier failed synthetic tests are preserved as diagnostic evidence; no personal records were used.
+- **Exact next action:** commit and push the explicit Track source/tests/synthetic captures to `codex/preview-storage-safety-20261127`, record its SHA and workflow links, and monitor CI. Port only the reviewed application batch to the separate synthetic-only branch, run its isolation checks and deliberately deploy that service once safe. Its disposable synthetic server data may reset. The existing Preview remains untouched; no APK is built. User intervention is not required.
+- **Time:** about six minutes of foreground wall time since 03:20 UTC, including test and tool waits; active execution is not independently instrumented. The 03:20 WIP archive predates the final icon and screenshot changes; the original working tree remains intact.
 
 ## Latest checkpoint — 03:20 UTC, 2 December
 

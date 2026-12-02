@@ -76,8 +76,11 @@ function mount(){
   visibilityFrame=0;
   let row=null,shownId=null;
   if(details.hidden&&document.body.dataset.lifeosView==='tracking'){
-   row=document.querySelector('#caLive:not([hidden]) .ca-live-primary-row');
-   shownId=row?.closest('.ca-primary')?.querySelector('[data-ca-act][data-ca-id]')?.dataset.caId;
+   const primary=document.querySelector('#caLive:not([hidden]) .ca-live-primary-row');
+   const candidates=[[primary,primary?.closest('.ca-primary')?.querySelector('[data-ca-act][data-ca-id]')?.dataset.caId],
+    ...Array.from(document.querySelectorAll('#caLive:not([hidden]) .ca-mini-item')).map(item=>[item,item.querySelector('[data-ca-act][data-ca-id]')?.dataset.caId])];
+   const match=candidates.find(([node,id])=>node&&id!=null&&String(id)===String(current));
+   if(match)[row,shownId]=match;
   }else if(details.hidden&&document.body.dataset.lifeosView==='dashboard'){
    row=document.querySelector('#apPage0:not([hidden]) .ap-v1-live-row')||document.querySelector('#apPage1:not([hidden]) .ap-v1-timeline-live>summary')||document.querySelector('#apPage2:not([hidden]) .ap-v1-section-live>summary')||document.querySelector('#apPage3:not([hidden]) .ap-v1-section-live>summary');
    shownId=row?.querySelector('[data-ap-live-clock]')?.dataset.apLiveClock;

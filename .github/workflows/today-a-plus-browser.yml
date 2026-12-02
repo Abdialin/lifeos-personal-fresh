@@ -202,6 +202,14 @@ jobs:
       - run: TODAY_HISTORY_CAPTURE=1 node tests/today-history-date.cjs
       - run: TRACK_PERIOD_CAPTURE=1 node tests/track-calendar-periods.cjs
       - run: node tests/track-live-controls.cjs
+      - run: TRACK_SWITCH_CAPTURE=1 node tests/track-live-switch.cjs
+      - run: TRACK_START_CAPTURE=1 node tests/track-live-start-safety.cjs
+      - run: TRACK_LIVE_ACCEPTANCE_CAPTURE=1 node tests/track-live-acceptance.cjs
+      - run: TRACK_ACTIVE_DETAIL_CAPTURE=1 node tests/track-live-details.cjs
+      - run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
+      - run: node tests/track-live-edit-safety.cjs
+      - run: node tests/track-live-control-safety.cjs
+      - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
       - run: node tests/track-background-clock.cjs
       - run: node tests/recovery-reviewed-merge.cjs
       - run: node tests/sync-uncertain-ack.cjs
@@ -393,6 +401,12 @@ jobs:
             docs/design/today/current/v1-review-recorded-*.png
             docs/design/today/current/v1-review-action-priority-*.png
             docs/design/today/current/v1-review-marker-*.png
+            docs/design/track/current/v1-live-switch-*.png
+            docs/design/track/current/v1-live-start-*.png
+            docs/design/track/current/v1-live-acceptance-*.png
+            docs/design/track/current/v1-live-detail-*.png
+            docs/design/track/current/v1-live-plan-*.png
+            docs/design/track/current/v1-live-pauses-*.png
             docs/design/today/current/v1-review-primary-*.png
             docs/design/today/current/v1-review-saved-focus-*.png
             docs/design/today/current/v1-comparison-review-saved-focus.png
