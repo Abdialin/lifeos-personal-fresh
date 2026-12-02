@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:08 UTC.
+- **Updated:** 2026-12-02 03:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
 - **Phase:** Consolidated local regression and source review of the uncommitted Track Live batch.
+
+## Latest checkpoint — 03:20 UTC, 2 December
+
+- A synthetic test reproduced the changed-copy overwrite during Pause as well as Edit. The uncommitted timer safeguard now checks saved copies before pause, resume, break or finish; tests passed on both ordinary and canonical-checkpoint fixtures, and verify visible refusal in Track and the activity/break dialogs. Existing live controls, uncertain writes, History, Today finish/plan consent, background-clock simulation, concurrent sync and six-section navigation passed locally after the guard. These are local synthetic results, not current-batch CI or native verification.
+- Active details now show significant pause intervals from the original segments, including a running paused interval. Sub-minute pauses remain saved but are omitted from the summary. A synthetic malformed segment correctly blocks saving and preserves its raw recovery copy. The controls have been moved above longer details to improve mobile access; fresh both-theme screenshots and the reordered-dialog tests are running. No Track gate is newly Passed yet.
+- **WIP backup:** `/workspace/LifeOS_track_live_wip_20261202_0320.zip`, SHA-256 `34484822441b889b2910c5a52a6c9a43b209c5ce977377fbf49cb73ed3cbce81`, based on local `f6bf96f`, contains 33 source, test, documentation and synthetic image files. It is uncommitted work and its screenshots may predate the last dialog reordering. Preserve the checkout and previous archives.
+- **Exact next action:** collect the reordered-dialog tests, inspect the new dark/light captures and verify controls are reachable; correct any real failure. Review and commit the coherent Track Live source, tests and evidence, then run its GitHub workflows on the isolated verification branch. Port to the separate synthetic service only after isolation checks; its disposable data may reset. No user intervention is currently needed. The deployed synthetic service remains on `9bdb994`.
+- **Time:** approximately 12 minutes of foreground wall time since the 03:08 checkpoint, including test waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 03:08 UTC, 2 December
 
