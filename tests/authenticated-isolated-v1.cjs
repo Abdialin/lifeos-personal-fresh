@@ -230,6 +230,13 @@ async function main() {
       await new Promise(resolve => setTimeout(resolve, 200));
     }
     assert.deepEqual(reviewRemote.data?.todos?.find(t => t.id === reviewedTask.id), reviewedTask, 'Reviewed status and its prior values reach the isolated server');
+    await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});
+    const beforePlanEdit=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    await page.locator('#v136Workspace [data-v136-tab="calendar"]:visible').first().click();await page.waitForSelector('#v137ActivityModal',{state:'attached'});
+    const calendarItems=page.locator('#paCalendar .pa-list');await calendarItems.locator('summary').click();await calendarItems.locator('[data-v137-id="fixture-family"]').click();
+    const planModal=page.locator('#v137ActivityModal');await planModal.locator('[data-v137-action="edit"]').click();await planModal.locator('#v137PlanEdit [name="start"]').fill('2026-11-28T19:00');await planModal.locator('#v137PlanEdit [name="end"]').fill('2026-11-28T20:00');await planModal.locator('#v137PlanEdit [name="notes"]').fill('Synthetic reviewed plan');await planModal.locator('[data-v137-action="edit-review"]').click();await page.getByRole('dialog',{name:'Save plan changes?'}).getByRole('button',{name:'Save plan changes',exact:true}).click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(p=>p.id==='fixture-family')?.planEditAuditV1?.length===1);const afterPlanEdit=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),reviewedPlan=afterPlanEdit.schedule.find(p=>p.id==='fixture-family');
+    assert.equal(reviewedPlan.startAt,Date.parse('2026-11-28T19:00:00+01:00'));assert.equal(reviewedPlan.notes,'Synthetic reviewed plan');assert.deepEqual(reviewedPlan.planEditAuditV1[0].originalPlan,beforePlanEdit.schedule.find(p=>p.id==='fixture-family'));assert.deepEqual(afterPlanEdit.sessions,beforePlanEdit.sessions);assert.deepEqual(afterPlanEdit.schedule.filter(p=>p.id!=='fixture-family'),beforePlanEdit.schedule.filter(p=>p.id!=='fixture-family'));
+    let planRemote;const planDeadline=Date.now()+15000;while(Date.now()<planDeadline){planRemote=await(await context.request.get(origin+'/api/state',{headers})).json();if(planRemote.data?.schedule?.find(p=>p.id==='fixture-family')?.planEditAuditV1?.length===1)break;await new Promise(resolve=>setTimeout(resolve,200))}assert.deepEqual(planRemote.data?.schedule?.find(p=>p.id==='fixture-family'),reviewedPlan,'The reviewed edit and its previous values reach the disposable server');await planModal.locator('[data-v137-close]').last().click();
     // Private notes use the separate device store, not the synced activity
     // workspace. Verify the actual authenticated server remains unchanged.
     const beforeNoteWorkspace = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
@@ -499,6 +506,7 @@ async function main() {
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Reviewed status survives reload');
+    assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).schedule.find(p => p.id === 'fixture-family'), reviewedPlan, 'Reviewed plan edit and audit survive reload');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lifeos.personal.notes.v170')).filter(note => note.text === 'Synthetic device-only note').length), 1, 'The separate note survives browser reload once');
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.category), 'Study', 'The saved category survives reload');
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.historyTagsV1), 'Synthetic focus', 'The saved tag survives reload');

@@ -15,14 +15,14 @@ const fmt=t=>{
 };
 const local=t=>{const d=new Date(+t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const mins=t=>{const n=Math.round((+t||0)/60000);return n>=60?Math.floor(n/60)+'h '+String(n%60).padStart(2,'0')+'m':n+'m'};
-let activeId=null,activeKind=null,activeRevision=null,closeFocus=null,dismissedTimer='',lastCheck=0;
+let activeId=null,activeKind=null,activeRevision=null,closeFocus=null,dismissedTimer='',lastCheck=0,editState=null,editBusy=false;
 function modal(){
  if($('v137ActivityModal'))return;
  const node=document.createElement('section');node.id='v137ActivityModal';node.hidden=true;node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-labelledby','v137ActivityTitle');
  node.innerHTML='<div class="v137-backdrop" data-v137-close></div><div class="v137-modal-sheet"><div class="v137-modal-bar"></div><div class="v137-modal-heading"><div><span id="v137ActivityEyebrow">ACTIVITY DETAILS</span><h2 id="v137ActivityTitle"></h2></div><button class="v137-close" type="button" data-v137-close aria-label="Close activity details">✕</button></div><div id="v137ActivityBody"></div><p class="v137-status" id="v137ActionStatus" role="status"></p><div id="v137ActivityActions"></div></div>';
  document.body.append(node);
  node.addEventListener('click',event=>{
-  if(event.target.closest('[data-v137-close]')){hide();return}
+  if(event.target.closest('[data-v137-close]')){closeRequested();return}
   const action=event.target.closest('[data-v137-action]')?.dataset.v137Action;
   if(!action)return;
   if(action==='start')startPlan();
@@ -30,7 +30,11 @@ function modal(){
   if(action==='track')goTrack();
   if(action==='schedule')alternatePlan();
   if(action==='details')showOriginal();
+  if(action==='edit')editPlan();
+  if(action==='edit-review')reviewPlanEdit();
+  if(action==='edit-back')backFromEdit();
  });
+ node.addEventListener('keydown',event=>{if(!editState||event.key!=='Tab')return;const nodes=[...node.querySelectorAll('button,input,textarea,select')].filter(x=>!x.disabled&&x.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1],active=document.activeElement;if(!nodes.includes(active)){event.preventDefault();(event.shiftKey?last:first).focus()}else if(event.shiftKey&&active===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&active===last){event.preventDefault();first.focus()}});
 }
 // A list entry cannot identify one record if an identifier is missing or
 // shared, including a collision with a record outside the visible date.
@@ -48,7 +52,7 @@ function record(){return current('record')}
 function openModal(){const node=$('v137ActivityModal');node.hidden=false;document.body.classList.add('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.setProperty('display','none','important');nav.setAttribute('inert','');nav.setAttribute('aria-hidden','true')}node.querySelector('[data-v137-close]:not(.v137-backdrop)')?.focus({preventScroll:true})}
 function changed(kind='plan'){status('This '+kind+' changed or its identifier is missing or shared. Close and reopen it before acting.')}
 function show(kind,id,trigger){
- activeId=id;activeKind=kind;activeRevision=null;closeFocus=trigger||document.activeElement;
+ activeId=id;activeKind=kind;activeRevision=null;closeFocus=trigger||document.activeElement;editState=null;editBusy=false;
  const item=lookup(kind,id);
  if(!item){$('v137ActivityTitle').textContent='Activity needs review';$('v137ActivityEyebrow').textContent='ACTIVITY DETAILS';$('v137ActivityBody').innerHTML='<p class="v137-muted v137-identity-warning">This activity’s identifier is missing or shared. Review your records before opening or changing it.</p>';$('v137ActivityModal').setAttribute('aria-describedby','v137ActivityBody');$('v137ActivityActions').replaceChildren();$('v137ActionStatus').textContent='';openModal();return}
  $('v137ActivityModal').removeAttribute('aria-describedby');
@@ -66,14 +70,44 @@ function show(kind,id,trigger){
  (item.notes?'<div class="v137-note">'+esc(item.notes)+'</div>':'')+
  '<p class="v137-muted">'+source+'</p>';
  const startable=kind==='plan'&&item.status==='planned'&&!item.sessionId;
+ let editCheck={ok:false,message:'Plan editing is unavailable.'};if(kind==='plan'&&item.status==='planned')try{editCheck=window.lifeosCalendarPlanEditReview?.(String(item.id),activeRevision)||editCheck}catch(_){}
  $('v137ActivityActions').innerHTML=(startable?'<button class="v137-primary" type="button" data-v137-action="start">▶ Start tracking</button><div class="v137-actions-secondary"><button type="button" data-v137-action="schedule">Plan alternative</button><button type="button" data-v137-action="skip">Skip plan</button></div>':
  kind==='record'?'<button class="v137-primary" type="button" data-v137-action="track">Review in Track →</button>':
  '<button class="v137-primary" type="button" data-v137-action="details">View original plan →</button>')+
+ (kind==='plan'&&item.status==='planned'?'<button class="v137-link" type="button" data-v137-action="edit" '+(editCheck.ok?'':'disabled title="'+esc(editCheck.message)+'"')+'>Edit plan</button>':'')+
  (kind==='plan'?'<button class="v137-link" type="button" data-v137-action="details">View full plan details</button>':'');
+ if(kind==='plan'&&item.status==='planned'&&!editCheck.ok)$('v137ActivityBody').insertAdjacentHTML('beforeend','<p class="v137-muted">Editing is unavailable for this plan. Review its original details or recovery backup.</p>');
  $('v137ActionStatus').textContent='';
  openModal();
 }
-function hide(){const node=$('v137ActivityModal');if(node)node.hidden=true;document.body.classList.remove('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.removeProperty('display');nav.removeAttribute('inert');nav.removeAttribute('aria-hidden')}activeId=null;activeKind=null;activeRevision=null;if(closeFocus?.isConnected)closeFocus.focus({preventScroll:true})}
+function hide(){const node=$('v137ActivityModal');if(node)node.hidden=true;document.body.classList.remove('v137-modal-open');const nav=$('lifeosNavigation');if(nav){nav.style.removeProperty('display');nav.removeAttribute('inert');nav.removeAttribute('aria-hidden')}activeId=null;activeKind=null;activeRevision=null;editState=null;editBusy=false;if(closeFocus?.isConnected)closeFocus.focus({preventScroll:true})}
+const editDirty=()=>!!editState&&Object.entries(editState.initial).some(([key,value])=>editState.fields[key]?.value!==value);
+async function mayDiscardEdit(){if(!editDirty())return true;try{return typeof window.lifeosConfirmDiscardTodayDraft==='function'&&await window.lifeosConfirmDiscardTodayDraft()}catch(_){return false}}
+async function closeRequested(){if(editBusy)return;editBusy=true;try{if(await mayDiscardEdit())hide()}finally{editBusy=false}}
+async function backFromEdit(){if(editBusy)return;editBusy=true;try{if(!await mayDiscardEdit())return;const id=activeId,trigger=closeFocus;show('plan',id,trigger)}finally{editBusy=false}}
+const localMinute=t=>{const d=new Date(+t),pad=n=>String(n).padStart(2,'0');return String(d.getFullYear()).padStart(4,'0')+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+function editPlan(){
+ const p=plan();if(!p){changed();return}let check;try{check=window.lifeosCalendarPlanEditReview?.(String(p.id),activeRevision)}catch(_){}
+ if(!check?.ok){status(check?.message||'Plan editing is unavailable. No records changed.');return}
+ $('v137ActivityEyebrow').textContent='PLAN · EDIT';$('v137ActivityTitle').textContent='Edit planned activity';
+ $('v137ActivityBody').innerHTML='<form id="v137PlanEdit" class="v137-plan-edit" novalidate><label>Activity name<input name="name" maxlength="80" required></label><label>Starts<input name="start" type="datetime-local" step="60" required></label><label>Ends<input name="end" type="datetime-local" step="60" required></label><label>Notes <small>optional</small><textarea name="notes" maxlength="1000" rows="2"></textarea></label><p class="v137-muted">Unchanged times keep their original precision. Changed times use local minutes; repeated or skipped clock times need separate review.</p>'+(p.seriesId?'<p class="v137-muted">Changes apply to this occurrence only.</p>':'')+'</form>';
+ $('v137ActivityActions').innerHTML='<button class="v137-primary" type="button" data-v137-action="edit-review">Review changes</button><button class="v137-link" type="button" data-v137-action="edit-back">Back to details</button>';
+ const form=$('v137PlanEdit'),fields=form.elements,initial={name:p.name,start:localMinute(p.startAt),end:localMinute(p.endAt),notes:typeof p.notes==='string'?p.notes:''};
+ for(const [key,value] of Object.entries(initial))fields[key].value=value;editState={form,fields,initial,id:String(p.id),revision:activeRevision};form.addEventListener('submit',event=>{event.preventDefault();reviewPlanEdit()});status('');fields.name.focus({preventScroll:true});
+}
+async function reviewPlanEdit(){
+ if(editBusy||!editState)return;const edit=editState,button=$('v137ActivityActions')?.querySelector('[data-v137-action="edit-review"]'),values=Object.fromEntries(Object.keys(edit.initial).map(key=>[key,edit.fields[key].value]));
+ const request={name:values.name,notes:values.notes,startText:values.start,endText:values.end,nameChanged:values.name!==edit.initial.name,notesChanged:values.notes!==edit.initial.notes,startChanged:values.start!==edit.initial.start,endChanged:values.end!==edit.initial.end};
+ const isCurrent=()=>editState===edit&&!$('v137ActivityModal').hidden&&edit.form.isConnected&&activeId===edit.id&&activeRevision===edit.revision&&Object.keys(values).every(key=>edit.fields[key].value===values[key]);
+ if(typeof window.lifeosCalendarEditPlan!=='function'){status('Plan editing is unavailable. No records changed.');return}
+ editBusy=true;if(button)button.disabled=true;status('Review the confirmation before saving.');let result;
+ try{result=await window.lifeosCalendarEditPlan(edit.id,edit.revision,request,isCurrent)}catch(_){try{result=window.lifeosCalendarPlanEditNeedsReview?.()}catch(_){}result=result||{ok:false,uncertain:true,message:'The save could not be verified. Preserve a recovery backup.'}}
+ editBusy=false;if(editState!==edit||!edit.form.isConnected)return;
+ if(result?.ok){const trigger=closeFocus;show('plan',edit.id,trigger);status(result.message);return}
+ status(result?.message||'Plan changes were not saved.');
+ if(result?.uncertain){edit.form.querySelectorAll('input,textarea,select,button').forEach(n=>n.disabled=true);if(button)button.disabled=true;const recovery=document.createElement('button');recovery.type='button';recovery.className='v137-link';recovery.textContent='Export recovery bundle';recovery.onclick=async()=>{recovery.disabled=true;try{status(typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():'Recovery export is unavailable. Keep the existing app data.')}catch(_){status('Recovery export could not be confirmed. Keep the existing app data.')}finally{if(recovery.isConnected)recovery.disabled=false}};$('v137ActivityActions').append(recovery);return}
+ if(button)button.disabled=false;
+}
 function refreshPlan(){
  const p=plan();if(!p)return;
  const picker=$('scheduleDay');if(picker){picker.value=local(p.startAt);picker.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -144,7 +178,7 @@ function init(){
   const btn=event.target.closest('[data-v137-activity]');if(!btn)return;
   const kind=btn.dataset.v137Activity,id=btn.dataset.v137Id;if(['plan','record'].includes(kind))show(kind,id,btn);
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('v137ActivityModal')?.hidden&&!document.querySelector('[role="dialog"][aria-label="Skip this plan?"]'))hide()});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('v137ActivityModal')?.hidden)return;const other=[...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(node=>node.id!=='v137ActivityModal'&&node.getClientRects().length);if(!other){e.preventDefault();closeRequested()}});
  document.addEventListener('lifeos-v137-plan-updated',()=>{try{$('v136Workspace [data-v136-action="today"]')?.click()}catch{}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)timerAttention()});
  window.addEventListener('lifeos-v77-tracking-changed',timerAttention);

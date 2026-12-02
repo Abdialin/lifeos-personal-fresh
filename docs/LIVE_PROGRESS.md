@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:26 UTC.
+- **Updated:** 2026-12-02 12:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed Calendar application revision [`a123234`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a123234); the direct editor and readability changes are uncommitted. Fresh CI is still required for the combined batch.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
 - **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar direct editor and recovery verification while waiting.
 - **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 12:27 UTC, 2 December
+
+- The final CSS regression passed Calendar Today, sticky headers, DST, Plan Concept and six-section responsive checks after the readability corrections. The full local editor / recovery / notification / authenticated-server batch and populated / empty both-theme visual check also passed. Static asset routes, linked assets, workflow YAML and `git diff --check` passed. The [Calendar checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md) and [reference comparison](design/plan/COMPARISON.md) record material limitations and images; all Calendar gates remain Partial.
+- This commit contains the reviewed Calendar editor and screenshots, and should trigger fresh GitHub workflows on the isolated verification branch. Overview’s corrected [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46875801024) is still running; return to it immediately on completion. The synthetic Render service is still on its previous deployment.
+- **Exact next action:** push this batch, record and monitor its CI, port the reviewed application changes to the existing synthetic-only branch without removing its isolation or import restrictions, run demo isolation / Calendar tests, then deploy only the authorized free synthetic service and verify it with synthetic records. Do not change the existing Preview or any database, personal records, Android signing or APK. If CI fails, diagnose and correct it before claiming a gate passed.
 
 ## Latest checkpoint — 12:26 UTC, 2 December
 
