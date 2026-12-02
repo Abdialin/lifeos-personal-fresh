@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 23:00 UTC.
+- **Updated:** 2026-12-02 23:07 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`6cc527d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6cc527d3f6013954bf1a10f971141da75ffae394) carries locally verified goal periods and backup safety; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Testing an uncommitted evidence-backed milestone threshold batch while goal-period CI runs; the earlier manual milestones are hosted-verified.
+- **Phase:** Committing the locally verified recorded-milestone threshold batch while goal-period CI runs; the earlier manual milestones are hosted-verified.
+
+## Latest checkpoint — 23:07 UTC, 2 December
+
+- The recorded-threshold milestone batch passed local synthetic model and browser checks for manual versus recorded milestones, evidence-derived percentage, no-evidence / changed-rule / inactive / pause-resume review states, local deadline handling, explicit threshold edit / rebind consent, changed units, stale drafts, failed checkpoint rollback, preserved activities, reload, dark / light and reduced viewports. The broader reviewed-recovery test also rejects a newer threshold history. Existing manual milestones, goal editor, period UI, six-section and disposable authenticated-server tests passed before the final narrow threshold-only refinements; the affected threshold / recovery checks passed afterward. [Reference comparison and remaining visual differences](design/goals/README.md). The batch is being committed with fresh CI; **Goals Overview remains 0/3 development gates**.
+- Current WIP archive `/workspace/LifeOS_goal_threshold_wip_20261202_230652.zip`, SHA-256 `14cc05a06dc6a73fbf64b7820b10593ae4586f1873ca71bbe9aa2c5af8c07c9f`, contains the source patch, tests and synthetic screenshots on `b6c2087`. Preserve the prior archives and unrelated files. Approximately seven elapsed minutes since the previous checkpoint include tests and CI waits; active time was not separately measured.
+- `82f65f0` and `ea7b9a8` passed all five workflows. `c605903` focused / runtime / mobile / presentation passed while full browser runs. The recovery-safe period batch `6cc527d` passed runtime / mobile / presentation; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46988762554) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46988762519) remain in progress. Deadline / metadata / periods and thresholds are not in the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com), which remains hosted-verified on `936521a` with disposable data only.
+- **Exact next action:** push this locally verified threshold batch with fresh CI, monitor all pending workflows and investigate failures, and continue Goals Overview custom recurrence / direct archived management / material visual requirements. Port a consolidated batch to the authorized synthetic service only after its own CI and isolation checks pass. Native Android and user acceptance remain separate. No user action is currently required; do not modify production, the original Preview, personal records, signing or build an APK.
 
 ## Latest checkpoint — 23:00 UTC, 2 December
 

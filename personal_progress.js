@@ -44,7 +44,8 @@ function goalRuleForRange(goal,from,to){
  const result={...goal};for(const key of goalRuleFields)delete result[key];Object.assign(result,current);
  return {ok:true,goal:result,recordedHistory:history.length>0};
 }
-// Milestones are explicit user-confirmed states, never inferred from a timer.
+// Manual milestone completion is explicit. Optional recorded thresholds keep
+// their counting rule and never mutate activities or manual completion state.
 // Snapshots let recovery distinguish an older copy from a divergent update.
 function goalMilestoneState(goal){
  const fail=()=>({ok:false,reason:'Milestone history needs review.'});
@@ -52,7 +53,12 @@ function goalMilestoneState(goal){
  const items=goal.goalMilestonesV1===undefined?[]:goal.goalMilestonesV1;
  const valid=rows=>{
   if(!Array.isArray(rows)||rows.length>100)return false;const ids=new Set();
-  for(const row of rows){if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string'||!row.id.trim()||row.id.length>120||ids.has(row.id)||typeof row.title!=='string'||!row.title.trim()||row.title.length>120||typeof row.completed!=='boolean')return false;ids.add(row.id)}
+  for(const row of rows){
+   if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string'||!row.id.trim()||row.id.length>120||ids.has(row.id)||typeof row.title!=='string'||!row.title.trim()||row.title.length>120||typeof row.completed!=='boolean')return false;
+   const threshold=row.thresholdV1;
+   if(threshold!==undefined&&(!threshold||typeof threshold!=='object'||Array.isArray(threshold)||Object.keys(threshold).some(key=>!['value','rule'].includes(key))||!Number.isFinite(threshold.value)||threshold.value<=0||threshold.value>1000000||!validGoalRuleSnapshot(threshold.rule)||row.completed))return false;
+   ids.add(row.id);
+  }
   return true;
  };
  if(!valid(items))return fail();
@@ -151,5 +157,29 @@ function goalPace(goal,evidence,at=Date.now()){
  const elapsed=Math.max(0,Math.min(1,(at-range.start)/(periodEnd-range.start)));
  return value/target>=elapsed?result('on_pace','On recorded pace'):result('below_pace','Below recorded pace');
 }
-return{summarize,localGoalWeek,localGoalPeriod,goalPeriodState,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalDeadlineBoundary,goalMetadataState};
+// Thresholds are read-only observations, distinct from manual completion.
+// A changed counting rule, uncertain period or unavailable evidence is reviewable.
+function goalMilestoneProgress(goal,item,evidence,at=Date.now()){
+ const review={code:'review',label:'Milestone needs review'},state=goalMilestoneState(goal);
+ if(!state.ok||!item||state.items.filter(row=>row.id===item.id).length!==1)return review;
+ const saved=state.items.find(row=>row.id===item.id);
+ if(saved.thresholdV1===undefined)return saved.completed?{code:'manual_complete',label:'Manually completed'}:{code:'manual_pending',label:'Not manually completed'};
+ const status=goal?.status==null||goal.status===''?'active':typeof goal.status==='string'?goal.status.trim().toLowerCase():'unknown';
+ if(status!=='active')return {code:'review',label:'Goal inactive · threshold unavailable'};
+ if(JSON.stringify(goalRuleSnapshot(saved.thresholdV1.rule))!==JSON.stringify(goalRuleSnapshot(goal)))return review;
+ const selected=goalPeriodState(goal),range=selected.ok?localGoalPeriod(selected.period,at):null,history=goal.goalLifecycleV1;
+ if(!range)return review;
+ if(history!==undefined){
+  if(!Array.isArray(history)||history.length>1000)return review;let previous=-Infinity;
+  for(const event of history){if(!event||!Number.isSafeInteger(event.at)||event.at<previous||event.at>at||!['active','paused','completed','archived'].includes(event.from)||!['active','paused','completed','archived'].includes(event.to))return review;previous=event.at;if(event.at>=range.start&&event.at<range.end)return {code:'review',label:'Goal status changed this period'}}
+  if(history.length&&history[history.length-1].to!==status)return review;
+ }
+ const assessment=goalPace({...goal,status:'active'},evidence,at),deadline=goalDeadlineBoundary(goal.goalDeadlineV1);
+ const endedInsidePeriod=assessment.code==='deadline_review'&&range&&deadline.ok&&deadline.end!==null&&deadline.end>range.start&&deadline.end<=at;
+ if(!endedInsidePeriod&&!['reached','on_pace','below_pace','no_evidence'].includes(assessment.code))return review;
+ if(evidence.records===0||evidence.value===0)return {code:'no_evidence',label:'No recorded progress'};
+ const percent=Math.min(100,evidence.value/saved.thresholdV1.value*100);
+ return evidence.value>=saved.thresholdV1.value?{code:'recorded_reached',label:'Recorded threshold reached',percent}:{code:'recorded_progress',label:'Recorded progress',percent};
+}
+return{summarize,localGoalWeek,localGoalPeriod,goalPeriodState,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalMilestoneProgress,goalDeadlineBoundary,goalMetadataState};
 });

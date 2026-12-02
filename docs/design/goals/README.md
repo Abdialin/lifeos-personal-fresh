@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Recorded milestone thresholds — 2 December 2026
+
+The supplied Create Goal reference and the synthetic milestone manager are [compared side by side](current/v1-comparison-milestone-thresholds-20261202.png), with 393 × 780 captures in [dark](current/v1-threshold-milestones-dark-20261202.png) and [light](current/v1-threshold-milestones-light-20261202.png). Users can keep manually marked milestones or set a threshold in the goal’s recorded unit and period. The example’s 50% is calculated from one recorded hour against an explicit two-hour threshold; it is not an invented completion.
+
+The reference presents milestones inline in the compact goal form and shows a monthly summary; the current design uses a separate scrollable manager and summarizes saved milestones across goals. Custom recurrence, direct archived-goal management and other documented Goals differences remain open. These are synthetic browser captures, not native Android verification or user acceptance; no Goals development gate is passed by this batch.
+
 ## Daily, weekly and monthly periods — 2 December 2026
 
 The supplied Overview reference and current synthetic mixed-period Overview are [compared side by side](current/v1-comparison-goal-periods-20261202.png). Current 393 × 780 browser captures: [dark](current/v1-periods-overview-dark-20261202.png) · [light](current/v1-periods-overview-light-20261202.png). Each row identifies its actual target period; the summary is labeled “Current periods” when periods differ. The example values come from synthetic sessions, including an overnight interval.
