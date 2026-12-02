@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:50 UTC.
+- **Updated:** 2026-12-02 16:56 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve recovery safety committed, deployed and hosted-verified on the disposable service. Compare focused / full CI remains pending.
+- **Phase:** Improve explicit partial-outcome implementation; Compare focused CI passed and full CI remains pending.
+
+## Latest checkpoint — 16:56 UTC, 2 December
+
+- Compare's [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676) passed on `9fb0999`; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539) is still running. Visual / Function pass locally; Browser remains Partial until full CI completes. Total remains **38/75 development gates**. Return immediately to the full result.
+- Improve partial completion is **uncommitted, unverified in the browser and not deployed**. A model test first reproduced the missing explicit outcome; the current draft adds a reversible outcome with no invented recorded time or completion amount. The model and existing accountability / recovery safety tests pass. The UI, cross-section labels, stale / failed save and consent still need focused testing and review. The live synthetic service remains hosted-verified `4a7a9ad` without this draft.
+- Verified recovery archive `/workspace/LifeOS_improve_partial_wip_20261202_165617.zip`, SHA-256 `60c0d39a4ab9ee2c4fec7cffe8744e0ee4782a8cd0377c0f7d411d1d12bd34ed`, preserves the tracked patch and new model test on base `e50ed0d6833c5a8a3d3945bc4648594151e6c366`.
+- **Exact next action:** complete the focused synthetic UI / consent / reload / stale and cross-section tests for the partial outcome, correct any defects, run affected regressions, then review and commit only verified work. Monitor the Compare full workflow and return to its result. No production, original Preview, personal-data, signing or APK changes.
 
 ## Latest checkpoint — 16:50 UTC, 2 December
 
