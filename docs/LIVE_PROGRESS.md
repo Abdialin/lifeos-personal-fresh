@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:15 UTC.
+- **Updated:** 2026-12-02 16:19 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`ed8cdfb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ed8cdfbce66224f4992e2f1dce94080ba3bc1e2b); its CI is running.
 - **Current section / subsection:** Plan · Compare; Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks completed its development gates. Compare visual passed locally; functional and browser verification continue.
+
+## Latest checkpoint — 16:19 UTC, 2 December
+
+- Compare Visual and Function pass locally: partial forecast days / period totals are now unavailable rather than invented, 7 / 14 / 30-day and unavailable-engine checks pass, and synthetic overlapping plans / activities match the shared unique and summed time engine. Both-theme prediction UI, Improve handoff, Compare / Plan / Insights regressions and data preservation passed. [Checklist](release/v1/PLAN_COMPARE_GATE_CHECKLIST.md). Browser remains Partial pending latest CI and hosted verification. Together with completed Today, Track, Plan Overview, Calendar and Tasks development gates, **38/75 gates** pass on their respective revisions; native Android and user acceptance remain separate.
+- This prediction / overlap test batch is **uncommitted** at this checkpoint. Recovery archive `/workspace/LifeOS_compare_prediction_wip_20261202_162000.zip`, SHA-256 `8b6324c830fef25da5ab303d3dd1e2c6017d76a6737a4b2f74b6013ac49ef3e7`, verified on base `04151424d07256336c7cda941ec31418020e8728`, preserves its tracked patch, three tests and two synthetic screenshots. The free synthetic service remains live on `981823a`; its uncommitted `ed8cdfb` port is held until the prediction correction is included.
+- **Exact next action:** commit this verified batch and launch CI. Port its narrow source changes into the existing synthetic worktree, rerun the affected synthetic isolation / Compare tests, then deploy and verify only the free service. Monitor earlier CI and return to failures. Preserve production, original Preview, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 16:15 UTC, 2 December
 

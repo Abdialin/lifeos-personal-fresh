@@ -1,5 +1,7 @@
 # Data integrity
 
+Compare forecasts show a daily value only when that day has a supported observed pattern. If one or more days in the selected period lack such evidence, the period prediction and average are unavailable rather than presenting a partial sum as a complete forecast. The daily table exposes unavailable days, and a note explains the limitation. No activity or plan is created or changed by this read-only comparison.
+
 Plan Compare withholds planned daily, total and category figures when an active saved plan has unreadable times or the shared validator is unavailable; a partial sum is not presented as complete. Existing recorded values remain visible, and a known unplaced plan links to the existing Agenda review. Cancelled plans do not make the total unavailable. The calculation is read-only; it does not rewrite the saved plan or activity. Synthetic local model / browser tests passed; CI and hosted verification remain separate.
 
 The Plan Tasks selected-week summary reports the **current** completion state of actual tasks due or completed within that selected week. Its label explicitly says current status; it does not claim to reconstruct their completion state at the end of a past week. Example tasks are excluded, and an unrecognized status or ambiguous identifier withholds the definite percentage. Browsing weeks does not alter records.
