@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:59 UTC.
+- **Updated:** 2026-12-02 16:01 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`4c92aa4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4c92aa4bd8df94731e5975f9130ab2bc2f24895a); its CI is running.
 - **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 16:01 UTC, 2 December
+
+- Tasks `16d31c3` [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800) passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) remains running. Runtime / mobile / presentation and hosted synthetic checks passed. Tasks Visual / Function remain Passed locally, Browser Partial until full CI; return immediately when it finishes or fails.
+- While CI runs, Compare Visual passed locally against the illustrative reference after populated / empty both-theme comparisons, 320 × 480 / 393 × 780 controls, accessible detailed comparison, and corrected light-mode contrast. The final local Compare / Plan / cross-section regression passed. Function / Browser remain Partial. The development total is **36/75 gates on respective revisions**, not V1 release acceptance. [Checklist and screenshots](release/v1/PLAN_COMPARE_GATE_CHECKLIST.md).
+- This Compare visual batch and checklist are **uncommitted** at this checkpoint. `/workspace/LifeOS_compare_visual_wip_20261202_155857.zip`, SHA-256 `5dabfe457a7faee6079319a4281973e1954aaf88c0d5e33dd30a78048bf18a68`, preserves the source / synthetic test / screenshots on base `4c92aa4`; it predates the latest checklist edits. Local disk is very low (about 5 MiB free); do not delete existing work or backups.
+- **Exact next action:** commit and push this verified Compare visual batch, then continue its functional checklist while monitoring Tasks CI. The free synthetic Preview remains hosted-verified on `981823a` and predates the Compare batches. Before any new deployment, port and test only the isolated demo branch. Preserve production, original Preview, personal data, signing and APK.
 
 ## Latest checkpoint — 15:59 UTC, 2 December
 

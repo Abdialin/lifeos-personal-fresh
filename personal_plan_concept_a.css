@@ -18,6 +18,7 @@ body.pa-task-sheet-open{overflow:hidden!important}
 #v136Workspace .pa-empty{margin:8px 0;color:var(--pov-muted);font-size:12px;line-height:1.35}
 #v136Workspace .pa-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 3px}
 #v136Workspace[data-v136-active="tasks"] #paTasks .pa-section-heading{display:none}
+#v136Workspace[data-v136-active="compare"] #paCompare .pa-section-heading{display:none}
 #v136Workspace .pa-section-heading h3{margin:0;color:var(--pov-text);font-size:22px;line-height:1.1;letter-spacing:-.03em}
 #v136Workspace .pa-section-heading p{margin:4px 0 0;color:var(--pov-muted);font-size:12px;line-height:1.3}
 #v136Workspace .pa-section-heading>button{flex:none;min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--pov-accent);color:#073427;font-size:12px;font-weight:750}
@@ -107,6 +108,10 @@ html[data-lifeos-theme="light"] #v136Workspace .pa-day-head.is-today{background:
    still scroll horizontally on narrow screens without hiding its axis. */
 #v136Workspace #paCompare .pa-chart-frame{grid-template-columns:44px minmax(0,1fr)}
 #v136Workspace #paCompare .pa-chart-axis span{font-size:12px;white-space:nowrap}
+#v136Workspace #paCompare .pa-period button{min-width:44px;min-height:44px}
+#v136Workspace #paCompare .pa-segments button,#v136Workspace #paCompare .pa-data summary,#v136Workspace #paCompare .pa-link{min-height:44px}
+#v136Workspace [data-v136-screen="compare"]>.v136-drawer{background:var(--pov-card2);border-color:var(--pov-line);color:var(--pov-text)}
+#v136Workspace [data-v136-screen="compare"]>.v136-drawer>summary{color:var(--pov-text)}
 #v136Workspace #paImprove :is(.pa-compact-row small,.pa-recommendation small){font-size:11px}
 #v136Workspace .pa-recovery-select{display:grid;gap:4px;margin:5px 0 8px;color:var(--pov-muted);font-size:11px}#v136Workspace .pa-recovery-select select{width:100%;min-width:0;min-height:42px;padding:6px;border:1px solid var(--pov-line);border-radius:8px;background:var(--pov-card2);color:var(--pov-text);font:inherit}#v136Workspace .pa-recovery-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#v136Workspace .pa-recovery-actions button{min-width:0;min-height:42px;padding:5px 3px;border:1px solid var(--pov-line);border-radius:8px;background:var(--pov-card2);color:var(--pov-text);font-size:11px;line-height:1.15;font-weight:650}#v136Workspace .pa-recovery-actions button:disabled{opacity:.5}
 #v136Workspace .pa-data{margin-top:6px;border-top:1px solid var(--pov-line)}#v136Workspace .pa-data summary{min-height:38px;padding:10px 2px;color:var(--pov-accent);font-size:11px;cursor:pointer}#v136Workspace .pa-data-scroll{overflow-x:auto}#v136Workspace .pa-data table{width:100%;border-collapse:collapse;color:var(--pov-text);font-size:10px;text-align:left}#v136Workspace .pa-data :is(th,td){padding:5px;border-bottom:1px solid var(--pov-line);white-space:nowrap}
