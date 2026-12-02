@@ -365,6 +365,17 @@ async function main() {
     await page.locator('#loCADialog [data-ca-close]').last().click();
     assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),beforeManualPreview,'Previewing a duration cannot change any saved records');
 
+    // A reviewed Multiple list uses one local checkpoint and reaches the
+    // disposable authenticated server as two distinct, auditable sessions.
+    await page.locator('#caHistory [data-ca-sheet="past"]').click();await page.locator('#loCADialog [data-ca-manual-mode="multiple"]').click();
+    for(const [name,start,end,category] of [['Synthetic batch one','2026-01-03T10:00','2026-01-03T10:30','Sleep'],['Synthetic batch two','2026-01-04T11:00','2026-01-04T11:45','University']]){
+      await page.locator('#caPastName').fill(name);await page.locator('#caPastStart').fill(start);await page.locator('#caPastEnd').fill(end);await page.locator('#caPastCategory').selectOption({label:category});await page.locator('[data-ca-manual-add]').click();
+    }
+    assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),beforeManualPreview,'Adding draft rows must not write records');
+    await page.locator('[data-ca-manual-review]').click();const batchConsent=page.getByRole('dialog',{name:'Save past activities?'});await batchConsent.waitFor({state:'visible'});await batchConsent.getByRole('button',{name:'Save activities'}).click();await page.locator('#loCADialog').getByText('2 activities saved',{exact:true}).waitFor({state:'visible'});
+    const afterBatch=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());for(const original of beforeManualPreview.sessions)assert.deepEqual(afterBatch.sessions.find(x=>x.id===original.id),original,'Batch saving preserves every original session');
+    assert.equal(afterBatch.sessions.filter(x=>/^Synthetic batch (one|two)$/.test(x.name)).length,2);await page.locator('#loCADialog [data-ca-close]').last().click();
+
     // Move the synthetic single-interval record through the real Today sheet.
     // This uses the temporary server and keeps all other records unchanged.
     await nav('dashboard');await page.locator('#apTab1').click();await page.locator('[data-ap-live-period="2"]').click();
@@ -439,8 +450,8 @@ async function main() {
     await page.locator('#v136Workspace [data-v136-tab="overview"]:visible').first().click();
     await page.locator('#lifeosPlanOverview [data-pov-todo="fixture-task"]').check();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace().todos.find(x => x.id === 'fixture-task')?.done);
-    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')&&!remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)&&remote.data?.schedule?.some(x=>x.id===agendaPlan.id)&&remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status==='completed')break;await new Promise(resolve=>setTimeout(resolve,200))}
-    if(!remote.data?.todos?.find(x=>x.id==='fixture-task')?.done||!remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')||remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')||!remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)||!remote.data?.schedule?.some(x=>x.id===agendaPlan.id)||remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status!=='completed'){
+    let remote;const deadline=Date.now()+15000;while(Date.now()<deadline){remote=await (await context.request.get(origin+'/api/state',{headers})).json();if(remote.data?.todos?.find(x=>x.id==='fixture-task')?.done&&remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')&&!remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')&&remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)&&remote.data?.schedule?.some(x=>x.id===agendaPlan.id)&&remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status==='completed'&&remote.data?.sessions?.filter(x=>/^Synthetic batch (one|two)$/.test(x.name)).length===2)break;await new Promise(resolve=>setTimeout(resolve,200))}
+    if(!remote.data?.todos?.find(x=>x.id==='fixture-task')?.done||!remote.data?.idealRoutines?.some(x=>x.name==='Synthetic weekly reading'&&x.start==='20:30')||remote.data?.idealRoutines?.some(x=>x.id==='fixture-ideal')||!remote.data?.schedule?.some(x=>x.id===newRoutinePlan.id)||!remote.data?.schedule?.some(x=>x.id===agendaPlan.id)||remote.data?.schedule?.find(x=>x.id==='fixture-unverified')?.status!=='completed'||remote.data?.sessions?.filter(x=>/^Synthetic batch (one|two)$/.test(x.name)).length!==2){
       const diagnostics=await page.evaluate(()=>({cloud:window.lifeosCloudStatusV47?.(),status:document.getElementById('syncStatus')?.textContent,localTaskDone:window.lifeosReadOnlyWorkspace()?.todos?.find(x=>x.id==='fixture-task')?.done,visible:document.visibilityState,online:navigator.onLine}));
       console.error('Disposable authenticated sync did not converge within 15 seconds:',JSON.stringify({diagnostics,remoteRevision:remote.revision,syncReplies}));
     }
@@ -458,6 +469,7 @@ async function main() {
     assert.equal(remote.data.sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.historyTagsV1, 'Synthetic focus', 'The explicit tag reaches the isolated server');
     assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic missing time entry').length,1,'The Missing Time record reaches the isolated server once');
     assert.equal(remote.data.sessions.filter(x=>x.name==='Synthetic intelligence entry').length,1,'The intelligence gap record reaches the isolated server once');
+    for(const [name,category] of [['Synthetic batch one','Sleep'],['Synthetic batch two','University']]){const rows=remote.data.sessions.filter(x=>x.name===name);assert.equal(rows.length,1,'Each reviewed batch activity reaches the isolated server once');assert.equal(rows[0].activityDetailsV252.category,category);assert.equal(remote.data.events.filter(e=>e.sessionId===rows[0].id&&e.type==='RETROSPECTIVE_ADD').length,1)}
     assert.equal(remote.data.sessions.find(x => x.id === moveRecord.id)?.startAt, movedStart, 'The confirmed move reaches the isolated server');
     assert(remote.data.events.some(e=>e.sessionId===moveRecord.id&&e.type==='TIME_CORRECTED'&&e.before.startAt===moveRecord.startAt),'The previous time remains in the synced audit');
     await page.reload();
@@ -467,6 +479,7 @@ async function main() {
     assert.equal(await page.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic reading break')?.activityDetailsV252?.historyTagsV1), 'Synthetic focus', 'The saved tag survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic missing time entry').length),1,'The Missing Time record survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>x.name==='Synthetic intelligence entry').length),1,'The intelligence gap record survives reload');
+    assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.filter(x=>/^Synthetic batch (one|two)$/.test(x.name)).length),2,'Both reviewed batch activities survive reload');
     assert.equal(await page.evaluate(id=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id===id)?.startAt,moveRecord.id),movedStart,'The corrected time survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-prior-routine')?.planOutcomeAuditV1?.at(-1)?.action),'routine-confirm','The reviewed prior-day routine survives reload');
     assert.equal(await page.evaluate(()=>window.lifeosReadOnlyWorkspace().schedule.find(x=>x.id==='fixture-approved-routine')?.status),'completed','The routine confirmation survives reload');

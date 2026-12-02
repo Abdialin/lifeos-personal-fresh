@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:10 UTC.
+- **Updated:** 2026-12-02 10:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`123ffbee2260b7024a780226c5bc5d1804008fc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/123ffbee2260b7024a780226c5bc5d1804008fc7), with focused and full CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; the current checkpoint includes the new Multiple-mode application batch. The preceding application revision [`123ffbee2260b7024a780226c5bc5d1804008fc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/123ffbee2260b7024a780226c5bc5d1804008fc7) has focused CI passed and full CI running.
 - **Current section / subsection:** Track · Manual entry and distractions.
-- **Phase:** Implement and safety-test multiple past entries as one reviewed checkpoint; then complete distraction review.
+- **Phase:** Review and publish the locally verified Manual / distractions batch; monitor CI and verify on the separate synthetic Preview.
+
+## Latest checkpoint — 10:21 UTC, 2 December
+
+- Track Manual / distractions Visual and Function passed locally after direct comparison with the supplied Track boards, populated / empty dark and light browser captures, the guarded Multiple-mode safety suite, existing distraction classification / edit / deletion tests, Today gap / DST / recovery, History and six-section regressions, and authenticated disposable SQLite sync / reload. The compact single form shows Save without initial scrolling at 393 × 780 browser pixels; smaller heights and multi-entry lists scroll. Material reference differences and the lack of a dedicated distraction reference are in the [checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md). Browser remains Partial until fresh CI and hosted verification; Android and user acceptance remain separate. **26/75 development gates locally** on their respective revisions.
+- The Multiple mode is included with this application commit. It stores drafts only in memory, checks current records after explicit review, uses one existing guarded checkpoint and adds individual audit events. Rejected and uncertain saves, stale review, duplicate identities / entries, repeated clocks, automatic classification, explicit discard and original-record preservation passed synthetic tests. The authenticated temporary server received two test activities and audits exactly once. The existing [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) still runs `62f39d4` without Multiple; it has disposable storage. Manual duration `123ffbe` focused, runtime, mobile visual and presentation CI passed; its [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339268) is running.
+- **Recovery before commit:** `/workspace/LifeOS_track_manual_complete_wip_20261202_1022.zip`, SHA-256 `bac283050ed752367cfca4ed356ac21229d7dec9418a4c992aa6ec847308154d`, archive-tested and containing the current source, tests, workflows, checklist and synthetic screenshots on base `a1bca7b`.
+- **Exact next action:** push this reviewed batch to the isolated verification branch, monitor fresh focused / full / runtime / visual workflows, then port it to the separate synthetic branch and verify the hosted Multiple flow without personal data or server writes. Diagnose any workflow failure before proceeding. When all current checks pass, close Manual Browser and move to the next subsection. No existing Preview, production, signing or APK build is involved.
+- **Time:** approximately 11 minutes foreground wall time since 10:10 including final safety and authenticated tests, compact layout, reference comparison and distraction verification; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:10 UTC, 2 December
 

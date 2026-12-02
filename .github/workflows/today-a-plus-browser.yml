@@ -211,6 +211,8 @@ jobs:
       - run: TRACK_HISTORY_COVERAGE_CAPTURE=1 node tests/track-history-plan-coverage.cjs
       - run: TRACK_MANUAL_DST_CAPTURE=1 node tests/track-manual-clock-change.cjs
       - run: TRACK_MANUAL_DURATION_CAPTURE=1 node tests/track-manual-duration.cjs
+      - run: TRACK_MANUAL_MULTIPLE_CAPTURE=1 node tests/track-manual-multiple.cjs
+      - run: node tests/track-manual-multiple-safety.cjs
       - run: node tests/track-live-controls.cjs
       - run: TRACK_SWITCH_CAPTURE=1 node tests/track-live-switch.cjs
       - run: TRACK_START_CAPTURE=1 node tests/track-live-start-safety.cjs

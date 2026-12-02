@@ -111,9 +111,27 @@ html[data-lifeos-theme="light"] #loTrackConceptA :is(#caHistory,#caReview) .ca-p
 #loCADialog .ca-choice{border:1px solid #3a586e;background:#1a3044;min-height:51px;border-radius:13px;color:#dcecf3;font-size:13px;text-align:left;padding:12px}
 #loCADialog .ca-sheet-primary{width:100%;min-height:53px;border:0;border-radius:15px;background:#78efb9;color:#092923;font-weight:830;font-size:15px;margin-top:13px}
 #loCADialog .ca-sheet-secondary{width:100%;min-height:48px;border:1px solid #3b6170;border-radius:14px;background:#1a3648;color:#c3f6e2;font-weight:700;margin-top:9px}
+#loCADialog[data-ca-context="track-past"] .ca-sheet{padding:14px}
+#loCADialog[data-ca-context="track-past"] .ca-sheet-head{margin-bottom:10px}
+#loCADialog[data-ca-context="track-past"] .ca-form-label,#loCADialog[data-ca-context="track-past"] .ca-past-end-head .ca-form-label{margin:9px 0 4px}
+#loCADialog[data-ca-context="track-past"] .ca-editor-footnote{padding:8px 10px;margin:9px 0 0}
+#loCADialog[data-ca-context="track-past"] .ca-sheet-primary{margin-top:8px}
+#loCADialog[data-ca-context="track-past"] #caPastError:empty{display:none}
 #loCADialog[data-ca-context="track-past"] .ca-edit-textarea{min-height:64px}
 #loCADialog[data-ca-context="track-past"] .ca-past-duration{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;margin-top:9px;padding:0 11px;border:1px solid #365c69;border-radius:10px;background:#102d3b;color:#c1d8de;font-size:13px}
 #loCADialog[data-ca-context="track-past"] .ca-past-duration strong{color:#b6f7df;text-align:right;font-size:13px}
+#loCADialog .ca-manual-modes{display:flex;gap:5px;padding:4px;border:1px solid #365c69;border-radius:13px;background:#10283a}
+#loCADialog .ca-manual-modes button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:#c6d7df;font-weight:700}
+#loCADialog .ca-manual-modes button[aria-pressed="true"]{background:#78efb9;color:#092923}
+#loCADialog .ca-manual-queue h3{font-size:15px;margin:15px 0 4px}
+#loCADialog .ca-manual-queue p{font-size:12px;color:#bacbd5;margin:0 0 8px}
+#loCADialog .ca-manual-queue ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#loCADialog .ca-manual-queue li:not(.ca-manual-empty){display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #365c69;border-radius:11px;background:#102d3b}
+#loCADialog .ca-manual-queue li div{min-width:0;overflow-wrap:anywhere}
+#loCADialog .ca-manual-queue li strong,#loCADialog .ca-manual-queue li small{display:block}
+#loCADialog .ca-manual-queue li small{font-size:11px;color:#c1d8de;margin-top:3px}
+#loCADialog .ca-manual-queue li button{flex:none;min-height:44px;min-width:66px;border:1px solid #3b6170;border-radius:10px;background:#1a3648;color:#c3f6e2}
+#loCADialog .ca-manual-empty{color:#bacbd5;font-size:12px;padding:8px 0}
 #loCADialog .ca-past-end-head{display:flex;align-items:end;justify-content:space-between;gap:8px}
 #loCADialog .ca-past-end-head .ca-form-label{margin:15px 0 7px}
 #loCADialog .ca-past-precision{min-height:44px;min-width:44px;padding:0 10px;border:1px solid #3b6170;border-radius:11px;background:#1a3648;color:#c3f6e2;font-size:12px;font-weight:700}
@@ -130,6 +148,13 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-sh
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-precision{background:#e7f4f1;border-color:#a9c9c5;color:#124c45}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-duration{background:#e8f5f1;border-color:#b6d8ca;color:#35586b}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-duration strong{color:#075e4f}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-modes{background:#e8f5f1;border-color:#b6d8ca}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-modes button{color:#35586b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-modes button[aria-pressed="true"]{background:#08745f;color:#fff}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-queue :is(p,.ca-manual-empty){color:#4b6978}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-queue li:not(.ca-manual-empty){background:#e8f5f1;border-color:#b6d8ca}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-queue li small{color:#35586b}
+html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-manual-queue li button{background:#fff;border-color:#a9c9c5;color:#124c45}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-inline-error:not(:empty){color:#a12638}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-success{background:#e6f5ee;border-color:#acd5c6;color:#173f38}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-past"] .ca-past-success :is(strong,p){color:#173f38}
