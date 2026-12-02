@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 05:43 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 05:56 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) now runs demo-only `ca51908`, including History batch `3a06940`. [Hosted synthetic verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed without browser/server record changes; its SQLite is disposable. History remains Partial and its focused/full GitHub workflows are running. The existing Preview, personal data and Android signing were not changed.
 
 The approved sequence is Today → Track → Plan → Goals → Insights → My Life, followed by cross-section, native Android and release acceptance. Preserve the supplied visual references, existing functionality, user data, recovery, Android identity and permanent signing. Do not provision a provider or migrate data without user approval; do not push the auto-deploy Preview branch until safe isolated storage and recovery are established. Do not build an APK for this phase.
 

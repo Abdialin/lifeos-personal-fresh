@@ -22,7 +22,7 @@ At 05:43 UTC a new synthetic test confirmed that a recovery-blocked workspace wa
 ## Integration and browser verification — Partial
 
 - [ ] Local affected tests passed for the History timer and recovery regressions, calendar periods, record details, uncertain checkpoints, activity identity, reviewed recovery merge, Track inline/live timers, six-section responsive navigation, navigation contrast and Today inline timer redraw. Static asset routes, JS syntax, workflow YAML and patch whitespace also passed. The batch still needs its committed GitHub CI and broader remaining subsection verification; do not infer native Android results.
-- [ ] Port locally verified changes to the separate disposable synthetic Preview and verify without risking existing server records. Distinguish this browser evidence from native Android and user acceptance.
+- [x] The local batch was ported to the separate disposable synthetic Preview and [hosted checks passed](SYNTHETIC_HOSTED_VERIFICATION.md), with browser/server data unchanged. The hosted recovery state was simulated; this browser evidence does not establish Android or user acceptance. The broader History Browser gate and its remaining criteria stay Partial.
 
 ## Separate release gates
 

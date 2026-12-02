@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:54 UTC.
+- **Updated:** 2026-12-02 05:56 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`3a06940af7820824b2470e755200ff8042b8f23e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3a06940af7820824b2470e755200ff8042b8f23e), with its own CI running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Monitor the History / Review batch CI and synthetic deployment; verify the hosted result, then continue the History checklist.
+- **Phase:** Monitor the History / Review batch CI and continue the coherent History checklist.
+
+## Latest checkpoint — 05:56 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is **live and hosted-verified** on demo-only [`ca51908d07976285e29330ca4b229bc12258b59f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ca51908d07976285e29330ca4b229bc12258b59f), deployment `dep-dc7r50uc6qcc73dd5u7g`, carrying application `3a06940`. Hosted History / Review mobile controls, timer and simulated recovery state passed in both themes; browser and server records were unchanged, and non-GET API writes were blocked with zero attempted. [Captures and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Health/login returned 200 using the system trust store. The browser used the managed proxy with certificate errors ignored, and Android, phone TLS and persistence are not verified. Synthetic data may reset.
+- Application `3a06940` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820148015), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147895) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147860) workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147829) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) are running. History remains Partial; Today, Track Live and Focus retain their previously verified development gates (**21/75 overall**). Native and user acceptance are separate.
+- **Exact next action:** continue the [Track History, Review and activity-details checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md), evaluating reference differences and complete functional / integration evidence. Monitor both running GitHub workflows and investigate any failure immediately. Do not change the existing Preview, personal records or signing; no APK build or user intervention is required.
+- **Time:** about two minutes foreground wall time since 05:54, including deployment and hosted test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 05:54 UTC, 2 December
 
