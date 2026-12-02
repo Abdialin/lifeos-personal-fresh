@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:47 UTC.
+- **Updated:** 2026-12-02 11:51 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar coherent correction batch while waiting.
 - **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 11:51 UTC, 2 December
+
+- The corrected Overview [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46872432686) passed, including the previously failed disclosure test. The failed original remains recorded. The [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618) is still running; Overview Browser remains Partial until it completes. Runtime, mobile visual, presentation and hosted synthetic checks passed on the same application code.
+- The uncommitted Calendar regression batch has passed unplaced-time, current-time / DST, sticky headings, Plan concept, identity, recurring-plan consent, skip, scheduled-prompt obstruction, reminder, Agenda activation and Today unplaced-plan checks so far. Remaining Today / navigation / disposable-server tests are running. The [11:47 recovery archive](#latest-checkpoint--1147-utc-2-december) retains the Calendar source and synthetic evidence.
+- **Exact next action:** collect the Calendar regression results and return immediately to the Overview full CI result. Finish evaluating Calendar’s existing edit / reschedule path before asserting functional completeness, then review and commit its coherent batch; do not treat a working layout as a completed subsection. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately four minutes elapsed since 11:47 including focused CI completion and ongoing local regression; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:47 UTC, 2 December
 
