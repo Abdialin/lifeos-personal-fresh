@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:20 UTC.
+- **Updated:** 2026-12-02 07:31 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`0e30281ebab206af34d5753d63efc4af85024526`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e30281ebab206af34d5753d63efc4af85024526), with fresh CI running. The recovery correction `341a385` passed full CI but its focused timer test failed; the new batch includes the locally verified timer correction.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Close Track History chart readability and continue monitoring the committed batch CI.
+- **Phase:** Verify Track History chart readability and monitor the committed batch CI.
+
+## Latest checkpoint — 07:31 UTC, 2 December
+
+- On `0e30281`, the [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344) now passed, including the previously failing timer transition; the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) remains in progress. Runtime, presentation and mobile visual also passed. The earlier failed run is retained; Track Live Browser remains Partial until the full run finishes. Today remains **15/15** and overall **20/75** on earlier verified evidence.
+- The uncommitted History chart batch increases tiny labels, prevents adjacent labels overlapping on dense mobile / custom ranges and supplies a keyboard- and touch-accessible disclosure of every bar's original duration and categories. The synthetic test passed both themes at widths 320, 360, 393, 520, 521 and 768; the 521-pixel custom range first failed on the previous breakpoint, then passed after correction. Calendar periods, timer dock and details have passed within the still-running affected regression batch. These changes are not yet committed or deployed; History remains Partial.
+- **Recovery:** `/workspace/LifeOS_track_history_chart_wip_20261202_0731.zip`, SHA-256 `cfb9c3c336a50b3cae0b1ee86859dec7bcda131a8eac3ac93826069e88df2585`, preserves the chart WIP, test, workflow changes and synthetic captures on base `706621b`. The original workspace and other archives remain untouched.
+- **Exact next action:** finish the active local regressions, investigate any failure, review and commit the chart batch, and monitor its fresh CI. Port only the verified chart code to the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com), preserving the demo isolation, and verify the deployed result. Return immediately to the prior full CI if it fails. No personal data, existing Preview, signing, APK or user intervention is involved.
+- **Time:** approximately 11 minutes foreground wall time since 07:20 including resumed work and test waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 07:20 UTC, 2 December
 
