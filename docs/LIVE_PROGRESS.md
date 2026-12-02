@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:50 UTC.
+- **Updated:** 2026-12-02 05:54 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10), following the Track Live correction [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485).
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`3a06940af7820824b2470e755200ff8042b8f23e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3a06940af7820824b2470e755200ff8042b8f23e), with its own CI running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Commit the locally verified History / Review timer-dock and recovery-state correction; run its CI and port it to the isolated synthetic Preview.
+- **Phase:** Monitor the History / Review batch CI and synthetic deployment; verify the hosted result, then continue the History checklist.
+
+## Latest checkpoint — 05:54 UTC, 2 December
+
+- The locally verified History timer and recovery-state batch is committed and pushed as [`3a06940af7820824b2470e755200ff8042b8f23e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3a06940af7820824b2470e755200ff8042b8f23e). Its [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147860), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147895) and [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820148015) workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147829) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) are running. No History gate is newly Passed.
+- The batch was ported to demo-only [`ca51908d07976285e29330ca4b229bc12258b59f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ca51908d07976285e29330ca4b229bc12258b59f). Demo isolation, History timer/recovery, periods and in-flight sync tests passed locally. Its empty-workspace test adds only a harmless fixture marker to suppress automatic sample seeding. Existing demo isolation and bootstrap remain unchanged.
+- After confirming the separate service, free plan, workspace and pushed branch, Render deployment `dep-dc7r50uc6qcc73dd5u7g` was triggered and is **building**, not yet live. Previous live revision was `920496a`. Synthetic server data remains disposable; the existing Preview and personal data are untouched.
+- **Exact next action:** monitor Render to a terminal state and inspect any CI failure. Once the new revision is live, run `/workspace/lifeos-hosted-history-check-20261202.cjs` against the dedicated synthetic service with API mutations blocked; verify both themes, mobile hit targets, recovery state, unchanged browser/server data and health. Publish evidence and continue the [History criteria](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md). No user intervention or APK build is required.
+- **Time:** approximately four minutes foreground wall time since 05:50, including demo isolation tests and tool waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 05:50 UTC, 2 December
 
