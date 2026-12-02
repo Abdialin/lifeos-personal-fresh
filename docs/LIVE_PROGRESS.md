@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:21 UTC.
+- **Updated:** 2026-12-02 19:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Investigating a recurring Today viewport regression failure; Goals hosted synthetic retry passed. All Goals gates remain open.
+- **Phase:** The Today viewport test waits for observable navigation layout and passed three local runs; fresh CI is required. Goals hosted synthetic retry passed; Goals gates remain open.
+
+## Latest checkpoint — 19:26 UTC, 2 December
+
+- **Coherent repair batch:** The `144b70a` [focused CI failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46948783537) and an earlier full failure measured the routine-repair target during a viewport transition. A 160-transition local diagnostic observed five frames where navigation still used the prior height even though the viewport had changed. Once the navigation reached the new visual viewport, all 160 targets were reachable. The exact negative-coordinate failure did not reproduce, so this supports a layout-race explanation but does not establish it as the sole cause. The test now waits on observable viewport / navigation geometry, with a five-second failure bound, before its unchanged touch size, bounds, hit, clipping, contrast and record-integrity assertions. Three complete local runs passed, including recovery and reload. [Testing evidence](TESTING.md). Fresh focused and full GitHub CI remain required; do not describe the original failure as passed.
+- **Current task / phase:** publish this test correction to the isolated verification branch without skipping CI, then monitor the resulting workflows. While they run, inspect Goals Overview lifecycle / deadlines / milestone requirements and existing persistence contracts; return immediately if CI fails. Goals remains 0/3 gates and is not release-ready. Today / Track / Plan remain 42/75 development gates on their verified revisions; a reproduced genuine app defect would require reassessing the relevant gate. Native Android and user acceptance remain separate.
+- **Time and intervention:** approximately six elapsed minutes since the 19:21 checkpoint, including diagnostics and browser waits; active execution is not measured separately. No user intervention is currently needed. Synthetic Preview `6ddd367` is live with disposable data; production, original Preview, personal records, signing and APK remain untouched. The hosted reload timeout / transient 503 and proxy TLS limitation remain documented in [hosted verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md).
+- **Exact next action:** commit and push the test / evidence batch, identify and watch the new focused and full workflow runs, then continue a coherent Goals Overview batch without inventing evidence or changing saved records automatically.
 
 ## Latest checkpoint — 19:21 UTC, 2 December
 
