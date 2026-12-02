@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:32 UTC.
+- **Updated:** 2026-12-02 13:43 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** future recurring-series editor implementation; earlier CI remains running.
+
+## Latest checkpoint — 13:43 UTC, 2 December
+
+- The uncommitted series batch passed a 366-occurrence synthetic test and a skipped calendar-day check before the latest integrity safeguards. Review then found browser text controls normalize line breaks; the individual editor now compares untouched fields to their displayed values so original raw names / notes remain intact, and bulk editing refuses unusual line-break exceptions. The bulk save boundary also independently verifies change flags so unchanged timestamps cannot lose precision. New targeted series / individual / authenticated-server regressions are running; no pass is claimed for the latest draft yet. It is not deployed.
+- **Recovery:** `/workspace/LifeOS_calendar_series_edit_wip_20261202_1343.zip`, SHA-256 `d167d11443f6cba6012475be0a0f375068a1c97d16972a21ed7f03215b11ec97`, archive-tested on base `5b45b01`; includes source, workflows, tests and synthetic screenshots. Preserve unrelated untracked files.
+- `9991dc7` [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216466) remains running; focused, runtime, mobile visual, presentation and hosted synthetic verification passed. Earlier `d160a22` focused and full font failures remain recorded. Calendar Visual is Passed locally; Function / Browser remain Partial.
+- **Exact next action:** collect the latest integrity regression; correct any failure, review the final source and update the checklist. Commit and run fresh CI, then port only the verified batch to the synthetic branch and verify it there before deployment. No original Preview, production, personal data, Android signing or APK is involved.
 
 ## Latest checkpoint — 13:32 UTC, 2 December
 
