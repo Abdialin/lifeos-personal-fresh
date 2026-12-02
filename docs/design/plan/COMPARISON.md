@@ -27,6 +27,8 @@ The day headings now remain visible during vertical map scrolling and track the 
 ![Calendar sticky headings, dark browser capture](current/v1-calendar-sticky-dark.png)
 ![Calendar sticky headings, light browser capture](current/v1-calendar-sticky-light.png)
 
+The Calendar editor now presents an explicit first / second occurrence and UTC offset when a local time repeats. Synthetic browser captures: [dark](current/v1-calendar-dst-edit-dark.png) · [light](current/v1-calendar-dst-edit-light.png). This exception state is not depicted in the reference; it uses the same compact sheet and protects the original timestamp. CI, hosted and native verification of this new control remain separate.
+
 The following browser captures show the separate clock-change scale with synthetic records. It narrows the affected day’s blocks, which remain available in the item list; legibility on an Android device is still unverified.
 
 ![Spring clock change, dark browser capture](current/v1-calendar-dst-spring.png)

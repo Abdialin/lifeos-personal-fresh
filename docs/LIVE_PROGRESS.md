@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:59 UTC.
+- **Updated:** 2026-12-02 13:06 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`4e84834`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4e84834a69ab0e69263e47a43e205bab13822da7); fresh CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the repeated-clock editor batch; fresh CI is required.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** compact-week CI; repeated-clock editor local implementation and safety regression.
+- **Phase:** repeated-clock editor reviewed local batch; fresh CI and synthetic-only port next.
+
+## Latest checkpoint — 13:06 UTC, 2 December
+
+- This commit adds explicit first / second occurrence choices and UTC offsets for repeated Calendar plan start/end times. One-hour and half-hour clock changes, skipped times, missing / stale choices, cancellation, unchanged original milliseconds, audit, reload and both-theme mobile controls passed synthetic browser checks. Existing editor / add-edit, Today unplaced-plan repair and repeated-gap, recovery merge, Track manual duration, Calendar DST, six-section and disposable authenticated-server regressions passed. [Dark](design/plan/current/v1-calendar-dst-edit-dark.png) · [light](design/plan/current/v1-calendar-dst-edit-light.png). This batch is not yet on the hosted Preview and requires fresh CI.
+- The corrected `4e84834` [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925) has passed the exact previously failed wider-font visual step, add/edit and narrow-scroll steps, but the overall job is still running. The earlier [failed run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) remains recorded. Calendar Visual stays Passed locally; Function / Browser remain Partial for linked / bulk edit limitations and current verification. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) still runs `d15f1bb` without the new clock-choice control.
+- **Exact next action:** push this batch and record fresh CI, port only the reviewed changes to the separate synthetic branch, run isolation / editor / clock / server tests, then deploy and verify hosted clock choices with synthetic records and API writes blocked. Monitor all current workflows and diagnose any failure. Continue Calendar’s remaining functionality without changing original Preview, production, personal records, Android signing or APK.
 
 ## Latest checkpoint — 12:59 UTC, 2 December
 

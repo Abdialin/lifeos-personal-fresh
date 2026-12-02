@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 12:59 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 13:06 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Calendar clock-change batch, 2 December 13:06 UTC:** Explicit first / second local-time choices with UTC offsets passed synthetic one-hour / half-hour, start / end, precision, cancellation, stale consent, reload, recovery and cross-section regressions. [Dark](design/plan/current/v1-calendar-dst-edit-dark.png) · [light](design/plan/current/v1-calendar-dst-edit-light.png). This commit requires fresh CI and hosted verification. Calendar Visual remains Passed locally; Function / Browser remain Partial for linked / bulk edits and current verification. The corrected `4e84834` GitHub workflow has passed the exact previously failed wider-font visual step, add/edit and narrow-scroll steps but is still running. The earlier failed run remains recorded. [Live checkpoint](LIVE_PROGRESS.md).
 
 **Current synthetic deployment, 2 December 12:59 UTC:** The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only `d15f1bb`, porting compact Calendar `4e84834`; [hosted compact layout / editor checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed without server writes. Runtime, mobile visual and presentation CI passed; focused/full remain running. The prior `d160a22` focused workflow failed a wider-font label check. Repeated-clock editing is uncommitted and locally under safety regression. [Live checkpoint](LIVE_PROGRESS.md).
 
@@ -106,7 +108,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Track · History, review and details | Implemented and browser-verified | ✓ / ✓ / ✓ | 100% | [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md): `b0fdc03` CI and hosted synthetic checks passed; native and user acceptance remain separate. |
 | Track · Manual entry and distractions | Implemented and browser-verified on `97610fd` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md): focused / full CI and hosted synthetic verification passed; native and user acceptance remain separate. |
 | Plan · Overview | Implemented and browser-verified on `db699f8` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md): corrected CI and hosted synthetic verification passed; native and user acceptance are separate. |
-| Plan · Calendar | Visual passed locally; functionality and browser verification partial | ✓ / P / P | 33% | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): linked/bulk/repeated-clock edits, fresh CI and hosted compact-layout verification remain open. |
+| Plan · Calendar | Visual passed locally; functionality and browser verification partial | ✓ / P / P | 33% | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): linked / bulk edits, fresh CI and hosted repeated-clock verification remain open. |
 | Plan · Tasks | P | P / P / P | 0% | Repeating tasks, safe identifier review, full CRUD and visual checks. |
 | Plan · Compare | P | P / P / P | 0% | Evidence-backed 7/14/30-day comparisons and historical ideal limitations. |
 | Plan · Improve | P | P / P / P | 0% | Approval/recovery flows, partial outcomes and evidence-backed recommendations. |
