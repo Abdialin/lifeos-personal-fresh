@@ -1,3 +1,5 @@
+**Current checkpoint, 2026-12-02 01:01 UTC:** Timeline's Visual, Function and Browser development gates are Passed after direct synthetic reference comparison and fresh focused browser checks. The [Timeline checklist](TIMELINE_GATE_CHECKLIST.md) explicitly documents compact short-block label limitations and the expanded/list alternatives; proportional geometry is unchanged. Today has **12/15** development gates. Android, user acceptance and the currently running full CI remain separate.
+
 **Current checkpoint, 2026-12-02 00:58 UTC:** Today Overview's Visual, Function and Browser development gates are Passed after direct reference review under the user's illustrative-target standard and fresh focused browser checks. See the [criterion-level checklist](OVERVIEW_GATE_CHECKLIST.md), [393-pixel comparison](../../design/today/current/v1-comparison-overview-reference-batch.png), and [narrow comparison](../../design/today/current/v1-comparison-overview-narrow-360.png). The reference's Overview date arrows and aggregate balance score remain explicitly absent; historical date navigation exists in Agenda and Timeline, and no unsupported score is fabricated. Native Android and user acceptance remain Not started. Today has **11/15** development gates; full CI remains separate.
 
 # V1 subsection acceptance matrix
@@ -269,7 +271,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
 | Today · Overview | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](OVERVIEW_GATE_CHECKLIST.md) |
-| Today · Timeline | Partial | Passed | Passed | Not started | Not started | [Details and reference](#today) |
+| Today · Timeline | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](TIMELINE_GATE_CHECKLIST.md) |
 | Today · Agenda | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](AGENDA_GATE_CHECKLIST.md) |
 | Today · Review | Partial | Partial | Partial | Not started | Not started | [Details and reference](#today) |
 | Today · Activity details and gap entry | Passed | Passed | Passed | Not started | Not started | [Details and reference](#today) |
