@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:49 UTC.
+- **Updated:** 2026-12-02 18:55 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; the current commit carries the locally tested Goals Overview batch. Improve application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118) has full CI running.
-- **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview implementation while workflows run. Return to Improve on CI completion or failure.
-- **Phase:** Improve hosted / focused checks passed; full CI running. Goals Overview visual / evidence batch locally tested, with acceptance still open.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`34cbd82`](https://github.com/Abdialin/lifeos-personal-fresh/commit/34cbd82) carries the locally tested Goals Overview batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
+- **Phase:** Goals recorded-pace model and interface under focused regression; all Goals gates remain open.
+
+## Latest checkpoint — 18:55 UTC, 2 December
+
+- **Completed subsection:** Plan Improve’s Visual, Function and Browser gates passed on `f9c0118`; [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074960), [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074755) and [hosted synthetic verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed. All five Plan subsections now have **15/15 development gates**; the overall matrix has **42/75** on their respective revisions. The missing selectable week and remaining density differences are disclosed in the [Improve checklist](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md). Android and user acceptance remain separate; this is not a V1 release.
+- Goals Overview’s compact visual / target-summary batch is committed as [`34cbd82`](https://github.com/Abdialin/lifeos-personal-fresh/commit/34cbd82); its local tests passed but fresh consolidated CI and hosted verification remain open. [Direct comparison and gaps](design/goals/README.md). No Goals gate is passed.
+- **Current uncommitted work:** a shared read-only recorded-pace model and Goals status presentation. It compares supported weekly target progress with elapsed local-week time, calls missing recorded progress unknown, and withholds unsupported counting rules, invalid evidence or statuses. Initial model and UI tests pass, including 167 / 169-hour DST weeks. The first UI assertion exposed inherited title capitalization; the CSS correction passed. Further regression / both-theme screenshots and source review are required; do not claim this draft complete or deployed. Verified WIP archive `/workspace/LifeOS_goals_pace_wip_20261202_1854.zip`, SHA-256 `4f686567d868500ca8b2e38fa8521522f2727c1524b2d64bed5efec4ea74e068`, preserves the draft and new model test on base `34cbd82`.
+- **Exact next action:** complete the recorded-pace UI and cross-section tests, inspect direct dark / light comparisons, audit rules and unresolved Goal lifecycle / deadline / milestone requirements, then commit only a coherent tested batch and run fresh CI. Do not redeploy Goals before its required checks. Preserve existing services, personal records, worktrees, untracked files, recovery archives, Android identity and signing; no APK or external storage provisioning. No user intervention is currently needed.
 
 ## Latest checkpoint — 18:49 UTC, 2 December
 
