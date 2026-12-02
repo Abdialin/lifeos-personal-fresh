@@ -1,5 +1,7 @@
 # Development status
 
+At 16:49 UTC on 2 December, Plan Improve recovery safety [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1) is committed and locally tested; its isolated synthetic port `4a7a9ad` is live, with hosted verification running. It prevents legacy timestamp conflicts and refuses scheduling when plan times cannot be verified. Improve's complete visual / functional / browser gates remain Partial; Compare's latest focused / full CI is still running, so the total remains **38/75 development gates** on their respective revisions. [Current checklist](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md) and [live checkpoint](LIVE_PROGRESS.md). Physical Android, user acceptance and durable storage remain separate.
+
 For the current session's timestamped task, execution phase and exact next action, see [LIVE_PROGRESS.md](LIVE_PROGRESS.md) on the isolated verification branch. This document remains the comprehensive project and acceptance checkpoint.
 
 At 16:29 UTC on 2 December, the free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo `d043db7`, porting Compare application `98be660` and viewport-test fix `9fb0999`. Incomplete plan / prediction disclosures, Agenda handoff and reload passed with synthetic browser data and no server writes; [screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Latest focused / full CI remains pending. Data is disposable; direct-phone TLS, native Android and user acceptance remain separate.

@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:39 UTC.
+- **Updated:** 2026-12-02 16:49 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4) plus test-only [`9fb0999`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9fb0999563707a8cd767931b21c7e74bd9a4e7bf); CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve recovery conflict correction and focused testing. Compare visual / function and hosted checks passed; focused / full CI remains pending.
+- **Phase:** Improve recovery safety committed and deployed to the disposable service; hosted checks running. Compare focused / full CI remains pending.
+
+## Latest checkpoint — 16:49 UTC, 2 December
+
+- Improve recovery safety is committed / pushed as [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1). Local model and both-theme UI tests, existing accountability, recovery, Compare, Plan, backup/merge and static-route regressions pass; [scope and remaining criteria](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md). The first isolated-demo test invocation used an incompatible default browser installation and failed before app launch; the retry with the established Node / browser paths passed, along with synthetic isolation. No Improve gate is claimed.
+- The free synthetic service is live on [`4a7a9ad`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4a7a9adf865ab9f830e879588b84269f862567ac), deploy `dep-dc84n4m7bikc73fi5u60`; its hosted recovery verification is **running**, so live behavior is not yet claimed. Health / login return 200 and initial post-deploy error-level app logs are empty. The synthetic database is disposable; no production, original Preview or personal data was touched.
+- Compare's latest [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539) runs remain in progress. `8107ce1` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46928253688) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46928253689) run; runtime, mobile and presentation checks passed. Total remains **38/75 development gates**; Android and user acceptance are separate.
+- **Exact next action:** collect `/workspace/lifeos-hosted-improve-safety-20261202.cjs` results, investigate any failure, record hosted evidence and return immediately to Compare when its CI finishes. Then continue Improve's explicit partial / manual outcomes and direct reference comparison. Preserve personal records, signing, APK and unrelated workspace files.
 
 ## Latest checkpoint — 16:39 UTC, 2 December
 
