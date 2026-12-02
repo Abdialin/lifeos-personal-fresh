@@ -70,6 +70,9 @@ body[data-lifeos-view="tracking"] #loTrackConceptA{display:block!important;width
 #loTrackConceptA .ca-history-unavailable p{margin:6px 0 0}
 html[data-lifeos-theme="light"] #loTrackConceptA .ca-history-unavailable{background:#fff;border-color:#b8d3d7;color:#244658}
 html[data-lifeos-theme="light"] #loTrackConceptA .ca-history-unavailable strong{color:#173246}
+#loTrackConceptA :is(#caHistory,#caReview) .ca-panel.ca-history-recovery-copy{line-height:1.45;color:#f6e7d3;border-color:#ba906d;background:#3b2b2a}
+#loTrackConceptA .ca-history-recovery-copy p{margin:6px 0 0}
+html[data-lifeos-theme="light"] #loTrackConceptA :is(#caHistory,#caReview) .ca-panel.ca-history-recovery-copy{color:#533a2a;border-color:#d2ae8c;background:#fff7ed}
 #loTrackConceptA .ca-compact-link{border:1px solid #345465;border-radius:13px;background:#182f43;color:#bfffe5;min-height:45px;padding:10px 14px;font-size:13px;font-weight:750}
 #loTrackConceptA .ca-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
 #loTrackConceptA .ca-metric{border:1px solid #355065;border-radius:15px;background:linear-gradient(140deg,#192f44,#112338);padding:17px 12px;text-align:center;min-width:0}
@@ -1027,7 +1030,7 @@ html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-custom b
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-custom p{color:#a12c35}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-section-head h2,.ca-month-navigation strong,.ca-day-main strong,.ca-history-week-summary strong){color:#173246}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-section-head p,.ca-day-main small,.ca-history-group-main small){color:#4d6878}
-html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-search,.ca-chip,.ca-month-navigation,.ca-history-time-note,details.ca-day,details.ca-history-month,.ca-history-week){background:#fff;border-color:#c3d9dc;color:#244658}
+html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-search,.ca-chip,.ca-month-navigation,.ca-history-time-note,.ca-panel.ca-empty,details.ca-day,details.ca-history-month,.ca-history-week){background:#fff;border-color:#c3d9dc;color:#244658}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-chip[aria-pressed="true"]{background:#087d69;border-color:#087d69;color:#fff}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-month-navigation button,.ca-day-toggle,.ca-history-group-toggle){background:#e0f2eb;border-color:#aed2c7;color:#075e4f}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-day-summary,details.ca-day[open] .ca-day-summary,.ca-history-month-summary,.ca-history-week-summary,.ca-history-week-body .ca-day-summary){background:#e9f4f2;border-color:#c3d9dc}

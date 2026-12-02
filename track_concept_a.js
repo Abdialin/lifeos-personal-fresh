@@ -764,15 +764,23 @@ function historyChart(records,period,window){
  const undated=records.filter(r=>!historyDate(r.dateKey)).length;
  return html+'<small class="ca-history-chart-note">'+(groupedEarlier?'Earlier '+unit+'s grouped · ':'')+'Recorded duration, including concurrent time.'+(undated?' '+undated+' undated '+(undated===1?'entry':'entries')+' excluded from chart.':'')+'</small></div>';
 }
+function historyRecoveryMode(){
+ if(window.lifeosTrackingCheckpointUnverified)return 'unavailable';
+ if(!window.lifeosRecoveryBlocked)return 'verified';
+ try{return window.lifeosCanInspectRecoveryCopy?.()?'recovery-copy':'unavailable'}catch(_){return 'unavailable'}
+}
 function historyWorkspace(){
- // A blocked recovery or an unverified save is not an empty history. Keep
- // presentation read-only until the existing recovery flow can verify it.
- if(window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)return null;
+ // An unverified save or unreadable recovery data is not an empty history.
+ // A validated recovery copy can be shown as explicitly provisional and read-only.
+ if(historyRecoveryMode()==='unavailable')return null;
  try{
   if(typeof window.lifeosReadOnlyWorkspace!=='function')return null;
   const workspace=window.lifeosReadOnlyWorkspace();
   return workspace&&Array.isArray(workspace.sessions)?workspace:null;
  }catch(_){return null}
+}
+function historyRecoveryNotice(){
+ return '<div class="ca-panel ca-history-recovery-copy" data-ca-history-recovery role="status"><strong>Viewing a recovery copy</strong><p>Other saved copies may differ. This view is read-only; saving and sync are paused. Export a recovery bundle and keep your existing data.</p></div>';
 }
 function renderHistoryUnavailable(target,review){
  const signature='activity-history-unavailable';
@@ -787,6 +795,7 @@ function renderHistory(){
  if(!shell)return;
  const target=$('caHistory');if(!target)return;
  const workspace=historyWorkspace();if(!workspace){renderHistoryUnavailable(target,false);return}
+ const recoveryCopy=!!window.lifeosRecoveryBlocked;
  if(state.tab==='history')updateHistorySource();
  state.history=readHistory();
  const range=historyWindow(state.historyPeriod);
@@ -800,7 +809,7 @@ function renderHistory(){
   const first=Number(originals.get(String(a.id))?.startAt)||0,second=Number(originals.get(String(b.id))?.startAt)||0;
   return direction*(day||(first-second));
  });
- const signature=[state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category].join(':')).join('|')].join('|');
+ const signature=[recoveryCopy?'recovery-copy':'verified',state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category].join(':')).join('|')].join('|');
  if(target.dataset.caSignature===signature){state.lastHistory=Date.now();return}
  const openDays=new Set(Array.from(target.querySelectorAll('details.ca-day[open]')).map(el=>el.dataset.caDay));
  const openWeeks=new Set(Array.from(target.querySelectorAll('details.ca-history-week[open]')).map(el=>el.dataset.caWeek));
@@ -810,6 +819,7 @@ function renderHistory(){
  const customPanel=target.querySelector('#caHistoryCustom'),customOpen=(!!customPanel&&!customPanel.hidden)||state.historyPeriod==='custom';
  const queryActive=Boolean(state.query.trim());
  let page='<div class="ca-section-head"><span class="ca-section-icon">▣</span><div><h2>Activity History</h2><p>Your recorded activities and sessions</p></div></div>';
+ if(recoveryCopy)page+=historyRecoveryNotice();
  page+='<div class="ca-toolbar"><input id="caHistorySearch" class="ca-search" type="search" placeholder="⌕  Search activities..." aria-label="Search activity history" value="'+htmlEscape(state.query)+'"></div>';
  page+='<div class="ca-filter-row">';
  for(const [key,label] of [['today','Day'],['week','Week'],['month','Month'],['year','Year'],['all','All']])
@@ -889,7 +899,7 @@ function renderHistory(){
  }else{
   for(const day of dayGroups.values())page+=dayMarkup(day);
  }
- page+='<button type="button" class="ca-compact-link" data-ca-sheet="past">＋ Log a past activity</button>';
+ if(!recoveryCopy)page+='<button type="button" class="ca-compact-link" data-ca-sheet="past">＋ Log a past activity</button>';
  target.innerHTML=page;target.dataset.caSignature=signature;target.dataset.caPeriod=state.historyPeriod;state.lastHistory=Date.now();
 }
 function readOverview(){
@@ -901,6 +911,7 @@ function renderReview(){
  if(!shell)return;
  const target=$('caReview');if(!target)return;
  const workspace=historyWorkspace();if(!workspace){renderHistoryUnavailable(target,true);return}
+ const recoveryCopy=!!window.lifeosRecoveryBlocked;
  const stats=readOverview();
  const today=window.lifeosTodayAPlusSnapshot?.().metrics;
  const records=readHistory().filter(x=>matchesPeriod(x,state.reviewPeriod));
@@ -912,7 +923,7 @@ function renderReview(){
  const averageStart=state.reviewPeriod==='all'?-8640000000000000:begin.getTime();
  let averageReport=null;
  try{if(state.reviewGrouping==='activity')averageReport=window.LifeOSUnifiedAnalytics?.activityAverages?.(workspace,{start:averageStart,end:at,now:at})||null}catch(error){console.warn('Activity averages unavailable',error)}
- const signature=state.reviewPeriod+'|'+state.reviewGrouping+'|'+localKey(new Date())+'|'+records.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.name,x.category].join(':')).join('|')+'|'+stats.unique+'|'+stats.overlap+'|'+stats.distraction+'|'+Math.round((today?.total||0)/60000)+'|'+JSON.stringify(averageReport);
+ const signature=(recoveryCopy?'recovery-copy':'verified')+'|'+state.reviewPeriod+'|'+state.reviewGrouping+'|'+localKey(new Date())+'|'+records.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.name,x.category].join(':')).join('|')+'|'+stats.unique+'|'+stats.overlap+'|'+stats.distraction+'|'+Math.round((today?.total||0)/60000)+'|'+JSON.stringify(averageReport);
  if(target.dataset.caSignature===signature){state.lastReview=Date.now();return}
  const moreOpen=Boolean(target.querySelector('.ca-review-more')?.open);
  const averageMoreOpen=Boolean(target.querySelector('.ca-average-more')?.open);
@@ -939,6 +950,7 @@ function renderReview(){
  }
  const scope={today:'Today',week:'This week',month:'This month',all:'All saved history'}[state.reviewPeriod]||'Recorded time';
  let page='<div class="ca-section-head"><span class="ca-section-icon">▥</span><div><h2>Review & Insights</h2><p>Understand your time, focus and distractions</p></div></div>';
+ if(recoveryCopy)page+=historyRecoveryNotice();
  page+='<div class="ca-filter-row">';
  for(const [key,label] of [['today','Today'],['week','This Week'],['month','This Month'],['all','All']])
   page+='<button type="button" class="ca-chip" data-ca-review-period="'+key+'" aria-pressed="'+(state.reviewPeriod===key)+'">'+label+'</button>';
@@ -995,7 +1007,7 @@ function renderReview(){
   page+='</div><div class="ca-chart-caption">'+chartScope+' · total recorded time from saved finished activities; simultaneous activities may overlap.</div>';
  }else page+='<div class="ca-empty">No completed activity time found for the displayed days.</div>';
  page+='</div>';
- page+='<div class="ca-panel ca-distraction-band"><div><b>△ &nbsp; Distraction review</b><p>'+htmlEscape(stats.distraction)+'</p></div><button type="button" class="ca-soft-button" data-ca-sheet="distraction">Review ›</button></div>';
+ if(!recoveryCopy)page+='<div class="ca-panel ca-distraction-band"><div><b>△ &nbsp; Distraction review</b><p>'+htmlEscape(stats.distraction)+'</p></div><button type="button" class="ca-soft-button" data-ca-sheet="distraction">Review ›</button></div>';
  if(activities.length){
   page+='<div class="ca-panel ca-insights-panel"><h3 class="ca-card-heading">Your activity insights</h3><div class="ca-insight-row"><span class="ca-insight-icon">✓</span><span><strong>'+htmlEscape(activities[0][0])+'</strong> is your most tracked finished activity in this period.</span></div>';
   page+='<div class="ca-insight-row"><span class="ca-insight-icon">✓</span><span>'+sessionCount+' finished session'+(sessionCount===1?'':'s')+' · '+htmlEscape(durationLabel(recordedMs))+' recorded.</span></div></div>';
@@ -1131,9 +1143,9 @@ function updateRealFocusScreen(){
 }
 function refresh(){
  if(state.tab==='live')renderLive();
- const recoveryBlocked=window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified;
- if(state.tab==='history'&&((recoveryBlocked&&!$('caHistory')?.querySelector('[data-ca-history-unavailable]'))||Date.now()-state.lastHistory>8000))renderHistory();
- if(state.tab==='review'&&((recoveryBlocked&&!$('caReview')?.querySelector('[data-ca-history-unavailable]'))||Date.now()-state.lastReview>8000))renderReview();
+ const mode=historyRecoveryMode(),shown=target=>target?.querySelector('[data-ca-history-unavailable]')?'unavailable':target?.querySelector('[data-ca-history-recovery]')?'recovery-copy':'verified';
+ if(state.tab==='history'&&(mode!==shown($('caHistory'))||Date.now()-state.lastHistory>8000))renderHistory();
+ if(state.tab==='review'&&(mode!==shown($('caReview'))||Date.now()-state.lastReview>8000))renderReview();
  updateActiveActivityScreen();
  updateRealFocusScreen();
 }
@@ -1680,13 +1692,14 @@ function sheet(type,id,dayKey){
   const issue=window.lifeosActivityIdentityIssue?.(id);
   if(issue){showActivityIdentityReview(issue,'history-record');return}
   const history=readHistory(),rec=history.find(x=>x.id===id&&(!dayKey||x.dateKey===dayKey))||history.find(x=>x.id===id);if(!rec)return;
-  const facts=historyRecordFacts(id),source=facts.session,label=(rec.time||'').includes('Development example')?'Development example':(rec.time||'').includes('Estimated')?'Estimated':'Recorded';
+  const facts=historyRecordFacts(id),source=facts.session,recoveryCopy=!!window.lifeosRecoveryBlocked,label=(rec.time||'').includes('Development example')?'Development example':(rec.time||'').includes('Estimated')?'Estimated':'Recorded';
   const category=source?(window.lifeosActivityClassification?.(source)?.group||'Other / review'):'Unavailable';
   const spansOffsets=Number.isFinite(facts.start)&&Number.isFinite(facts.end)&&new Date(facts.start).getTimezoneOffset()!==new Date(facts.end).getTimezoneOffset();
   const stamp=value=>Number.isFinite(value)?new Date(value).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+(spansOffsets||clockChangeAt(value)?' · '+gapOffsetLabel(value):''):'Unavailable';
   const line=(name,value,attribute='')=>'<div class="ca-record-detail"><span>'+htmlEscape(name)+'</span><strong '+attribute+'>'+htmlEscape(value)+'</strong></div>';
   const dayDuration=Number.isFinite(rec.rawDurationMs)?exactDuration(rec.rawDurationMs):rec.duration;
   let content='<div class="ca-record-hero"><div class="ca-record-icon" aria-hidden="true">'+categoryGlyph(category)+'</div><div><h3>'+htmlEscape(rec.name)+'</h3><p><span data-ca-record-hero-category>'+htmlEscape(category)+'</span> · '+htmlEscape(label)+'</p></div></div>';
+  if(recoveryCopy)content+='<div class="ca-editor-footnote">Read-only recovery copy. Other saved copies may differ; export a recovery bundle before repair.</div>';
   content+='<div class="ca-record-stats"><div><small>Selected day</small><strong data-ca-record-day>'+htmlEscape(dayDuration)+'</strong></div>'
    +'<div><small>Full recorded time</small><strong data-ca-record-full>'+htmlEscape(facts.intervals.length?exactDuration(facts.recorded):'Unavailable')+'</strong></div></div>';
   const status=source?.status==='finished'?'Finished':source?.status==='paused'?'Paused':source?.status==='running'?'Running':'Unavailable';
@@ -1700,10 +1713,10 @@ function sheet(type,id,dayKey){
   if(!source)content+='<p class="ca-history-detail-empty">Concurrent details are unavailable.</p>';
   else if(!facts.concurrent.length)content+='<p class="ca-history-detail-empty">No overlaps of one minute or longer.</p>';
   else for(const other of facts.concurrent){
-   const active=other.status==='running'||other.status==='paused',available=other.id!==null&&(active||history.some(item=>sameTodayId(item.id,other.id)));
+   const active=other.status==='running'||other.status==='paused',available=other.id!==null&&(!recoveryCopy||!active)&&(active||history.some(item=>sameTodayId(item.id,other.id)));
    content+=available?'<button type="button" class="ca-history-related" data-ca-sheet="'+(active?'activity':'record')+'" data-ca-id="'+htmlEscape(other.id)+'"><span>'+htmlEscape(other.name)+'</span><strong>'+htmlEscape(exactDuration(other.overlap))+' overlap ›</strong></button>':'<p class="ca-history-detail-empty">'+htmlEscape(other.name)+' · '+htmlEscape(exactDuration(other.overlap))+' overlap</p>';
   }
-  if(source){
+  if(source&&!recoveryCopy){
    const locked=source.seedBatch||['development-starter','assumed-demo'].includes(source.source);
    content+='<details class="ca-history-category"><summary>Correct category</summary><label class="ca-form-label" for="caHistoryCategory">Category</label><select id="caHistoryCategory" class="ca-input" data-ca-saved-category="'+htmlEscape(category)+'" '+(locked?'disabled':'')+'>'+activityCategories(category).map(c=>'<option '+(c===category?'selected':'')+'>'+htmlEscape(c)+'</option>').join('')+'</select>';
    content+=locked?'<p class="ca-editor-footnote">Example records cannot be edited here.</p>':'<button type="button" class="ca-sheet-secondary" data-ca-history-category-save="'+htmlEscape(rec.id)+'" data-ca-category-revision="'+htmlEscape(JSON.stringify(source))+'" disabled>Save category</button><p id="caHistoryCategoryMessage" class="ca-history-category-status" role="status"></p>';
@@ -1718,8 +1731,8 @@ function sheet(type,id,dayKey){
    }
   }
   content+='<h3 class="ca-history-detail-heading">Notes</h3><p class="ca-history-notes">'+htmlEscape(source?.notes||'No notes')+'</p>';
-  content+='<div class="ca-record-foot"><button type="button" class="ca-sheet-primary" data-ca-edit-record="'+htmlEscape(rec.id)+'">Edit</button>'
-   +'<button type="button" class="ca-sheet-secondary ca-record-delete" data-ca-delete-record="'+htmlEscape(rec.id)+'">Delete</button>'
+  content+='<div class="ca-record-foot">'+(recoveryCopy?'':'<button type="button" class="ca-sheet-primary" data-ca-edit-record="'+htmlEscape(rec.id)+'">Edit</button>'
+   +'<button type="button" class="ca-sheet-secondary ca-record-delete" data-ca-delete-record="'+htmlEscape(rec.id)+'">Delete</button>')
    +'<button type="button" class="ca-sheet-secondary" data-ca-close>Close</button></div>';
   openDialog('Activity details','Saved activity record',content);dialog.dataset.caContext='history-record';return;
  }
