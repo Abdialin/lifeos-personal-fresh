@@ -1,7 +1,7 @@
 
 /* LifeOS Concept A — independent Track presentation. Legacy Track DOM is retained as a data/action adapter. */
 body[data-lifeos-view="tracking"] main.wrap{padding-top:calc(48px + env(safe-area-inset-top,0px))!important;max-width:100%!important;overflow:visible}
-body.lo-ca-ready[data-lifeos-view="tracking"] main.wrap > :not(#loTrackConceptA):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosSecondaryRecoveryWarning):not(#lifeosRoutineSaveWarning):not(#lifeosTaskSaveWarning):not(#lifeosTrackingSaveWarning):not(#lifeosScheduledPromptSlot):not(#lifeosScheduledPromptReturn){display:none!important}
+body.lo-ca-ready[data-lifeos-view="tracking"] main.wrap > :not(#loTrackConceptA):not(#lifeosNavigation):not(#lifeosRecoveryWarning):not(#lifeosSecondaryRecoveryWarning):not(#lifeosRoutineSaveWarning):not(#lifeosTaskSaveWarning):not(#lifeosGoalSaveWarning):not(#lifeosTrackingSaveWarning):not(#lifeosScheduledPromptSlot):not(#lifeosScheduledPromptReturn){display:none!important}
 /* The superseded workspace remains in the DOM as an action/history adapter. */
 body.lo-ca-ready #loTrackWorkspaces{display:none!important}
 body:not([data-lifeos-view="tracking"]) #loTrackConceptA{display:none!important}

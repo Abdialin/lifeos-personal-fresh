@@ -92,7 +92,9 @@ function categoryGoals(workspace,id,engine=root.LifeOSGoalEvidenceV175,catalog=r
  if(!Array.isArray(rows))return {available:false,items:[]};
  const list=[];
  for(const row of rows){
-  const g=row?.g||{},rule=String(g.category||'').toLowerCase(),match=String(g.match||'').trim();
+  const g=row?.g||{};if(engine.sample?.(g))continue;const state=engine.goalState?.(g)??'unknown',rule=String(g.category||'').toLowerCase(),match=String(g.match||'').trim();
+  if(state==='unknown')return {available:false,items:[]};
+  if(state!=='active')continue;
   let relevant=false;
   if(rule==='fitness'&&id==='fitness')relevant=true;
   else if(rule==='meals'&&id==='nutrition')relevant=true;
@@ -101,7 +103,8 @@ function categoryGoals(workspace,id,engine=root.LifeOSGoalEvidenceV175,catalog=r
   else if(id==='study'&&/^stud(y|ying|ied)?$/i.test(match))relevant=true;
   if(!relevant)continue;
   const actual=Number(row?.cur?.value),target=Number(row?.t);
-  if(!Number.isFinite(actual)||!Number.isFinite(target)||target<=0)continue;
+  if(!Number.isFinite(target)||target<=0)continue;
+  const assessment=engine.assessGoal?.(row);if(!assessment||!['reached','on_pace','below_pace','no_evidence'].includes(assessment.code)||!Number.isFinite(actual)||actual<0)return {available:false,items:[]};
   list.push({title:String(g.name||'Goal').slice(0,80),actual,target,ratio:Math.max(0,actual/target),unit:String(engine?.unit?.(g)||'').slice(0,30),records:Number(row?.cur?.records)||0});
  }
  return {available:true,items:list};
