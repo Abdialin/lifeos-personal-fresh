@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:35 UTC.
+- **Updated:** 2026-12-02 02:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities, while the Today full-workflow retry runs. Timeline Browser remains Partial and the original timeout remains unexplained.
 - **Phase:** Review and strengthen the preserved Track Switch batch while monitoring Today CI; return to Today on a new failure.
+
+## Latest checkpoint — 02:45 UTC, 2 December
+
+- The Track Live batch now covers the hidden Switch form, start/switch saved-copy checks, retained custom-start drafts and a duplicate floating timer that covered Quick Start despite its selected concurrent row being visible. The original inline-timer regression was updated to keep testing the selected timer's visibility inline and its offscreen fallback. New local tests passed for concurrent and paused sessions, old/canonical copies, stale tabs, failed and uncertain writes, cancel, reload and both themes. Current source remains **uncommitted** while broader timer, planned-start, notification and navigation checks complete.
+- An updated **WIP-only** archive `/workspace/LifeOS_track_live_wip_20261202_0245.zip`, based on `8bc6e70`, SHA-256 `0693e6e640e45ff2ee5eb35179c84d47f5a144e93cdf9ddf66b3584f5c284c21`, includes the Track source, workflow changes, tests and synthetic captures. Preserve the checkout and prior archives; this is not a release or deployment.
+- The [full retry on `f390da4`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) passed the formerly timed-out Timeline step and is still running subsequent checks. The earlier `143d0ef` full workflow passed; the original `f390da4` failed attempt remains recorded and its intermittent cause is unknown. Timeline Browser stays Partial pending full retry assessment.
+- **Exact next action:** collect remaining local tests, inspect Track source and direct visual comparisons, check active-session detail behavior and complete the [Track Live checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md), then commit the coherent batch and run its required GitHub checks. Return to Today if the full retry reports a failure. User action is not required.
 
 ## Latest checkpoint — 02:35 UTC, 2 December
 
