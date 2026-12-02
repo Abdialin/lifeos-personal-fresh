@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 23:43 UTC.
+- **Updated:** 2026-12-02 23:47 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`72ec17f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/72ec17f60f3bb1a3f6111583fe4a084b0bd22937) carries locally verified lifecycle and inactive-milestone safeguards; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Verifying the live synthetic goal-period deployment and local custom-period work.
+- **Phase:** Completing custom goal-period regression and source review while CI runs.
+
+## Latest checkpoint — 23:47 UTC, 2 December
+
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) on `ccf64fe` passed hosted authenticated daily-period / deadline / details / cancellation / reload checks in both themes; the synthetic server state and original activity were unchanged. System-trust health returned 200; Chromium used the managed proxy with certificate errors ignored, so phone TLS and native Android are not verified. [Hosted evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md).
+- Uncommitted custom periods now pass initial local model tests for DST and skipped civil dates, both-theme create / edit / stale-consent / cross-section / reload tests and reviewed-backup conflicts. A first test exposed an interior skipped-date problem and the fix passed; broader final regression and CI remain. Archive `/workspace/LifeOS_custom_period_wip_20261202_2346.zip`, SHA-256 `6cb8f5310cbd11cb00f33f60e898dce75d55f955be81ca38b6c4482e126db6b7`, preserves the WIP and synthetic screenshots on `b557e83`. Future start dates and other custom recurrence units are not yet supported.
+- Goals Overview remains 0/3; the recent History comparison has material differences. Today / Track / Plan remain 42/75 development gates on their respective verified revisions; Android and user acceptance are separate. `72ec17f` focused / full CI and `f48a7c6` full CI remain running. **Exact next action:** complete targeted regression and custom-period recovery / source review, add CI tests and compare fresh screenshots; commit only after those checks, then monitor workflows and continue the Goals Overview gate. No user action is required.
 
 ## Latest checkpoint — 23:43 UTC, 2 December
 

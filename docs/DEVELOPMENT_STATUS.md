@@ -1,5 +1,7 @@
 # Development status
 
+At 23:47 UTC on 2 December, the separate synthetic Preview on `ccf64fe` passed both-theme authenticated goal-period and reload checks with unchanged synthetic server state. Custom periods are uncommitted and still under regression; Goals Overview remains 0/3 development gates. [Hosted evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) and [live checkpoint](LIVE_PROGRESS.md).
+
 At 23:43 UTC on 2 December, lifecycle safeguards are committed as `72ec17f` with focused / full CI running. The separate synthetic Preview reports `ccf64fe` live after all five `6cc527d` workflows and local demo isolation passed; authenticated hosted verification is in progress. Custom goal periods are uncommitted and under local regression review. A temporary command-runner outage recovered without a workspace reset; the current WIP archive and next action are in the [live checkpoint](LIVE_PROGRESS.md). Goals Overview remains 0/3 development gates.
 
 At 23:26 UTC on 2 December, direct archived / completed goal milestone access and lifecycle-period / reviewed-backup safeguards passed targeted synthetic model, both-theme browser, recovery and disposable authenticated-server checks; their commit and fresh CI are next. Goals Overview remains 0/3 development gates, with recurrence, complete archived management and visual differences open. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `936521a`, using disposable data only. [Current comparison and live checkpoint](LIVE_PROGRESS.md).
