@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:13 UTC.
+- **Updated:** 2026-12-02 20:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals editor history foundation is uncommitted; the prior lifecycle / navigation batch awaits focused and full CI.
+- **Phase:** Individual Goals editor / rule-history batch is uncommitted and under browser safety testing; prior focused and full CI are still running.
+
+## Latest checkpoint — 20:25 UTC, 2 December
+
+- **Current uncommitted Goals editor batch:** the existing form can prepare an individual supported weekly goal, retain an unsaved draft, request explicit confirmation and append the prior / new counting rule and target through the verified atomic checkpoint. Periods containing a rule change are withheld instead of receiving a fabricated percentage; earlier completed periods use their previous rule. The existing suggested-target approval is being routed through the same history-preserving path, and deletion now checks unique / unchanged identity and preserves tracked activities. These changes are **not committed or deployed**; deadlines, broader periods, milestones and substantial visual work remain open.
+- Synthetic model / evidence tests passed. An initial browser edit test exercised both themes, cancellation, old-week target / record preservation, reload, draft protection, duplicate identity, failed save and deletion, but the complete test then failed because the final Improve tab locator matched two elements. That selector has been corrected; the full test, suggested-target approval, uncertain-save / concurrent-tab cases and affected regressions remain to be rerun. Do not claim this batch passed. Previous partially tested drafts and evidence are preserved.
+- Portable current WIP `/workspace/LifeOS_goal_editor_wip_20261202_2025.zip`, SHA-256 `207c1072dfd1065ee99e0cd537bbff4740a57dc834fd022fb8036f683c7fcc39`, contains the source patch and three new tests on application `067b7b2` / docs `e3b993f`. Preserve the existing untracked files and captures. The separate synthetic Preview remains on `6ddd367`; no new release or Goal gate is claimed.
+- `067b7b2` runtime / mobile visual / presentation workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407551) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407432) are still running. **Exact next action:** rerun the corrected editor test, add concurrent-tab / uncertain-save and approval-history verification, inspect all historical displays and deletion safety, run affected browser / integration regressions, capture synthetic screenshots and commit only once the coherent batch is verified. Return immediately to a workflow failure. Approximately 12 elapsed minutes since 20:13 includes tests / CI waits; active time is not measured separately. No user action, paid resource, personal data, production, signing or APK change is involved.
 
 ## Latest checkpoint — 20:13 UTC, 2 December
 
