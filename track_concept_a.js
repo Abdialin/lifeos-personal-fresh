@@ -445,6 +445,10 @@ function build(){
  });
  dialog.addEventListener('change',event=>{
   if(syncGapTime(event.target))return;
+  if(event.target.id==='caFocusActivity'){const custom=$('caFocusCustomActivity');if(custom)custom.hidden=event.target.value!=='__focus_custom__';dialogBody.querySelectorAll('[data-ca-focus-preset]').forEach(button=>button.setAttribute('aria-pressed',String(event.target.value==='__focus_'+button.dataset.caFocusPreset+'__')));return}
+  if(event.target.id==='caFocusDuration'){const custom=$('caFocusCustomDuration');if(custom)custom.hidden=event.target.value!=='custom';return}
+  if(event.target.id==='caFocusCycles'){const auto=$('caFocusAutoBreak'),group=$('caFocusBreakOptions');if(auto){auto.disabled=Number(event.target.value)<2;if(auto.disabled)auto.checked=false}if(group)group.hidden=!auto?.checked;return}
+  if(event.target.id==='caFocusAutoBreak'){const group=$('caFocusBreakOptions');if(group)group.hidden=!event.target.checked;return}
   if(event.target.id==='caTodayCategory'){revealTodayCategorySave();return}
   if(event.target.id==='caMoveOccurrence'){refreshTodayMove();return}
   if(event.target.id==='caLimitActivity'){syncTimerForm();return}
@@ -489,7 +493,7 @@ function build(){
  });
  viewObserver.observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view']});
  document.body.classList.add('lo-ca-ready');
- window.addEventListener('lifeos-v221-focus-changed',()=>{
+ window.addEventListener('lifeos-v221-focus-changed',event=>{
   if(dialog?.dataset.caFocusStarting==='1'){
    const session=readRealFocusState();
    if(session&&session.kind==='focus'){
@@ -501,8 +505,25 @@ function build(){
      showRealFocus();
     });
    }
-  }else if(dialog?.dataset.caFocusLive==='1')window.setTimeout(updateRealFocusScreen,0);
+  }else if(dialog?.dataset.caFocusLive==='1'){
+   if(event.detail&&dialog._caFocusRevision===event.detail.before)dialog._caFocusRevision=event.detail.after;
+   if(!readRealFocusState())closeDialog();else window.setTimeout(updateRealFocusScreen,0);
+  }
   if(state.tab==='live')renderLive();
+ });
+ window.addEventListener('lifeos-v221-focus-save-error',event=>{
+  if(!dialog||dialog.hidden)return;
+  const message=String(event.detail?.message||'Could not save Focus. Review the current session.'),uncertain=!!event.detail?.uncertain;
+  if(dialog.dataset.caFocusStarting==='1'){
+   delete dialog.dataset.caFocusStarting;
+   const error=$('caFocusError'),button=dialogBody.querySelector('[data-ca-focus-start]');
+   if(error)error.textContent=message;if(button){button.textContent='Start Focus';button.disabled=uncertain}
+  }else if(dialog.dataset.caFocusLive==='1'){
+   dialog._caFocusSaveFailed=true;focusActionProblem(message,uncertain);
+  }else if(dialog.dataset.caFocusEdit==='1'){
+   const error=$('caFocusEditError'),button=dialogBody.querySelector('[data-ca-focus-edit-save]');
+   if(error)error.textContent=message;if(button&&uncertain)button.disabled=true;
+  }
  });
  window.setInterval(()=>{if(document.body.dataset.lifeosView==='tracking')refresh()},1000);
  window.addEventListener('focus',()=>{if(document.body.dataset.lifeosView==='tracking')refresh()});
@@ -968,6 +989,12 @@ function readRealFocusState(){
   return value&&value.kind==='focus'&&['running','paused','break','ringing'].includes(value.mode)?value:null;
  }catch{return null}
 }
+function readFocusRevision(){try{return {ok:true,raw:window.localStorage.getItem('lifeos.personal.focus.v207')}}catch(_){return {ok:false,raw:null}}}
+function focusActionProblem(message,lock=false){
+ let note=$('caFocusActionError');if(!note){note=e('p','ca-inline-error');note.id='caFocusActionError';note.setAttribute('role','alert');dialogBody.querySelector('.ca-focus-live-actions')?.after(note)}
+ if(note)note.textContent=message;
+ if(lock)dialogBody.querySelectorAll('[data-ca-focus-control],button[data-ca-focus-edit]').forEach(button=>{button.disabled=true});
+}
 function readRunningAlarm(){
  try{
   const raw=window.localStorage.getItem('lifeos.personal.focus.v207');
@@ -976,7 +1003,7 @@ function readRunningAlarm(){
  }catch{return null}
 }
 function focusRemainingMs(value){
- return Math.max(0,value?.mode==='running'?Number(value.end)-Date.now():Number(value?.remainingMs)||0);
+ return Math.max(0,value?.mode==='running'?Number(value.end)-Date.now():value?.mode==='break'&&Number.isFinite(value.autoBreakUntil)?value.autoBreakUntil-Date.now():Number(value?.remainingMs)||0);
 }
 function focusClock(ms){
  const sec=Math.floor(Math.max(0,ms)/1000);
@@ -1033,21 +1060,36 @@ function showRealFocus(){
  const remaining=focusRemainingMs(session),label=session.label||'Focus';
  const content='<div class="ca-focus-hero"><div class="ca-focus-icon">◎</div><h3>'+htmlEscape(label)+'</h3><p>Stay with one meaningful activity.</p></div>'
   +'<div class="ca-focus-ring ca-focus-real-ring" id="caFocusLiveRing"><div><strong id="caFocusLiveClock">'+focusClock(remaining)+'</strong><small id="caFocusLiveMode">Focus running</small></div></div>'
-  +'<div class="ca-distraction-stats"><div><b id="caFocusProgress">'+(session.plannedMs?Math.round((1-remaining/session.plannedMs)*100):0)+'%</b><span>Focus progress</span></div>'
+  +'<p class="ca-focus-cycle-status" id="caFocusCycleStatus" hidden></p><div class="ca-distraction-stats"><div><b id="caFocusProgress">'+(session.plannedMs?Math.round((1-remaining/session.plannedMs)*100):0)+'%</b><span id="caFocusProgressLabel">Focus progress</span></div>'
   +'<div><b id="caFocusLiveStatus">'+htmlEscape(session.mode)+'</b><span>Current status</span></div></div>'
   +'<div class="ca-preview-actions ca-focus-live-actions"><button type="button" class="ca-sheet-secondary" data-ca-focus-control="pause" id="caFocusPause">Pause</button>'
   +'<button type="button" class="ca-sheet-secondary" data-ca-focus-control="break" id="caFocusBreak">Break</button>'
+  +'<button type="button" class="ca-sheet-secondary ca-focus-edit" data-ca-focus-edit>Edit focus</button>'
   +'<button type="button" class="ca-sheet-primary" data-ca-close>Minimize</button>'
   +'<button type="button" class="ca-sheet-secondary ca-focus-end" data-ca-focus-control="end">End focus</button></div>'
   +focusAlertControls()+'<details class="ca-focus-options"><summary>Notifications and Do Not Disturb</summary>'+focusDeviceControls()+'</details>'
   +'<p class="ca-feature-footnote">Tracked activities run separately. Alerts depend on device permissions.</p>';
  openDialog('Focus session','Stay focused',content);
  dialog.dataset.caContext='focus-live';dialog.dataset.caFocusLive='1';
+ const revision=readFocusRevision();dialog._caFocusRevision=revision.ok?revision.raw:undefined;
  delete dialog.dataset.caFocusStarting;
  updateRealFocusScreen();
 }
+function showRealFocusEdit(){
+ const revision=readFocusRevision(),session=readRealFocusState();
+ if(!revision.ok||revision.raw!==dialog._caFocusRevision||!session||window.lifeosFocusSaveUnverified){focusActionProblem('Focus changed. Close and reopen it before editing.',true);return}
+ const minutes=Number(session.plannedMs)/60000,autoBreak=session.mode==='break'&&Number.isFinite(session.autoBreakUntil);
+ const note=autoBreak?'The duration applies to the next and later cycles.':'Elapsed Focus time stays counted; this duration applies to the current and later cycles.';
+ const content='<label class="ca-form-label" for="caFocusEditName">Activity name</label><input class="ca-input" id="caFocusEditName" maxlength="80" value="'+htmlEscape(session.label||'Focus')+'">'
+  +'<label class="ca-form-label" for="caFocusEditMinutes">Duration in minutes (1–240)</label><input class="ca-input" id="caFocusEditMinutes" type="number" inputmode="numeric" min="1" max="240" step="1" value="'+(Number.isInteger(minutes)?minutes:'')+'">'
+  +'<p class="ca-feature-footnote">'+note+' Tracked activities are not changed.</p><p class="ca-inline-error" id="caFocusEditError" role="alert"></p>'
+  +'<div class="ca-preview-actions"><button type="button" class="ca-sheet-secondary" data-ca-focus-edit-cancel>Cancel</button><button type="button" class="ca-sheet-primary" data-ca-focus-edit-save>Save changes</button></div>';
+ openDialog('Edit Focus','Update this focus timer',content);dialog.dataset.caContext='focus-edit';dialog.dataset.caFocusEdit='1';dialog._caFocusEditRevision=revision.raw;
+}
 function updateRealFocusScreen(){
  if(!dialog||dialog.hidden||dialog.dataset.caFocusLive!=='1')return;
+ const revision=readFocusRevision();
+ if(!revision.ok||revision.raw!==dialog._caFocusRevision||window.lifeosFocusSaveUnverified){focusActionProblem(window.lifeosFocusSaveUnverified?'The Focus save could not be verified. Review the saved session before retrying.':'Focus changed. Close and reopen it before using its controls.',true);return}
  const session=readRealFocusState();
  if(!session){closeDialog();return}
  const remaining=focusRemainingMs(session);
@@ -1055,10 +1097,15 @@ function updateRealFocusScreen(){
  const modes={running:'Focus running',paused:'Focus paused',break:'Break in progress',ringing:'Focus complete'};
  const status=$('caFocusLiveStatus');if(status)status.textContent=modes[session.mode]||session.mode;
  const note=$('caFocusLiveMode');if(note)note.textContent=modes[session.mode]||session.mode;
- const progress=session.plannedMs?Math.max(0,Math.min(100,Math.round((1-remaining/session.plannedMs)*100))):0;
+ const autoBreak=session.mode==='break'&&Number.isFinite(session.autoBreakUntil),base=autoBreak?Number(session.cyclePlanV1?.breakMs):session.plannedMs;
+ const progress=base?Math.max(0,Math.min(100,Math.round((1-remaining/base)*100))):0;
  const percent=$('caFocusProgress');if(percent)percent.textContent=progress+'%';
- const pause=$('caFocusPause');if(pause)pause.textContent=session.mode==='running'?'Pause':'Resume';
- const br=$('caFocusBreak');if(br)br.textContent=session.mode==='break'?'Resume focus':'Break';
+ const progressLabel=$('caFocusProgressLabel');if(progressLabel)progressLabel.textContent=autoBreak?'Break progress':'Focus progress';
+ const cycle=$('caFocusCycleStatus'),plan=session.cyclePlanV1,validPlan=plan&&Number.isInteger(plan.index)&&Number.isInteger(plan.total)&&plan.index>=1&&plan.index<=plan.total&&plan.total<=8;
+ if(cycle){cycle.hidden=!validPlan;if(validPlan)cycle.textContent='Cycle '+plan.index+' of '+plan.total+(autoBreak?' · Automatic break':'')}
+ const pause=$('caFocusPause'),br=$('caFocusBreak'),onBreak=session.mode==='break';
+ if(pause){if(onBreak&&document.activeElement===pause&&br)br.focus();pause.hidden=onBreak;pause.textContent=session.mode==='running'?'Pause':'Resume'}
+ if(br){br.textContent=autoBreak?'Skip break':onBreak?'Resume focus':'Break';br.classList.toggle('ca-focus-break-wide',onBreak)}
  const ring=$('caFocusLiveRing');if(ring)ring.style.setProperty('--ca-focus-percent',progress+'%');
 }
 function refresh(){
@@ -1117,9 +1164,11 @@ function updateActiveActivityScreen(){
 function openDialog(title,subtitle,content){
  restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
  delete dialog._caActivityRevision;
+ delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
+ delete dialog.dataset.caFocusEdit;
  delete dialog.dataset.caContext;
  delete dialog.dataset.caEditRecord;
  delete dialog.dataset.caCompactDetails;
@@ -1141,11 +1190,13 @@ function closeDialog(){
  dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
  delete dialog.dataset.caFocusStarting;
+ delete dialog.dataset.caFocusEdit;
  delete dialog.dataset.caContext;
  delete dialog.dataset.caCompactDetails;
  delete dialog.dataset.caActivityId;
  delete dialog.dataset.caActivityStatus;
  delete dialog._caActivityRevision;
+ delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
 }
@@ -1690,14 +1741,19 @@ function sheet(type,id,dayKey){
     +'<div class="ca-preview-actions"><button type="button" class="ca-sheet-secondary" data-ca-close>Keep alarm</button><button type="button" class="ca-sheet-primary" data-ca-stop-alarm>End alarm</button></div>';
    openDialog('Active alarm','Review your active alarm',content);
    dialog.dataset.caContext='focus-alarm';dialog.dataset.caAlarmSnapshot=JSON.stringify(alarm);
+   const revision=readFocusRevision();try{dialog._caAlarmRevision=revision.ok&&JSON.stringify(JSON.parse(revision.raw))===JSON.stringify(alarm)?revision.raw:null}catch(_){dialog._caAlarmRevision=null}
    return;
   }
   const choices=live.length?live:[{id:'',name:'Studying'}];
   let content='<div class="ca-focus-hero"><div class="ca-focus-icon">◎</div><h3>Focus on what matters</h3><p>Choose an activity and duration.</p></div>';
+  content+='<div class="ca-focus-presets" role="group" aria-label="Quick focus activities"><button type="button" data-ca-focus-preset="study" aria-pressed="false">Study</button><button type="button" data-ca-focus-preset="deep" aria-pressed="false">Deep work</button><button type="button" data-ca-focus-preset="gym" aria-pressed="false">Gym</button></div>';
   content+='<label class="ca-form-label" for="caFocusActivity">Focus activity</label><select class="ca-input" id="caFocusActivity">';
   for(const row of choices)content+='<option value="'+htmlEscape(row.id)+'">'+htmlEscape(row.name)+'</option>';
-  content+='</select><label class="ca-form-label" for="caFocusDuration">Focus duration</label>';
-  content+='<select id="caFocusDuration" class="ca-input"><option value="25">25 minutes</option><option value="45" selected>45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>';
+  content+='<option value="__focus_study__">Studying</option><option value="__focus_deep__">Deep work</option><option value="__focus_gym__">Gym</option><option value="__focus_custom__">Custom activity…</option>';
+  content+='</select><div id="caFocusCustomActivity" hidden><label class="ca-form-label" for="caFocusCustomName">Activity name</label><input class="ca-input" id="caFocusCustomName" maxlength="80" autocomplete="off"></div>';
+  content+='<label class="ca-form-label" for="caFocusDuration">Focus duration</label>';
+  content+='<select id="caFocusDuration" class="ca-input"><option value="25">25 minutes</option><option value="45" selected>45 minutes</option><option value="50">50 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option><option value="custom">Custom duration…</option></select><div id="caFocusCustomDuration" hidden><label class="ca-form-label" for="caFocusCustomMinutes">Minutes (1–240)</label><input class="ca-input" id="caFocusCustomMinutes" type="number" inputmode="numeric" min="1" max="240" step="1"></div>';
+  content+='<details class="ca-focus-cycle-options"><summary>Cycles &amp; breaks</summary><label class="ca-form-label" for="caFocusCycles">Number of cycles</label><select id="caFocusCycles" class="ca-input">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' '+(i?'cycles':'cycle')+'</option>').join('')+'</select><label class="ca-focus-auto"><input id="caFocusAutoBreak" type="checkbox" disabled> Time breaks automatically between cycles</label><div id="caFocusBreakOptions" hidden><label class="ca-form-label" for="caFocusBreakDuration">Break minutes (1–60)</label><input id="caFocusBreakDuration" class="ca-input" type="number" inputmode="numeric" min="1" max="60" step="1" value="10"></div><p class="ca-feature-footnote">Without automatic breaks, start each next cycle yourself. Automatic timing updates while LifeOS is open or when reopened; Android may alert at cycle boundaries. Focus does not alter tracked activities.</p></details>';
   content+=focusAlertControls();
   content+='<p id="caFocusError" role="alert" class="ca-inline-error"></p><button class="ca-sheet-primary" data-ca-focus-start>Start Focus</button>';
   content+='<details class="ca-focus-options"><summary>Notifications and Do Not Disturb</summary>'+focusDeviceControls()+'</details>';
@@ -2233,6 +2289,8 @@ async function handleDialogClick(event){
   if(msg)msg.textContent='Notification permission controls are unavailable on this device.';
   return;
  }
+ const focusPreset=event.target.closest('[data-ca-focus-preset]');
+ if(focusPreset){const select=$('caFocusActivity'),preset=focusPreset.dataset.caFocusPreset;if(select&&['study','deep','gym'].includes(preset)){select.value='__focus_'+preset+'__';select.dispatchEvent(new Event('change',{bubbles:true}))}return}
  if(event.target.closest('[data-ca-focus-notification-settings]')){
   const native=$('lo224-native-notifications');
   if(native&&window.LifeOSNative&&typeof window.LifeOSNative.postMessage==='function'){
@@ -2247,51 +2305,79 @@ async function handleDialogClick(event){
   return;
  }
  if(event.target.closest('[data-ca-focus-start]')){
-  const label=$('caFocusActivity')?.selectedOptions?.[0]?.textContent?.trim()||'Focus';
-  const minutes=Number($('caFocusDuration')?.value||45);
-  const nativeLabel=$('lo207-focus-label'),nativeMinutes=$('lo207-focus-minutes'),nativeStart=$('lo207-start-focus');
+  const selected=$('caFocusActivity'),label=selected?.value==='__focus_custom__'?$('caFocusCustomName')?.value.trim():selected?.selectedOptions?.[0]?.textContent?.trim();
+  const duration=$('caFocusDuration')?.value,minutes=Number(duration==='custom'?$('caFocusCustomMinutes')?.value:duration||45);
+  const nativeLabel=$('lo207-focus-label'),nativeMinutes=$('lo207-focus-minutes'),nativeCycles=$('lo207-focus-cycles'),nativeAuto=$('lo207-focus-auto-break'),nativeBreak=$('lo207-focus-break-minutes'),nativeStart=$('lo207-start-focus');
   const err=$('caFocusError');
-  if(!nativeLabel||!nativeMinutes||!nativeStart){
+  if(!nativeLabel||!nativeMinutes||!nativeCycles||!nativeAuto||!nativeBreak||!nativeStart){
    if(err)err.textContent='The LifeOS focus engine is unavailable. No session was started.';
    return;
   }
+  if(!label||label.length>80){if(err)err.textContent='Enter an activity name (1–80 characters).';return}
   if(!Number.isSafeInteger(minutes)||minutes<1||minutes>240){
    if(err)err.textContent='Choose a valid focus duration (1–240 minutes).';
    return;
   }
-  nativeLabel.value=label;nativeMinutes.value=String(minutes);
+  const cycles=Number($('caFocusCycles')?.value),autoBreak=!!$('caFocusAutoBreak')?.checked,breakMinutes=Number($('caFocusBreakDuration')?.value);
+  if(!Number.isSafeInteger(cycles)||cycles<1||cycles>8||autoBreak&&cycles>1&&(!Number.isSafeInteger(breakMinutes)||breakMinutes<1||breakMinutes>60)){if(err)err.textContent='Choose 1–8 cycles and a break of 1–60 minutes.';return}
+  nativeLabel.value=label;nativeMinutes.value=String(minutes);nativeCycles.value=String(cycles);nativeAuto.checked=autoBreak;nativeBreak.value=String(breakMinutes);
   nativeLabel.dispatchEvent(new Event('input',{bubbles:true}));
   nativeMinutes.dispatchEvent(new Event('input',{bubbles:true}));
   dialog.dataset.caFocusStarting='1';
-  nativeStart.click();
   const button=event.target.closest('button');
   if(button){button.textContent='Starting focus…';button.disabled=true}
+  nativeStart.click();
   return;
+ }
+ if(event.target.closest('button[data-ca-focus-edit]')){showRealFocusEdit();return}
+ if(event.target.closest('[data-ca-focus-edit-cancel]')){showRealFocus();return}
+ if(event.target.closest('[data-ca-focus-edit-save]')){
+  const error=$('caFocusEditError'),api=window.LifeOSFocusActionsV1,minutes=Number($('caFocusEditMinutes')?.value),label=$('caFocusEditName')?.value||'';
+  if(error)error.textContent='';
+  if(!api?.edit){if(error)error.textContent='Focus editing is unavailable. No changes were saved.';return}
+  let result;try{result=api.edit({expectedRaw:dialog._caFocusEditRevision,label,minutes})}
+  catch(_){window.lifeosFocusSaveUnverified=true;if(error)error.textContent='The Focus save could not be verified. Review the saved session before retrying.';const button=dialogBody.querySelector('[data-ca-focus-edit-save]');if(button)button.disabled=true;return}
+  if(!result.ok){if(error&&!error.textContent)error.textContent=result.message||'Could not save Focus.';return}
+  showRealFocus();return;
  }
  const focusControl=event.target.closest('[data-ca-focus-control]');
  if(focusControl){
-  const map={pause:'lo221-layer-pause',break:'lo221-layer-break',end:'lo207-cancel-focus'};
-  const action=focusControl.dataset.caFocusControl,control=$(map[action]),before=readRealFocusState();
-  if(!control)return;
-  control.click();
+  const action=focusControl.dataset.caFocusControl,before=readRealFocusState(),api=window.LifeOSFocusActionsV1;
+  const run={pause:api?.pauseIfUnchanged,break:api?.breakIfUnchanged,end:api?.stopIfUnchanged}[action];
+  if(typeof run!=='function'){focusActionProblem('Focus controls are unavailable. Review the current session.');return}
+  const revision=readFocusRevision();if(!revision.ok||revision.raw!==dialog._caFocusRevision){focusActionProblem('Focus changed. Close and reopen it before using its controls.',true);return}
+  dialog._caFocusSaveFailed=false;
+  let success;try{success=run(revision.raw)}catch(_){window.lifeosFocusSaveUnverified=true;focusActionProblem('The Focus save could not be verified. Review the saved session before retrying.',true);return}
+  if(!success){
+   if(window.lifeosFocusSaveUnverified){focusActionProblem('The Focus save could not be verified. Review the saved session before retrying.',true);return}
+   const current=readFocusRevision();
+   if(!current.ok||current.raw!==dialog._caFocusRevision)focusActionProblem('Focus changed. Close and reopen it before using its controls.',true);
+   else if(!dialog._caFocusSaveFailed)focusActionProblem('Could not save this Focus change. Review the current session.');
+   return;
+  }
   const after=readRealFocusState(),expected=action==='pause'?(before?.mode==='running'?'paused':'running'):action==='break'?(before?.mode==='break'?'running':'break'):null;
   if((action==='end'&&after)||(action!=='end'&&after?.mode!==expected)){
-   let note=$('caFocusActionError');if(!note){note=e('p','ca-inline-error');note.id='caFocusActionError';note.setAttribute('role','alert');focusControl.closest('.ca-focus-live-actions')?.after(note)}
-   note.textContent='Could not save this Focus change. The previous session remains active.';return;
+   focusActionProblem('Could not save this Focus change. Review the current session.');return;
   }
   if(action==='end'){closeDialog();return}
+  const updated=readFocusRevision();
+  if(!updated.ok||updated.raw!==dialog._caFocusRevision){focusActionProblem('Focus changed. Close and reopen it before using its controls.',true);return}
   // The engine has already confirmed the saved mode above. Reflect it before
   // returning so controls and status do not briefly describe the prior state.
   updateRealFocusScreen();
   return;
  }
  if(event.target.closest('[data-ca-stop-alarm]')){
-  const current=readRunningAlarm(),error=$('caSnoozedAlarmError'),stop=$('lo221-end');
-  if(!current||JSON.stringify(current)!==dialog.dataset.caAlarmSnapshot){if(error)error.textContent='The alarm changed. Close and review it again.';return}
-  if(!stop){if(error)error.textContent='Alarm controls are unavailable. The alarm is still active.';return}
-  stop.click();
-  let stillSaved=true;try{stillSaved=window.localStorage.getItem('lifeos.personal.focus.v207')!==null}catch{}
-  if(stillSaved){if(error)error.textContent='Could not end the alarm. It remains active.';return}
+  const current=readRunningAlarm(),error=$('caSnoozedAlarmError'),revision=readFocusRevision(),stop=window.LifeOSFocusActionsV1?.stopIfUnchanged;
+  if(!current||JSON.stringify(current)!==dialog.dataset.caAlarmSnapshot||!revision.ok||revision.raw!==dialog._caAlarmRevision){if(error)error.textContent='The alarm changed. Close and review it again.';return}
+  if(!stop){if(error)error.textContent='Alarm controls are unavailable. Review the alarm again.';return}
+  if(!stop(dialog._caAlarmRevision)){
+   const after=readFocusRevision();
+   if(error)error.textContent=window.lifeosFocusSaveUnverified?'The alarm save could not be verified. Review the current session.':after.ok&&after.raw===dialog._caAlarmRevision?'Could not end the alarm. It remains active.':'The alarm changed. Close and review the current session.';
+   return;
+  }
+  const after=readFocusRevision();
+  if(!after.ok||after.raw!==null){if(error)error.textContent='Review the current session before continuing.';return}
   closeDialog();return;
  }
  const limit=event.target.closest('[data-ca-limit]');
