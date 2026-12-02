@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:13 UTC.
+- **Updated:** 2026-12-02 16:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`ed8cdfb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ed8cdfbce66224f4992e2f1dce94080ba3bc1e2b); its CI is running.
-- **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
-- **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+- **Current section / subsection:** Plan · Compare; Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
+- **Phase:** Tasks completed its development gates. Compare visual passed locally; functional and browser verification continue.
+
+## Latest checkpoint — 16:15 UTC, 2 December
+
+- **Completed subsection milestone:** Plan Tasks has 3/3 development gates Passed on `16d31c3`: [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950), runtime, mobile visual, presentation and [hosted synthetic verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed. The earlier tests are not rerun without a reason. Native Android and user acceptance remain separate. Together with Today 15/15, Track 12/12, Plan Overview 3/3, Calendar 3/3 and Compare Visual 1/3, **37/75 development gates** pass on their respective revisions.
+- Compare partial-prediction correction remains **uncommitted**. The model and both-theme synthetic UI checks passed; the broader regression is running in `/workspace/LifeOS_compare_prediction_regression_20261202.log`. The demo port of `ed8cdfb` is held until this correction is included. Recovery archive `/workspace/LifeOS_compare_prediction_wip_20261202_161343.zip`, SHA-256 `9415a7f34529d62515e48e46a6ab6c281edf845be52e28785d7eb32375aee793`, preserves the source patch and tests on base `2985cf4`.
+- **Exact next action:** collect the Compare regression and correct any failure; update its functional checklist, commit the verified prediction correction, then port it to the isolated demo branch and verify / deploy only the free synthetic service. Monitor current `ed8cdfb` and earlier Compare CI; return to failures. Preserve production, original Preview, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 16:13 UTC, 2 December
 
