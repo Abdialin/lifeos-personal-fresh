@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:31 UTC.
+- **Updated:** 2026-12-02 03:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
 - **Phase:** Monitor the separate synthetic deployment and current-batch GitHub workflows; verify the hosted workload.
+
+## Latest checkpoint — 03:39 UTC, 2 December
+
+- Render deployed `b74d3f5`, and hosted synthetic login, seeded activities, Track details, Switch, pause/resume, reload and unchanged server state passed. A closer screenshot review found the synthetic-only banner was visually covered by Track's fixed status strip despite being present and hit-testable. A stronger hosted geometry assertion reproduced the problem; that check **failed** on `b74d3f5`. This is a demo warning-presentation defect, not a personal-data or production change.
+- The demo-only correction [`013aefd3432a46f8b40457b64b0101bcff006145`](https://github.com/Abdialin/lifeos-personal-fresh/commit/013aefd3432a46f8b40457b64b0101bcff006145) moves that banner below the strip. Its enhanced synthetic isolation test passed locally. Render deployment `dep-dc7p5r97lnhs73fsnllg` is **building**; the corrected hosted warning and full flow still need verification. The disposable synthetic server may reset. The existing Preview remains untouched.
+- `da06cda` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682372), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682269) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682421) passed; the [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682425) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) workflows are still running, with no failed step observed at this checkpoint. Track Live Browser remains Partial.
+- **Exact next action:** monitor the new demo deploy to live, rerun the hosted banner, login and Track interaction checks without server writes, inspect and publish synthetic captures. Continue inspecting Track Focus only during CI waits and return to Track Live for any failure. No user intervention is required.
+- **Time:** about eight minutes of foreground wall time since 03:31 UTC, including tests and waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 03:31 UTC, 2 December
 
