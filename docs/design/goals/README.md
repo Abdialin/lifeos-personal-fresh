@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Inactive-goal milestones and lifecycle review — 2 December 2026
+
+The supplied History reference and the current scrolled History cards are [compared side by side](current/v1-comparison-archived-history-20261202.png). The synthetic 393 × 780 captures show [dark](current/v1-history-milestones-dark-20261202.png) and [light](current/v1-history-milestones-light-20261202.png), plus the milestone manager in [dark](current/v1-archived-milestones-dark-20261202.png) and [light](current/v1-archived-milestones-light-20261202.png). Completed and archived goals can now open milestone management directly without reactivation; the light-theme action contrast is tested.
+
+The reference shows a summary, achievement trend, completed / archived filters and past-period drilldowns. The current History still differs materially in structure and density and does not yet supply all of those controls. Screenshots show a scrolled card area, not the entire History screen. The Goals development gates remain partial; these browser captures do not establish native Android behavior or user acceptance.
+
 ## Recorded milestone thresholds — 2 December 2026
 
 The supplied Create Goal reference and the synthetic milestone manager are [compared side by side](current/v1-comparison-milestone-thresholds-20261202.png), with 393 × 780 captures in [dark](current/v1-threshold-milestones-dark-20261202.png) and [light](current/v1-threshold-milestones-light-20261202.png). Users can keep manually marked milestones or set a threshold in the goal’s recorded unit and period. The example’s 50% is calculated from one recorded hour against an explicit two-hour threshold; it is not an invented completion.

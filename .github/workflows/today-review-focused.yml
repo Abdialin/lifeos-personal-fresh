@@ -169,6 +169,11 @@ jobs:
       - run: node tests/goals-milestone-threshold-ui.cjs
       - run: node tests/goals-milestone-threshold-rebind.cjs
       - run: node tests/goals-lifecycle-safe.cjs
+      - run: node tests/goals-lifecycle-period-model.cjs
+      - run: node tests/goals-lifecycle-period-evidence.cjs
+      - run: node tests/goals-lifecycle-guard.cjs
+      - run: node tests/goals-lifecycle-recovery.cjs
+      - run: node tests/goals-archived-milestones.cjs
       - run: node tests/goals-nav-theme-clearance.cjs
       - run: node tests/goals-overview-reference.cjs
       - run: node tests/goals-overview-banner.cjs

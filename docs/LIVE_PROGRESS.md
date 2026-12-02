@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 23:18 UTC.
+- **Updated:** 2026-12-02 23:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f48a7c6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f48a7c6c008adeb32067436849fedce47766231e) carries locally verified recorded milestone thresholds; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Testing direct archived / completed milestone access and lifecycle-period / backup protections while earlier CI runs.
+- **Phase:** Committing the locally tested lifecycle-period and inactive-milestone batch; earlier CI continues.
+
+## Latest checkpoint — 23:26 UTC, 2 December
+
+- Direct milestone management for archived / completed goals, lifecycle-period evidence safeguards and reviewed-backup protection passed their synthetic local model, safety, recovery and both-theme browser checks. The previously interrupted Today Overview result was recaptured and passed; six-section responsive navigation and disposable authenticated SQLite / sync / reload also passed. The milestone action had insufficient contrast in light mode; it was corrected and a 4.5:1 assertion now passes. [Reference comparison and both-theme screenshots](design/goals/README.md) document the remaining material History differences.
+- Five new regressions are included in both focused and full CI. `6cc527d` focused, runtime, mobile and presentation workflows passed; its [full run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46988762519) remains in progress. `f48a7c6` runtime, mobile and presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46991653429) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46991653447) remain in progress. No failing step was observed at this checkpoint.
+- Goals Overview stays **0/3 development gates**; custom recurrence, complete archived-goal management, History features, visual differences, fresh CI and hosted checks remain. Today, Track and Plan retain **42/75** development gates passed on their respective verified revisions; Android and user acceptance are separate. The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) still serves `936521a` with disposable data only.
+- About eight elapsed minutes since the previous checkpoint; exact active execution time is not reliably measured. No user action is needed. **Exact next action:** commit the explicit lifecycle batch, push the isolated verification branch with CI enabled, monitor all pending workflows, and continue Goals Overview while waiting; port a consolidated batch to the separate synthetic service only after its own CI and isolation tests pass. Preserve unrelated untracked work and earlier WIP archives.
 
 ## Latest checkpoint — 23:18 UTC, 2 December
 
