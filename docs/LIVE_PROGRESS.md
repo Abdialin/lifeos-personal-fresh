@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:10 UTC.
+- **Updated:** 2026-12-02 12:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed Calendar application revision [`a123234`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a123234); the direct editor and readability changes are uncommitted. Fresh CI is still required for the combined batch.
 - **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar direct editor and recovery verification while waiting.
 - **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 12:26 UTC, 2 December
+
+- Overview’s corrected [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46875801024) remains in progress; return immediately when it finishes. The existing Preview is untouched. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live on its previous revision, not this Calendar work.
+- The uncommitted Calendar editor passed synthetic explicit consent, draft, identity, overlap, recurring occurrence, DST, checkpoint failure and uncertainty, recovery-merge/export, authenticated disposable SQLite persistence and reload tests. Today reviewed-day, notification, Plan, six-section and other affected regressions passed. The exact durable log is `/workspace/LifeOS_calendar_final_regression_20261202_1215.log`. These are local results; no fresh CI or hosted verification is claimed.
+- The first new visual test found a 320px Commitments-label wrap and a later CSS rule suppressing the intended larger time labels. Both were corrected; the populated / empty dark and light 320×480 and 393×780 browser check now passes label fit, time-label contrast, three fonts and no horizontal document overflow. Screenshots are synthetic. Full reference comparison still identifies a material difference: the week uses horizontal scrolling and the 24-hour timeline vertical scrolling rather than fitting the reference’s cropped week on one screen. Visual / Functional / Browser gates remain Partial pending final review and verification; native Android and user acceptance remain separate.
+- A responsive CSS regression is running. Static asset-route / linked-asset checks and workflow YAML parsing passed. **Recovery:** `/workspace/LifeOS_calendar_editor_wip_20261202_1226.zip`, SHA-256 `c94e34ee01d2f4eba8f28fd774f1da50e776dac49f848e7164cda4765e25ca68`, archive-tested against base `4d764c6`, includes source, new tests, workflows and synthetic screenshots. Preserve unrelated untracked files.
+- **Exact next action:** collect the responsive regression and Overview CI result; address failures without weakening checks. Review and document Calendar’s supported edit cases and reference differences, commit the coherent batch and run fresh CI. Only then port to the existing separate synthetic service and verify its deployed result. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately 16 minutes elapsed since 12:10 across local safety / cross-section testing, visual checks and responsive fixes; active execution is not independently instrumented.
 
 ## Latest checkpoint — 12:10 UTC, 2 December
 
