@@ -26,9 +26,9 @@ function getDayRows(data,key){const from=startday(key),to=startday(datekey(from+
 }
 function tabs(){
  host.dataset.v136Active=selected;
- const title=host.querySelector('.pov-title h2'),subtitle=host.querySelector('.pov-subtitle'),taskView=selected==='tasks',compareView=selected==='compare';
- if(title)title.textContent=taskView?'Tasks':compareView?'Compare':'Plan';
- if(subtitle)subtitle.textContent=taskView?'Manage, prioritise and complete your to-dos.':compareView?'See Reality, Planned, Predicted and Ideal schedules side by side.':'Organise your time. Build a better week.';
+ const title=host.querySelector('.pov-title h2'),subtitle=host.querySelector('.pov-subtitle'),taskView=selected==='tasks',compareView=selected==='compare',improveView=selected==='improve';
+ if(title)title.textContent=taskView?'Tasks':compareView?'Compare':improveView?'Improve':'Plan';
+ if(subtitle)subtitle.textContent=taskView?'Manage, prioritise and complete your to-dos.':compareView?'See Reality, Planned, Predicted and Ideal schedules side by side.':improveView?'Review, recover and make your plan work better.':'Organise your time. Build a better week.';
  host.querySelectorAll('[data-v136-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v136Tab===selected)));
  host.querySelectorAll('.v136-screen').forEach(x=>x.hidden=x.dataset.v136Screen!==selected);
 }
@@ -154,7 +154,7 @@ function renderReview(){
  }else if(reviewMode==='unknown'){
   title.textContent='Plans without confirmed completion';
   desc.textContent='A missing linked timer does not mean the activity was missed. Check other sources before deciding.';
-  list.innerHTML=!reportAvailable?'<p class="v136-muted">Commitment review is unavailable. '+safe(report?.error||'Your records have not changed.')+'</p>':unknown.length?(showAllUnverified?unknown:unknown.slice(0,12)).map(x=>'<article class="v136-review-row"><div><strong>'+safe(x.name||x.planName||'Unverified plan')+'</strong><small>'+safe(Number.isFinite(+x.startAt)?new Date(+x.startAt).toLocaleDateString():'Attendance not confirmed')+'</small><em>'+safe(x.reason==='partially-complete'?'Partially complete · amount unknown':'Unknown · not automatically missed')+'</em></div><button type="button" data-v137-activity="plan" data-v137-id="'+safe(x.id)+'">Review →</button></article>').join('')+(unknown.length>12?'<button type="button" class="btn outline" data-v138-unverified-more aria-expanded="'+showAllUnverified+'">'+(showAllUnverified?'Show fewer':'Show all '+unknown.length+' plans')+'</button>':''):'<p class="v136-muted">No unverified past plans were reported.</p>';
+  list.innerHTML=!reportAvailable?'<p class="v136-muted">Commitment review is unavailable. '+safe(report?.error||'Your records have not changed.')+'</p>':unknown.length?(showAllUnverified?unknown:unknown.slice(0,12)).map(x=>'<article class="v136-review-row"><div><strong>'+safe(x.name||x.planName||'Unverified plan')+'</strong><small>'+safe(Number.isFinite(+x.startAt)?new Date(+x.startAt).toLocaleDateString():'Attendance not confirmed')+'</small><em>'+safe(x.reason==='partially-complete'?'Partially complete · amount unknown':x.reason==='link-needs-review'?'Plan / activity link needs review':x.reason==='duration-needs-review'?'Recorded duration needs review':'Unknown · not automatically missed')+'</em></div><button type="button" data-v137-activity="plan" data-v137-id="'+safe(x.id)+'">Review →</button></article>').join('')+(unknown.length>12?'<button type="button" class="btn outline" data-v138-unverified-more aria-expanded="'+showAllUnverified+'">'+(showAllUnverified?'Show fewer':'Show all '+unknown.length+' plans')+'</button>':''):'<p class="v136-muted">No unverified past plans were reported.</p>';
  }else{
   title.textContent='Check recorded durations';
   desc.textContent=hasDurationModel?'Active time is compared with the median of 3–20 earlier sessions with the same name in the previous 60 days. A difference of at least 15 minutes and twice or half the median is shown. Sessions over 24 hours are also shown.':'Duration review is unavailable. Your records have not changed.';

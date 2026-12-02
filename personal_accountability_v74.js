@@ -44,12 +44,25 @@ function distractionReport(workspace,at=Date.now(),days=28){
  const byDuration=[...groups.values()].sort((a,b)=>b.totalMs-a.totalMs||b.count-a.count);
  return {count:entries.length,totalMs:entries.reduce((a,b)=>a+b.ms,0),ranking,byDuration,mostFrequent:ranking[0]||null,mostTimeConsuming:byDuration[0]||null,peakHour:[...hours.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]??null,entries};
 }
+// A shortfall is evidence only when the original active segments are
+// complete, ordered after sorting, non-overlapping and within saved bounds.
+// Inspect copies; never rewrite or discard historical segments.
+function verifiedDuration(session,at){
+ if(!session||session.status!=='finished'||!Array.isArray(session.segments)||!session.segments.length||!Number.isFinite(at))return null;
+ const stamp=value=>{if(!(typeof value==='number'||typeof value==='string'&&value.trim()))return NaN;const n=Number(value);return Number.isFinite(n)?n:NaN};
+ const bound=value=>{if(value==null)return null;const n=stamp(value);return Number.isFinite(n)?n:typeof value==='string'?Date.parse(value):NaN};
+ const start=bound(session.startAt),end=bound(session.endAt);if(start!==null&&!Number.isFinite(start)||end!==null&&(!Number.isFinite(end)||end>at)||start!==null&&end!==null&&end<start)return null;
+ const rows=[];for(const segment of session.segments){if(!segment||typeof segment!=='object')return null;const a=stamp(segment.start),b=stamp(segment.end);if(!Number.isFinite(a)||!Number.isFinite(b)||b<a||b>at||start!==null&&a<start||end!==null&&b>end)return null;rows.push({a,b})}
+ rows.sort((x,y)=>x.a-y.a||x.b-y.b);let previous=-Infinity,total=0,positive=false;for(const row of rows){if(row.a<previous)return null;previous=Math.max(previous,row.b);total+=row.b-row.a;if(row.b>row.a)positive=true}
+ return positive&&Number.isFinite(total)?total:null;
+}
 function debtReport(workspace,at=Date.now(),days=7){
  const start=at-days*86400000,records=[],pending=[],manual=[];
  const stamp=value=>(typeof value==='number'||typeof value==='string'&&!!value.trim())&&Number.isFinite(Number(value))&&Number.isFinite(new Date(Number(value)).getTime())?Number(value):NaN;
  const plans=Array.isArray(workspace?.schedule)?workspace.schedule:[],ids=new Map();
  for(const p of plans){if(!p||p.id==null||!String(p.id).trim())continue;const id=String(p.id);ids.set(id,(ids.get(id)||0)+1)}
  const sessionMap=eligibleSessions(workspace?.sessions,at),analytics=root.LifeOSUnifiedAnalytics||(typeof module==='object'&&module.exports?require('./lifeos_unified_analytics.js'):null);
+ let links=null;try{if(typeof analytics?.planLinkIndex==='function')links=analytics.planLinkIndex(workspace)}catch(_){}
  for(const p of plans){
   if(!p||sample(p))continue;
   const planStart=stamp(p.startAt),planEnd=stamp(p.endAt),status=String(p.status||'').trim().toLowerCase();
@@ -57,16 +70,19 @@ function debtReport(workspace,at=Date.now(),days=7){
   if(typeof p.id!=='string'||!p.id.trim())return {confirmed:[],totalMs:0,unverified:[],confirmedCount:0,unverifiedCount:0,error:'A plan has no identifier or has an unsupported identifier. Export a recovery backup and review the record before making recovery decisions.'};
   if(ids.get(p.id)>1)return {confirmed:[],totalMs:0,unverified:[],confirmedCount:0,unverifiedCount:0,error:'Multiple plans share an identifier. Export a recovery backup and review the duplicate records before making recovery decisions.'};
   const planned=planEnd-planStart,linked=p.sessionId==null?null:sessionMap.get(String(p.sessionId));
-  const actual=linked?duration(linked,at):null;
+  let link=null;try{link=links?.inspect?.(p)}catch(_){}
+  if(!link||!['none','linked'].includes(link.status)||link.status==='linked'&&(!linked||link.session!==linked)||status==='skipped'&&link.status!=='none'){
+   pending.push({id:p.id,name:p.name||'Planned activity',reason:'link-needs-review'});continue;
+  }
   if(status==='skipped'){
    records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned,reason:'explicitly-skipped',plannedMs:planned,actualMs:0});continue;
   }
   // A deliberate routine confirmation is an outcome, not recorded duration.
   // Keep it separate from linked-timer evidence and from unverified plans.
-  if(!linked&&!p.sessionId&&(analytics?.routineConfirmationState?.(p,at)==='confirmed'||analytics?.commitmentConfirmationState?.(p,at)==='confirmed')){manual.push({id:p.id,name:p.name||'Planned activity',reason:'user-confirmed-no-tracked-time'});continue}
+  if(link.status==='none'&&!linked&&!p.sessionId&&(analytics?.routineConfirmationState?.(p,at)==='confirmed'||analytics?.commitmentConfirmationState?.(p,at)==='confirmed')){manual.push({id:p.id,name:p.name||'Planned activity',reason:'user-confirmed-no-tracked-time'});continue}
   if(linked){
-   if(linked.status==='finished'&&actual<planned)records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned-actual,reason:'tracked-shortfall',plannedMs:planned,actualMs:actual});
-   else if(linked.status!=='finished')pending.push({id:p.id,name:p.name||'Planned activity',reason:'still-tracking'});
+   if(linked.status!=='finished')pending.push({id:p.id,name:p.name||'Planned activity',reason:'still-tracking'});
+   else{const actual=verifiedDuration(linked,at);if(actual===null)pending.push({id:p.id,name:p.name||'Planned activity',reason:'duration-needs-review'});else if(actual<planned)records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned-actual,reason:'tracked-shortfall',plannedMs:planned,actualMs:actual})}
   }else pending.push({id:p.id,name:p.name||'Planned activity',reason:analytics?.commitmentConfirmationState?.(p,at)==='partial'?'partially-complete':'completion-unverified'});
  }
  return {confirmed:records,totalMs:records.reduce((a,b)=>a+b.outstandingMs,0),unverified:pending,manualConfirmed:manual,confirmedCount:records.length,unverifiedCount:pending.length,manualConfirmedCount:manual.length};

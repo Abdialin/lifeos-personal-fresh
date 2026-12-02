@@ -39,7 +39,7 @@ function open(id,trigger){
  sheet.hidden=false;document.body.classList.add('v140-open');
  const review=$('v136RecoveryDrawer');if(review)review.open=false;
  sync();
- const requested=trigger?.dataset.paRecoveryMode,control=$('lo75-action');
+ const requested=trigger?.hasAttribute('data-pa-recovery-suggestion')?'recover':trigger?.dataset.paRecoveryMode,control=$('lo75-action');
  if(control&&actions.some(([mode])=>mode===requested)){control.value=requested;control.dispatchEvent(new Event('change',{bubbles:true}));renderModes()}
  sheet.querySelector('[data-v140-close]')?.focus({preventScroll:true});
  return true;
