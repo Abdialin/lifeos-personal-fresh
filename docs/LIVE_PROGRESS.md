@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:46 UTC.
+- **Updated:** 2026-12-02 11:02 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions, with Plan · Overview discovery while Track CI runs.
 - **Phase:** Hosted Track verification passed; inspect existing Plan Overview evidence while waiting for the remaining Track workflows. Return to Track immediately when either result is available or on any failure.
+
+## Latest checkpoint — 11:02 UTC, 2 December
+
+- A synthetic regression reproduced a real exception: an explicitly invalid task completion value could be displayed as completed across Today and Plan. The uncommitted correction withholds uncertain totals, shows affected records for review, keeps the established legacy behavior that a missing field means open, and prevents a normal toggle from overwriting an invalid value. Its initial both-theme cross-section and existing task / Today regression batch passed. A reviewed correction flow has now been added to the task editor: it asks for an explicit choice, retains the prior values in an audit, does not invent a completion time, and uses the existing guarded checkpoint. Its failure / stale / reload tests are running. This affects previously passed Today evidence and needs fresh regression and CI before a current-revision claim; no real records were used or changed.
+- Plan Overview's daily workload disclosure and additional-deadlines handoff passed initial synthetic both-theme and mobile tests. More complete regression and hosted verification remain. Track `97610fd` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524) passed; [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930) remains running. Track Manual Browser stays Partial until that result. The prior **26/75** count applies to the respective earlier verified revisions; the current uncommitted changes have no new accepted gates.
+- **Recovery:** `/workspace/LifeOS_plan_overview_wip_20261202_1102.zip`, SHA-256 `738d53e53d04289d5adceec661d01e6d953212201eb50cbbffe39bc905cbb896`, archive-tested with current source, new tests, workflows and synthetic captures on base `450737c`.
+- **Exact next action:** collect the active reviewed-task recovery tests; correct failures without weakening safeguards. Rerun the affected Today, Plan task, Overview, navigation and disposable-server regressions on the final source, then review and commit the coherent batch. Monitor Track full CI and return to its result immediately. No personal data, existing Preview, signing or APK build is involved.
+- **Time:** approximately sixteen minutes foreground wall time since 10:46 including reproduction, cross-section safeguards, initial regressions and the in-progress correction workflow; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:46 UTC, 2 December
 
