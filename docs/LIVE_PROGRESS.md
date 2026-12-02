@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:37 UTC.
+- **Updated:** 2026-12-02 11:47 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
-- **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar reference discovery only while waiting.
-- **Phase:** Plan Overview CI after hosted verification. Inspect Calendar references and existing evidence only while those workflows run; return immediately on a result or failure.
+- **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar coherent correction batch while waiting.
+- **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 11:47 UTC, 2 December
+
+- While Overview CI runs, an uncommitted Calendar batch withholds planned totals / conflict counts when active saved plan times cannot be placed, preserves known blocks, and links to the existing Agenda review. It also excludes removed plan statuses consistently. Synthetic ordinary / routine, removed-record and unavailable-validator cases passed in both themes across Calendar ranges and reload.
+- Today now returns the Calendar to the actual current local time, including on daylight-saving days, without changing interval geometry or records. The first strengthened local test exposed the existing scheduled-prompt return button covering sticky day headings; the Calendar header now measures that prompt and remains below it. The revised both-theme 320 × 480 / 393 × 780 test passed, including prompt, header, navigation and geometry. [Dark](design/plan/current/v1-calendar-today-dark.png) · [light](design/plan/current/v1-calendar-today-light.png). The original failing test run remains recorded; this batch is not committed or hosted.
+- The broader Calendar / notification / Today / six-section / disposable-server regression batch is running. **Recovery archive:** `/workspace/LifeOS_plan_calendar_wip_20261202_1147.zip`, SHA-256 `c4c6d803752fc33a6a64245d31b3898a7b2b268ad55f1a952bbc7631cd38781b`, archive-tested on base `c415937`; it contains the current source, workflows, new tests and synthetic captures. Preserve unrelated untracked files.
+- **Exact next action:** collect and fix the regression batch without weakening assertions; return immediately on the corrected [Overview focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46872432686) or [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540618) result. Review Calendar source and final reference comparison before committing its batch and running fresh CI. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately ten minutes elapsed since 11:37 for the Calendar correction, local tests, notification-obstruction fix and regression setup; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:37 UTC, 2 December
 
