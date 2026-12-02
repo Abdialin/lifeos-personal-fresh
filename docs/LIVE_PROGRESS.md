@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:33 UTC.
+- **Updated:** 2026-12-02 18:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118), with fresh CI running.
 - **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview implementation while workflows run. Return to Improve on CI completion or failure.
 - **Phase:** Improve hosted synthetic verification passed; fresh CI running. Goals Overview batch is uncommitted and under regression.
+
+## Latest checkpoint — 18:45 UTC, 2 December
+
+- Improve's fresh [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074960) passed on `f9c0118`; [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074755) remains in progress. Hosted synthetic verification passed. Improve remains **2/3 development gates** and **41/75** overall on their respective revisions until full CI passes. Return immediately to any full-workflow failure.
+- The uncommitted Goals Overview batch is being developed only while Improve CI runs. Its compact header, weekly evidence summary and denser goal cards are under review. Invalid or infinite goal evidence and unknown lifecycle statuses withhold the aggregate; explicit paused / archived goals are not counted as active, and archived records remain visible in History. The actual editor, theme, settings and refresh remain connected. Full goal status / milestone / deadline functionality and final visual acceptance remain open.
+- The revised Goals test passed target / status / example / malformed evidence, accessible details, menu actions, refresh, editor, reload and narrow-screen spacing. The independent banner test initially reproduced the theme control overlapping a synthetic banner; positioning it relative to the app container fixed the failure and the same assertion passed at 320 / 393 pixels. A first narrow-spacing assertion also failed and was corrected. Prior target, reading / overnight / DST, six-section and disposable authenticated-server regressions passed before the latest positioning change; the final focused suite is currently running. No Goals gate or deployment is claimed.
+- Verified current WIP archive `/workspace/LifeOS_goals_overview_wip_20261202_1845.zip`, SHA-256 `53e8e349ac5e7b8e4c2735602e1773a1469467766cd8f347ab79ec2fb6c99009`, preserves the source / workflow patch and both new tests on base `e202b4e`. Current synthetic captures are being saved to `/workspace/lifeos-goals-overview-reviewed-captures-20261202-1845`; all previous captures and worktrees remain intact.
+- **Exact next action:** collect the final Goals regression results, inspect both-theme captures against the reference and review the source; fix any failure. Check Improve full CI and return to it before proceeding. Preserve production, original Preview, personal records, signing, recovery archives and untracked files; no APK or storage provisioning. No user intervention currently required.
 
 ## Latest checkpoint — 18:33 UTC, 2 December
 
