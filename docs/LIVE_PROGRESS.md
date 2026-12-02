@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:59 UTC.
+- **Updated:** 2026-12-02 21:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals Overview completion while fresh CI runs; the editor / recovery batch is committed, but hosted verification remains outstanding.
+- **Phase:** Goals Overview milestones implementation and safety regression while fresh CI runs; milestone work is uncommitted.
+
+## Latest checkpoint — 21:10 UTC, 2 December
+
+- A manually confirmed milestone manager and summary are **uncommitted**. Synthetic model and both-theme UI tests passed add, rename, complete / undo semantics, preserved drafts, confirmed deletion, stale view, failed checkpoint rollback, uncertain-save retry blocking, history and reload. The recovery test passed known-older, newer, divergent and unrecognized milestone histories while preserving goal rules and a separate backup-only activity. These are focused local results, not a full Goals gate. Milestones are manually marked; no activity or target is inferred or changed.
+- The first attempted light capture did not actually switch the theme; the test was strengthened to assert the theme. Corrected dark / light synthetic captures are local files under `/workspace/lifeos-goal-milestones-20261202-2107/` and in the WIP archive; they are not yet committed visual evidence. Deadlines, additional periods, broader milestone / history design, visual density and hosted verification remain open. Goals Overview remains 0/3 development gates.
+- WIP archive `/workspace/LifeOS_milestones_wip_20261202_2110.zip`, SHA-256 `a435e93e488d8a31e73ea6327ed47f8bfd397846f1472e4bebeab966638c9085`, contains the tracked patch, two new tests and corrected captures on `a582d60`. Preserve it and all other untracked files. Approximately eleven elapsed minutes since the last checkpoint includes testing / CI waits; active time was not measured separately. Disk free space is approximately 37 MiB.
+- `2ccf47b`'s formerly failing Track recovery step passed in its fresh [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46965491610); the overall focused and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46965491579) runs are still in progress. On `91b8723`, runtime, presentation and mobile visual passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247239) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247230) remain running. The separate synthetic Preview remains on `6ddd367`.
+- **Exact next action:** review the milestone UI / audit / restore paths; rerun the final focused and existing Goals / Today / recovery / authenticated regressions, capture and compare synthetic mobile evidence, and commit only a verified batch with fresh CI. Investigate any workflow failure immediately. When the prior focused / full CI passes, port only verified committed changes to the authorized free synthetic service and verify them there. No personal data, production, original Preview, paid resources, signing or APK changed; no user intervention is required.
 
 ## Latest checkpoint — 20:59 UTC, 2 December
 
