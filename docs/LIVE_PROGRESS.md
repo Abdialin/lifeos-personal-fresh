@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:59 UTC.
+- **Updated:** 2026-12-02 09:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`64ef3cd78419cd8441ca085f3ff804f9210f92be`](https://github.com/Abdialin/lifeos-personal-fresh/commit/64ef3cd78419cd8441ca085f3ff804f9210f92be), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
 - **Phase:** Complete the remaining History plan-time coverage while monitoring GitHub workflows.
+
+## Latest checkpoint — 09:10 UTC, 2 December
+
+- Explicit History tags `64ef3cd` passed [focused GitHub CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452125), runtime including disposable-server sync, presentation and mobile visual; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452028) remains running. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only `de7d471` with hosted tag checks passed; SQLite is disposable.
+- The uncommitted History plan-time overlap metric uses the existing raw-interval engine to compare selected History records with the union of elapsed current saved plans. It excludes canceled / skipped / future intervals and marked examples, keeps active-days information, and explicitly says overlap does not prove completion and unrecorded time is unknown. Local synthetic checks passed overlapping sessions / plans, filters, overnight and repeated-hour pauses, invalid evidence, data unchanged, automatic updates and truthful sub-percent boundaries in both themes. Broader History, category and navigation regressions are running; authenticated-server and CI verification remain open. History Function / Browser remain Partial; **22/75 development gates**.
+- **Recovery:** `/workspace/LifeOS_history_plan_overlap_wip_20261202_0910.zip`, SHA-256 `8f33e9a41746f5ddb0683b212af6c899d080c9550c92d6c7eff39cd7d13a9c1c`, passed archive verification and preserves the current metric source, workflow changes, test and synthetic captures on base `e7c8ae3`. About 81 MiB disk space remains; prior worktrees and archives are untouched.
+- **Exact next action:** collect the active regressions, run the authenticated disposable-server test, review the plan-overlap calculation and reference comparison, then commit the coherent batch and monitor fresh CI. Port and hosted-verify only the separate synthetic service. Investigate any existing workflow failure immediately. No personal data, existing Preview, signing or APK build is involved.
+- **Time:** approximately 11 minutes foreground wall time since 08:59 including implementation, expanded synthetic tests and CI monitoring; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:59 UTC, 2 December
 

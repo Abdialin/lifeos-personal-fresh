@@ -32,6 +32,8 @@ Direct comparison: the reference History has period controls, four summary tiles
 
 ## Functional completeness — Partial
 
+At 09:10 UTC the uncommitted plan-time overlap metric passes local synthetic edge-case tests; broader regressions and a disposable authenticated-server check are running. It uses unique raw intervals and current saved plans, retains active days and does not claim attendance or completion. Function remains Partial until the batch is reviewed and verified.
+
 Hosted synthetic tag save, filtering and reload also passed on demo-only `de7d471` with unchanged server state and no API writes; [evidence](SYNTHETIC_HOSTED_VERIFICATION.md). Fresh full GitHub verification remains pending.
 
 - [x] Explicit activity tags and tag filtering are implemented with the existing revision-checked activity save. Synthetic browser checks cover case-insensitive matching, invalid lists, unknown saved formats, stale/failed/recovery states, no unrelated record changes, category edits, mobile touch and reload. An authenticated disposable SQLite test confirmed sync to the temporary server and reload. [Details dark](../../design/track/current/v1-history-tags-detail-dark.png) / [light](../../design/track/current/v1-history-tags-detail-light.png); [filtered History dark](../../design/track/current/v1-history-tags-filter-dark.png) / [light](../../design/track/current/v1-history-tags-filter-light.png). No labels are inferred. Fresh CI and hosted verification remain open.

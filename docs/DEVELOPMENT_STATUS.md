@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 08:59 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 09:10 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+History tags `64ef3cd` passed [focused GitHub CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452125) and hosted synthetic verification; full CI remains running. A read-only plan-time overlap metric passes initial local interval and data-integrity checks but is uncommitted and under broader regression testing. History Function / Browser remain Partial; **22/75 development gates**. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for recovery and next action.
 
 The History chart correction `748d4e3` passed [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) GitHub CI as well as hosted synthetic verification. A new plan-time-overlap test intentionally fails until that missing History metric is implemented. Tags are deployed only to the synthetic service; their focused/full CI is still running. History Function / Browser remain Partial.
 
