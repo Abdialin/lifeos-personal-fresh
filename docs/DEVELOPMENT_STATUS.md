@@ -96,7 +96,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Track · History, review and details | Implemented and browser-verified | ✓ / ✓ / ✓ | 100% | [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md): `b0fdc03` CI and hosted synthetic checks passed; native and user acceptance remain separate. |
 | Track · Manual entry and distractions | Implemented and browser-verified on `97610fd` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md): focused / full CI and hosted synthetic verification passed; native and user acceptance remain separate. |
 | Plan · Overview | Visual and function passed locally; browser verification in progress | ✓ / ✓ / P | 67% | [Checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md): fresh CI and hosted synthetic verification remain open; native and user acceptance are separate. |
-| Plan · Calendar | P | P / P / P | 0% | Reference/mobile checks, recurrence editing and clock-change interactions. |
+| Plan · Calendar | Partial; unplaced-time and current-time corrections locally tested | P / P / P | 0% | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): direct editing / rescheduling, final reference checks, CI and hosted verification remain open. |
 | Plan · Tasks | P | P / P / P | 0% | Repeating tasks, safe identifier review, full CRUD and visual checks. |
 | Plan · Compare | P | P / P / P | 0% | Evidence-backed 7/14/30-day comparisons and historical ideal limitations. |
 | Plan · Improve | P | P / P / P | 0% | Approval/recovery flows, partial outcomes and evidence-backed recommendations. |

@@ -16,6 +16,8 @@ The original images below were supplied by the user on 26 November 2026; their v
 | Compare | ![Compare reference](reference/04_Plan_Compare.png) | ![Compare delivered](current/compare.png) | ![Compare light](current/compare-light.png) |
 | Improve | ![Improve reference](reference/05_Plan_Improve.png) | ![Improve delivered](current/improve.png) | ![Improve light](current/improve-light.png) |
 
+Calendar’s local correction shows an [unplaceable-plan warning](current/v1-calendar-unplaced-dark.png) ([light](current/v1-calendar-unplaced-light.png)) and uses Today to reach the current time while keeping scheduled prompts and day headings separate ([dark](current/v1-calendar-today-dark.png), [light](current/v1-calendar-today-light.png)). This exceptional warning is not shown in the illustrative reference. Direct plan editing / rescheduling remains open; the Calendar subsection is not accepted.
+
 The shared Plan header, five tabs, navy cards and mint selection follow the existing Overview. The Calendar week view uses horizontally scrollable day columns at narrow widths so text and controls remain usable; it displays the full local day, so more vertical scrolling is needed than in the illustrative cropped reference. Very short blocks also appear in an expandable list. On a clock-change day, geometry uses the actual day length and an adjacent time scale appears if the shared scale differs. Repeated times are marked a/b, while activity details include the applicable UTC offset.
 
 The day headings now remain visible during vertical map scrolling and track the timeline during horizontal swipes in browser tests. The captures below show the scrolled state with synthetic overlapping and short records. Native Android safe areas and scrolling are still unverified.

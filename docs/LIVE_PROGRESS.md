@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:54 UTC.
+- **Updated:** 2026-12-02 11:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar coherent correction batch while waiting.
 - **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 11:57 UTC, 2 December
+
+- The Calendar data-warning / current-time batch passed its full local regression and is included with this checkpoint. It preserves existing records and adds no automatic rescheduling; current CI and hosted verification remain open. A synthetic user-path probe confirmed that its existing details sheet leads to a legacy list with Start / Skip / Delete but no direct edit or reschedule. Calendar’s functional gate remains Partial until a safe, explicitly approved path is implemented and verified.
+- The [Overview replacement full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46875801024) is running on unchanged application code with the corrected disclosure test; its earlier failed run remains recorded. Return immediately on a result or failure. The current Calendar batch is being committed with CI skipped to avoid running a redundant full suite before the direct-editor work; run fresh relevant CI on the completed Calendar batch.
+- **Exact next action:** implement and test a direct Calendar plan-edit / reschedule workflow using the existing guarded workspace checkpoint, explicit user consent, stale / duplicate / linked-record checks and preserved original records. Inspect existing audit / recovery behavior before enabling writes. Continue monitoring Overview CI. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately three minutes elapsed since 11:54 for the synthetic edit-path probe, source review and checkpoint; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:54 UTC, 2 December
 

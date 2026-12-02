@@ -118,6 +118,8 @@ jobs:
       - run: node tests/plan-overview-model.cjs
       - run: PLAN_OVERVIEW_EVIDENCE_CAPTURE=1 node tests/plan-overview-evidence-access.cjs
       - run: PLAN_HIGH_VOLUME_CAPTURE=1 node tests/plan-overview-high-volume.cjs
+      - run: PLAN_CALENDAR_UNPLACED_CAPTURE=1 node tests/plan-calendar-unplaced.cjs
+      - run: PLAN_CALENDAR_TODAY_CAPTURE=1 node tests/plan-calendar-today.cjs
       - run: TASK_UNKNOWN_CAPTURE=1 node tests/task-completion-unknown.cjs
       - run: TASK_REPAIR_CAPTURE=1 node tests/task-completion-repair.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
