@@ -15,6 +15,7 @@ Updated 2026-12-02 01:49 UTC. All three development gates are Passed under the u
 - [x] Improve actions are evidence-gated: examples or ambiguous links are excluded; a missing recording does not establish a missed commitment; recorded Fitness comparison, duration patterns and tomorrow's tasks are described with their limitations. No schedule or activity changes automatically.
 - [x] Daily Summary compares only eligible recorded days, displays uncertainty, and offers explicit share and aggregate-only export. Native sharing remains separately unverified.
 - [x] **Review & Close Day:** the user selected a reversible day-reviewed marker. Mark and undo append review events through the existing guarded checkpoint and sync journal without finishing timers, changing activity records or locking the day. Divergent or malformed review histories are retained and the marker is withheld for recovery review; no history is silently selected or deleted.
+- [x] A saved review marker also counts as existing data when deciding whether the Preview can offer or add synthetic sample records.
 
 ## Integration and browser verification — Passed locally
 

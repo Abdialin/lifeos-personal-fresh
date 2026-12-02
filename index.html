@@ -1532,7 +1532,7 @@ const lifeosPreviewSampleRows=[['Sleep',0,.40,'Sleep'],['Prayer',.45,.52,'Prayer
 // Never offer or add example records to such a workspace.
 window.lifeosTodayPreviewCanSeed=function(){
  if(location.hostname!=='lifeos-today-aplus-preview.onrender.com'||window.lifeosRecoveryBlocked)return false;
- const collections=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines'];
+ const collections=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1'];
  if(collections.some(key=>data[key]!==undefined&&(!Array.isArray(data[key])||data[key].length)))return false;
  const settings=data.nutritionSettings;if(settings!==undefined&&(!settings||typeof settings!=='object'||Array.isArray(settings)||Object.keys(settings).length))return false;
  return data.bodyGoal==null;
