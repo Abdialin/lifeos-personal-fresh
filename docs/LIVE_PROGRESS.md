@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:47 UTC.
+- **Updated:** 2026-12-02 12:52 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`4e84834`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4e84834a69ab0e69263e47a43e205bab13822da7); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar CI / hosted verification complete for the deployed batch; compact-week local visual correction under test.
+- **Phase:** compact-week CI and synthetic deployment / hosted verification.
+
+## Latest checkpoint — 12:52 UTC, 2 December
+
+- Compact Calendar `4e84834` is committed and pushed. [Focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884845289), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844938) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884845040) CI are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844957) passed. The earlier `d160a22` focused font failure remains recorded; its full workflow is still running. Calendar Visual passed locally, Function / Browser remain Partial.
+- The separate synthetic branch port [`d15f1bb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d15f1bb57ea627d8755051cdba089dd1ce1ced1a) passed isolation, compact / four-font / narrow scroll / DST / add-edit / editor and disposable authenticated-server regressions. The free manual-deploy service was rechecked and deployment `dep-dc819115efls73a1etv0` is **building**; the previously verified `c8ddce6` deployment remains the last live version. No original Preview or database was modified.
+- **Exact next action:** monitor that deploy to a terminal state, then run `/workspace/lifeos-hosted-calendar-compact-check-20261202.cjs` and the hosted editor check using only synthetic records with API writes blocked. Record hosted evidence and CI results. Continue Calendar’s reviewed functional gaps; preserve personal data, Android signing and APK state.
 
 ## Latest checkpoint — 12:47 UTC, 2 December
 
