@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:07 UTC.
+- **Updated:** 2026-12-02 15:17 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1a14194`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1a1419484d97f97f8d4dc22614f2de66d7cb0180); its CI is running.
-- **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
+- **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual gate passed locally; correct task reminders and finish functional / browser verification.
+
+## Latest checkpoint — 15:17 UTC, 2 December
+
+- Task reminder changes are **uncommitted and not deployed**. Focused tests demonstrated the original disabled-reminder / timestamp-precision defect and then passed against the correction, including planned notifications. Disabling an unavailable untimed reminder also exposed a real Delete re-enable regression after cancellation; it has been corrected and the existing editor / reminder / notification suite is being rerun. No new gate is claimed.
+- Recovery archive: `/workspace/LifeOS_task_reminder_wip_20261202_151644.zip`, SHA-256 `2732c9833296b19e7250b9ceb52d7ab517a37a786ae7ecd1b98794a123576981`, verified on base `d8b6752ea0280465eb228bea99d8623f7a2314c3`; includes only the reminder source patch and its two new tests. Preserve unrelated untracked files.
+- Synthetic demo `777b762` is **held**, since it contains the discovered reminder defect. The live free synthetic service remains on hosted-verified Calendar demo `2cb387b`. The `1a14194` runtime, mobile visual and presentation workflows passed; its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583496) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583408) workflows are running. The earlier Tasks `1278e55` full workflow passed.
+- **Exact next action:** collect `/workspace/LifeOS_task_reminder_regression_retry_20261202.log`, fix any failure, run affected authenticated / static checks, add the two reminder tests to CI and commit only the verified batch. Port and deploy the corrected consolidated Tasks work to the isolated free synthetic service only after safety checks. No original Preview, production, personal data, signing or APK changes.
 
 ## Latest checkpoint — 15:07 UTC, 2 December
 
