@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:57 UTC.
+- **Updated:** 2026-12-02 18:11 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e1e4523`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e1e4523) (visual batch, CI intentionally deferred); CI for `78ebec5` is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve evidence-backed recovery suggestion under focused regression; visual gate passed locally.
+- **Phase:** Improve recommendation and evidence-integrity regression; visual gate passed locally.
+
+## Latest checkpoint — 18:11 UTC, 2 December
+
+- The current Improve batch is **uncommitted and not deployed**. A synthetic regression exposed a skipped plan linked to a recording being counted as a confirmed shortfall. The draft now keeps contradictory, ambiguous or unavailable links and invalid overlapping activity segments as reviewable unknowns; no original records are rewritten. The revised both-theme UI and model checks pass. The first UI fixture saved malformed overlapping segments and the existing recovery validator correctly refused to load it; the revised test simulates that state only in memory, restores the read-only getter and confirms the saved workspace is unchanged.
+- Evidence-backed recovery suggestions, explicit approval, current conflict rechecks, stale proposal refresh and preservation of a running timer passed the updated both-theme recommendation test. The existing Improve evidence browser regression also passed after the safety change; affected regressions remain in progress. Do not yet pass the functional or browser gates. Improve visual is passed locally; **40/75 development gates** pass on their respective revisions. Native Android and user acceptance remain separate.
+- Current work is preserved in `/workspace/LifeOS_improve_work_in_progress_20261202_1809.zip`, SHA-256 `d0f8a656069aea69f3041f279442363df1c985226939f889edf26fea74332ed6`, including tracked patch, new tests and synthetic captures on base `9d906bd0a66db8a0a2c232372b4aa605d6c75202`. The earlier screenshot-overwrite incident and recovery archive remain documented below. Disk free space is approximately 90 MiB; do not delete existing work.
+- The [full browser workflow for `78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407521) is still in progress with no failure reported; focused / runtime / mobile / presentation passed. The synthetic service remains on `195ffd7`; its SQLite data is disposable. No original Preview, production or personal records were changed.
+- **Exact next action:** collect the affected partial / recovery / Plan and authenticated regressions, inspect the earlier full CI result, review the safety logic, then commit the verified batch and run fresh CI. Port and deploy only to the authorized free synthetic service after its isolated tests pass. If interrupted, preserve the WIP archive and report `paused` before ending; no user intervention is currently required.
 
 ## Latest checkpoint — 17:57 UTC, 2 December
 
