@@ -117,7 +117,7 @@ jobs:
       - run: TODAY_QUICK_CAPTURE=1 node tests/today-overview-quick-layout.cjs
       - run: node tests/today-overview-shortcuts.cjs
       - run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
-      - run: TODAY_FIRST_VIEW_CAPTURE=1 node tests/today-overview-first-view.cjs
+      - run: TODAY_FIRST_VIEW_CAPTURE=1 TODAY_OVERVIEW_REFERENCE_BATCH_CAPTURE=1 node tests/today-overview-first-view.cjs
       - run: node tests/private-notes-safety.cjs
       - run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
@@ -253,6 +253,8 @@ jobs:
           name: today-a-plus-mobile-screenshots
           path: |
             docs/design/today/current/v1-overview-first-view-*.png
+            docs/design/today/current/v1-overview-reference-batch-*.png
+            docs/design/today/current/v1-comparison-overview-reference-batch.png
             docs/design/today/current/v1-overview-narrow-*.png
             docs/design/today/current/v1-comparison-overview-narrow-*.png
             docs/design/today/current/v1-overview-shortcuts-320-*.png

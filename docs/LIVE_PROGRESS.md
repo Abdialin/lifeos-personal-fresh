@@ -1,11 +1,11 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 00:19 UTC.
+- **Updated:** 2026-12-02 00:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest published application revision [`42f83d85b65e82a71db569d5d7b3661f48856fb2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/42f83d85b65e82a71db569d5d7b3661f48856fb2); later checkpoints are documentation-only. The Overview visual changes are uncommitted.
 - **Current section / subsection:** Today · Overview; the preceding limited Agenda plan-time recovery batch is committed.
-- **Phase:** reference comparison and implementation. The Agenda application batch passed its named local checks and was pushed to the verification branch; GitHub CI and deployment are separate.
+- **Phase:** source review and publication for the Overview visual batch. The Agenda application batch was pushed to the verification branch; GitHub CI and deployment are separate.
 
 ## Completed since previous update
 
@@ -18,7 +18,7 @@
 
 The local implementation groups the four existing, factual Life areas rows in an inset panel, adds a compact date treatment and keeps the full Overview title visible on narrower phones. The reference's overall balance percentage is not shown because no authoritative overall target exists; the header still lacks the reference's date navigation and the first-view proportions and icons are not a complete match. The supplied reference has a different aspect ratio. A synthetic [reference / before / dark / light comparison](design/today/current/v1-comparison-overview-reference-batch.png) is being reviewed locally and will be published only with the verified batch.
 
-The first layout attempt failed a wider-font first-view check because its date wrapped; a later attempt with extra row padding failed the unchanged navigation-clearance assertion. The adjustments were corrected rather than weakening the tests. The existing header, Overview functional, progress and short-duration tests passed locally; the first-view, life-area and recovery-related tests passed after removing that padding. A final run is in progress to recapture 320-pixel and short-height screenshots and check icon contrast against the actual new inset background. The visual gate remains Partial.
+The first layout attempt failed a wider-font first-view check because its date wrapped; a later attempt with extra row padding failed the unchanged navigation-clearance assertion. A strengthened test also found insufficient light-theme icon contrast against the actual inset background. These were corrected without weakening assertions. First-view, life-area contrast, header, Overview functional, progress, short-duration, routine-log safety and habit-validator checks passed locally; 320-pixel and short-height captures were inspected. The visual gate remains Partial.
 
 ## Next coherent acceptance target: Today Overview visual gate
 
@@ -39,7 +39,7 @@ The existing Render Preview was not redeployed: its SQLite storage is ephemeral 
 
 ## Execution time and estimate baseline
 
-This execution began approximately **2026-12-01 23:30 UTC**; at this update about **49 minutes (0.82 hours) of foreground wall time** have elapsed with no recorded pause, including local browser/tool waits. This is not measured CPU or uninterrupted productive time. Disposable preview setup and local verification took roughly 6 foreground minutes. The Agenda batch has produced one locally tested correction and **zero new full Today gates**. Prior commits between 21:29 and 23:08 spanned 99 elapsed minutes, with four application commits and zero additional Today gates; their active time was not recorded. Neither observation supports a reliable gate-completion forecast.
+This execution began approximately **2026-12-01 23:30 UTC**; at this update about **52 minutes (0.87 hours) of foreground wall time** have elapsed with no recorded pause, including local browser/tool waits. This is not measured CPU or uninterrupted productive time. Disposable preview setup and local verification took roughly 6 foreground minutes. The Agenda batch and roughly 13 foreground minutes of the current Overview batch have produced locally tested corrections and **zero new full Today gates**; the Overview interval includes browser/test waits. Prior commits between 21:29 and 23:08 spanned 99 elapsed minutes, with four application commits and zero additional Today gates; their active time was not recorded. Neither observation supports a reliable gate-completion forecast.
 
 | Scope | Estimated active Codex execution remaining |
 | --- | --- |
@@ -63,6 +63,6 @@ CI waits are separate; the `862dee2` full browser workflow has already run for o
 
 - **User intervention:** none required for the next local implementation batch. The portal link may require the owner's connected Cloud session; owner access has not been verified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** finish the active Overview screenshot/contrast tests, inspect the 320-pixel and short-height captures, record any remaining reference differences, then review and commit the batch only if its checks pass. Monitor the new `42f83d8` GitHub workflows. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
-- **Uncommitted Overview files:** `index.html`, `tests/today-overview-first-view.cjs`, `tests/today-overview-life-areas.cjs`, `tests/today-compact-preview-indicator.cjs` and new synthetic captures under `docs/design/today/current/v1-*overview*reference-batch*`. Preserve them and check the active test before retrying.
+- **Exact next action:** review and commit the locally tested Overview visual batch on the verification branch, monitor its and `42f83d8` GitHub workflows, then continue the remaining Overview reference differences listed above. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Uncommitted Overview files:** `index.html`, `tests/today-overview-first-view.cjs`, `tests/today-overview-life-areas.cjs`, `tests/today-compact-preview-indicator.cjs`, the two Today workflow artifact configurations, and new synthetic captures under `docs/design/today/current/v1-*overview*reference-batch*`. Preserve them and check the active test before retrying.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.

@@ -1,5 +1,7 @@
 # V1 subsection acceptance matrix
 
+The latest synthetic [Overview reference comparison](../../design/today/current/v1-comparison-overview-reference-batch.png) groups the existing Life areas facts within an inset and keeps the complete Overview title visible at 320 browser pixels. Both themes, font fallbacks, inset contrast, narrow and short viewports, and existing Overview flows have selected local regression coverage. The reference's date navigation and balance score are not reproduced; no overall score is invented, and header, proportions and some icon differences remain. Overview Visual stays Partial; Today remains 7/15 development gates.
+
 Agenda has a local, explicitly confirmed correction for a limited class of unplaced ordinary plan times. Synthetic browser coverage includes preservation and recovery checks; linked, recurring and ambiguous records remain recovery-only. The supplied references do not depict this exceptional state. This is selected functional evidence, not a passed Agenda gate: Today remains 7/15 development gates.
 
 The full GitHub browser workflow on `d0a5754` failed the Agenda routine-approval test after an intentionally uncertain write and reload. A local reproduction confirmed that the newer divergent-copy guard correctly blocked the test's attempted second approval. The test now separately verifies byte-preserving refusal and the independent post-write verification failure; both passed locally. The failed GitHub run remains a failure, new workflow verification is required, and Agenda's gates remain Partial.
