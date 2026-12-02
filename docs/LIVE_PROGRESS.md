@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:45 UTC.
+- **Updated:** 2026-12-02 02:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities, while the Today full-workflow retry runs. Timeline Browser remains Partial and the original timeout remains unexplained.
 - **Phase:** Review and strengthen the preserved Track Switch batch while monitoring Today CI; return to Today on a new failure.
+
+## Latest checkpoint — 02:57 UTC, 2 December
+
+- Track active details had a frozen clock; a focused test reproduced it. The uncommitted fix updates the displayed clock in place, preserves focus, refuses stale controls after the source activity changes, presents category and saved notes, and shows planned-duration progress only for an unambiguous existing active plan. Synthetic tests pass for live and paused clocks, progress beyond plan, absent or duplicate links, both themes, short viewports and record preservation. The design still uses the existing compact sheet rather than the reference's scenic full-screen artwork; this difference must be recorded in the visual assessment. The updated screenshots exist locally and are not yet published.
+- The running consolidated local batch has passed planned-duration and active-detail tests; Switch plus live editing is finishing. Earlier relevant Track, Today, recovery, planned-start and navigation checks passed, but do not treat them as rerun after unrelated later edits unless applicable. New tests and screenshots remain in the working tree for a future coherent source commit; they are not deployed.
+- Latest **WIP archive** `/workspace/LifeOS_track_live_wip_20261202_0257.zip`, based on `186dd32`, SHA-256 `f71dc8d4e3e92a59877562e33532d5ad475655eb309aff5b6c3ff2292ba112fc`, contains modified source, workflows, five tests and synthetic captures. It is uncommitted and not a release. Keep all previous archives and both worktrees.
+- Today [full retry](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) has passed the previously failing Timeline step and continues; its first attempt failed, and the intermittent cause remains unknown. The earlier `143d0ef` full run passed. Timeline Browser remains Partial pending current-head full assessment. The synthetic Preview still runs `9bdb994`; Track WIP has not been deployed.
+- **Exact next action:** collect the switch/edit result, review all Track changes and screenshots, run relevant final regressions including real planned-start and notification paths, update subsection criteria honestly, then commit and push one coherent code batch. Monitor the Today full retry and return if it fails. No user action is needed.
 
 ## Latest checkpoint — 02:45 UTC, 2 December
 
