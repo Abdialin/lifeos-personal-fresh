@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:29 UTC.
+- **Updated:** 2026-12-02 10:33 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions.
 - **Phase:** Review and publish the locally verified Manual / distractions batch; monitor CI and verify on the separate synthetic Preview.
+
+## Latest checkpoint — 10:33 UTC, 2 December
+
+- Demo-only [`939a3da3752aa6ff7f6cc64034da13d7eeb2864f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/939a3da3752aa6ff7f6cc64034da13d7eeb2864f) is pushed; the existing free service's deployment `dep-dc7v7klg1s2s73887id0` is **building**, not yet verified or live. It ports application `97610fd` and retains the demo isolation. The service is in `LifeOS Synthetic Testing`, free, and auto-deploy remains off. The earlier `62f39d4` version remains the last verified hosted revision.
+- Synthetic-port isolation, manual, gap, safety, distraction and disposable authenticated-server tests passed. The first authenticated port run failed because automatic demo sample records made the deliberately empty-device adoption fixture ineligible; the test-only port now disables seeding just for that fixture, while the independent isolation test verifies normal seeding. The first static-route check also failed because it recognized only the server's allowlist and not its explicit demo bootstrap route. The corrected demo-only check recognizes both, and an actual HTTP test verifies the bootstrap response; static and isolation tests passed. Both failures remain documented; no recovery or application safeguard was removed.
+- **Exact next action:** poll this specific deployment to live or failure, then run the prepared authenticated hosted Multiple-mode test with synthetic browser records and no server writes. Monitor application `97610fd` focused / full CI and diagnose any failure. Keep Manual Browser Partial until both workflows and hosted checks pass. No personal records, existing Preview, signing or APK build is involved.
+- **Time:** approximately four minutes foreground wall time since 10:29 including demo fixture diagnosis, local verification, demo commit and deployment trigger; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:29 UTC, 2 December
 
