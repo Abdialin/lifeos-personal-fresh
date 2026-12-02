@@ -13,6 +13,7 @@ const e=(tag,cls,textValue)=>{
 };
 const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyTag:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
 let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,selectedPlanRepair=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,planRepairDraftBaseline=null,routineDraftBaseline=null,routineEditing=null,routineShowAll=false,dialogVersion=0,transitionPending=false;
+let manualMode='single',manualBatch=[],manualBatchBaseline=null,manualBatchPending=false;
 const finishPending=new Map();
 const localInput=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,23)};
 function htmlEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -587,6 +588,7 @@ function activityCategories(current){
  if(current&&!categories.includes(current))categories.push(current);
  return categories;
 }
+window.lifeosTrackActivityCategories=()=>activityCategories();
 function liveMarkup(today){
  const rows=activeSessions(),first=rows[0],others=rows.slice(1);
  const metrics=today?.metrics||{},firstLive=today?.active?.find(x=>String(x.id)===String(first?.id));
@@ -1284,6 +1286,7 @@ function updateActiveActivityScreen(){
 }
 function openDialog(title,subtitle,content){
  restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
+ manualMode='single';manualBatch=[];manualBatchBaseline=null;manualBatchPending=false;
  delete dialog._caActivityRevision;delete dialog._caRecordRevision;
  delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialog.querySelector('.ca-today-header-history')?.remove();
@@ -1306,6 +1309,7 @@ function openDialog(title,subtitle,content){
 }
 function closeDialog(){
  selectedGap=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;
+ manualMode='single';manualBatch=[];manualBatchBaseline=null;manualBatchPending=false;
  restoreTodayModalNavigation();gapDraftBaseline=null;dialogVersion++;
  if(!dialog)return;dialog.hidden=true;document.body.classList.remove('lo-ca-modal-open');
  dialog.querySelector('.ca-today-header-history')?.remove();
@@ -1342,6 +1346,7 @@ function gapDraft(){return JSON.stringify(['caPastName','caPastStart','caPastEnd
 function planRepairDraft(){return JSON.stringify(['caPlanRepairStart','caPlanRepairEnd'].map(id=>$(id)?.value??null))}
 function todayDraftDirty(){
  if(!dialog||dialog.hidden)return false;
+ if(dialog.dataset.caContext==='track-past'&&manualMode==='multiple')return manualBatch.length>0||(manualBatchBaseline!==null&&gapDraft()!==manualBatchBaseline);
  if(dialog.dataset.caContext==='gap'&&gapDraftBaseline!==null&&$('caPastName'))return gapDraft()!==gapDraftBaseline;
  if(dialog.dataset.caContext==='details'&&selectedMove&&moveDraftBaseline!==null&&$('caMoveStart'))return moveDraft()!==moveDraftBaseline;
  if(dialog.dataset.caContext==='details'&&selectedPlanRepair&&planRepairDraftBaseline!==null&&$('caPlanRepairStart'))return planRepairDraft()!==planRepairDraftBaseline;
@@ -1361,7 +1366,25 @@ function requestTodayTransition(action){
  Promise.resolve().then(()=>confirm()).then(allowed=>{if(version!==dialogVersion||dialog.hidden)return;if(allowed)action();else if(focus?.isConnected)focus.focus({preventScroll:true})}).catch(()=>{if(version===dialogVersion&&!dialog.hidden){let message=$('caTransitionError');if(!message){message=e('p','ca-inline-error');message.id='caTransitionError';message.setAttribute('role','alert');dialogBody.append(message)}message.textContent='Could not open confirmation. Your entry is still here.'}}).finally(()=>{transitionPending=false});
 }
 function closeTodaySheetSafely(){
- if(dialog&&['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard')requestTodayTransition(()=>closeDialog());else closeDialog();
+ if(dialog&&((['details','gap'].includes(dialog.dataset.caContext)&&document.body.dataset.lifeosView==='dashboard')||(dialog.dataset.caContext==='track-past'&&manualMode==='multiple')))requestTodayTransition(()=>closeDialog());else closeDialog();
+}
+function manualBatchStamp(value){return new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:value%60000?'medium':'short'})+' '+gapOffsetLabel(value)}
+function renderManualBatch(){
+ const list=$('caManualList'),queue=$('caManualQueue'),single=dialogBody.querySelector('[data-ca-save-past]');if(!list||!queue||!single)return;
+ queue.hidden=manualMode!=='multiple';single.hidden=manualMode==='multiple';
+ dialogBody.querySelectorAll('[data-ca-manual-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.caManualMode===manualMode)));
+ list.innerHTML=manualBatch.length?manualBatch.map((item,i)=>'<li><div><strong>'+htmlEscape(item.name)+'</strong><small>'+htmlEscape(manualBatchStamp(item.startAt)+' – '+manualBatchStamp(item.endAt))+'</small><small>'+htmlEscape(item.category||'Automatic / review')+'</small></div><button type="button" data-ca-manual-remove="'+i+'" aria-label="Remove '+htmlEscape(item.name)+' from drafts">Remove</button></li>').join(''):'<li class="ca-manual-empty">No activities added yet.</li>';
+ const review=dialogBody.querySelector('[data-ca-manual-review]');review.textContent='Review and save '+manualBatch.length+(manualBatch.length===1?' activity':' activities');review.disabled=!manualBatch.length||manualBatchPending||!!window.lifeosTrackingCheckpointUnverified;
+}
+function clearManualBatchFields(){
+ for(const id of ['caPastName','caPastStart','caPastEnd','caPastNotes','caPastCategory']){const input=$(id);if(!input)continue;input.value='';delete input.dataset.gapEdited;delete input.dataset.gapInitial;delete input.dataset.gapExact}
+ $('caGapStartOccurrenceWrap')?.remove();$('caGapEndOccurrenceWrap')?.remove();if($('caPastError'))$('caPastError').textContent='';updateManualPastDuration();manualBatchBaseline=gapDraft();
+}
+function manualBatchRecovery(button){
+ if($('caPastRecoveryExport'))return;
+ const recovery=e('button','ca-sheet-secondary','Export recovery bundle'),status=e('p','ca-editor-footnote');recovery.type='button';recovery.id='caPastRecoveryExport';status.id='caPastRecoveryStatus';status.setAttribute('role','status');
+ recovery.addEventListener('click',async()=>{recovery.disabled=true;status.textContent='Requesting recovery export. Verify that the file is saved.';try{status.textContent=typeof window.lifeosRequestRecoveryExport==='function'?await window.lifeosRequestRecoveryExport():'Recovery export is unavailable here. Keep the existing app data and use Settings recovery tools.'}catch(_){status.textContent='Recovery export could not be confirmed. Keep the existing app data.'}finally{if(recovery.isConnected)recovery.disabled=false}});
+ button.before(recovery,status);recovery.focus({preventScroll:true});
 }
 window.lifeosTrackOpenUnplacedPlan=function(id,expected){
  let reviewed;try{reviewed=window.lifeosTodayUnplacedPlanReview?.(id,expected)}catch(_){}
@@ -1438,6 +1461,7 @@ window.lifeosTrackOpenGap=function(gap){
  if(!dialog||!window.lifeosTodayAPlusGapValid?.(gap,gap.a,gap.b))return false;
  sheet('past');selectedGap={a:gap.a,b:gap.b};
  $('caPastDuration')?.remove();
+ $('caManualModes')?.remove();$('caManualQueue')?.remove();
  const manualEndHead=dialogBody.querySelector('.ca-past-end-head'),manualEndLabel=manualEndHead?.querySelector('label');
  if(manualEndHead&&manualEndLabel)manualEndHead.replaceWith(manualEndLabel);
  $('caPastPrecisionStatus')?.remove();
@@ -1725,7 +1749,8 @@ function sheet(type,id,dayKey){
  if(type==='past'){
   selectedGap=null;
   openDialog('Log a past activity','Record an activity that already happened.',
-   '<label class="ca-form-label" for="caPastName">Activity name</label><input id="caPastName" maxlength="80" class="ca-input" placeholder="e.g. Studying, travelling, prayer" required>'
+   '<div id="caManualModes" class="ca-manual-modes" role="group" aria-label="Past activity entry mode"><button type="button" data-ca-manual-mode="single" aria-pressed="true">Single</button><button type="button" data-ca-manual-mode="multiple" aria-pressed="false">Multiple</button></div>'
+   +'<label class="ca-form-label" for="caPastName">Activity name</label><input id="caPastName" maxlength="80" class="ca-input" placeholder="e.g. Studying, travelling, prayer" required>'
    +'<label class="ca-form-label" for="caPastStart">Started</label><input id="caPastStart" type="datetime-local" step="60" class="ca-input" required>'
    +'<div class="ca-past-end-head"><label class="ca-form-label" for="caPastEnd">Finished</label><button type="button" class="ca-past-precision" data-ca-manual-precision aria-pressed="false">Use precise times</button></div><input id="caPastEnd" type="datetime-local" step="60" class="ca-input" required><p id="caPastPrecisionStatus" class="ca-inline-error" role="status"></p>'
    +'<div id="caPastDuration" class="ca-past-duration"><span>Duration</span><strong data-ca-manual-duration role="status">Choose start and finish</strong></div>'
@@ -1733,8 +1758,10 @@ function sheet(type,id,dayKey){
    +'<label class="ca-form-label" for="caPastNotes">Notes (optional)</label><textarea id="caPastNotes" rows="2" class="ca-input ca-edit-textarea" placeholder="Any relevant details"></textarea>'
    +'<p class="ca-editor-footnote">Only past times can be saved. Activities may overlap; overlapping time is not unique time.</p>'
    +'<p id="caPastError" class="ca-inline-error" role="alert" aria-live="polite"></p>'
+   +'<section id="caManualQueue" class="ca-manual-queue" aria-label="Activities to save" hidden><button type="button" class="ca-sheet-secondary" data-ca-manual-add>Add activity to list</button><h3>Activities to save</h3><p>Drafts are not saved until you review and confirm the list.</p><ul id="caManualList"></ul><button type="button" class="ca-sheet-primary" data-ca-manual-review disabled>Review and save 0 activities</button></section>'
    +'<button type="button" class="ca-sheet-primary" data-ca-save-past>Save past activity</button>');
   dialog.dataset.caContext='track-past';
+  manualBatchBaseline=gapDraft();renderManualBatch();
   return;
  }
  
@@ -2378,6 +2405,46 @@ async function handleDialogClick(event){
   return;
  }
  if(event.target.closest('[data-ca-past-again]')){sheet('past');return}
+ const manualModeButton=event.target.closest('[data-ca-manual-mode]');
+ if(manualModeButton&&dialog.dataset.caContext==='track-past'){
+  const next=manualModeButton.dataset.caManualMode;if(!['single','multiple'].includes(next)||next===manualMode||manualBatchPending)return;
+  const change=()=>{if(next==='single'&&manualBatch.length){manualBatch=[];clearManualBatchFields()}manualMode=next;if($('caPastError'))$('caPastError').textContent='';renderManualBatch()};
+  if(next==='single'&&manualBatch.length)requestTodayTransition(change);else change();return;
+ }
+ const manualRemove=event.target.closest('[data-ca-manual-remove]');
+ if(manualRemove&&manualMode==='multiple'&&!manualBatchPending){const index=Number(manualRemove.dataset.caManualRemove);if(Number.isInteger(index)&&index>=0&&index<manualBatch.length)manualBatch.splice(index,1);if($('caPastError'))$('caPastError').textContent='';renderManualBatch();return}
+ if(event.target.closest('[data-ca-manual-add]')&&dialog.dataset.caContext==='track-past'&&manualMode==='multiple'){
+  if(manualBatchPending)return;const error=$('caPastError'),name=$('caPastName')?.value.trim()||'',notes=$('caPastNotes')?.value||'',category=$('caPastCategory')?.value||'';
+  refreshGapOccurrence($('caPastStart'));refreshGapOccurrence($('caPastEnd'));
+  const startAt=gapInputTime('caPastStart'),endAt=gapInputTime('caPastEnd');
+  if(missingGapOccurrence()){error.textContent='This local time occurs twice. Choose its first or second occurrence.';return}
+  if(($('caPastStart')?.value&&$('caPastEnd')?.value)&&(!Number.isFinite(startAt)||!Number.isFinite(endAt))){error.textContent='Choose valid local times; some times do not exist when clocks change.';return}
+  if(!name||name.length>80||!Number.isSafeInteger(startAt)||!Number.isSafeInteger(endAt)||startAt>=endAt||endAt>Date.now()){error.textContent='Enter an activity name and valid past start/end times. The end must not be in the future.';return}
+  if(notes.length>10000){error.textContent='Notes must be 10,000 characters or fewer.';return}
+  if(category&&!activityCategories().includes(category)){error.textContent='Choose a valid activity category.';return}
+  if(manualBatch.length>=20){error.textContent='Review and save up to 20 activities at a time.';return}
+  let existing;try{existing=window.lifeosReadOnlyWorkspace?.()?.sessions}catch(_){}
+  if(!Array.isArray(existing)){error.textContent='Activity history is unavailable. No activity was added.';return}
+  if([...manualBatch,...existing].some(item=>item&&item.name===name&&item.startAt===startAt&&item.endAt===endAt)){error.textContent='An activity with the same name and times is already saved or in this list. Review History first.';return}
+  manualBatch.push({name,startAt,endAt,category,notes});clearManualBatchFields();renderManualBatch();return;
+ }
+ const manualReview=event.target.closest('[data-ca-manual-review]');
+ if(manualReview&&dialog.dataset.caContext==='track-past'&&manualMode==='multiple'){
+  if(manualReview.disabled||manualBatchPending)return;const error=$('caPastError');
+  if(gapDraft()!==manualBatchBaseline){error.textContent='Add the current activity to the list or clear its fields before review.';return}
+  if(typeof window.lifeosSaveManualBatch!=='function'){error.textContent='The LifeOS save system is unavailable. Drafts remain here.';return}
+  const version=dialogVersion,signature=JSON.stringify(manualBatch),draft=gapDraft(),items=JSON.parse(signature);
+  manualBatchPending=true;error.textContent='';renderManualBatch();
+  let result;try{result=await window.lifeosSaveManualBatch(items,()=>!dialog.hidden&&dialog.dataset.caContext==='track-past'&&manualMode==='multiple'&&dialogVersion===version&&JSON.stringify(manualBatch)===signature&&gapDraft()===draft)}catch(_){try{if(typeof window.lifeosManualBatchNeedsReview==='function')window.lifeosManualBatchNeedsReview();else window.lifeosTrackingCheckpointUnverified=true}catch(_){window.lifeosTrackingCheckpointUnverified=true}result={ok:false,uncertain:true,message:'The save could not be verified. Saving and sync are paused. Export a recovery bundle and review the records before retrying.'}}
+  if(dialogVersion!==version||dialog.hidden)return;
+  manualBatchPending=false;
+  if(!result?.ok){error.textContent=result?.message||'The save could not be confirmed. Review your records before trying again.';renderManualBatch();if(result?.uncertain||window.lifeosTrackingCheckpointUnverified){manualReview.disabled=true;manualBatchRecovery(manualReview)}return}
+  manualBatch=[];manualBatchBaseline=null;state.lastHistory=0;const history=$('caHistory');if(history)delete history.dataset.caSignature;try{renderHistory();renderReview()}catch(ex){console.warn('Activities saved; optional History refresh failed',ex)}
+  dialogBody.innerHTML='<div class="ca-past-success"><span aria-hidden="true">✓</span><strong>'+result.count+' activities saved</strong><p>Your reviewed activities were saved together.</p></div>'
+   +'<button type="button" class="ca-sheet-primary" data-ca-view-past="'+htmlEscape(localKey(new Date(result.firstStart)))+'">View in History</button>'
+   +'<button type="button" class="ca-sheet-secondary" data-ca-past-again>Log another activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
+  return;
+ }
  const savePastButton=event.target.closest('[data-ca-save-past]');
  if(savePastButton){
   if(savePastButton.disabled)return;

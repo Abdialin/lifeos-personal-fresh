@@ -7,6 +7,9 @@ const server=fs.readFileSync(path.join(root,'server.py'),'utf8');
 const match=server.match(/path\.lstrip\('\/'\) in \(([^\n]+)\):/);
 assert.ok(match,'Cannot find server.py JavaScript allowlist');
 const allowed=new Set([...match[1].matchAll(/'([^']+)'/g)].map(m=>m[1]));
+const direct=server.match(/if path in \(([^\n]+?)\) or path\.lstrip/);
+assert.ok(direct,'Cannot find server.py explicit static paths');
+for(const item of direct[1].matchAll(/'\/([^']+)'/g))allowed.add(item[1]);
 let checked=0;
 for(const page of ['index.html','calendar.html']){
  const html=fs.readFileSync(path.join(root,page),'utf8');
