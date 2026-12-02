@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Explicit milestones — 2 December 2026
+
+The supplied Overview reference is compared with a scrolled, populated synthetic summary in [dark and light](current/v1-comparison-milestones-20261202.png). The manager is captured at 393 × 780 in [dark](current/v1-milestones-dark-20261202.png) and [light](current/v1-milestones-light-20261202.png); the scrolled summary is also available in [dark](current/v1-milestones-summary-dark-20261202.png) and [light](current/v1-milestones-summary-light-20261202.png).
+
+Users can add, rename, manually mark and explicitly delete milestones from an active goal's expanded details. The summary counts saved, manually confirmed states across non-example goals; it does not infer milestone completion from activity. The reference shows a denser monthly progress strip and target-based milestones, while this implementation shows an all-saved-goals count and requires scrolling to manage a goal. Direct management of completed / archived goals and automatic, evidence-backed thresholds remain open, as do deadlines, broader periods and the other Goals Overview differences. No Goals development gate, native Android verification or user approval follows from these captures.
+
 ## Individual editor and rule-history batch — 2 December 2026
 
 The [side-by-side](current/v1-comparison-goal-editor-20261202.png) compares the supplied Create Goal reference with the existing individual editor in [dark](current/v1-goal-editor-dark-20261202.png) and [light](current/v1-goal-editor-light-20261202.png). The captures use synthetic data at a 393 × 780 browser viewport; the form is scrolled to its first field. The reference is a create screen, so it is a design comparison rather than a claim of identical content. The populated Overview from the same batch is shown in [dark](current/v1-goal-editor-overview-dark-20261202.png) and [light](current/v1-goal-editor-overview-light-20261202.png).

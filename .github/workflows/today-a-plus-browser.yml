@@ -262,6 +262,8 @@ jobs:
       - run: node tests/goals-rule-display.cjs
       - run: node tests/goals-edit-safety.cjs
       - run: node tests/goals-recovery-history.cjs
+      - run: node tests/goals-milestones-model.cjs
+      - run: node tests/goals-milestones-ui.cjs
       - run: node tests/goals-lifecycle-safe.cjs
       - run: node tests/goals-nav-theme-clearance.cjs
       - run: node tests/goals-overview-reference.cjs

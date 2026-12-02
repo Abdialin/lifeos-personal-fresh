@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 21:24 UTC.
+- **Updated:** 2026-12-02 21:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Hosted verification of a separately deployed synthetic port, while final Goals milestone regression remains uncommitted.
+- **Phase:** Publishing the locally tested Goals milestone batch; the separately deployed synthetic port has passed hosted checks.
+
+## Latest checkpoint — 21:27 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo-only [`d5ac7d4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d5ac7d49638d41991e2ce0e0a044fce6e63507fa), deployment `dep-dc88nr59fdbs73b0khtg`. Both browser themes passed synthetic goal pause / cancellation, preservation of a running synthetic activity and target, and reload; API writes were blocked and none attempted, and server state was unchanged. System-trust health returned 200 and error-level app logs were empty. [Synthetic screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Hosted Chromium used a managed proxy with certificate errors ignored; direct-phone TLS and native Android remain unverified. Storage is disposable and unsuitable for personal records. The newer individual editor / milestones are not deployed.
+- The uncommitted milestone batch passed the final both-theme synthetic tests including add, rename, manual complete / undo, deletion consent, draft protection, duplicate identifiers, keyboard focus, stale and failed / uncertain saves, and reload. Reviewed recovery passed old / new / divergent / invalid goal and milestone histories, unavailable validator and preservation of backup-only activity. Earlier affected Goals / Today / six-section / disposable authenticated-server tests passed; the later narrow focus correction was verified by the new keyboard regression. [Reference comparison](design/goals/README.md) records remaining design and functional gaps; Goals Overview stays **0/3** development gates.
+- WIP archive `/workspace/LifeOS_milestones_wip_20261202_2125.zip`, SHA-256 `25f91cce9f96be9737d77b6122c64e4dcbbebf46c40f3a8fc94d8bd91dbade02`, preserves the source, tests and synthetic captures as of 21:24; the final test additionally exercises manual undo. Earlier recovery archives and unrelated files remain intact. Approximately three elapsed minutes since the last checkpoint includes hosted testing; active execution was not separately measured. Disk free space is approximately 28 MiB.
+- **Exact next action:** review / commit the milestone batch, screenshots and hosted-verification documentation to the isolated verification branch without skipping CI; monitor both earlier full browser workflows and any fresh failure. Continue the same Goals Overview requirements, especially deadlines, broader periods and remaining visual differences. Port the newer editor / milestone changes to the authorized free synthetic service only after their own verification. Do not modify the original Preview, production or personal data, provision paid storage, change signing or build an APK. No user intervention is required.
 
 ## Latest checkpoint — 21:24 UTC, 2 December
 
