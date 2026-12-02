@@ -93,8 +93,8 @@ main{width:min(100%,420px);padding:28px;background:#07172b;border:1px solid #315
 h1{font-size:28px}p{line-height:1.5;color:#b2c6d4}button,a{font:inherit;display:block;text-align:center;padding:15px;border-radius:13px;margin-top:14px;width:100%;text-decoration:none}
 button{border:0;background:#087c65;color:white;font-weight:700}a{border:1px solid #3a566b;color:white}
 </style></head><body><main><h1>Sign out of LifeOS?</h1>
-<p>This ends this browser's LifeOS session. Your saved activities, plans, and cloud records are not deleted.</p>
-<p>Before signing out, make sure any unsent activity changes are backed up or synced.</p>
+<p>This ends this browser's synthetic test session. Test records may reset when the service sleeps or restarts.</p>
+<p>Do not use this service for personal records or as a backup.</p>
 <form action="/logout" method="post"><button type="submit">Log out</button></form><a href="/">Stay signed in</a>
 </main></body></html>"""
     body = body.replace('<form action="/logout" method="post">', '<form action="/logout" method="post"><input type="hidden" name="csrf" value="' + _csrf_token(token, "logout") + '">')
@@ -144,13 +144,13 @@ input:focus-visible,button:focus-visible{outline:3px solid #6ddcc0;outline-offse
 button{margin-top:24px;width:100%;border:0;border-radius:13px;background:#087c65;color:#fff;font:inherit;font-weight:800;padding:16px;min-height:54px}
 .error{color:#ffb4ae}small{display:block;color:#99b0c2;margin-top:20px;line-height:1.5}
 </style></head><body><main><div class="logo">LIFEOS · PERSONAL</div>
-<h1>Welcome back</h1><p>Sign in to open your private workspace. Your activity history stays unchanged.</p>
+<h1>Synthetic test Preview</h1><p>Use the separate demo credentials provided for this test service. Do not enter your personal LifeOS credentials or personal records.</p>
 """ + message + """
 <form method="post" action="/login" autocomplete="on">
 <label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="200">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
 <button type="submit">Sign in securely</button></form>
-<small>Use your existing LifeOS browser username and password. The cloud sync token is separate.</small><p style="margin-top:20px;padding-top:16px;border-top:1px solid #345166">New to LifeOS? <a href="/account/register" style="color:#7de2c9;font-weight:700">Create an account</a></p><p><a href="/account/login" style="color:#7de2c9">Sign in with a new account</a></p>
+<small>This isolated demo contains synthetic data only and may reset when the service sleeps or restarts. Do not use it as a backup.</small>
 </main></body></html>"""
     return page.replace('<form method="post" action="/login" autocomplete="on">',
                         '<form method="post" action="/login" autocomplete="on"><input type="hidden" name="csrf" value="' + _csrf_token(token, "login") + '">')
@@ -160,7 +160,7 @@ def show_login(handler, token):
     signed_out = "logged_out=1" in handler.path
     page = _page(token=token)
     if signed_out:
-        page = page.replace("<h1>Welcome back</h1>", "<h1>You are signed out</h1><p>Your saved records were not removed.</p>")
+        page = page.replace("<h1>Synthetic test Preview</h1>", "<h1>You are signed out</h1><p>Synthetic test records may reset when this service restarts.</p>")
     _response(handler, 200, page)
 
 
