@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:06 UTC.
+- **Updated:** 2026-12-02 20:13 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals lifecycle / navigation batch is committed; fresh focused and full CI are running.
+- **Phase:** Goals editor history foundation is uncommitted; the prior lifecycle / navigation batch awaits focused and full CI.
+
+## Latest checkpoint — 20:13 UTC, 2 December
+
+- **Current uncommitted editor foundation:** `personal_progress.js` now has a synthetic-tested rule-history model that preserves prior rule snapshots, detects a change inside a period, and refuses broken revision chains. The draft Goals evidence path can read period-specific rules and targets; its node model / evidence tests pass. A draft prevents legacy recommendations from inventing results when history is uncertain. This is **incomplete and not deployed**: individual editing / approved target adjustment are not connected, several historical views and browser regressions still require verification, and this draft must not be treated as a completed feature. No user data was changed.
+- Portable WIP `/workspace/LifeOS_goal_rule_history_wip_20261202_2013.zip`, SHA-256 `a7f9e30c75feb6e18a09461d31506e1dba5acd740f25a0890840ea52cd931a53`, preserves the current patch and both new model tests on application `067b7b2` / docs `5780784`. Preserve all pre-existing untracked files and screenshots.
+- `067b7b2` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407427), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407419) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407389) passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407551) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407432) are still running. Synthetic Preview remains on `6ddd367`; the new batch has not been ported. No Goals gate is passed.
+- **Exact next action:** complete the versioned goal-edit save path and individual editor while preserving prior targets, existing records, stale-tab checks and explicit confirmation. Verify history display and legacy target-approval behavior do not silently reinterpret prior periods; add meaningful browser / persistence / stale / recovery regressions, run affected tests, then commit and monitor fresh CI. Return to either current workflow immediately if it fails. Approximately seven elapsed minutes since 20:06 includes testing and CI waits; active execution is not measured independently. No user action, paid resource, personal-data migration, APK or signing change is required.
 
 ## Latest checkpoint — 20:06 UTC, 2 December
 
