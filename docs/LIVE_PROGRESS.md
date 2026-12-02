@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:08 UTC.
+- **Updated:** 2026-12-02 16:13 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`ed8cdfb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ed8cdfbce66224f4992e2f1dce94080ba3bc1e2b); its CI is running.
 - **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 16:13 UTC, 2 December
+
+- While Tasks full CI runs, Compare functional testing reproduced another real data issue: a pattern supported on one weekday made other days appear as predicted zero and produced a partial period total. The **uncommitted** correction treats days without a supported pattern as unavailable, withholds an incomplete period total / average and explains the limitation. Synthetic model tests pass one-day / full-week coverage and 7 / 14 / 30-day periods; both-theme browser tests pass chart / table / total disclosure and unchanged records. Broader regression / CI / hosted verification remain open.
+- Recovery archive `/workspace/LifeOS_compare_prediction_wip_20261202_161343.zip`, SHA-256 `9415a7f34529d62515e48e46a6ab6c281edf845be52e28785d7eb32375aee793`, verified on base `2985cf4333375c09877846d1051fbc644708f9ab`, contains the tracked source / workflow patch and both synthetic tests. Preserve unrelated untracked files.
+- A narrow demo port of `ed8cdfb` passed isolation, Compare and authenticated disposable-server checks but is **held**, since it predates this prediction correction. The free synthetic service remains live / hosted-verified on `981823a`. Tasks `16d31c3` focused CI and hosted checks passed; its [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) is still running. Return immediately on completion or failure.
+- **Exact next action:** run focused Compare / cross-section regressions and capture the partial-evidence state, then commit the correction and add it to the demo port. Verify isolation and only deploy the free synthetic service after the combined port passes. Do not modify production, the original Preview, personal data, signing or APK.
 
 ## Latest checkpoint — 16:08 UTC, 2 December
 
