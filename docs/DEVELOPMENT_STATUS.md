@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 08:13 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 08:18 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+The History chart overflow failure was reproduced with the runner’s wider font; its correction and stronger three-font mobile regression passed locally, as did affected calendar, timer, empty and navigation tests. History Visual is Passed locally again, giving **22/75 development gates locally**; fresh CI and hosted verification remain open. The failed `f30311a` workflow remains recorded. The unrelated tag work is preserved unstaged; see [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for exact next actions.
 
 History chart `f30311a` [failed focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429) because a custom-range label overflows at 320 pixels under the runner font. The failure reproduced locally; a separate sparse-worktree fix and expanded font test pass locally but are uncommitted. History Visual is temporarily Partial, leaving **21/75 development gates** on earlier verified evidence. Tag work is paused and archived; the current synthetic Preview still runs the earlier chart revision. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for recovery, disk space and the exact next action.
 

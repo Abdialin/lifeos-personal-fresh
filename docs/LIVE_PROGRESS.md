@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:13 UTC.
+- **Updated:** 2026-12-02 08:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f30311a9e20b18f35f590cbcbc13f047b811329b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f30311a9e20b18f35f590cbcbc13f047b811329b), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Correct the failed History chart CI before resuming the preserved tag work.
+- **Phase:** Publish and deploy the locally verified chart-font correction before resuming the preserved tag work.
+
+## Latest checkpoint — 08:18 UTC, 2 December
+
+- The `f30311a` [focused CI failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429) reproduced exactly under DejaVu Sans at 320 pixels. The edge labels now stay within the chart and dense final labels do not collide; the strengthened test passed with system, DejaVu and Liberation fonts, both themes, 320–768-pixel browser widths, all five periods and keyboard access to every value. Calendar, timer, empty-state and six-section responsive regressions also passed locally. [Custom-range dark](design/track/current/v1-history-chart-custom-dark.png) · [light](design/track/current/v1-history-chart-custom-light.png) use the wider test font. History Visual is Passed locally again, so the matrix is **22/75 locally**; Browser remains Partial until fresh CI and hosted checks. The failed workflow remains recorded.
+- The chart fix is included in the same application commit as this checkpoint. The unrelated tag implementation and its failing test remain unstaged and safely archived at `/workspace/LifeOS_track_history_tags_wip_20261202_0807.zip` (SHA-256 `8f320d48c8d3daf1b4a40f745331fa224ca96bcc8490f11fa2e6a4da97a1dfc2`). Only the chart fix was staged; the original worktree and history were preserved.
+- **Exact next action:** push the chart correction and monitor fresh CI, port it to the isolated demo-only branch and verify the hosted result with the wider font and no server writes. Then return to the preserved tag test's missing option and remaining History functionality. The current [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) still runs `7b6a073` and has the narrow-font issue in the failed CI scenario; no personal data, existing Preview, signing or APK is involved.
+- **Time:** approximately five minutes foreground wall time since 08:13 including the reproduced failure, focused regressions and source isolation; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:13 UTC, 2 December
 
