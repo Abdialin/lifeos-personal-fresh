@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 20:37 UTC.
+- **Updated:** 2026-12-02 20:47 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Publishing the strengthened Track recovery test; individual Goals editor work remains uncommitted.
+- **Phase:** Goals editor safety, historical-unit correction and cross-section regression; individual Goals editor work remains uncommitted.
+
+## Latest checkpoint — 20:47 UTC, 2 December
+
+- The strengthened Track reader test is committed as [`2ccf47b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2ccf47ba9e812edfcb9c0506de81c5b0ef7cda02). Fresh [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46965491610) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46965491579) workflows are running; runtime and mobile visual passed. The earlier `067b7b2` focused failure remains recorded and its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46959407432) is still running.
+- The uncommitted individual Goals editor passed its both-theme safety suite and the wider Goals, Today, six-section and disposable authenticated-server regressions. Source review then found a prior period displayed with the current unit; a new synthetic test reproduced it. The draft now displays each historical unit, suppresses mixed-rule daily charts including midnight changes, and withholds legacy fallback when history evidence is unavailable; the new regression passed in both themes. Following that change, the editor, Overview, target validity and reading tests passed again; Today and authenticated regressions are still running. Inspect whether an unavailable current period still displays a misleading zero entry count before committing. Four focused tests are added to the two browser workflows, pending commit and CI.
+- The [reference comparison](design/goals/current/v1-comparison-goal-editor-20261202.png) and synthetic [dark](design/goals/current/v1-goal-editor-dark-20261202.png) / [light](design/goals/current/v1-goal-editor-light-20261202.png) captures remain uncommitted. The editor materially differs from the Create Goal reference and lacks deadlines, priority, notes and milestones. Goals Overview stays 0/3 development gates; no Android or user acceptance is claimed.
+- Updated WIP archive `/workspace/LifeOS_goal_editor_wip_20261202_2047.zip`, SHA-256 `88483bf60c81162fc0e4b698b6e3919c03d74e2d8ef7ff73d153fdf998360e90`, contains tracked source / workflow changes, four tests and the synthetic captures on `2ccf47b`. Preserve it and all existing untracked files. Approximately ten elapsed minutes since the prior checkpoint includes waiting; active execution time was not separately measured.
+- **Exact next action:** collect the current cross-section regression and workflow results; correct and test any misleading zero count for unavailable goal history, then rerun affected tests, review recovery / sync and commit the verified editor batch without skipping CI. Update its evidence and acceptance notes honestly. After focused and full CI, port only verified committed application changes to the authorized free synthetic Preview and verify there. No personal data, production, original Preview, signing or APK changes; no user action is required.
 
 ## Latest checkpoint — 20:37 UTC, 2 December
 
