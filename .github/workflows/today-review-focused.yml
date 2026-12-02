@@ -131,6 +131,8 @@ jobs:
       - run: PLAN_TASKS_FIX_CAPTURE=1 node tests/plan-tasks-today-visual.cjs
       - run: PLAN_TASK_WEEK_CAPTURE=1 node tests/plan-tasks-week-control.cjs
       - run: node tests/plan-task-week-status.cjs
+      - run: node tests/plan-compare-unplaced-model.cjs
+      - run: PLAN_COMPARE_UNPLACED_CAPTURE=1 node tests/plan-compare-unplaced-ui.cjs
       - run: node tests/plan-tasks-gate-empty.cjs
       - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs

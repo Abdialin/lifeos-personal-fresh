@@ -1,5 +1,7 @@
 # Data integrity
 
+Plan Compare withholds planned daily, total and category figures when an active saved plan has unreadable times or the shared validator is unavailable; a partial sum is not presented as complete. Existing recorded values remain visible, and a known unplaced plan links to the existing Agenda review. Cancelled plans do not make the total unavailable. The calculation is read-only; it does not rewrite the saved plan or activity. Synthetic local model / browser tests passed; CI and hosted verification remain separate.
+
 The Plan Tasks selected-week summary reports the **current** completion state of actual tasks due or completed within that selected week. Its label explicitly says current status; it does not claim to reconstruct their completion state at the end of a past week. Example tasks are excluded, and an unrecognized status or ambiguous identifier withholds the definite percentage. Browsing weeks does not alter records.
 
 Task reminders now respect an explicitly saved `false` and parse saved seconds and milliseconds without rewriting the timestamp. Older tasks with no reminder preference retain their existing enabled behavior when timed. A date-only or anytime task has no timed alert: the editor explains this, preserves an existing untimed preference when unrelated fields change, and saves new untimed tasks with reminders disabled. Browser-simulated tests protect planned reminders and unrelated synthetic plans / activities. Delivery depends on notification permissions and platform behavior; Android delivery has not been verified.

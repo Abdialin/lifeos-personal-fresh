@@ -340,7 +340,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Plan · Overview | Passed | Passed | Passed | Not started | Not started | [Overview checklist](PLAN_OVERVIEW_GATE_CHECKLIST.md): corrected focused / full CI and hosted synthetic verification passed on `db699f8`; later shared changes need their own CI |
 | Plan · Calendar | Passed | Passed | Passed | Not started | Not started | [Calendar checklist](PLAN_CALENDAR_GATE_CHECKLIST.md): `57839ca` full / focused CI and hosted checks passed; linked and ambiguous records remain protected exceptions |
 | Plan · Tasks | Passed | Passed | Partial | Not started | Not started | [Tasks checklist](PLAN_TASKS_GATE_CHECKLIST.md): visual / function passed locally and hosted verification passed; latest focused / full CI remain |
-| Plan · Compare | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
+| Plan · Compare | Partial | Partial | Partial | Not started | Not started | [Compare checklist](PLAN_COMPARE_GATE_CHECKLIST.md): data-safety correction passed locally; visual and broader function / browser assessment remain |
 | Plan · Improve | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
 | Goals · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#goals) |
 | Goals · Create, edit and details | Partial | Partial | Partial | Not started | Not started | [Details and reference](#goals) |

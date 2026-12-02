@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:40 UTC.
+- **Updated:** 2026-12-02 15:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a); its CI is running.
 - **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 15:45 UTC, 2 December
+
+- While Tasks CI runs, the Compare unplaced-plan correction passed its focused synthetic model / both-theme UI tests, plus existing Compare chart, Today / Plan / Insights unplaced-plan, Tasks status and six-section Plan regressions. Static routes, workflow YAML and source syntax passed. The [Compare checklist](release/v1/PLAN_COMPARE_GATE_CHECKLIST.md) records remaining visual / function / browser criteria and the local warning screenshots. No Compare gate is claimed.
+- The source / tests / screenshots / checklist are **uncommitted** at this checkpoint. Recovery archive `/workspace/LifeOS_compare_unplaced_wip_20261202_154507.zip`, SHA-256 `9bf33cd6c0cfbdf6b31317174080fe17ed40b48fbcb683b88024ec418be13cc6`, verified on base `a7e4757d9cfe3a03064aee7d43af7ce67e9ae7c3`, includes the tracked patch and new files. Preserve unrelated untracked files.
+- The free synthetic Preview remains live and hosted-verified on `981823a`; it predates this Compare correction. Tasks Visual / Function pass locally and hosted verification passed, but its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) CI remains running; runtime / mobile / presentation passed. Return immediately to a Tasks result or failure.
+- **Exact next action:** commit the reviewed Compare safety batch and run its CI. Capture a representative populated Compare state against the reference, then address the material visual / functional differences as one subsection. Monitor Tasks CI and finish its Browser gate when ready. Keep production, original Preview, personal data, signing and APK untouched.
 
 ## Latest checkpoint — 15:40 UTC, 2 December
 

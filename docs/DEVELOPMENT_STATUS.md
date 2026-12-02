@@ -142,7 +142,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Plan · Overview | Implemented and browser-verified on `db699f8` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md): corrected CI and hosted synthetic verification passed; native and user acceptance are separate. |
 | Plan · Calendar | Three development gates passed on `57839ca`; native and user acceptance pending | ✓ / ✓ / ✓ | 100% development gates | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): protected linked / ambiguous exceptions remain; later changes have separate CI. |
 | Plan · Tasks | Visual and Function passed locally; browser verification partial | ✓ / ✓ / P | 67% development gates | [Checklist](release/v1/PLAN_TASKS_GATE_CHECKLIST.md): latest focused / full CI remain; hosted checks passed, finite repeat and identity exceptions documented. |
-| Plan · Compare | P | P / P / P | 0% | Evidence-backed 7/14/30-day comparisons and historical ideal limitations. |
+| Plan · Compare | Partial; planned-time safety correction passed locally | P / P / P | 0% gates | [Checklist](release/v1/PLAN_COMPARE_GATE_CHECKLIST.md): visual, evidence-backed 7/14/30-day comparisons and historical ideal limitations remain under assessment. |
 | Plan · Improve | P | P / P / P | 0% | Approval/recovery flows, partial outcomes and evidence-backed recommendations. |
 | Goals · Overview | P | P / P / P | 0% | Reference, target lifecycle, milestones and shared evidence. |
 | Goals · Create, edit and details | P | P / P / P | 0% | Units, recurrence, lifecycle, validation and persistence. |
