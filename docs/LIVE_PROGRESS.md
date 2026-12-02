@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 06:39 UTC.
+- **Updated:** 2026-12-02 06:52 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
 - **Phase:** Verify the reproduced timer-transition correction and the coherent Log again / manual-category batch.
+
+## Latest checkpoint — 06:52 UTC, 2 December
+
+- The locally reproduced Live → History / Review hidden-timer transition is corrected; the strengthened same-task timer test and original assertion passed. The earlier [focused workflow failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) remains recorded. The [full `341a385` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) is still running and passed its previously failed past-save step.
+- The uncommitted History Log again / manual-entry batch now preserves an explicit category, requires new times, rejects changed sources and blocked recovery, and saves once through the existing atomic path. The new synthetic test passes both themes, original-record preservation, stale category, recovery refusal, invalid category, manual save, reload and 320 × 480 touch access. A light-theme form defect was reproduced and corrected. Manual times now default to minutes; an explicit precision control supports seconds/milliseconds and refuses to silently round a precise entry. The latest test passed and the remaining affected gap, recovery and timer regressions are running. Native Android is not verified.
+- **Recovery:** `/workspace/LifeOS_track_log_again_timer_wip_20261202_0652.zip`, SHA-256 `443e423c8a628e49c2c87bdda3bcad48f54042b326eab86ab38ea53a85f11c5f`, contains current uncommitted source, tests, workflows and synthetic captures on base `5814b6f`; earlier archives and the original workspace remain intact.
+- **Exact next action:** collect the running combined tests; review source and cache versions, add evidence and commit only the verified History / timer batch. Run its fresh GitHub workflows; port and locally verify the demo-only branch before redeploying the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com). Monitor the previous full workflow and investigate any failure. Today remains **14/15**, overall **19/75** on the last committed revision until affected browser gates are restored. No user intervention, personal-data access, existing Preview change or APK build is required.
+- **Time:** approximately thirteen minutes foreground wall time since 06:39, including test waits and the targeted manual-entry presentation correction; active execution is not separately instrumented.
 
 ## Latest checkpoint — 06:39 UTC, 2 December
 
