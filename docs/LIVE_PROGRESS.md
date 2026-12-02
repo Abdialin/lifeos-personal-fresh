@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:34 UTC.
+- **Updated:** 2026-12-02 15:36 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a); its CI is running.
-- **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
-- **Phase:** Tasks visual and functional gates passed locally; port the current-status label and complete browser verification.
+- **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
+- **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 15:36 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo `981823a`, porting application `16d31c3`. Authenticated hosted synthetic checks passed later-completed prior-week wording, completed-today grouping, repeated-task preview / cancellation / approval, Today handoff and reload with API writes blocked and server state unchanged. System-trust health / login returned 200; no error-level app logs appeared. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). SQLite is disposable; direct-phone TLS, Android and user acceptance remain unverified.
+- Tasks Visual / Function pass locally; Browser remains Partial until current [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) CI finishes. Runtime, mobile visual and presentation passed. Total remains **35/75 development gates on respective revisions**. The earlier `1a14194` focused and `7c1e69b` full CI passed; earlier `4a89187` focused / full remain running.
+- **While waiting only:** Begin Plan Compare reference / acceptance discovery. Its existing screenshot shows a duplicate heading and more scrolling than the approved reference; no new Compare gate is claimed. Inspect planned-time completeness before making calculations authoritative. Return immediately to Tasks when CI finishes or fails.
+- **Exact next action:** record a focused Compare checklist and reproduce any suspected partial-data calculation with synthetic tests; keep monitoring all Tasks workflows. Preserve original Preview, production, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 15:34 UTC, 2 December
 

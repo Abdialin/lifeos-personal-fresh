@@ -29,4 +29,4 @@ Synthetic local tests passed the 366-task limit, dates / DST, duplicate and ID-c
 
 ## Integration and browser verification — Partial
 
-- [ ] Run the latest revision’s focused / full GitHub workflows and hosted synthetic checks. The earlier hosted `5c3903a` passed grouping, repeat approval, Today integration and reload, but predates the explicit current-status wording. Local grouping, CRUD, recovery, stale-save and authenticated disposable-server tests passed. Track native Android and user acceptance separately.
+- [ ] Run the latest revision’s focused / full GitHub workflows and hosted synthetic checks. Hosted demo `981823a` passed current-status wording, grouping, repeat approval, Today integration and reload with synthetic data and no server writes. Local grouping, CRUD, recovery, stale-save and authenticated disposable-server tests passed. Track native Android and user acceptance separately.
