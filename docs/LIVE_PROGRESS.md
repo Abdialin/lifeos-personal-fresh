@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 22:43 UTC.
+- **Updated:** 2026-12-02 22:49 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c605903`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6059037bf4b9c1205e92f1394712cb794208341) carries locally verified Goals Overview density and pace presentation; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Implementing explicit daily / monthly goal periods and cross-section safety; the milestone batch has passed hosted verification on the separate synthetic service.
+- **Phase:** Committing the locally verified explicit goal-period and recovery-safety batch; the milestone batch has passed hosted verification on the separate synthetic service.
+
+## Latest checkpoint — 22:49 UTC, 2 December
+
+- Explicit daily / weekly / monthly goals and the related recovery safeguard passed local synthetic model, DST, skipped-date, overnight hours / completed-session, historical-rule, both-theme create / edit / cancel / reload, narrow viewport, Today weekly summary, Insights / My Life, recovery and legacy-fallback checks. The broader reviewed-recovery history, prior goal editor / deadline / lifecycle / metadata, Today, six-section and disposable authenticated-server checks passed before the final narrow safeguard / fallback changes; those final changes passed their own focused tests. [Reference comparison and remaining differences](design/goals/README.md). The batch is being committed with fresh CI and is not deployed; **Goals Overview remains 0/3 development gates**.
+- The new recovery test first reproduced a valid backup with a divergent unaudited period being silently accepted; after the fix, independent period / deadline conflicts, invalid values and unavailable validators are refused, matching records remain reviewable and local data is unchanged. Earlier local assertions also exposed changed default / historical labels, which were restored and retested. [Testing details](TESTING.md). Deadline application `82f65f0` passed all five CI workflows but remains held from deployment until the safeguard batch completes its own CI. `ea7b9a8` and `c605903` focused / runtime / mobile / presentation CI passed; their full browser runs continue.
+- Current WIP archive `/workspace/LifeOS_goal_period_wip_20261202_224828.zip`, SHA-256 `3176e8b0a474e44f9c939b4e0c64c545652fe4497a84972dcdb0ce395af7e31b`, contains the source patch, five tests and synthetic screenshots on `de202d8`. Preserve earlier archives and unrelated files. Approximately 8 MiB remains free; active execution time was not separately measured in the six elapsed minutes since the last checkpoint.
+- The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `936521a` with disposable data only. **Exact next action:** commit and push this batch with fresh CI, monitor all pending runs, and investigate failures. After this safety fix and the consolidated source pass CI, port it to the isolated synthetic service and repeat isolation / hosted checks. Continue Goals Overview custom recurrence, evidence-backed milestones and material visual requirements; native Android and user acceptance remain separate. No user action is currently required. Do not modify production, the original Preview, personal records, signing or build an APK.
 
 ## Latest checkpoint — 22:43 UTC, 2 December
 

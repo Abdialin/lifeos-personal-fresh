@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Daily, weekly and monthly periods — 2 December 2026
+
+The supplied Overview reference and current synthetic mixed-period Overview are [compared side by side](current/v1-comparison-goal-periods-20261202.png). Current 393 × 780 browser captures: [dark](current/v1-periods-overview-dark-20261202.png) · [light](current/v1-periods-overview-light-20261202.png). Each row identifies its actual target period; the summary is labeled “Current periods” when periods differ. The example values come from synthetic sessions, including an overnight interval.
+
+Daily and monthly calendar periods are implemented alongside weekly goals. The creation / edit sheet still differs materially from the supplied compact Create Goal reference, and custom recurrence, threshold-based milestone automation, direct archived-goal management and the monthly milestone strip remain open. These are synthetic browser captures, not native Android verification or user acceptance. No Goals development gate is passed by this batch.
+
 ## Compact Overview comparison — 2 December 2026
 
 The [reference, preceding synthetic implementation and current Overview](current/v1-comparison-overview-density-20261202.png) are compared directly, with current 393 × 780 browser captures in [dark](current/v1-overview-density-dark-20261202.png) and [light](current/v1-overview-density-light-20261202.png). The summary shows on-recorded-pace, below-recorded-pace and paused counts; goals without evidence are not labelled below pace. It retains saved-goal and evidence counts and the detailed actions. More goal rows fit above the browser navigation without shrinking text or touch controls.

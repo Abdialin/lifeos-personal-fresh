@@ -160,6 +160,11 @@ jobs:
       - run: node tests/goals-deadline-ui.cjs
       - run: node tests/goals-metadata-model.cjs
       - run: node tests/goals-metadata-ui.cjs
+      - run: node tests/goals-period-model.cjs
+      - run: node tests/goals-period-evidence.cjs
+      - run: node tests/goals-period-ui.cjs
+      - run: node tests/goals-period-recovery.cjs
+      - run: node tests/goals-legacy-period-fallback.cjs
       - run: node tests/goals-lifecycle-safe.cjs
       - run: node tests/goals-nav-theme-clearance.cjs
       - run: node tests/goals-overview-reference.cjs

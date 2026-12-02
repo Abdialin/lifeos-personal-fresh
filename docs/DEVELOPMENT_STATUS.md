@@ -1,5 +1,7 @@
 # Development status
 
+At 22:49 UTC on 2 December, explicit daily / weekly / monthly goal periods and the reproduced unaudited deadline / period recovery safeguard passed focused local synthetic tests and are being committed with fresh CI. Goals Overview remains 0/3 development gates, with custom recurrence, evidence-based milestones and visual differences open. The hosted synthetic Preview remains on `936521a` with disposable data. [Visual comparison](design/goals/README.md) · [live checkpoint](LIVE_PROGRESS.md).
+
 At 22:43 UTC on 2 December, a synthetic recovery test reproduced a divergent unaudited goal-period / deadline backup being silently discarded; an uncommitted safeguard and expanded test now pass, while broader recovery regression and CI remain open. The deadline batch `82f65f0` passed all CI but is held from synthetic deployment until the safety fix is verified. Goals Overview remains 0/3 development gates. [Live checkpoint](LIVE_PROGRESS.md) contains the WIP archive and exact next action.
 
 At 22:31 UTC on 2 December, explicit daily / monthly goal periods are uncommitted WIP with initial local model / evidence tests passed; form, historical / cross-section display and comprehensive browser / recovery verification remain open. Goals Overview remains 0/3 development gates. [Live checkpoint](LIVE_PROGRESS.md) records the WIP archive, current workflow results and exact next action. The separate synthetic Preview remains hosted-verified on `936521a` with disposable storage.
