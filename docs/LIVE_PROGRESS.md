@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:30 UTC.
+- **Updated:** 2026-12-02 16:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4) plus test-only [`9fb0999`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9fb0999563707a8cd767931b21c7e74bd9a4e7bf); CI is running.
-- **Current section / subsection:** Plan · Compare; Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Tasks completed its development gates. Compare visual / function and hosted checks passed; focused / full CI remains pending.
+- **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
+- **Phase:** Improve recovery conflict correction and focused testing. Compare visual / function and hosted checks passed; focused / full CI remains pending.
+
+## Latest checkpoint — 16:39 UTC, 2 December
+
+- While Compare CI runs, an isolated synthetic test exposed that recovery scheduling could overlook existing plans whose timestamps are numeric strings. The live synthetic service `d043db7` has this issue: avoid recovery scheduling with legacy or unreadable plan times until the correction is deployed. Production, the original Preview and personal records were not touched.
+- A **not yet committed or deployed** correction recognizes valid numeric-string plans, refuses scheduling when active plan times cannot be checked, rechecks conflicts at save, and preserves explicit non-scheduling decisions. Its focused model regression and existing stage-75 test passed; browser and wider regression verification remain outstanding. No Improve gate is claimed. Compare remains **38/75 development gates** across verified revisions; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539) workflows are still running.
+- Verified recovery archive `/workspace/LifeOS_improve_recovery_wip_20261202_163908.zip`, SHA-256 `5867126407776f939535e45fe3f3468fc5c8a91d5848b305d8183ee315612967`, preserves the tracked patch and new model test on base `16f2879c3a6cc04aa3df73bb8a9adaddbf6b26f8`. Other untracked work remains untouched.
+- **Exact next action:** exercise legacy / unreadable plan handling through the real Improve interface using isolated synthetic records; run affected recovery and Plan regressions, inspect the source, then commit and deploy only after checks pass. Monitor Compare CI and return immediately to any result. Preserve existing services, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 16:30 UTC, 2 December
 
