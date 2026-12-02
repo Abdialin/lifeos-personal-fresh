@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 22:31 UTC.
+- **Updated:** 2026-12-02 22:43 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c605903`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6059037bf4b9c1205e92f1394712cb794208341) carries locally verified Goals Overview density and pace presentation; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
 - **Phase:** Implementing explicit daily / monthly goal periods and cross-section safety; the milestone batch has passed hosted verification on the separate synthetic service.
+
+## Latest checkpoint — 22:43 UTC, 2 December
+
+- The **uncommitted** daily / weekly / monthly goal-period batch passed initial local model / DST / evidence-provenance tests and both-theme browser creation, explicit edit / cancellation, history labels, Today weekly-only summary, Insights / My Life consistency and reload. The earlier weekly editor regression passed after restoring its default label; a history-display regression initially failed because “Previous week” had changed to “Last week”, and passed after restoring the original label. Existing deadline, lifecycle, metadata, Today, six-section and disposable authenticated-server checks also passed before the subsequent narrow recovery safeguard.
+- A new recovery test reproduced a genuine edge case: a saved deadline or period with no rule-history entries could be silently discarded when a conflicting backup was reviewed. The WIP now includes those fields in recovery validation; the expanded synthetic test passed for independent period and deadline conflicts, invalid values, an unavailable validator, unchanged local data and an identical backup. The existing broader recovery-history test and final source / CI review remain open. Do not deploy the deadline batch until the safeguard is verified with it.
+- `82f65f0` passed all five GitHub workflows; this CI success does **not** negate the newly found recovery edge. `ea7b9a8` has focused / runtime / mobile / presentation success with [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46981878193) still running; `c605903` focused / full are in progress. The separately hosted [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `936521a`; deadline, metadata, density and period work are not deployed. Goals Overview stays **0/3** development gates, with custom recurrence, evidence-backed milestones and material reference differences open.
+- WIP archive `/workspace/LifeOS_goal_period_wip_20261202_224230.zip`, SHA-256 `55a73e7385ddcc40d933352090525d331f91ed21457cc41875c90bdcf9ec16fe`, contains the current source patch, four new tests and synthetic captures on `84faa41`. Approximately 9 MiB remains free; preserve all existing workspace files and earlier archives. Twelve elapsed minutes since the prior checkpoint include local tests and CI waits; active time was not measured separately.
+- **Exact next action:** rerun reviewed goal recovery / period safety and final affected regression on the current WIP; inspect the two-theme reference comparison, document the recovery failure and fix, add the new tests to CI, review and commit only when verified. Monitor pending workflows; deploy only a consolidated, verified batch to the separate synthetic service after storage guards pass. No user action is currently required. Do not modify production, the original Preview, personal records, signing or APK.
 
 ## Latest checkpoint — 22:31 UTC, 2 December
 
