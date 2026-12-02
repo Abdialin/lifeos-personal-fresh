@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:14 UTC.
+- **Updated:** 2026-12-02 07:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`0e30281ebab206af34d5753d63efc4af85024526`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e30281ebab206af34d5753d63efc4af85024526), with fresh CI running. The recovery correction `341a385` passed full CI but its focused timer test failed; the new batch includes the locally verified timer correction.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Verify the committed History / manual-entry and timer batch in CI and on the separate synthetic service.
+- **Phase:** Close Track History chart readability and continue monitoring the committed batch CI.
+
+## Latest checkpoint — 07:20 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is **live and hosted-verified** on demo-only [`36bbb066a2fa21541d1cd2843bf6bd3c8f144cf7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/36bbb066a2fa21541d1cd2843bf6bd3c8f144cf7), deployment `dep-dc7sbg6k1f9s73b4bp40`, porting `0e30281`. A fresh hosted browser checked the timer transition, Log again’s blank times and explicit category, one synthetic save, an explicitly selected repeated hour and reload. Original synthetic activities and the server state were unchanged; non-GET API requests were blocked with zero attempted. [Hosted screenshots and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Health/login returned 200 with the system trust store; browser TLS used the managed proxy with certificate errors ignored. Synthetic SQLite is disposable, and Android / phone TLS are not verified.
+- Application `0e30281` [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655372), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655331) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655204) workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) are running. Today remains **15/15** on the earlier verified revision; overall **20/75**, with Track Live Browser and History still Partial until fresh CI is assessed.
+- A new uncommitted synthetic History chart test reproduced 9-pixel axis labels on a 320-pixel browser viewport. **Exact next action:** improve mobile chart label readability without overlapping labels or changing recorded data; retain accessible names for all chart bars and verify week / month / year / all periods, both themes and narrow screens. Continue monitoring the new GitHub workflows and investigate failures immediately. No personal-data, existing Preview, signing or APK change is required.
+- **Time:** approximately six minutes foreground wall time since 07:14, including demo tests, deployment and hosted verification; active execution is not separately instrumented.
 
 ## Latest checkpoint — 07:14 UTC, 2 December
 
