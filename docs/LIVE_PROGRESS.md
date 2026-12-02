@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:06 UTC.
+- **Updated:** 2026-12-02 13:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the repeated-clock editor batch; fresh CI is required.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** repeated-clock editor reviewed local batch; fresh CI and synthetic-only port next.
+- **Phase:** repeated-clock editor synthetic deployment and fresh CI.
+
+## Latest checkpoint — 13:12 UTC, 2 December
+
+- Calendar clock-choice application [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217) is committed and pushed. Its [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216540), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216479) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216482) CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216424) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46888216466) remain running. Earlier `4e84834` focused / full workflows remain separate; the exact previously failed font step passed in the corrected focused run, and the original failure remains recorded.
+- The synthetic-only port [`7a44d5e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7a44d5eb896aeab707f68630e72b604bcc55d71d) passed local isolation, repeated-clock, editor / add-edit, Today unplaced-plan / repeated-gap and disposable authenticated-server tests. The free manual-deploy service was rechecked; deploy `dep-dc81idd9el5s739htfo0` is **building**, not yet live or hosted-verified. `d15f1bb` remains the last verified live deployment.
+- **Exact next action:** monitor the specific deploy; once live run `/workspace/lifeos-hosted-calendar-dst-edit-check-20261202.cjs` using synthetic data with non-GET API writes blocked, verify system-trust health / login and app logs, and record screenshots. Monitor current CI and continue Calendar’s linked / recurring-edit gaps. Preserve the original Preview, production, personal data, Android signing and APK state.
 
 ## Latest checkpoint — 13:06 UTC, 2 December
 
