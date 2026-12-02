@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:57 UTC.
+- **Updated:** 2026-12-02 14:00 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** verify the committed future-series editor and its isolated synthetic-service port.
+- **Phase:** Calendar CI and hosted-deployment preparation; mapping Plan Tasks requirements only while those workflows run.
+
+## Latest checkpoint — 14:00 UTC, 2 December
+
+- Application `57839ca` is pushed; presentation CI passed, while [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729020), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069), runtime and mobile visual CI are still running. Future-series edits and multi-occurrence recovery passed local synthetic tests.
+- Demo-only port [`2cb387b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2cb387b8c148a045ca450a50636e317d64e32596) is pushed and passed local isolation, series edit, single edit, clock-change and authenticated disposable-server tests. The service remains on `7a44d5e`; do not deploy the port until required GitHub checks have passed. SQLite is disposable.
+- **Temporary switch:** use CI waiting time only to map Plan Tasks against the approved reference and existing requirements. Return immediately to Calendar if its workflows finish or fail. Calendar Function remains Partial pending final assessment; its Visual / Browser gates passed on prior revisions, yielding 32/75 development gates on their respective revisions. No APK or personal data.
+- **Exact next action:** monitor the `57839ca` workflows, correct any failure, then deploy only the separate confirmed free synthetic service and run the prepared hosted test. Record the results and reassess Calendar's three development gates before continuing Tasks implementation.
 
 ## Latest checkpoint — 13:57 UTC, 2 December
 
