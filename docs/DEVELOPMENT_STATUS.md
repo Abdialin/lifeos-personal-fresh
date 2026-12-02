@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 07:04 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 07:12 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+The current local Track History batch adds safe Log again, optional manual category, minute/precise time entry and explicit repeated-clock occurrence selection. It also fixes the reproduced Live → History / Review timer transition. Focused, gap, recovery, DST, category, responsive and authenticated synthetic-server tests passed locally; the batch requires commit, its own CI and synthetic deployment. [History checklist and screenshots](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md).
 
 **Current timer investigation:** The [focused workflow on `341a385`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) failed the Live → History timer-visibility assertion. Track Live Browser is temporarily Partial on that revision; its cause was reproduced as a stale hidden class lasting until the next frame, and a local fix is under verification. The [full `341a385` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) passed the previously failing past-save test, restoring Today to **15/15** and the current matrix to **20/75** development gates on the committed revision. The related History / manual clock-change batch remains uncommitted.
 

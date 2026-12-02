@@ -289,7 +289,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Today · Activity details and gap entry | Passed | Passed | Passed | Not started | Not started | [Full CI passed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) on `341a385`; later uncommitted changes require fresh CI |
 | Track · Live and concurrent activities | Passed | Passed | Partial | Not started | Not started | [Focused workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) a Live → History timer assertion on `341a385`; investigation is active |
 | Track · Focus | Passed | Passed | Passed | Not started | Not started | [Focus checklist](TRACK_FOCUS_GATE_CHECKLIST.md): focused/full CI and hosted synthetic checks passed; native cycle alerts and user acceptance remain open |
-| Track · History, review and activity details | Partial | Partial | Partial | Not started | Not started | [History checklist](TRACK_HISTORY_GATE_CHECKLIST.md); timer obstruction fix is locally in progress |
+| Track · History, review and activity details | Partial | Partial | Partial | Not started | Not started | [History checklist](TRACK_HISTORY_GATE_CHECKLIST.md); Log again, manual clock-change and timer transition fixes pass locally but require current-commit CI |
 | Track · Manual entry and distractions | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
 | Plan · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
 | Plan · Calendar | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |

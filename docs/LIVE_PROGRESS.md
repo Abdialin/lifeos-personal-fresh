@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:04 UTC.
+- **Updated:** 2026-12-02 07:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`341a3856af36759a771e2b47043e0da7c52dd335`](https://github.com/Abdialin/lifeos-personal-fresh/commit/341a3856af36759a771e2b47043e0da7c52dd335), correcting the recorded `3a06940` regression; its own CI is running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Verify the reproduced timer-transition correction and the coherent Log again / manual-category batch.
+- **Phase:** Commit the verified History / manual-entry and timer-transition batch, then run fresh CI and synthetic deployment checks.
+
+## Latest checkpoint — 07:12 UTC, 2 December
+
+- The current local batch passed the strengthened same-task Live → History / Review timer test, the unchanged original timer assertion, Log again / manual category and precision tests, Stockholm / New York manual clock-change tests, gap DST including half-hour offsets, exact boundaries, uncertain past-save recovery, Track details / recovery-copy checks, V250 interaction and classification, six-section responsive navigation and an authenticated disposable SQLite server. Static asset routes, syntax, workflow YAML and whitespace checks passed. The new manual clock-change test also confirms touch access at 320 × 480 and 393 × 780 and that resolved warnings clear. [Synthetic visual evidence and remaining History criteria](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md).
+- The previously failed `341a385` [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428780) remains failed; its separately [passed full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46823428661) restores Today to **15/15** and **20/75** overall on that committed revision. Track Live Browser stays Partial until the local timer correction is committed and its CI assessed. History remains Partial. Native Android and user acceptance are separate.
+- **Exact next action:** review and commit the explicit application, tests, workflows and synthetic screenshots; launch fresh GitHub workflows. Port the reviewed source to the separate demo-only branch, preserving its isolation, and run synthetic isolation, Log again, manual clock-change, timer and recovery tests before a deliberate deployment. Verify the actual hosted revision and server state without personal data or API writes. Then continue History chart readability and acceptance evidence. No user intervention, production change or APK build is required.
+- **Recovery:** the earlier 07:04 archive below predates the final resolved-warning and touch-test changes. The current working tree remains intact and will be committed only after review.
+- **Time:** approximately eight minutes foreground wall time since 07:04, including remaining clock-change and source checks; active execution is not separately instrumented.
 
 ## Latest checkpoint — 07:04 UTC, 2 December
 
