@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:57 UTC.
+- **Updated:** 2026-12-02 12:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
-- **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar coherent correction batch while waiting.
+- **Current section / subsection:** Plan · Overview awaiting CI; Plan · Calendar direct editor and recovery verification while waiting.
 - **Phase:** Plan Overview CI after hosted verification; Calendar local implementation and regression. Return immediately to Overview on a workflow result or failure.
+
+## Latest checkpoint — 12:10 UTC, 2 December
+
+- Calendar’s direct plan editor is uncommitted. Its initial synthetic both-theme test passed explicit consent / cancellation, preservation of untouched milliseconds and unrelated records, a changed time with overlap disclosure, single recurring-occurrence editing, draft discard, skipped / repeated clock refusal, stale draft, rejected / uncertain checkpoints and reload. Linked, duplicate, external and malformed-audit plans are read-only in this editor. It keeps previous plan values in an audit and uses the existing guarded checkpoint; no personal data was used.
+- The editor has since been extended with a stale-workspace / unavailable-validator test, recovery-merge protections and a disposable authenticated-server check. Those expanded tests are running; the code is not yet reviewed, committed, CI-verified or hosted. [Dark synthetic draft](design/plan/current/v1-calendar-edit-dark.png) · [light](design/plan/current/v1-calendar-edit-light.png) are preliminary browser evidence. Calendar’s development gates remain Partial.
+- **Recovery:** `/workspace/LifeOS_calendar_editor_wip_20261202_1210.zip`, SHA-256 `a4fe87145c9c5a19e0c6503c6f71fa439d6976523b6f48100e99ee46c96133b7`, archive-tested against base `a123234`; contains current editor source, workflows, tests and preliminary synthetic captures. Do not discard unrelated untracked files.
+- **Exact next action:** collect the expanded editor, reviewed-backup merge and disposable-server tests; diagnose any failure without weakening safety checks. Review eligibility, audit preservation and the user-visible editor, then run the affected Calendar / Today / Track / navigation regressions. Monitor the [Overview replacement full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46875801024) and return immediately on its result. No original Preview, personal data, Android signing or APK build is involved.
+- **Time:** approximately thirteen minutes elapsed since 11:57 for editor design, implementation, initial tests and expanded recovery / server tests; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:57 UTC, 2 December
 
