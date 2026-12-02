@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:55 UTC.
+- **Updated:** 2026-12-02 19:03 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`34cbd82`](https://github.com/Abdialin/lifeos-personal-fresh/commit/34cbd82) carries the locally tested Goals Overview batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals recorded-pace model and interface under focused regression; all Goals gates remain open.
+- **Phase:** Goals recorded-pace batch locally tested; fresh CI is next and all Goals gates remain open.
+
+## Latest checkpoint — 19:03 UTC, 2 December
+
+- Goals Overview now has a locally tested recorded-pace calculation for supported weekly goal rules. It compares recorded progress with the actual elapsed fraction of the local week, including 167 / 169-hour DST weeks. No recorded progress remains unknown; custom deadlines, dates, nonweekly or unsupported counting rules, invalid evidence and uncertain statuses withhold the percentage and show review guidance. Original data is not changed. [Direct comparison](design/goals/current/v1-comparison-overview-pace-20261202.png) · [both-theme captures and remaining differences](design/goals/README.md).
+- The focused model, both-theme UI / contrast / narrow / long-name / banner / settings / refresh / editor / reload tests and existing target, reading / pause / overnight / DST, six-section and disposable authenticated-server regressions passed locally. Existing personal progress, Goals integration, Fitness cross-section and unique-duration model tests also passed. An initial inherited capitalization failure was corrected and the strengthened assertion passed. Fresh GitHub CI and hosted synthetic verification remain required; all three Goals gates remain Partial because lifecycle, deadlines, milestones and the remaining reference composition are incomplete.
+- A verified pre-commit archive `/workspace/LifeOS_goals_pace_wip_20261202_1903.zip`, SHA-256 `9b1fe49f3c4b06976451579081051b87cf87bd11b59eb059e53fd8e08abbc4e4`, preserves the source / workflow patch, new model test and synthetic screenshots on base `a99550f`. **The current commit contains this batch; launch fresh CI next.** Plan remains **15/15** development gates, overall **42/75** on respective revisions. Native and user acceptance remain separate.
+- **Exact next action:** verify the pushed commit and start / monitor consolidated CI. Continue Goals Overview lifecycle / deadlines / milestones safely while CI runs; investigate any failure immediately. Only port tested source to the free synthetic service and verify hosted behavior after the relevant checks. Preserve production, original Preview, personal records, signing, recovery archives and untracked files; no APK or new database. No user intervention is currently needed.
 
 ## Latest checkpoint — 18:55 UTC, 2 December
 

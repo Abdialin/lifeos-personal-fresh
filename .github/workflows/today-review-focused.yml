@@ -146,6 +146,8 @@ jobs:
       - run: node tests/plan-improve-recommendation-model.cjs
       - run: node tests/plan-improve-recommendation-ui.cjs
       - run: node tests/plan-improve-evidence-safety-ui.cjs
+      - run: node test_personal_progress.cjs
+      - run: node tests/goals-pace-model.cjs
       - run: node tests/goals-overview-reference.cjs
       - run: node tests/goals-overview-banner.cjs
       - run: node tests/plan-tasks-gate-empty.cjs
