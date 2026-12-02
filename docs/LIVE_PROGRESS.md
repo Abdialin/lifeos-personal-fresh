@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:48 UTC.
+- **Updated:** 2026-12-02 09:55 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`123ffbee2260b7024a780226c5bc5d1804008fc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/123ffbee2260b7024a780226c5bc5d1804008fc7), with focused and full CI running.
-- **Current section / subsection:** Track · Manual entry and distractions; History CI remains in flight.
-- **Phase:** Manual entry / distractions implementation while awaiting History CI; return immediately for a History failure.
+- **Current section / subsection:** Track · Manual entry and distractions.
+- **Phase:** Implement and safety-test multiple past entries as one reviewed checkpoint; then complete distraction review.
+
+## Latest checkpoint — 09:55 UTC, 2 December
+
+- Track History **3/3 development gates passed** on `b0fdc03` after its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599066), runtime, mobile visual and presentation workflows, local authenticated-server tests and hosted synthetic checks passed. Today **15/15**, Track Live **3/3**, Focus **3/3** and History **3/3** give **24/75 development gates** on the respective verified revisions. Android and user acceptance remain separate; later shared-entry changes need their own verification.
+- A Multiple-mode implementation is **uncommitted and incomplete**. Its initial synthetic both-theme test passed draft-only behavior, repeated-hour choices, explicit review / cancel, double-click protection, one checkpoint, original record preservation and reload. Rejected / uncertain checkpoint, stale workspace, discard and invalid-input cases plus affected regressions and source review are still required. [Draft dark](design/track/current/v1-manual-multiple-dark.png) · [light](design/track/current/v1-manual-multiple-light.png) are not yet accepted. It is not on the hosted Preview. `123ffbe` manual duration CI remains running.
+- **Recovery:** `/workspace/LifeOS_track_manual_multiple_wip_20261202_0955.zip`, SHA-256 `ce1843ec4cda47505f34a5ff54c89580028101bdc5a901d64f756553105a21b1`, archive-tested, includes all current Multiple-mode source, test and draft screenshots on base `741b83e`.
+- **Exact next action:** strengthen the multiple-entry test for failed / uncertain checkpoints, stale review, draft discard, duplicates and invalid data; fix issues without weakening tests. Then run existing shared manual, Today gap / DST / recovery and six-section regressions and a disposable authenticated-server check. Review, commit and test before porting only to the synthetic service. Complete distraction review. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately seven minutes foreground wall time since 09:48 including initial Multiple-mode implementation, its first synthetic run and CI review; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:48 UTC, 2 December
 
