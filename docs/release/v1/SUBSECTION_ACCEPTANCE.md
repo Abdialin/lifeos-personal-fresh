@@ -342,7 +342,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Plan · Tasks | Passed | Passed | Passed | Not started | Not started | [Tasks checklist](PLAN_TASKS_GATE_CHECKLIST.md): `16d31c3` focused / full CI and hosted synthetic verification passed; native and user acceptance remain separate |
 | Plan · Compare | Passed | Passed | Passed | Not started | Not started | [Compare checklist](PLAN_COMPARE_GATE_CHECKLIST.md): `9fb0999` focused / full CI and hosted synthetic checks passed; later changes need their own verification |
 | Plan · Improve | Passed | Passed | Partial | Not started | Not started | [Improve checklist](PLAN_IMPROVE_GATE_CHECKLIST.md): visual and functional checks passed locally; fresh CI and hosted checks remain open |
-| Goals · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#goals) |
+| Goals · Overview | Partial | Partial | Partial | Not started | Not started | [Comparison and current batch](../../design/goals/README.md); lifecycle, milestones, fresh CI and hosted checks remain open |
 | Goals · Create, edit and details | Partial | Partial | Partial | Not started | Not started | [Details and reference](#goals) |
 | Goals · Improve and History | Partial | Partial | Partial | Not started | Not started | [Details and reference](#goals) |
 | Insights · Live and activity details | Partial | Partial | Partial | Not started | Not started | [Details and reference](#insights) |
@@ -525,7 +525,7 @@ Agenda can now review a limited duplicate weekly-preference ID group after an ex
 
 | Subsection | Visual accuracy | Functional and integration state | Testing / acceptance still required |
 | --- | --- | --- | --- |
-| [ ] Overview | Partial — [reference](../../design/release-v1/04_Goals/Overview.png), [comparison](../../design/goals/README.md). | Target validity and unique elapsed duration use existing evidence; target status/lifecycle and milestones remain incomplete. | Synthetic target/overlap/overnight and both themes tested; complete visual and device review open. |
+| [ ] Overview | Partial — [reference](../../design/release-v1/04_Goals/Overview.png), [direct comparison](../../design/goals/current/v1-comparison-overview-batch-20261202.png). | Compact header and valid-target summary use saved evidence; explicit paused / archived and unknown statuses are handled conservatively. Full target status/lifecycle, deadlines and milestones remain incomplete. | Synthetic targets / overlaps / overnight / DST / unknown status, themes, banner and navigation passed locally; fresh CI, hosted, full visual and device review remain open. |
 | [ ] Create, edit and details | Partial — [create](../../design/release-v1/04_Goals/Create_goal.png), [supporting screens](../../design/release-v1/04_Goals/Supporting_screens.png). | Existing editor retained; units, recurrence, milestone and pause/archive/delete lifecycle are not complete. | Full validation, persistence, history and reference checks remain open. |
 | [ ] Improve and History | Partial — [Improve](../../design/release-v1/04_Goals/Improve.png), [History](../../design/release-v1/04_Goals/History.png), [comparison](../../design/goals/README.md). | Existing prior-week evidence and drill-down work; recommendations, historical targets, completed/archived history and milestones are incomplete. | Targeted browser theme and navigation tests exist; full visual, integration and device acceptance open. |
 

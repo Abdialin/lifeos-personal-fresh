@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 18:45 UTC.
+- **Updated:** 2026-12-02 18:49 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118), with fresh CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; the current commit carries the locally tested Goals Overview batch. Improve application [`f9c0118`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c0118) has full CI running.
 - **Current section / subsection:** Plan · Improve awaiting CI; Goals · Overview implementation while workflows run. Return to Improve on CI completion or failure.
-- **Phase:** Improve hosted synthetic verification passed; fresh CI running. Goals Overview batch is uncommitted and under regression.
+- **Phase:** Improve hosted / focused checks passed; full CI running. Goals Overview visual / evidence batch locally tested, with acceptance still open.
+
+## Latest checkpoint — 18:49 UTC, 2 December
+
+- While Improve CI runs, the current commit records the locally tested Goals Overview batch: compact header, target-evidence summary and denser rows. The [direct reference comparison](design/goals/current/v1-comparison-overview-batch-20261202.png) and [dark / light / empty captures](design/goals/README.md) show material improvement, but goal status / pace, deadline and milestone presentation and full lifecycle remain incomplete. All three Goals development gates remain Partial. The source is committed but has **not been deployed**; fresh CI is deferred to the next coherent Goals batch to avoid redundant runs while Improve full CI remains active.
+- Synthetic reference / contrast / long-name / status / malformed-evidence / refresh / editor / reload tests and the independent 320 / 393-pixel synthetic-banner test passed. Existing Goals target, reading / pause / overnight / DST, six-section navigation and disposable authenticated SQLite browser regressions passed after the code change. Goal integration, Fitness cross-section and unique-duration model tests also passed. The first 320-pixel spacing and banner checks failed before their layout corrections; the unchanged strengthened assertions passed afterward. No personal data or other services were changed.
+- Improve’s [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074960) and hosted synthetic checks passed; its [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46937074755) is still running. Return immediately on failure or completion. Improve remains **2/3** and the total remains **41/75 development gates** on respective revisions; native and user acceptance remain separate.
+- **Exact next action:** collect Improve full CI and close or correct its browser gate. While waiting, continue the coherent Goals Overview requirements (evidence-based status, lifecycle, deadlines and milestones) without inventing data, then run consolidated CI and hosted checks on the updated application. Preserve production, original Preview, personal records, Android signing, worktrees, recovery archives and unrelated files. No APK or new storage; no user intervention is currently needed.
 
 ## Latest checkpoint — 18:45 UTC, 2 December
 
