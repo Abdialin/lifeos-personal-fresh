@@ -9,8 +9,9 @@ const day=x=>{const d=new Date(typeof x==='string'?x+'T12:00:00':x);d.setHours(0
 const shift=(x,n)=>{const d=new Date(day(x));d.setDate(d.getDate()+n);return d.getTime()};
 const week=x=>{const d=new Date(day(x));d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()};
 const numeric=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(+x);
-const valid=x=>x&&numeric(x.startAt)&&numeric(x.endAt)&&+x.endAt>+x.startAt;
-const planOk=p=>valid(p)&&!['cancelled','skipped'].includes(p.status);
+const planStamp=x=>(typeof x==='number'||typeof x==='string'&&!!x.trim())&&Number.isFinite(+x)&&Number.isFinite(new Date(+x).getTime());
+const valid=x=>x&&planStamp(x.startAt)&&planStamp(x.endAt)&&+x.endAt>+x.startAt;
+const planOk=p=>valid(p)&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase());
 const sample=s=>!!(s?.assumed||s?.isExample||s?.developmentExample||s?.seedBatch||['development-starter','assumed-demo','imported-example'].includes(s?.source));
 // The original task model treated an absent done field as open; explicit
 // non-Boolean values require review instead of being coerced to completion.
@@ -27,6 +28,19 @@ const read=()=>{try{return root.lifeosReadOnlyWorkspace?.()||{}}catch{return {}}
 const idealPlanning=root.LifeOSIdealPlanning||(typeof module==='object'&&module.exports?require('./ideal_planning.js'):null);
 const analytics=()=>root.LifeOSUnifiedAnalytics;
 const sum=(workspace,a,b,now)=>analytics().summarize(workspace,{start:a,end:b,now});
+// A saved plan with an unreadable time could belong to any displayed period.
+// Preserve known blocks but do not present their partial sums as complete.
+function planTimeStatus(workspace){
+ let local=[];
+ try{
+  if(workspace?.schedule!==undefined&&!Array.isArray(workspace.schedule))throw Error('Schedule unavailable');
+  const active=(workspace?.schedule||[]).filter(p=>p&&typeof p==='object'&&!Array.isArray(p)&&!['cancelled','skipped','deleted'].includes(String(p.status||'').trim().toLowerCase()));
+  local=active.filter(p=>!valid(p));
+  const inspect=analytics()?.unplacedPlans;if(typeof inspect!=='function')return {unavailable:true,unplaced:local.length>0};
+  const shared=inspect(workspace);if(!Array.isArray(shared))return {unavailable:true,unplaced:local.length>0};
+  const unplaced=local.length>0||shared.length>0;return {unavailable:unplaced,unplaced};
+ }catch(_){return {unavailable:true,unplaced:local.length>0}}
+}
 const fmtWeek=t=>{const d=new Date(t),u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7));return Math.ceil((((u-new Date(Date.UTC(u.getUTCFullYear(),0,1)))/86400000)+1)/7)};
 const labelPeriod=(a,b)=>date(a)+' – '+new Date(b-1).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 // Find the other occurrence of a local time on a repeated-clock day. Offset
@@ -173,14 +187,24 @@ function title(text,meta=''){return '<div class="pa-heading"><h3>'+text+'</h3>'+
 function card(content,extra=''){return '<section class="pa-card '+extra+'">'+content+'</section>'}
 function empty(s){return '<p class="pa-empty">'+s+'</p>'}
 function activeTab(){return host?.querySelector('.v136-screen:not([hidden])')?.dataset.v136Screen}
+function jumpToCurrentTime(){
+ const target=$('paCalendar'),timeline=target?.querySelector('.pa-grid-scroll'),column=target?.querySelector('.pa-day-col[data-pa-day="'+key(Date.now())+'"]'),marker=column?.querySelector('.pa-now');
+ if(!timeline||!column||!marker)return;
+ const axis=timeline.querySelector('.pa-axis'),view=timeline.getBoundingClientRect(),col=column.getBoundingClientRect();
+ timeline.scrollLeft+=col.left-view.left-(axis?.getBoundingClientRect().width||0);
+ const nav=root.document.getElementById('lifeosNavigation')?.getBoundingClientRect(),header=target.querySelector('.pa-grid-head-wrap'),bottom=Math.min(root.innerHeight,nav?.top??root.innerHeight),headerOffset=header?(parseFloat(root.getComputedStyle(header).top)||0)+header.getBoundingClientRect().height:0,desired=Math.max(90,headerOffset+12,bottom*.48);
+ root.scrollBy({top:marker.getBoundingClientRect().top-desired,behavior:'instant'});
+ target.querySelector('.pa-day-head.is-today')?.focus({preventScroll:true});
+}
 function calendar(){
  const target=$('paCalendar');if(!target)return;const w=read(),now=Date.now(),range=state.range,anchor=day(state.anchor);let from=range==='week'?week(anchor):range==='month'?new Date(new Date(anchor).getFullYear(),new Date(anchor).getMonth(),1).getTime():anchor;
  const end=range==='month'?new Date(new Date(from).getFullYear(),new Date(from).getMonth()+1,1).getTime():shift(from,range==='week'?7:range==='three'?3:1);
- const ws=normalized(w),metrics=sum(ws,from,end,now),period=range==='month'?new Date(from).toLocaleDateString(undefined,{month:'long',year:'numeric'}):range==='week'?'Week '+fmtWeek(from)+' · '+labelPeriod(from,end):range==='three'?labelPeriod(from,end):new Date(from).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+ const ws=normalized(w),metrics=sum(ws,from,end,now),timeStatus=planTimeStatus(w),period=range==='month'?new Date(from).toLocaleDateString(undefined,{month:'long',year:'numeric'}):range==='week'?'Week '+fmtWeek(from)+' · '+labelPeriod(from,end):range==='three'?labelPeriod(from,end):new Date(from).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'});
  const segments='<div class="pa-segments" role="group" aria-label="Calendar view">'+[['day','Day'],['three','3-day'],['week','Week'],['month','Month']].map(([v,l])=>'<button type="button" data-pa-range="'+v+'" aria-pressed="'+(range===v)+'">'+l+'</button>').join('')+'</div>';
  const controls='<div class="pa-period"><button type="button" data-pa-cal-move="-1" aria-label="Previous period">‹</button><strong>'+esc(period)+'</strong><button type="button" data-pa-cal-move="1" aria-label="Next period">›</button><button type="button" data-pa-today>Today</button></div>';
  const plans=ws.schedule.filter(p=>overlap(+p.startAt,+p.endAt,from,end)),conflicts=[];for(let i=0;i<plans.length;i++)for(let j=i+1;j<plans.length;j++)if(overlap(+plans[i].startAt,+plans[i].endAt,+plans[j].startAt,+plans[j].endAt))conflicts.push([plans[i],plans[j]]);
- const metricsHtml='<div class="pa-kpis"><div><b>'+hrs(metrics.uniquePlannedMs)+'</b><small>Planned</small></div><div><b>'+hrs(metrics.uniqueRecordedMs)+'</b><small>Recorded</small></div><div><b>'+plans.length+'</b><small>Commitments</small></div><div><b>'+conflicts.length+'</b><small>Conflicts</small></div></div>';
+ const metricsHtml='<div class="pa-kpis"><div><b>'+(timeStatus.unavailable?'—':hrs(metrics.uniquePlannedMs))+'</b><small>Planned</small></div><div><b>'+hrs(metrics.uniqueRecordedMs)+'</b><small>Recorded</small></div><div><b>'+(timeStatus.unavailable?'—':plans.length)+'</b><small>Commitments</small></div><div><b>'+(timeStatus.unavailable?'—':conflicts.length)+'</b><small>Conflicts</small></div></div>';
+ const timeWarning=timeStatus.unavailable?'<div class="pa-time-warning" role="status"><span>'+(timeStatus.unplaced?'Some saved plan times need review.':'Plan time checks are unavailable.')+' Planned totals and conflicts are unavailable; known entries remain visible.</span>'+(timeStatus.unplaced?'<button type="button" data-pa-review-plan-times>Review in Agenda</button>':'')+'</div>':'';
  let content='';
  if(range==='month'){
   const offset=(new Date(from).getDay()+6)%7,cells=[];for(let i=0;i<offset;i++)cells.push('<span class="pa-month-blank"></span>');
@@ -195,7 +219,7 @@ function calendar(){
   content=(days.length>3?'<p class="pa-calendar-hint">Swipe to view all days</p>':'')+(hasClockChange?'<p class="pa-calendar-hint">Clock change: the affected day has its own time scale when needed. Repeated hours are marked a and b. Open an item for details.</p>':'')+'<div class="pa-grid-head-wrap"><div class="pa-grid-head-scroll" role="region" aria-label="Calendar day headings; scroll horizontally for more days" tabindex="0"><div class="pa-grid" style="--pa-days:'+days.length+'"><div class="pa-axis"><div class="pa-axis-label">Time</div></div>'+headings+'</div></div></div><div class="pa-grid-scroll" role="region" aria-label="Calendar timeline; scroll horizontally for more days" tabindex="0"><div class="pa-grid" style="--pa-days:'+days.length+'"><div class="pa-axis"><section>'+axis+'</section></div>'+columns+'</div></div><div class="pa-legend"><span><i class="pa-dot study"></i>Study</span><span><i class="pa-dot work"></i>Work</span><span><i class="pa-dot fitness"></i>Fitness</span><span><i class="pa-dot other"></i>Other</span><span>Outline: recorded</span></div>';
   const list=days.flatMap(t=>rowsForDay(w,t,shift(t,1),now).map(r=>({...r,day:t})));content+='<details class="pa-list"><summary>All timeline items ('+list.length+')</summary>'+(list.length?list.map(r=>'<button type="button" data-v137-activity="'+r.kind+'" data-v137-id="'+esc(r.source.id)+'"><span><strong>'+esc(r.source.name||'Activity')+'</strong><small>'+date(r.day)+' · '+calendarClock(r.start,r.day)+'–'+calendarClock(r.end,r.day)+' · '+(sample(r.source)?'Example · ':'')+(r.kind==='plan'?'Planned':'Recorded')+'</small></span><b>›</b></button>').join(''):empty('No activities in this period.'))+'</details>';
  }
- target.innerHTML=segments+controls+metricsHtml+card(content,'pa-calendar-card')+card(title('This period','<button type="button" data-v136-tab="improve">Review ›</button>')+'<p class="pa-sub">'+hrs(metrics.uniquePlannedMs)+' planned · '+hrs(metrics.uniqueRecordedMs)+' recorded'+(conflicts.length?' · '+conflicts.length+' conflict'+(conflicts.length===1?'':'s'):'')+'</p>','pa-period-summary');
+ target.innerHTML=segments+controls+metricsHtml+timeWarning+card(content,'pa-calendar-card')+card(title('This period','<button type="button" data-v136-tab="improve">Review ›</button>')+'<p class="pa-sub">'+(timeStatus.unavailable?'Planned time unavailable':hrs(metrics.uniquePlannedMs)+' planned')+' · '+hrs(metrics.uniqueRecordedMs)+' recorded'+(!timeStatus.unavailable&&conflicts.length?' · '+conflicts.length+' conflict'+(conflicts.length===1?'':'s'):'')+'</p>','pa-period-summary');
  const headings=target.querySelector('.pa-grid-head-scroll'),timeline=target.querySelector('.pa-grid-scroll');
  if(headings&&timeline){const sync=(a,b)=>{if(Math.abs(a.scrollLeft-b.scrollLeft)>.5)b.scrollLeft=a.scrollLeft};headings.addEventListener('scroll',()=>sync(headings,timeline),{passive:true});timeline.addEventListener('scroll',()=>sync(timeline,headings),{passive:true})}
 }
@@ -312,6 +336,11 @@ function render(tab){if(!host)init();if(!host)return;if(tab==='calendar')calenda
 function init(){
  if(host)return true;host=$('v136Workspace');if(!host)return false;
  for(const [screen,id,oldSelector] of [['calendar','paCalendar','.v136-calendar'],['tasks','paTasks',null],['compare','paCompare','.v136-card'],['improve','paImprove','.v136-card']]){const section=host.querySelector('[data-v136-screen="'+screen+'"]');const node=root.document.createElement('div');node.id=id;node.className='pa-view';section.prepend(node);if(oldSelector){const old=section.querySelector(oldSelector);if(old)old.hidden=true}}
+ // The existing scheduled-prompt return button can become sticky while the
+ // user scrolls. Keep calendar day headings below its actual visible height.
+ const prompt=$('lifeosScheduledPromptReturn'),calendarHost=$('paCalendar');
+ const updateCalendarInset=()=>{const visible=prompt&&!prompt.hidden&&root.getComputedStyle(prompt).display!=='none',height=visible?Math.ceil(prompt.getBoundingClientRect().height):0;calendarHost?.style.setProperty('--pa-calendar-sticky-top',height+'px')};
+ if(prompt){new MutationObserver(updateCalendarInset).observe(prompt,{attributes:true,attributeFilter:['hidden','style','class']});if(typeof root.ResizeObserver==='function')new root.ResizeObserver(updateCalendarInset).observe(prompt);root.addEventListener('resize',updateCalendarInset);updateCalendarInset()}
  const taskScreen=host.querySelector('[data-v136-screen="tasks"]'),manager=$('v136TaskManager');if(manager){const notice=root.document.createElement('p');notice.id='paTaskNotice';notice.setAttribute('role','status');manager.before(notice);const details=root.document.createElement('details');details.id='paTaskEditor';details.className='v136-drawer';details.innerHTML='<summary>Advanced task tools</summary>';manager.before(details);details.append(manager)}
  const seriesPanel=root.document.createElement('details');seriesPanel.id='paSeries';seriesPanel.className='v136-drawer';seriesPanel.innerHTML='<summary>Repeat an activity</summary><form id="paSeriesForm" class="pa-series-form"><label>Activity name<input name="name" maxlength="80" required></label><label>First start<input name="start" type="datetime-local" required></label><label>First finish<input name="end" type="datetime-local" required></label><label>Repeat<select name="frequency"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label>Repeat through<input name="until" type="date" required></label><label><input name="reminder" type="checkbox" checked> Remind me</label><div><button type="submit">Preview series</button><button type="button" data-pa-series-save disabled>Approve and save</button></div><p id="paSeriesStatus" role="status">Review each occurrence before saving. Conflicts are not added automatically.</p><details id="paSeriesPreview" hidden><summary>Review occurrences</summary><ol></ol></details></form>';host.querySelector('[data-v136-screen="calendar"]').append(seriesPanel);
  let proposedSeries=null;const seriesForm=$('paSeriesForm'),seriesStatus=$('paSeriesStatus'),seriesSave=seriesForm.querySelector('[data-pa-series-save]');
@@ -331,7 +360,8 @@ function init(){
   if(b.dataset.paRange){state.range=b.dataset.paRange;calendar();return}
   if(b.dataset.paDate){state.anchor=b.dataset.paDate;state.range='day';calendar();return}
   if(b.dataset.paCalMove){const d=new Date(day(state.anchor)),n=+b.dataset.paCalMove;if(state.range==='month'){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setDate(d.getDate()+n*(state.range==='week'?7:state.range==='three'?3:1));state.anchor=key(d);calendar();return}
-  if(b.hasAttribute('data-pa-today')){state.anchor=key(Date.now());calendar();return}
+  if(b.hasAttribute('data-pa-today')){state.anchor=key(Date.now());calendar();if(state.range!=='month')root.requestAnimationFrame(jumpToCurrentTime);return}
+  if(b.hasAttribute('data-pa-review-plan-times')){root.document.querySelector('#lifeosNavigation [data-view="dashboard"]')?.click();$('apTab2')?.click();root.requestAnimationFrame(()=>{const warning=root.document.querySelector('#apPage2 .ap-v1-unplaced-plan-warning,#apPage2 .ap-v1-routine-time-warning');if(warning){warning.open=true;const summary=warning.querySelector('summary');summary?.scrollIntoView({block:'center'});summary?.focus({preventScroll:true})}});return}
   if(b.dataset.paTaskMove){state.taskAnchor=shift(state.taskAnchor,+b.dataset.paTaskMove*7);tasks();return}
   if(b.hasAttribute('data-pa-task-add')){taskEditor();return}
   if(b.dataset.paTaskEdit){taskEditor(b.dataset.paTaskEdit);return}

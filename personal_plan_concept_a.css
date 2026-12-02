@@ -6,6 +6,10 @@ body.pa-task-sheet-open{overflow:hidden!important}
 #v136Workspace #v136TodayOverview>.v136-kpi-row,#v136Workspace #v136TodayOverview>.v136-next{display:none}
 #v136Workspace .pa-view{display:grid;gap:8px;min-width:0}
 #v136Workspace .pa-card{min-width:0;padding:11px;border:1px solid var(--pov-line);border-radius:14px;background:linear-gradient(140deg,var(--pov-card),var(--pov-card2));color:var(--pov-text)}
+#v136Workspace .pa-time-warning{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:8px 10px;border:1px solid var(--pov-line);border-radius:10px;background:var(--pov-card2);color:var(--pov-text);font-size:12px;line-height:1.4}
+#v136Workspace .pa-time-warning span{flex:1 1 180px}
+#v136Workspace .pa-time-warning button{min-height:44px;padding:7px 10px;border:1px solid var(--pov-line);border-radius:8px;background:transparent;color:var(--pov-accent);font-size:12px;font-weight:700}
+#v136Workspace .pa-time-warning button:focus-visible{outline:2px solid var(--pov-accent);outline-offset:2px}
 #v136Workspace .pa-heading{display:flex;align-items:center;gap:8px;min-width:0;margin-bottom:9px}
 #v136Workspace .pa-heading h3{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.2;color:var(--pov-text)}
 #v136Workspace .pa-heading button,#v136Workspace .pa-link{padding:5px 0;border:0;background:transparent;color:var(--pov-accent);font-size:12px;min-height:38px}
@@ -24,28 +28,30 @@ body.pa-task-sheet-open{overflow:hidden!important}
 #v136Workspace .pa-period button{flex:none;min-width:38px;min-height:40px;padding:4px 9px;border:1px solid var(--pov-line);border-radius:10px;background:var(--pov-card);color:var(--pov-text);font-size:17px}
 #v136Workspace .pa-period button[data-pa-today]{font-size:11px}
 #v136Workspace .pa-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#v136Workspace #paCalendar .pa-kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}
 #v136Workspace .pa-kpis.pa-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #v136Workspace .pa-kpis>div{min-width:0;padding:9px 5px;border:1px solid var(--pov-line);border-radius:11px;background:linear-gradient(140deg,var(--pov-card),var(--pov-card2));text-align:center}
 #v136Workspace .pa-kpis b{display:block;color:var(--pov-text);font-size:15px;line-height:1.2;white-space:nowrap}
 #v136Workspace .pa-kpis small{display:block;margin-top:3px;color:var(--pov-muted);font-size:10px;line-height:1.2}
 #v136Workspace .pa-calendar-card{padding:7px;overflow:visible}
 #v136Workspace .pa-grid-scroll,#v136Workspace .pa-grid-head-scroll,#v136Workspace .pa-chart-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
-#v136Workspace .pa-grid-head-wrap{position:sticky;top:0;z-index:12;background:var(--pov-card2);border-bottom:1px solid var(--pov-line)}#v136Workspace .pa-grid-head-scroll{scrollbar-width:none}#v136Workspace .pa-grid-head-scroll::-webkit-scrollbar{display:none}#v136Workspace .pa-head-cell{min-width:0;border-left:1px solid var(--pov-line)}#v136Workspace .pa-axis-label{display:grid;place-items:center;color:var(--pov-muted);font-size:10px}
-#v136Workspace .pa-grid{display:grid;grid-template-columns:39px repeat(var(--pa-days),minmax(88px,1fr));min-width:calc(39px + var(--pa-days)*88px)}
+#v136Workspace .pa-grid-scroll{padding-bottom:12px}
+#v136Workspace .pa-grid-head-wrap{position:sticky;top:var(--pa-calendar-sticky-top,0px);z-index:12;background:var(--pov-card2);border-bottom:1px solid var(--pov-line)}#v136Workspace .pa-grid-head-scroll{scrollbar-width:none}#v136Workspace .pa-grid-head-scroll::-webkit-scrollbar{display:none}#v136Workspace .pa-head-cell{min-width:0;border-left:1px solid var(--pov-line)}#v136Workspace .pa-axis-label{display:grid;place-items:center;color:var(--pov-muted);font-size:10px}
+#v136Workspace .pa-grid{display:grid;grid-template-columns:44px repeat(var(--pa-days),minmax(88px,1fr));min-width:calc(44px + var(--pa-days)*88px)}
 #v136Workspace .pa-axis{position:sticky;left:0;z-index:5;background:var(--pov-card2)}
 #v136Workspace .pa-axis>div,#v136Workspace .pa-day-head{height:43px}
 #v136Workspace .pa-axis section,#v136Workspace .pa-day-body{position:relative;height:672px}
-#v136Workspace .pa-axis section span{position:absolute;left:0;transform:translateY(-50%);color:var(--pov-muted);font-size:9px;line-height:1;white-space:nowrap}
-#v136Workspace .pa-axis section span:first-child{transform:none}#v136Workspace .pa-axis section span:last-child{transform:translateY(-100%)}
+#v136Workspace .pa-axis section span{position:absolute;left:0;transform:translateY(-50%);color:var(--pov-muted);font-size:11px;line-height:1;white-space:nowrap}
+#v136Workspace .pa-axis section span:first-child,#v136Workspace .pa-axis section span:last-child{transform:none}
 #v136Workspace .pa-day-col{min-width:0;border-left:1px solid var(--pov-line)}
 #v136Workspace .pa-day-head{display:grid;place-content:center;width:100%;padding:3px;border:0;border-radius:8px;background:transparent;color:var(--pov-text);font-size:11px;line-height:1.2}
 #v136Workspace .pa-day-head b{font-size:13px}#v136Workspace .pa-day-head.is-today{background:#145d55;color:#ddfff5;outline:1px solid var(--pov-accent)}
 #v136Workspace .pa-day-body{background-image:linear-gradient(to bottom,transparent calc(100% - 1px),var(--pov-line) 0);background-size:100% calc(100% / var(--pa-hours))}
 #v136Workspace .pa-day-events{position:absolute;inset:0}
-#v136Workspace .pa-clock-change .pa-day-events{left:36px}
-#v136Workspace .pa-day-axis{position:absolute;top:0;bottom:0;left:0;width:36px;background:var(--pov-card2);border-right:1px solid var(--pov-line)}
-#v136Workspace .pa-day-axis span{position:absolute;left:1px;transform:translateY(-50%);color:var(--pov-muted);font-size:9px;line-height:1;white-space:nowrap}
-#v136Workspace .pa-day-axis span:first-child{transform:none}#v136Workspace .pa-day-axis span:last-child{transform:translateY(-100%)}
+#v136Workspace .pa-clock-change .pa-day-events{left:44px}
+#v136Workspace .pa-day-axis{position:absolute;top:0;bottom:0;left:0;width:44px;background:var(--pov-card2);border-right:1px solid var(--pov-line)}
+#v136Workspace .pa-day-axis span{position:absolute;left:1px;transform:translateY(-50%);color:var(--pov-muted);font-size:11px;line-height:1;white-space:nowrap}
+#v136Workspace .pa-day-axis span:first-child,#v136Workspace .pa-day-axis span:last-child{transform:none}
 #v136Workspace .pa-block{position:absolute;z-index:2;display:block;min-width:0;min-height:0;overflow:hidden;padding:2px 3px;border:1px solid #9ab0dd;border-radius:5px;color:#f5fbff;text-align:left;line-height:1.1}
 #v136Workspace .pa-block strong,#v136Workspace .pa-block small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:1.15}
 #v136Workspace .pa-block small{font-size:9px;white-space:nowrap}
@@ -93,7 +99,7 @@ html[data-lifeos-theme="light"] #v136Workspace .pa-day-head.is-today{background:
 #v136Workspace .pa-recovery-select{display:grid;gap:4px;margin:5px 0 8px;color:var(--pov-muted);font-size:11px}#v136Workspace .pa-recovery-select select{width:100%;min-width:0;min-height:42px;padding:6px;border:1px solid var(--pov-line);border-radius:8px;background:var(--pov-card2);color:var(--pov-text);font:inherit}#v136Workspace .pa-recovery-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#v136Workspace .pa-recovery-actions button{min-width:0;min-height:42px;padding:5px 3px;border:1px solid var(--pov-line);border-radius:8px;background:var(--pov-card2);color:var(--pov-text);font-size:11px;line-height:1.15;font-weight:650}#v136Workspace .pa-recovery-actions button:disabled{opacity:.5}
 #v136Workspace .pa-data{margin-top:6px;border-top:1px solid var(--pov-line)}#v136Workspace .pa-data summary{min-height:38px;padding:10px 2px;color:var(--pov-accent);font-size:11px;cursor:pointer}#v136Workspace .pa-data-scroll{overflow-x:auto}#v136Workspace .pa-data table{width:100%;border-collapse:collapse;color:var(--pov-text);font-size:10px;text-align:left}#v136Workspace .pa-data :is(th,td){padding:5px;border-bottom:1px solid var(--pov-line);white-space:nowrap}
 #v136Workspace .pa-calendar-hint{margin:2px 2px 5px;color:var(--pov-muted);font-size:10px;text-align:right}
-#v136Workspace .pa-axis section span,#v136Workspace .pa-block small,#v136Workspace .pa-chart-day small,#v136Workspace .pa-total span{font-size:10px}#v136Workspace .pa-block strong,#v136Workspace .pa-legend,#v136Workspace .pa-kpis small,#v136Workspace .pa-calendar-hint{font-size:11px}
+#v136Workspace .pa-block small,#v136Workspace .pa-chart-day small,#v136Workspace .pa-total span{font-size:10px}#v136Workspace .pa-block strong,#v136Workspace .pa-legend,#v136Workspace .pa-kpis small,#v136Workspace .pa-calendar-hint{font-size:11px}
 #v136Workspace .pa-day-body{background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100% / var(--pa-hours,24) - 1px),var(--pov-line) calc(100% / var(--pa-hours,24) - 1px),var(--pov-line) calc(100% / var(--pa-hours,24)))}
 #v136Workspace .pa-block{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}#v136Workspace .pa-block strong,#v136Workspace .pa-block small{max-width:100%}
 /* Integrated task sheet: keep the approved Plan palette and let the sheet, not
