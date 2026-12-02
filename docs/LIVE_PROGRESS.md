@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 03:45 UTC.
+- **Updated:** 2026-12-02 03:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`da06cda729f429f704ca5bbb3a31c786130814fc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/da06cda729f429f704ca5bbb3a31c786130814fc), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Focus, during Track Live's remaining GitHub workflow wait. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
 - **Phase:** Focus requirement-level discovery and synthetic data-safety tests; return to Track Live immediately if CI fails.
+
+## Latest checkpoint — 03:57 UTC, 2 December
+
+- The uncommitted Focus safety batch now checks the exact saved Focus state after replacement consent and before writing, preserves malformed states, reports unverifiable writes without claiming rollback, disables unsafe retries, and prevents stale controls from changing a replacement session. Synthetic tests passed for replacement races, cancellation, delayed approval, rejected and uncertain writes/removals, alarm completion and preservation of the separate tracked activity. Existing Focus, alert, timer, Today and native-settings-load-order regressions passed locally. These checks are browser simulations, not native Android verification.
+- Focus setup now offers explicit Study / Gym choices and a custom activity and 1–240-minute duration through the existing Focus engine. Selected states, dark/light screenshots and existing Focus tests are being rechecked. Cycles and optional automatic breaks remain open, so all three Focus gates remain Partial. Track Live's focused GitHub workflow passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) is still running, with no failure reported at this checkpoint.
+- **WIP backup:** `/workspace/LifeOS_track_focus_wip_20261202_0357.zip`, SHA-256 `ed37428c19a987fd6ef8137bbf19e9f19389e6887320d378649a3fd1b635fcb4`, based on `a9fd685`, contains the uncommitted source, tests and workflow edits as of creation. Later selected-state adjustments remain in the workspace. Do not discard the checkout or treat the archive as a release.
+- **Exact next action:** finish and review the Focus safety/setup tests, address cycles and optional breaks using the existing engine without altering tracked activities, and keep monitoring Track Live's full workflow. On a CI failure return to Track Live before expanding Focus. The separate synthetic Preview remains live on `013aefd`; the uncommitted Focus changes are not deployed. No user intervention is required.
+- **Time:** about 12 minutes of foreground wall time since 03:45 UTC, including test waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 03:45 UTC, 2 December
 
