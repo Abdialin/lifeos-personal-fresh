@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:26 UTC.
+- **Updated:** 2026-12-02 09:28 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b0fdc0395be1d608c53dd76d0a48d5b1c84d81aa), with focused and full CI running.
-- **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Await History CI while preparing the next Track Manual entry / distractions subsection; return immediately for a History failure.
+- **Current section / subsection:** Track · Manual entry and distractions; History CI remains in flight.
+- **Phase:** Begin the coherent Manual entry / distractions batch while awaiting History CI; return immediately for a History failure.
+
+## Latest checkpoint — 09:28 UTC, 2 December
+
+- History Visual and Function are Passed locally, and its synthetic hosted plan-overlap verification passed. The current [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599051) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46849599066) workflows remain in progress; Browser is Partial until both succeed. **23/75 development gates locally.**
+- While those workflows run, the next [Track Manual / distractions checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md) identifies the exact remaining work against the supplied supporting screens. The shared form already saves individual past entries with categories, precision, clock-change checks and recovery; the reference also depicts visible duration and a multiple-entry mode. Do not offer a nonfunctional bulk control or alter Today gap restrictions. Existing distraction behavior has synthetic coverage but still needs subsection-level review.
+- **Exact next action:** implement and verify a compact manual-entry batch, starting with accurate live duration feedback and safe successive / multiple entries through existing persistence. Continue monitoring History CI and return immediately for any failure; once both succeed, close History Browser with its evidence. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately two minutes foreground wall time since 09:26, including focused reference inspection and checklist; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:26 UTC, 2 December
 

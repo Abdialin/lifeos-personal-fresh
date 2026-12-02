@@ -304,7 +304,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Track · Live and concurrent activities | Passed | Passed | Passed | Not started | Not started | Timer transition fix `0e30281` passed [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344), [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) and hosted synthetic checks; later chart CI is running |
 | Track · Focus | Passed | Passed | Passed | Not started | Not started | [Focus checklist](TRACK_FOCUS_GATE_CHECKLIST.md): focused/full CI and hosted synthetic checks passed; native cycle alerts and user acceptance remain open |
 | Track · History, review and activity details | Passed | Passed | Partial | Not started | Not started | [History checklist](TRACK_HISTORY_GATE_CHECKLIST.md): tags and truthful plan-time overlap passed local / disposable-server tests; fresh CI and hosted checks remain open |
-| Track · Manual entry and distractions | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
+| Track · Manual entry and distractions | Partial | Partial | Partial | Not started | Not started | [Manual / distractions checklist](TRACK_MANUAL_GATE_CHECKLIST.md): visible duration, reference multiple-entry flow and complete subsection verification remain open |
 | Plan · Overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
 | Plan · Calendar | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
 | Plan · Tasks | Partial | Partial | Partial | Not started | Not started | [Details and reference](#plan) |
