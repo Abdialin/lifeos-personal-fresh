@@ -44,6 +44,28 @@ function goalRuleForRange(goal,from,to){
  const result={...goal};for(const key of goalRuleFields)delete result[key];Object.assign(result,current);
  return {ok:true,goal:result,recordedHistory:history.length>0};
 }
+// Milestones are explicit user-confirmed states, never inferred from a timer.
+// Snapshots let recovery distinguish an older copy from a divergent update.
+function goalMilestoneState(goal){
+ const fail=()=>({ok:false,reason:'Milestone history needs review.'});
+ if(!goal||typeof goal!=='object'||Array.isArray(goal))return fail();
+ const items=goal.goalMilestonesV1===undefined?[]:goal.goalMilestonesV1;
+ const valid=rows=>{
+  if(!Array.isArray(rows)||rows.length>100)return false;const ids=new Set();
+  for(const row of rows){if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string'||!row.id.trim()||row.id.length>120||ids.has(row.id)||typeof row.title!=='string'||!row.title.trim()||row.title.length>120||typeof row.completed!=='boolean')return false;ids.add(row.id)}
+  return true;
+ };
+ if(!valid(items))return fail();
+ const history=goal.goalMilestoneHistoryV1;if(history===undefined)return {ok:true,items,recordedHistory:false};
+ if(!Array.isArray(history)||history.length>1000)return fail();
+ const normalize=value=>Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,normalize(value[k])])):value;
+ const same=(a,b)=>JSON.stringify(normalize(a))===JSON.stringify(normalize(b));let last=-Infinity;
+ try{
+  for(let i=0;i<history.length;i++){const event=history[i];if(!event||event.version!==1||!Number.isSafeInteger(event.at)||event.at<=last||!valid(event.before)||!valid(event.after)||i>0&&!same(history[i-1].after,event.before))return fail();last=event.at}
+  if(history.length&&!same(history[history.length-1].after,items))return fail();
+ }catch(_){return fail()}
+ return {ok:true,items,recordedHistory:history.length>0};
+}
 // A local calendar week may contain 167 or 169 hours at a clock change.
 function localGoalWeek(at){
  if(!Number.isFinite(at))return null;
@@ -74,5 +96,5 @@ function goalPace(goal,evidence,at=Date.now()){
  const elapsed=Math.max(0,Math.min(1,(at-week.start)/(week.end-week.start)));
  return value/target>=elapsed?result('on_pace','On recorded pace'):result('below_pace','Below recorded pace');
 }
-return{summarize,localGoalWeek,goalPace,goalRuleSnapshot,goalRuleForRange};
+return{summarize,localGoalWeek,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState};
 });
