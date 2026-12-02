@@ -6,9 +6,11 @@ On 1 December at 23:40 UTC, a separate owner-authenticated Cloud test instance w
 
 At 00:21 UTC on 2 December, an Overview visual batch grouped existing Life areas facts, retained the full narrow-screen title and added a compact date treatment. It passed selected local browser, contrast, data and responsive checks; the [direct comparison](design/today/current/v1-comparison-overview-reference-batch.png) still shows meaningful reference differences. No Today acceptance gate has newly passed. The changes are being reviewed and committed on the verification branch; see the live checkpoint for the exact revision and CI.
 
+At 00:24 UTC on 2 December, the [full browser workflow on `862dee2`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46772791537) failed `sync-concurrent-edit.cjs` after a synthetic uncertain save and reload. The timeout reproduced locally with synchronization blocked for recovery; the saved-copy state is under investigation. The failed workflow is not a pass. The Overview visual batch is committed as [`589c511`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4); CI and the earlier Agenda full run remain separate.
+
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 00:21 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 00:24 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 
