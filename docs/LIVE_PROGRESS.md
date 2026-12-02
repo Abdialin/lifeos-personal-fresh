@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:01 UTC.
+- **Updated:** 2026-12-02 16:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`4c92aa4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4c92aa4bd8df94731e5975f9130ab2bc2f24895a); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`ed8cdfb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ed8cdfbce66224f4992e2f1dce94080ba3bc1e2b); its CI is running.
 - **Current section / subsection:** Plan · Tasks (CI pending); Plan · Compare discovery while those workflows run. Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual / functional gates and hosted check passed; focused / full CI pending. Compare reference and acceptance discovery while waiting.
+
+## Latest checkpoint — 16:08 UTC, 2 December
+
+- Compare visual application [`ed8cdfb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ed8cdfbce66224f4992e2f1dce94080ba3bc1e2b) is committed and pushed. Its local populated / empty both-theme reference checks and affected Compare, Tasks, Overview, Calendar, Plan and six-section regressions passed. Compare Visual passes locally; Function / Browser remain Partial. [Checklist and images](release/v1/PLAN_COMPARE_GATE_CHECKLIST.md). Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46921804221) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46921804204) CI are running; mobile visual and presentation passed. The free synthetic Preview remains hosted-verified on `981823a` and predates both Compare commits.
+- Tasks `16d31c3` focused CI, runtime, mobile visual, presentation and hosted checks passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) remains running. Return immediately on completion or failure. Total remains **36/75 development gates on respective revisions**; native Android and user acceptance remain separate.
+- **Local disk recovery:** free space fell to 3.7 MiB. An attempted relocation of three temporary Debian package-cache files to `/dev/shm` left dangling links because that mount is isolated between commands. The exact package index was redownloaded from the signed snapshot and matched its original SHA-256; the two exact PostgreSQL package files were redownloaded and matched signed package-index SHA-256 values. All three original paths are regular files again. Two identical Node test-runner binaries were consolidated via a hard link after byte, mode and ownership checks; both executable paths remain and Node v22.23.5 runs. Their inode timestamps now match. This recovered approximately 122 MiB free without removing LifeOS worktrees, records or backups. This is not a solution for the separate durable Preview database.
+- **Exact next action:** monitor Tasks CI; complete the Compare functional checklist and port the reviewed Compare changes to the isolated synthetic branch, test its isolation and only then deploy / verify the free service. Preserve unrelated untracked files, production, original Preview, personal data, signing and APK.
 
 ## Latest checkpoint — 16:01 UTC, 2 December
 
