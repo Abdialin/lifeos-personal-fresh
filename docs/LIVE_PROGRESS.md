@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:06 UTC.
+- **Updated:** 2026-12-02 01:09 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
 - **Current section / subsection:** Today · Timeline development gates completed; Review is next. A separate synthetic Preview is prepared and awaits an isolated workspace.
-- **Phase:** Review visual gate closed; functional/browser gates await the undefined close-day behavior. Full GitHub regression passed; the separate-workspace account action is also pending.
+- **Phase:** Review visual gate closed; functional/browser gates await the undefined close-day behavior. A separate empty Render workspace is visible; billing status is being confirmed before a free service is created.
+
+## Latest checkpoint — 01:09 UTC, 2 December
+
+- The Render connector now lists a distinct `LifeOS Synthetic Testing` workspace (`tea-dc7mtsgm7kps73fgvbdg`). Its service list is empty and it has no Render PostgreSQL instances. The original workspace and services remain untouched. The connector does not expose workspace billing; the user has been asked to confirm Hobby with no payment method, because Render can charge bandwidth/pipeline overages when a payment method is attached. No service has been created.
+- A local follow-up in `/workspace/lifeos-render-synthetic-20261202` changes the demo-only login/logout language so it explicitly asks for separate demo credentials, warns against entering personal data, identifies disposable storage and removes unsupported personal-account links. A regression is running; commit and push only after it passes. The previously published demo revision is `dc95203`.
+- Today remains **13/15** development gates; Review Visual passed. The user's answer about the undefined Close Day action remains pending. A preliminary read-only storage investigation found that atomic snapshots, compact recovery and sync carry whole workspaces, but the legacy recovery merge treats unfamiliar top-level fields as metadata and can prefer one copy. Do not introduce a review marker as an unintegrated extra field; integrate its model with recovery/merge and test old backups, conflicting copies and failure states if that action is selected.
+- **Exact next action:** collect the demo login/logout regression, publish that isolated demo-only fix if it passes, then create a free service only after billing isolation is confirmed. Continue mapping the safe marker integration while waiting for the product choice. Do not alter the existing Preview or its storage.
 
 ## Latest checkpoint — 01:06 UTC, 2 December
 
@@ -113,8 +120,8 @@ CI waits are separate; the `862dee2` full browser workflow ran for roughly 36 mi
 
 ## Blockers and exact next action
 
-- **User intervention:** creating a separate free Render Hobby workspace and connecting the repository has been requested for the hosted synthetic Preview; local Today work can continue independently. The temporary Cloud portal remains unverified.
+- **User intervention:** the separate workspace now exists; confirmation that it is Hobby and has no payment method is needed because billing is not exposed by the connector. Close-day behavior also needs the requested product clarification. The temporary Cloud portal remains unverified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** assess safe persistence for a reversible review marker while waiting for the requested close-day clarification; verify the separate workspace only after the user confirms it exists. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
-- **Uncommitted work:** Review gate documentation is being prepared for a documentation-only commit; the synthetic branch is published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
+- **Exact next action:** finish and publish the demo login/logout safety fix, await confirmation of the new workspace billing boundary and the close-day clarification, and continue assessing safe review-marker persistence. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Uncommitted work:** the demo worktree contains the login/logout safety follow-up pending regression; Review gate documentation is committed as `ef202fc`; the synthetic branch is currently published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.

@@ -20,9 +20,11 @@ At 01:02 UTC on 2 December, the [full GitHub browser workflow on `8e2bb16`](http
 
 At 01:06 UTC on 2 December, Review's visual gate passed after direct reference comparison; Today has 13/15 development gates. The [Review checklist](release/v1/REVIEW_GATE_CHECKLIST.md) records the passing implemented behavior and remaining functional/browser decision: the reference's “Review & Close Day” action has no defined persistence or timer semantics and is not implemented. A product clarification has been requested. The user has also said they can create the separate free Render workspace but has not confirmed it exists. Existing Review tests and full CI passed; no hosted Preview was created.
 
+At 01:09 UTC on 2 December, a separate Render workspace named `LifeOS Synthetic Testing` is visible and has no existing services or databases. Its billing settings cannot be read through the connector, so Hobby/no-payment-method confirmation was requested before creating the prepared free synthetic service. A demo-only login wording correction is under local verification. The existing Preview and its workspace remain unchanged. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for exact status.
+
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 01:06 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 01:09 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 
