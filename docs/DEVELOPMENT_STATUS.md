@@ -1,5 +1,7 @@
 # Development status
 
+At 21:50 UTC on 2 December, the separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) passed hosted both-theme individual goal editing / cancellation / historic-target / reload checks on demo-only [`aca8664`](https://github.com/Abdialin/lifeos-personal-fresh/commit/aca86649348e8a05c2fe329a90d44c0502168a1b). Storage is disposable and native Android is unverified. The uncommitted weekly deadline batch passed its final local editor regression; Goals Overview remains 0/3 development gates. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 21:40 UTC on 2 December, a weekly Goals deadline draft is uncommitted; its local date / evidence models and both-theme form tests pass, while broader regression and recovery remain open. The editor and milestone CI runs are still in progress. Goals Overview remains 0/3 development gates; the hosted synthetic Preview remains `d5ac7d4`. [Live checkpoint](LIVE_PROGRESS.md) contains the WIP archive and exact next action.
 
 At 21:30 UTC on 2 December, locally tested manual Goals milestone support was pushed as [`e188207`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e188207c7161fdf48d55b43b9784b4d24690381a). Presentation CI passed; the remaining fresh workflows are running. Goals Overview remains incomplete, and these newer changes are not yet in the hosted synthetic Preview. [Live checkpoint](LIVE_PROGRESS.md).

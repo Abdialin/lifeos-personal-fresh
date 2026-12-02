@@ -1,10 +1,16 @@
 # Goals visual evidence
 
+## Weekly goal deadlines — 2 December 2026
+
+The supplied Create Goal reference is compared with the scrolled individual editor in [dark and light](current/v1-comparison-deadline-editor-20261202.png). Synthetic browser captures show the [dark](current/v1-deadline-overview-dark-20261202.png) / [light](current/v1-deadline-overview-light-20261202.png) Overview and [dark](current/v1-deadline-editor-dark-20261202.png) / [light](current/v1-deadline-editor-light-20261202.png) editor at 393 × 780. The editor now exposes an optional local deadline and keeps the detailed counting explanation in an expandable control.
+
+The reference remains more compact and includes priority, notes, recurrence and milestone controls in the form. This batch supports deadlines for the existing weekly counting rules only; other periods and the complete reference form remain open. A passed deadline with insufficient recorded evidence asks for review rather than labeling the goal missed. These screenshots are synthetic browser evidence, not native Android or user acceptance, and no Goals development gate is passed.
+
 ## Explicit milestones — 2 December 2026
 
 The supplied Overview reference is compared with a scrolled, populated synthetic summary in [dark and light](current/v1-comparison-milestones-20261202.png). The manager is captured at 393 × 780 in [dark](current/v1-milestones-dark-20261202.png) and [light](current/v1-milestones-light-20261202.png); the scrolled summary is also available in [dark](current/v1-milestones-summary-dark-20261202.png) and [light](current/v1-milestones-summary-light-20261202.png).
 
-Users can add, rename, manually mark and explicitly delete milestones from an active goal's expanded details. The summary counts saved, manually confirmed states across non-example goals; it does not infer milestone completion from activity. The reference shows a denser monthly progress strip and target-based milestones, while this implementation shows an all-saved-goals count and requires scrolling to manage a goal. Direct management of completed / archived goals and automatic, evidence-backed thresholds remain open, as do deadlines, broader periods and the other Goals Overview differences. No Goals development gate, native Android verification or user approval follows from these captures.
+Users can add, rename, manually mark and explicitly delete milestones from an active goal's expanded details. The summary counts saved, manually confirmed states across non-example goals; it does not infer milestone completion from activity. The reference shows a denser monthly progress strip and target-based milestones, while this implementation shows an all-saved-goals count and requires scrolling to manage a goal. Direct management of completed / archived goals and automatic, evidence-backed thresholds remain open, as do broader periods and the other Goals Overview differences. Weekly deadline work is described above. No Goals development gate, native Android verification or user approval follows from these captures.
 
 ## Individual editor and rule-history batch — 2 December 2026
 

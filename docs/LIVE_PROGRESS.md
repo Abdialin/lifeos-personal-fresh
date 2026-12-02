@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 21:40 UTC.
+- **Updated:** 2026-12-02 21:50 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Uncommitted Goals weekly-deadline implementation and synthetic regression while milestone CI runs.
+- **Phase:** Publishing the locally tested weekly-deadline batch; a separately deployed synthetic editor has passed hosted checks.
+
+## Latest checkpoint — 21:50 UTC, 2 December
+
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo-only [`aca8664`](https://github.com/Abdialin/lifeos-personal-fresh/commit/aca86649348e8a05c2fe329a90d44c0502168a1b), deployment `dep-dc893id9el5s73fgveo0`, porting application `91b8723` after all five CI workflows passed. Local port isolation / goal editing / recovery passed. Hosted both-theme checks passed edit cancellation / draft retention, previous target / original synthetic activity preservation and reload; non-GET API writes were blocked and none attempted, and synthetic server state was unchanged. System-trust health returned 200 and post-deploy error logs were empty. Hosted screenshots and updated verification notes are local pending the next code commit. Browser proxy certificate errors were ignored; direct-phone TLS and native Android remain unverified. SQLite is disposable and unsuitable for personal data.
+- The **uncommitted** weekly-deadline batch passed local model, both-theme create / edit / clear / consent / reload, historic-target, cutoff / overnight, stale / unavailable-model, Today / Insights / activity-summary, recovery, six-section and disposable authenticated-server tests. The form now hides unrelated review copy and provides expandable counting guidance. The final editor safety regression after strengthening unavailable-validator handling also passed; fresh CI and hosted verification remain open. Broader periods, priority / notes, automatic milestone thresholds and material visual differences remain. Goals Overview stays **0/3** development gates; the deadline and milestone batches are not deployed.
+- Current WIP archive `/workspace/LifeOS_goal_deadline_wip_20261202_2149.zip`, SHA-256 `683b1d9641bdd38d929477e9f7ff88b0b77012f874ed06da3cd2a00ab88e8f91`, contains the source / test / synthetic visual changes on `b93e2df`. Preserve this and earlier archives / unrelated files. Approximately ten elapsed minutes since the previous checkpoint include tests and deployment waits; active time was not separately measured. Disk free space is approximately 21 MiB.
+- `e188207` runtime / mobile visual / presentation CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974606009) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974605789) remain running. **Exact next action:** commit the locally verified deadline batch and hosted evidence without skipping CI, then continue the remaining Goals Overview requirements. Investigate any workflow failure immediately. Port newer milestone / deadline changes only after their own verification. No user action is required; do not modify original Preview, production, personal data, signing or APK.
 
 ## Latest checkpoint — 21:40 UTC, 2 December
 
