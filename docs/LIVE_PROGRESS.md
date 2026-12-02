@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:52 UTC.
+- **Updated:** 2026-12-02 12:59 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`4e84834`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4e84834a69ab0e69263e47a43e205bab13822da7); fresh CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** compact-week CI and synthetic deployment / hosted verification.
+- **Phase:** compact-week CI; repeated-clock editor local implementation and safety regression.
+
+## Latest checkpoint — 12:59 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is **live** on demo-only `d15f1bb`, deploy `dep-dc819115efls73a1etv0`, porting `4e84834`. [Hosted compact-week / four-font / narrow-scroll and editor / consent / reload checks](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed in both themes with synthetic server state unchanged and no non-GET API write attempted. System-trust health / login returned 200; hosted Chromium used the managed proxy with certificate errors ignored. No post-deploy app error-level logs appeared. Storage is disposable; Android and direct-phone TLS remain unverified.
+- A separate **uncommitted** Calendar editor batch offers explicit UTC-offset choices for repeated local start/end times, preserves untouched precision and rechecks the chosen occurrence after consent. Its first synthetic browser test passed one-hour and half-hour clock changes, skipped times, stale selection, cancellation, original records and reload in both themes. It is not deployed or CI-verified; Calendar Function / Browser remain Partial. **Recovery:** `/workspace/LifeOS_calendar_dst_edit_wip_20261202_1300.zip`, SHA-256 `56f45b2391a3a59d26e26615641f1af0b23c977a3a18dd0df3e0ff3319d2c69e`, archive-tested on base `283ce6e`; preserve unrelated files.
+- `4e84834` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844938), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884845040) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844957) CI passed. [Focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884844925) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46884845289) remain running; the prior failed run remains recorded.
+- **Exact next action:** run the existing editor / unplaced-plan repair / recovery / gap / cross-section and authenticated-server regressions against the repeated-clock batch, review its selection and timestamp safeguards, document and commit only after they pass. Monitor CI and fix failures. Do not change the original Preview, personal data, signing or APK.
 
 ## Latest checkpoint — 12:52 UTC, 2 December
 
