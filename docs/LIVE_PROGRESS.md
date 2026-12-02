@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 10:25 UTC.
+- **Updated:** 2026-12-02 10:29 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`97610fd89f97f5063a7506ee74d5b16d48c79248`](https://github.com/Abdialin/lifeos-personal-fresh/commit/97610fd89f97f5063a7506ee74d5b16d48c79248). Fresh CI is running.
 - **Current section / subsection:** Track · Manual entry and distractions.
 - **Phase:** Review and publish the locally verified Manual / distractions batch; monitor CI and verify on the separate synthetic Preview.
+
+## Latest checkpoint — 10:29 UTC, 2 December
+
+- The synthetic-port distraction test failed because the test assumed zero total sessions in its empty-distraction state; this demo intentionally starts with six sample sessions. The test now compares the entire session list before and after opening the review, which directly checks that no existing or unknown time is changed. The corrected test passed in both the application and synthetic worktrees; the original failed run is not relabeled as passing. A synthetic-port authenticated-server run remains active. This is a test-only correction; no app safeguard was weakened.
+- Application `97610fd` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625560), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625587) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625664) CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625524) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46860625930) remain running. The preceding manual-duration [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339268) also passed. Manual Browser stays Partial; the total is **26/75 locally** on the respective revisions.
+- **Exact next action:** publish the test-only fixture correction with CI skipped because the unchanged application workflows are already running; collect the current demo authenticated test, commit and deploy the validated demo port only to the existing free synthetic service, then verify hosted behavior. Monitor current focused / full workflows and investigate failures. No personal data, existing Preview, signing or APK build is involved.
+- **Time:** approximately four minutes foreground wall time since 10:25 including the identified fixture failure, correction and both-worktree checks; active execution is not independently instrumented.
 
 ## Latest checkpoint — 10:25 UTC, 2 December
 
