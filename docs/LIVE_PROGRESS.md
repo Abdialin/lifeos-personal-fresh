@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:42 UTC.
+- **Updated:** 2026-12-02 19:50 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Correcting a narrow-screen Goals spacing failure found by focused CI, while finishing the Goals lifecycle batch. Goals gates remain open.
+- **Phase:** Investigating a six-section tablet navigation failure from full CI; Goals lifecycle / rule-consistency batch remains uncommitted and under test.
+
+## Latest checkpoint — 19:50 UTC, 2 December
+
+- The delayed [full browser workflow for `2b6ea5e`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986783) **failed** `six-section-responsive.cjs`: with an empty synthetic workspace, dark theme, Goals and 768 × 844, the My Life navigation button failed a hit test. The cause is unconfirmed; an isolated repeated diagnostic `/workspace/lifeos-six-nav-diagnostic-20261202-1950.cjs` is running against the exact `2b6ea5e` versions of changed files, capturing the covering element and before / after layout. Do not weaken the six-target hit assertions. The [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46951986790) passed the former routine-repair check but failed separate Goals narrow-card spacing. Its correction passed the strengthened 6 px clearance locally in both themes; fresh CI remains needed. Runtime / mobile visual passed.
+- **Goals WIP:** explicit lifecycle, recovery, contrast, stale-tab and cross-section status tests passed locally on the previous draft. The current draft additionally prevents Today, Insights and activity intelligence from comparing unsupported monthly / custom rules or invalid evidence against a weekly target. The first new monthly browser test timed out because it replaced a read-only fixture without changing Today’s actual cached checkpoint; its fixture now starts with the saved monthly goal instead. The corrected test and affected regressions remain to be rerun, so no new passing result is claimed for that addition. Lifecycle, target editing, milestones and reference density remain open for Goals acceptance.
+- Updated WIP archive `/workspace/LifeOS_goals_lifecycle_wip_20261202_1950.zip`, SHA-256 `04baf56ca8dc5862bfb4804078f76030fa0a729cabea9be23c99869af0153902`, includes all current source / workflow changes, new test and synthetic screenshots on source `2b6ea5e` and docs checkpoint `06969fb`. It has not been committed or deployed. Preserve original untracked files. The synthetic Preview is still on `6ddd367` with disposable data.
+- **Exact next action:** collect the tablet navigation diagnostic, identify the covering element and fix any actual obstruction or proven viewport-transition race without removing the original assertions. Then rerun the corrected lifecycle / rule tests, Goals spacing, six-section navigation and affected integration checks; review the source, commit the coherent batch and monitor fresh CI. Approximately eight elapsed minutes since 19:42 includes browser and CI waits; active time is not measured independently. No user action is currently needed. Production, original Preview, personal data, Android signing and APK remain untouched.
 
 ## Latest checkpoint — 19:42 UTC, 2 December
 
