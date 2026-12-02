@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:43 UTC.
+- **Updated:** 2026-12-02 14:44 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1278e55`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1278e55f8351fbcc23cda8a03fa4db8dd95ef664); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar and Tasks CI pending; implement the reference’s recurring-task control with reviewed, guarded persistence.
+- **Phase:** Calendar and Tasks CI pending; prepare the reviewed Tasks batches for isolated synthetic verification.
+
+## Latest checkpoint — 14:44 UTC, 2 December
+
+- Recurring-task application commit [`7c1e69b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7c1e69b856ccf3eb70d90184a01c12fac8518591) is pushed. Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985662), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985825), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985402), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985539) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985760) workflows are running. The local synthetic 366-task, preview / consent, clock-change, duplicate / stale / failure, individual edit, Today, older-backup merge, authenticated disposable-server and reload checks passed. [Checklist and screenshots](release/v1/PLAN_TASKS_GATE_CHECKLIST.md). It creates finite series only; no automatic renewal or whole-series task editing is claimed. No Tasks gate has passed.
+- Calendar `57839ca` [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) and the preceding Tasks `1278e55` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246473) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246804) workflows remain running; return immediately on any completion or failure. The free [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo `2cb387b`, without either Tasks batch. No personal data is appropriate there.
+- **Exact next action:** prepare a narrow synthetic-branch port and hosted test of both Tasks batches while monitoring CI. After relevant checks pass, test the port's isolation and deploy only the free synthetic service, then verify hosted behavior and record evidence. Do not call Tasks or Calendar fully browser-verified while their full workflows are running. Preserve the original Preview, production, personal data, signing, APK and unrelated untracked files.
 
 ## Latest checkpoint — 14:43 UTC, 2 December
 
