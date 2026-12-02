@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:55 UTC.
+- **Updated:** 2026-12-02 13:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest verified application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); a later locally tested series batch is being committed.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** commit and verify future recurring-series editor; the earlier revision has passed CI and hosted checks.
+- **Phase:** verify the committed future-series editor and its isolated synthetic-service port.
+
+## Latest checkpoint — 13:57 UTC, 2 December
+
+- Future-series application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86) is pushed. Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729020), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729518), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896728878) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896728918) workflows are running. Local series, individual editor, recovery and disposable-server tests passed; results for this commit's CI are not yet known.
+- The source has been ported without replacing the synthetic launcher or isolation controls; a local synthetic-isolation test passed and series / editor / authenticated-server port tests are running. The hosted free service remains on `7a44d5e`, auto-deploy is off, and its data is disposable. Calendar's earlier Visual / Browser gates remain passed on their respective revisions; the later batch and functional gate still need assessment.
+- **Exact next action:** collect port tests and CI, correct failures, commit the demo-only port, deploy only the confirmed free synthetic service, and verify its hosted series behavior without real records or server writes. Keep the original Preview, production, personal data, signing and APK unchanged. If interrupted, inspect both worktrees and resume from these precise points.
 
 ## Latest checkpoint — 13:55 UTC, 2 December
 
