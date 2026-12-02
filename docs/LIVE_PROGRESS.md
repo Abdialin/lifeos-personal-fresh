@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:57 UTC.
+- **Updated:** 2026-12-02 03:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Live and concurrent activities, while the Today full-workflow retry runs. Timeline Browser remains Partial and the original timeout remains unexplained.
-- **Phase:** Review and strengthen the preserved Track Switch batch while monitoring Today CI; return to Today on a new failure.
+- **Current section / subsection:** Track · Live and concurrent activities. Today has 15/15 development gates passed; native Android and user acceptance remain separate.
+- **Phase:** Consolidated local regression and source review of the uncommitted Track Live batch.
+
+## Latest checkpoint — 03:08 UTC, 2 December
+
+- The [full browser workflow on `f390da4`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) passed on its second attempt, including the previously timed-out Timeline test and all later steps. Eight unchanged [focused GitHub repetitions](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46794007211), local repetitions and an earlier full workflow also passed. Timeline Browser is Passed again, returning Today to **15/15 development gates**. The first attempt remains a failure and the timeout's cause is unknown; do not describe it as fixed. No Android or user acceptance is implied.
+- Synthetic testing reproduced a separate live-edit data-safety defect: editing could overwrite a newer legacy recovery copy. The uncommitted correction checks recovery copies immediately before saving and uses the existing guarded checkpoint commit; a local browser test passes normal save/reload with millisecond precision, changed copies, rejected writes, uncertain writes and draft retention. A consolidated Track/Today/recovery/navigation regression batch is running; the shared History editor regression has passed. A new, not-yet-run safety test examines whether pause, resume and finish have the same changed-copy risk. The separate synthetic Preview remains on `9bdb994` and does not contain Track WIP.
+- **WIP backup:** `/workspace/LifeOS_track_live_wip_20261202_0308.zip`, SHA-256 `4ddbeebb136ade53c06397289aeab779a8fc38cdf4cbbaddd0b7fcf82249a308`, preserves 30 explicitly selected source, test, documentation and synthetic screenshot files based on `927bbd1`. It is uncommitted work, not a release; retain the original checkout and older archives.
+- **Exact next action:** collect the local batch and run the new changed-copy control test; fix any demonstrated regression without weakening tests. Review the Track Live source and visual evidence, complete its checklist, create an updated WIP archive, commit only the coherent verified files and push the isolated verification branch. Port and deploy only after isolation checks; synthetic server data may reset. If CI fails, preserve its result and return to the failing subsection. No user intervention is required.
+- **Time:** approximately 11 minutes of foreground wall time since the 02:57 checkpoint, including execution and tool waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 02:57 UTC, 2 December
 
