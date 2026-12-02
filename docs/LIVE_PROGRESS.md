@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 22:49 UTC.
+- **Updated:** 2026-12-02 22:51 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c605903`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6059037bf4b9c1205e92f1394712cb794208341) carries locally verified Goals Overview density and pace presentation; CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`6cc527d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6cc527d3f6013954bf1a10f971141da75ffae394) carries locally verified goal periods and backup safety; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing the locally verified explicit goal-period and recovery-safety batch; the milestone batch has passed hosted verification on the separate synthetic service.
+- **Phase:** Continuing Goals Overview and monitoring CI; goal periods are pushed and the milestone batch has passed hosted verification on the separate synthetic service.
+
+## Latest checkpoint — 22:51 UTC, 2 December
+
+- The locally tested goal-period and reviewed-recovery safeguard batch is pushed as [`6cc527d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6cc527d3f6013954bf1a10f971141da75ffae394). Fresh GitHub workflows are required; the earlier deadline batch had passed all five CI checks but exposed the subsequently fixed unaudited-backup conflict. Do not deploy until the new source and safeguards are verified. [Testing and comparison](design/goals/README.md). Goals Overview remains **0/3** development gates.
+- Free space had fallen to about 6 MiB. Thirty-six byte-identical copies of approved references were removed **only from an inactive `/tmp/lifeos-overview-check-BiNKo2` test copy**, after SHA-256 verification against the retained repository originals. The [manifest](release/v1/TEMP_REFERENCE_MANIFEST_20261202.json) lists each file and its reconstruction source. The working repository, original references, other test copies, screenshot outputs, WIP archives, personal data and signing were not removed. Space is now approximately 69 MiB.
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `936521a`; its storage is disposable, and newer deadline / metadata / period work is not deployed. **Exact next action:** monitor fresh CI and failures, continue Goals Overview evidence-backed milestone thresholds, custom recurrence and visual requirements, and port a consolidated batch only after its safety checks pass. Native Android and user acceptance remain separate. No user action is currently required. Do not modify production, the original Preview, personal records, signing or build an APK.
 
 ## Latest checkpoint — 22:49 UTC, 2 December
 
