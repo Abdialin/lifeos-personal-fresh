@@ -201,6 +201,8 @@ jobs:
       - run: TODAY_EMPTY_ROUTINES_CAPTURE=1 node tests/today-agenda-empty-routines.cjs
       - run: TODAY_HISTORY_CAPTURE=1 node tests/today-history-date.cjs
       - run: TRACK_PERIOD_CAPTURE=1 node tests/track-calendar-periods.cjs
+      - run: TRACK_HISTORY_TIMER_CAPTURE=1 node tests/track-history-timer-dock.cjs
+      - run: TRACK_HISTORY_RECOVERY_CAPTURE=1 node tests/track-history-recovery.cjs
       - run: node tests/track-live-controls.cjs
       - run: TRACK_SWITCH_CAPTURE=1 node tests/track-live-switch.cjs
       - run: TRACK_START_CAPTURE=1 node tests/track-live-start-safety.cjs
@@ -418,6 +420,8 @@ jobs:
             docs/design/track/current/v1-focus-cycle-break-*.png
             docs/design/track/current/v1-focus-edit-*.png
             docs/design/track/current/v1-focus-short-*.png
+            docs/design/track/current/v1-history-timer-*.png
+            docs/design/track/current/v1-history-recovery-*.png
             docs/design/today/current/v1-review-primary-*.png
             docs/design/today/current/v1-review-saved-focus-*.png
             docs/design/today/current/v1-comparison-review-saved-focus.png

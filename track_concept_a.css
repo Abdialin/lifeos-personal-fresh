@@ -6,6 +6,12 @@ body.lo-ca-ready[data-lifeos-view="tracking"] main.wrap > :not(#loTrackConceptA)
 body.lo-ca-ready #loTrackWorkspaces{display:none!important}
 body:not([data-lifeos-view="tracking"]) #loTrackConceptA{display:none!important}
 body[data-lifeos-view="tracking"] #loTrackConceptA{display:block!important;width:min(100%,1100px);margin:0 auto;padding:0 14px calc(150px + env(safe-area-inset-bottom,0px));color:#f4fbfc;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box}
+@media(max-width:750px){
+ /* Browser History / Review use an in-flow timer and need only navigation
+    clearance. Keep the existing native WebView padding until device-tested. */
+ html:not(.lo240-native).lo254-ui body[data-lifeos-view="tracking"]:has(#loTrackConceptA:is([data-ca-active-tab="history"],[data-ca-active-tab="review"])) main.wrap{padding-bottom:0!important}
+ html:not(.lo240-native) body[data-lifeos-view="tracking"] #loTrackConceptA:is([data-ca-active-tab="history"],[data-ca-active-tab="review"]){padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+}
 #loTrackConceptA *,#loCADialog *{box-sizing:border-box}
 #loTrackConceptA{--ca-bg:#081525;--ca-card:#13263a;--ca-edge:#29445a;--ca-mint:#78efb9;--ca-soft:#b3c3cf;--ca-blue:#71b6ff;--ca-purple:#bf90fc}
 #loTrackConceptA .ca-brand{display:flex;align-items:center;justify-content:space-between;margin:5px 0 18px}
@@ -48,7 +54,7 @@ body[data-lifeos-view="tracking"] #loTrackConceptA{display:block!important;width
 #loTrackConceptA .ca-toolbar{display:flex;gap:9px;margin:0 0 12px}
 #loTrackConceptA .ca-search{width:100%;min-width:0;border:1px solid #3c5265;background:#16293c;color:#efffff;border-radius:13px;min-height:47px;padding:0 14px;font:inherit;font-size:14px}
 #loTrackConceptA .ca-filter-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 17px}
-#loTrackConceptA .ca-chip{border:1px solid #344e61;border-radius:18px;padding:10px 4px;background:#122538;color:#c9d9e0;font-size:11px;font-weight:700;min-height:39px}
+#loTrackConceptA .ca-chip{border:1px solid #344e61;border-radius:18px;padding:10px 4px;background:#122538;color:#c9d9e0;font-size:11px;font-weight:700;min-height:44px}
 #loTrackConceptA .ca-chip[aria-pressed="true"]{background:var(--ca-mint);border-color:var(--ca-mint);color:#072b28}
 #loTrackConceptA .ca-day{border:1px solid #30495e;border-radius:16px;overflow:hidden;background:#12263b;margin-bottom:11px}
 #loTrackConceptA .ca-day h3{font-size:13px;font-weight:780;color:#f1ffff;background:#1b3246;margin:0;padding:13px 14px;display:flex;justify-content:space-between;gap:8px}
@@ -59,6 +65,11 @@ body[data-lifeos-view="tracking"] #loTrackConceptA{display:block!important;width
 #loTrackConceptA .ca-history-item small{display:block;font-size:11px;color:#afc0cd;margin-top:4px}
 #loTrackConceptA .ca-history-item .ca-h-duration{font-size:13px;font-weight:780;white-space:nowrap;color:#aaf6df}
 #loTrackConceptA .ca-empty{text-align:center;color:#a6bfc9;font-size:13px;padding:24px 14px;line-height:1.5}
+#loTrackConceptA .ca-history-unavailable{line-height:1.5;color:#d6e8ed}
+#loTrackConceptA .ca-history-unavailable strong{color:#f4fbfc}
+#loTrackConceptA .ca-history-unavailable p{margin:6px 0 0}
+html[data-lifeos-theme="light"] #loTrackConceptA .ca-history-unavailable{background:#fff;border-color:#b8d3d7;color:#244658}
+html[data-lifeos-theme="light"] #loTrackConceptA .ca-history-unavailable strong{color:#173246}
 #loTrackConceptA .ca-compact-link{border:1px solid #345465;border-radius:13px;background:#182f43;color:#bfffe5;min-height:45px;padding:10px 14px;font-size:13px;font-weight:750}
 #loTrackConceptA .ca-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
 #loTrackConceptA .ca-metric{border:1px solid #355065;border-radius:15px;background:linear-gradient(140deg,#192f44,#112338);padding:17px 12px;text-align:center;min-width:0}

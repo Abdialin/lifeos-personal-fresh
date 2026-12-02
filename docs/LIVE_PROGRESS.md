@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:43 UTC.
+- **Updated:** 2026-12-02 05:50 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10), following the Track Live correction [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485).
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Verify and commit the coherent History / Review timer-dock and recovery-state correction.
+- **Phase:** Commit the locally verified History / Review timer-dock and recovery-state correction; run its CI and port it to the isolated synthetic Preview.
+
+## Latest checkpoint — 05:50 UTC, 2 December
+
+- The History / Review timer-dock and blocked-recovery corrections passed their coherent local batch: History timer and recovery, calendar periods, details, uncertain checkpoints, ambiguous IDs, reviewed recovery merge, Track inline/live controls, six-section responsive navigation, navigation contrast and Today inline timer redraw. Static asset routes, JavaScript syntax, workflow YAML and patch whitespace passed. The recovery test preserves and exports the original synthetic bytes and now checks an uncertain save becoming visible while the view is already open. Both-theme [screenshots and exact remaining criteria](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md) are documented. No History gate is newly Passed; CI and the remaining subsection criteria are open.
+- Focus remains **3/3** development gates on `e327952`, Today **15/15** and Track Live **3/3**: **21/75** overall. Android and user acceptance remain separate. The current [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is still on demo-only `920496a`.
+- Render read-only inspection confirmed the dedicated `lifeos-synthetic-testing-preview` service is in the user-confirmed synthetic workspace, plan `free`, automatic deploy off, branch `codex/synthetic-preview-20261202`, live deployment `dep-dc7qfae7bikc73emv090`. Its database remains disposable. No other service was changed.
+- **Exact next action:** commit and push only the reviewed History source, tests, workflows, synthetic captures and checklist to the isolated verification branch; monitor its five CI workflows. Port the code into the separate demo-only branch while preserving bootstrap, import restrictions and data isolation; run synthetic isolation and affected tests before explicitly triggering only the free synthetic service. Then verify the resulting live revision and continue the History acceptance checklist. No user intervention or APK build is required.
+- **Time:** approximately seven minutes foreground wall time since 05:43, including tests and tool waits; active execution is not separately instrumented. The 05:43 recovery archive below predates the final automatic recovery-state refresh and expanded tests; the working tree remains intact.
 
 ## Latest checkpoint — 05:43 UTC, 2 December
 
