@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:18 UTC.
+- **Updated:** 2026-12-02 08:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f30311a9e20b18f35f590cbcbc13f047b811329b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f30311a9e20b18f35f590cbcbc13f047b811329b), with focused and full CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`748d4e39c92628f76334036d3f00c288d82ce175`](https://github.com/Abdialin/lifeos-personal-fresh/commit/748d4e39c92628f76334036d3f00c288d82ce175), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Publish and deploy the locally verified chart-font correction before resuming the preserved tag work.
+- **Phase:** Continue the preserved History tag batch while monitoring chart CI.
+
+## Latest checkpoint — 08:26 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`b6f4bbd96002c39238731fedf3e388644446010f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b6f4bbd96002c39238731fedf3e388644446010f), deployment `dep-dc7ta5p5efls739m5bpg`, porting application `748d4e3`. Local demo isolation, three-font chart, calendar and timer checks passed. A hosted browser checked the exact previously failing custom range using the wider font, both themes and 320–521-pixel widths; labels stayed in bounds, full values were keyboard-accessible, synthetic browser/server data was unchanged and no API write was attempted. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Python health/login returned 200 with the system trust store; hosted Chromium used the managed proxy with certificate errors ignored. SQLite is disposable; Android and direct-phone TLS remain unverified.
+- The earlier `f30311a` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773366) workflows both failed the same overflowing label. Correction `748d4e3` has passed [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159333), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159252) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159160); its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) workflows are running. Failed runs remain failures. History Visual is Passed locally, History Function / Browser Partial; **22/75 locally**.
+- The resumed uncommitted tag test's missing-option result was traced to display casing: the option existed as `focus`, not `Focus`. The revised test verifies one case-insensitive option and selects its actual normalized value; it then passed initial synthetic save, rejected/stale write, malformed input format, touch and reload cases in both themes. These tag changes are not committed or deployed and need broader validation, recovery and integration tests. The `0807` archive below predates this test adjustment.
+- **Exact next action:** complete tag validation, persistence and recovery coverage without changing other activity fields, review the existing plan evidence before implementing coverage, and continue monitoring chart CI. No user intervention, personal records, existing Preview, signing or APK build is involved.
+- **Time:** approximately eight minutes foreground wall time since 08:18 including demo tests, deployment, hosted verification and tag-test diagnosis; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:18 UTC, 2 December
 
