@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 14:22 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 14:43 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Recurring-task local batch, 2 December 14:43 UTC:** The uncommitted editor provides finite reviewed daily / weekly / monthly task creation using the existing checkpoint. Synthetic browser, 366-task, clock-change, duplicate / stale / failure, individual-edit, Today, older-backup recovery and disposable authenticated-server tests passed. [Checklist and screenshots](release/v1/PLAN_TASKS_GATE_CHECKLIST.md) document exact scope and limits; automatic renewal and whole-series editing are not implemented. Fresh CI and hosted verification remain required; no Tasks gate has passed. The Calendar full workflow remains running.
 
 **Tasks grouping / readability batch, 2 December 14:22 UTC:** While Calendar full CI runs, a locally tested Tasks correction keeps completed-today tasks in Today, avoids duplicate controls, improves icons / type / priority display and fixes light advanced-tools contrast. [Checklist and synthetic screenshots](release/v1/PLAN_TASKS_GATE_CHECKLIST.md) record the first duplicate-control regression failure and its successful fix, actual local tests, and remaining recurrence / gate work. This batch needs fresh CI and hosted verification and does not pass a Tasks gate. Calendar's full workflow remains the next return point.
 
@@ -127,7 +129,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Track · Manual entry and distractions | Implemented and browser-verified on `97610fd` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md): focused / full CI and hosted synthetic verification passed; native and user acceptance remain separate. |
 | Plan · Overview | Implemented and browser-verified on `db699f8` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md): corrected CI and hosted synthetic verification passed; native and user acceptance are separate. |
 | Plan · Calendar | Visual and functionality passed locally / hosted; latest full browser CI pending | ✓ / ✓ / P | 67% | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): latest full workflow and protected linked / ambiguous exceptions remain. |
-| Plan · Tasks | P | P / P / P | 0% | Repeating tasks, safe identifier review, full CRUD and visual checks. |
+| Plan · Tasks | P | P / P / P | 0% | Finite recurring-task creation is locally tested; broader visual / functional assessment, CI, hosted checks and safe identifier review remain. |
 | Plan · Compare | P | P / P / P | 0% | Evidence-backed 7/14/30-day comparisons and historical ideal limitations. |
 | Plan · Improve | P | P / P / P | 0% | Approval/recovery flows, partial outcomes and evidence-backed recommendations. |
 | Goals · Overview | P | P / P / P | 0% | Reference, target lifecycle, milestones and shared evidence. |

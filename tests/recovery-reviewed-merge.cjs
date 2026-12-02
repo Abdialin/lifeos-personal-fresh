@@ -24,8 +24,9 @@ const serve = route => {
     const localDay=new Date();localDay.setHours(12,0,0,0);const start=localDay.getTime();
     const future=new Date(localDay);future.setDate(future.getDate()+8);
     const seriesPlan=(id,offset)=>{const day=new Date(future);day.setDate(day.getDate()+offset);const original={id,name:'Original synthetic series',status:'planned',startAt:day.getTime(),endAt:day.getTime()+3600000,sessionId:null,seriesId:'recovery-series',seriesFrequency:'daily'};return {...original,name:'Reviewed synthetic series',planEditAuditV1:[{action:'series-edit',at:start,originalPlan:original}]}};
+    const seriesTask=(id,offset)=>{const day=new Date(future),until=new Date(future);day.setDate(day.getDate()+offset);until.setDate(until.getDate()+1);return {id,name:'Synthetic repeated task',due:day.toLocaleDateString('sv-SE'),timingType:'day',done:false,priority:'normal',createdAt:start,completedAt:null,taskSeriesId:'recovery-task-series',taskSeriesFrequency:'daily',taskSeriesUntil:until.toLocaleDateString('sv-SE'),taskSeriesIndex:offset}};
     localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions: [], events: [], schedule: [{id:'synthetic-review-plan',name:'Synthetic recovery plan',status:'planned',startAt:start,endAt:start+3600000,sessionId:null},seriesPlan('synthetic-series-a',0),seriesPlan('synthetic-series-b',1)],
-      todos: [{ id: 'synthetic-review-task', name: 'Synthetic review task', due: '2026-11-26', done: 'unknown', completedAt: null }] }));
+      todos: [{ id: 'synthetic-review-task', name: 'Synthetic review task', due: '2026-11-26', done: 'unknown', completedAt: null },seriesTask('synthetic-task-series-a',0),seriesTask('synthetic-task-series-b',1)] }));
     localStorage.setItem('synthetic-recovery-task-fixture', '1');
   });
   const read = () => page.evaluate(() => window.lifeosReadOnlyWorkspace());
@@ -89,6 +90,8 @@ const serve = route => {
     const reviewedSeries = (await read()).schedule.filter(p => p.seriesId === 'recovery-series');
     assert.equal(reviewedSeries.length, 2);
     assert.deepEqual(backup.atomicCheckpoint.workspace.schedule.filter(p => p.seriesId === 'recovery-series'), reviewedSeries, 'Recovery export retains every series edit and its original values');
+    const repeatedTasks=(await read()).todos.filter(t=>t.taskSeriesId==='recovery-task-series');assert.equal(repeatedTasks.length,2);
+    assert.deepEqual(backup.atomicCheckpoint.workspace.todos.filter(t=>t.taskSeriesId==='recovery-task-series'),repeatedTasks,'Recovery export retains every independently identified repeated task');
     assert(!JSON.stringify(backup).includes('synthetic-secret-not-real'), 'Recovery export excludes the sync token');
 
     const incoming = structuredClone(backup.workspace);
@@ -98,7 +101,8 @@ const serve = route => {
     incoming.sessions = [{ ...original, name: 'Older backup version' }, completed, running];
     const backupMarker = { id: 'synthetic-backup-review', date: '2020-01-01', action: 'review', previousId: null, at: 1577836800000 };
     incoming.dailyReviewEventsV1 = [...incoming.dailyReviewEventsV1, backupMarker];
-    const upload = { name: 'synthetic-recovery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'lifeos-recovery-v1', workspace: incoming })) };
+    const olderTasks=structuredClone(incoming);olderTasks.todos=olderTasks.todos.filter(t=>t.id!=='synthetic-task-series-b');
+    const upload = { name: 'synthetic-recovery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'lifeos-recovery-v1', workspace: olderTasks })) };
     const beforeReview = await checkpoint();
     await page.locator('#lifeosV150File').setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{broken') });
     await page.waitForFunction(() => document.querySelector('#lifeosV150Preview')?.textContent.includes('Cannot prepare restoration'));
@@ -141,6 +145,9 @@ const serve = route => {
     await page.locator('#lifeosV150File').setInputFiles({name:'synthetic-series-conflict.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(conflictingSeries))});
     await page.waitForFunction(()=>document.querySelector('#lifeosV150Preview')?.textContent.includes('Plan edit history differs'));
     assert.equal(await checkpoint(),beforeReview,'A conflict in any series occurrence cannot silently replace the review histories');
+    await page.locator('#lifeosV150File').setInputFiles({name:'synthetic-older-repeated-tasks.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(olderTasks))});
+    await page.waitForFunction(()=>/After safe merge|Cannot prepare restoration/.test(document.querySelector('#lifeosV150Preview')?.textContent||''));
+    assert((await page.locator('#lifeosV150Preview').innerText()).includes('After safe merge'),'An older backup can be reviewed while retaining later repeated tasks');assert.equal(await checkpoint(),beforeReview);
     const conflict = structuredClone(incoming); conflict.dailyReviewEventsV1 = [{ ...localMarker, action: 'reopen' }];
     await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-conflict.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(conflict)) });
     await page.waitForFunction(() => document.querySelector('#lifeosV150Preview')?.textContent.includes('Reviewed-day history differs'));
@@ -184,6 +191,7 @@ const serve = route => {
     assert.deepEqual(restored.todos.find(t => t.id === reviewedTask.id), reviewedTask, 'The task review and original value survive reviewed recovery');
     assert.deepEqual(restored.schedule.find(p => p.id === reviewedPlan.id), reviewedPlan, 'The plan edit and its original value survive reviewed recovery');
     assert.deepEqual(restored.schedule.filter(p => p.seriesId === 'recovery-series'), reviewedSeries, 'Every reviewed series occurrence survives recovery');
+    assert.deepEqual(restored.todos.filter(t=>t.taskSeriesId==='recovery-task-series'),repeatedTasks,'Every repeated task survives reviewed recovery');
     const interrupted = restored.sessions.find(s => s.id === running.id);
     assert.equal(interrupted.status, 'paused'); assert.equal(interrupted.segments[0].end, interrupted.segments[0].start);
     assert.equal(interrupted.needsDurationReview, true, 'Interrupted backup timers do not silently accumulate elapsed time');
@@ -193,6 +201,7 @@ const serve = route => {
     assert.deepEqual((await read()).todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Task review history survives reload');
     assert.deepEqual((await read()).schedule.find(p => p.id === reviewedPlan.id), reviewedPlan, 'Plan edit history survives reload');
     assert.deepEqual((await read()).schedule.filter(p => p.seriesId === 'recovery-series'), reviewedSeries, 'Every series edit history survives reload');
+    assert.deepEqual((await read()).todos.filter(t=>t.taskSeriesId==='recovery-task-series'),repeatedTasks,'Repeated tasks survive recovery and reload');
     assert.deepEqual(errors, []);
     console.log('PASS: accessible local recovery export, stale-review refusal, safe merge and reload');
   } finally { await context.close(); await browser.close(); }

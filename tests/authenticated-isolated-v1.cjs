@@ -233,6 +233,14 @@ async function main() {
     }
     assert.deepEqual(reviewRemote.data?.todos?.find(t => t.id === reviewedTask.id), reviewedTask, 'Reviewed status and its prior values reach the isolated server');
     await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});
+    // A finite task series must synchronize once without changing unrelated
+    // synthetic tasks, activity history or planned commitments.
+    const beforeTaskSeries=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    await page.locator('[data-v136-action="new"]:visible').first().click();const taskSeriesSheet=page.locator('#paTaskSheet');
+    await taskSeriesSheet.locator('[name="name"]').fill('Synthetic daily task');await taskSeriesSheet.locator('[name="timingType"]').selectOption('day');await taskSeriesSheet.locator('[name="due"]').fill('2026-11-27');await taskSeriesSheet.locator('[name="repeatFrequency"]').selectOption('daily');await taskSeriesSheet.locator('[name="repeatUntil"]').fill('2026-11-29');await taskSeriesSheet.locator('[data-task-series-preview]').click();await taskSeriesSheet.locator('form [type="submit"]').click();await page.getByRole('dialog',{name:'Add repeated tasks?'}).getByRole('button',{name:'Add tasks',exact:true}).click();await taskSeriesSheet.waitFor({state:'detached'});
+    const afterTaskSeries=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),newTaskSeries=afterTaskSeries.todos.filter(t=>t.name==='Synthetic daily task');assert.equal(newTaskSeries.length,3);assert.deepEqual(newTaskSeries.map(t=>t.due),['2026-11-27','2026-11-28','2026-11-29']);assert.deepEqual(afterTaskSeries.todos.filter(t=>t.name!=='Synthetic daily task'),beforeTaskSeries.todos);assert.deepEqual(afterTaskSeries.sessions,beforeTaskSeries.sessions);assert.deepEqual(afterTaskSeries.schedule,beforeTaskSeries.schedule);
+    let taskSeriesRemote;const taskSeriesDeadline=Date.now()+15000;while(Date.now()<taskSeriesDeadline){taskSeriesRemote=await(await context.request.get(origin+'/api/state',{headers})).json();if(taskSeriesRemote.data?.todos?.filter(t=>t.name==='Synthetic daily task').length===3)break;await new Promise(resolve=>setTimeout(resolve,200))}assert.deepEqual(taskSeriesRemote.data?.todos?.filter(t=>t.name==='Synthetic daily task'),newTaskSeries,'All independently identified repeated tasks reach the disposable server exactly once');
+    await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});
     const beforePlanEdit=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
     await page.locator('#v136Workspace [data-v136-tab="calendar"]:visible').first().click();await page.waitForSelector('#v137ActivityModal',{state:'attached'});
     const calendarItems=page.locator('#paCalendar .pa-list');await calendarItems.locator('summary').click();await calendarItems.locator('[data-v137-id="fixture-family"]').click();
@@ -511,6 +519,7 @@ async function main() {
     await page.reload();
     await page.waitForFunction(() => window.lifeosReadOnlyWorkspace?.().todos.find(x => x.id === 'fixture-task')?.done);
     assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Reviewed status survives reload');
+    assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).todos.filter(t => t.name === 'Synthetic daily task'), newTaskSeries, 'Repeated tasks survive authenticated reload exactly once');
     assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).schedule.find(p => p.id === 'fixture-family'), reviewedPlan, 'Reviewed plan edit and audit survive reload');
     assert.deepEqual((await page.evaluate(() => window.lifeosReadOnlyWorkspace())).schedule.filter(p => p.seriesId === 'fixture-series'), reviewedSeries, 'Reviewed future-series edits and audits survive reload');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lifeos.personal.notes.v170')).filter(note => note.text === 'Synthetic device-only note').length), 1, 'The separate note survives browser reload once');

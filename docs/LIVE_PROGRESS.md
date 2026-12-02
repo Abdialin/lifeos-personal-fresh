@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:34 UTC.
+- **Updated:** 2026-12-02 14:43 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1278e55`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1278e55f8351fbcc23cda8a03fa4db8dd95ef664); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar and Tasks CI pending; implement the reference’s recurring-task control with reviewed, guarded persistence.
+
+## Latest checkpoint — 14:43 UTC, 2 December
+
+- The uncommitted recurring-task batch passed synthetic local model / UI checks, including 366 tasks, monthly dates, DST, duplicates / ID collisions, stale consent, pre-write / uncertain saves, both themes, mobile controls, individual edits, Today and reload. A disposable authenticated server received the three synthetic tasks once, with other records unchanged. Reviewed recovery merged an older backup while retaining both synthetic repeated tasks. Existing single-task editor / checkpoint tests passed after the shared validation refactor. [Dark](design/plan/current/v1-task-repeat-dark.png) · [light](design/plan/current/v1-task-repeat-light.png). The feature is finite through a selected end date; no automatic renewal or whole-series edit is claimed. Fresh CI / hosted verification and remaining Tasks gates are open.
+- Calendar `57839ca` [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) and Tasks `1278e55` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246473) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246804) remain running. Return immediately on completion or failure. The separate synthetic service remains live on hosted-verified demo `2cb387b`, without the Tasks batches.
+- **Exact next action:** review the final recurring-task source and safeguards, run static / workflow validation, commit the batch and its new CI tests, then track all outstanding workflows. Port only the reviewed changes to the free synthetic branch after relevant checks; preserve personal data, the original Preview, production, signing, APK and unrelated untracked files. If interrupted before commit, the latest recovery archive is `/workspace/LifeOS_task_repeat_wip_20261202_1440.zip` (it predates the last documentation / CI changes; inspect the worktree first).
 
 ## Latest checkpoint — 14:34 UTC, 2 December
 
