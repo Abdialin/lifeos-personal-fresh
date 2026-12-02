@@ -30,6 +30,8 @@ Direct comparison: the reference History has period controls, four summary tiles
 
 ## Functional completeness — Partial
 
+Hosted synthetic tag save, filtering and reload also passed on demo-only `de7d471` with unchanged server state and no API writes; [evidence](SYNTHETIC_HOSTED_VERIFICATION.md). Fresh full GitHub verification remains pending.
+
 - [x] Explicit activity tags and tag filtering are implemented with the existing revision-checked activity save. Synthetic browser checks cover case-insensitive matching, invalid lists, unknown saved formats, stale/failed/recovery states, no unrelated record changes, category edits, mobile touch and reload. An authenticated disposable SQLite test confirmed sync to the temporary server and reload. [Details dark](../../design/track/current/v1-history-tags-detail-dark.png) / [light](../../design/track/current/v1-history-tags-detail-light.png); [filtered History dark](../../design/track/current/v1-history-tags-filter-dark.png) / [light](../../design/track/current/v1-history-tags-filter-light.png). No labels are inferred. Fresh CI and hosted verification remain open.
 - [ ] Implement a clearly defined plan-time coverage measure based on verified saved intervals; do not infer attendance, completion or missed activity from untracked time. Keep unavailable or malformed evidence explicit.
 

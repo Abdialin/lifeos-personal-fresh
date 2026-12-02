@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:46 UTC.
+- **Updated:** 2026-12-02 08:54 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`748d4e39c92628f76334036d3f00c288d82ce175`](https://github.com/Abdialin/lifeos-personal-fresh/commit/748d4e39c92628f76334036d3f00c288d82ce175), with focused and full CI running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`64ef3cd78419cd8441ca085f3ff804f9210f92be`](https://github.com/Abdialin/lifeos-personal-fresh/commit/64ef3cd78419cd8441ca085f3ff804f9210f92be), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Publish the verified History tag batch, then verify it on the isolated synthetic service and complete plan-time coverage.
+- **Phase:** Complete the remaining History plan-time coverage while monitoring GitHub workflows.
+
+## Latest checkpoint — 08:54 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`de7d471995d54985b2f94eec3a51907928ad95eb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/de7d471995d54985b2f94eec3a51907928ad95eb), deployment `dep-dc7tnq6q1p3s73em39b0`, porting explicit tags `64ef3cd`. Demo isolation, tags, chart, calendar, recovery, Log again and timer tests passed locally. Hosted synthetic checks passed tag save, filtering, both themes and reload; unrelated browser records and server state were unchanged, with no API writes attempted. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). System-trust health/login returned 200; Chromium used the managed proxy with certificate errors ignored. SQLite is disposable; Android and phone TLS are not verified.
+- Tag application `64ef3cd` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452066) (including authenticated disposable-server sync), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452137) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844451973) passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452125) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46844452028) are running. The earlier chart correction's [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) also remains running; its focused CI passed. History Visual is Passed, Function / Browser Partial, for **22/75 development gates**.
+- **Exact next action:** add and test a clearly labeled plan-time overlap measure using the existing raw-interval engine, counting overlapping plans once and excluding future, canceled or unverifiable intervals. Explain that clock overlap does not establish attendance and unrecorded time is unknown. Preserve the existing active-days value and all records; test local-day and DST boundaries, filters, malformed evidence, both themes and mobile controls. Monitor active GitHub workflows and return immediately to any failure. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately eight minutes foreground wall time since 08:46 including demo isolation tests, deployment and hosted verification; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:46 UTC, 2 December
 
