@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:26 UTC.
+- **Updated:** 2026-12-02 16:28 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4); CI discovery is being checked.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4) plus test-only [`9fb0999`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9fb0999563707a8cd767931b21c7e74bd9a4e7bf); CI is running.
 - **Current section / subsection:** Plan · Compare; Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks completed its development gates. Compare visual passed locally; functional and browser verification continue.
+
+## Latest checkpoint — 16:28 UTC, 2 December
+
+- The viewport-test synchronization is committed as [`9fb0999`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9fb0999563707a8cd767931b21c7e74bd9a4e7bf). Its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536676), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536539), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536540) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46925536473) workflows are running. Direct uncached commit checks found the runs after an earlier cached listing omitted them and one filtered API request returned 503. The preceding application `98be660` runtime / mobile / presentation passed; its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46924544693) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46924544737) remain running. Return to failures.
+- Combined demo-only [`d043db7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d043db7705f0962be4c8b6bb4c3ef8ce701345fa) passed the local isolation, Compare prediction / unplaced / duration / populated / empty, Tasks status and earlier authenticated disposable-server checks; the initial viewport fixture failure and corrected retry are recorded in [testing](TESTING.md). The free isolated service's deploy `dep-dc84douc6qcc73e65330` is **building**, not yet hosted-verified. Prior `981823a` remains live until replacement.
+- Compare Visual / Function pass locally; Browser remains Partial. Total remains **38/75 development gates on respective revisions**. Native Android, direct-phone TLS and user acceptance remain separate.
+- **Exact next action:** wait for the synthetic deploy to become live, run `/workspace/lifeos-hosted-compare-check-20261202.cjs` with API writes blocked, verify health / logs and record screenshots. Monitor the latest CI and investigate any failure. Preserve production, original Preview, personal data, signing and APK.
 
 ## Latest checkpoint — 16:26 UTC, 2 December
 
