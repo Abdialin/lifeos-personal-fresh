@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:49 UTC.
+- **Updated:** 2026-12-02 01:54 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Today · Review; all three development gates now have local visual, functional and browser evidence. Current-commit CI and hosted deployment are separate pending checks.
-- **Phase:** Commit the locally verified reviewed-day marker, push to the isolated verification branch and monitor CI. The live synthetic Preview is still on the preceding application revision.
+- **Phase:** Monitor current-commit GitHub workflows and finish testing the port to the isolated synthetic service. The live synthetic Preview is still on the preceding application revision.
+
+## Latest checkpoint — 01:54 UTC, 2 December
+
+- Reviewed-day marker commit `143d0ef` and a follow-up seed guard `f390da4` are pushed to the isolated verification branch. The follow-up prevents offering or inserting example records when the only existing record is a reviewed-day marker; its local marker and Quick Actions regressions passed. A new CI set was necessary for this behavior change. The earlier `143d0ef` runtime, presentation and mobile visual runs passed; its focused and full browser runs remain active. No completed current-head GitHub result is claimed yet.
+- Current-head workflows: [focused Today](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872420), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872462), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872657), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872519): all running at this checkpoint.
+- The marker has been ported, but is not yet committed or deployed, in `/workspace/lifeos-render-synthetic-20261202`. The first demo-branch marker test correctly failed its empty-workspace assertion because the demo's intentional automatic sample bootstrap filled that fixture. The fixture now prevents bootstrap for its explicitly empty test origin; the original assertion is retained, and the demo marker, sync and isolation checks are running again. The synthetic service remains on `b8d5c7b`.
+- **Exact next action:** collect the demo-port checks, inspect and commit that port without including unrelated untracked files, then deliberately update only the separate synthetic service. Its disposable server data may reset. Monitor the five current-head workflows; if any fails, return to Today before claiming the CI check passed. While they run, the next coherent subsection is Track Live, using its supplied reference and existing evidence. Do not touch the existing Preview or personal records.
 
 ## Latest checkpoint — 01:49 UTC, 2 December
 
