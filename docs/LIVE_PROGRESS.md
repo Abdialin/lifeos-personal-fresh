@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:08 UTC.
+- **Updated:** 2026-12-02 05:11 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10), following the Track Live correction [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485).
-- **Current section / subsection:** Track · Focus. The corrected Track Live / Today batch has completed its current GitHub checks.
-- **Phase:** Monitor Focus CI and its separate synthetic-service deployment; verify hosted behavior before moving on.
+- **Current section / subsection:** Track · History, review and activity details, while Focus's GitHub workflows finish.
+- **Phase:** Inspect the existing History implementation, references and evidence during the documented CI wait; return to Focus immediately when a workflow fails or its results permit gate assessment.
+
+## Latest checkpoint — 05:11 UTC, 2 December
+
+- The dedicated [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`920496ae045e54290d47ae012db9cd0964fb187c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/920496ae045e54290d47ae012db9cd0964fb187c), deployment `dep-dc7qfae7bikc73emv090`. Hosted synthetic Focus setup, automatic cycles, editing, reload, pause/resume and end passed; tracked activity and server state were unchanged, with non-GET API calls blocked and zero attempted. Health and login returned 200 with the system trust store. [Dark/light screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The browser used the managed proxy with certificate errors ignored; physical phone TLS and native Android remain unverified. Synthetic server storage is disposable and may reset.
+- Focus application `e327952` runtime, mobile visual and presentation workflows passed. The [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) workflows are still running, so Focus Browser remains Partial. Today has **15/15** development gates and Track Live **3/3** on their previously verified baseline; overall **20/75 locally**, with native and user acceptance separate.
+- **Exact next action:** while Focus CI runs, inspect the supplied Track History / Details references, existing `track_concept_a` History implementation and already-valid tests; define a criterion-level History checklist and work on that coherent subsection. Return to Focus immediately on a workflow failure, and assess its Browser gate when both runs finish. No user intervention is required; the existing Preview, personal data and APK signing remain untouched.
+- **Time:** approximately three minutes of foreground wall time since 05:08, including hosted checks and tool waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 05:08 UTC, 2 December
 
