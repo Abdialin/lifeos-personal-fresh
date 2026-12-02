@@ -1,5 +1,7 @@
 # Development status
 
+At 21:24 UTC on 2 December, the separate free synthetic Preview reports demo-only [`d5ac7d4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d5ac7d49638d41991e2ce0e0a044fce6e63507fa) live, porting locally and CI-verified application `067b7b2`; hosted verification is running. `91b8723` focused / runtime / mobile / presentation CI passed, with its full browser run still active. Uncommitted milestone work remains under final checks; Goals Overview remains 0/3 gates. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 21:10 UTC on 2 December, an uncommitted, manually confirmed Goals milestone manager passed initial synthetic model, both-theme interface and reviewed-recovery tests; wider regression, visual review, CI and deployment remain open. `2ccf47b`'s previously failing Track recovery step passed in its fresh focused run, which is still running. [Live checkpoint](LIVE_PROGRESS.md) preserves the WIP archive and next action. Goals remains 0/3 development gates.
 
 At 20:59 UTC on 2 December, the locally tested Goals individual editor / recovery batch was pushed as [`91b8723`](https://github.com/Abdialin/lifeos-personal-fresh/commit/91b872328b528ef56fa5c55ccda7f1f9f38ad808). Presentation CI passed; the other fresh workflows are running. Goals Overview remains incomplete and the synthetic Preview remains on `6ddd367`. [Live checkpoint](LIVE_PROGRESS.md).

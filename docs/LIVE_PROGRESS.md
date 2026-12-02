@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 21:10 UTC.
+- **Updated:** 2026-12-02 21:24 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals Overview milestones implementation and safety regression while fresh CI runs; milestone work is uncommitted.
+- **Phase:** Hosted verification of a separately deployed synthetic port, while final Goals milestone regression remains uncommitted.
+
+## Latest checkpoint — 21:24 UTC, 2 December
+
+- The free synthetic service has deployed demo-only [`d5ac7d4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d5ac7d49638d41991e2ce0e0a044fce6e63507fa), Render deployment `dep-dc88nr59fdbs73b0khtg`, which ports verified application `067b7b2` and the `2ccf47b` Track test correction. Render reports `live`; system-trust `/healthz` returned 200. Hosted both-theme lifecycle / reload / no-server-write verification is **running**, not yet passed. The separate workspace, free plan, manual-deploy branch and retained banner / import guard were checked. `067b7b2` full CI and `2ccf47b` focused CI passed on identical application source; their remaining later full run is still active. Existing demo diagnostic screenshots remain unstaged and untouched.
+- `91b8723` focused, runtime, mobile visual and presentation workflows passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46969247230) is still running. The individual editor / rule-history work is not in this demo deployment.
+- The uncommitted milestone batch passed the broader Goals / Today / recovery / six-section / disposable authenticated-server regression. A newly added keyboard check then reproduced a focus loss when the summary returned to a Goals view with a pending refresh. The draft cancels that pending refresh, rerenders current evidence and restores focus; the updated both-theme milestone test passed. The final recovery test after that narrow change remains to be collected. No Goals gate is passed; the summary is manual and all-saved-goals, not the reference's monthly / evidence-threshold presentation. [Synthetic comparison](design/goals/README.md) is uncommitted.
+- Current WIP archive `/workspace/LifeOS_milestones_wip_20261202_2125.zip`, SHA-256 `25f91cce9f96be9737d77b6122c64e4dcbbebf46c40f3a8fc94d8bd91dbade02`, contains the current tracked patch, two tests and five synthetic captures on `5abda8e`. It was written at 21:24 despite the filename suffix. Approximately fourteen elapsed minutes since the prior checkpoint include testing / waiting; active time was not measured separately. Disk free space is approximately 30 MiB. The previously reported overwritten synthetic screenshot candidates remain preserved; no personal or application records were involved.
+- **Exact next action:** collect the hosted lifecycle test (local command session `47606`) and error logs; investigate any failure. Rerun / collect milestone recovery after the focus fix, review the source and commit the milestone batch with fresh CI, then continue Goals Overview deadlines and broader periods. Monitor both earlier full browser workflows and return to any failure. Do not deploy unverified milestone work, touch original Preview / production / personal data, or change signing / build an APK. No user action is required.
 
 ## Latest checkpoint — 21:10 UTC, 2 December
 
