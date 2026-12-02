@@ -20,7 +20,9 @@ At 08:18 UTC the correction passes the strengthened local regression with system
 
 At 08:38 UTC correction `748d4e3` passed [focused GitHub CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) and a hosted wider-font synthetic check. Its full GitHub run remains pending. Explicit History tags are being implemented and tested locally; they are not yet committed. The tag and plan-coverage requirements keep Function Partial.
 
-## Visual implementation — Passed (full CI pending)
+At 08:59 UTC the chart correction `748d4e3` also passed [full GitHub browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231). The earlier failed `f30311a` workflows remain failures.
+
+## Visual implementation — Passed
 
 Direct comparison: the reference History has period controls, four summary tiles, a category chart and day lists; the [populated dark](../../design/track/current/v1-history-populated-dark.png) / [light](../../design/track/current/v1-history-populated-light.png) captures use the same information hierarchy inside the existing Track tabs. The live timer and search add height and the list requires scrolling on realistic phones. The fourth tile shows recorded active days, not the reference's unsupported plan-coverage percentage; tag filtering and trend indicators are not implemented. The [details dark](../../design/track/current/v1-history-details-dark.png) / [light](../../design/track/current/v1-history-details-light.png) captures use the existing compact sheet rather than the reference's full-page detail screen. It shows actual timestamps, segments, pauses, overlaps, notes and edit/delete, but does not reproduce the illustrative scores, calorie estimate or target panels. Log again is now implemented locally, using an explicit new past-entry draft. These differences are recorded against the user’s illustrative-reference standard; no unavailable statistics are fabricated. The empty History and Review states were checked in both themes and reduced browser heights; the light History empty panel's dark gradient was corrected locally.
 

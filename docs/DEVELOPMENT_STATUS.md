@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 08:54 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 08:59 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+The History chart correction `748d4e3` passed [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) GitHub CI as well as hosted synthetic verification. A new plan-time-overlap test intentionally fails until that missing History metric is implemented. Tags are deployed only to the synthetic service; their focused/full CI is still running. History Function / Browser remain Partial.
 
 The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) runs demo-only `de7d471`, porting History tags `64ef3cd`; [hosted tag save, filtering and reload](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed without server writes or unrelated synthetic-record changes. The tag commit’s runtime (including disposable-server sync), presentation and mobile visual GitHub workflows passed; focused/full workflows remain running. Plan-time coverage remains open, so History Function and Browser are Partial. Native and user gates remain independent.
 

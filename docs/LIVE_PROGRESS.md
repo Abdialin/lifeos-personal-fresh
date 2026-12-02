@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:54 UTC.
+- **Updated:** 2026-12-02 08:59 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`64ef3cd78419cd8441ca085f3ff804f9210f92be`](https://github.com/Abdialin/lifeos-personal-fresh/commit/64ef3cd78419cd8441ca085f3ff804f9210f92be), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
 - **Phase:** Complete the remaining History plan-time coverage while monitoring GitHub workflows.
+
+## Latest checkpoint — 08:59 UTC, 2 December
+
+- Chart correction `748d4e3` passed both [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) GitHub workflows, in addition to runtime, mobile visual, presentation and hosted wider-font checks. The earlier failed `f30311a` workflows remain recorded. The later tag batch has passed its runtime, mobile visual and presentation workflows; focused and full are still running. History Visual is Passed, Function / Browser Partial, for **22/75 development gates**.
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live on demo-only `de7d471` with hosted tag checks passed; SQLite is disposable. A new uncommitted synthetic plan-overlap regression intentionally fails because its metric is not implemented yet. It defines recorded clock overlap against elapsed scheduled time, unique unions, current filters, canceled / future plans, unknown data, local midnight and repeated-hour pauses; the wording must explicitly avoid treating overlap as completion or missing logs as missed plans.
+- **Recovery:** `/workspace/LifeOS_history_plan_coverage_test_wip_20261202_0859.zip`, SHA-256 `eb9e279c504f9f5696ac5b3663b2040a72ca845bccd5f79a42f02af4dfaffbab`, passed archive verification and preserves the new intentionally failing test on base `b224fb7`. Other worktrees and prior archives remain intact.
+- **Exact next action:** implement and test the read-only plan-time overlap metric using the existing raw interval engine, preserving active-days information, filters, records and truthful unavailable states. Then review, commit, monitor fresh CI and verify only the synthetic service. Investigate any existing workflow failure immediately. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately five minutes foreground wall time since 08:54 including CI review and the new regression; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:54 UTC, 2 December
 
