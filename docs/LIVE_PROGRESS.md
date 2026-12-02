@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 11:29 UTC.
+- **Updated:** 2026-12-02 11:33 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`db699f88eede9f33a04c8348ce9b47b8b4a3c87f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db699f88eede9f33a04c8348ce9b47b8b4a3c87f). Fresh CI is running.
 - **Current section / subsection:** Plan · Overview; the Track Manual / distractions browser gate has now passed.
 - **Phase:** Plan Overview implementation and data-safety verification. Track CI and hosted checks are complete on their verified revision.
+
+## Latest checkpoint — 11:32 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on port [`48cf4c4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/48cf4c4e21a6c9c0f4064f491dd2bc80e2557e44), deployment `dep-dc801k7lk1mc7382cebg`. [Hosted Overview verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed both themes, workload values, deadlines, explicit task review / cancellation and reload. Browser records were synthetic, server state was unchanged, and no blocked API write was attempted. Python health/login returned 200; hosted Chromium used the managed proxy with certificate errors ignored. Storage is disposable; no Android or direct-phone TLS claim.
+- **CI failure:** the [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46870540434) failed the new Overview disclosure assertion, reading “Show” immediately after the click. A separate local reproduction confirmed that the native toggle event is queued after the disclosure opens. The corrected test waits for both the real state and label, and passed three local reruns. The original failure remains recorded. Full browser and mobile visual CI are still running. Plan Overview Browser remains Partial.
+- **Exact next action:** commit the test-only timing correction and hosted evidence, then manually run the focused workflow on the fixed revision. Observe the current full workflow and retry it on the fixed revision if its same test fails. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately three minutes elapsed since 11:29 for hosted verification and CI diagnosis; active execution is not independently instrumented.
 
 ## Latest checkpoint — 11:29 UTC, 2 December
 
