@@ -1,0 +1,25 @@
+name: Routine viewport investigation
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  routine-viewport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Repeat unweakened synthetic routine repair check
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8; do
+            echo "Diagnostic attempt $attempt"
+            TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-diagnostic.cjs || exit $?
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: routine-viewport-diagnostic
+          path: docs/design/today/current/v1-routine-identity-*.png
