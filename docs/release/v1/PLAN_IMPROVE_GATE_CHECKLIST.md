@@ -1,6 +1,6 @@
 # Plan Improve: development-gate checklist
 
-Use the [approved reference](../../design/release-v1/03_Plan/Improve.png), [release specification](RELEASE_SPEC.md) and [acceptance matrix](SUBSECTION_ACCEPTANCE.md). The reference's example values and recommendations are illustrative; the application must not invent them. Compare's latest focused / full CI is still running: return immediately to any result or failure. Native Android and user acceptance are separate gates.
+Use the [approved reference](../../design/release-v1/03_Plan/Improve.png), [release specification](RELEASE_SPEC.md) and [acceptance matrix](SUBSECTION_ACCEPTANCE.md). The reference's example values and recommendations are illustrative; the application must not invent them. The prior `78ebec5` focused / full CI passed; the newer batch requires fresh CI and hosted verification. Native Android and user acceptance are separate gates.
 
 ## Visual implementation — Passed locally
 
@@ -9,12 +9,12 @@ Use the [approved reference](../../design/release-v1/03_Plan/Improve.png), [rele
 
 The reference is illustrative: its example percentages, selected proposals and dates are not invented. The approved five-tab Plan header and working Add / settings controls remain. Improve displays its real 28-day plan, 14-day duration and current / future conflict windows instead of the mockup's week selector; selectable week-specific review is not implemented. Readable controls and evidence require more scrolling than the densely scaled mockup. Native Android and user acceptance remain separate.
 
-## Functional completeness — Partial
+## Functional completeness — Passed locally
 
 - [x] Unverified commitments are distinguished from explicitly skipped plans; no absence of a recording is automatically marked missed. Unusual duration suggestions require comparable recorded evidence. Recovery plans and other decisions require explicit preview and approval.
 - [x] Local synthetic tests reproduce and correct a conflict missed when legacy plan timestamps are numeric strings. Valid old plans count in unverified review; active unreadable plan times or an unavailable validator prevent recovery scheduling; a new conflict is checked again before insertion. Original plans and recorded sessions remain untouched. Non-scheduling decisions are still supported by the underlying review engine; Improve withholds its summary recovery controls when plan placement cannot be verified.
 - [x] Local synthetic tests cover explicit, reversible partial / full commitment outcomes using guarded persistence. Partial amounts remain unknown and add no recorded time or completed-plan count. Today Agenda / details, Plan, accountability and Insights reflect the outcome. A reviewed edit preserves the partial audit and marks it stale; unknown audit formats remain blocked. Clearing a stale partial review preserves a linked running timer. [Dark](../../design/plan/current/v1-improve-partial-outcome-dark.png) / [light](../../design/plan/current/v1-improve-partial-outcome-light.png).
-- [ ] Assess the remaining evidence-based recommendation and recovery actions, periods and reference composition against the release specification.
+- [x] Evidence-based recovery suggestions reuse the existing conflict checks and preview, require explicit approval and never create tracked activity. Contradictory or ambiguous plan / activity links and invalid overlapping recorded segments remain reviewable instead of becoming confirmed shortfalls. Valid paused segments retain their raw duration without rewriting stored records. Suggestions consider up to eight open shortfalls, schedule 15 minutes to three hours and preserve any remaining seconds; if safe evidence or an available slot is absent, no slot is invented. [Direct comparison](../../design/plan/current/v1-comparison-improve-suggestion-20261202.png) · [dark](../../design/plan/current/v1-improve-suggestion-populated-dark-full-20261202.png) · [light](../../design/plan/current/v1-improve-suggestion-populated-light-full-20261202.png). The mockup’s week-specific selector remains a visual / navigation difference; the implemented windows are explicitly labeled.
 
 ## Integration and browser verification — Partial
 
@@ -24,4 +24,5 @@ The reference is illustrative: its example percentages, selected proposals and d
 - [x] The partial-outcome sync / undo test passed on a disposable authenticated local SQLite server, including a conflicting remote revision without overwriting it. After reload the existing app requires an explicit sync reconnection; the offline undo stayed queued and synchronized after reconnecting. The first test expected automatic connection and timed out; the diagnostic showed the server retained the earlier state.
 - [x] The broader `authenticated-isolated-v1.cjs` regression passed on a disposable local server after this batch.
 - [x] Hosted synthetic partial confirmation, cancellation, undo and reload passed without server writes or changes; [evidence](SYNTHETIC_HOSTED_VERIFICATION.md).
-- [ ] Run the completed subsection's focused / full CI and final hosted synthetic checks. Native device and user acceptance are not implied by browser results.
+- [x] After the latest safety change, the recommendation model / both-theme UI, contradictory-link / malformed-segment UI, existing evidence / partial / recovery / reference-state / Plan, Today manual confirmation and Insights confirmation tests passed locally. A disposable authenticated SQLite server regression passed login, sync, navigation, themes, reload and empty-server safety. The first malformed-record UI fixture was correctly rejected by the existing recovery validator; the revised fixture simulates the malformed state in memory and verifies saved records are unchanged.
+- [ ] Run the completed subsection's fresh focused / full CI and final hosted synthetic checks. Native device and user acceptance are not implied by browser results.

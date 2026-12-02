@@ -287,7 +287,10 @@ jobs:
       - run: node tests/plan-improve-partial-model.cjs
       - run: PLAN_IMPROVE_PARTIAL_CAPTURE=1 node tests/plan-improve-partial-ui.cjs
       - run: node tests/plan-improve-partial-sync.cjs
-      - run: PLAN_IMPROVE_REFERENCE_CAPTURE=1 node tests/plan-improve-reference-state.cjs
+      - run: PLAN_IMPROVE_REFERENCE_DIR=docs/design/plan/current PLAN_IMPROVE_REFERENCE_CAPTURE=1 node tests/plan-improve-reference-state.cjs
+      - run: node tests/plan-improve-recommendation-model.cjs
+      - run: node tests/plan-improve-recommendation-ui.cjs
+      - run: node tests/plan-improve-evidence-safety-ui.cjs
       - run: node tests/plan-tasks-gate-empty.cjs
       - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs
