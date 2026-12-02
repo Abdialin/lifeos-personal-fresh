@@ -754,16 +754,18 @@ function historyChart(records,period,window){
  if(!displayed.some(b=>b.total>0))html+='<p class="ca-history-chart-empty">No recorded time in this period.</p>';
  else{
   const axis=ms=>ms>0&&ms<60000?exactDuration(ms):durationLabel(ms);
-  html+='<div class="ca-history-chart-plot"><div class="ca-history-axis" aria-hidden="true"><span>'+htmlEscape(axis(max))+'</span><span>'+htmlEscape(axis(max/2))+'</span><span>0m</span></div><div class="ca-history-bars">';
+  const density=displayed.length>=10?'dense':displayed.length>=6&&displayed.some(bucket=>bucket.label.length>4)?'crowded':'normal';
+  const description=b=>(b.details||b.label)+' · '+durationLabel(b.total)+Array.from(b.groups).map(([name,ms])=>' · '+name+' '+durationLabel(ms)).join('');
+  html+='<div class="ca-history-chart-plot"><div class="ca-history-axis" aria-hidden="true"><span>'+htmlEscape(axis(max))+'</span><span>'+htmlEscape(axis(max/2))+'</span><span>0m</span></div><div class="ca-history-bars" data-ca-density="'+density+'">';
   for(const b of displayed){
-   const description=(b.details||b.label)+' · '+durationLabel(b.total)+Array.from(b.groups).map(([name,ms])=>' · '+name+' '+durationLabel(ms)).join('');
-   html+='<div class="ca-history-bar-column"><div class="ca-history-bar" role="img" aria-label="'+htmlEscape(description)+'">';
+   html+='<div class="ca-history-bar-column"><div class="ca-history-bar" role="img" aria-label="'+htmlEscape(description(b))+'" title="'+htmlEscape(description(b))+'">';
    for(const [name,ms] of b.groups)html+='<span title="'+htmlEscape(name+' · '+durationLabel(ms))+'" style="height:'+Math.max(0,ms/max*100)+'%;background:'+historyColor(name)+'"></span>';
    html+='</div><small>'+htmlEscape(b.label)+'</small></div>';
   }
   html+='</div></div><div class="ca-history-legend">';
   for(const name of groups)html+='<span><i style="background:'+historyColor(name)+'"></i>'+htmlEscape(name)+'</span>';
   html+='</div>';
+  if(density!=='normal')html+='<details class="ca-history-chart-values"><summary><span class="ca-chart-values-show">Show</span><span class="ca-chart-values-hide">Hide</span> chart values</summary><ul>'+displayed.map(bucket=>'<li>'+htmlEscape(description(bucket))+'</li>').join('')+'</ul></details>';
  }
  const undated=records.filter(r=>!historyDate(r.dateKey)).length;
  return html+'<small class="ca-history-chart-note">'+(groupedEarlier?'Earlier '+unit+'s grouped · ':'')+'Recorded duration, including concurrent time.'+(undated?' '+undated+' undated '+(undated===1?'entry':'entries')+' excluded from chart.':'')+'</small></div>';

@@ -1019,19 +1019,33 @@ html[data-lifeos-theme="light"] #loTrackConceptA #caLive .ca-empty strong{color:
 #loTrackConceptA .ca-history-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
 #loTrackConceptA .ca-history-metrics>div{min-width:0;display:flex;flex-direction:column;gap:3px;justify-content:center;text-align:center;padding:10px 2px;border:1px solid #315266;border-radius:11px;background:#102b3a}
 #loTrackConceptA .ca-history-metrics strong{color:#effff9;font-size:15px;line-height:1.1;overflow-wrap:anywhere}
-#loTrackConceptA .ca-history-metrics small{color:#aec9d2;font-size:10px;line-height:1.2}
+#loTrackConceptA .ca-history-metrics small{color:#aec9d2;font-size:11px;line-height:1.2}
 #loTrackConceptA .ca-history-chart{padding:11px 10px 8px;margin:8px 0;border:1px solid #315266;border-radius:12px;background:#10283a}
-#loTrackConceptA .ca-history-chart-plot{display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px}
-#loTrackConceptA .ca-history-axis{height:88px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:#bcd0d8;font-size:9px;white-space:nowrap}
+#loTrackConceptA .ca-history-chart-plot{display:grid;grid-template-columns:minmax(42px,max-content) minmax(0,1fr);gap:4px}
+#loTrackConceptA .ca-history-axis{height:88px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:#bcd0d8;font-size:11px;white-space:nowrap}
 #loTrackConceptA .ca-history-bars{display:flex;align-items:stretch;justify-content:space-around;gap:4px;height:112px;border-bottom:1px solid #456277}
 #loTrackConceptA .ca-history-bar-column{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
 #loTrackConceptA .ca-history-bar{height:88px;max-width:30px;width:72%;display:flex;flex-direction:column-reverse;justify-content:flex-start;border-radius:4px 4px 0 0;overflow:hidden}
 #loTrackConceptA .ca-history-bar span{width:100%;flex:none}
-#loTrackConceptA .ca-history-bar-column small{height:17px;color:#c6dce0;font-size:10px;white-space:nowrap}
+#loTrackConceptA .ca-history-bar-column small{height:17px;color:#c6dce0;font-size:11px;white-space:nowrap}
 #loTrackConceptA .ca-history-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin:8px 0 0}
-#loTrackConceptA .ca-history-legend span{display:inline-flex;align-items:center;gap:4px;color:#c8dce0;font-size:10px;line-height:1.2}
+#loTrackConceptA .ca-history-legend span{display:inline-flex;align-items:center;gap:4px;color:#c8dce0;font-size:11px;line-height:1.2}
 #loTrackConceptA .ca-history-legend i{width:8px;height:8px;border-radius:50%;flex:none}
-#loTrackConceptA .ca-history-chart-note{display:block;margin-top:6px;color:#a9c2cb;text-align:center;font-size:10px;line-height:1.25}
+#loTrackConceptA .ca-history-chart-note{display:block;margin-top:6px;color:#a9c2cb;text-align:center;font-size:11px;line-height:1.25}
+#loTrackConceptA .ca-history-chart-values summary{display:flex;align-items:center;gap:3px;min-height:44px;color:#a9f3dc;font-size:12px;font-weight:700;cursor:pointer}
+#loTrackConceptA .ca-history-chart-values summary::after{content:"⌄";font-size:14px}
+#loTrackConceptA .ca-history-chart-values[open] summary::after{content:"⌃"}
+#loTrackConceptA .ca-history-chart-values ul{margin:0;padding:0 0 0 20px;color:#c8dce0;font-size:11px;line-height:1.5}
+#loTrackConceptA .ca-history-chart-values .ca-chart-values-hide,#loTrackConceptA .ca-history-chart-values[open] .ca-chart-values-show{display:none}
+#loTrackConceptA .ca-history-chart-values[open] .ca-chart-values-hide{display:inline}
+@media(max-width:420px){
+ #loTrackConceptA .ca-history-bars[data-ca-density="crowded"] .ca-history-bar-column:nth-child(even):not(:last-child) small,
+ #loTrackConceptA .ca-history-bars[data-ca-density="crowded"] .ca-history-bar-column:nth-last-child(2) small{visibility:hidden}
+}
+@media(max-width:750px){
+ #loTrackConceptA .ca-history-bars[data-ca-density="dense"] .ca-history-bar-column:not(:first-child):not(:last-child):not(:nth-child(3n+1)) small,
+ #loTrackConceptA .ca-history-bars[data-ca-density="dense"] .ca-history-bar-column:nth-last-child(2) small{visibility:hidden}
+}
 #loTrackConceptA .ca-history-chart-empty{margin:4px;text-align:center;color:#bcd0d8;font-size:12px}
 #loTrackConceptA .ca-history-filters{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:5px;margin:8px 0}
 #loTrackConceptA .ca-history-filters label{min-width:0}
@@ -1042,6 +1056,8 @@ html[data-lifeos-theme="light"] #loTrackConceptA #caLive .ca-empty strong{color:
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-history-metrics>div,.ca-history-chart){background:#fff;border-color:#c3d9dc}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-metrics strong{color:#173246}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-history-metrics small,.ca-history-legend span,.ca-history-bar-column small,.ca-history-chart-note,.ca-history-chart-empty,.ca-history-range,.ca-history-axis){color:#466476}
+html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-chart-values summary{color:#075e4f}
+html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-chart-values ul{color:#244658}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-filters select{background:#fff;border-color:#b6d0d2;color:#173246}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory :is(.ca-history-custom,.ca-history-custom input){background:#fff;border-color:#b6d0d2;color:#173246}
 html[data-lifeos-theme="light"] #loTrackConceptA #caHistory .ca-history-custom label{color:#35576b}
