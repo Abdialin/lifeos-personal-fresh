@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:58 UTC.
+- **Updated:** 2026-12-02 02:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Live and concurrent activities, while Today current-head GitHub workflows finish. Return to Today for any failure.
-- **Phase:** Implement and test the reproduced inaccessible Switch flow, then assess the remaining [Track Live criteria](release/v1/TRACK_LIVE_GATE_CHECKLIST.md).
+- **Current section / subsection:** Today · Timeline, investigating a current-head GitHub browser failure. Track Live is paused with its uncommitted work preserved.
+- **Phase:** Reproduce the Timeline accessibility timeout on an isolated exact-commit worktree; diagnose before modifying assertions or resuming Track.
+
+## Latest checkpoint — 02:08 UTC, 2 December
+
+- The [full browser run on `f390da4`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) failed `today-timeline-accessibility.cjs` at line 41: Playwright timed out waiting for a short-item button to become stable while scrolling. Timeline Browser is provisionally Partial, leaving **14/15** Today development gates Passed while this is investigated. It passed the same step in the earlier full run on `143d0ef` and the focused run on `f390da4`; workflow steps not reached in the failed run are not passes. The exact `f390da4` test passed once locally in a separate worktree `/workspace/lifeos-timeline-check-20261202`; repeated runs are underway to investigate intermittency. Do not merely rerun or weaken the accessibility, touch or contrast assertions and declare success.
+- Paused Track Live immediately after the failure. Uncommitted `index.html`, `track_concept_a.js`, `track_concept_a.css`, `tests/track-live-switch.cjs` and two synthetic switch screenshots are preserved in `/workspace/lifeos-v1-verified-20261201`. The new focused switch test first reproduced the hidden form, then passed locally after the in-progress fix; source review and broader checks remain outstanding. An additional **unverified WIP** archive `/workspace/LifeOS_track_switch_wip_20261202_0208.zip` (SHA-256 `3ad2c9cc5c6011909e38393c8708cd00b64fde159752d9de53bf1657948532dd`) contains those files based on `d276582`; it is not a release and does not replace the original checkout.
+- **Exact next action:** collect repeated exact-commit Timeline results and inspect the root cause of unstable scrolling or redraw. Preserve the failing workflow result. Correct the application or test synchronization only on evidence, retain all acceptance assertions, then run targeted checks and a fresh full GitHub workflow. Resume the paused Track batch after the Today regression is resolved. The existing and synthetic Preview services are not being redeployed during investigation; the isolated synthetic service remains live on `9bdb994`.
+- **Time:** approximately 9 minutes of foreground wall time since 01:58 UTC, including deployment, tests and tool waits; active execution is not independently instrumented. No user action is required at present.
 
 ## Latest checkpoint — 01:58 UTC, 2 December
 
