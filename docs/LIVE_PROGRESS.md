@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:15 UTC.
+- **Updated:** 2026-12-02 04:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Focus, while the corrected Track Live / Today sync batch runs in GitHub and the synthetic service deploys.
-- **Phase:** Resume the preserved Focus batch while monitoring the corrected deployment and CI; return to the failing subsection on any new regression.
+- **Current section / subsection:** Track · Focus, while the corrected Track Live / Today sync batch runs in GitHub.
+- **Phase:** Verify the preserved Focus batch and compare its synthetic mobile states to the approved reference; return to the original subsection on any new regression.
+
+## Latest checkpoint — 04:27 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only [`c8d88757916a4d13c4a8279e051f03709cb7a129`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c8d88757916a4d13c4a8279e051f03709cb7a129), deployment `dep-dc7pmjlg1s2s73fo8s6g`. Hosted login, isolation, banner placement, Track details, Switch, pause/resume and reload passed with server state unchanged and no non-GET API requests; held-upload behavior passed locally, not on the hosted server. [Evidence and current screenshots](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). This free service is disposable and contains synthetic data only; it is not a backup, personal-data environment, or native Android verification.
+- Application `cd3e3ff`: [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961780), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961722) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961814) passed. The [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961872) and [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812) are still running. Today remains **14/15** locally passed development gates and Track Live Browser remains Partial until current CI completes. The previously failed workflow and earlier intermittent Timeline timeout remain recorded.
+- Focus WIP is uncommitted and not deployed. Synthetic local tests passed for Study/Gym and custom setup, storage safety, manual and opt-in automatic cycles, reload, skipped breaks, alarm completion, stale alarm actions and preservation of tracked activity records. A small follow-up removes duplicate break-resume controls and still needs its regression run. Current Focus screenshots differ materially from the full-screen scenic reference; visual and browser gates remain Partial pending assessment. The Android alert/permission behavior is not browser-verified.
+- **Recovery:** `/workspace/LifeOS_track_focus_wip_20261202_0424.zip`, SHA-256 `8ab2f2f0350d6dcc5ea0e799fda5f777ec1cf3b2098d224df84d23fd076706b1`, preserves the Focus files and captures as they stood at 04:24 on `a8af69b`; it predates the last safety tests and duplicate-control correction. The original checkout and earlier archives remain intact.
+- **Exact next action:** run the updated Focus, alert, notification-bridge, Today and Track regression batch and capture both themes; assess the current design against its reference and document remaining differences. Monitor both application workflows and return immediately to a failing Today / Track Live check if required. Commit the Focus batch only after review and appropriate verification, then port to the demo-only branch without merging demo safeguards into the application branch. No user intervention is required.
+- **Time:** approximately 12 minutes of foreground wall time since the 04:15 checkpoint, including automated tests, deployment and tool waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 04:15 UTC, 2 December
 

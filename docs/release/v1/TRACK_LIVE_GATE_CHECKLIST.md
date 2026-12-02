@@ -1,6 +1,6 @@
 # Track Live: development-gate checklist
 
-Updated 2026-12-02 04:12 UTC. The [full `da06cda` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) failed because the timer guard refused a pause while sync was uploading. Correction `cd3e3ff` passed the original test and new held-upload / divergent-copy tests locally. Function is Passed locally again; Browser remains Partial pending current CI and hosted verification. Native Android and user acceptance remain separate. Review the current [live checkpoint](../../LIVE_PROGRESS.md) before resuming.
+Updated 2026-12-02 04:25 UTC. The [full `da06cda` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) failed because the timer guard refused a pause while sync was uploading. Correction `cd3e3ff` passed the original test and new held-upload / divergent-copy tests locally, and its synthetic port passed hosted Track checks. Function is Passed locally again; Browser remains Partial pending current CI. Native Android and user acceptance remain separate. Review the current [live checkpoint](../../LIVE_PROGRESS.md) before resuming.
 
 ## Visual implementation — Passed locally
 
@@ -21,7 +21,7 @@ Updated 2026-12-02 04:12 UTC. The [full `da06cda` workflow](https://github.com/A
 
 - [x] Local synthetic checks passed for `track-live-switch`, `track-live-start-safety`, `track-live-controls`, `track-live-control-safety`, `track-live-edit-safety`, `track-live-details`, `track-live-plan`, `track-live-pauses`, `track-live-acceptance`, Track History details, Today finish / planned-start consent, uncertain checkpoints, concurrent sync, browser background-clock simulation and six-section responsive navigation. A disposable authenticated SQLite server also passed login, sync, reload, gap logging, themes and navigation; Today integration, Timeline accessibility and the Today/Track floating-timer regression passed locally on the current batch.
 - [ ] Obtain the focused and consolidated GitHub workflow results for this batch on the isolated verification branch. The existing successful Today workflow on `f390da4` remains valid for that revision; it does not verify newer Track code.
-- [ ] Port and verify `cd3e3ff` on the separate disposable synthetic service. The preceding `da06cda` port's isolation test and [hosted verification](SYNTHETIC_HOSTED_VERIFICATION.md) passed before its later in-flight-sync regression was found. SQLite storage can reset and must contain synthetic data only.
+- [x] Port and verify `cd3e3ff` on the separate disposable synthetic service. Its [hosted checks](SYNTHETIC_HOSTED_VERIFICATION.md) passed without server writes; held-upload behavior was checked locally on the demo branch, not against the hosted server. SQLite storage can reset and must contain synthetic data only.
 
 ## Separate release gates
 
