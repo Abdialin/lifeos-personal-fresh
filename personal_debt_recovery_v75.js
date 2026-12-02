@@ -45,11 +45,19 @@ function outstanding(workspace,at=Date.now(),engine=root.LifeOSAccountabilityV74
  }
  return {open,resolved,unverified:report.unverified,manualConfirmed:report.manualConfirmed||[],openMs:open.reduce((a,x)=>a+x.outstandingMs,0),scheduledMs,recoveredMs,originalConfirmedMs,error:null};
 }
+function planTimeIssue(workspace){
+ const analytics=root.LifeOSUnifiedAnalytics||(typeof module==='object'&&module.exports?require('./lifeos_unified_analytics.js'):null);
+ if(typeof analytics?.unplacedPlans!=='function')return 'Plan time checks are unavailable. Review your plans before scheduling recovery.';
+ try{const unplaced=analytics.unplacedPlans(workspace);if(!Array.isArray(unplaced))throw Error('Unavailable');return unplaced.length?'Some saved plan times need review before scheduling recovery.':''}catch(_){return 'Plan time checks are unavailable. Review your plans before scheduling recovery.'}
+}
+function knownConflicts(workspace,startAt,endAt){
+ return (Array.isArray(workspace?.schedule)?workspace.schedule:[]).some(p=>p&&!['skipped','cancelled','deleted'].includes(String(p.status||'').trim().toLowerCase())&&Number(p.startAt)<endAt&&startAt<Number(p.endAt));
+}
 function conflicts(workspace,startAt,endAt){
- return (workspace?.schedule||[]).some(p=>p&&p.status!=='skipped'&&p.status!=='cancelled'&&Number.isFinite(p.startAt)&&Number.isFinite(p.endAt)&&p.startAt<endAt&&startAt<p.endAt);
+ return !Number.isFinite(startAt)||!Number.isFinite(endAt)||endAt<=startAt||!!planTimeIssue(workspace)||knownConflicts(workspace,startAt,endAt);
 }
 function suggest(workspace,item,at=Date.now(),mode='recover'){
- if(!item||!Number.isFinite(item.outstandingMs)||item.outstandingMs<=0)return null;
+ if(!item||!Number.isFinite(item.outstandingMs)||item.outstandingMs<=0||planTimeIssue(workspace))return null;
  const length=Math.min(item.outstandingMs,3*HOUR);
  const startDays=mode==='carry'?7:1;
  // Suggest daytime slots, never silently book them. Keep proposed duration exact for shortfalls <= 3 hours.
@@ -58,7 +66,7 @@ function suggest(workspace,item,at=Date.now(),mode='recover'){
   for(const hr of [9,11,14,16,18]){
    const time=new Date(d);time.setHours(hr,0,0,0);
    const a=time.getTime(),b=a+length;
-   if(a<=at||a>at+MAX_WINDOW||new Date(b-1).getDate()!==time.getDate()||conflicts(workspace,a,b))continue;
+   if(a<=at||a>at+MAX_WINDOW||new Date(b-1).getDate()!==time.getDate()||knownConflicts(workspace,a,b))continue;
    return {startAt:a,endAt:b,portionMs:length,remainingMs:Math.max(0,item.outstandingMs-length),mode};
   }
  }
@@ -77,7 +85,8 @@ function review(workspace,input,at=Date.now(),engine=root.LifeOSAccountabilityV7
   const startAt=Number(input.startAt),endAt=Number(input.endAt);
   if(!Number.isSafeInteger(startAt)||!Number.isSafeInteger(endAt)||startAt<=at||endAt<=startAt||startAt>at+MAX_WINDOW||endAt>at+MAX_WINDOW)return {ok:false,reason:'Choose a future recovery period within 14 days.'};
   if(endAt-startAt>debt.outstandingMs||endAt-startAt>3*HOUR||endAt-startAt<15*60000)return {ok:false,reason:'Recover 15 minutes to 3 hours at a time, without exceeding the outstanding amount.'};
-  if(conflicts(workspace,startAt,endAt))return {ok:false,reason:'The proposed period overlaps an existing confirmed plan.'};
+  const issue=planTimeIssue(workspace);if(issue)return {ok:false,reason:issue};
+  if(knownConflicts(workspace,startAt,endAt))return {ok:false,reason:'The proposed period overlaps an existing confirmed plan.'};
   if(input.action==='carry'&&startAt<at+6*DAY)return {ok:false,reason:'Carry-forward should be scheduled approximately next week or later.'};
   return {...result,startAt,endAt,recoveredPortionMs:endAt-startAt,remainingMs:debt.outstandingMs-(endAt-startAt)};
  }
@@ -95,6 +104,7 @@ function applyInMemory(workspace,decision,ids,at=Date.now()){
  if(!Number.isSafeInteger(decision.decisionCount)||decision.decisionCount!==(Array.isArray(original.debtDecisionsV75)?original.debtDecisionsV75.length:0))throw Error('Approval already used or commitment decision history changed.');
  let recoveryPlanId=null;
  if(decision.action==='recover'||decision.action==='carry'){
+  if(conflicts(workspace,decision.startAt,decision.endAt))throw Error('Recovery time overlaps a plan or plan time checks need review.');
   if(typeof ids?.planId!=='string'||!ids.planId||workspace.schedule.some(p=>p.id===ids.planId))throw Error('Unique recovery plan ID required.');
   recoveryPlanId=ids.planId;
   workspace.schedule.push({id:recoveryPlanId,name:'Recovery: '+String(original.name||'Activity').slice(0,68),startAt:decision.startAt,endAt:decision.endAt,status:'planned',sessionId:null,createdAt:at,source:'debt-recovery-v75',recoveryForPlanId:original.id,notes:'Approved recovery for a previous commitment; not a tracked activity.',reminder:true});
@@ -138,6 +148,7 @@ function mount(){
    const slot=suggest(workspace(),item,Date.now(),mode);
    $('lo75-start').value=slot?localDateTime(slot.startAt):'';
    $('lo75-end').value=slot?localDateTime(slot.endAt):'';
+   const issue=planTimeIssue(workspace());if(issue)notice.textContent=issue;
   }
   if(item&&mode==='adjust')$('lo75-adjust-ms').value=Math.floor(item.outstandingMs/60000);
  }
@@ -166,7 +177,7 @@ function mount(){
  window.addEventListener('focus',options);
  options();updateInputs();
 }
-const api={outstanding,suggest,review,applyInMemory,conflicts,ACTIONS,HISTORY_ACTIONS};
+const api={outstanding,suggest,review,applyInMemory,conflicts,planTimeIssue,ACTIONS,HISTORY_ACTIONS};
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount()}
 return api;
 });

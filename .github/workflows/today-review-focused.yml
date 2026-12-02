@@ -137,6 +137,8 @@ jobs:
       - run: node tests/plan-compare-prediction-coverage.cjs
       - run: PLAN_COMPARE_PREDICTION_CAPTURE=1 node tests/plan-compare-prediction-ui.cjs
       - run: node tests/plan-compare-duration-consistency.cjs
+      - run: node tests/plan-improve-recovery-safety.cjs
+      - run: PLAN_IMPROVE_SAFETY_CAPTURE=1 node tests/plan-improve-recovery-safety-ui.cjs
       - run: node tests/plan-tasks-gate-empty.cjs
       - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs

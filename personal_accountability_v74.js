@@ -46,16 +46,19 @@ function distractionReport(workspace,at=Date.now(),days=28){
 }
 function debtReport(workspace,at=Date.now(),days=7){
  const start=at-days*86400000,records=[],pending=[],manual=[];
+ const stamp=value=>(typeof value==='number'||typeof value==='string'&&!!value.trim())&&Number.isFinite(Number(value))&&Number.isFinite(new Date(Number(value)).getTime())?Number(value):NaN;
  const plans=Array.isArray(workspace?.schedule)?workspace.schedule:[],ids=new Map();
  for(const p of plans){if(!p||p.id==null||!String(p.id).trim())continue;const id=String(p.id);ids.set(id,(ids.get(id)||0)+1)}
  const sessionMap=eligibleSessions(workspace?.sessions,at),analytics=root.LifeOSUnifiedAnalytics||(typeof module==='object'&&module.exports?require('./lifeos_unified_analytics.js'):null);
  for(const p of plans){
-  if(!p||sample(p)||!Number.isFinite(p.endAt)||!Number.isFinite(p.startAt)||p.endAt<=p.startAt||p.endAt>at||p.endAt<start||p.status==='cancelled'||p.source==='debt-recovery-v75')continue;
+  if(!p||sample(p))continue;
+  const planStart=stamp(p.startAt),planEnd=stamp(p.endAt),status=String(p.status||'').trim().toLowerCase();
+  if(!Number.isFinite(planEnd)||!Number.isFinite(planStart)||planEnd<=planStart||planEnd>at||planEnd<start||['cancelled','deleted'].includes(status)||p.source==='debt-recovery-v75')continue;
   if(typeof p.id!=='string'||!p.id.trim())return {confirmed:[],totalMs:0,unverified:[],confirmedCount:0,unverifiedCount:0,error:'A plan has no identifier or has an unsupported identifier. Export a recovery backup and review the record before making recovery decisions.'};
   if(ids.get(p.id)>1)return {confirmed:[],totalMs:0,unverified:[],confirmedCount:0,unverifiedCount:0,error:'Multiple plans share an identifier. Export a recovery backup and review the duplicate records before making recovery decisions.'};
-  const planned=p.endAt-p.startAt,linked=p.sessionId==null?null:sessionMap.get(String(p.sessionId));
+  const planned=planEnd-planStart,linked=p.sessionId==null?null:sessionMap.get(String(p.sessionId));
   const actual=linked?duration(linked,at):null;
-  if(p.status==='skipped'){
+  if(status==='skipped'){
    records.push({id:p.id,name:p.name||'Planned activity',outstandingMs:planned,reason:'explicitly-skipped',plannedMs:planned,actualMs:0});continue;
   }
   // A deliberate routine confirmation is an outcome, not recorded duration.
