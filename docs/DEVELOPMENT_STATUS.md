@@ -1,5 +1,7 @@
 # Development status
 
+At 23:18 UTC on 2 December, recorded milestone thresholds were pushed as [`f48a7c6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f48a7c6c008adeb32067436849fedce47766231e) with focused / full CI running. Direct archived / completed milestone access and lifecycle-period / recovery safeguards are uncommitted under regression testing. Goals Overview remains 0/3 development gates. [Live checkpoint](LIVE_PROGRESS.md) contains the WIP archive and exact next action; the synthetic Preview remains on `936521a`.
+
 At 23:07 UTC on 2 December, evidence-backed milestone thresholds and rule-review / consent safeguards passed focused local synthetic tests and are being committed with fresh CI. Goals Overview remains 0/3 development gates; custom recurrence, direct archived management and visual differences remain. The separate synthetic Preview remains on `936521a` with disposable storage. [Visual evidence](design/goals/README.md) · [live checkpoint](LIVE_PROGRESS.md).
 
 At 23:00 UTC on 2 December, an evidence-backed milestone threshold batch is uncommitted and under strengthened browser / recovery regression; earlier model and initial both-theme checks passed. Goal-period application `6cc527d` remains in CI and Goals Overview is 0/3 development gates. [Live checkpoint](LIVE_PROGRESS.md) includes the WIP archive, pending checks and next action. The separate synthetic Preview remains on `936521a` with disposable storage.
