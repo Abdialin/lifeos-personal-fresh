@@ -47,7 +47,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Today · Activity details and gap entry | Implemented | ✓ / ✓ / ✓ | 100% | Maintain regression coverage; native and user gates remain separate. |
 | Track · Live and concurrent activities | Implemented and on synthetic Preview | ✓ / ✓ / ✓ | 100% | [Active checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md): `cd3e3ff` CI and hosted synthetic checks passed. Native and user acceptance remain separate. |
 | Track · Focus | Implemented, committed and on synthetic Preview | ✓ / ✓ / P | 67% | [Focus checklist](release/v1/TRACK_FOCUS_GATE_CHECKLIST.md): focused/full CI pending; native cycle alerts, permissions and user acceptance later. |
-| Track · History, review and details | P | P / P / P | 0% | Reference parity, history coverage, supported plan/tag evidence and edge cases. |
+| Track · History, review and details | P | P / P / P | 0% | [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md): timer obstruction, reference parity, supported plan/tag evidence and complete coverage. |
 | Track · Manual entry and distractions | P | P / P / P | 0% | Complete form, classification, rollback and browser visual checks. |
 | Plan · Overview | P | P / P / P | 0% | Reference fidelity and complete workload/conflict data validation. |
 | Plan · Calendar | P | P / P / P | 0% | Reference/mobile checks, recurrence editing and clock-change interactions. |

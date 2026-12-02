@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:11 UTC.
+- **Updated:** 2026-12-02 05:35 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10), following the Track Live correction [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485).
 - **Current section / subsection:** Track · History, review and activity details, while Focus's GitHub workflows finish.
-- **Phase:** Inspect the existing History implementation, references and evidence during the documented CI wait; return to Focus immediately when a workflow fails or its results permit gate assessment.
+- **Phase:** Verify the History / Review timer-dock correction during the documented Focus CI wait; return to Focus immediately when a workflow fails or its results permit gate assessment.
+
+## Latest checkpoint — 05:35 UTC, 2 December
+
+- The Focus [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) passed on `e327952`; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) is still running. Focus Browser remains Partial until that result is assessed. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live and hosted-verified on demo-only `920496a` with disposable synthetic storage.
+- While CI runs, reviewed the supplied History / Details references and current synthetic dark/light captures. The existing History calendar, overnight / DST and details / edit tests passed on the committed baseline. A new test reproduced the live timer covering the History category and sort filters at 393 × 780. An uncommitted correction places the existing timer in a sticky Track History / Review row, retaining its controls and preserving the Today and Track Live fallbacks; the new mobile/touch test passed before a later bottom-spacing change. Review chips now have 44-pixel targets. A separate existing period test exposed roughly 400 pixels of excess bottom clearance at a short viewport; browser-only spacing is being corrected, while native WebView padding remains unchanged pending device verification.
+- **Current files:** uncommitted `personal_ongoing_timer_v86.js`, `track_concept_a.css`, `index.html`, `tests/track-calendar-periods.cjs`, new `tests/track-history-timer-dock.cjs`, the [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md), and synthetic screenshots. The existing period test's original fixed-timer / navigation assertions remain for fixed timers; for a sticky timer it now checks the last control's position and actual hit target. A broad affected regression run is active; do not claim it passed yet.
+- **Recovery:** `/workspace/LifeOS_track_history_wip_20261202_0535.zip`, SHA-256 `ce9d5268d17261b27b19e77895e9f553b65b025d8ce018d1d65e93cb6ffcb1fa`, contains the current source, tests and screenshots on base `888d106`; verification is incomplete. The original workspace and earlier archives remain untouched.
+- **Exact next action:** collect the running History / Track / Today browser regressions; investigate any failed geometry or interaction assertion without weakening it. Review the mobile captures, add the new test to appropriate CI, and commit only after the coherent correction passes. Continue the History checklist and return to Focus when its full workflow finishes or fails. No user intervention, APK build, personal-data access or existing Preview change is required.
+- **Time:** approximately 24 minutes of foreground wall time since 05:11, including reference inspection, automated browser checks and waits; active execution is not separately instrumented. The usual 10–15 minute checkpoint interval was missed during this batch.
 
 ## Latest checkpoint — 05:11 UTC, 2 December
 
