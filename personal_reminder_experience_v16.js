@@ -5,8 +5,8 @@
 const $=id=>document.getElementById(id),MIN=60000,DAY=86400000;
 const ws=()=>{try{return window.lifeosReadOnlyWorkspace?.()||null}catch{return null}};
 const local=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
-const taskDate=t=>{const d=String(t.due||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;const tm=validTime(t.startTime)?t.startTime:validTime(t.dueTime)?t.dueTime:'23:59';const x=new Date(d+'T'+tm+':00');return Number.isFinite(x.getTime())?x.getTime():null};
+const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/.test(t);
+const taskDate=t=>{const d=String(t.due||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;const tm=validTime(t.startTime)?t.startTime:validTime(t.dueTime)?t.dueTime:'23:59';const x=new Date(d+'T'+tm+(tm.length===5?':00':''));return Number.isFinite(x.getTime())?x.getTime():null};
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n};
 const shownNotices=new Set();
 function entries(w,time){
@@ -18,7 +18,7 @@ function entries(w,time){
  }
  for(const t of w.todos||[]){
   if(!t||t.done)continue;const when=taskDate(t);if(when===null)continue;
-  result.push({key:'task:'+t.id,id:t.id,kind:'To-do',name:t.name||'Task',start:when,end:when,created:Number(t.createdAt)||0,remind:validTime(t.startTime)||validTime(t.dueTime),past:when<time,anytime:!validTime(t.startTime)&&!validTime(t.dueTime)});
+  result.push({key:'task:'+t.id,id:t.id,kind:'To-do',name:t.name||'Task',start:when,end:when,created:Number(t.createdAt)||0,remind:t.reminder!==false&&(validTime(t.startTime)||validTime(t.dueTime)),past:when<time,anytime:!validTime(t.startTime)&&!validTime(t.dueTime)});
  }
  // Keep upcoming commitments distinct from overdue plans.
  // Date-only todos use their due date and 23:59 as the review deadline;
@@ -84,8 +84,8 @@ function init(){
   const permission=capable?Notification.permission:'unavailable';
   const future=items.filter(x=>status(x,current).level!=='past');
   const past=items.filter(x=>status(x,current).level==='past').sort((a,b)=>b.start-a.start);
-  const presentation=JSON.stringify(items.map(x=>[x.key,x.start,x.end,x.name,x.kind,status(x,current).level]))
-    +'|'+permission;
+  const presentation=JSON.stringify(items.map(x=>[x.key,x.start,x.end,x.name,x.kind,x.remind,status(x,current).level]))
+    +'|'+permission+'|'+(window.LifeOSNotificationControlsV87?.read?.(localStorage)?.enabled===true);
   if(presentation===lastPresentation)return;
   lastPresentation=presentation;
   list.replaceChildren();

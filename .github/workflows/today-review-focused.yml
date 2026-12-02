@@ -134,6 +134,9 @@ jobs:
       - run: node tests/plan-tasks-gate-final.cjs
       - run: node tests/plan-task-series-model.cjs
       - run: PLAN_TASK_SERIES_CAPTURE=1 node tests/plan-task-series-ui.cjs
+      - run: node tests/plan-task-editor.cjs
+      - run: node tests/task-reminder-preferences.cjs
+      - run: node tests/task-reminder-integration.cjs
       - run: node tests/insights-plan-confirmations-model.cjs
       - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
       - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
