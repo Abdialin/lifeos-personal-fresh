@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:03 UTC.
+- **Updated:** 2026-12-02 01:06 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`589c51150db51ba73776641a6b1f1f5465f088b4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/589c51150db51ba73776641a6b1f1f5465f088b4), followed by test revision [`8e2bb1631df25d3551a42743bc17a1917e661927`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e2bb1631df25d3551a42743bc17a1917e661927); this documentation-only milestone follows them.
 - **Current section / subsection:** Today · Timeline development gates completed; Review is next. A separate synthetic Preview is prepared and awaits an isolated workspace.
-- **Phase:** Timeline gate closed; map and verify Review as one coherent batch. Full GitHub regression passed; the separate-workspace account action is pending.
+- **Phase:** Review visual gate closed; functional/browser gates await the undefined close-day behavior. Full GitHub regression passed; the separate-workspace account action is also pending.
+
+## Latest checkpoint — 01:06 UTC, 2 December
+
+- Today Review visual gate passed under the user's illustrative-reference standard. **Today is 13/15 development gates**; Review Function and Browser remain Partial. The [criterion-level Review checklist](release/v1/REVIEW_GATE_CHECKLIST.md) maps the existing evidence and exact missing decision, with direct [Review](design/today/current/v1-comparison-review-compact-current.png), [recommendations](design/today/current/v1-comparison-review-fitness-pattern.png), and [Daily Summary](design/today/current/v1-comparison-daily-summary-compact.png) comparisons.
+- Local tests passed for activity averages, neutral attention/sub-minute overlaps, grouped overlaps, historical Review and gap saves, linked-plan duration and Daily Summary. The full GitHub browser workflow on `8e2bb16` also passed; these do not prove unimplemented behavior.
+- **Open product decision:** the reference's “Review & Close Day” action is absent and the release text does not define its persistence or timer effects. An asynchronous question requested either a reversible mark-reviewed action that leaves timers/records untouched or an explicit summary-only choice. Do not assume a close should finish a timer, lock history or change activity records. If mark-reviewed is chosen, implement with guarded persistence, recovery, sync and reload tests; if summary-only is chosen, document that decision and assess the remaining gates.
+- The user said they can create the requested separate free Render workspace but has not confirmed completion. Verify workspace identity and free quota before creating the synthetic service; none has been created.
+- **Exact next action:** while awaiting those answers, investigate how a reversible review marker could use the existing checkpoint, backup and synchronization mechanisms without losing historical data. Preserve all work. Do not proceed to Track until Today’s remaining two development gates pass.
 
 ## Latest checkpoint — 01:03 UTC, 2 December
 
@@ -67,7 +75,7 @@ Overview function, browser and visual gates now Passed; see the latest checkpoin
 - [ ] Compare realistic populated dark and light mobile screenshots directly with the reference, including narrow, dense and reduced-height cases; preserve readable text, 44-pixel targets and reachable navigation.
 - [ ] Correct material differences and rerun affected Overview, navigation and theme regressions. Record discrepancies that remain; do not pass the gate merely because a screenshot exists.
 
-Today currently has **12/15** visual/function/browser gates passed. Overview, Timeline, Agenda and activity details/gap entry have passed all three development gates. Android and user acceptance remain separate and unverified. See the [25-subsection matrix](release/v1/SUBSECTION_ACCEPTANCE.md) and [comprehensive status](DEVELOPMENT_STATUS.md).
+Today currently has **13/15** visual/function/browser gates passed. Overview, Timeline, Agenda and activity details/gap entry have passed all three development gates; Review has passed Visual. Android and user acceptance remain separate and unverified. See the [25-subsection matrix](release/v1/SUBSECTION_ACCEPTANCE.md) and [comprehensive status](DEVELOPMENT_STATUS.md).
 
 ## Testable Preview and storage
 
@@ -107,6 +115,6 @@ CI waits are separate; the `862dee2` full browser workflow ran for roughly 36 mi
 
 - **User intervention:** creating a separate free Render Hobby workspace and connecting the repository has been requested for the hosted synthetic Preview; local Today work can continue independently. The temporary Cloud portal remains unverified.
 - **Current blocker:** existing Render Preview cannot safely be redeployed until data authority, a verified backup and isolated durable storage are established. Provider provisioning and any personal-data migration require explicit user approval. This does not block local development.
-- **Exact next action:** collect the active Review test results, map requirements and reference comparisons to its remaining development gates, and resolve any material gaps. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
-- **Uncommitted work:** Timeline gate documentation is being prepared for a documentation-only commit; the synthetic branch is published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
+- **Exact next action:** assess safe persistence for a reversible review marker while waiting for the requested close-day clarification; verify the separate workspace only after the user confirms it exists. The full browser workflow passed on `8e2bb16`. Do not re-enable automatic sync for a divergent checkpoint. Before a session ends, update this document to `paused`, record the exact SHA, remaining test results and resume command.
+- **Uncommitted work:** Review gate documentation is being prepared for a documentation-only commit; the synthetic branch is published at `dc95203`; the main verification worktree also has only pre-existing untracked files. Agenda evidence is committed in `0fa72ac`; the concurrent-sync test is committed in `8e2bb16`. Preserve the earlier original workspace and verify `git status` before future work.
 - **Preservation:** do not reset either checkout. Preserve the original `/workspace/lifeos-personal-fresh`, the untracked `tests/today-agenda-reference-state.cjs`, `today-verification/`, and the existing continuity archive. Do not stage unknown files.
