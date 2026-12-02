@@ -24,9 +24,11 @@ At 01:09 UTC on 2 December, a separate Render workspace named `LifeOS Synthetic 
 
 At 01:14 UTC on 2 December, after the user confirmed the new `LifeOS Synthetic Testing` workspace has no payment method, a separate free web service was created there using synthetic-only branch `codex/synthetic-preview-20261202` commit [`b8d5c7b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b8d5c7b76e346e54ac5f18e7e77e45addb3cf72c). Its initial deployment is **building**, not yet verified or live. Automatic deployment is off; server SQLite is explicitly disposable. The existing Preview, databases and personal records were not changed. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for deployment status and exact next action.
 
+At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and passed the hosted synthetic browser checks recorded in [verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md), with eight mobile screenshots. Free Render server storage is disposable; direct Android HTTPS, native behavior and user acceptance remain unverified. The user selected a reversible day-reviewed marker without altering activities or timers; implement and verify it before closing Review's final two development gates. The marker is not yet in the deployed revision.
+
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 01:14 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 01:19 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 
@@ -41,7 +43,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Today · Overview | Implemented | ✓ / ✓ / ✓ | 100% | [Browser checklist](release/v1/OVERVIEW_GATE_CHECKLIST.md); native and user acceptance remain separate. |
 | Today · Timeline | Implemented | ✓ / ✓ / ✓ | 100% | [Browser checklist](release/v1/TIMELINE_GATE_CHECKLIST.md); compact short blocks use the list/expanded map. Native and user acceptance remain separate. |
 | Today · Agenda | Implemented | ✓ / ✓ / ✓ | 100% | Native and user verification remain separate; monitor full CI and preserve recovery limitations. |
-| Today · Review | P | ✓ / P / P | 33% | [Checklist](release/v1/REVIEW_GATE_CHECKLIST.md): resolve the reference’s undefined Close Day action and verify the agreed behavior. |
+| Today · Review | P | ✓ / P / P | 33% | [Checklist](release/v1/REVIEW_GATE_CHECKLIST.md): implement and verify the user-selected reversible reviewed-day marker. |
 | Today · Activity details and gap entry | Implemented | ✓ / ✓ / ✓ | 100% | Maintain regression coverage; native and user gates remain separate. |
 | Track · Live and concurrent activities | P | P / P / P | 0% | Full reference and concurrent/live behavior audit; browser regressions. |
 | Track · Focus | P | P / P / P | 0% | Modes, cycles, breaks and full UI; native permissions and alarms later. |
