@@ -1,11 +1,21 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 05:56 UTC.
+- **Updated:** 2026-12-02 06:07 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`3a06940af7820824b2470e755200ff8042b8f23e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3a06940af7820824b2470e755200ff8042b8f23e), with its own CI running. Focus `e327952` and Track Live `cd3e3ff` previously passed their workflows.
 - **Current section / subsection:** Track · History, review and activity details.
-- **Phase:** Monitor the History / Review batch CI and continue the coherent History checklist.
+- **Phase:** Fix the failed past-activity recovery regression, preserve read-only recovery access and rerun affected verification.
+
+## Latest checkpoint — 06:07 UTC, 2 December
+
+- The [full browser workflow on `3a06940`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) **failed** `today-past-checkpoint-uncertain.cjs`: after an uncertain save and reload, the new History recovery guard hid a valid canonical recovery copy that the existing test expects to inspect. A local reproduction confirmed both saved copies differ and the canonical copy includes the candidate. This is a genuine regression, not a flaky test. The original test has not been weakened.
+- The local uncommitted follow-up distinguishes an unreadable workspace from a validated but divergent recovery copy. The latter is clearly labeled provisional, read-only and retains the original export path. New synthetic duplicate-copy / export / reload tests passed locally; the unchanged previously failing test is running. A separate reproduced light-theme empty-History gradient issue has a pending targeted correction and regression. The affected batch still requires full verification, commit, fresh CI and a new demo-only deployment.
+- On the current `3a06940` application revision, Today activity details / gap entry Browser is temporarily **Partial** because of the recovery regression; Today has **14/15** and the matrix **20/75** development gates on this revision. Focus / Track Live evidence from their earlier unchanged revisions remains valid. Native Android and user acceptance remain separate.
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on `ca51908` and contains this same History recovery-display regression. Its ordinary hosted History interactions passed, but a divergent recovery copy is hidden until the pending fix is deployed. It is disposable and synthetic-only; no personal data was affected.
+- **Recovery:** `/workspace/LifeOS_track_recovery_followup_wip_20261202_0604.zip`, SHA-256 `cdaaab92895aad60e84f77b0d69a7ad60e2f92e4ded9f552e7a2befa158c556c`, contains the current uncommitted source and new tests on base `678ea58`; it predates any later corrections. Existing workspaces and archives remain intact.
+- **Exact next action:** collect the unchanged `today-past-checkpoint-uncertain.cjs` result, investigate any failure, then run the new recovery-copy, blocked-history and empty-state regressions and other affected data-safety / Track / Today checks. Keep both saved copies untouched, add tests to CI, review and commit the coherent correction, monitor fresh CI and port only the isolated synthetic service. Do not advance History gates or claim the failed workflow passed. No user intervention or APK build is required.
+- **Time:** approximately eleven minutes foreground wall time since 05:56 including visual evidence, reproduction, coding and test waits; active execution is not separately instrumented.
 
 ## Latest checkpoint — 05:56 UTC, 2 December
 

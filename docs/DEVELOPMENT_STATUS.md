@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 05:56 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 06:07 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Current regression:** The [full browser workflow on `3a06940`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46820147775) failed because the new History guard hid an inspectable, validated recovery copy after an uncertain past save and reload. A read-only, clearly provisional recovery-copy correction is under local verification with the unchanged failed test. Today activity details / gap entry Browser is Partial on this revision, giving **14/15 Today** and **20/75 overall** development gates until corrected. The synthetic Preview contains the same known recovery-display regression; personal records were not involved.
 
 The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) now runs demo-only `ca51908`, including History batch `3a06940`. [Hosted synthetic verification](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed without browser/server record changes; its SQLite is disposable. History remains Partial and its focused/full GitHub workflows are running. The existing Preview, personal data and Android signing were not changed.
 
@@ -46,7 +48,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Today · Timeline | Implemented | ✓ / ✓ / ✓ | 100% | [Browser checklist](release/v1/TIMELINE_GATE_CHECKLIST.md); one earlier scroll-stability timeout remains unexplained. Native and user acceptance remain separate. |
 | Today · Agenda | Implemented | ✓ / ✓ / ✓ | 100% | Native and user verification remain separate; monitor full CI and preserve recovery limitations. |
 | Today · Review | Implemented | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/REVIEW_GATE_CHECKLIST.md); `f390da4` CI passed on retry and marker is on synthetic Preview; native and user acceptance remain separate. |
-| Today · Activity details and gap entry | Implemented | ✓ / ✓ / ✓ | 100% | Maintain regression coverage; native and user gates remain separate. |
+| Today · Activity details and gap entry | Implemented; recovery regression under correction | ✓ / ✓ / P | 67% | Unchanged past-save recovery test failed on `3a06940`; retest the read-only recovery-copy fix and fresh CI. |
 | Track · Live and concurrent activities | Implemented and on synthetic Preview | ✓ / ✓ / ✓ | 100% | [Active checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md): `cd3e3ff` CI and hosted synthetic checks passed. Native and user acceptance remain separate. |
 | Track · Focus | Implemented, committed and on synthetic Preview | ✓ / ✓ / ✓ | 100% | [Focus checklist](release/v1/TRACK_FOCUS_GATE_CHECKLIST.md): focused/full CI passed; native cycle alerts, permissions and user acceptance later. |
 | Track · History, review and details | P | P / P / P | 0% | [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md): timer obstruction, reference parity, supported plan/tag evidence and complete coverage. |
