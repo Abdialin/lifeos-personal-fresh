@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 07:56 UTC.
+- **Updated:** 2026-12-02 07:59 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f30311a9e20b18f35f590cbcbc13f047b811329b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f30311a9e20b18f35f590cbcbc13f047b811329b), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
 - **Phase:** Investigate the remaining Track History functional requirements while monitoring current GitHub workflows.
+
+## Latest checkpoint — 07:59 UTC, 2 December
+
+- The prior timer correction `0e30281` now passed its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) GitHub workflows, plus hosted synthetic transition checks. Track Live Browser is restored to **Passed**, completing its **3/3 development gates**. Today remains **15/15**, Focus **3/3** and History Visual **Passed locally**, yielding **22/75 development gates locally**. History Function and Browser remain Partial. The earlier failed timer workflow remains recorded; native Android and user acceptance remain separate.
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo-only `7b6a073`, porting chart `f30311a`; its SQLite is disposable. The newer chart's [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773429) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46835773366) CI remain running; its other three workflows passed. Do not infer Android or direct-phone TLS verification.
+- **Exact next action:** finish investigating the existing activity / plan schema and implement the remaining History tag and evidence-based plan-coverage requirements safely where supported. Monitor the chart workflows and investigate failures immediately. No user intervention, personal-data access, existing Preview change, Android signing or APK build is required.
+- **Time:** approximately three minutes foreground wall time since 07:56 including CI review and evidence update; active execution is not independently instrumented.
 
 ## Latest checkpoint — 07:56 UTC, 2 December
 

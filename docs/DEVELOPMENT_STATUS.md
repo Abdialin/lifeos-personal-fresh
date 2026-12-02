@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 07:56 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 07:59 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+The timer fix `0e30281` passed [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655344) and [full GitHub browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46830655302) verification and hosted synthetic checks; Track Live is again **3/3** for development. Including Today **15/15**, Focus **3/3** and History Visual passed locally, the matrix is **22/75 locally**. The later chart change has its own CI running; Android and user acceptance are separate. Earlier Partial timer notes below are historical.
 
 The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only `7b6a073`, porting application `f30311a`; [hosted History chart checks and both-theme screenshots](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed with synthetic browser/server state unchanged and no API writes attempted. The storage is disposable; Android and phone TLS remain unverified. Chart CI is running. The earlier `36bbb06` deployment below is historical.
 
