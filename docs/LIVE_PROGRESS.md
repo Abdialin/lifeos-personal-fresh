@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 15:33 UTC.
+- **Updated:** 2026-12-02 15:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`16d31c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/16d31c30b2851173f42942fa413f9d06b918e41a); its CI is running.
 - **Current section / subsection:** Plan · Tasks; Plan Overview and Calendar reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks visual and functional gates passed locally; port the current-status label and complete browser verification.
+
+## Latest checkpoint — 15:34 UTC, 2 December
+
+- Demo-only [`981823a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/981823a85f04b412b85db24cd6c65614a34ae3d8), porting the current-status label from `16d31c3`, passed local synthetic isolation, selected-week wording / themes and week-control checks. The isolated free service's deploy `dep-dc83kok0916s738no0mg` is **building**; `5c3903a` remains the previous live revision until replacement. The prepared hosted check covers a task completed after its due week, repetition, Today and reload with API writes blocked.
+- Tasks Visual / Function remain Passed locally and Browser Partial; **35/75 development gates** pass on respective revisions. The `1a14194` [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46910583496) and `7c1e69b` [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46905985825) passed. `16d31c3` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707800) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46915707950) and earlier `4a89187` focused / full remain running.
+- **Exact next action:** monitor the synthetic deployment to live, run `/workspace/lifeos-hosted-task-week-status-20261202.cjs`, check health / logs and record evidence. Monitor the current and earlier CI and return on any failure. While CI waits, begin only the Plan Compare reference / acceptance discovery and explicitly return to Tasks when results arrive. Preserve original Preview, production, personal data, signing and APK.
 
 ## Latest checkpoint — 15:33 UTC, 2 December
 
