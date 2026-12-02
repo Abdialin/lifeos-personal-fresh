@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 13:48 UTC.
+- **Updated:** 2026-12-02 13:55 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); fresh CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest verified application commit [`9991dc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9991dc77ab3af4fd1445bc5ff7f7308ef053e217); a later locally tested series batch is being committed.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** future recurring-series editor implementation; earlier CI remains running.
+- **Phase:** commit and verify future recurring-series editor; the earlier revision has passed CI and hosted checks.
+
+## Latest checkpoint — 13:55 UTC, 2 December
+
+- The future-series batch passed final local synthetic tests for 366 occurrences, explicit preview/consent, conflicts, exceptions, clock changes, failed checkpoints and reload, plus exact-field preservation and authenticated disposable-server synchronization. Recovery export/merge also passed with two edited series occurrences, older histories and a conflicting history. Static asset checks, JS syntax and workflow YAML parsing passed. [Dark](design/plan/current/v1-calendar-series-edit-dark.png) · [light](design/plan/current/v1-calendar-series-edit-light.png). No new CI or hosted pass is claimed.
+- Calendar Visual and Browser remain Passed on their earlier locally compared / `9991dc7` verified revisions; Function remains Partial until this batch is assessed and verified. Today 15/15, Track 12/12, Plan Overview 3/3 and Calendar 2/3 give 32/75 development gates on their respective revisions; native Android and user acceptance are separate. The current free synthetic service remains on `7a44d5e` and has disposable data.
+- **Exact next action:** commit the reviewed source, screenshots, tests and documentation to the isolated branch and run fresh focused/full workflows; port only the reviewed source to the synthetic branch, test its isolation, then deploy and verify that free service. Preserve unrelated untracked files, the original Preview, production, personal data, signing and APK. If interrupted, use the latest committed checkpoint and inspect Git status before continuing.
 
 ## Latest checkpoint — 13:48 UTC, 2 December
 

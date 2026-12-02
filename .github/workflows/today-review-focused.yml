@@ -122,6 +122,7 @@ jobs:
       - run: PLAN_CALENDAR_TODAY_CAPTURE=1 node tests/plan-calendar-today.cjs
       - run: PLAN_CALENDAR_EDIT_CAPTURE=1 node tests/plan-calendar-edit.cjs
       - run: PLAN_CALENDAR_DST_EDIT_CAPTURE=1 node tests/plan-calendar-dst-edit.cjs
+      - run: PLAN_CALENDAR_SERIES_EDIT_CAPTURE=1 node tests/plan-calendar-series-edit.cjs
       - run: node tests/plan-calendar-add-edit.cjs
       - run: PLAN_CALENDAR_VISUAL_CAPTURE=1 node tests/plan-calendar-visual.cjs
       - run: node tests/plan-calendar-sticky.cjs
@@ -323,6 +324,7 @@ jobs:
             docs/design/today/current/v1-review-plan-identity-*.png
             docs/design/plan/current/v1-duplicate-identity-*.png
             docs/design/plan/current/v1-calendar-dst-edit-*.png
+            docs/design/plan/current/v1-calendar-series-edit-*.png
             docs/design/today/current/v1-review-small-category-*.png
             docs/design/today/current/v1-daily-summary-compact-*.png
             docs/design/today/current/v1-daily-summary-metric-legibility-*.png
