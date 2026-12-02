@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:40 UTC.
+- **Updated:** 2026-12-02 04:50 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Track · Focus, while the corrected Track Live / Today sync batch runs in GitHub.
-- **Phase:** Verify the preserved Focus batch and compare its synthetic mobile states to the approved reference; return to the original subsection on any new regression.
+- **Current section / subsection:** Track · Focus. The corrected Track Live / Today batch has completed its current GitHub checks.
+- **Phase:** Verify the preserved Focus batch and compare its synthetic mobile states to the approved reference; return to an affected prior subsection if new regressions appear.
+
+## Latest checkpoint — 04:50 UTC, 2 December
+
+- On committed application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812) passed, including the unchanged previously failed concurrent-sync test and the new held-upload regression. Focused, runtime, presentation and mobile visual workflows also passed. Today Overview's Browser gate and Track Live's Browser gate are now Passed: **15/15 Today development gates** and **18/75 development gates** across the matrix. All five Today subsections and Track Live have their three development gates passed on this committed revision; native Android and user acceptance are separate and not started. The earlier failed workflow and unexplained intermittent Timeline timeout remain historical risks.
+- Focus WIP is not part of `cd3e3ff` or the synthetic deployment. A separate regression reproduced an additional race in which an old Focus screen could pause a replacement after its initial revision check. An uncommitted correction now passes the expected revision into the existing Focus engine for pause, break and end; the expanded safety test is running. The previously reproduced stale-alarm race, Focus edit tests and the original Python snooze regression have passed locally on their corresponding preceding WIP revisions; the original Python test first exposed an open-sheet regression that was corrected. Current Focus code still needs its complete post-fix batch and its own CI.
+- Direct synthetic 393 × 780 comparisons retain the central Focus countdown, title, status and compact controls in both themes. The approved Track sheet is retained; the supplied reference's full-screen scenic artwork and illustrative daily target are not reproduced. The current [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on demo-only `c8d8875`, with disposable storage and synthetic data only.
+- **Exact next action:** collect the active Focus race regression, correct any failure, then rerun the affected Focus, alarm, edit, notification-bridge and responsive tests. Review the reference differences, update its criterion-level gates, commit the coherent Focus batch and run fresh CI. Port and verify it only on the separate demo-only service. No user intervention is required; no Android verification or release is claimed.
+- **Time:** roughly 10 minutes of foreground wall time since 04:40, including tests and tool waits; active execution is not separately instrumented. The `0438` Focus WIP archive below predates the latest source changes; the original working tree remains intact.
 
 ## Latest checkpoint — 04:40 UTC, 2 December
 

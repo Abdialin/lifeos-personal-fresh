@@ -1,5 +1,7 @@
 # Today Overview: development-gate checklist
 
+**2026-12-02 04:50 UTC:** On committed `cd3e3ff`, the [complete browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812), including the original failed sync test and new held-upload test, passed. The focused, runtime, mobile visual and presentation workflows also passed. Overview's Browser gate is Passed again. Android and user acceptance remain separate.
+
 **2026-12-02 04:12 UTC:** The `cd3e3ff` correction passed the unchanged failed concurrent-sync test, a new successful in-flight timer/start/switch/edit/finish test and related Today/recovery regressions locally. Function is Passed locally again; Browser remains Partial until the new GitHub workflow result is assessed. The `da06cda` failure below remains part of the record.
 
 **2026-12-02 04:00 UTC:** Function and Browser gates are provisionally Partial: the [full `da06cda` workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46802682320) exposed a new guard that refuses a live timer action while a sync upload is in progress. A correction and targeted in-flight tests are underway; the older successful Overview evidence remains historical. Visual, Android and user gates are unchanged.
@@ -19,7 +21,7 @@ Updated 2026-12-02 00:58 UTC. This checklist makes the three development gates m
 - [x] Seven existing shortcuts and the separate Quick Actions and Day Intelligence flows remain accessible; unavailable, ambiguous or unsupported goal, plan and habit evidence is disclosed rather than guessed. Current-day accounting covers clock-change boundaries in existing synthetic tests.
 - [x] On application revision `589c511` with test revision `8e2bb16`, `today-overview-acceptance.cjs` passed on 2 December: activity details and controls, day-part calculations, commitments, empty state, themes and mobile widths. `today-overview-first-view.cjs` passed populated layouts, target access, Quick Actions and preservation. `today-overview-life-areas.cjs` passed life-area contrast, touch targets and My Life navigation. These complement the existing broader tests; they do not establish every possible intermittent cause has been eliminated.
 
-## Integration and browser verification — Passed locally
+## Integration and browser verification — Passed
 
 - [x] Existing [Overview browser evidence](SUBSECTION_ACCEPTANCE.md#overview-browser-and-integration-gate) covers keyboard, responsive states, Track/Goals/Insights data handoffs, six-section navigation, local synthetic server sync and reload. The fresh tests above ran against the latest application source with synthetic data.
 - [x] The [focused GitHub workflow on `8e2bb16`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189401), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189719) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189470) passed. The [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46779189414) was still running at this update; earlier full workflows failed a separate sync test and are not passing results. Hosted and native verification are separate.
