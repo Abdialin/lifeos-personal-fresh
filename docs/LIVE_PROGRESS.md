@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:10 UTC.
+- **Updated:** 2026-12-02 17:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`8107ce1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8107ce1); CI is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Investigating the recovery-safety commit's failed full CI while preserving the Improve partial-outcome batch.
+- **Phase:** Improve partial outcomes and safe editing; disposable-server sync verification is running after the CI diagnostic.
+
+## Latest checkpoint — 17:20 UTC, 2 December
+
+- The failed `8107ce1` routine-repair viewport assertion could not be reproduced locally; a separate [GitHub diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46932477935) ran the unweakened test eight times successfully. This establishes intermittence, **not a root cause or a passing original full workflow**. No accessibility assertion was weakened. The next application commit still requires fresh full CI.
+- Improve partial outcomes remain **uncommitted and not deployed**. Both-theme browser tests now pass consent, cancellation, stale and rejected saves, Agenda / details, no added tracked time, undo after a changed plan, and preserving a running linked timer. A new regression showed the partial audit initially disabled ordinary plan edits; the correction permits only validated partial-audit formats, preserves the audit, warns that the confirmation needs review and leaves unknown audit formats blocked. The updated browser test passes. A new isolated authenticated SQLite sync / conflict test is running; affected Calendar and existing commitment regressions remain to be rerun after the edit guard.
+- Verified WIP archive `/workspace/LifeOS_improve_partial_wip_20261202_172030.zip`, SHA-256 `5cc97a49a31876a6db2f8c7605d8f3bfb0f859df69475989c1c80cf39eae03ae`, contains the patch, three synthetic tests and both-theme captures on base `bfe9418905bc18133f69d3e3e12ceb1f166f1a96`. The free hosted synthetic service remains on `4a7a9ad`; this batch is not yet deployed.
+- **Exact next action:** collect the disposable-server sync / conflict result; correct failures, run the affected Calendar, commitment, recovery and cross-section regressions on the final code, review and commit the batch, then run fresh CI. Continue Improve's visual comparison afterward. Preserve original Preview, production, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 17:10 UTC, 2 December
 
