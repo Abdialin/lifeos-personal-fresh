@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 21:27 UTC.
+- **Updated:** 2026-12-02 21:30 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`067b7b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/067b7b24042101e59223875d37010e44e83167c2) carries locally tested Goals lifecycle and navigation corrections. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Publishing the locally tested Goals milestone batch; the separately deployed synthetic port has passed hosted checks.
+- **Phase:** Goals Overview deadline / period work while fresh milestone CI runs; the separately deployed synthetic port has passed hosted checks.
+
+## Latest checkpoint — 21:30 UTC, 2 December
+
+- Manual milestone support and recovery safeguards are committed and pushed as [`e188207`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e188207c7161fdf48d55b43b9784b4d24690381a). Presentation CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974606009), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974605789), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974605703) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46974606010) are running. Local tests and both-theme captures are documented in [testing](TESTING.md) and the [reference comparison](design/goals/README.md). Automatic threshold milestones, direct archived-goal management, deadlines, broader periods and the denser visual composition remain open; Goals Overview stays **0/3** development gates.
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on demo-only `d5ac7d4`; neither `91b8723` nor `e188207` is deployed. Its database is disposable, and direct-phone TLS / native Android are not verified. The earlier `2ccf47b` and `91b8723` full browser workflows remain in progress; return immediately to a failure.
+- **Exact next action:** develop and verify deadline / period semantics using local calendar boundaries, historical rule snapshots and the shared Today / Goals / Insights evidence model; do not infer missed activity. Preserve all user records and validate restore / sync. Port the newer committed Goals batches only after their own CI and isolation verification; continue other Goals Overview requirements while workflows run. No user action is required. The original Preview, production, personal records, signing, APK and paid resources remain untouched.
 
 ## Latest checkpoint — 21:27 UTC, 2 December
 
