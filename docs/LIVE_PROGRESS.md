@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:06 UTC.
+- **Updated:** 2026-12-02 14:13 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar CI and hosted-deployment preparation; a focused Tasks grouping / readability batch while those workflows run.
+
+## Latest checkpoint — 14:13 UTC, 2 December
+
+- Calendar `57839ca`: runtime, mobile visual, presentation and the focused workflow's series-specific test passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729020) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) workflows are still running. Demo port `2cb387b` passed local isolation / editor / server checks but remains undeployed; the live synthetic service is still `7a44d5e`. Return to Calendar on either workflow result.
+- The uncommitted Tasks batch now shows completed tasks due today in Today, displays truthful completion / example / unknown-status information, improves text, touch targets, group icons and light advanced-tools contrast. The first focused synthetic browser test passed in both themes. A broader existing identity test exposed duplicate controls in Today and Completed; the draft was corrected to show a single set of controls with an explanatory Completed summary. The new focused test passed again and the unchanged identity test and remaining regressions are running. No Tasks gate is passed yet. [Dark draft](design/plan/current/v1-tasks-today-dark.png) · [light](design/plan/current/v1-tasks-today-light.png).
+- **Recovery:** `/workspace/LifeOS_tasks_today_wip_20261202_1415.zip`, SHA-256 `8a8d25d5aaca56a7911dfc6c0ac62cd70fb9711ecd22f7fa34c0dc95b87fc4fe`, archive-tested on base `d9c02a4`; it includes the tracked patch, synthetic test and screenshots. Preserve unrelated untracked files. Regression log: `/workspace/LifeOS_tasks_today_regression_retry_20261202.log`.
+- **Exact next action:** collect the running Tasks regression and Calendar CI; investigate failures without weakening assertions. Once Calendar's required checks pass, deploy only the separate free synthetic port and run hosted verification. Then complete and commit the coherent Tasks batch and its own fresh CI. Do not touch the original Preview, production, personal data, signing or APK.
 
 ## Latest checkpoint — 14:06 UTC, 2 December
 
