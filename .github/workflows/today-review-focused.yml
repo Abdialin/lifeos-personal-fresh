@@ -182,6 +182,7 @@ jobs:
       - run: node tests/track-live-edit-safety.cjs
       - run: node tests/track-live-control-safety.cjs
       - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
+      - run: node tests/track-live-sync-inflight.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/today-review-categories.cjs
