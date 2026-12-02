@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 01:54 UTC.
+- **Updated:** 2026-12-02 01:58 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
-- **Current section / subsection:** Today · Review; all three development gates now have local visual, functional and browser evidence. Current-commit CI and hosted deployment are separate pending checks.
-- **Phase:** Monitor current-commit GitHub workflows and finish testing the port to the isolated synthetic service. The live synthetic Preview is still on the preceding application revision.
+- **Current section / subsection:** Track · Live and concurrent activities, while Today current-head GitHub workflows finish. Return to Today for any failure.
+- **Phase:** Implement and test the reproduced inaccessible Switch flow, then assess the remaining [Track Live criteria](release/v1/TRACK_LIVE_GATE_CHECKLIST.md).
+
+## Latest checkpoint — 01:58 UTC, 2 December
+
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on demo-only `9bdb994`, Render deployment `dep-dc7nl4lg1s2s73fhbktg`. It contains the reviewed-day marker and seed guard; the demo port's local isolation, marker and sync checks passed. Hosted synthetic login, marker/undo/reload, preserved sample activity data and disabled imports passed with server writes blocked. [Verification and dark/light captures](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The free server's synthetic SQLite remains disposable; this is not production or native-device verification.
+- Current-head `f390da4`: [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872462), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872657) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872519) passed; [focused Today](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872420) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) are running. Today remains 15/15 local development gates, not Android or user accepted.
+- Switched to Track Live only while those workflows run, as documented. The reference and prior dark/light captures were inspected. A focused synthetic browser reproduced a genuine defect: active details → Switch creates the existing switch form under the hidden legacy workspace, closes the visible dialog and leaves no usable control. No records changed during diagnosis.
+- **Exact next action:** make Switch accessible in the approved Track interface while delegating to the existing tracking engine; test cancel, valid and invalid names, stale/conflicting or failed saves, concurrent session preservation and reload. Complete the other items in the Track Live checklist. Return to Today immediately if its workflows report a regression. No user intervention is currently needed.
 
 ## Latest checkpoint — 01:54 UTC, 2 December
 

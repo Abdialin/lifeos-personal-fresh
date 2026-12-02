@@ -28,7 +28,7 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 01:54 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 01:58 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
 
@@ -45,7 +45,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Today · Agenda | Implemented | ✓ / ✓ / ✓ | 100% | Native and user verification remain separate; monitor full CI and preserve recovery limitations. |
 | Today · Review | Implemented | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/REVIEW_GATE_CHECKLIST.md); current-commit CI and hosted deployment pending; native and user acceptance remain separate. |
 | Today · Activity details and gap entry | Implemented | ✓ / ✓ / ✓ | 100% | Maintain regression coverage; native and user gates remain separate. |
-| Track · Live and concurrent activities | P | P / P / P | 0% | Full reference and concurrent/live behavior audit; browser regressions. |
+| Track · Live and concurrent activities | P | P / P / P | 0% | [Active checklist](release/v1/TRACK_LIVE_GATE_CHECKLIST.md): repair reproduced hidden Switch form, verify controls, reference and integration. |
 | Track · Focus | P | P / P / P | 0% | Modes, cycles, breaks and full UI; native permissions and alarms later. |
 | Track · History, review and details | P | P / P / P | 0% | Reference parity, history coverage, supported plan/tag evidence and edge cases. |
 | Track · Manual entry and distractions | P | P / P / P | 0% | Complete form, classification, rollback and browser visual checks. |

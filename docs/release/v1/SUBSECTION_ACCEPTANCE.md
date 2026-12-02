@@ -279,7 +279,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Today · Agenda | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](AGENDA_GATE_CHECKLIST.md) |
 | Today · Review | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](REVIEW_GATE_CHECKLIST.md); current-commit CI pending |
 | Today · Activity details and gap entry | Passed | Passed | Passed | Not started | Not started | [Details and reference](#today) |
-| Track · Live and concurrent activities | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
+| Track · Live and concurrent activities | Partial | Partial | Partial | Not started | Not started | [Active checklist](TRACK_LIVE_GATE_CHECKLIST.md); Switch form is hidden in legacy workspace |
 | Track · Focus | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
 | Track · History, review and activity details | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
 | Track · Manual entry and distractions | Partial | Partial | Partial | Not started | Not started | [Details and reference](#track) |
