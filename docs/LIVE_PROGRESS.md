@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 09:55 UTC.
+- **Updated:** 2026-12-02 10:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`123ffbee2260b7024a780226c5bc5d1804008fc7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/123ffbee2260b7024a780226c5bc5d1804008fc7), with focused and full CI running.
 - **Current section / subsection:** Track · Manual entry and distractions.
 - **Phase:** Implement and safety-test multiple past entries as one reviewed checkpoint; then complete distraction review.
+
+## Latest checkpoint — 10:10 UTC, 2 December
+
+- The uncommitted Multiple mode passed synthetic both-theme draft, explicit review / cancel, repeated-hour, duplicate-click, original-preservation and reload tests. A separate both-theme safety suite passed discard confirmation, changed workspace, duplicate identifiers / entries, rejected and uncertain checkpoint, exception and recovery-action cases. A failed or unknown outcome pauses saving and offers recovery; it is not presented as success. These are selected local checks, not a completed Manual subsection gate.
+- The affected regression batch is running. Multiple mode, the existing single-entry duration and clock-change tests, Today gap modes and the repeated-hour gap test have passed; past-checkpoint, compact-gap, History, precision, six-section and updated disposable authenticated-server checks remain in the active run. The test server and database are temporary and synthetic. `123ffbe` [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339050), runtime, mobile visual and presentation passed; its [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46853339268) remains running. The new Multiple implementation has not been committed or deployed.
+- **Recovery:** `/workspace/LifeOS_track_manual_multiple_wip_20261202_1009.zip`, SHA-256 `d514334174081c7588e396b8e7300256b40fb310a4015313bb73bee76d474d58`, archive-tested, includes current source, both new tests, the updated authenticated-server test, workflows and synthetic draft screenshots on base `de2b25b`.
+- **Exact next action:** collect the running affected regression batch; diagnose any failure. Review the atomic save and UI against the supporting reference, confirm the authenticated server receives exactly two audited synthetic records and original records survive, then commit and run fresh CI before porting to the synthetic Preview. Finish distraction review and its remaining gate criteria. No personal data, original Preview, signing or APK build is involved.
+- **Time:** approximately 15 minutes foreground wall time since 09:55, including safety testing, recovery hardening and the running regression batch; active execution is not independently instrumented.
 
 ## Latest checkpoint — 09:55 UTC, 2 December
 
