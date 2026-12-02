@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 04:58 UTC.
+- **Updated:** 2026-12-02 05:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10), following the Track Live correction [`cd3e3ffa090d8fd132d6c4f10ec150a20854e485`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cd3e3ffa090d8fd132d6c4f10ec150a20854e485).
 - **Current section / subsection:** Track · Focus. The corrected Track Live / Today batch has completed its current GitHub checks.
-- **Phase:** Commit the locally verified Focus batch, run fresh GitHub checks, then port it to the isolated synthetic service.
+- **Phase:** Monitor Focus CI and its separate synthetic-service deployment; verify hosted behavior before moving on.
+
+## Latest checkpoint — 05:08 UTC, 2 December
+
+- The coherent Focus batch is committed and pushed as [`e3279522d70be9f6129f58bd44dd8ff322ed2c10`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e3279522d70be9f6129f58bd44dd8ff322ed2c10). Its Visual and Function gates passed locally with [synthetic screenshots and explicit reference differences](release/v1/TRACK_FOCUS_GATE_CHECKLIST.md); Browser remains Partial. Today retains **15/15** development gates and Track Live **3/3** on the previously verified baseline; the current matrix is **20/75 locally**. Native Android and user acceptance are separate.
+- On `e327952`, [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763489), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763291) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763376) passed. The [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763343) and [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46813763353) are still running. Earlier failed runs and the historical Timeline intermittent remain recorded.
+- The Focus changes were ported to demo-only [`920496ae045e54290d47ae012db9cd0964fb187c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/920496ae045e54290d47ae012db9cd0964fb187c). Demo isolation, in-flight sync and all six Focus browser regressions passed locally. Its empty-workspace fixture suppresses the demo-only automatic sample bootstrap without changing its assertions. Render deployment `dep-dc7qfae7bikc73emv090` is **building**, not yet verified live. The service remains free, synthetic-only and separate; its disposable data can reset.
+- **Exact next action:** wait for Render to report the new deployment live, then run `/workspace/lifeos-hosted-focus-check-20261202.cjs` against only the synthetic service. The script blocks non-GET API calls, verifies synthetic activity/server records remain unchanged and captures both themes. Monitor the current GitHub workflows and investigate failures; do not mark Focus Browser Passed until its evidence is assessed. If CI remains pending after hosted verification, begin the Track History checklist only as a documented waiting-time activity and return immediately to Focus if a workflow fails. No user intervention is required.
+- **Time:** approximately 10 minutes of foreground wall time since 04:58, including demo tests and tool waits; active execution is not separately instrumented. No APK was built, and the existing Preview and personal data were not touched.
 
 ## Latest checkpoint — 04:58 UTC, 2 December
 
