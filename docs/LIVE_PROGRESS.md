@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 02:23 UTC.
+- **Updated:** 2026-12-02 02:35 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`f390da4fa07b1e21cb8acc64370f4d1cb5b9f061`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f390da4fa07b1e21cb8acc64370f4d1cb5b9f061), following reviewed-day marker [`143d0ef818d63a235f67d963279d7daf43307dee`](https://github.com/Abdialin/lifeos-personal-fresh/commit/143d0ef818d63a235f67d963279d7daf43307dee).
 - **Current section / subsection:** Track · Live and concurrent activities, while the Today full-workflow retry runs. Timeline Browser remains Partial and the original timeout remains unexplained.
 - **Phase:** Review and strengthen the preserved Track Switch batch while monitoring Today CI; return to Today on a new failure.
+
+## Latest checkpoint — 02:35 UTC, 2 December
+
+- In the synthetic Track fixture, the old Switch and Quick Start paths could overwrite a changed legacy compatibility copy before a canonical checkpoint existed; a custom start also closed its form after a failed save. These failures were reproduced before correction. The in-progress batch checks existing saved copies before start/switch, reuses the existing tracking engine, exposes Switch in the visible Track sheet, preserves draft/error feedback and blocks blind retry after an uncertain save. New local tests passed for concurrent and paused sessions, old/canonical copies, stale tabs, failed and uncertain writes, cancel, reload and both themes. Current source remains **uncommitted** while broader timer, planned-start, notification and navigation checks run.
+- An updated **WIP-only** archive `/workspace/LifeOS_track_live_wip_20261202_0235.zip` contains the current modified source, both new tests and four synthetic screenshots, based on `979ebba`; SHA-256 `3388c9298dbe192806a4562eca5ca95e6260cc4fb3c39098f6a8d1c1076c9e1b`. It is not a reviewed release and does not replace the preserved checkout. Pre-existing unrelated untracked files remain untouched.
+- The earlier [full browser workflow on `143d0ef`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790374382) passed. The retry of [full `f390da4`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46790872403) passed the previously timed-out Timeline step and is still running later checks; the original failed attempt and unexplained intermittent risk remain recorded. Timeline Browser stays Partial pending the full retry assessment. The synthetic service remains on `9bdb994` and does not yet include Track WIP.
+- **Exact next action:** collect the running local batch, investigate and correct any planned-start/notification or navigation failures without weakening checks, review the Track source and screenshots, add relevant CI coverage, then commit a coherent batch. Monitor the Today full retry and return to it if it fails. No user action is currently needed.
 
 ## Latest checkpoint — 02:23 UTC, 2 December: waiting for Today CI
 
