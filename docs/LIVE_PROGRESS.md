@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:27 UTC.
+- **Updated:** 2026-12-02 14:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`1278e55`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1278e55f8351fbcc23cda8a03fa4db8dd95ef664); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar and Tasks CI pending; implement the reference’s recurring-task control with reviewed, guarded persistence.
+
+## Latest checkpoint — 14:34 UTC, 2 December
+
+- An **uncommitted recurring-task draft** now reuses the single-task validation path and adds finite daily / weekly / monthly dates, preview, explicit consent and one guarded task checkpoint. The backend synthetic test passed preview, cancellation, duplicates, stale draft / workspace, DST gaps / repeats, pre-write / uncertain-write failures and reload; existing task editor / checkpoint / status tests passed after the validation refactor. The new editor controls are connected but **not yet UI-tested or deployable**. No gate changes.
+- **Recovery:** `/workspace/LifeOS_task_repeat_wip_20261202_1433.zip`, SHA-256 `b5e899cd0752bed0995f785351788dae7c015d7aba71f04b660975f23b072233`, archive-tested on base `ac2b175`; includes the tracked draft patch and synthetic backend test. Preserve unrelated untracked files.
+- Calendar `57839ca` [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) and Tasks `1278e55` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246473) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46902246804) workflows remain running; return immediately on completion or failure. The separate free synthetic service remains hosted-verified on demo `2cb387b`, without the newer Tasks work.
+- **Exact next action:** add and run synthetic end-to-end recurring-task editor tests in both themes, including preview / cancel / approval, one-control task occurrences, Today integration, save failure / uncertain checkpoint and reload. Correct defects, review limits and recovery, then run the affected local and authenticated-server regressions before any commit / CI. Protect the original Preview, production, personal data, signing and APK.
 
 ## Latest checkpoint — 14:27 UTC, 2 December
 
