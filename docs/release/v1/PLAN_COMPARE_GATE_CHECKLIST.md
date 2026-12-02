@@ -20,4 +20,4 @@ Earlier [dark](../../design/plan/current/v1-compare-dark.png) and [light](../../
 
 ## Integration and browser verification — Partial
 
-- [ ] Run current focused / full GitHub workflows, relevant cross-section / authenticated-browser tests and hosted synthetic verification after the complete Compare batch. Preserve Today, Track and prior Plan gates; native Android and user acceptance remain separate.
+- [ ] Run current focused / full GitHub workflows and hosted synthetic verification after the complete Compare batch. An initial synthetic-branch reduced-viewport test saw the previous navigation position immediately after resize; a diagnostic confirmed the browser settled to the correct bottom after two frames. The affected tests now wait for that actual position and retain the same reachability assertions; the synthetic retry passed. Relevant local cross-section / disposable authenticated-browser tests passed. Preserve Today, Track and prior Plan gates; native Android and user acceptance remain separate.

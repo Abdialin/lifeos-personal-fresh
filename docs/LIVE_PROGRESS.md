@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 16:19 UTC.
+- **Updated:** 2026-12-02 16:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`ed8cdfb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ed8cdfbce66224f4992e2f1dce94080ba3bc1e2b); its CI is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest committed application [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4); CI discovery is being checked.
 - **Current section / subsection:** Plan · Compare; Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
 - **Phase:** Tasks completed its development gates. Compare visual passed locally; functional and browser verification continue.
+
+## Latest checkpoint — 16:26 UTC, 2 December
+
+- Compare prediction correction [`98be660`](https://github.com/Abdialin/lifeos-personal-fresh/commit/98be66045dd3c462fc0e90956bd3fa68391877e4) is committed and pushed. Visual / Function pass locally; Browser remains Partial. The earlier `ed8cdfb` focused / runtime / mobile / presentation workflows passed, with its full workflow running. No GitHub runs for `98be660` were returned by the latest list; a commit-filtered API request returned 503, so CI status for that revision is unconfirmed and must be rechecked.
+- The combined synthetic port passed isolation / prediction tests, then an existing new handoff test intermittently saw the old navigation position immediately after a 480 → 780px resize. Diagnostic evidence showed `innerHeight` 780 while navigation bottom remained 480, then both settled at 780 after two rendered frames. Three tests now wait for the navigation at the actual viewport bottom before keeping the original 44px / hit / clearance assertions; the synthetic retry passed. This is browser evidence, not native Android verification. The test-only fix is **uncommitted**.
+- Recovery archive `/workspace/LifeOS_compare_viewport_wip_20261202_162606.zip`, SHA-256 `a8c76a19a70cde59574633540340b7ba54e1d543730460aaed4f3f4de9378935`, verified on base `98be66045dd3c462fc0e90956bd3fa68391877e4`, preserves the test / documentation patch. The combined synthetic port remains uncommitted on `981823a`; the hosted service remains on that earlier verified revision. Preserve unrelated untracked files.
+- **Exact next action:** commit the test-only synchronization fix, verify its CI appears, then commit the combined synthetic port. Confirm the free service target, deploy and run `/workspace/lifeos-hosted-compare-check-20261202.cjs` with API writes blocked, followed by health / logs. Continue monitoring earlier CI; preserve production, original Preview, personal data, signing and APK.
 
 ## Latest checkpoint — 16:19 UTC, 2 December
 
