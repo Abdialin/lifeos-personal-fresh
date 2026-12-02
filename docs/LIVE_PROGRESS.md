@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 19:14 UTC.
+- **Updated:** 2026-12-02 19:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`144b70a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/144b70a) carries the locally tested Goals pace batch. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Goals synthetic deployment live; hosted reload diagnostic running. Fresh CI dispatches were accepted but run records have not appeared; all Goals gates remain open.
+- **Phase:** Investigating a recurring Today viewport regression failure; Goals hosted synthetic retry passed. All Goals gates remain open.
+
+## Latest checkpoint — 19:21 UTC, 2 December
+
+- The separate free synthetic Preview is live on demo-only `6ddd367` / deployment `dep-dc86q5qfngtc73ck32j0`, carrying Goals application `144b70a`. An unchanged hosted retry passed dark / light recorded pace, unsupported rules, editor, 320 × 480 / 393 × 780 reachability, reload and browser-workspace equality. API writes were blocked and none attempted; synthetic server state stayed unchanged. [Captures and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The earlier hosted reload timed out at `load` and a subsequent diagnostic received one HTTP 503; four later system-trust health requests returned 200, Render reported the service live and unsuspended, and its error logs were empty. The causes are not established. Chromium used a proxy with certificate errors ignored; phone TLS and native Android are unverified. SQLite is disposable; do not use personal data.
+- The new [focused Today workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46948783537) **failed** `today-routine-identity-repair.cjs`: during a 393 × 460 to 393 × 780 resize the viewport measured 780 high while navigation still ended at 460 and the repair control was above the viewport. An earlier full run failed similarly; eight previous diagnostic repetitions and the `f9c0118` full / focused CI passed, so this intermittent failure is unresolved. A mixed layout frame is a hypothesis, not yet established. Do not weaken accessibility assertions. On `144b70a`, [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46948043462), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46948057141), and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46948783752) passed; fresh full-browser run has not appeared. Plan Improve's earlier `f9c0118` full / focused results remain valid for that revision.
+- **Acceptance:** Today 15/15, Track 12/12 and Plan 15/15 development gates on their verified revisions, 42/75 total; Goals Overview has no completed gate. The fresh Today failure must be diagnosed and fixed before treating `144b70a` as regression-verified; a real application defect would require reassessing the affected gate. Native Android and user acceptance remain separate.
+- **Exact next action:** reproduce the precise resize transition with the original fixture, log control / sheet / navigation geometry before and after observable viewport-layout readiness, and fix an actual defect or, if proved to be a test race, wait for readiness without weakening any original reachability / contrast / data-integrity assertion. Rerun the failed test and fresh affected GitHub workflows. Return to the coherent Goals Overview batch afterward. No intervention is currently required; no production, original Preview, personal records, signing or APK changed.
 
 ## Latest checkpoint — 19:14 UTC, 2 December
 
