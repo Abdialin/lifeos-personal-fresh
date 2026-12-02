@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 23:47 UTC.
+- **Updated:** 2026-12-02 23:53 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`72ec17f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/72ec17f60f3bb1a3f6111583fe4a084b0bd22937) carries locally verified lifecycle and inactive-milestone safeguards; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Completing custom goal-period regression and source review while CI runs.
+- **Phase:** Committing locally verified custom target periods; earlier full CI continues.
+
+## Latest checkpoint — 23:53 UTC, 2 December
+
+- Custom local-day target periods and the orphaned-field backup guard passed synthetic model / DST / skipped-date tests, both-theme create / edit / cancel / stale-consent / weekly-switch / reload, period and lifecycle recovery, reading evidence, threshold rebind, Today / Goals / Insights / My Life evidence, responsive navigation and disposable authenticated-server regression. The initial skipped-date and unsafe-merge failures are retained in [testing evidence](TESTING.md). [Reference comparison](design/goals/README.md) documents that the editor still differs materially. Future anchors and other custom recurrence units remain unsupported.
+- WIP archive `/workspace/LifeOS_custom_period_wip_20261202_2353.zip`, SHA-256 `a11bd33e7c5626b357a27ac3d6e28dc68170544f852648a2be69ecc5a90521fa`, contains the changed files, tests, synthetic comparison and patch on `2ad293a`. Preserve all unrelated untracked work. Goals Overview remains 0/3 development gates; this batch still needs a commit, fresh CI and hosted verification.
+- Lifecycle application `72ec17f` passed focused, runtime, mobile and presentation CI; [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46994600107) is running. Threshold application `f48a7c6` also awaits its [full run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46991653447). The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` with disposable data only.
+- About six elapsed minutes since the prior checkpoint; exact active time is unavailable. **Exact next action:** review and commit this explicit custom-period batch with CI enabled, monitor all pending workflow results, then continue closing the remaining Goals Overview visual / functional requirements. Port newer work to the synthetic service only after its own CI passes. No user action is required.
 
 ## Latest checkpoint — 23:47 UTC, 2 December
 

@@ -330,6 +330,13 @@ html[data-lifeos-theme="light"] #gv161-app #gv174-review-actions>p{color:#365b69
 #gv161-app #goalFormMode{font-weight:750;color:#dceff0}
 #gv161-app #goalFormStatus{color:#c5e0df}
 #gv161-app #goalCancelEdit{min-height:44px}
+#gv161-app #goalCustomPeriodFields:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+#gv161-app #goalCustomPeriodFields label[for="goalCustomDays"]{grid-area:1/1}
+#gv161-app #goalCustomDays{grid-area:2/1}
+#gv161-app #goalCustomPeriodFields label[for="goalCustomAnchor"]{grid-area:1/2}
+#gv161-app #goalCustomAnchor{grid-area:2/2}
+#gv161-app #goalCustomPeriodFields .field{min-width:0;width:100%}
+#gv161-app #goalCustomPeriodFields .note{grid-column:1/-1;margin:2px 0}
 html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy{background:#f3f9f7!important;color:#173246!important;border-color:#a7c8c0!important}
 html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy>.panel{background:#f3f9f7!important;color:#173246!important}
 html[data-lifeos-theme="light"] #gv161-app #gv161-legacy :is(.gv172-toolbar,.gv172-switch){background:#edf6f2!important;border-color:#bfd8d2}

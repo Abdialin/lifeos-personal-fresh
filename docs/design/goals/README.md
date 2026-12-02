@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Custom target periods — 2 December 2026
+
+The supplied Create Goal reference and the scrolled synthetic editor are [compared side by side](current/v1-comparison-custom-period-20261202.png), with 393 × 780 captures in [dark](current/v1-custom-period-editor-dark-20261202.png) and [light](current/v1-custom-period-editor-light-20261202.png). The resulting Overview is captured in [dark](current/v1-custom-period-overview-dark-20261202.png) and [light](current/v1-custom-period-overview-light-20261202.png). The explicit custom target period repeats every 2–366 local days from a selected start date; it does not schedule an activity or imply completion.
+
+The current editor is a scrolled sheet and remains materially different from the reference's compact form, inline milestones and controls. Future start dates, non-day-based custom periods and separate recurring schedule creation remain open; daily / weekly / monthly target periods are separate options. These are synthetic local browser captures, not native Android or user acceptance.
+
 ## Inactive-goal milestones and lifecycle review — 2 December 2026
 
 The supplied History reference and the current scrolled History cards are [compared side by side](current/v1-comparison-archived-history-20261202.png). The synthetic 393 × 780 captures show [dark](current/v1-history-milestones-dark-20261202.png) and [light](current/v1-history-milestones-light-20261202.png), plus the milestone manager in [dark](current/v1-archived-milestones-dark-20261202.png) and [light](current/v1-archived-milestones-light-20261202.png). Completed and archived goals can now open milestone management directly without reactivation; the light-theme action contrast is tested.
