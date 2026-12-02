@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:13 UTC.
+- **Updated:** 2026-12-02 14:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar CI and hosted-deployment preparation; a focused Tasks grouping / readability batch while those workflows run.
+- **Phase:** Calendar synthetic deployment and hosted verification; Tasks draft is preserved and paused.
+
+## Latest checkpoint — 14:18 UTC, 2 December
+
+- Calendar `57839ca` passed [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729020), runtime, mobile visual and presentation checks. [Full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) remains running; the earlier `9991dc7` full workflow passed. Do not pass the latest browser gate until the full result and hosted checks are known.
+- After local synthetic isolation, series, single-editor, clock-change and authenticated-server tests passed, the confirmed separate free service began deployment `dep-dc82h1p7lnhs738neong` of demo-only `2cb387b`. This is an earlier **disposable synthetic test deployment**, not a production or native release; local demo SQLite may reset. It is building, not yet live or hosted-verified. The original Preview is unchanged.
+- The separate Tasks draft passed its focused grouping / theme / contrast / mobile / persistence test. The unchanged identity test that failed on duplicate controls passed after the presentation was corrected; task editor, status review, Plan navigation, recovery and authenticated disposable-server regressions passed. A final guard preserves unusual saved priority labels; its focused test passed. No Tasks gate has passed and this draft is not included in the demo deployment.
+- **Latest draft recovery:** `/workspace/LifeOS_tasks_today_wip_20261202_1418.zip`, SHA-256 `c24ec0339c2faa6e3359070691a35d849928b50e6dfc5d0d5d5231d1dd3dd3ec`, archive-tested on base `7b3418b`; includes tracked patch, test and synthetic screenshots. Preserve unrelated untracked files.
+- **Exact next action:** monitor the specified synthetic deploy to a terminal state, verify system-trust health / login and run `/workspace/lifeos-hosted-calendar-series-check-20261202.cjs` with writes blocked, then record hosted screenshots and logs. Monitor the full GitHub workflow; correct any failure. After Calendar verification, update the gate and return to the Tasks batch. No original Preview, production, personal data, signing or APK changes.
 
 ## Latest checkpoint — 14:13 UTC, 2 December
 
