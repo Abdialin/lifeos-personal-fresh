@@ -28,9 +28,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 08:26 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 08:38 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+Chart correction `748d4e3` passed [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194) and hosted wider-font synthetic verification; its full browser workflow remains in progress. An explicit activity-tag batch is locally under regression testing and is not yet committed. History Function and Browser remain Partial; **22/75 development gates** are currently supported. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for the WIP archive and exact next action.
 
 The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) now runs demo-only `b6f4bbd`, porting the chart-font correction `748d4e3`; [hosted custom-range checks in the previously failing wider font](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) passed with browser/server data unchanged and no API writes. Both earlier `f30311a` CI runs failed; corrected CI is running. The original Preview, personal records, signing and APK are untouched.
 

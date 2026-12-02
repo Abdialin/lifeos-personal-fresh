@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 08:26 UTC.
+- **Updated:** 2026-12-02 08:38 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application revision [`748d4e39c92628f76334036d3f00c288d82ce175`](https://github.com/Abdialin/lifeos-personal-fresh/commit/748d4e39c92628f76334036d3f00c288d82ce175), with focused and full CI running.
 - **Current section / subsection:** Track · History, review and activity details.
 - **Phase:** Continue the preserved History tag batch while monitoring chart CI.
+
+## Latest checkpoint — 08:38 UTC, 2 December
+
+- Chart correction `748d4e3` passed its [focused GitHub workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159194), including the strengthened three-font test. [Full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46840159231) is still running; runtime, mobile visual and presentation passed. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live on demo-only `b6f4bbd`, with the wider-font custom range verified on the hosted browser. Both prior failed `f30311a` runs remain recorded. History Visual is Passed; History Function and Browser remain Partial; **22/75 locally**.
+- The uncommitted explicit activity-tag batch passes its initial both-theme synthetic checks for case-insensitive filtering, invalid lists and unsupported formats, safe failed/stale saves, compact checkpoint, unchanged Today metrics, category/tag revision handling and reload. An unchanged calendar regression first exposed a broad selector collision; the controls were separated and the same test now passes. Recovery, identity, details and related browser checks are in progress; the newly added filter touch checks and an authenticated disposable-server sync test still need to run. These changes are not deployed or committed. Plan coverage remains open.
+- **Recovery:** `/workspace/LifeOS_track_history_tags_wip_20261202_0838.zip`, SHA-256 `3c6a82640b5871a04660042f37ef78627687a29097f995fdf57b886275f32b3a`, passed archive verification and preserves the current tag files, workflows, tests and synthetic captures on base `78c8c51`. The prior archive and original worktrees remain intact. About 85 MiB disk space remains; avoid new full checkouts.
+- **Exact next action:** collect the active affected regressions, rerun the updated tag touch test, then run the disposable authenticated-server tag persistence check. Review and commit only the tested tag batch, monitor fresh CI and port to the isolated synthetic service. Investigate any chart or test failure immediately. No personal records, existing Preview, signing or APK build are involved.
+- **Time:** approximately 12 minutes foreground wall time since 08:26 including expanded tag safety tests and CI waits; active execution is not independently instrumented.
 
 ## Latest checkpoint — 08:26 UTC, 2 December
 
