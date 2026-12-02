@@ -19,6 +19,12 @@ const serve = route => {
   page.on('pageerror', error => errors.push(error.message));
   page.on('dialog', dialog => dialog.accept());
   await page.route('**/*', serve);
+  await page.addInitScript(() => {
+    if (localStorage.getItem('synthetic-recovery-task-fixture')) return;
+    localStorage.setItem('lifeos-live-v1', JSON.stringify({ version: 1, sessions: [], events: [], schedule: [],
+      todos: [{ id: 'synthetic-review-task', name: 'Synthetic review task', due: '2026-11-26', done: 'unknown', completedAt: null }] }));
+    localStorage.setItem('synthetic-recovery-task-fixture', '1');
+  });
   const read = () => page.evaluate(() => window.lifeosReadOnlyWorkspace());
   const checkpoint = () => page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic'));
   const nav = view => page.locator('#lifeosNavigation [data-view="' + view + '"]').click();
@@ -35,6 +41,7 @@ const serve = route => {
   }
   async function recovery() {
     await nav('schedule');
+    await page.locator('[data-v136-tab="overview"]:visible').first().click();
     await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
     await page.locator('.pov-settings summary').click();
     await page.locator('[data-pov-settings]').click();
@@ -46,6 +53,15 @@ const serve = route => {
   }
   try {
     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready'));
+    await nav('schedule'); await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
+    await page.locator('[data-v136-tab="tasks"]:visible').first().click();
+    await page.locator('#paTasks [data-pa-task-edit="synthetic-review-task"]').first().click();
+    await page.locator('#paTaskSheet [data-task-status="open"]').click();
+    const taskConsent = page.getByRole('dialog', { name: 'Resolve task completion?' });
+    await taskConsent.getByRole('button', { name: 'Confirm open' }).click();
+    await page.locator('#paTaskSheet').waitFor({ state: 'detached' });
+    const reviewedTask = (await read()).todos.find(t => t.id === 'synthetic-review-task');
+    assert.equal(reviewedTask.completionStatusReviewV1[0].previousDone, 'unknown');
     const original = await finished('Work');
     const day = await page.evaluate(() => new Date().toLocaleDateString('sv-SE'));
     const marked = await page.evaluate(day => window.lifeosSetDayReviewed(day, null, false), day);
@@ -62,6 +78,7 @@ const serve = route => {
     const backup = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
     assert.equal(backup.format, 'lifeos-recovery-v1');
     assert(backup.atomicCheckpoint.workspace.sessions.some(s => s.id === original.id));
+    assert.deepEqual(backup.atomicCheckpoint.workspace.todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Recovery export retains the task review history');
     assert(!JSON.stringify(backup).includes('synthetic-secret-not-real'), 'Recovery export excludes the sync token');
 
     const incoming = structuredClone(backup.workspace);
@@ -81,6 +98,22 @@ const serve = route => {
     await page.waitForFunction(() => /After safe merge|Cannot prepare restoration/.test(document.querySelector('#lifeosV150Preview')?.textContent || ''));
     assert((await page.locator('#lifeosV150Preview').innerText()).includes('After safe merge'), 'Older backups without review markers remain supported');
     assert.equal(await checkpoint(), beforeReview, 'Reviewing an old backup makes no changes');
+    const oldTask = structuredClone(incoming); delete oldTask.todos.find(t => t.id === reviewedTask.id).completionStatusReviewV1;
+    await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-old-task.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(oldTask)) });
+    await page.waitForFunction(() => /After safe merge|Cannot prepare restoration/.test(document.querySelector('#lifeosV150Preview')?.textContent || ''));
+    assert((await page.locator('#lifeosV150Preview').innerText()).includes('After safe merge'), 'An older task without review history can be merged while retaining the current history');
+    const conflictingTask = structuredClone(incoming); conflictingTask.todos.find(t => t.id === reviewedTask.id).completionStatusReviewV1[0].previousDone = 'different';
+    await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-task-conflict.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(conflictingTask)) });
+    await page.waitForFunction(() => document.querySelector('#lifeosV150Preview')?.textContent.includes('Task review history differs'));
+    assert.equal(await checkpoint(), beforeReview, 'Conflicting task review history cannot be silently replaced');
+    const newerTask = structuredClone(incoming); newerTask.todos.find(t => t.id === reviewedTask.id).completionStatusReviewV1.push({ action: 'mark-open', reviewedAt: Date.now(), previousDone: null });
+    await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-task-newer.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(newerTask)) });
+    await page.waitForFunction(() => document.querySelector('#lifeosV150Preview')?.textContent.includes('Task review history differs'));
+    assert.equal(await checkpoint(), beforeReview, 'A newer backup audit cannot be silently discarded');
+    const duplicateTask = structuredClone(incoming); duplicateTask.todos.push(structuredClone(reviewedTask));
+    await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-task-duplicate.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(duplicateTask)) });
+    await page.waitForFunction(() => document.querySelector('#lifeosV150Preview')?.textContent.includes('Task review history has duplicate identifiers'));
+    assert.equal(await checkpoint(), beforeReview, 'Duplicate reviewed tasks cannot be silently merged');
     const conflict = structuredClone(incoming); conflict.dailyReviewEventsV1 = [{ ...localMarker, action: 'reopen' }];
     await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-conflict.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(conflict)) });
     await page.waitForFunction(() => document.querySelector('#lifeosV150Preview')?.textContent.includes('Reviewed-day history differs'));
@@ -121,12 +154,14 @@ const serve = route => {
     assert.deepEqual(restored.sessions.find(s => s.id === completed.id), completed, 'A backup-only activity is restored');
     assert(restored.dailyReviewEventsV1.some(row => row.id === localMarker.id), 'The local review marker survives recovery');
     assert(restored.dailyReviewEventsV1.some(row => row.id === backupMarker.id), 'The backup-only review marker survives recovery');
+    assert.deepEqual(restored.todos.find(t => t.id === reviewedTask.id), reviewedTask, 'The task review and original value survive reviewed recovery');
     const interrupted = restored.sessions.find(s => s.id === running.id);
     assert.equal(interrupted.status, 'paused'); assert.equal(interrupted.segments[0].end, interrupted.segments[0].start);
     assert.equal(interrupted.needsDurationReview, true, 'Interrupted backup timers do not silently accumulate elapsed time');
     await page.reload(); await page.waitForFunction(() => window.lifeosReadOnlyWorkspace);
     assert.deepEqual((await read()).sessions, restored.sessions, 'The reviewed merge survives reload');
     assert.deepEqual((await read()).dailyReviewEventsV1, restored.dailyReviewEventsV1, 'Both review histories survive reload');
+    assert.deepEqual((await read()).todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Task review history survives reload');
     assert.deepEqual(errors, []);
     console.log('PASS: accessible local recovery export, stale-review refusal, safe merge and reload');
   } finally { await context.close(); await browser.close(); }
