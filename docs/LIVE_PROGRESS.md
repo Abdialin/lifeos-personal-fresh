@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 17:46 UTC.
+- **Updated:** 2026-12-02 17:57 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`78ebec5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/78ebec5) plus the locally verified Improve visual batch in this checkpoint; CI for `78ebec5` is running.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e1e4523`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e1e4523) (visual batch, CI intentionally deferred); CI for `78ebec5` is running.
 - **Current section / subsection:** Plan · Improve safety (while Compare CI runs); Plan Overview, Calendar and Tasks reached 3/3 development gates on their verified revisions.
-- **Phase:** Improve visual gate passed locally; implementing the remaining evidence-backed scheduling action while CI runs.
+- **Phase:** Improve evidence-backed recovery suggestion under focused regression; visual gate passed locally.
+
+## Latest checkpoint — 17:57 UTC, 2 December
+
+- Improve's locally passed visual gate is committed as [`e1e4523`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e1e4523); its CI is intentionally deferred until the coherent functional batch. `78ebec5` focused / runtime / mobile / presentation workflows passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46933407521) remains in progress. Total remains **40/75 development gates** on their respective revisions; user and native acceptance remain separate.
+- An evidence-backed recovery-slot suggestion is **uncommitted and not deployed**. It reuses the existing conflict and review engine, never writes before approval, recalculates after a new plan, keeps another selector from retargeting the proposal, preserves long names in accessible details and handles unavailable / insufficient evidence. The focused model and both-theme UI tests pass. The first dynamic-slot test incorrectly expected 24-hour text in an AM/PM locale; it now checks the exact locale-formatted 14:00 instant. An existing regression also exposed a shared control attribute that caused an ambiguous selector; the suggestion now uses a distinct attribute and retains the original control contract. Existing regressions are running.
+- Verified WIP archive `/workspace/LifeOS_improve_suggestion_wip_20261202_175730.zip`, SHA-256 `69b217c32e490e972ae1d2d6532b1a6713351f59f529b947ddf008eadf761d11`, preserves the patch, focused tests and synthetic captures on base `e1e4523df59a4336130c5143901ca575a929fa87`. Captures from the preceding committed visual milestone were restored byte-for-byte from Git after saving the new suggestion captures under distinct names. The separate screenshot-recovery archive and unstaged demo diagnostic captures remain preserved.
+- **Exact next action:** collect the affected Improve / Plan / authenticated regression results, correct failures, review the recommendation and commit the verified batch with fresh CI. Then port the consolidated visual / functional changes to the free synthetic service and verify hosted behavior. Monitor `78ebec5` full CI and investigate any failure. Preserve original Preview, production, personal data, signing, APK and unrelated files.
 
 ## Latest checkpoint — 17:46 UTC, 2 December
 

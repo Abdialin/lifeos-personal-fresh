@@ -1,5 +1,7 @@
 # Development status
 
+At 17:57 UTC on 2 December, Improve visual [`e1e4523`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e1e4523) is committed with CI deferred until the coherent functional batch. A read-only evidence-backed recovery suggestion is in progress and is not deployed; [live checkpoint](LIVE_PROGRESS.md). `78ebec5` focused / runtime / mobile / presentation CI passed; its full browser workflow is still running.
+
 At 17:46 UTC on 2 December, Plan Improve Visual passed locally against the illustrative reference; [comparison, screenshots and differences](release/v1/PLAN_IMPROVE_GATE_CHECKLIST.md). Function / Browser remain Partial, giving **40/75 development gates** on their respective revisions. A legacy test overwrote 15 untracked synthetic screenshots; new outputs and older unverified candidate copies were preserved, and the test was changed to avoid overwriting existing output. [Details](TESTING.md). The free synthetic Preview remains on `195ffd7`; no native or user acceptance is claimed.
 
 At 17:35 UTC on 2 December, the free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on demo `195ffd7`, porting partial commitment application `78ebec5`. Local and hosted checks passed; [screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Improve's visual / functional / browser gates remain open and fresh CI is running.
