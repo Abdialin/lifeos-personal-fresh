@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 12:39 UTC.
+- **Updated:** 2026-12-02 12:47 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; this commit includes the Calendar editor and readability batch; fresh CI is required for the combined application changes.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
 - **Phase:** Calendar CI / hosted verification complete for the deployed batch; compact-week local visual correction under test.
+
+## Latest checkpoint — 12:47 UTC, 2 December
+
+- Calendar Visual passes locally against the illustrative reference: the regular week shows seven 44px day headings at 393px, and populated / empty captures in both themes plus current-time, sticky, 320px, four-font, contrast and proportional DST checks passed. Full-day vertical scrolling, narrow / clock-change horizontal scrolling and truncated overlap names with an accessible full-name list are documented. Function and Browser remain Partial. Together with earlier verified Today 15/15, Track 12/12 and Plan Overview 3/3, this is **31/75 development gates on their respective local or verified revisions**, not overall release acceptance.
+- This commit contains the compact-week layout, content-sized KPI correction and stronger visual / narrow-scroll tests. The [prior focused CI failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) reproduced with DejaVu Sans and remains recorded. The final local Calendar / Today / Track / six-section / disposable-server regression passed, as did a new end-to-end test creating a plan through the existing form and editing it from Calendar with history preserved and reload. Fresh CI is required for this commit; the current synthetic Preview still runs `c8ddce6` without this correction.
+- **Exact next action:** push this batch, monitor fresh focused / full / runtime / visual CI and the earlier full run. Port only this reviewed correction to the separate synthetic branch, verify its isolation and Calendar tests, then update the authorized free service and verify hosted compact layout and editing. Continue the documented Calendar functional gaps; no original Preview, production, personal records, signing or APK is involved.
 
 ## Latest checkpoint — 12:39 UTC, 2 December
 

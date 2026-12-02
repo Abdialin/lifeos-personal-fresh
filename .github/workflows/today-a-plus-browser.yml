@@ -267,6 +267,7 @@ jobs:
       - run: PLAN_CALENDAR_UNPLACED_CAPTURE=1 node tests/plan-calendar-unplaced.cjs
       - run: PLAN_CALENDAR_TODAY_CAPTURE=1 node tests/plan-calendar-today.cjs
       - run: PLAN_CALENDAR_EDIT_CAPTURE=1 node tests/plan-calendar-edit.cjs
+      - run: node tests/plan-calendar-add-edit.cjs
       - run: PLAN_CALENDAR_VISUAL_CAPTURE=1 node tests/plan-calendar-visual.cjs
       - run: TASK_UNKNOWN_CAPTURE=1 node tests/task-completion-unknown.cjs
       - run: TASK_REPAIR_CAPTURE=1 node tests/task-completion-repair.cjs

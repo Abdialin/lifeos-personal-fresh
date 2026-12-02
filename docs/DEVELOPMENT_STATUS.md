@@ -36,9 +36,11 @@ At 01:19 UTC on 2 December, the separate [synthetic Preview](https://lifeos-synt
 
 ## Current phase: V1 development checkpoint
 
-**Updated: 2026-12-02 12:39 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
+**Updated: 2026-12-02 12:47 UTC.** This section is the current status and resume point; the exact revision and active state are maintained in [LIVE_PROGRESS.md](LIVE_PROGRESS.md). The dated notes below are a historical milestone log; where an older note describes a superseded state, use this checkpoint and the linked acceptance matrix. Update this section when a meaningful milestone, blocker, deployment or verification result changes. Preserve the historical evidence rather than rewriting prior outcomes.
 
 ### Scope and measured progress
+
+**Current milestone, 2 December 12:47 UTC:** Plan Calendar Visual passed locally against the illustrative reference after the seven-day compact layout, both-theme populated / empty captures, current-time navigation and mobile / fallback-font checks. Function and Browser remain Partial while linked / bulk / repeated-clock edits, fresh CI and hosted compact-layout verification remain open. With Today 15/15, Track 12/12 and Plan Overview 3/3 on earlier verified revisions, this is **31/75 development gates on their respective local or verified revisions**. The previous Calendar focused CI failure remains recorded; the wider-font correction passed locally. Android and user acceptance are separate. [Calendar checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md) · [live checkpoint](LIVE_PROGRESS.md).
 
 **Calendar CI failure, 2 December 12:39 UTC:** The [focused workflow on `d160a22`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46881429998) failed the 320px Commitments-label check under a wider font. The failure reproduced with DejaVu Sans; an uncommitted content-sized column and stronger four-font test passed locally. Fresh CI is required; Calendar remains Partial. The synthetic deployment and hosted editor checks remain live, but this label fix and the compact-week experiment are not deployed. [Live checkpoint](LIVE_PROGRESS.md).
 
@@ -102,7 +104,7 @@ In the table below, **I** is implementation, **V** is visual-reference verificat
 | Track · History, review and details | Implemented and browser-verified | ✓ / ✓ / ✓ | 100% | [History checklist](release/v1/TRACK_HISTORY_GATE_CHECKLIST.md): `b0fdc03` CI and hosted synthetic checks passed; native and user acceptance remain separate. |
 | Track · Manual entry and distractions | Implemented and browser-verified on `97610fd` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/TRACK_MANUAL_GATE_CHECKLIST.md): focused / full CI and hosted synthetic verification passed; native and user acceptance remain separate. |
 | Plan · Overview | Implemented and browser-verified on `db699f8` | ✓ / ✓ / ✓ | 100% | [Checklist](release/v1/PLAN_OVERVIEW_GATE_CHECKLIST.md): corrected CI and hosted synthetic verification passed; native and user acceptance are separate. |
-| Plan · Calendar | Partial; direct single-occurrence editing and safety batch tested locally | P / P / P | 0% | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): material reference differences, unsupported linked/bulk/repeated-clock edits, fresh CI and hosted verification remain open. |
+| Plan · Calendar | Visual passed locally; functionality and browser verification partial | ✓ / P / P | 33% | [Checklist](release/v1/PLAN_CALENDAR_GATE_CHECKLIST.md): linked/bulk/repeated-clock edits, fresh CI and hosted compact-layout verification remain open. |
 | Plan · Tasks | P | P / P / P | 0% | Repeating tasks, safe identifier review, full CRUD and visual checks. |
 | Plan · Compare | P | P / P / P | 0% | Evidence-backed 7/14/30-day comparisons and historical ideal limitations. |
 | Plan · Improve | P | P / P / P | 0% | Approval/recovery flows, partial outcomes and evidence-backed recommendations. |
