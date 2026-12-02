@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 14:18 UTC.
+- **Updated:** 2026-12-02 14:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally tested application commit [`57839ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57839ca15bdef3ec495f87e6be0c6a0441c31c86); its CI is running.
 - **Current section / subsection:** Plan · Calendar; Plan Overview reached 3/3 development gates on its verified revision.
-- **Phase:** Calendar synthetic deployment and hosted verification; Tasks draft is preserved and paused.
+- **Phase:** Calendar full-browser CI pending; complete the focused Tasks batch while waiting and return on the workflow result.
+
+## Latest checkpoint — 14:21 UTC, 2 December
+
+- The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is **live and hosted-verified** on demo `2cb387b`, deployment `dep-dc82h1p7lnhs738neong`, porting application `57839ca`. Both-theme series preview, conflict disclosure, cancel / confirmation, original synthetic records, audit and reload passed; server state stayed unchanged with non-GET API writes blocked and none attempted. System-trust health / login returned 200 and no post-deploy error-level app logs were returned. [Evidence and screenshots](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). Browser used the managed proxy with certificate errors ignored; storage is disposable and direct-phone TLS / Android remain unverified.
+- Calendar Visual and Function pass locally on `57839ca`; focused / runtime / mobile / presentation CI passed. Browser remains Partial until the [full workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46896729069) finishes. With Today 15/15, Track 12/12 and Plan Overview 3/3 this is 32/75 development gates on their respective revisions. User acceptance is separate. Return immediately if full CI finishes or fails.
+- The Tasks grouping / readability draft remains uncommitted and is not deployed. Its new focused test and affected local identity, editor, recovery, Plan and authenticated-server regressions passed; an earlier duplicate-control failure was fixed and the same identity assertion passed without weakening. The final custom-priority display safeguard passed its focused test. Latest archive `/workspace/LifeOS_tasks_today_wip_20261202_1418.zip`, SHA-256 `c24ec0339c2faa6e3359070691a35d849928b50e6dfc5d0d5d5231d1dd3dd3ec`, on base `7b3418b`. Preserve unrelated untracked files.
+- **Exact next action:** monitor Calendar full CI; while it runs, finish documenting and committing the coherent Tasks batch with its regression in CI, preserving the other worktree. Do not call Tasks or Calendar fully browser-verified until their own checks pass. No original Preview, production, personal data, signing or APK changes.
 
 ## Latest checkpoint — 14:18 UTC, 2 December
 
