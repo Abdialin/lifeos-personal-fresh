@@ -1,5 +1,7 @@
 # Development status
 
+At 17:08 UTC on 3 December, synthetic port `b26dc36` passed the updated authenticated health / category-handoff rehearsal; current Hub CI remains pending and the live service is unchanged. Separate Fitness WIP has a failing-before workout-edit test and no accepted Fitness gate. **62/75** development gates pass. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 17:05 UTC on 3 December, `6b55ad6` restored a reproduced Insights-to-My Life analytics handoff and corrected a stale My Life analytics theme-test route; both-theme handoff, Goals integration and theme tests passed locally. A prior full workflow failed and fresh workflows are running; hosted deployment remains held. **62/75** development gates pass on assessed revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 16:51 UTC on 3 December, three Hub workflows passed and two remain running. Separate Fitness WIP `1200f41` locally corrects a reproduced sample / future-record miscount; Fitness visual and functional acceptance remains open and the WIP is not deployed. Hub Browser is Partial; **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
