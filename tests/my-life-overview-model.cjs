@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const hub=require('../personal_my_life_hub_v1.js'),personal=require('../personal_activity_modules.js');
+assert.equal(hub.duration(59999),'1m','Rounded seconds agree with Insights at the minute boundary');
 const now=new Date(2026,10,26,16).getTime();
 const base={workouts:[{id:'w1',date:'2026-11-25'},{id:'w2',date:'2026-11-03'},{id:'w3',date:'2026-10-30'},{id:'w4',date:'2026-11-24',source:'development-seed'}],meals:[{id:'m1',date:'2026-11-26'},{id:'m2',date:'2026-11-26',isExample:true}],personalLogs:[{id:'p1',date:'2026-11-26',category:'Reading'},{id:'p2',date:'2026-11-20',category:'Prayer'}]};
 const original=JSON.stringify(base);

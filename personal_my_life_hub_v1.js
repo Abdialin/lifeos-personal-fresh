@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSMyLifeHubV1=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const duration=ms=>{if(!Number.isFinite(ms)||ms<0)return 'Unavailable';if(ms>0&&ms<60000)return ms<1000?'<1s':Math.round(ms/1000)+'s';const minutes=Math.round(ms/60000);return minutes<60?minutes+'m':Math.floor(minutes/60)+'h'+(minutes%60?' '+minutes%60+'m':'')};
+const duration=ms=>{if(!Number.isFinite(ms)||ms<0)return 'Unavailable';if(ms>0&&ms<60000)return ms<1000?'<1s':Math.round(ms/1000)===60?'1m':Math.round(ms/1000)+'s';const minutes=Math.round(ms/60000);return minutes<60?minutes+'m':Math.floor(minutes/60)+'h'+(minutes%60?' '+minutes%60+'m':'')};
 const example=value=>!!(value?.seedBatch||value?.assumed||value?.isExample||value?.developmentExample)||value?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(value?.source);
 const dayKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(new Date(s+'T12:00:00Z').getTime())&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;
