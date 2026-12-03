@@ -1,5 +1,7 @@
 # Development status
 
+At 14:29 UTC on 3 December, Insights Review / distractions / reliability was integrated as `f8e3d43`. Its Visual and Functional gates passed local reference comparison and synthetic regressions; Browser remains Partial pending five current workflows and hosted verification. **59/75** development gates pass on respective revisions. History is hosted-verified on synthetic deployment `1c0e74e`; Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 14:25 UTC on 3 December, Insights History / day details passed all three development gates on application `7e135fa` and hosted synthetic deployment `1c0e74e`. All five CI workflows and authenticated both-theme hosted checks passed. **57/75** development gates pass on respective revisions. Insights Review is the next subsection; native Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 14:21 UTC on 3 December, all five History workflows passed on `7e135fa`. The matching free synthetic deployment `1c0e74e` is building; hosted verification and the History Browser gate remain open. **56/75** development gates pass on respective revisions. Review WIP remains separate. [Evidence and exact next action](LIVE_PROGRESS.md).

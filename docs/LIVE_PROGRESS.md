@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 14:25 UTC.
+- **Updated:** 2026-12-03 14:29 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
-- **Phase:** Insights History passed its three development gates on the selected revision. Integrate the separately tested Review WIP next; its own CI and hosted checks remain required.
+- **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. Its five current GitHub workflows are running; Browser and hosted verification remain open.
+
+## Latest checkpoint — 14:29 UTC, 3 December
+
+- Insights Review / distractions / reliability was integrated as [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c). Visual and Functional gates pass locally against the [direct comparisons](design/insights/current/v1-review-comparison-wip-20261203/README.md). Integrated model, both-theme UI / reliability / failure recovery, Plan / Goals navigation, guarded distraction edit / explicit deletion and marked-example regression checks passed; the standalone asset check served 242 linked assets. Browser remains Partial pending CI / hosted verification. **59/75** development gates pass on their respective revisions.
+- Five workflows are running on `f8e3d43`: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019339), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019336), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019197), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019244) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019270). The matching original-marked-seed synthetic port `bcbd0df` passed local authenticated rehearsal and its Review assets / HTML / server changes match the integrated application. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on History `1c0e74e` until required Review CI passes.
+- **Use of CI waiting time:** Review is integrated and locally complete; prepare the next My Life Hub batch in a separate WIP workspace while its workflows run. Start with a failing regression for the documented marked-example counting defect and preserve all existing forms / routes. Do not integrate or deploy My Life ahead of Review; return immediately to any Review workflow failure or completion.
+- **Exact next action:** monitor current Review CI. On success, deploy the rehearsed Review port `bcbd0df` only to the free manual synthetic service, run its hosted verifier and assess Review Browser. Then integrate the My Life Hub batch only after its own tests. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 14:25 UTC, 3 December
 
