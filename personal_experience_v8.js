@@ -57,7 +57,18 @@ function goalValue(g,ws,begin,end){
  const sessions=(ws.sessions||[]).filter(s=>s.status==='finished'&&s.endAt>=begin&&s.endAt<end);
  if(g.category==='meals')return (ws.meals||[]).filter(x=>{const d=dateAt(x.date||'');return d>=begin&&d<end}).length;
  if(g.category==='fitness')return (ws.workouts||[]).filter(x=>{const linked=sessions.find(s=>s.id===x.sessionId);const dt=linked?linked.endAt:dateAt(x.date||'').getTime();return dt>=begin&&dt<end}).length;
- if(g.category==='personal')return (ws.personalLogs||[]).filter(x=>{const dt=dateAt(x.date||'').getTime();return dt>=begin&&dt<end&&String(x.category||'').toLowerCase()===String(g.match||'').toLowerCase()}).reduce((sum,x)=>sum+(g.unit==='quantity'?Number(x.quantity)||0:1),0);
+ if(g.category==='personal'&&g.unit==='quantity'){
+  // Reuse the same unit-aware evidence as Goals; never guess when it is unavailable.
+  try{
+   const engine=window.LifeOSGoalEvidenceV175,state=engine?.goalState?.(g),identities=engine?.goalIdentityState?.(ws);
+   if(!identities?.ok||!['active','paused','completed','archived'].includes(state))return NaN;
+   const evidence=engine.measure(g,ws,begin,end),target=typeof g.target==='number'||typeof g.target==='string'&&g.target.trim()?Number(g.target):NaN;
+   if(!Number.isFinite(target)||target<=0)return NaN;
+   if(state==='active'&&!['reached','on_pace','below_pace','no_evidence'].includes(engine.assessGoal({g,cur:evidence}).code))return NaN;
+   return evidence.value;
+  }catch(_){return NaN}
+ }
+ if(g.category==='personal')return (ws.personalLogs||[]).filter(x=>{const dt=dateAt(x.date||'').getTime();return dt>=begin&&dt<end&&String(x.category||'').toLowerCase()===String(g.match||'').toLowerCase()}).length;
  const relevant=sessions.filter(s=>String(s.name||'').toLowerCase().includes(String(g.match||'').toLowerCase()));
  if(g.unit==='hours')return relevant.reduce((sum,s)=>sum+(s.segments||[]).reduce((n,p)=>n+(p.end!==null&&p.end>p.start?(p.end-p.start)/HOUR:0),0),0);
  return relevant.length;
@@ -66,9 +77,9 @@ function renderGoals(ws,routineNeedsReview=false){
  const d=new Date(),monday=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7).getTime(),end=new Date(monday);end.setDate(end.getDate()+7);
  const goals=(ws.goals||[]).slice(0,8);
  const rows=goals.map(g=>{
-  const special=['minutes','days'].includes(g.unit)||g.goalPeriodV1!==undefined&&g.goalPeriodV1!=='weekly'||g.goalDefinitionHistoryV1!==undefined||g.goalDeadlineV1!=null&&g.goalDeadlineV1!==''||['period','recurrence','frequency'].some(k=>g[k]!=null&&g[k]!==''&&!['week','weekly'].includes(String(g[k]).trim().toLowerCase())),unavailable=special||routineNeedsReview&&g.category==='personal',value=unavailable?null:goalValue(g,ws,monday,end.getTime()),goal=Number(g.target)||0,percent=goal>0?Math.min(100,Math.max(0,value/goal*100)):0;
+  const special=['minutes','days'].includes(g.unit)||g.goalPeriodV1!==undefined&&g.goalPeriodV1!=='weekly'||g.goalDefinitionHistoryV1!==undefined||g.goalDeadlineV1!=null&&g.goalDeadlineV1!==''||['period','recurrence','frequency'].some(k=>g[k]!=null&&g[k]!==''&&!['week','weekly'].includes(String(g[k]).trim().toLowerCase())),blocked=special||routineNeedsReview&&g.category==='personal',value=blocked?null:goalValue(g,ws,monday,end.getTime()),unavailable=blocked||!Number.isFinite(value)||value<0,goal=Number(g.target)||0,percent=goal>0&&!unavailable?Math.min(100,Math.max(0,value/goal*100)):0;
   const unit=g.unit==='quantity'?(g.quantityUnit||'units'):(g.unit||'sessions');
-  return '<div class="v8-goal-item"><div class="v8-goal-head"><strong>'+esc(g.name)+'</strong><span>'+(unavailable?(special?'Open Goals for this counting rule':'Routine evidence unavailable'):short(value)+' / '+short(goal)+' '+esc(unit))+'</span></div>'+(unavailable?'':'<div class="v8-goal-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'" aria-label="'+esc(g.name)+'"><i style="width:'+percent.toFixed(1)+'%"></i></div>')+'</div>';
+  return '<div class="v8-goal-item"><div class="v8-goal-head"><strong>'+esc(g.name)+'</strong><span>'+(unavailable?(special?'Open Goals for this counting rule':g.unit==='quantity'?'Quantity evidence needs review':'Routine evidence unavailable'):short(value)+' / '+short(goal)+' '+esc(unit))+'</span></div>'+(unavailable?'':'<div class="v8-goal-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'" aria-label="'+esc(g.name)+'"><i style="width:'+percent.toFixed(1)+'%"></i></div>')+'</div>';
  }).join('');
  const sleep=routineNeedsReview?[]:(ws.personalLogs||[]).filter(x=>x.category==='Sleep'&&x.date>=dayKey(new Date(monday))&&Number(x.minutes)>0);
  const measured=sleep.filter(x=>x.precision==='measured'),estimated=sleep.filter(x=>x.precision==='estimated');
