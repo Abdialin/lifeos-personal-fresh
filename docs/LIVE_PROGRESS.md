@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 06:48 UTC.
+- **Updated:** 2026-12-03 07:03 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`bdd2747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bdd27477290422e98a5f1ba1e19eb071fa8b7d20) adds recorded-evidence Goals Improve; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** An evidence-led Goals Improve batch is committed after local regression; inspect / develop remaining History requirements while Create / edit CI runs, then return to its hosted verification.
+- **Phase:** Resolve a focused CI failure from the Improve disclosure change, finish and review the locally tested History batch, and return to the selected Create / edit deployment as soon as its full CI completes.
+
+## Latest checkpoint — 07:03 UTC, 3 December
+
+- Goals History status filters and local month / period drilldowns are uncommitted. Both-theme synthetic tests pass empty / populated states, preserved records, current saved-status counts, excluded examples, duplicate-identity withholding, historical targets and a 167-hour local daylight-saving week. Historical-rule, target-validity, future-period, Overview, lifecycle, recovery, Improve, Goal Details, six-section and disposable authenticated SQLite regressions passed. New 393 × 780 screenshots were captured locally; the visual comparison, review and commit remain. The full subsection is still Partial and **47/75** development gates pass on respective revisions.
+- The work through the initial regression is preserved on non-deploying [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-history-20261203) at `02f0dea3ab61c06dca190b6713c590897e6ab628`. A subsequent targeted test correction remains in the scratch checkout and must be included in the next commit / WIP snapshot. Original workspace, personal data, backups and signing remain untouched.
+- `ac27eca` has four passed checks; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844636) is still running. The newer `bdd2747` [focused workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47052768897): an existing goal-safety test attempted to click the two-week review action without opening the new disclosure. Its original cancellation, approval, history and record-preservation assertions are retained; a correction to open the actual disclosure is running locally. Its other three completed checks passed and full browser is running. This failure is not a pass and the newer batch is not deployed.
+- **Exact next action:** collect the corrected goal-safety test, compare and commit the History batch with fresh CI. Return immediately to the independently prepared `ac27eca` synthetic deployment if its last check finishes or fails. After all five checks pass, reconfirm the authorized free workspace / service, deploy the prepared synthetic port and run hosted checks with server writes blocked. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `7b876dc`; no user intervention, APK or paid resources are required.
 
 ## Latest checkpoint — 06:48 UTC, 3 December
 
