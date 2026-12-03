@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 15:12 UTC.
+- **Updated:** 2026-12-03 15:29 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
 - **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. Four of its five current workflows passed; the full browser workflow and hosted verification remain open.
+
+## Latest checkpoint — 15:29 UTC, 3 December
+
+- Four Review workflows passed on integrated `f8e3d43`; the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019339) remains in progress at 367/389 steps without a reported failure. Review Browser remains Partial until that workflow and hosted synthetic verification pass. **59/75** development gates pass on respective revisions; the free synthetic Preview is still hosted-verified on `1c0e74e`. Its health / login endpoints returned 200; the health request took 13.7 seconds to wake it.
+- Separate [My Life WIP `13dcf31`](https://github.com/Abdialin/lifeos-personal-fresh/commit/13dcf315e8f981a82e245074fec4789f729ae623) adds connected summaries using the shared Insights unique / overlap and guarded Goals calculations. The targeted test passed both themes, overlapping synthetic sessions, example exclusion and ambiguous goals / damaged saved data. A damaged-checkpoint fixture exposed a provisional-empty-workspace state; the new screen now withholds values, keeps the existing recovery export warning visible and preserves the saved bytes. The preliminary Life Areas view also withholds that state.
+- The complete local six-section regression passed after the 768 px scrolling correction. Habit-check collision tests passed in both themes. The first authenticated local-server attempt found an obsolete theme-control path; its corrected path then exposed a real menu / sticky-tab stacking issue. A targeted real-click regression passed after the fix, and the current Overview / hub / six-section / authenticated sequence is running against the latest WIP. The earlier authenticated failures remain recorded; no new My Life gate or deployment is claimed. [Draft reference comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-hub-wip-20261203/docs/design/my-life/current/v1-overview-draft-20261203/overview-comparison.png) predates the later larger touch targets and connected summaries.
+- **Exact next action:** monitor Review full CI and return immediately to its result. If it passes, deploy the rehearsed `bcbd0df` tree only to the existing free manual synthetic service, then run hosted Review verification before counting its Browser gate. Independently finish the running My Life regression / authenticated checks and update its current screenshots; retain editor / recovery paths. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 15:12 UTC, 3 December
 
