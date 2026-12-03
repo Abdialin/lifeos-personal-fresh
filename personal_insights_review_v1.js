@@ -36,7 +36,7 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
  let tab='insights',screen='main',limit=8,last='';
  const glyph=kind=>{const shapes={baseline:'<path d="M4 18 10 12l4 3 6-8M16 7h4v4"/>',trend:'<path d="M4 18 10 12l4 3 6-8M16 7h4v4"/>',overlap:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',gap:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',duration:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',daytype:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',distraction:'<path d="M12 3 2.5 20h19L12 3Zm0 6v5m0 3h.01"/>'};return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(shapes[kind]||shapes.baseline)+'</svg>'};
  const snapshot=()=>build(read(),{now:Date.now(),live:root.LifeOSInsightsLiveV1,engine:root.LifeOSUnifiedAnalytics,classify:root.lifeosActivityClassification,digest:root.LifeOSInsightsDigestV184});
- const header=(title,description,back)=>'<div class="ih-heading ih-day-heading ir-heading"><button type="button" data-ir-back="'+H(back)+'" aria-label="'+(back==='live'?'Back to Insights Live':'Back to Review')+'">‹</button><div><h2 class="ir-title">'+H(title)+'</h2><p>'+H(description)+'</p></div></div>';
+ const header=(title,description,back)=>'<div class="ih-heading ih-day-heading ir-heading"><button type="button" data-ir-back="'+H(back)+'" aria-label="'+(back==='live'?'Back to Insights Live':'Back to Review')+'">‹</button><div><h2 class="ir-title" tabindex="-1">'+H(title)+'</h2><p>'+H(description)+'</p></div></div>';
  const tabs=()=>'<div class="ih-switch ir-tabs" role="group" aria-label="Review sections">'+[['insights','Insights'],['distractions','Distractions'],['next','Next steps']].map(([id,label])=>'<button type="button" data-ir-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+label+'</button>').join('')+'</div>';
  const target=kind=>kind==='overlap'?'track':kind==='gap'?'today':kind==='trend'||kind==='daytype'?'history':kind==='duration'?'plan':'reliability';
  const actionLabel=kind=>({track:'Open Track History',today:'Open Today Review',history:'Open Insights History',plan:'Open Plan',reliability:'View data reliability'})[target(kind)];
@@ -70,7 +70,7 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
   if(focus&&!active.isConnected){const replacement=[...content.querySelectorAll('['+focus.name+']')].find(node=>node.getAttribute(focus.name)===focus.value);replacement?.focus({preventScroll:true})}
  }
  const go=destination=>{
-  if(destination==='reliability'){screen='reliability';render();root.scrollTo?.({top:0,behavior:'instant'});return}
+  if(destination==='reliability'){screen='reliability';render();root.scrollTo?.({top:0,behavior:'instant'});content.querySelector('.ir-title')?.focus({preventScroll:true});return}
   if(destination==='history'){openHistory?.();return}
   if(destination==='distraction-history'){if(!root.lifeosTrackOpenCategoryHistory?.('Distraction'))announce('Distraction history is unavailable.');return}
   const view=destination==='track'?'tracking':destination==='today'?'dashboard':destination==='plan'?'schedule':'';
@@ -79,7 +79,7 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
   if(destination==='today')doc.querySelector('#apTab3')?.click();
  };
  content.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||!content.contains(button))return;
-  if(button.dataset.irBack){if(button.dataset.irBack==='live')exit?.();else{screen='main';render();root.scrollTo?.({top:0,behavior:'instant'})}return}
+  if(button.dataset.irBack){if(button.dataset.irBack==='live')exit?.();else{screen='main';render();root.scrollTo?.({top:0,behavior:'instant'});content.querySelector('.ir-title')?.focus({preventScroll:true})}return}
   if(button.dataset.irTab){tab=button.dataset.irTab;limit=8;render();return}
   if(button.hasAttribute('data-ir-reliability')){go('reliability');return}
   if(button.hasAttribute('data-ir-legacy')){openLegacy?.();return}
