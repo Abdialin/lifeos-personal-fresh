@@ -21,7 +21,7 @@ body[data-lifeos-view="life"]:is([data-mlv1-pane="hub"],[data-mlv1-pane="areas"]
 #mlv1-app .mlv1-menu>div{position:absolute;right:0;top:49px;width:190px;padding:5px;border:1px solid #315a69;border-radius:11px;background:#10283b;box-shadow:0 8px 22px #0007}
 #mlv1-app .mlv1-menu :is(button,a){display:flex;align-items:center;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#eaf9ff;font-size:13px;text-align:left;text-decoration:none}
 #mlv1-app .mlv1-menu :is(button,a):hover{background:#1b4050}
-#mlv1-app #mlv1-subbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0 10px}
+#mlv1-app #mlv1-subbar{position:relative;z-index:21;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0 10px}
 #mlv1-app [data-ml-back]{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:transparent;color:#eaf9ff;font-size:24px;padding:2px 8px 2px 0}
 #mlv1-app [data-ml-back] span{font-size:14px;font-weight:750}
 #mlv1-app .mlv1-area-header h2{font-size:22px;color:#f0fbff;margin:5px 0 4px}
@@ -60,3 +60,7 @@ body[data-lifeos-view="life"] :is(#lifeosViewIntro,main.wrap>footer.footer){disp
 #mlv1-overview .mlv1-detail{margin-top:12px}#mlv1-overview .mlv1-connected{margin-top:7px}#mlv1-overview .mlv1-connected div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#mlv1-overview .mlv1-unavailable{grid-column:1/-1;font-size:12px;color:#bdd2dd}
 html[data-lifeos-theme="light"] #mlv1-overview :is(.mlv1-overview-head h2,h3,.mlv1-ring strong){color:#102d40}html[data-lifeos-theme="light"] #mlv1-overview :is(.mlv1-overview-head p,.mlv1-ring small,.mlv1-overview-rows small,.mlv1-day,.mlv1-unavailable){color:#365b69}
 html[data-lifeos-theme="light"] #mlv1-overview :is(.mlv1-period,.mlv1-quick button,.mlv1-detail,.mlv1-connected summary,.mlv1-connected button){background:#f6faf9;border-color:#a7c8c0;color:#153448}html[data-lifeos-theme="light"] #mlv1-overview .mlv1-period button{color:#365b69}html[data-lifeos-theme="light"] #mlv1-overview .mlv1-period button[aria-pressed="true"]{background:#69dfb8;color:#073e35}html[data-lifeos-theme="light"] #mlv1-overview .mlv1-ring>div{background:#f6faf9}html[data-lifeos-theme="light"] #mlv1-overview .mlv1-overview-rows button{color:#153448;border-color:#a7c8c0}html[data-lifeos-theme="light"] #mlv1-overview :is(.mlv1-overview-rows svg,.mlv1-quick svg){color:#087762}
+
+#mlv1-overview .mlv1-connected button strong,#mlv1-overview .mlv1-connected button small{display:block}#mlv1-overview .mlv1-connected button small{margin-top:3px;font-size:11px;font-weight:400;line-height:1.25;color:#bdd2dd}html[data-lifeos-theme="light"] #mlv1-overview .mlv1-connected button small{color:#365b69}
+
+#mlv1-overview .mlv1-recovery{padding:9px 11px;border:1px solid #c88d64;border-radius:10px;background:#472c23;color:#fff2df;font-size:12px;line-height:1.4}html[data-lifeos-theme="light"] #mlv1-overview .mlv1-recovery{background:#fff4e7;color:#653812;border-color:#c88d64}
