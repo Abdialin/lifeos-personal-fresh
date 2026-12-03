@@ -1,6 +1,6 @@
 # Goals Overview development gates
 
-Updated 3 December 2026, 01:19 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. Identity safeguard `1783a0e` is committed and locally tested; focused CI passed, but full CI failed an obsolete Plan cache-version assertion. Its exact-version correction passes locally; fresh full CI and hosted verification remain open.
+Updated 3 December 2026, 01:23 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. `1783a0e` focused CI passed, but full CI failed an obsolete Plan cache-version assertion. Exact-version correction `db93088` passes locally; its fresh full CI and hosted verification remain open.
 
 | Gate | Status | Evidence and limits |
 | --- | --- | --- |

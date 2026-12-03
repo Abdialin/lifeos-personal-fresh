@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:19 UTC.
+- **Updated:** 2026-12-03 01:23 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`be32b6f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/be32b6ff27b8c31c7e1d208cdf93738cb100f0df) adds the locally verified compact Goals editor; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`db93088`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db93088a947bc97b19c6be060b6cdf5a423b0181) adds locally verified distinct-day goals and the Plan CI cache-assertion correction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Overview full-browser failure diagnosed and corrected locally; day-target batch and CI correction are under final review.
+- **Phase:** Day-target and CI correction committed; continue Goals Create / edit while fresh Overview verification runs.
+
+## Latest checkpoint — 01:23 UTC, 3 December
+
+- Distinct recorded-day goals and the Plan CI cache assertion correction are committed and pushed as [`db93088`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db93088a947bc97b19c6be060b6cdf5a423b0181). The new goal rule unions local dates across matching finished timers and explicit records, including overnight / DST; uncertain matching dates, timer segments or links require review. Synthetic model and both-theme create / edit / cancel / cross-section / reload tests, the affected goal, Today, six-section and disposable authenticated-server regressions, and the complete Plan evidence test passed locally. [Screenshots and remaining editor differences](design/goals/README.md). No new subsection gate is claimed.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986316), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986343), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986411), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986374) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986324) workflows are running. `1783a0e` full CI failed its stale Plan version expectation; all behavioral assertions remain and the corrected exact expectation passed locally. `be32b6f` runtime passed on retry after its original setup timeout. The next runtime job allows twenty minutes for the same tests.
+- Goals Overview remains Visual / Function locally passed, Browser Partial; **44/75** development gates remain passed on respective revisions. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` and is disposable. It lacks later corrections; no native Android or user acceptance is implied.
+- The committed batch has a portable copy `/workspace/LifeOS_goals_days_ci_final_20261203_0122.tar.gz`, SHA-256 `b06d3012e734b59e49c25bfce4e53ba52da09237b400eb11e7e742a4a137dc2a`; it is not a full checkout. Approximately 24 MiB remains free in the workspace; unrelated untracked files remain untouched. About four minutes elapsed since the prior checkpoint; exact active time is unavailable.
+- **Exact next action:** inspect the existing milestone manager and design the remaining Create / edit milestone workflow without compromising the atomic save / recovery safeguards. Monitor `db93088` workflows; if a workflow fails, investigate its exact failure, and deploy to the separate synthetic service only after a selected revision passes all required CI and isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:19 UTC, 3 December
 
