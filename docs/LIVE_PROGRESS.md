@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:02 UTC.
+- **Updated:** 2026-12-03 01:06 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0b41c9b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0b41c9bee97a7ea9bab2c4a71d9a0d1fc2743e36) adds locally verified minute targets and overnight workout correction; its fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`be32b6f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/be32b6ff27b8c31c7e1d208cdf93738cb100f0df) adds the locally verified compact Goals editor; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Compact Create / edit form is uncommitted and undergoing local regression while Overview full-browser CI runs; return to the Overview gate when it completes.
+- **Phase:** Compact editor batch committed; continue Create / edit requirements while Overview full-browser CI runs, and return to Overview when it completes.
+
+## Latest checkpoint — 01:06 UTC, 3 December
+
+- The compact Goals editor is committed and pushed as [`be32b6f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/be32b6ff27b8c31c7e1d208cdf93738cb100f0df). The form precedes preserved presets and the Insights shortcut in DOM / keyboard order; paired fields, conditional fields and drafts are tested. The selected both-theme editor, saved quantity / reload, edit safety, period, metadata, deadline, minute, lifecycle, Overview and six-section regressions passed locally. The [reference comparison and remaining visual differences](design/goals/README.md) are committed. Create / edit remains Partial: inline milestones, paired actions, some scrolling and outstanding units / recurrence remain.
+- Fresh `be32b6f` presentation CI passed; [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552489), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552614), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552542) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552521) are running. `1783a0e` has four of five workflows passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) remains in progress. `0b41c9b` has runtime / mobile / presentation passed with focused / full running.
+- Goals Overview Visual / Function remain locally passed, Browser Partial; the total remains **44/75** development gates on respective revisions. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is hosted-verified on `ccf64fe` and uses disposable data only; it lacks later corrections. Native Android and user acceptance remain separate. The user-approved Review action is a reversible marker and leaves activities and timers untouched.
+- The committed editor batch has a portable copy `/workspace/LifeOS_goals_editor_final_20261203_0105.tar.gz`, SHA-256 `f9b5ae05215a875d0a3ef9563e4f0ea1066a4496a31a6b76a93a164f82a6d8a0`; it is not a full checkout. Preserve unrelated untracked files. About four minutes elapsed since the prior checkpoint; exact active time is unavailable.
+- **Exact next action:** develop the remaining distinct-day goal counting rule with synthetic local-day / overnight / overlap tests while Overview CI runs. Return to Overview when its full workflow completes, and port a CI-passed revision to the isolated demo only after isolation checks. Do not claim the midnight correction is deployed until a revision containing `0b41c9b` is hosted. No user intervention is required.
 
 ## Latest checkpoint — 01:02 UTC, 3 December
 
