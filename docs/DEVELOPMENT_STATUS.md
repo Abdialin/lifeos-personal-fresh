@@ -1,5 +1,7 @@
 # Development status
 
+At 19:55 UTC on 3 December, `31273ed` corrected a deterministically reproduced Goals calculator-readiness race. Relevant local tests and authenticated synthetic rehearsal `7996a26` passed; fresh CI is running and hosted deployment remains pending. Fitness WIP `f718b6a` remains separate. [Live progress](LIVE_PROGRESS.md).
+
 At 19:48 UTC on 3 December, `cc86b1a` focused CI failed `goals-quantity-ui.cjs` on a legacy review quantity-evidence assertion. It passed once locally; diagnosis is running and synthetic deployment remains held. Fitness WIP `93d2afb` and its [comparison](design/my-life/current/v1-fitness-progress-wip-20261203/README.md) are preserved. [Live progress](LIVE_PROGRESS.md).
 
 At 19:45 UTC on 3 December, three `cc86b1a` workflows passed and two continue. During that wait, a separate Fitness progress-screen WIP passed model / both-theme synthetic browser checks; further related regressions are running. [Comparison](design/my-life/current/v1-fitness-progress-wip-20261203/README.md) · [live progress](LIVE_PROGRESS.md). No Fitness gate or deployment is claimed.

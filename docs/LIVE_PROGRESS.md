@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:48 UTC.
+- **Updated:** 2026-12-03 19:55 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cc86b1a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cc86b1ada716d4ec1dfd8151b35562990726d75a) includes the locally verified health / Nutrition and exercise-progress safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** the current focused workflow failed a Goals quantity-evidence consistency assertion; diagnosis is in progress and deployment remains held.
+- **Phase:** the Goals startup race is corrected and locally verified; fresh CI is running before the synthetic-only deployment.
+
+## Latest checkpoint — 19:55 UTC, 3 December
+
+- The failed `cc86b1a` Goals assertion exposed a real startup race: the legacy review could render before the deferred shared calculator and remain in a provisional needs-review state until another refresh. A delayed-calculator browser regression reproduced the failure deterministically. Application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) notifies the read-only review when the calculator becomes ready; the original cross-section quantity assertion remains unchanged. The new regression, quantity model, three runs of the original both-theme test and day / minute / period UI regressions passed locally. An initial local model test exposed a missing browser `Event` in its VM; the final code guards that environment and the complete local suite passed.
+- Matching synthetic port [`7996a26`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7996a26ae16da16f0a63e80785790d595bb71605) passed a generated-credential authenticated delayed-calculator rehearsal without changing synthetic server records. Separate Fitness WIP [`f718b6a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f718b6a8010e9f30e5b81d1b3755247b6b36d3c4) retains this fix and the prior locally tested progress screen; it remains unintegrated / not accepted.
+- Fresh application [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) workflows are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134) passed. The older failed run remains recorded. Hub Browser is Partial; **62/75** development gates pass on assessed revisions. The live synthetic service remains `f5179a4`.
+- **Exact next action:** monitor all `31273ed` workflows, address failures, then deploy rehearsed `7996a26` only to the free manually deployed synthetic service after required CI passes. Verify hosted Hub / health / category handoff / plans / Nutrition / exercise progress / Goals readiness before assessing the Browser gate. Continue only separate Fitness WIP while CI runs. User intervention: none.
 
 ## Latest checkpoint — 19:48 UTC, 3 December
 
