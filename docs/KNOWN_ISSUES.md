@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Focused CI: Goals quantity review inconsistency — investigating
+
+The `cc86b1a` [focused run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248184) failed the cross-section quantity-evidence assertion: the legacy review showed a needs-review state rather than `4 / 20 pages`. The unchanged test passed once locally; the timing and underlying evidence state are being diagnosed. Deployment is held pending correction and required verification.
+
 ## Exercise-progress save could overwrite unsupported records — fixed locally, CI / hosting pending
 
 A synthetic browser fixture showed that saving a new exercise-performance detail silently replaced an unsupported historical entry. Failing test [WIP `5ca64d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5ca64d5784054b0b9f9b71d0132850f3c75a6d12) preserves the reproduction. Application `cc86b1a` guards the editor and related import, preserves raw recovery bytes and passed focused synthetic tests. Port `da74a7d` passed both-theme authenticated loopback rehearsal; current CI and hosted verification are pending. Automatic restoration of raw bytes is not implemented. No personal or hosted data was accessed; deployment remains held.

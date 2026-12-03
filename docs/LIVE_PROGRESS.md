@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:45 UTC.
+- **Updated:** 2026-12-03 19:48 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cc86b1a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cc86b1ada716d4ec1dfd8151b35562990726d75a) includes the locally verified health / Nutrition and exercise-progress safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** current Hub CI is running; during that wait a separate Fitness progress-screen batch is under local regression checks.
+- **Phase:** the current focused workflow failed a Goals quantity-evidence consistency assertion; diagnosis is in progress and deployment remains held.
+
+## Latest checkpoint — 19:48 UTC, 3 December
+
+- The current [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248184) failed `tests/goals-quantity-ui.cjs`: the legacy review reported “Quantity evidence needs review” where the fixture expected `4 / 20 pages`. The same unchanged test passed once locally; a focused repeat with synthetic diagnostics is running. The cause is not yet established. Runtime, mobile and presentation passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248263) continues. Do not deploy until this failure is explained and the required checks pass.
+- Separate Fitness WIP [`93d2afb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/93d2afb42cedc37a99fef5c25edb8d56ba5fd393) preserves the recorded-weight progress screen. Its model, both-theme progress, Fitness / Body / Hub navigation / workout history / plan-screen tests passed locally; [visual comparison](design/my-life/current/v1-fitness-progress-wip-20261203/README.md). It remains unintegrated and not accepted. Hub Visual / Functional pass locally; Browser remains Partial and **62/75** development gates pass on their assessed revisions.
+- **Exact next action:** collect the Goals diagnostic, distinguish a real readiness / evidence defect from timing and fix its cause without weakening the assertion; run focused and applicable regressions, commit the correction, and start fresh CI. Return to the synthetic-only deployment once required CI passes. No user intervention is currently required.
 
 ## Latest checkpoint — 19:45 UTC, 3 December
 
