@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Improve: recorded evidence and planning handoff — 3 December 2026
+
+The [comparison](current/v1-goals-improve-batch-20261203/comparison-final.png) places the supplied Improve reference beside the previous dark implementation and new synthetic 393 × 780 [dark](current/v1-goals-improve-batch-20261203/final/improve-dark.png) / [light](current/v1-goals-improve-batch-20261203/final/improve-light.png) browser captures. The screen now leads with a compact recorded-target summary and evidence-based goal review rows, followed by an existing Plan Improve handoff and current goal progress. Earlier two-period comparisons remain available under a disclosure. The reference's daily bars and separate suggested-adjustment and recovery controls are not yet reproduced; the combined Improve / History gates remain Partial. Values are synthetic and the ring means targets reached from recorded evidence, not an invented overall life score. These captures are not native Android verification or user approval.
+
 ## Direct editor deletion — 3 December 2026
 
 The [comparison](current/v1-goal-editor-delete-20261203/comparison.png) pairs the supplied Edit Goal reference with scrolled synthetic [dark](current/v1-goal-editor-delete-20261203/edit-dark.png) and [light](current/v1-goal-editor-delete-20261203/edit-light.png) 393 × 780 captures. The individual editor now presents Delete, Cancel and Save together; deletion requires a separate explicit confirmation and retains activities and plans. The editor remains a taller scrolling sheet with additional real counting / period controls and smaller iconography than the reference. Together with the [Create](current/v1-goal-editor-tools-20261203/comparison-after.png) and [Goal Details](current/v1-goal-detail-screen-20261203/comparison.png) comparisons, this passes the local visual implementation gate under the user's illustrative-reference standard; it is not native Android verification or user approval.
