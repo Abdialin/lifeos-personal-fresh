@@ -21,6 +21,11 @@ const serve = route => { const req = route.request(), url = new URL(req.url()), 
     if (theme === 'light') await page.locator('#todayAPlus .ap-header button').first().click();
     await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
     const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo33-evidence-panel summary').click();
+    // Navigation schedules a 100 ms habit refresh. Finish it with unchanged
+    // evidence before exercising stale-data actions, and verify it did not
+    // replace the user's open disclosure.
+    const opened = await hub.locator('.lo33-evidence-panel').elementHandle(); await page.clock.runFor(200);
+    assert(await opened.evaluate(node => node.isConnected && node.open), 'Unchanged navigation refresh preserves the open evidence review');
     await page.evaluate(() => { window.__habitAlerts = []; window.__habitConfirmations = []; window.alert = text => window.__habitAlerts.push(String(text)); window.confirm = text => { window.__habitConfirmations.push(String(text)); return true; }; });
     return { context, page, hub, errors };
   }
@@ -40,7 +45,7 @@ const serve = route => { const req = route.request(), url = new URL(req.url()), 
         assert.equal(attempted.ok, false, 'The persistence boundary must reject an ambiguous identifier even if the UI is bypassed');
         assert.equal((await x.page.evaluate(() => window.lifeosSocialHabitBridge.read().habitChecks)).filter(c => c.habitId === 'h1').length, 0, 'A direct stale action must not save an ambiguous link');
         assert.deepEqual(await x.page.evaluate(() => window.lifeosReadOnlyWorkspace().personalLogs), before.records.personalLogs); assert.deepEqual(await x.page.evaluate(() => window.lifeosSocialHabitBridge.read()), before.habits); assert.equal(await x.page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic')), before.checkpoint); assert.deepEqual(x.errors, []);
-        if (process.env.TODAY_HABIT_IDENTITY_CAPTURE) { fs.mkdirSync('docs/design/today/current', { recursive: true }); await evidence.first().scrollIntoViewIfNeeded(); await x.page.screenshot({ path: 'docs/design/today/current/v1-habit-source-identity-' + theme + '.png' }); }
+        if (process.env.TODAY_HABIT_IDENTITY_CAPTURE) { const dir = process.env.TODAY_HABIT_IDENTITY_DIR || 'docs/design/today/current'; fs.mkdirSync(dir, { recursive: true }); await evidence.first().scrollIntoViewIfNeeded(); await x.page.screenshot({ path: path.join(dir, 'v1-habit-source-identity-' + theme + '.png') }); }
       } finally { await x.context.close(); }
     }
     {

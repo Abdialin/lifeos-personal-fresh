@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 11:19 UTC.
+- **Updated:** 2026-12-03 11:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** Insights Live visual and functional gates pass locally. The CI navigation-test correction passed locally; fresh GitHub workflows and hosted deployment remain pending.
+- **Phase:** Insights Live visual and functional gates pass locally. A separate habit-evidence CI timing failure is being corrected; fresh GitHub workflows and hosted deployment remain pending.
+
+## Latest checkpoint — 11:39 UTC, 3 December
+
+- The `bcaf305` [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47093172922) passed the earlier Insights navigation failure but later failed `today-habit-evidence-identity.cjs` when a Confirm link button detached. The same unmodified test passed locally. Navigation schedules a 100 ms refresh that can overlap the test's injected changed evidence; the exact intermittent cause is not independently proven. The test-only correction waits for that scheduled refresh with unchanged data, asserts the open review remains connected, then retains all original stale / duplicate / record-preservation assertions. It passed twice locally with capture; [WIP backup](https://github.com/Abdialin/lifeos-personal-fresh/commit/12a754ad9db644fa9c789757ada21a66ba8769bd). No application code changed. Fresh CI is required; the previous failure is not treated as a pass.
+- `bcaf305` focused CI remains in progress; its timeline-reference job, runtime, mobile and the separate Insights job passed. The unchanged `dce1c46` presentation check passed. **53/75** development gates pass on respective revisions; Insights Live Browser stays Partial and synthetic port `925e5a4` remains undeployed. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `c81198d`.
+- Separate [History WIP `22c79a7`](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-history-wip-20261203) is preserved. Its visual / functional assessment, busy-day paging, stale-record checks and disposable-server rehearsal passed locally; the latest stale-selection refinement still needs its own exact-asset rehearsal. No History gate is counted on the integrated branch and no hosted / Android claim is made.
+- **Exact next action:** commit and push this test-only correction without skipping CI, monitor the fresh workflows and return immediately to failure or completion. When required CI passes, deploy only the rehearsed synthetic Live port and run its hosted verifier; then resume History verification. **User intervention:** none. Production, personal data, signing and APK remain untouched.
 
 ## Latest checkpoint — 11:19 UTC, 3 December
 

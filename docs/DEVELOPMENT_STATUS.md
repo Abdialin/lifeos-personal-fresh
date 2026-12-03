@@ -1,5 +1,7 @@
 # Development status
 
+At 11:39 UTC on 3 December, the `bcaf305` full browser workflow failed an intermittent Today habit-evidence test on a detached control after passing the earlier navigation failure. The same unmodified test passed locally; a test-only setup correction preserving all stale / record-safety assertions passed twice with capture. Fresh CI remains required. **53/75** development gates pass on respective revisions, Insights Live Browser is Partial, and synthetic Preview remains on `c81198d`. History WIP `22c79a7` is preserved. [Failure, evidence and next action](LIVE_PROGRESS.md).
+
 At 11:19 UTC on 3 December, `bcaf305` has passed the previously failing focused job and full-browser identity step; those workflows remain running. Runtime / mobile and the unchanged-application presentation check passed. Insights Live Browser remains Partial and **53/75** development gates pass on their respective revisions. History WIP `27363c1` has locally tested ranges and day details with documented early failures corrected, but no gate or deployment claim. [Workflow links, comparisons and exact return point](LIVE_PROGRESS.md).
 
 At 11:09 UTC on 3 December, all eight affected cross-section tests passed locally after opening the new Insights Review tab; application `dce1c46` is unchanged. Fresh CI is required. Insights Live Browser remains Partial, **53/75** development gates pass on respective revisions, and the synthetic Preview remains on `c81198d`. History WIP `73f9aa1` has an unresolved initial UI timeout. [Details and next action](LIVE_PROGRESS.md).
