@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 04:05 UTC.
+- **Updated:** 2026-12-03 04:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`b99dec6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b99dec6b0af9c9716712be3eec3ec9c16217a116) corrects quantity evidence; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0d60c36`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0d60c369a0e89de343adba52a6a0523a00a35bdc) corrects the older Insights startup refresh; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** The future-goal synthetic port is live, but hosted testing exposed a stale older Insights panel; an isolated hotfix is under regression. Individual goal evidence remains preserved WIP.
+- **Phase:** Insights startup hotfix is committed and locally verified; fresh CI is running. Individual goal evidence remains preserved WIP.
+
+## Latest checkpoint — 04:10 UTC, 3 December
+
+- The older Insights startup correction is committed and pushed as [`0d60c36`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0d60c369a0e89de343adba52a6a0523a00a35bdc). Its reproduced-failure regression, future-goal / Insights / Overview / six-section checks passed locally; an authenticated synthetic hosted run passed with the corrected script **substituted locally**, not deployed. The original failed hosted checks and the current live issue remain in [testing](TESTING.md) and [known issues](KNOWN_ISSUES.md). The live `a46fa0a` reviewed-day mark / undo / reload check also passed.
+- Fresh [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47033211438), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47033211341), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47033211354), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47033211316) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47033211323) workflows are running / queued. `b99dec6` remains three passed, two running. Do not deploy an earlier revision that leaves the known startup defect.
+- Goal individual-evidence source / tests remain uncommitted and unchanged in `/dev/shm/lifeos-v1-scratch-20261203`; their earlier local model, mobile, stale-ID and 17-entry checks passed. Portable WIP `/workspace/LifeOS_goals_evidence_details_20261203_0401_wip.tar.gz`, SHA-256 `9af69115209560c431a5efcbac1634800784e3a46ded4fc9ff4c1763e66a0702`; scratch is temporary and the original workspace retains less than 1 MiB free. Goals Overview remains **45/75** development gates on respective revisions; Create / edit remains Partial. Android and user acceptance are separate.
+- **Exact next action:** finish the goal-evidence visual comparison, remaining safety / integration regression and scoped commit without mixing unrelated work. Monitor `0d60c36` CI; when its required workflows pass, port it to the separate free synthetic service, deploy and rerun the unmodified hosted future-goal test. No user intervention is required.
 
 ## Latest checkpoint — 04:05 UTC, 3 December
 
