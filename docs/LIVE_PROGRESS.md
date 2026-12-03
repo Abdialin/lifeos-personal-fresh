@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 04:20 UTC.
+- **Updated:** 2026-12-03 04:35 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`9f2f000`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9f2f000161e318f9bbdf30856747620563d2f77f) adds individual goal evidence; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Individual goal evidence is committed and locally verified. Continue the remaining Goal Details / editor requirements while fresh CI runs.
+- **Phase:** A reference-shaped Goal Details screen is uncommitted in the temporary scratch checkout; focused synthetic browser tests pass and broader regression / source review remain. CI for the prior Insights startup fix is still running.
+
+## Latest checkpoint — 04:35 UTC, 3 December
+
+- **Goals Create / edit and details, uncommitted:** a separate Progress / Activity / Settings screen now uses the same saved evidence, milestone rules, existing guarded editor and activity details. A both-theme synthetic test passed realistic overlap / quantity records, manual and recorded milestones, theme switching, safe cancellation, history / editor navigation, stale or duplicate goal identity, refresh and reduced mobile viewports. The original test first failed because the screen did not exist; two later fixture errors (wrong Track selector and not waiting for the existing 35 ms navigation refresh) were corrected. A first visual capture exposed opening partway down the page and a persistent stale warning; both were corrected and retested. Wider regression, final visual comparison and source review remain; **no additional gate is claimed**.
+- Portable WIP `/workspace/LifeOS_goal_detail_screen_20261203_0436_wip.tar.gz`, SHA-256 `4685c28167a0ff5a7a884dc5aba90a870ce23d9ad2c20f6cdaa4931ed87a0939`, contains the application patch, new test and both-theme synthetic captures on base `1323ed6`. Scratch is temporary, the original workspace remains untouched and only about 240 KiB remains on its filesystem.
+- `b99dec6` passed all five workflows, including [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869428). `0d60c36` and `9f2f000` each have runtime / mobile / presentation passed and focused / full still running. Pending workflows are not passes. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `a46fa0a` with the known stale legacy Insights panel. Goals Overview remains **45/75** development gates on respective revisions; native Android and user acceptance remain separate.
+- **Exact next action:** finish the Goal Details focused / integration regressions and visual comparison, review and commit the coherent batch; monitor `0d60c36`, and after all required checks pass port it to the separately authorized free synthetic service and rerun the unmodified hosted future-goal test. No user intervention is currently required; active execution time cannot be measured precisely. Preserve production, existing Preview, personal records, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 04:20 UTC, 3 December
 
