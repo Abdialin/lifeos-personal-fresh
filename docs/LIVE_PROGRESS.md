@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 06:43 UTC.
+- **Updated:** 2026-12-03 06:48 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ac27eca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ac27eca0ae9a0a118df2543730a00534adff944c) adds guarded direct goal deletion; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`bdd2747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bdd27477290422e98a5f1ba1e19eb071fa8b7d20) adds recorded-evidence Goals Improve; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** While Create / edit CI runs, an evidence-led Goals Improve batch is uncommitted and under regression. Its WIP and visual comparison are preserved; return to Create / edit CI and hosted verification when ready.
+- **Phase:** An evidence-led Goals Improve batch is committed after local regression; inspect / develop remaining History requirements while Create / edit CI runs, then return to its hosted verification.
+
+## Latest checkpoint — 06:48 UTC, 3 December
+
+- The Goals Improve recorded-evidence batch is committed and pushed as [`bdd2747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bdd27477290422e98a5f1ba1e19eb071fa8b7d20). Local both-theme evidence, dynamic refresh, contrast, long-standing historical-rule / target / future-goal, Overview, direct-delete, six-section and disposable authenticated SQLite tests passed. [Final reference comparison](design/goals/current/v1-goals-improve-batch-20261203/comparison-final.png) shows the compact summary, real evidence and planning handoff. Daily progress, evidence-backed adjustment / recovery actions and History filters / trend / drilldowns remain open; [checklist](release/v1/GOALS_IMPROVE_HISTORY_GATE_CHECKLIST.md). No Improve / History gate is newly passed.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47052769049), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47052768897), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47052768837), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47052768863) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47052768821) workflows are running. `ac27eca` has three passed and its [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844795) / [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844636) remain running. The exact `ac27eca` synthetic port and hosted helper are prepared and locally tested, not deployed.
+- **Temporary switch while CI runs:** continue the remaining Goals Improve / History work, beginning with its History reference and safe filters. Return to `ac27eca` immediately if its workflows finish or fail; after all pass, reconfirm the separate free service, push the prepared port and run the hosted checks. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `7b876dc`; **47/75** development gates pass on respective revisions. Native Android and user acceptance remain separate. No user action is required; preserve production, original Preview, personal records, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 06:43 UTC, 3 December
 
