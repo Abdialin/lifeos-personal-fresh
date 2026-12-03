@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 08:42 UTC.
+- **Updated:** 2026-12-03 09:00 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`38d0b92`](https://github.com/Abdialin/lifeos-personal-fresh/commit/38d0b92501c21d30ea981e55473d6d89a04efb40) guards two-week reviews against uncertain evidence; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Verify the committed Goals Improve / History safety batch and prepare isolated hosted verification; assess the remaining subsection gates.
+- **Phase:** Finish regression and source review for a delayed Goals-to-Plan recovery handoff found during hosted rehearsal.
+
+## Latest checkpoint — 09:00 UTC, 3 December
+
+- The authenticated disposable-server rehearsal found a real startup race: Goals could hand off a recovery recommendation before the Plan review module installed its handler, opening the legacy drawer instead of the intended review sheet. A local correction waits for the existing sheet and picker, rechecks the proposal, stops if the user leaves or opens another dialog, and reports a bounded timeout. The new both-theme delayed-module regression passed opening, navigation away, changed evidence, timeout and unchanged records. The hosted test itself passed on the first correction after cancellation was fixed to close the underlying review sheet; it must be rerun after the final modal guard. Earlier rehearsal attempts failed and are not claimed as passes.
+- The uncommitted correction, new startup regression and hosted test helper are preserved on non-deploying [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-recovery-startup-20261203) at [`8884d8a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8884d8ac311b6497c0f681e1c45ea8ad1279ff02). The rehearsal uses a separate local server, generated demo credentials and the exact deployed synthetic-isolation transformation; non-GET API writes are blocked. No personal or production records are involved.
+- All five workflows passed for `4f7ddb5` and `edd20c2`. For `38d0b92`, runtime, mobile and presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47068817615) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47068817108) remain running. **48/75** development gates pass on respective revisions. Goals Improve / History remains Partial. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified `e795433` and lacks this newer work.
+- **Current checklist:** [x] reproduce and locally correct late review startup; [x] both-theme delayed-module regression and WIP backup; [ ] add it to focused / full CI and run affected Goals / Plan / navigation tests; [ ] rerun the disposable authenticated rehearsal with the final modal guard; [ ] review and commit the coherent correction, then monitor CI before any synthetic deployment. **User intervention required:** no. **Exact next action:** add the regression to both workflows, complete the listed tests and review, then push an application commit with fresh CI.
 
 ## Latest checkpoint — 08:42 UTC, 3 December
 

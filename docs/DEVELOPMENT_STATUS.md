@@ -1,5 +1,7 @@
 # Development status
 
+At 09:00 UTC on 3 December, the isolated authenticated rehearsal exposed a delayed Plan review startup race in the Goals recovery handoff. The uncommitted local correction and its passing both-theme targeted regression are preserved on [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-recovery-startup-20261203) at `8884d8a`; broader regression, source review, fresh CI and hosted verification remain. **48/75** development gates pass on their respective revisions; the separate synthetic Preview remains on `e795433`. [Exact next action](LIVE_PROGRESS.md).
+
 At 08:42 UTC on 3 December, Goals two-week review safety and honest unknown-period presentation were locally tested and pushed as [`38d0b92`](https://github.com/Abdialin/lifeos-personal-fresh/commit/38d0b92501c21d30ea981e55473d6d89a04efb40); five fresh workflows are running. **48/75** development gates remain passed on their respective revisions. Goals Improve / History remains Partial pending current CI, hosted synthetic verification and gate assessment. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `e795433` and does not contain this later batch. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 The user confirmed that Today’s Review & Close Day should mark the day reviewed. The existing implemented action is reversible and preserves activities and running timers; see the Today acceptance and verification evidence. It does not establish native Android or user acceptance.
