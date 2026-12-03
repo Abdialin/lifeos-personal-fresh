@@ -24,3 +24,6 @@ html[data-lifeos-theme="light"] #ilv1-app .ir-heading h2{color:#102d40}html[data
 html[data-lifeos-theme="light"] #ilv1-app :is(.ir-card,.ir-finding,.ir-link,.ir-stats>div,.ir-reliability,.ir-detail){background:#f6faf9;border-color:#a7c8c0;color:#153448}
 html[data-lifeos-theme="light"] #ilv1-app :is(.ir-finding summary,.ir-link,.ir-record button){color:#153448}html[data-lifeos-theme="light"] #ilv1-app :is(.ir-note,.ir-empty,.ir-card-head>span,.ir-finding small,.ir-link small,.ir-record small,.ir-stats small,.ir-reliability span,.ir-detail p,.ir-finding-detail){color:#365b69}
 html[data-lifeos-theme="light"] #ilv1-app .ir-icon{background:#e0f3eb;color:#075c4d}html[data-lifeos-theme="light"] #ilv1-app .ir-record{border-color:#bdd3ce}
+/* Secondary navigation stays visually subordinate to the current evidence. */
+#ilv1-app button.ir-secondary{background:#10283b;border-color:#315568;color:#eaf9ff}
+html[data-lifeos-theme="light"] #ilv1-app .ir-secondary{background:#f6faf9;border-color:#a7c8c0;color:#153448}
