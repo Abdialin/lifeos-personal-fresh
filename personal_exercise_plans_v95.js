@@ -29,7 +29,7 @@ function inspect(store){
 }
 function mount(){
  const f=document.getElementById('fitnessForm');if(!f||document.getElementById('lo95-plans'))return;
- const section=document.createElement('details');section.id='lo95-plans';section.innerHTML='<summary>Exercise plans · optional detail</summary><p class="sub">Build a reusable list of exercises, sets, repetitions and optional weight. Plans do not create completed workouts. Reuse a plan by copying its details into your workout form, then save an actual record only after training.</p><label class="sub">Plan name<input id="lo95-name" class="field" maxlength="70" placeholder="Full body A"></label><label class="sub">Activity type<select id="lo95-type" class="field"><option>Gym</option><option>Walking</option><option>Running</option><option>Boxing</option><option>Cycling</option><option>Swimming</option><option>Yoga</option><option>Team sports</option><option>Other</option></select></label><div id="lo95-inputs"></div><button type="button" class="btn outline" id="lo95-add">Add exercise</button><button type="button" class="btn primary" id="lo95-save">Save exercise plan</button><div id="lo95-library"></div><p id="lo95-message" role="status" class="sub"></p>';
+ const section=document.createElement('details');section.id='lo95-plans';section.innerHTML='<summary>Exercise plans · optional detail</summary><p class="sub">Build a reusable list of exercises, sets, repetitions and optional weight. Plans do not create completed workouts. Reuse a plan by copying its details into your workout form, then save an actual record only after training.</p><label class="sub">Plan name<input id="lo95-name" class="field" maxlength="70" placeholder="Full body A"></label><label class="sub">Activity type<select id="lo95-type" class="field"><option>Gym</option><option>Walking</option><option>Running</option><option>Boxing</option><option>Cycling</option><option>Swimming</option><option>Yoga</option><option>Team sports</option><option>Other</option></select></label><div id="lo95-inputs"></div><button type="button" class="btn outline" id="lo95-add">Add exercise</button><button type="button" class="btn primary" id="lo95-save">Save exercise plan</button><button type="button" class="btn outline" id="lo95-cancel-edit" hidden>Cancel editing</button><div id="lo95-library"></div><p id="lo95-message" role="status" class="sub"></p>';
  f.after(section);
  const style=document.createElement('style');style.textContent=`
  #lo95-plans{margin:14px 0;padding:14px;border:1px solid #536c8a;border-radius:12px;background:#17243b;color:#edf4ff}
@@ -40,16 +40,24 @@ function mount(){
  `;document.head.append(style);
  const el=id=>section.querySelector('#'+id),inputs=el('lo95-inputs'),message=el('lo95-message'),library=el('lo95-library');
  let storage;try{storage=root.localStorage}catch(_){}
- let state=inspect(storage),plans=state.ok?state.plans:read(storage),unverified=false;
+ let state=inspect(storage),plans=state.ok?state.plans:read(storage),unverified=false,editing=null,baselineDraft='';
  function field(type,placeholder,min,max,value){const x=document.createElement('input');x.type=type;x.placeholder=placeholder;if(min!=null)x.min=min;if(max!=null)x.max=max;if(value!=null)x.value=value;return x}
  function add(x){
-  const row=document.createElement('div');row.className='lo95-row';
+  const row=document.createElement('div');row.className='lo95-row';row.lo95Original=x||null;
   const name=field('text','Exercise',null,65,x?.name||''),sets=field('number','Sets',1,20,x?.sets||3),reps=field('number','Reps',1,100,x?.reps||10),load=field('number','kg optional',0,1000,x?.load??'');
-  name.maxLength=65;load.step='0.5';const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove exercise';remove.onclick=()=>row.remove();
+  name.maxLength=65;load.step='any';const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.title='Remove exercise';remove.setAttribute('aria-label','Remove exercise');remove.onclick=()=>row.remove();
   for(const [a,label] of [[name,'Exercise'],[sets,'Sets'],[reps,'Repetitions'],[load,'Load in kilograms']])a.setAttribute('aria-label',label);
   row.append(name,sets,reps,load,remove);inputs.append(row);
  }
  function collect(){return [...inputs.querySelectorAll('.lo95-row')].map(row=>{const a=row.querySelectorAll('input');return {name:a[0].value,sets:Number(a[1].value),reps:Number(a[2].value),load:a[3].value===''?null:Number(a[3].value)}})}
+ function draft(){return JSON.stringify({name:el('lo95-name').value,type:el('lo95-type').value,rows:[...inputs.querySelectorAll('.lo95-row')].map(row=>[...row.querySelectorAll('input')].map(input=>input.value))})}
+ function resetDraft(){editing=null;el('lo95-name').value='';el('lo95-type').selectedIndex=0;inputs.replaceChildren();add();el('lo95-save').textContent='Save exercise plan';el('lo95-cancel-edit').hidden=true;baselineDraft=draft()}
+ function editPlan(plan){
+  if(!unchanged())return;const before=draft(),previous=editing?.id||null;
+  if(before!==baselineDraft&&!root.confirm('Replace the current unsaved exercise-plan draft? Saved plans and workouts will remain.'))return;
+  if(!unchanged()||draft()!==before||(editing?.id||null)!==previous||!plans.includes(plan)){message.textContent='The plan or draft changed. Your draft was kept.';return}
+  editing={id:plan.id,expected:JSON.stringify(plan)};el('lo95-name').value=plan.name;el('lo95-type').value=plan.type;inputs.replaceChildren();for(const exercise of plan.exercises)add(exercise);el('lo95-save').textContent='Save changes';el('lo95-cancel-edit').hidden=false;baselineDraft=draft();message.textContent='Editing the saved plan. Past workouts will not change.';el('lo95-name').focus({preventScroll:true});
+ }
  function unchanged(){
   if(unverified){message.textContent='The previous plan save could not be verified. Preserve a recovery backup and review the saved plans.';return false}
   const current=inspect(storage);if(!state.ok||!current.ok){message.textContent=current.reason||state.reason||'Saved exercise plans need review. Original data was retained.';return false}
@@ -75,18 +83,26 @@ function mount(){
     details.value=notes;
     details.dispatchEvent(new Event('input',{bubbles:true}));message.textContent='Workout details filled, not recorded. Review before saving.';f.scrollIntoView({behavior:'smooth',block:'start'});
    };wrapper.append(apply);
-   const remove=document.createElement('button');remove.type='button';remove.textContent='Delete plan';remove.onclick=()=>{if(!unchanged())return;if(!root.confirm('Remove this exercise template? Past workouts will not change.'))return;const next=plans.filter(x=>x!==p);if(persist(next)){message.textContent='Exercise plan deleted. Past workouts were retained.';render()}};wrapper.append(remove);library.append(wrapper)}
+   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit plan';edit.onclick=()=>editPlan(p);wrapper.append(edit);const remove=document.createElement('button');remove.type='button';remove.textContent='Delete plan';remove.onclick=()=>{if(!unchanged())return;if(!root.confirm('Remove this exercise template? Past workouts will not change.'))return;const next=plans.filter(x=>x!==p);if(persist(next)){message.textContent=editing?.id===p.id?'Exercise plan deleted. Your edit draft was kept for review; past workouts were retained.':'Exercise plan deleted. Past workouts were retained.';render()}};wrapper.append(remove);library.append(wrapper)}
  }
  el('lo95-add').onclick=()=>{if(inputs.children.length<30)add();else message.textContent='Maximum 30 exercises per plan.'};
+ el('lo95-cancel-edit').onclick=()=>{const before=draft();if(before!==baselineDraft&&!root.confirm('Discard the unsaved exercise-plan changes? Saved plans and workouts will remain.'))return;if(draft()!==before){message.textContent='The draft changed and was kept.';return}resetDraft();message.textContent='Editing cancelled. Saved plans were retained.'};
  el('lo95-save').onclick=()=>{
   const result=validate({name:el('lo95-name').value,type:el('lo95-type').value,exercises:collect()});
   if(!result.ok)return message.textContent=result.reason;
-  if(!unchanged())return;if(plans.length>=MAX)return message.textContent='Maximum 20 plans.';
+  if(!unchanged())return;
+  if(editing){
+   const found=plans.filter(plan=>plan.id===editing.id),original=found[0];if(found.length!==1||JSON.stringify(original)!==editing.expected){message.textContent='This plan changed or is missing. Your draft was kept for review.';return}
+   const rows=[...inputs.querySelectorAll('.lo95-row')],exercises=result.plan.exercises.map((exercise,index)=>({...((rows[index]?.lo95Original&&typeof rows[index].lo95Original==='object')?rows[index].lo95Original:{}),...exercise}));
+   const updated={...original,...result.plan,exercises};if(!persist(plans.map(plan=>plan===original?updated:plan)))return;
+   editing={id:updated.id,expected:JSON.stringify(updated)};baselineDraft=draft();message.textContent='Exercise plan changes saved on this device. Past workouts were retained.';render();return;
+  }
+  if(plans.length>=MAX)return message.textContent='Maximum 20 plans.';
   const id=root.crypto?.randomUUID?.()||String(Date.now())+'-'+String(Math.random()).slice(2);
   if(!persist([...plans,{id,...result.plan}]))return;
-  message.textContent='Exercise plan saved on this device. No workout was logged.';render();
+  resetDraft();message.textContent='Exercise plan saved on this device. No workout was logged.';render();
  };
- add();render();
+ add();baselineDraft=draft();render();
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
 return {KEY,MAX,cleanExercise,validate,read,inspect};
