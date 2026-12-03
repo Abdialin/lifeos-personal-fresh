@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Partial | A synthetic stale-device test reproduced weight-goal saving overwriting a newer measurement and dropping an unknown goal field. The exposed editor needs correction and verification before this gate passes again. Existing health / exercise-plan safeguards remain locally tested on `3841f2b`. |
+| Functional completeness | Passed locally | Weight-goal save / clear, stale workspace / draft and failed / uncertain checkpoint tests pass on `e7c453f`, alongside existing health / exercise-plan safeguards. Current CI and hosted verification remain open. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -57,3 +57,7 @@ The previously reproduced unsupported, duplicate-ID and newer-tab overwrite case
 ## Weight-goal safety blocker — 3 December, 18:00 UTC
 
 A synthetic fixture reproduced the existing weight-goal save replacing a newer measurement in device storage and removing an unfamiliar goal field. The failing test is preserved in [WIP `5252ef5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5252ef5). Hub Functional is Partial and its deployment is held while the editor is guarded and verified. No personal or hosted data was used.
+
+## Weight-goal safeguard integrated — 3 December, 18:09 UTC
+
+Application `e7c453f` preserves unfamiliar goal fields, guards save / clear with the existing checkpoint, refuses stale changes and retains failed drafts. Ordinary save / reload, cancellation / clear, stale and uncertain cases, existing health / navigation and recovery tests passed locally. The synthetic port `5e8ecd6` passed isolation and both-theme authenticated loopback checks. Current CI and hosted verification remain open.

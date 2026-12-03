@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 18:00 UTC.
+- **Updated:** 2026-12-03 18:09 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`3841f2b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3841f2b544942c0ecb72d18cf9ae61b299309ed1) protects exercise plans and preference transfers after the My Life / health corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) protects weight-goal edits after the My Life / health and exercise-plan corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** synthetic weight-goal data loss reproduced; deployment is held while its safeguard is implemented and verified.
+- **Phase:** weight-goal safeguard is locally verified and integrated; current CI and isolated hosted verification remain open.
+
+## Latest checkpoint — 18:09 UTC, 3 December
+
+- Application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) guards weight-goal save and explicit clear through the existing verified health checkpoint, keeps unfamiliar goal fields and unsaved drafts, and refuses a changed workspace or stale confirmation. Local synthetic tests passed ordinary save / reload, cancellation / clear, stale mirror and draft, prewrite / uncertain failures and unrelated activity / measurement preservation. Existing health-save, identity, Hub navigation / Overview, reviewed recovery and legacy-mirror tests passed. Truly simultaneous writes from uncooperative tabs are not proven atomic.
+- My Life Hub Functional passes locally again; Browser remains Partial. **62/75** development gates pass on their respective assessed revisions. New `e7c453f` [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412421) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412475), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412527), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412623) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412356) are running. Earlier CI does not test this fix.
+- The revised non-deploying port [`5e8ecd6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5e8ecd6778d788715b137470d603f871cd196628) has the matching goal-safety code. Its isolation test and generated-credential authenticated loopback rehearsal passed both themes, ordinary save / reload and stale-mirror refusal with non-GET API writes blocked and server state unchanged. It is not deployed; live synthetic Preview remains `f5179a4`.
+- During the CI wait, separate Fitness WIP includes a [body-measurement comparison](design/my-life/current/v1-body-measurements-wip-20261203/README.md), dated actual values and the locally tested exclusion of example / future values from the older trend. No Fitness gate is claimed: the polished history, training-plan / library and other requirements remain open.
+- **Exact next action:** monitor all `e7c453f` workflows and return immediately on failure. Once required current CI passes, recheck the existing free manual synthetic service and deploy only the rehearsed port; then verify hosted Hub, health / category handoff, exercise plans and weight-goal safety before assessing Browser. Continue Fitness WIP only while waiting, without integrating it ahead of Hub. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 18:00 UTC, 3 December
 

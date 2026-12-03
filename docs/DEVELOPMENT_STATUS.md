@@ -1,5 +1,7 @@
 # Development status
 
+At 18:09 UTC on 3 December, `e7c453f` integrated locally verified weight-goal save / clear safeguards; a matching isolated synthetic port passed a fresh both-theme authenticated rehearsal and isolation test. Current CI and hosted verification remain open; **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 18:00 UTC on 3 December, a synthetic stale-device test exposed weight-goal saving that can overwrite a newer measurement and remove unfamiliar goal fields. Deployment is held; Hub Functional / Browser are Partial and **61/75** development gates pass. No personal data was accessed. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 17:50 UTC on 3 December, separate Fitness WIP `57518e5` is pushed with locally passing overview / safety / navigation checks and [both-theme comparison evidence](design/my-life/current/v1-fitness-overview-wip-20261203/README.md). Fitness remains incomplete and unintegrated. Current Hub full / focused CI remains running; **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
