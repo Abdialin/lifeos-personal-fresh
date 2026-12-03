@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 09:34 UTC.
+- **Updated:** 2026-12-03 09:36 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Monitor Goals CI and prepare the isolated synthetic port. Read-only Insights discovery uses workflow waiting time; return to Goals as soon as results are available.
+- **Phase:** Goals is awaiting current CI and hosted verification. Begin an isolated Insights Live WIP during the long workflow wait; return to Goals immediately on results.
+
+## Latest checkpoint — 09:36 UTC, 3 December
+
+- `6c9c8af`'s full and focused browser workflows remain in progress through the long sequential suite. All relevant local Goals checks and the isolated synthetic port rehearsal passed; the prior full workflow failure and its locally passing correction are documented below. **50/75** development gates pass on respective revisions; Goals Improve / History Browser remains Partial and the live synthetic service remains on `e795433`.
+- To avoid idle time during the extended CI wait, begin the first coherent Insights Live / activity-details batch in a separate WIP checkout based on the current verification branch and the [working checklist](release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md). This deliberately revises the earlier “read-only until CI” plan: it does not postpone Goals; monitor its workflows and return immediately to any result or failure. Do not merge or deploy Insights WIP as part of the Goals port and do not claim an Insights gate prematurely.
+- **Exact next action:** create the isolated Insights WIP checkout, inspect the shared accounting / active Insights integration and implement the first tested Live batch. On completion of Goals CI, preserve WIP, publish the separately rehearsed synthetic Goals port, perform hosted checks and assess its browser gate. No user intervention, personal data, paid resource or APK is required.
 
 ## Latest checkpoint — 09:34 UTC, 3 December
 
