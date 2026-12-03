@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:29 UTC.
+- **Updated:** 2026-12-03 16:37 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`21c2d2f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/21c2d2f03ca2d9fc4582bf0fa1bd6a2f5919819f) integrates My Life Hub / Overview. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ee574c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ee574c383ae9b2de1145b60c2126c54c3aa04485) integrates health safety and the corrected My Life Hub / Overview checks. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** correcting the linked-editor data-safety defect and the failed Hub integration tests; the synthetic deployment is held.
+- **Phase:** health safety and Hub test corrections are integrated; five current workflows are running and the revised synthetic deployment is being rehearsed.
+
+## Latest checkpoint — 16:37 UTC, 3 December
+
+- Application [`ee574c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ee574c383ae9b2de1145b60c2126c54c3aa04485) is pushed to the isolated verification branch. Its health-record changes refuse ambiguous / missing IDs, reject stale confirmations and stale measurement drafts, preserve unrelated records and use the existing verified checkpoint / recovery-block mechanism. Synthetic tests passed duplicate and numeric/string collisions, missing IDs, create / edit / explicit delete / cancellation, stale changes, rejected and uncertain saves, reload, both themes and original activity preservation. The My Life Overview, hub, subsection, six-section responsive, routine-safety, focus and tracking-checkpoint regressions and 244-asset check passed locally. Historical duplicate IDs remain untouched and require review; this fix does not repair them.
+- My Life Hub / Overview Functional can pass again **locally**; Visual remains passed and Browser remains Partial. **62/75 development gates** pass on their assessed revisions; Android and user acceptance remain open. The [earlier full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703617) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703616) workflows failed at an old direct-route expectation; that test now traverses the actual hub and retains recovery assertions. Five **new, pending** workflows are [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325400), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325060), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325087), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152324926) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325321).
+- **Exact next action:** rehearse a revised synthetic-only port whose `index.html` matches `ee574c3`, including safe health operations and unchanged server data. Return immediately to any workflow failure. Deploy only the verified matching port to the existing free manual synthetic service after required current CI succeeds, then perform hosted verification. The live service remains on `f5179a4`. User intervention: none. No original Preview, production, personal data, APK or signing changes.
 
 ## Latest checkpoint — 16:29 UTC, 3 December
 

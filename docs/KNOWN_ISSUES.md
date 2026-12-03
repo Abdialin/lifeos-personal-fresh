@@ -1,6 +1,8 @@
 # Known issues and evidence gaps
 
-## Duplicate health-record IDs can cause multiple deletions — reproduced, fix in progress
+## Duplicate health-record IDs can cause multiple deletions — corrected locally, CI and deployment pending
+
+`ee574c3` refuses ambiguous and stale health record mutations and passes targeted synthetic recovery tests locally; current GitHub and hosted verification remain open. Existing ambiguous IDs are preserved for review, not repaired. The currently hosted synthetic service does not contain this correction.
 
 In the isolated verification code, deleting one body measurement, workout or meal when two saved records share the same identifier removes both matching records. Independent synthetic browser tests reproduced all three cases; no personal account, production data or existing Preview data was accessed. The body measurement editor also identifies edits only by ID and requires stale / missing-record review. [Failing regression on separate Fitness WIP](https://github.com/Abdialin/lifeos-personal-fresh/commit/9cd132cb85d2aa32b80322ec4d06a1581064a1d6). The My Life synthetic port is held until a guarded fix and appropriate regression / recovery verification pass. Do not use these delete / edit paths on ambiguous records; preserve existing backups.
 
