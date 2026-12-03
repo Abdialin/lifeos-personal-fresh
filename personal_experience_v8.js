@@ -155,6 +155,7 @@ function init(){
  const field=$('qualityDate');if(field)field.addEventListener('change',refresh);
  $('lifeosNavigation')?.addEventListener('click',()=>setTimeout(refresh,70));
  window.addEventListener('lifeos-goal-changed',refresh);
+ window.addEventListener('lifeos-goal-evidence-ready',refresh);
  document.addEventListener('click',e=>{if(e.target.closest('#weeklyDashboardRefresh,#goalRecoveryRefresh,#qualityAnalyze,#personalCheckHealth,#personalReviewWeek'))setTimeout(refresh,120)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  refresh();setInterval(()=>{if(!document.hidden)refresh()},60000);
