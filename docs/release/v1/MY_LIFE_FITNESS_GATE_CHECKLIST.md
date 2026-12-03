@@ -29,3 +29,7 @@ Separate [WIP `57518e5`](https://github.com/Abdialin/lifeos-personal-fresh/commi
 ## Body measurements and safety WIP — 18:09 UTC
 
 Separate WIP `73c9635` has a compact body screen with individually dated values and existing editor / history / trend routes; [both-theme synthetic comparison](../../design/my-life/current/v1-body-measurements-wip-20261203/README.md) includes empty and ambiguous states. WIP `5252ef5` corrects the reproduced example / future trend miscount, and its focused trend, body-screen and existing health-save checks pass locally. These screens remain unintegrated, unhosted and unaccepted. The separate safety-only goal fix is integrated as `e7c453f`; its current CI / hosting remain open.
+
+## History and measurement precision WIP — 18:22 UTC
+
+`ccb3aa9` preserves precise body values through the existing editor; its failing-before / passing-after actual-route test covers both themes and reload. `4b61e69` retains workouts / meals with missing or invalid dates for review without normalizing or changing them; its targeted regression and affected body / workout / health checks passed. Invalid workout dates cannot yet be corrected in the editor. A dedicated history screen is uncommitted and undergoing its broader local checks. No Fitness acceptance gate is claimed.

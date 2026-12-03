@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 18:09 UTC.
+- **Updated:** 2026-12-03 18:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) protects weight-goal edits after the My Life / health and exercise-plan corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** weight-goal safeguard is locally verified and integrated; current CI and isolated hosted verification remain open.
+
+## Latest checkpoint — 18:22 UTC, 3 December
+
+- Application `e7c453f` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412623), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412356), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412421) and dedicated Insights job passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412475) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412527) workflows are running without a reported failure. The earlier [`6b55ad6` full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839385) passed, but predates the weight-goal safeguard. Hub Browser remains Partial and **62/75** development gates pass on their assessed revisions. The live synthetic service remains on `f5179a4`.
+- Separate Fitness WIP [`ccb3aa9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ccb3aa9) makes previously saved precise body measurements editable without rounding; a failing-before real-route test passed in both themes and reload preserved the values. [`4b61e69`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4b61e69) retains health records with missing / invalid dates for review instead of hiding them or normalizing them to a different day. Its invalid-date, body-trend, precise-edit, workout-edit and health-save synthetic tests passed. Correction of an invalid date in the workout editor remains unavailable. These WIPs are not integrated, hosted or accepted.
+- A dedicated workout-history screen is **uncommitted local WIP** in `/dev/shm/lifeos-mylife-fitness-wip-20261203`. Its initial both-theme synthetic test now passes grouped / invalid records, duplicate-ID refusal, edit, confirmed / cancelled delete, unrelated timer preservation and reload. Related navigation regressions are running. This does not pass a Fitness gate.
+- **Exact next action:** collect the running Fitness checks, review and preserve the history WIP and its screenshots, and return immediately to any `e7c453f` workflow failure. On all required current CI success, recheck the free manual service, deploy only rehearsed synthetic port `5e8ecd6` and verify hosted Hub, health / category handoff, exercise plans and weight-goal safety. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 18:09 UTC, 3 December
 

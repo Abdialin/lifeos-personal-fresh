@@ -8,6 +8,14 @@ A stale synthetic device fixture reproduced the existing editor overwriting a ne
 
 An intercepted synthetic fixture showed the existing body trend counting marked examples and a future measurement. WIP `5252ef5` excludes these, withholds ambiguous identities / invalid values and invalid goal progress, and passes its focused local trend and health-save checks. It is not integrated or deployed. Original saved entries remain accessible for review.
 
+## Health history can hide or misdate invalid records — local WIP correction
+
+Synthetic workouts and meals with missing dates were absent from the old history; an impossible date such as 30 February was displayed as a different day. WIP `4b61e69` retains them in a visible review group and leaves source records unchanged; its both-theme synthetic regression passed. This correction is not integrated or hosted, and the existing workout editor still cannot repair an invalid date. Preserve original records and backups.
+
+## Precise body measurements cannot be edited — local WIP correction
+
+An existing precise measurement such as 78.45 kg failed the old editor's 0.1 input step validation. WIP `ccb3aa9` accepts the precision without rounding and passed a both-theme real-route edit / reload test while retaining unfamiliar fields. It is not integrated or hosted.
+
 ## Exercise-plan local data can be lost on save or delete — fixed locally, CI / hosting pending
 
 Synthetic tests reproduced three preexisting cases in `personal_exercise_plans_v95.js`: an unsupported plan disappears when adding another, two plans with the same ID disappear on one delete, and a newer tab’s plan is overwritten on a stale save. Application `3841f2b` passes synthetic safeguards locally; current CI and hosting remain pending. Raw exercise-plan bytes are included in recovery exports for review, but automatic restoration is not implemented and simultaneous uncooperative-tab writes are not proven atomic. Preserve original device storage and backups; avoid this editor for irreplaceable plans until the correction is verified.
