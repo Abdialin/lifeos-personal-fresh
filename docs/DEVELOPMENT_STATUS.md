@@ -1,5 +1,7 @@
 # Development status
 
+At 14:21 UTC on 3 December, all five History workflows passed on `7e135fa`. The matching free synthetic deployment `1c0e74e` is building; hosted verification and the History Browser gate remain open. **56/75** development gates pass on respective revisions. Review WIP remains separate. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 14:10 UTC on 3 December, History full browser CI remains running; the other four workflows and targeted Insights / History job passed. Review WIP `4aa3a1e` has local failure / recovery tests and a matching isolated-server rehearsal; it remains unintegrated. **56/75** development gates pass on respective revisions. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 13:55 UTC on 3 December, History focused CI passed while its full browser workflow remains running. Read-only My Life discovery found a reproducible marked-example counting defect in the current overview; source records remained intact. Review WIP is locally prepared but unintegrated. **56/75** development gates remain passed on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).

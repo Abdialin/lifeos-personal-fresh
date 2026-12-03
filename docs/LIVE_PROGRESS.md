@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 14:10 UTC.
+- **Updated:** 2026-12-03 14:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
-- **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its full browser workflow remains running; the Browser gate and hosted verification remain open.
+- **Phase:** All five current Insights History workflows passed. The exact rehearsed synthetic History port is building; its hosted verification and Browser gate remain open.
+
+## Latest checkpoint — 14:21 UTC, 3 December
+
+- All five workflows passed on History application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd): [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700188), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700099), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700191), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700231) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700182). The History Browser gate remains Partial pending hosted verification; **56/75** development gates remain passed on respective revisions.
+- The confirmed free, manual [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) is building the exact rehearsed History tree as [`1c0e74e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1c0e74e69b93fa0dc10a62cd6ab953ae5204722e), Render deployment `dep-dc8nlmdg1s2s73ai1qqg`. The last hosted-verified deployment remains `4e6a1ac` until the new one is live and tested. Review WIP `4aa3a1e` remains separate.
+- **Exact next action:** monitor this deployment, confirm its SHA and run `scripts/verify_synthetic_insights_history_hosted.cjs` against only the synthetic service, including both themes, timing, details, empty states, reload and unchanged records. Inspect health and app errors; assess History Browser only if all required evidence passes. Then integrate Review and run its current CI / hosted checks. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 14:10 UTC, 3 December
 
