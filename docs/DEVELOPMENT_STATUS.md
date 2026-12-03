@@ -1,5 +1,7 @@
 # Development status
 
+At 11:48 UTC on 3 December, Insights Live remains **2/3** development gates and **53/75** gates pass on their respective revisions. Runtime / mobile and focused timeline-reference passed; full / focused GitHub workflows remain running. The isolated fresh-demo fixture `f1d8047` passed local isolation and authenticated two-theme rehearsal without reseeding existing browser data; it is not deployed. The synthetic service remains on `c81198d`. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 11:41 UTC on 3 December, the test-only habit timing correction `ab4d907` is running fresh workflows. Insights Live remains **2/3** development gates on its selected revision; History WIP `6bdc897` has local visual / functional and authenticated disposable-server evidence but remains separate. **53/75** development gates pass on the integrated branch, and synthetic Preview remains `c81198d`. [Workflow links, comparisons and next action](LIVE_PROGRESS.md).
 
 At 11:39 UTC on 3 December, the `bcaf305` full browser workflow failed an intermittent Today habit-evidence test on a detached control after passing the earlier navigation failure. The same unmodified test passed locally; a test-only setup correction preserving all stale / record-safety assertions passed twice with capture. Fresh CI remains required. **53/75** development gates pass on respective revisions, Insights Live Browser is Partial, and synthetic Preview remains on `c81198d`. History WIP `22c79a7` is preserved. [Failure, evidence and next action](LIVE_PROGRESS.md).

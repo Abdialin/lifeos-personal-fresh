@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 11:41 UTC.
+- **Updated:** 2026-12-03 11:48 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** Insights Live visual and functional gates pass locally. A separate habit-evidence CI timing failure is being corrected; fresh GitHub workflows and hosted deployment remain pending.
+- **Phase:** Insights Live visual and functional gates pass locally. Fresh GitHub browser workflows and hosted deployment remain pending; the synthetic-only fresh-session fixture has passed local isolation and authenticated-server rehearsals.
+
+## Latest checkpoint — 11:48 UTC, 3 December
+
+- Insights Live is still **2/3** development gates, with **53/75** passed on their respective selected revisions. `ab4d907` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067425) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067472) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067337) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067357) remain in progress. The focused timeline-reference and separate Insights jobs passed. Applicable `dce1c46` presentation also passed. The earlier CI failure remains documented below.
+- The previous synthetic seed was deliberately filtered from Insights evidence, leaving fresh demos empty. A separate, non-deploying [synthetic-only WIP `f1d8047`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f1d8047c86ffcf8485bef389c6b57901d4364ff1) labels its generated records explicitly and uses real calculations on those fixtures. It preserves the existing guard that never seeds over existing browser data, and ambiguous Reading remains Other / review. The synthetic-only isolation regression passed twice, including both-theme capture; an authenticated disposable-server Live rehearsal also passed in both themes with API writes blocked and records unchanged. Existing browsers with older fixtures are not silently reseeded and may remain empty until new test records are added. This is illustrative demo data, not personal history. The original rehearsed port `925e5a4` remains available.
+- **Current checklist:** [x] preserve fixture WIP on GitHub; [x] local isolation / authenticated rehearsal; [ ] finish required Live CI; [ ] review exact synthetic port and service state, then publish only to the separate manual-deploy free service; [ ] verify its deployed commit, hosted both-theme interaction and read-only server state; [ ] assess the Live Browser gate; [ ] return to separate History WIP `6bdc897` only after Live is closed. No new gate is claimed yet.
+- **Current live service:** [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com), commit `c81198d`, not the new Insights implementation; its storage is disposable. Original Preview, production, personal records, signing and APK remain untouched. **User intervention:** none. **Exact next action:** monitor `ab4d907` workflows and return immediately to a failure or completion; if they pass, deploy the locally rehearsed synthetic port and run the hosted verifier.
 
 ## Latest checkpoint — 11:41 UTC, 3 December
 
