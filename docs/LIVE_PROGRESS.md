@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 21:18 UTC.
+- **Updated:** 2026-12-03 21:32 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
 - **Phase:** Hub development gates passed and are live on the isolated synthetic service; separate Fitness WIP is under focused regression checks.
+
+## Latest checkpoint — 21:32 UTC, 3 December
+
+- Fitness WIP [`7590833`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7590833) adds New / From plan / Repeat as explicit draft-only actions. Both-theme synthetic tests passed normal / cancelled / stale-source / changed-draft cases, empty / corrupt / duplicate / unverified states, no unintended source or timer changes, save / reload and 30 exercises with controls reachable at 320 × 480. [Reference comparison and captures](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-workout-sources-wip-20261203/README.md). The focused workout / recovery regressions, 246 static routes and disposable authenticated login / sync passed; related plan / library / navigation checks are continuing. This WIP is pushed but not integrated, CI-verified, hosted or accepted.
+- Hub / Overview remains browser-verified on live synthetic `cdd3dec`; **63/75** development gates pass on their assessed revisions. Native Android / user acceptance remain open; the free service is disposable and only for synthetic data.
+- **Exact next action:** finish the running Fitness regressions, address failures, and close the known exercise-favourite backup / reviewed-restore gap using existing preferences and recovery workflows without risking prior records. Complete the Fitness checklist before integration, CI and synthetic hosting. User intervention: none.
 
 ## Latest checkpoint — 21:18 UTC, 3 December
 
