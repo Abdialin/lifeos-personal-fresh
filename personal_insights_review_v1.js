@@ -88,6 +88,7 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
   if(button.dataset.irGo){go(button.dataset.irGo);return}
   if(button.dataset.irRecord){const data=snapshot(),matches=data.available?data.distractions.filter(item=>String(item.id)===button.dataset.irRecord&&item.inspectable&&item.name===button.dataset.irName&&item.status===button.dataset.irStatus&&item.intervals[0]?.start===Number(button.dataset.irAt)):[];if(matches.length!==1||!root.lifeosTrackOpenTodayItem?.('record',button.dataset.irRecord,Number(button.dataset.irAt)))announce('This activity changed or its details are unavailable.');return}
  });
+ for(const name of ['lifeos-v65-plan-committed','lifeos-v137-plan-updated','lifeos-goal-changed','lifeos-v74-records-changed'])root.addEventListener?.(name,()=>{if(doc.body.dataset.lifeosView==='analytics'&&doc.body.dataset.ilv1Pane==='review')render()});
  root.setTimeout?.(()=>{if(doc.body.dataset.lifeosView==='analytics'&&doc.body.dataset.ilv1Pane==='review')render()},2200);
  return Object.freeze({render,reset(){tab='insights';screen='main';limit=8;last=''}});
 }
