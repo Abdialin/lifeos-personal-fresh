@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:06 UTC.
+- **Updated:** 2026-12-03 01:16 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`be32b6f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/be32b6ff27b8c31c7e1d208cdf93738cb100f0df) adds the locally verified compact Goals editor; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Compact editor batch committed; continue Create / edit requirements while Overview full-browser CI runs, and return to Overview when it completes.
+- **Phase:** Distinct-day targets under local regression; a cancelled GitHub runtime setup job has been retried. Return to Overview when its full-browser workflow completes.
+
+## Latest checkpoint — 01:16 UTC, 3 December
+
+- **Uncommitted Create / edit batch:** distinct recorded-day targets count each qualifying local day once across overlapping / paused timers, overnight and week boundaries, 23- and 25-hour DST days, linked workouts, habits, meals and personal logs. Missing or malformed relevant dates, categories or links need review. Synthetic model and both-theme create / edit / cancel / cross-section / reload tests passed. The broader selected local regression is still running; no additional acceptance gate or deployment is claimed. Synthetic screenshots and the code are uncommitted.
+- The `be32b6f` [Preview runtime workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552489) had its browser job cancelled at the ten-minute limit while `playwright install --with-deps chromium` was still downloading Ubuntu packages; the application smoke tests never ran in that job. Its separate authenticated job passed. The cancelled job was retried individually; do not treat the original cancellation or pending retry as a pass. The next application batch will increase the setup-inclusive job timeout without removing or weakening tests. Presentation and mobile CI passed; focused / full remain running.
+- `1783a0e` has four of five workflows passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) remains in progress. Goals Overview remains Visual / Function passed locally and Browser Partial; the total remains **44/75** on respective revisions. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe`, with disposable data only.
+- WIP archive `/workspace/LifeOS_goals_days_wip_20261203_0115.tar.gz`, SHA-256 `58ad0d9f347deb8258916a5e7905ef3397e74c1bb7ee626415ce795c933544b5`, contains the current application changes, new tests, workflow additions, documentation and synthetic captures on `be32b6f`. Preserve unrelated untracked files. The workspace has approximately 26 MiB free; no existing files were removed. About ten minutes elapsed since the prior checkpoint; exact active time is unavailable.
+- **Exact next action:** finish the running local regression, add a reasonable setup timeout and review the day-rule source / screenshots, then commit with CI enabled. Monitor the retried runtime job and the Overview full-browser workflow; when the latter completes, return to Overview and port only a CI-passed revision to the isolated demo after isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:06 UTC, 3 December
 
