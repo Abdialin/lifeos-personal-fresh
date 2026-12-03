@@ -1,5 +1,7 @@
 # Development status
 
+At 12:15 UTC on 3 December, application `1757155` runtime, mobile and focused timeline-reference checks passed; full / focused workflows remain running. Updated History WIP `fb581d0` passed its targeted local checks and an isolated original-marked-seed server rehearsal; it is not integrated or accepted. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions. The synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 12:11 UTC on 3 December, application `1757155` includes the locally tested habit draft safeguard and has fresh GitHub workflows running. The matching isolated synthetic port `e2bb980` passed local isolation, habit and authenticated Insights rehearsals but is not deployed. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. [Workflow links and exact next action](LIVE_PROGRESS.md).
 
 At 12:09 UTC on 3 December, the locally tested habit draft-loss correction is integrated; new GitHub workflows and hosted verification are required. The prior focused workflow passed, while prior full browser remains running. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. The populated demo fixture stays held for example-provenance safety. [Evidence and exact next action](LIVE_PROGRESS.md).

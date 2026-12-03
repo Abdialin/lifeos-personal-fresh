@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:11 UTC.
+- **Updated:** 2026-12-03 12:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:15 UTC, 3 December
+
+- On application `1757155`, the fresh runtime and mobile workflows and the focused timeline-reference job (including the new habit draft test) passed; the parallel Insights job passed. [Full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695721) and the remainder of [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695768) remain running. The earlier `ab4d907` focused / runtime / mobile passed; its full browser is also still running. Insights Live stays **2/3** development gates; **53/75** pass on respective revisions.
+- While those workflows run, History was refreshed with the habit fix on separate [WIP `fb581d0`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fb581d035f89d6adc04dd729793906ad72168937). Its local History model, period UI, high-volume paging, stale-selection, Today / Track raw-duration consistency, habit draft and six-section responsive tests passed. The separate original-marked-seed [History synthetic port `9f8b8c6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9f8b8c6) passed isolation and authenticated two-theme disposable-server History / day-details rehearsal with records unchanged. History is not integrated, CI-verified or deployed and no History gate is counted. [Reference comparisons](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-history-wip-20261203/docs/design/insights/current/v1-history-final-wip-20261203/history-comparison.png) · [day details](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-history-wip-20261203/docs/design/insights/current/v1-history-final-wip-20261203/day-comparison.png).
+- **Exact next action:** monitor current Live workflows and return immediately to failure or completion. On required success, deploy the rehearsed Live + habit synthetic port `e2bb980` to the free manual service and verify it in both themes before assessing the Live Browser gate; then return to History integration. The live [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains on `c81198d`. The alternative sample seed remains held for provenance safety. **User intervention:** none. No production, personal data, signing or APK changes.
 
 ## Latest checkpoint — 12:11 UTC, 3 December
 
