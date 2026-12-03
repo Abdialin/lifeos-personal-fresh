@@ -73,7 +73,13 @@ const serve = route => {
       await page.screenshot({ path: 'docs/design/goals/current/release-target-validity-dark.png' });
     }
     await page.locator('#gv161-app nav [data-v161-tab="improve"]').click();
-    assert.equal(await page.locator('#gv161-improve .gv161-target-unset').count(), 10);
+    const previous = page.locator('#gv-improve-two-periods');
+    assert.equal(await previous.locator('.gv161-target-unset').count(), 5, 'Recorded periods with invalid targets remain unset');
+    for (const name of ['Missing', 'Empty', 'Zero', 'Negative', 'Invalid']) {
+      const entry = previous.locator('.gv162-reviewcard').filter({hasText: name + ' goal'});
+      assert.match(await entry.textContent(), /No qualifying records/, name + ' keeps an unrecorded prior period unknown');
+      assert.match(await entry.textContent(), /Target not set/, name + ' does not invent a target for its recorded period');
+    }
     await page.locator('#gv161-app nav [data-v161-tab="history"]').click();
     await page.locator('#gv161-select').selectOption('goal-0');
     assert((await page.locator('#gv161-history .gv161-chart').innerText()).includes('no target set'));
@@ -108,8 +114,8 @@ const serve = route => {
       const contrast = await page.locator('#gv161-' + tab).evaluate(el => {
         const lum = css => css.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
         const ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
-        const background = el.id === 'gv161-improve' ? 'rgb(245, 250, 248)' : 'rgb(241, 245, 249)';
-        const headingSelector = el.id === 'gv161-improve' ? '.gv-summary-content h2,.gv-summary-content p,.gv-summary-content>small' : '.gv165-title h2,.gv165-title p,.gv165-title small';
+        const background = getComputedStyle(el.querySelector(el.id === 'gv161-improve' ? '.gv-improve-summary' : '.gv-history-summary')).backgroundColor;
+        const headingSelector = el.id === 'gv161-improve' ? '.gv-summary-content h2,.gv-summary-content p,.gv-summary-content>small' : '.gv-history-summary h2,.gv-history-summary-caption,.gv-history-summary [data-gv-history-limits]';
         const heading = [...el.querySelectorAll(headingSelector)].map(node => ratio(getComputedStyle(node).color, background));
         const card = el.querySelector('.gv162-reviewcard');
         const backgroundColor = getComputedStyle(card).backgroundColor;
