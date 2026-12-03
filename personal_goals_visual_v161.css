@@ -562,3 +562,8 @@ html[data-lifeos-theme="light"] #gv161-detail .gv-detail-schedule{background:#ed
 #gv161-app #gv-goal-tools-toggle{width:100%;min-height:44px;margin:12px 0 0;padding:8px 12px;border:1px solid #3b7080;border-radius:10px;background:#0b2637;color:#c4eee4;font-size:13px;font-weight:700;text-align:center}
 #gv161-app #gv-goal-tools-toggle:focus-visible{outline:3px solid #76f2c5;outline-offset:2px}
 html[data-lifeos-theme="light"] #gv161-app #gv-goal-tools-toggle{background:#fff;color:#174f47;border-color:#9dbeb6}
+
+/* Direct, confirmed deletion belongs with the individual goal actions. */
+#gv161-app.gv-editing-record #goalFormActions{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gv161-app #goalDeleteEdit{padding:8px 3px;border-color:#db7984;background:#351b2c;color:#ffe7eb;font-size:12px}
+html[data-lifeos-theme="light"] #gv161-app #goalDeleteEdit{border-color:#b34d5c;background:#fff5f5;color:#8b2838}
