@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 13:42 UTC.
+- **Updated:** 2026-12-03 13:49 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
 - **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its five current GitHub workflows are running; the Browser gate and hosted verification remain open.
+
+## Latest checkpoint — 13:49 UTC, 3 December
+
+- History `7e135fa` runtime, mobile, presentation and the dedicated Insights / History job passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700188) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700099) workflows remain running. **56/75** development gates remain passed on respective revisions; History Browser is Partial. The separately hosted synthetic Preview remains verified on `4e6a1ac`.
+- Separate Review WIP [`c376103`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c376103606351120896a9ef449219323f706998f) and matching synthetic port [`d16e1c2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d16e1c291684b295e0dd6369e3079c6dea68d499) now label the seven-day scope of Plan evidence and avoid rounding small goal values to zero. Focused model / both-theme UI tests and a fresh authenticated disposable-server rehearsal pass, including unchanged browser / server records and blocked non-GET API writes. [Current next-step screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-review-wip-20261203/docs/design/insights/current/v1-review-next-current-wip-20261203). Review remains unintegrated and no Review gate is counted.
+- **Use of CI waiting time:** the Review batch is locally prepared. Conduct read-only discovery of the next My Life Hub reference and existing implementation while the preceding History workflows run; do not integrate or deploy My Life or Review ahead of History. Return immediately to any History workflow failure or completion.
+- **Exact next action:** monitor History full / focused CI. On required success, deploy previously rehearsed History port `9f8b8c6` only to the free synthetic service, run its hosted verifier and assess History Browser. Then integrate Review and run its own CI / hosted checks. Personal data, original Preview, production, signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 13:42 UTC, 3 December
 
