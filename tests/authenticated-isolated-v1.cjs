@@ -360,6 +360,10 @@ async function main() {
       await nav('analytics');
       await capture('insights-overview-' + theme);
       await nav('life');
+      await capture('my-life-hub-' + theme);
+      await page.locator('#mlv1-hub [data-ml-open="overview"]').click();
+      await capture('my-life-overview-v1-' + theme);
+      await page.locator('#mlv1-overview [data-ml-detail]').click();
       for (const name of ['overview', 'routines', 'fitness', 'nutrition', 'friends']) {
         await page.locator('#loLifeSectionTabs [data-lo-life-section="' + name + '"]').click();
         try { await page.waitForFunction(value => document.body.dataset.loLifeSection === value, name); }
@@ -390,7 +394,8 @@ async function main() {
     }
 
     await sections('dark');
-    await page.locator('.lifeos-theme-toggle').click();
+    await page.locator('#mlv1-subbar .mlv1-menu summary').click();
+    await page.locator('#mlv1-subbar [data-ml-action="theme"]').click();
     assert.equal(await page.locator('html').getAttribute('data-lifeos-theme'), 'light');
     await sections('light');
 

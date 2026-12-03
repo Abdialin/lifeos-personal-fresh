@@ -46,6 +46,7 @@ const serve = route => {
     const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
     await page.locator('#lifeosNavigation [data-view="life"]').click();
     await page.waitForFunction(() => document.body.dataset.lifeosView === 'life');
+    await page.locator('#mlv1-hub [data-ml-open="overview"]').click();await page.locator('#mlv1-overview [data-ml-detail]').click();
     for (const theme of ['dark', 'light']) {
       if (theme === 'light') await page.evaluate(() => document.querySelector('.lifeos-theme-toggle').click());
       for (const [section, target] of [['overview', '#loLifeVisual'], ['routines', '#personalActivityPanel'],
@@ -119,7 +120,7 @@ const serve = route => {
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before, 'Navigation must not alter saved records');
     await page.reload(); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready'));
     await page.locator('#lifeosNavigation [data-view="life"]').click();
-    await page.locator('#loLifeSectionTabs [data-lo-life-section="friends"]').click();
+    await page.locator('#mlv1-hub [data-ml-open="friends"]').click();
     await page.locator('#lo197-challenges .lo197-card').getByText('Synthetic reading challenge').waitFor({ state: 'visible' });
     assert.deepEqual(errors, []);
     console.log('PASS: My Life subsection navigation, overview scope, themes, records and mobile viewports');

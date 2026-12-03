@@ -1,6 +1,6 @@
-# My Life hub and overview — discovery checklist
+# My Life hub and overview — acceptance checklist
 
-This is read-only discovery during the preceding Insights History CI wait, not a change of section priority or a passed gate. The [supplied release hub board](../../design/release-v1/06_My_Life/Release_hub_board.png) and [Overview / Routines / Life Areas board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) are the visual targets; the accompanying specification describes My Life's layout as proposed rather than an original historical screen. Example scores and values are illustrative and must not be treated as user data.
+The first section below records historical discovery; the local Visual and Functional assessments at the end supersede its original gate statuses. The [supplied release hub board](../../design/release-v1/06_My_Life/Release_hub_board.png) and [Overview / Routines / Life Areas board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) are the visual targets; the accompanying specification describes My Life's layout as proposed rather than an original historical screen. Example scores and values are illustrative and must not be treated as user data.
 
 ## Current evidence
 
@@ -16,11 +16,11 @@ The populated fixture contained **one unmarked record and one `source: developme
 
 ## Independent gates
 
-| Gate | Status | Remaining work |
+| Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
-| Visual implementation | Partial | Implement the compact hub, dedicated overview, module hierarchy and back navigation against the supplied references in both themes. Avoid fabricating a life-balance score or user progress shown only as an example. |
-| Functional completeness | Partial | Provide working Overview, Routines, Fitness, Nutrition, Habits, Life Areas, Friends & Challenges and Settings entry points; preserve existing forms, drafts, editor / history / recovery paths and honest unavailable states. Correct example evidence and connect summaries / quick actions to real data. |
-| Integration and browser verification | Partial | Synthetic empty / populated / marked-example / invalid states, focus and drafts, six-section and deep-link navigation, no record mutations on viewing, reload, short heights, touch targets and both themes; run relevant CI and isolated hosted checks. |
+| Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
+| Functional completeness | Passed locally | Eight destinations use existing routes; the Overview uses saved evidence, guarded habit checks and connected summaries. Scheduled-routine start requires explicit confirmation via the existing tracking path; past logging / editors and recovery remain available. Custom Life Areas and the dedicated modules have separate unfinished rows. |
+| Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
 
@@ -33,3 +33,11 @@ The populated fixture contained **one unmarked record and one `source: developme
 ## WIP evidence correction — 3 December, 14:39 UTC
 
 The isolated [My Life WIP `8e14bbb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e14bbb) excludes supported example markers from the overview's workout, meal and routine counts without modifying source records. Its test failed on the previous source with 10 instead of 1 and passes after the change in both themes, including example-only data, a duplicate routine ID and reload. Existing My Life navigation / focus, six-section responsiveness and Goals reading checks passed locally. This is one functional correction only; the reference hub / overview, CI, hosted verification, Android and user acceptance remain open.
+
+## Local assessment — 3 December, 16:05 UTC
+
+The integrated batch matches WIP application `b67b2f7` / screenshot commit `77d3ee1`. It keeps the reference's compact two-column hub and Overview structure while showing actual saved workouts, meals, habit checks and routine records. The period controls, weekly recorded-entry chart, existing editors, connected summaries and guarded scheduled-routine start are functional. The reference's illustrative life-balance percentages have no approved calculation and are deliberately not fabricated. Header typography, icons and extra recovery / evidence context differ; secondary details require scrolling. [Current reference comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) · [routine picker and both-theme states](../../design/my-life/current/v1-overview-routine-20261203/README.md). This local visual pass follows the user's illustrative-reference standard, not pixel perfection.
+
+`my-life-overview-model.cjs`, `my-life-overview-connected.cjs`, `my-life-overview-browser.cjs`, `my-life-hub-example-evidence.cjs`, `my-life-overview-habit-identity.cjs`, `my-life-start-routine.cjs`, `my-life-hub-navigation.cjs`, `my-life-subsections.cjs`, `my-life-navigation-race.cjs`, `six-section-responsive.cjs`, Today planned-start / link safety, Track timer and `authenticated-isolated-v1.cjs` passed in the local WIP / integration checks where relevant; 244 linked assets were served. A 768 px desktop navigation scroll defect and a sticky-tab menu obstruction were reproduced and corrected before the final checks. The 393 × 780 geometry test also verifies all four primary quick actions above the navigation; shorter viewports scroll. A recovery-blocked fixture withholds provisional-empty summaries and keeps the existing export warning visible. No Android or user acceptance follows from these browser results.
+
+Browser remains Partial until the current integration commit's required GitHub workflows and an authenticated isolated synthetic deployment pass. Fitness, Nutrition, Habits / Routines, and custom Life Areas / Friends / Settings retain separate incomplete acceptance rows; this hub pass does not certify them.

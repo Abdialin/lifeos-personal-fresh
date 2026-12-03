@@ -1,5 +1,7 @@
 # Development status
 
+At 16:05 UTC on 3 December, My Life Hub / Overview passed its local Visual and Functional development gates; integration CI and hosted verification remain open. **62/75** development gates pass on respective assessed revisions. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 15:53 UTC on 3 December, the separate My Life WIP `29ff3fe` adds guarded scheduled-routine start; its focused safety test passed and broader regressions remain running. Insights is hosted-verified and **60/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 15:39 UTC on 3 December, Insights Review passed current CI and hosted synthetic verification on `f8e3d43` / `f5179a4`; all 9 Insights development gates and **60/75** overall development gates pass on respective revisions. My Life Hub / Overview WIP remains separate and partly implemented; Android and user acceptance are open. [Evidence and next action](LIVE_PROGRESS.md).

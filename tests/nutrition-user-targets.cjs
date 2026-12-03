@@ -27,7 +27,7 @@ const serve = route => {
   }
   async function nutrition(page) {
     await page.locator('#lifeosNavigation [data-view="life"]').click();
-    await page.locator('#loLifeSectionTabs [data-lo-life-section="nutrition"]').click();
+    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();
     await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition');
     await page.locator('#lifeosNutritionDashboard').waitFor({ state: 'visible' });
     const details = page.locator('#lo25GoalDetails');

@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 15:53 UTC.
+- **Updated:** 2026-12-03 16:05 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** My Life Hub / Overview WIP has local visual comparisons, focused browser checks and authenticated temporary-server coverage; integration and current CI / hosted verification remain open.
+- **Phase:** My Life Hub / Overview has local Visual and Functional gate passes and is being committed to the isolated verification branch; current CI / hosted verification remain open.
+
+## Latest checkpoint — 16:05 UTC, 3 December
+
+- My Life Hub / Overview passes its Visual and Functional development gates locally. The [direct comparison](design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) uses the supplied illustrative target and synthetic dark / light captures; unsupported life-balance scores are replaced with factual counts. The guarded scheduled-routine start, separate past logging, existing editors, connected evidence, recovery guard, duplicate checks and navigation passed focused tests. The clean merged checkout passed the model, connected-summary, routine-start, Overview, authenticated temporary-server and 244-asset checks; other focused / six-section / timer regressions passed on the byte-identical WIP. [Acceptance criteria and remaining work](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md). Browser is still Partial pending current CI and hosted synthetic verification. **62/75 development gates** pass on their respective assessed revisions; native Android and user acceptance remain open.
+- The My Life source and visual evidence are staged in a clean merge of WIP `77d3ee1`; the last code revision is `b67b2f7`. The separate synthetic port is being prepared from live `f5179a4`, preserving its demo-only isolation. It is not deployed. Dedicated Routines, Fitness, Nutrition and custom Life Areas remain separate incomplete subsections.
+- **Exact next action:** commit and push the merged verification batch without suppressing CI, monitor its required workflows, finish an isolated synthetic rehearsal and deploy the matching port only after current CI passes. Run authenticated hosted checks before assessing My Life Browser. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 15:53 UTC, 3 December
 
