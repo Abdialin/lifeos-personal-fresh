@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 13:12 UTC.
+- **Updated:** 2026-12-03 13:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
-- **Phase:** Insights Live passed its three development gates on the selected revision. Review and integrate the separately tested History batch next; its own CI and hosted checks remain required.
+- **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its five current GitHub workflows are running; the Browser gate and hosted verification remain open.
+
+## Latest checkpoint — 13:15 UTC, 3 December
+
+- Insights History / day details was integrated as [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) after the Live gate passed. Visual and Functional gates pass locally against the illustrative [History](design/insights/current/v1-history-final-wip-20261203/history-comparison.png) and [day](design/insights/current/v1-history-final-wip-20261203/day-comparison.png) comparisons. Integrated model, both-theme UI, stale-identity, volume and Today / Track / Insights integration tests passed; the standalone check serves all 240 linked assets. The first `unittest` discovery command matched zero tests and was corrected; only the actual standalone check is counted. The Browser gate remains Partial pending CI and hosted verification. **56/75** development gates pass on their respective revisions.
+- Five workflows are running on `7e135fa`: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700188), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700099), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700191), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700231) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700182). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `4e6a1ac` until History CI passes and its exact port is deployed and tested.
+- **Exact next action:** monitor the current History workflows and return immediately to any failure or completion. Meanwhile compare the prepared original-marked-seed History port `9f8b8c6` to `7e135fa` and continue the separate Review WIP `5b9f436` without integrating it ahead of History. After current CI succeeds, publish / deploy the exact History port to the free manual synthetic service and run authenticated hosted verification. No production / original Preview / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 13:12 UTC, 3 December
 
