@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Partial | A synthetic exercise-progress save overwrote an unsupported older record. Correct and verify this exposed editor; the `79b29b6` health / Nutrition safeguards remain locally tested. |
+| Functional completeness | Passed locally | `cc86b1a` guards the reproduced exercise-progress and transfer data-loss paths; health / Nutrition safeguards, affected browser / unit / recovery and authenticated synthetic rehearsal passed locally. Current CI and hosted verification remain separate. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -77,3 +77,7 @@ Application `79b29b6` and synthetic port `43af834` preserve newer data through t
 ## Exercise-progress safety blocker — 3 December, 19:20 UTC
 
 An intercepted synthetic test reproduced the existing exercise-progress editor replacing an unsupported historical entry when adding a new one. [Failing WIP test](https://github.com/Abdialin/lifeos-personal-fresh/commit/5ca64d5784054b0b9f9b71d0132850f3c75a6d12). Deployment is held and Functional returns to Partial until its store, raw recovery, stale / duplicate handling and tests are corrected.
+
+## Exercise-progress safeguard integrated — 3 December, 19:34 UTC
+
+Application `cc86b1a` and synthetic port `da74a7d` passed affected local browser / unit / recovery checks and an authenticated both-theme synthetic rehearsal. Unsupported and stale data remains reviewable, uncertain writes are not rolled back automatically, and exact raw exercise bytes are included in recovery export. CI and hosted verification remain open; automatic restoration and simultaneous uncooperative-tab atomicity are not established.

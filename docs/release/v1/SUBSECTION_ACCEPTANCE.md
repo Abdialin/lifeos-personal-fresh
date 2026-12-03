@@ -1,4 +1,6 @@
-**Current checkpoint, 2026-12-03 19:20 UTC:** An exposed exercise-progress editor reproduced historical-record loss with synthetic data. My Life Hub Functional and Browser are Partial pending correction and verification; **61/75 development gates** pass on assessed revisions. [Evidence and next action](../../LIVE_PROGRESS.md).
+**Current checkpoint, 2026-12-03 19:34 UTC:** My Life Hub Visual and Functional pass locally on `cc86b1a`; Browser remains Partial pending current CI and hosted synthetic verification. **62/75 development gates** pass on assessed revisions. [Evidence and next action](../../LIVE_PROGRESS.md).
+
+**Historical checkpoint, 2026-12-03 19:20 UTC:** An exposed exercise-progress editor reproduced historical-record loss with synthetic data. My Life Hub Functional and Browser are Partial pending correction and verification; **61/75 development gates** pass on assessed revisions. [Evidence and next action](../../LIVE_PROGRESS.md).
 
 **Historical checkpoint, 2026-12-03 19:18 UTC:** My Life Hub Visual and Functional pass locally on `79b29b6`; Browser remains Partial until its current CI and hosted synthetic verification pass. **62/75 development gates** pass on their assessed revisions. [Evidence and next action](../../LIVE_PROGRESS.md).
 
@@ -374,7 +376,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Insights · Live and activity details | Passed | Passed | Passed | Not started | Not started | [Checklist](INSIGHTS_LIVE_GATE_CHECKLIST.md): both-theme comparison, current CI and hosted synthetic verification passed on `1757155` / `4e6a1ac`; device and user review remain open |
 | Insights · History and day details | Passed | Passed | Passed | Not started | Not started | [Checklist](INSIGHTS_HISTORY_GATE_CHECKLIST.md): local reference / functional checks, all five CI workflows and both-theme hosted synthetic verification passed on `7e135fa` / `1c0e74e`; native and user acceptance remain open |
 | Insights · Review, distractions and reliability | Passed | Passed | Passed | Not started | Not started | [Checklist](INSIGHTS_REVIEW_GATE_CHECKLIST.md): reference / functional checks, all five workflows and hosted synthetic checks passed on `f8e3d43` / `f5179a4`; native and user acceptance remain open |
-| My Life · Hub and overview | Passed | Partial | Partial | Not started | Not started | [Checklist](MY_LIFE_HUB_GATE_CHECKLIST.md): exposed exercise-progress editor can overwrite unsupported records; correction, CI and hosted verification required |
+| My Life · Hub and overview | Passed | Passed | Partial | Not started | Not started | [Checklist](MY_LIFE_HUB_GATE_CHECKLIST.md): safety batch `cc86b1a` passed local / synthetic rehearsal; current CI and hosted verification are required |
 | My Life · Fitness and body measurements | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Nutrition, water and meals | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Habits and routines | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |

@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## Exercise-progress save can overwrite unsupported records — local correction under integration
+## Exercise-progress save could overwrite unsupported records — fixed locally, CI / hosting pending
 
-A synthetic browser fixture showed that saving a new exercise-performance detail silently replaced an unsupported historical entry. Failing test [WIP `5ca64d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5ca64d5784054b0b9f9b71d0132850f3c75a6d12) preserves the reproduction. WIP `2daf141` guards the editor and related import, preserves raw recovery bytes and passed focused synthetic tests; integration, CI and hosted verification are pending. Automatic restoration of raw bytes is not implemented. No personal or hosted data was accessed; deployment remains held.
+A synthetic browser fixture showed that saving a new exercise-performance detail silently replaced an unsupported historical entry. Failing test [WIP `5ca64d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5ca64d5784054b0b9f9b71d0132850f3c75a6d12) preserves the reproduction. Application `cc86b1a` guards the editor and related import, preserves raw recovery bytes and passed focused synthetic tests. Port `da74a7d` passed both-theme authenticated loopback rehearsal; current CI and hosted verification are pending. Automatic restoration of raw bytes is not implemented. No personal or hosted data was accessed; deployment remains held.
 
 **19:18 UTC update:** Application `79b29b6` integrates locally passing safeguards for the workout / meal creation, Nutrition and example-utility risks below. CI and hosted verification are still pending; prior failure descriptions remain as reproduction evidence. Automatic exercise-plan recovery and fully atomic writes across uncooperative tabs remain unverified.
 
