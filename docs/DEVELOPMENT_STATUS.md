@@ -1,5 +1,7 @@
 # Development status
 
+At 16:40 UTC on 3 December, revised synthetic port `2c29869` passed isolation and both-theme authenticated loopback Hub / health rehearsals; current integration workflows remain pending and the live service remains `f5179a4`. Read-only Fitness discovery uses the CI wait. **62/75** development gates pass. [Details and exact next action](LIVE_PROGRESS.md).
+
 At 16:37 UTC on 3 December, `ee574c3` integrated the locally tested health-record safety and My Life route-test corrections. Functional is locally passed again; Browser remains Partial pending five current workflows and hosted synthetic checks. **62/75** development gates pass on their assessed revisions. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 16:29 UTC on 3 December, two My Life integration workflows failed on an outdated route expectation; the locally updated full routine safety check passed without removing assertions. The linked health-editor safety correction is locally passing initial tests but remains uncommitted and undeployed. Synthetic deployment is held; **61/75** development gates pass. [Details and exact next action](LIVE_PROGRESS.md).

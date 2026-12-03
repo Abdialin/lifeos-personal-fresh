@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:37 UTC.
+- **Updated:** 2026-12-03 16:40 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ee574c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ee574c383ae9b2de1145b60c2126c54c3aa04485) integrates health safety and the corrected My Life Hub / Overview checks. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** health safety and Hub test corrections are integrated; five current workflows are running and the revised synthetic deployment is being rehearsed.
+
+## Latest checkpoint — 16:40 UTC, 3 December
+
+- The revised non-deploying synthetic port [`2c29869`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2c2986943fcb11b7bc6653a4df2ad4f0a9567def) has `index.html` byte-identical to application `ee574c3`. Synthetic isolation passed; separate newly generated authenticated loopback rehearsals passed Hub / Overview and health identity / valid edit / delete / reload in both themes, with API writes blocked and unchanged server state. No hosted deployment has occurred.
+- Current GitHub [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325321) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325400), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325060), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325087) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152324926) are pending. My Life Hub Browser remains Partial. **62/75 development gates** pass on assessed revisions; the live synthetic service remains `f5179a4`.
+- **Use of waiting time:** examine the supplied Fitness reference, specification, current synthetic screen and existing workout / body workflows in the separate Fitness WIP. This is discovery only while Hub CI runs; return immediately to workflow failure or completion, and do not deploy Fitness changes ahead of Hub.
+- **Exact next action:** monitor current Hub workflows, resolve any failure, and once all required CI succeeds deploy the already rehearsed matching port only to the existing free synthetic service; run authenticated hosted Hub and health verification. Then assess the Hub browser gate and continue the Fitness batch. User intervention: none. No original Preview, production, personal data, APK or signing changes.
 
 ## Latest checkpoint — 16:37 UTC, 3 December
 
