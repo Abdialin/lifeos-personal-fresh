@@ -68,6 +68,20 @@ const serve = route => {
     {
       const x = await setup();
       try {
+        await x.hub.locator('[data-lo33-edit="h1"]').click();
+        const title = x.hub.locator('#lo32HabitForm input[name="title"]'); await title.fill('Draft for a removed habit');
+        assert(await x.page.evaluate(() => { const bridge = window.lifeosSocialHabitBridge; return bridge.mutate('habitDefinitions', 'remove', bridge.read().habitDefinitions[0]); }));
+        await x.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        const before = await x.page.evaluate(() => window.lifeosSocialHabitBridge.read());
+        await x.hub.getByRole('button', { name: 'Save habit changes' }).click();
+        assert((await x.page.evaluate(() => window.__draftAlerts)).some(text => /changed|uniquely identifiable/i.test(text)));
+        assert.equal(await title.inputValue(), 'Draft for a removed habit');
+        assert.deepEqual(await x.page.evaluate(() => window.lifeosSocialHabitBridge.read()), before, 'A removed habit must not be silently recreated under a new ID'); assert.deepEqual(x.errors, []);
+      } finally { await x.context.close(); }
+    }
+    {
+      const x = await setup();
+      try {
         const before = await x.page.evaluate(() => window.lifeosReadOnlyWorkspace());
         await x.hub.locator('[data-lo33-edit="h1"]').click(); await x.hub.locator('#lo32HabitForm input[name="title"]').fill('Updated habit');
         await x.hub.getByRole('button', { name: 'Save habit changes' }).click();
