@@ -351,6 +351,27 @@ html[data-lifeos-theme="light"] #gv161-app #goalForm .field{background:#fff!impo
 #gv161-app .gv-milestone-summary h3{font-size:16px;margin:0 0 3px}#gv161-app .gv-milestone-summary small{font-size:12px;color:#b7ced8}
 #gv161-app .gv-milestone-summary button,#gv161-app [data-ms-open]{min-height:44px;border:1px solid #328475;border-radius:10px;background:#0a4f43;color:#d7fff4;padding:8px 12px;font-weight:700}
 html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv162-reviewbottom [data-ms-open]{color:#fff}
+
+/* Keep the reference's clear numeric progress and distinguish recorded pace. */
+#gv161-app #gv161-overview .gv161-card{--gv-card-progress:#79eac5;border-left-color:var(--gv-card-progress)}
+#gv161-app #gv161-overview .gv161-card[data-gv-card-pace="below_pace"]{--gv-card-progress:#f3cf7a}
+#gv161-app #gv161-overview .gv161-card[data-gv-card-pace="deadline_review"]{--gv-card-progress:#f3cf7a}
+#gv161-app #gv161-overview .gv161-card:is([data-gv-card-pace="no_evidence"],[data-gv-card-pace="paused"],[data-gv-card-pace="status_review"],[data-gv-card-pace="rule_review"],[data-gv-card-pace="evidence_review"],[data-gv-card-pace="unavailable"],[data-gv-card-pace="target_unset"]){--gv-card-progress:#a3b8c5}
+#gv161-app #gv161-overview .gv161-card .gv161-bar i{background:var(--gv-card-progress)}
+#gv161-app #gv161-overview .gv165-grid .gv161-ring{width:auto;min-width:40px;max-width:74px;height:44px;border-radius:0;background:transparent}
+#gv161-app #gv161-overview .gv165-grid .gv161-ring b{width:auto;height:auto;display:block;border-radius:0;background:transparent;color:#f0f9ff;font-size:15px;line-height:1.1;overflow-wrap:anywhere;text-align:center}
+html[data-lifeos-theme="light"] #gv161-app #gv161-overview .gv161-card{--gv-card-progress:#08765c;border-left-color:var(--gv-card-progress)}
+html[data-lifeos-theme="light"] #gv161-app #gv161-overview .gv161-card[data-gv-card-pace="below_pace"]{--gv-card-progress:#956000}
+html[data-lifeos-theme="light"] #gv161-app #gv161-overview .gv161-card[data-gv-card-pace="deadline_review"]{--gv-card-progress:#956000}
+html[data-lifeos-theme="light"] #gv161-app #gv161-overview .gv161-card:is([data-gv-card-pace="no_evidence"],[data-gv-card-pace="paused"],[data-gv-card-pace="status_review"],[data-gv-card-pace="rule_review"],[data-gv-card-pace="evidence_review"],[data-gv-card-pace="unavailable"],[data-gv-card-pace="target_unset"]){--gv-card-progress:#4d6e7e}
+html[data-lifeos-theme="light"] #gv161-app #gv161-overview .gv165-grid .gv161-ring,html[data-lifeos-theme="light"] #gv161-app #gv161-overview .gv165-grid .gv161-ring b{background:transparent;color:#173246}
+@media(max-width:650px){
+ #gv161-app #gv161-overview .gv161-goal-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+ #gv161-app #gv161-overview .gv161-goal-title h3{flex:0 0 100%;order:-3;min-width:0;overflow-wrap:anywhere}
+ #gv161-app #gv161-overview .gv161-goal-title>small:first-child{order:-2}
+ #gv161-app #gv161-overview .gv161-goal-title .gv-pace-status{order:-1}
+ #gv161-app #gv161-overview .gv161-goal-title :is(.gv-goal-deadline,.gv-goal-priority){flex:0 0 100%}
+}
 .gv-ms-overlay[hidden]{display:none!important}.gv-ms-overlay{position:fixed;inset:0;z-index:2147482000;display:grid;align-items:center;justify-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:#03101ed9}
 .gv-ms-sheet{width:min(100%,480px);max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid #41677b;border-radius:18px;background:#10283a;color:#effaff;padding:16px;box-shadow:0 14px 40px #0008}
 .gv-ms-sheet header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.gv-ms-sheet h2{font-size:21px;margin:0}.gv-ms-sheet header p{color:#c3d7dd;margin:3px 0 0;overflow-wrap:anywhere}

@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Overview cards — 3 December 2026
+
+The supplied Overview reference is compared with populated synthetic mobile captures in [dark and light](current/v1-comparison-overview-cards-20261203.png). Individual 393 × 780 captures show [populated dark](current/v1-overview-cards-populated-dark-20261203.png), [populated light](current/v1-overview-cards-populated-light-20261203.png), [empty dark](current/v1-overview-cards-empty-dark-20261203.png) and [empty light](current/v1-overview-cards-empty-light-20261203.png). Cards use a readable numeric percentage, compact target / status grouping and distinct recorded-pace colors. Explicit goal types take precedence; an exact, unambiguous match from the existing activity catalog can suggest a decorative icon, while other names retain a generic icon. No saved classification is changed.
+
+The reference has a denser first viewport, differently placed status badges and a monthly milestone strip; the current layout still shows a separate all-goal milestone summary and expandable details. The complete Overview visual and functional gates remain open. These screenshots are browser evidence, not native Android or user acceptance.
+
 ## Custom target periods — 2 December 2026
 
 The supplied Create Goal reference and the scrolled synthetic editor are [compared side by side](current/v1-comparison-custom-period-20261202.png), with 393 × 780 captures in [dark](current/v1-custom-period-editor-dark-20261202.png) and [light](current/v1-custom-period-editor-light-20261202.png). The resulting Overview is captured in [dark](current/v1-custom-period-overview-dark-20261202.png) and [light](current/v1-custom-period-overview-light-20261202.png). The explicit custom target period repeats every 2–366 local days from a selected start date; it does not schedule an activity or imply completion.

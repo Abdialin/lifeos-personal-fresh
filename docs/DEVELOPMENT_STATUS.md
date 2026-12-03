@@ -1,5 +1,7 @@
 # Development status
 
+At 00:04 UTC on 3 December, custom goal periods are committed as `02eb66d` with focused / full CI running. A locally tested Goals Overview card refinement and custom History label correction are uncommitted and being reviewed. Goals Overview remains 0/3 development gates; the monthly milestone summary and remaining functionality / visual verification are open. The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe`. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 23:53 UTC on 2 December, custom local-day target periods and conservative orphaned-field recovery passed targeted synthetic local tests and are being committed for fresh CI. Goals Overview remains 0/3 development gates, with future / other custom recurrence and material visual differences open. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe`; newer code is not deployed. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 23:47 UTC on 2 December, the separate synthetic Preview on `ccf64fe` passed both-theme authenticated goal-period and reload checks with unchanged synthetic server state. Custom periods are uncommitted and still under regression; Goals Overview remains 0/3 development gates. [Hosted evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) and [live checkpoint](LIVE_PROGRESS.md).

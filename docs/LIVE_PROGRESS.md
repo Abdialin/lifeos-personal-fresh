@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-02 23:53 UTC.
+- **Updated:** 2026-12-03 00:04 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`72ec17f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/72ec17f60f3bb1a3f6111583fe4a084b0bd22937) carries locally verified lifecycle and inactive-milestone safeguards; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`02eb66d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/02eb66da005acced56ad99a70f192392414d4f2d) carries locally verified custom target periods; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing locally verified custom target periods; earlier full CI continues.
+- **Phase:** Reviewing locally tested Goals Overview card presentation and a custom History label correction.
+
+## Latest checkpoint — 00:04 UTC, 3 December
+
+- Custom target periods are pushed as [`02eb66d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/02eb66da005acced56ad99a70f192392414d4f2d). Runtime, mobile and presentation CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46998689814) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46998689877) are running. `72ec17f` and `f48a7c6` still await their full browser runs.
+- Uncommitted Overview cards now display readable percentages, compact status / category grouping, distinct recorded-pace colors and exact-alias decorative icons; ambiguous names remain generic. Both-theme synthetic reference, contrast, viewport, target-validity and existing goal-action tests passed. A populated custom-period History test exposed an incorrect plural label; the correction passed. [Visual comparison](design/goals/README.md) records remaining differences and empty states. This work has not yet run in CI or been deployed.
+- WIP archive `/workspace/LifeOS_goals_overview_cards_wip_20261203_0004.zip`, SHA-256 `b99d15f5541c3e68eb9314ea1d9dbd5bbec307c52b468577fb66358ebed7eb82`, contains the current patch, changed files and synthetic screenshots on `02eb66d`. Preserve unrelated workspace files. Goals Overview remains **0/3** development gates; a monthly milestone summary, complete future / other custom recurrence, archived management and visual / browser verification remain open. Today / Track / Plan retain **42/75** on their respective verified revisions.
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is still hosted-verified on `ccf64fe`, using disposable synthetic data only. About eleven minutes elapsed since the previous checkpoint; exact active time is unavailable. **Exact next action:** review and commit the card / label batch with CI enabled, then implement the remaining evidence-backed monthly milestone summary and continue closing Goals Overview. No user intervention is required.
 
 ## Latest checkpoint — 23:53 UTC, 2 December
 
