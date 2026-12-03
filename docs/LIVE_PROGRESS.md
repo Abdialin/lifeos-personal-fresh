@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:14 UTC.
+- **Updated:** 2026-12-03 02:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0c39cd9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0c39cd932ac61290ade6e0219d7b8041992b925c) connects existing-goal milestone management and corrects a Plan reference check; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fef4259`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fef42599c3ad2adf6eb9ca6f07ca312674f2f1db) supports reviewed inactive-goal edits; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Existing-goal milestone integration and the Plan reference-check correction are committed; CI is running. Continue in the verified temporary scratch checkout while preserving the original workspace.
+- **Phase:** Completed / archived goal editing is committed; CI is running. Continue in the verified temporary scratch checkout while preserving the original workspace.
+
+## Latest checkpoint — 02:22 UTC, 3 December
+
+- Completed and archived goals can now be edited without reactivation, while preserving their lifecycle, previous rules, milestones and activity records. The change is committed and pushed as [`fef4259`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fef42599c3ad2adf6eb9ca6f07ca312674f2f1db). Both-theme synthetic tests passed cancellation / confirmation, stale and malformed lifecycle refusal, previous-period targets, reload and 320 × 480 control reachability. Existing edit, lifecycle, archived milestone, recovery, Overview and six-section regressions passed, as did the disposable authenticated-server archive / edit / sync sequence and original Plan / task checks. [History reference comparison](design/goals/current/v1-comparison-inactive-goal-edit-20261203.png); History and Create / edit remain Partial.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067287), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067279), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067263), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067325) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067496) workflows are running. `0c39cd9` presentation / runtime / mobile passed with focused / full still running.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on disposable `ccf64fe`. Native Android and user acceptance remain separate; the approved reversible day-review marker leaves activities and running timers unchanged.
+- Portable precommit copy `/workspace/LifeOS_inactive_goal_edit_final_20261203_0221.tar.gz`, SHA-256 `678457def698f8be8110484760fa971dfb6a0d3e5f506ee57cab6df7bb2d78cd`, contains the batch and synthetic screenshots. Scratch remains temporary with approximately 4.3 GiB available; the preserved original filesystem has about 5.8 MiB free. Exact active execution time is unavailable.
+- **Exact next action:** assess remaining Goals Create / edit recurrence and visual criteria without guessing historical progress. Monitor CI; when Overview's selected revision passes, port it to the separate synthetic service after isolation checks. Keep scratch WIP recoverable and commit / push meaningful batches. No user intervention is currently required.
 
 ## Latest checkpoint — 02:14 UTC, 3 December
 
