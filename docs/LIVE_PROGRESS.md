@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 13:15 UTC.
+- **Updated:** 2026-12-03 13:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
 - **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its five current GitHub workflows are running; the Browser gate and hosted verification remain open.
+
+## Latest checkpoint — 13:27 UTC, 3 December
+
+- History application `7e135fa` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700191), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700231), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700182) and the dedicated History / Insights job in [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700188) passed. The full browser and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700099) workflows still run. Do not claim they passed. **56/75** development gates pass on respective revisions; History Browser remains Partial.
+- The prepared synthetic History port `9f8b8c6` retains the original marked samples. Its History, Live and habit JavaScript / CSS are byte-identical to `7e135fa`; the application and synthetic `index.html` / `server.py` History edits are byte-identical relative to their respective already verified Live baselines. This supplements its prior authenticated disposable-server rehearsal; it is not yet deployed.
+- While CI runs, separate [Review WIP `4369fbf`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4369fbf) adds real Plan / Goals review navigation and checks the existing distraction-history route: editing, deletion cancellation / explicit confirmation, unrelated synthetic-record preservation and reload passed in both themes. The first test mistakenly expected the timeline detail dialog itself to contain History's specialized editor; the corrected test follows the actual existing History action. [Refined both-theme Review / reliability captures](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-review-wip-20261203/docs/design/insights/current/v1-review-refined-wip-20261203) record the reference comparison and secondary-action refinement. Review is unintegrated and no Review gate is counted.
+- **Time:** The checkpoint window from 12:57–13:27 UTC contains about 30 minutes of elapsed work including network, hosted checks and CI waits; active execution time is not separately instrumented. The remaining History CI wait is uncertain; after success, a previously rehearsed deploy / hosted verification is expected to take approximately 10–25 active minutes plus build and network time if no failure occurs. This estimate is not a promise or a release date.
+- **Exact next action:** monitor current History full and focused workflows and return immediately to a failure or completion. On success deploy exact port `9f8b8c6` to the free manual synthetic service and run hosted tests; meanwhile keep Review work on its separate branch. The synthetic Preview remains verified on `4e6a1ac`. No production, personal data, Android signing or APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 13:15 UTC, 3 December
 
