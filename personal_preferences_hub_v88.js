@@ -116,6 +116,10 @@ function mount(){
  #lo88-preferences .lo88-card small{color:#c2cfe0;margin-top:6px}
  #lo88-preferences .lo88-review label{display:block;margin:9px 0}
  #lo88-preferences p{line-height:1.5}
+ html[data-lifeos-theme="light"] #lo88-preferences{background:#f4faf7;border-color:#a3c8bf;color:#173a40}
+ html[data-lifeos-theme="light"] #lo88-preferences .lo88-card{background:#e1f1ec}
+ html[data-lifeos-theme="light"] #lo88-preferences .lo88-card small{color:#365d62}
+ html[data-lifeos-theme="light"] #lo88-preferences button{background:#e2f7ec;border-color:#77b5a0;color:#075f4d}
  `;document.head.append(style);
  const section=document.createElement('section');section.id='lo88-preferences';
  section.innerHTML='<h3>Personal preferences</h3><p>Review timer durations, notifications and favorite workouts from one place. These settings are currently saved on this browser. They are not automatically synced to your LifeOS account.</p><div class="lo88-grid" id="lo88-summary"></div><div><button type="button" id="lo88-jump-notifications">Notifications</button><button type="button" id="lo88-jump-duration">Timer durations</button><button type="button" id="lo88-jump-fitness">Fitness favorites</button><button type="button" id="lo88-jump-nutrition">Nutrition favorites</button><button type="button" id="lo88-jump-habits">Habits</button></div><h4>Move preferences to another device (manual)</h4><p>Export local preference groups, including exercise favourites and plan templates. Workout history, meals, sessions, passwords and calendar plans are not included. Review each imported group before replacing device settings. Exercise favourites can also be reviewed from a LifeOS recovery bundle.</p><button type="button" id="lo88-export">Export preferences JSON</button><label for="lo88-file">Select a preferences backup or recovery bundle</label><input id="lo88-file" type="file" accept=".json,application/json"><div id="lo88-review" class="lo88-review" hidden></div><p id="lo88-message" role="status"></p>';
