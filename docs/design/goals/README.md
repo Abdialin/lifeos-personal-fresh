@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## History target progress and completion dates — 3 December 2026
+
+The [comparison](current/v1-goal-history-achievement-20261203/comparison.png) places the supplied History reference beside scrolled synthetic 393 × 780 trend and completed-goal states in [dark](current/v1-goal-history-achievement-20261203/trend-dark.png) / [light](current/v1-goal-history-achievement-20261203/trend-light.png), plus completed cards in [dark](current/v1-goal-history-achievement-20261203/completed-dark.png) / [light](current/v1-goal-history-achievement-20261203/completed-light.png). Users can choose recorded totals or per-goal target progress with a readable period-value alternative. Completed cards use explicit saved status dates; missing dates remain unknown. The reference uses an aggregate achievement line and smaller completed cards; this version uses per-goal bars and scrollable cards to retain actions and avoid unsupported aggregate scores. This is partial local evidence, not a passed Improve / History gate, native Android verification or user approval.
+
 ## Improve daily progress — 3 December 2026
 
 The [comparison](current/v1-goals-improve-daily-20261203/comparison.png) places the supplied Improve reference beside the previous synthetic dark view and new 393 × 780 [dark](current/v1-goals-improve-daily-20261203/daily-dark.png) / [light](current/v1-goals-improve-daily-20261203/daily-light.png) browser captures. A selectable goal now has daily bars from its own qualifying records; overlapping time is unique and missing logs remain unknown. The reference puts its unlabeled aggregate bars beside the summary ring, while this implementation uses a separate, taller per-goal card with units kept distinct. Its adjustment / recovery sections remain materially different; this is partial visual evidence, not a passed subsection gate, native Android verification or user approval.
