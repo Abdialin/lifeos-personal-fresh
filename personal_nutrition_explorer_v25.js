@@ -8,6 +8,9 @@ const today=()=>dateKey(new Date());
 const pretty=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});
 const api=()=>window.lifeosNutritionV25;
 const state={day:null,initialized:false};
+const hasDraft=root=>!!root?.querySelector('form[data-lo25-dirty="1"]');
+const failure=fallback=>window.lifeosTrackingCheckpointUnverified?'The save could not be verified. It may already be saved. Saving and sync are paused; export a recovery backup.':(window.lifeosNutritionLastError||fallback);
+function draftWarning(root){const status=root?.querySelector('#lo25DraftStatus');if(status){status.hidden=false;status.textContent='Save or cancel the open draft before changing days.'}}
 const settingsDefault={calories:null,protein:null,carbs:null,fat:null,meals:null,waterMl:null,reminder:false,servingMl:300,intervalHours:3,from:'08:00',until:'21:00'};
 const cleanSetting=s=>({...settingsDefault,...(s||{})});
 const sum=(rows,key)=>rows.reduce((v,x)=>v+(n(x[key])??0),0);
@@ -46,7 +49,7 @@ function waterCards(water){
 }
 function show(){
  const root=$('lifeosNutritionDashboard'),model=api()?.get();if(!root||!model)return;
- if(root.contains(document.activeElement)&&document.activeElement.matches('input,select')&&document.activeElement.closest('form'))return;
+ if(hasDraft(root)||root.contains(document.activeElement)&&document.activeElement.matches('input,select')&&document.activeElement.closest('form'))return;
  const meals=model.meals||[],waterEntries=model.waterIntake||[],goals=cleanSetting(model.nutritionSettings);
  const day=state.day||today(),selected=meals.filter(m=>m.date===day),water=waterEntries.filter(w=>w.date===day);
  const daily=daysOfWeek(),max=Math.max(1,...daily.map(d=>meals.filter(x=>x.date===d.day).length));
@@ -60,29 +63,30 @@ function show(){
  (selected.length?selected.slice().sort((a,b)=>(a.mealTime||'').localeCompare(b.mealTime||'')).map(mealCard).join(''):'<p class="lo25-muted">No meals on this day. Select a chart bar or choose another date.</p>')+
  '<details class="lo25-panel" id="lo25GoalDetails" '+(goalWasOpen?'open':'')+'><summary>Goals vs. recorded nutrition</summary>'+(goals.exampleComparisonPreset?'<p class="lo25-muted"><strong>Example comparison targets</strong> · Filled only where no goal existed. Illustrative, not personalized recommendations. Edit or clear the values below.</p>':'')+dayProgress(selected,water,goals)+'<p class="lo25-muted">The goals are yours to set. Incomplete meal values remain unknown rather than being treated as zero. Macro rings use approximate energy proportions, not clinical estimates.</p><form id="lo25GoalsForm" class="lo25-grid-fields">'+[
  ['calories','Calories (kcal/day)'],['protein','Protein (g/day)'],['carbs','Carbs (g/day)'],['fat','Fat (g/day)'],['meals','Meals (per day)'],['waterMl','Water (ml/day)']
- ].map(([key,label])=>'<label>'+esc(label)+'<input name="'+key+'" type="number" min="0" max="10000" step="1" placeholder="Not set" value="'+esc(goals[key]??'')+'"></label>').join('')+'<button class="btn primary" type="submit">Save my goals</button></form></details>'+
+ ].map(([key,label])=>'<label>'+esc(label)+'<input name="'+key+'" type="number" min="0" max="10000" step="1" placeholder="Not set" value="'+esc(goals[key]??'')+'"></label>').join('')+'<button class="btn primary" type="submit">Save my goals</button><button class="btn outline" type="button" data-lo25-cancel>Cancel changes</button></form></details>'+
  '<section class="lo25-panel"><h4>Water intake · '+esc(pretty(day))+'</h4><div class="lo25-water-summary"><b>'+esc(water.length?Math.round(sum(water,'ml'))+' ml':'Not logged')+'</b><small>'+esc(n(goals.waterMl)?(goals.exampleComparisonPreset?'Saved comparison goal (may include examples): ':'Your goal: ')+goals.waterMl+' ml':'No water goal set')+'</small></div>'+
  '<div class="lo25-water-days">'+daily.map(d=>{const dayWater=waterEntries.filter(w=>w.date===d.day);const total=dayWater.length?Math.round(sum(dayWater,'ml')):null;return '<button type="button" data-lo25-day="'+d.day+'" class="'+(day===d.day?'selected':'')+'"><small>'+esc(d.short)+'</small><strong>'+esc(total===null?'—':(total/1000).toFixed(2)+' L')+'</strong></button>'}).join('')+'</div>'+'<div class="lo25-quick"><button type="button" class="btn outline" data-lo25-water="200">+ 200 ml</button><button type="button" class="btn outline" data-lo25-water="300">+ 300 ml</button><button type="button" class="btn outline" data-lo25-water="500">+ 500 ml</button></div>'+
- '<form id="lo25WaterForm" class="lo25-water-form"><label>Custom amount (ml)<input type="number" name="ml" required min="1" max="3000" placeholder="e.g. 250"></label><button class="btn primary">Log water</button></form>'+waterCards(water)+
+ '<form id="lo25WaterForm" class="lo25-water-form"><label>Custom amount (ml)<input type="number" name="ml" required min="1" max="3000" placeholder="e.g. 250"></label><button class="btn primary" type="submit">Log water</button><button class="btn outline" type="button" data-lo25-cancel>Cancel changes</button></form>'+waterCards(water)+
  '<details class="lo25-reminders" '+(reminderWasOpen?'open':'')+'><summary>Water reminder settings · optional</summary><form id="lo25RemindersForm" class="lo25-grid-fields"><label class="lo25-checkbox"><input type="checkbox" name="reminder" '+(goals.reminder?'checked':'')+'> Enable reminders</label>'+
  '<label>Amount per reminder (ml)<input type="number" name="servingMl" min="50" max="1000" required value="'+esc(goals.servingMl)+'"></label>'+
  '<label>Every (hours)<input type="number" name="intervalHours" min="1" max="12" required value="'+esc(goals.intervalHours)+'"></label>'+
  '<label>Start at<input type="time" name="from" required value="'+esc(goals.from)+'"></label><label>Stop at<input type="time" name="until" required value="'+esc(goals.until)+'"></label>'+
- '<button type="submit" class="btn primary">Save reminder schedule</button><button type="button" class="btn outline" id="lo25Notify">Allow browser notifications</button></form><p class="lo25-muted">Reminders work while LifeOS is open. Browser notifications require your permission and may not appear when the browser is closed. Goals and reminders are not medical hydration recommendations.</p></details><div id="lo25ReminderNotice" role="status"></div></section></section>';
+ '<button type="submit" class="btn primary">Save reminder schedule</button><button type="button" class="btn outline" data-lo25-cancel>Cancel changes</button><button type="button" class="btn outline" id="lo25Notify">Allow browser notifications</button></form><p class="lo25-muted">Reminders work while LifeOS is open. Browser notifications require your permission and may not appear when the browser is closed. Goals and reminders are not medical hydration recommendations.</p></details><div id="lo25ReminderNotice" role="status"></div></section></section>';
+ const revision=JSON.stringify(model.nutritionSettings||{});for(const form of root.querySelectorAll('#lo25GoalsForm,#lo25RemindersForm'))form.dataset.lo25Revision=revision;const draftStatus=document.createElement('p');draftStatus.id='lo25DraftStatus';draftStatus.className='lo25-muted';draftStatus.setAttribute('role','status');draftStatus.hidden=true;root.prepend(draftStatus);
  checkReminder();
 }
 function settingsSave(form,keys){const before=cleanSetting(api().get().nutritionSettings),next={...before};for(const key of keys){const value=form.elements.namedItem(key)?.value??'';next[key]=value===''?null:Number(value)}
  if(keys.includes('waterMl')&&next.waterMl!==null&&next.waterMl>10000){alert('Water goal must be 10,000 ml or less.');return}
  if(Object.values(next).some(x=>typeof x==='number'&&(!Number.isFinite(x)||x<0))){alert('Please enter valid non-negative goals.');return}
- if(!api().saveSettings(next)){alert('Goals were not saved.');return}show();
+ if(!api().saveSettings(next,form.dataset.lo25Revision)){alert(failure('Goals were not saved.'));return}delete form.dataset.lo25Dirty;form.dataset.lo25Revision=JSON.stringify(api().get().nutritionSettings||{});show();
 }
 function saveReminder(form){
  const current=cleanSetting(api().get().nutritionSettings),v=k=>form.elements.namedItem(k)?.value;
  const next={...current,reminder:form.elements.namedItem('reminder').checked,servingMl:Number(v('servingMl')),intervalHours:Number(v('intervalHours')),from:v('from'),until:v('until')};
  if(!Number.isFinite(next.servingMl)||next.servingMl<50||next.servingMl>1000||!Number.isInteger(next.intervalHours)||next.intervalHours<1||next.intervalHours>12||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(next.from)||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(next.until)||next.until<=next.from){alert('Check the reminder amount, interval and start/stop times.');return}
- if(!api().saveSettings(next)){alert('Reminder settings were not saved.');return}show();
+ if(!api().saveSettings(next,form.dataset.lo25Revision)){alert(failure('Reminder settings were not saved.'));return}delete form.dataset.lo25Dirty;form.dataset.lo25Revision=JSON.stringify(api().get().nutritionSettings||{});show();
 }
-function logWater(ml){const date=state.day||today();if(!api().saveWater({date,ml,time:new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})})){alert('Water was not saved.');return}show()}
+function logWater(ml,form=null){const date=state.day||today();if(!api().saveWater({date,ml,time:new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})})){alert(failure('Water was not saved.'));return}if(form)delete form.dataset.lo25Dirty;show()}
 function checkReminder(){
  const notice=$('lo25ReminderNotice'),prefs=cleanSetting(api()?.get().nutritionSettings);if(!notice||!prefs.reminder||document.hidden)return;
  const now=new Date(),minute=now.getHours()*60+now.getMinutes(),from=prefs.from.split(':').map(Number),until=prefs.until.split(':').map(Number);
@@ -106,16 +110,18 @@ function checkReminder(){
 function bind(){
  const root=$('lifeosNutritionDashboard');if(!root||state.initialized)return;state.initialized=true;
  root.addEventListener('click',e=>{
-  const b=e.target.closest('[data-lo25-day]');if(b){state.day=b.dataset.lo25Day;show();return}
+  const cancel=e.target.closest('[data-lo25-cancel]');if(cancel){const form=cancel.closest('form');if(!form)return;if(form.dataset.lo25Dirty==='1'&&!confirm('Discard the unsaved changes in this form? Saved records will remain.'))return;form.reset();delete form.dataset.lo25Dirty;show();return}
+  const b=e.target.closest('[data-lo25-day]');if(b){if(hasDraft(root)&&b.dataset.lo25Day!==(state.day||today())){draftWarning(root);return}state.day=b.dataset.lo25Day;show();return}
   const w=e.target.closest('[data-lo25-water]');if(w){logWater(Number(w.dataset.lo25Water));return}
-  const del=e.target.closest('[data-lo25-remove]');if(del){if(!confirm('Delete this water entry?'))return;if(api().removeWater(del.dataset.lo25Remove))show();else alert('Could not delete water entry.');return}
+  const del=e.target.closest('[data-lo25-remove]');if(del){const matches=(api()?.get()?.waterIntake||[]).filter(row=>row?.id!=null&&String(row.id)===del.dataset.lo25Remove);if(matches.length!==1){alert('This water entry needs review. No record was removed.');return}const expected=JSON.stringify(matches[0]),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;if(!confirm('Delete this water entry?'))return;if(document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section){alert('The view changed. No record was removed.');return}if(api().removeWater(del.dataset.lo25Remove,expected))show();else alert(failure('Could not delete water entry.'));return}
   if(e.target.closest('#lo25Notify')){if(!('Notification' in window)){alert('Notifications are not supported in this browser. In-app reminders still work while LifeOS is open.');return}Notification.requestPermission().then(p=>alert(p==='granted'?'Notifications allowed while LifeOS is open.':'Notifications not enabled. In-app reminders remain available.'))}
  });
- root.addEventListener('change',e=>{if(e.target.id==='lo25Date'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){state.day=e.target.value;show()}});
+ const trackDraft=e=>{const form=e.target.closest('form');if(form&&['lo25GoalsForm','lo25RemindersForm','lo25WaterForm'].includes(form.id))form.dataset.lo25Dirty='1'};root.addEventListener('input',trackDraft);
+ root.addEventListener('change',e=>{trackDraft(e);if(e.target.id==='lo25Date'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){if(hasDraft(root)&&e.target.value!==(state.day||today())){e.target.value=state.day||today();draftWarning(root);return}state.day=e.target.value;show()}});
  root.addEventListener('submit',e=>{
   if(e.target.id==='lo25GoalsForm'){e.preventDefault();settingsSave(e.target,['calories','protein','carbs','fat','meals','waterMl'])}
   if(e.target.id==='lo25RemindersForm'){e.preventDefault();saveReminder(e.target)}
-  if(e.target.id==='lo25WaterForm'){e.preventDefault();logWater(Number(e.target.elements.namedItem('ml').value))}
+  if(e.target.id==='lo25WaterForm'){e.preventDefault();logWater(Number(e.target.elements.namedItem('ml').value),e.target)}
  });
  show();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()});

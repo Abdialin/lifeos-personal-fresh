@@ -3,6 +3,7 @@
 'use strict';
 const byId=id=>document.getElementById(id);
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const example=value=>!!(value?.seedBatch||value?.assumed||value?.isExample||value?.developmentExample)||value?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(value?.source);
 const short=value=>Number(value.toFixed(1)).toLocaleString(undefined,{maximumFractionDigits:1});
 const todayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 let selectedRoutineDay=todayKey(new Date());
@@ -66,7 +67,7 @@ function renderLife(ws){
  const focusedDay=target.contains(active)?active.closest('[data-lo-routine-day]')?.dataset.loRoutineDay:null;
  const {sevenStart,sevenEnd}=ranges(),savedLogs=ws.personalLogs,api=window.LifeOSPersonalActivities;
  let routineNeedsReview=true;try{if(typeof api?.logsNeedReview==='function')routineNeedsReview=api.logsNeedReview(savedLogs,api.validDate)!==false}catch(_){}
- const logs=(Array.isArray(savedLogs)?savedLogs:[]).filter(x=>x&&typeof x.date==='string'&&x.date>=sevenStart&&x.date<=sevenEnd);
+ const logs=(Array.isArray(savedLogs)?savedLogs:[]).filter(x=>x&&!example(x)&&typeof x.date==='string'&&x.date>=sevenStart&&x.date<=sevenEnd);
  const counts=new Map();for(const log of logs)counts.set(String(log.category||'Other'),(counts.get(String(log.category||'Other'))||0)+1);
  const top=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,7),max=Math.max(1,...top.map(x=>x[1]));
  const bar=top.map(([name,count])=>'<div class="lo-life-row"><span>'+escapeHtml(name)+'</span><div class="lo-life-track"><i style="width:'+(count/max*100).toFixed(1)+'%"></i></div><strong>'+count+'</strong></div>').join('');
@@ -75,7 +76,7 @@ function renderLife(ws){
  const avg=arr=>arr.length?short(arr.reduce((sum,x)=>sum+x.minutes,0)/arr.length/60)+' h':'—';
  const uniqueDays=new Set(logs.map(x=>x.date)).size;
  const sleepLabel='Measured sleep average';
- const recent=items=>(items||[]).filter(x=>x&&x.date>=sevenStart&&x.date<=sevenEnd);
+ const recent=items=>(items||[]).filter(x=>x&&!example(x)&&x.date>=sevenStart&&x.date<=sevenEnd);
  const cards=[['fitness','Fitness & body',recent(ws.workouts).length,'Workout records'],['nutrition','Nutrition & meals',recent(ws.meals).length,'Meal records'],['routines','Routines & habits',routineNeedsReview?'Review':logs.length,'Routine records'],['friends','Friends & challenges','↗','Manage challenges']];
  const overviewCards='<div class="lo-kpi-row lo-kpi-actions" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+cards.map(([key,label,count,unit])=>'<button type="button" data-lo-life-jump="'+key+'"><span>'+label+'</span><strong>'+count+'</strong><small>'+unit+'</small></button>').join('')+'</div>';
  const today=new Date(),daily=[];

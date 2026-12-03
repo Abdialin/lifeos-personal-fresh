@@ -41,13 +41,14 @@ function mount(){
  }
  function render(){
   if(remote===null)return;preview.hidden=false;preview.replaceChildren();
-  const local=cloudSubset(hub.snapshot(root.localStorage));
+  let baseline;try{baseline=hub.rawSnapshot(root.localStorage)}catch(_){status.textContent='Local settings cannot be read. Nothing was transferred.';return}
+  const local=cloudSubset(hub.snapshot(root.localStorage)),planCheck=hub.exercisePlanTransferState(root.localStorage);
   for(const name of ALLOWED){
    const exists=Object.prototype.hasOwnProperty.call(remote,name);
    const there=exists?remote[name]:null;
    const here=Object.prototype.hasOwnProperty.call(local,name)?local[name]:null;
    const diff=JSON.stringify(here)!==JSON.stringify(there);
-   const row=document.createElement('p');row.textContent=(name==='durations'?'Duration profiles':name==='exercisePlans'?'Exercise plan templates':'Workout favorites')+': '+(diff?'different':'matches')+' · cloud '+(exists?'has settings':'empty')+' · this device '+(here===null?'empty':'has settings');preview.append(row);
+   const row=document.createElement('p');row.textContent=(name==='durations'?'Duration profiles':name==='exercisePlans'?'Exercise plan templates':'Workout favorites')+': '+(name==='exercisePlans'&&!planCheck.ok?'local data needs review':(diff?'different':'matches'))+' · cloud '+(exists?'has settings':'empty')+' · this device '+(here===null?'empty':'has settings');preview.append(row);
   }
   const receive=document.createElement('div');receive.innerHTML='<strong>Restore selected cloud groups on this device</strong>';preview.append(receive);
   const send=document.createElement('div');send.innerHTML='<strong>Upload selected local groups to cloud</strong>';preview.append(send);
@@ -67,7 +68,7 @@ function mount(){
    if(!root.confirm('Replace selected local settings with reviewed cloud values? This does not affect activity records.'))return;
    const group=Object.fromEntries(selected.map(n=>[n,remote[n]]));
    const proposed=hub.parseImport(JSON.stringify({format:hub.FORMAT,version:hub.VERSION,scope:'local-preferences-only',preferences:group}));
-   const result=hub.applySelected(root.localStorage,proposed,selected);
+   const result=hub.applySelected(root.localStorage,proposed,selected,baseline);
    status.textContent=result.ok?'Selected preferences restored locally. Reload to refresh existing editors.':result.reason;
    if(result.ok)render();
   });
@@ -76,6 +77,9 @@ function mount(){
    const selected=[...send.querySelectorAll('input:checked')].map(x=>x.value);
    if(!selected.length)return status.textContent='Select local groups to upload.';
    if(!root.confirm('Upload selected local preferences to this private cloud workspace? Other cloud preference groups remain unchanged.'))return;
+   let current;try{current=hub.rawSnapshot(root.localStorage)}catch(_){return status.textContent='Local settings cannot be read. Nothing was uploaded.'}
+   if(selected.some(name=>current[name]!==baseline[name]))return status.textContent='Local settings changed since comparison. Compare again; nothing was uploaded.';
+   if(selected.includes('exercisePlans')){const check=hub.exercisePlanTransferState(root.localStorage);if(!check.ok)return status.textContent=check.reason}
    const updated=mergeRemote(remote,cloudSubset(hub.snapshot(root.localStorage)),selected);
    try{const result=await request('PUT',{revision,preferences:updated});revision=result.revision;remote=updated;render();status.textContent='Cloud preferences saved at revision '+revision+'.'}catch(e){clear();status.textContent=String(e.message||e)+' No local records were changed.'}
   });
@@ -83,6 +87,6 @@ function mount(){
  el('lo89-load').addEventListener('click',load);
  const tok=document.getElementById('syncToken');tok?.addEventListener('input',()=>{clear();status.textContent='Sync token changed. Compare again before transferring preferences.'});
 }
-if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
+if(typeof document!=='undefined'){root.addEventListener('lifeos-v88-preferences-ready',mount);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
 return {ENDPOINT,ALLOWED,cloudSubset,mergeRemote};
 });

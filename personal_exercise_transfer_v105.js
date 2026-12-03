@@ -7,9 +7,10 @@
 const FORMAT='lifeos.exercise-progress.v105',VERSION=1,MAX=500,FILE_MAX=150000;
 const KEY='lifeos.personal.exercise-progress.v100';
 function eligible(workouts){
- const map=new Map();
- for(const w of Array.isArray(workouts)?workouts:[]){
-  if(!w||!w.id||typeof w.date!=='string'||w.seedBatch||['assumed-demo','development-starter','imported-example'].includes(w.source))continue;
+ const map=new Map(),rows=Array.isArray(workouts)?workouts:[],counts=new Map();
+ for(const w of rows)if(w?.id!=null)counts.set(String(w.id),(counts.get(String(w.id))||0)+1);
+ for(const w of rows){
+  if(!w||!((typeof w.id==='string'&&w.id.trim()&&w.id===w.id.trim())||(typeof w.id==='number'&&Number.isFinite(w.id)&&w.id!==0))||counts.get(String(w.id))!==1||typeof w.date!=='string'||w.seedBatch||w.assumed||w.isExample||w.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(w.source))continue;
   map.set(String(w.id),w.date);
  }
  return map;
@@ -44,18 +45,16 @@ function applySelected(store,review,selected,workouts,progress=root.LifeOSExerci
  if(!review?.ok||!Array.isArray(selected)||!selected.length||new Set(selected).size!==selected.length)return {ok:false,reason:'Choose valid unique exercise details.'};
  const chosen=review.entries.filter(x=>selected.includes(x.id));
  if(chosen.length!==selected.length)return {ok:false,reason:'One or more selected records are no longer eligible.'};
- let existing;try{existing=progress?.read?.(store)||[]}catch{return {ok:false,reason:'Existing exercise details cannot be read.'}}
+ if(root.lifeosExerciseProgressSaveUnverified)return {ok:false,uncertain:true,reason:'The previous exercise-detail save could not be verified. Preserve a recovery backup and review the saved records.'};
+ let state;try{state=progress?.inspect?.(store)}catch(_){}if(!state?.ok)return {ok:false,reason:state?.reason||'Existing exercise details need review. No records were changed.'};
+ if(Object.prototype.hasOwnProperty.call(review,'existingRaw')&&review.existingRaw!==state.raw)return {ok:false,reason:'Existing exercise details changed. Review the transfer again.'};
+ const existing=state.records;
  const links=eligible(workouts),ids=new Set(existing.map(x=>x.id));
  if(existing.length+chosen.length>MAX||chosen.some(x=>ids.has(x.id)||links.get(x.workoutId)!==x.date||!validateEntry(x,progress)))return {ok:false,reason:'Some workout links or existing entries changed. Review again.'};
- const prior=store.getItem(KEY);
- try{
-  store.setItem(KEY,JSON.stringify([...existing,...chosen]));
-  const verified=progress.read(store);
-  if(verified.length!==existing.length+chosen.length||chosen.some(x=>!verified.some(v=>v.id===x.id)))throw Error('Readback failed');
- }catch(e){
-  try{if(prior==null)store.removeItem(KEY);else store.setItem(KEY,prior)}catch(_){}
-  return {ok:false,reason:'Transfer could not be verified; previous local data restored where possible.'};
- }
+ let candidate,prior;try{candidate=JSON.stringify([...existing,...chosen]);prior=store.getItem(KEY)}catch(_){return {ok:false,reason:'Existing exercise details cannot be read. No records were changed.'}}
+ if(prior!==state.raw||!progress.inspect({getItem:()=>candidate}).ok)return {ok:false,reason:'Existing exercise details changed or need review. No records were changed.'};
+ try{store.setItem(KEY,candidate)}catch(_){let after;try{after=store.getItem(KEY)}catch(_){after=undefined}if(after===prior)return {ok:false,reason:'Transfer was not saved. Existing details were retained.'};root.lifeosExerciseProgressSaveUnverified=true;return {ok:false,uncertain:true,reason:'Transfer could not be verified. Preserve a recovery backup and review the saved records.'}}
+ let after;try{after=store.getItem(KEY)}catch(_){after=undefined}if(after!==candidate){root.lifeosExerciseProgressSaveUnverified=true;return {ok:false,uncertain:true,reason:'Transfer could not be verified. Preserve a recovery backup and review the saved records.'}}
  return {ok:true,imported:chosen.length};
 }
 function mount(){
@@ -67,7 +66,9 @@ function mount(){
  const workouts=()=>root.lifeosReadOnlyWorkspace?.()?.workouts||[];
  let proposal=null;
  $('lo105-export').onclick=()=>{
-  const data=exportData(progress?.read?.(store)||[]);
+  const state=progress?.inspect?.(store);if(!state?.ok)return status.textContent=state?.reason||'Saved exercise details need review.';
+  if(state.records.some(row=>!validateEntry(row,progress)))return status.textContent='Some saved details cannot be represented by this transfer. Use a recovery backup to preserve the original bytes.';
+  const data=exportData(state.records);
   if(!data.entries.length){status.textContent='No confirmed exercise details to export.';return}
   if(!root.confirm('Export '+data.entries.length+' self-reported exercise details? The file may contain sensitive fitness information.'))return;
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
@@ -79,7 +80,8 @@ function mount(){
   const file=e.target.files?.[0];if(!file)return;
   if(file.size>FILE_MAX)return status.textContent='File exceeds 150 KB.';
   let text;try{text=await file.text()}catch{return status.textContent='File cannot be read.'}
-  proposal=inspect(text,workouts(),progress?.read?.(store)||[],progress);
+  const state=progress?.inspect?.(store);if(!state?.ok)return status.textContent=state?.reason||'Saved exercise details need review.';
+  proposal=inspect(text,workouts(),state.records,progress);if(proposal.ok)proposal.existingRaw=state.raw;
   if(!proposal.ok)return status.textContent=proposal.reason;
   const intro=document.createElement('p');intro.textContent=proposal.total+' supplied · '+proposal.entries.length+' eligible · '+proposal.unmatched.length+' without matching workouts · '+proposal.duplicates.length+' duplicates · '+proposal.invalid.length+' invalid. Nothing has been saved.';reviewPanel.append(intro);
   for(const row of proposal.entries){

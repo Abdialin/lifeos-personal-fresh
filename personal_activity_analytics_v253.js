@@ -218,8 +218,11 @@ function mount(){
   const target=String(e.detail?.id||'');
   if(!catalog.some(x=>x.id===target))return;
   select.value=target;render();
-  const navigate=doc.querySelector('#lifeosNavigation button[data-view="life"]');navigate?.click();
-  root.setTimeout?.(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),110);
+  const navigate=doc.querySelector('#lifeosNavigation button[data-view="life"]');if(!navigate)return;navigate.click();
+  // The My Life hub now opens first. Explicitly enter its preserved detailed
+  // overview so the requested category is visible instead of behind the hub.
+  root.LifeOSLifeNavigationV76?.choose?.('overview');
+  root.setTimeout?.(()=>{if(doc.body.dataset.lifeosView==='life'&&doc.body.dataset.mlv1Pane==='legacy')box.scrollIntoView({behavior:'smooth',block:'start'})},110);
  });
  select.addEventListener('change',render);period.addEventListener('change',render);
  root.addEventListener?.('lifeos-v77-tracking-changed',render);

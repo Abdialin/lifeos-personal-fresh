@@ -264,6 +264,9 @@ const goalIdentityState=w=>{
 };
 const rows=w=>{const identityIssue=!goalIdentityState(w).ok;return (w.goals||[]).map(g=>({g,t:targetValue(g.target),cur:periodEvidence(g,w,0),prev:periodEvidence(g,w,-1),old:periodEvidence(g,w,-2),identityIssue}))};
 window.LifeOSGoalEvidenceV175=Object.freeze({measure,measurePeriod,periodRange,rows,sample,unit,periodWord,monday,sessionParts,activeMinutes,activeDays,goalState,goalIdentityState,assessGoal:paceFor});
+// Earlier read-only reports may have rendered before this deferred calculator.
+// Refresh them when it becomes available without inventing provisional totals.
+if(typeof window.dispatchEvent==='function'&&typeof window.Event==='function')window.dispatchEvent(new window.Event('lifeos-goal-evidence-ready'));
 let root,legacy,tab='overview',expanded='',selected='',weeks=4,goalViewEpoch=0,themeParent=null,themeNext=null,goalDetailId='',goalDetailTab='progress',showImprovePeriods=false,historyFilter='all',improveDailyGoal='',historyChartMode='recorded',historyChartDetails=false,historyDailyOpen=false;
 const openGoalEvidence=new Set(),goalEvidenceLimits=new Map(),openHistoryMonths=new Set();
 const currentGoalStatus=()=>E(root?.classList.contains('gv-detail-open')?'gv-detail-status':'gv-lifecycle-status');

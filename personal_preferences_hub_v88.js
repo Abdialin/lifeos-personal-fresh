@@ -26,7 +26,16 @@ function snapshot(store){
  }
  return out;
 }
+function exercisePlanTransferState(store){
+ let raw;try{raw=store.getItem('lifeos.personal.exercise-plans.v95')}catch(_){return {ok:false,reason:'Exercise plan storage is unavailable. Keep the original device data.'}}
+ if(raw===null)return {ok:true};const inspect=root.LifeOSExercisePlansV95?.inspect;if(typeof inspect!=='function')return {ok:false,reason:'Exercise plan verification is unavailable. Keep the original device data.'};
+ const state=inspect(store);if(!state.ok)return {ok:false,reason:'Saved exercise plans need review. Export a recovery bundle and keep the original device data.'};
+ if(canonical(sanitize('exercisePlans',state.plans))!==canonical(state.plans))return {ok:false,reason:'Saved exercise plans contain details this preferences transfer cannot preserve. Export a recovery bundle and keep the original device data.'};
+ return {ok:true};
+}
+function rawSnapshot(store){return Object.fromEntries(DEFINITIONS.map(d=>[d.name,store.getItem(d.key)]))}
 function packageExport(store,at=new Date().toISOString()){
+ const check=exercisePlanTransferState(store);if(!check.ok)throw Error(check.reason);
  return {format:FORMAT,version:VERSION,createdAt:at,scope:'local-preferences-only',preferences:snapshot(store)};
 }
 function canonical(value){
@@ -58,10 +67,12 @@ function diff(current,imported){
   return {name:d.name,label:d.label,existing:before!==null,changed:canonical(before)!==canonical(after)};
  });
 }
-function applySelected(store,proposal,names){
+function applySelected(store,proposal,names,expectedRaw){
  if(!proposal?.ok||!Array.isArray(names)||!names.length)return {ok:false,reason:'No approved preference groups were selected.'};
  const items=DEFINITIONS.filter(d=>names.includes(d.name)&&Object.prototype.hasOwnProperty.call(proposal.preferences,d.name));
  if(items.length!==names.length)return {ok:false,reason:'Unknown settings group.'};
+ if(names.includes('exercisePlans')){const check=exercisePlanTransferState(store);if(!check.ok)return check}
+ if(expectedRaw){try{if(items.some(d=>!Object.prototype.hasOwnProperty.call(expectedRaw,d.name)||store.getItem(d.key)!==expectedRaw[d.name]))return {ok:false,reason:'Settings changed since review. Nothing was imported; review them again.'}}catch(_){return {ok:false,reason:'Settings cannot be read. Nothing was imported.'}}}
  // Prepare and record originals before writing; rollback on any storage failure.
  const originals=new Map(),writes=[];
  try{
@@ -116,18 +127,19 @@ function mount(){
  el('lo88-jump-nutrition').onclick=()=>jump('lo83-nutrition','life','nutrition');
  el('lo88-jump-habits').onclick=()=>jump('lo32HabitHub','life','habits');
  el('lo88-export').onclick=()=>{
-  const data=JSON.stringify(packageExport(root.localStorage),null,2);
+  let data;try{data=JSON.stringify(packageExport(root.localStorage),null,2)}catch(error){message.textContent=String(error?.message||'Preferences export needs review.');return}
   const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob);
   const link=document.createElement('a');link.href=url;link.download='lifeos-personal-preferences-v88.json';document.body.append(link);link.click();link.remove();root.setTimeout(()=>URL.revokeObjectURL(url),5000);
   message.textContent='Preferences backup prepared. Keep it private; it contains workout favorites and notification choices, but no activity history.';
  };
- let pending=null;
+ let pending=null,pendingRaw=null;
  el('lo88-file').addEventListener('change',async e=>{
-  pending=null;review.hidden=true;review.replaceChildren();
+  pending=null;pendingRaw=null;review.hidden=true;review.replaceChildren();
   const file=e.target.files?.[0];if(!file)return;
   if(file.size>150000)return message.textContent='File is too large for a preferences backup.';
   let raw;try{raw=await file.text()}catch{return message.textContent='Cannot read the selected file.'}
   pending=parseImport(raw);if(!pending.ok)return message.textContent=pending.reason;
+  try{pendingRaw=rawSnapshot(root.localStorage)}catch(_){pending=null;return message.textContent='Settings cannot be read. Nothing was imported.'}
   const proposed=diff(snapshot(root.localStorage),pending.preferences);
   const intro=document.createElement('p');intro.textContent='Review groups below. Checked groups will overwrite only their corresponding preferences on this browser; no historical records will be changed.';review.append(intro);
   for(const row of proposed){
@@ -139,15 +151,15 @@ function mount(){
    const selected=[...review.querySelectorAll('input:checked')].map(x=>x.value);
    if(!selected.length)return message.textContent='Select at least one group.';
    if(!root.confirm('Replace selected preferences on this browser? Your tracked activity history will not be imported or changed.'))return;
-   const result=applySelected(root.localStorage,pending,selected);
+   const result=applySelected(root.localStorage,pending,selected,pendingRaw);
    message.textContent=result.ok?'Selected preferences saved. Reload LifeOS to make every existing module use the imported preferences.':result.reason;
-   if(result.ok){pending=null;review.hidden=true;review.replaceChildren();el('lo88-file').value='';render()}
+   if(result.ok){pending=null;pendingRaw=null;review.hidden=true;review.replaceChildren();el('lo88-file').value='';render()}
   });
   review.hidden=false;message.textContent='Nothing has been imported. Review and explicitly select groups to apply.';
  });
  root.addEventListener('focus',render);
- root.addEventListener('storage',render);render();
+ root.addEventListener('storage',render);render();root.dispatchEvent(new Event('lifeos-v88-preferences-ready'));
 }
-if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
-return {FORMAT,VERSION,DEFINITIONS,sanitize,snapshot,packageExport,parseImport,diff,applySelected};
+if(typeof document!=='undefined'){root.addEventListener('lifeos-v14-settings-ready',mount);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
+return {FORMAT,VERSION,DEFINITIONS,sanitize,snapshot,rawSnapshot,exercisePlanTransferState,packageExport,parseImport,diff,applySelected};
 });
