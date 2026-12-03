@@ -41,3 +41,5 @@ html[data-lifeos-theme="light"] #ilv1-app .ih-chart .ih-grid line{stroke:#bdd3ce
 html[data-lifeos-theme="light"] #ilv1-app .ih-custom input{background:#fff;color:#153448;border-color:#a7c8c0;color-scheme:light}html[data-lifeos-theme="light"] #ilv1-app :is(.ih-custom label){color:#365b69}html[data-lifeos-theme="light"] #ilv1-app :is(.ih-custom>button,.ih-more){background:#fff;color:#075c4d;border-color:#77aaa0}
 
 html[data-lifeos-theme="light"] #ilv1-app .ih-date-nav button{background:#f6faf9;color:#153448}
+
+#ilv1-app .ih-summary .ih-metric-value{display:flex;align-items:center;gap:5px}#ilv1-app .ih-metric-value svg{width:17px;height:17px;flex:0 0 17px;color:#7aecc2}html[data-lifeos-theme="light"] #ilv1-app .ih-metric-value svg{color:#08715d}

@@ -4,19 +4,19 @@ The supplied [History and Day details screens](../../design/release-v1/05_Insigh
 
 | Gate | Status | Required evidence |
 | --- | --- | --- |
-| Visual implementation | Partial | Weekly / Monthly / Custom history, compact recorded-day / highest-day / average cards, trend and expandable periods; a compact day-details screen. Compare populated and empty mobile captures in both themes to the supplied reference. |
-| Functional completeness | Partial | Use saved activity intervals and shared classification; support period controls, valid custom dates, weekly / monthly trends, period and day drill-down, day navigation and individual record actions. Missing records remain unknown. |
+| Visual implementation | Passed locally on WIP | [History](../../design/insights/current/v1-history-final-wip-20261203/history-comparison.png) and [day details](../../design/insights/current/v1-history-final-wip-20261203/day-comparison.png) were compared in both themes against the illustrative reference, including compact metric icons and an optional existing timer row. [Empty](../../design/insights/current/v1-history-final-wip-20261203/empty-dark.png) and [busy](../../design/insights/current/v1-history-final-wip-20261203/busy-dark.png) synthetic states were also checked. The chart leaves unknown periods blank and lists only periods with records; the reference uses example zero values. This does not establish hosted, native or user acceptance. |
+| Functional completeness | Passed locally on WIP | Weekly / monthly / custom periods, transparent recorded-week averages including partial weeks, recorded / unique / overlap day details, date navigation, safe record inspection, unknown empty states and progressive disclosure passed synthetic tests. Future custom dates are explicitly excluded. Existing Live and Track History routes remain accessible. The implementation is still isolated WIP. |
 | Integration and browser verification | Partial | Verify raw recorded / unique / overlap math, explicit average denominator, overnight and paused sessions, local DST boundaries, empty / high-volume and ambiguous identities, preservation, navigation and reduced viewports; run affected local / GitHub and isolated hosted checks. |
 | Native Android | Not started | Actual device safe areas, touch, keyboard and gestures require device verification. |
 | User acceptance | Not started | Separate focused review after safe deployment. |
 
 ## Coherent implementation batch
 
-- [ ] Build a pure read-only history model using the existing Insights and unified interval engines, local-day boundaries and original activity identities.
-- [ ] Distinguish recorded, unique and overlapping time; label the weekly average denominator as weeks with records, not a behavioral estimate for unlogged time.
-- [ ] Implement Weekly / Monthly / Custom selection, evidence-aware trend and expandable periods; show unknown for periods with no qualifying records.
-- [ ] Implement day details, previous / next dates and safe individual-record inspection without creating or changing records.
-- [ ] Capture both-theme synthetic mobile states, compare to the approved references and correct material discrepancies.
+- [x] Build a pure read-only history model using the existing Insights and unified interval engines, local-day boundaries and original activity identities.
+- [x] Distinguish recorded, unique and overlapping time; label the weekly average denominator as weeks with records, not a behavioral estimate for unlogged time.
+- [x] Implement Weekly / Monthly / Custom selection, evidence-aware trend and expandable periods; show unknown for periods with no qualifying records.
+- [x] Implement day details, previous / next dates and safe individual-record inspection without creating or changing records.
+- [x] Capture both-theme synthetic mobile states, compare to the approved references and correct material discrepancies.
 - [ ] Verify affected regressions and preserve the WIP; return immediately to prior Live CI results.
 
 ## WIP model — 3 December
@@ -34,3 +34,7 @@ The first browser timeout came from deferred script order: the Live shell initia
 ## WIP empty chart correction — 3 December, 11:18 UTC
 
 Review of the empty-state capture exposed an arbitrary “under one second” chart scale when no records existed. The empty chart now states that no qualifying records are available and does not draw a synthetic scale; the both-theme UI regression passed. Updated [dark](../../design/insights/current/v1-history-empty-corrected-20261203/empty-dark.png) / [light](../../design/insights/current/v1-history-empty-corrected-20261203/empty-light.png) captures replace the prior empty-state assessment without deleting its historical evidence. Custom end dates beyond today are explicitly disclosed as excluded. No new gate is claimed.
+
+## WIP local assessment — 3 December, 11:30 UTC
+
+The completed local batch preserves the reference's History / day-details structure, with an explicit weeks-with-records denominator, unlogged-time wording and a separate active-timer row. Busy days show ten activities at a time and retain the full recorded total; [320 × 480 dark](../../design/insights/current/v1-history-final-wip-20261203/busy-dark.png) / [light](../../design/insights/current/v1-history-final-wip-20261203/busy-light.png) tests expand all 26 records. The broader Live / legacy Insights / Today and Track timer / six-section regressions passed on this worktree. A fresh authenticated disposable-server rehearsal of the exact current assets passed both themes, period selection, day details, asset delivery, reload and unchanged browser / server records with non-GET API writes blocked. [Verifier](../../../scripts/verify_synthetic_insights_history_hosted.cjs). This is a local WIP assessment only: the prior Live CI must finish, then History requires integration, its own CI and hosted verification. Native Android and user acceptance remain open.
