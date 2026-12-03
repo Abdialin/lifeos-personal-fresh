@@ -1,5 +1,7 @@
 # Development status
 
+At 17:32 UTC on 3 December, `3841f2b` integrated locally tested exercise-plan / preference-transfer safeguards and raw plan bytes in recovery exports. Automatic restoration of the raw plan bytes is not implemented. Fresh CI and a revised synthetic rehearsal remain open; Hub Functional passes locally again and Browser is Partial. **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 17:18 UTC on 3 December, synthetic tests reproduced data loss in the older exercise-plan editor for unsupported, duplicate and newer-tab plans. A separate uncommitted safeguard passes initial synthetic and preference tests, but integration / CI / hosting remain open. Hub Functional returns to Partial and deployment is held; **61/75** development gates pass. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 17:08 UTC on 3 December, synthetic port `b26dc36` passed the updated authenticated health / category-handoff rehearsal; current Hub CI remains pending and the live service is unchanged. Separate Fitness WIP has a failing-before workout-edit test and no accepted Fitness gate. **62/75** development gates pass. [Evidence and next action](LIVE_PROGRESS.md).

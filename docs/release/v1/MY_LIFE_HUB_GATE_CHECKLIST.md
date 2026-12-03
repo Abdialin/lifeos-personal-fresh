@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Partial — safety blocker | The health-record identity / checkpoint fix passed locally, but synthetic tests found data loss in the linked legacy exercise-plan editor for unsupported, duplicate and newer-tab plans. A separate WIP safeguard must be integrated and verified. Custom Life Areas and dedicated modules remain separate incomplete rows. |
+| Functional completeness | Passed locally | Health identity / checkpoint and exercise-plan / preference-transfer safeguards passed synthetic tests on `3841f2b`. Unsupported data remains untouched; recovery exports include raw plan bytes for manual review only. Custom Life Areas and dedicated modules remain separate incomplete rows. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -49,3 +49,7 @@ The 16:05 local Functional assessment is superseded by a new synthetic reproduct
 ## Safety correction integrated — 3 December, 16:37 UTC
 
 Application `ee574c3` corrects the reproduced duplicate-ID deletion and stale measurement edit paths. The synthetic regression covers string / numeric ID collisions, empty IDs, explicit confirmation / cancellation, ordinary and stale changes, persistence, rejected / uncertain writes, existing activity preservation and both themes; prior records with ambiguous IDs are not altered or automatically repaired. My Life navigation, detailed routine recovery assertions, tracking recovery and six-section responsive checks passed locally. The earlier full / focused workflows failed at the old direct My Life detail route; corrected tests retain all recovery assertions and also check the new Overview evidence warning. Five current workflows and hosted verification remain pending; the live synthetic service has not received this change.
+
+## Exercise-plan safety integrated — 3 December, 17:32 UTC
+
+The previously reproduced unsupported, duplicate-ID and newer-tab overwrite cases now fail closed on `3841f2b`. Synthetic tests also verify ordinary changes, unknown-field preservation, failed / uncertain saves, cancellation, raw recovery export, preference import / upload review and reload. Existing preference, exercise-transfer, legacy-mirror and reviewed-recovery tests passed locally. Recovery export contains raw plan bytes for manual review; no automatic restoration or atomic protection against uncooperative simultaneous tabs is claimed. CI and hosted verification remain open.

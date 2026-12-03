@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## Exercise-plan local data can be lost on save or delete — reproduced, fix in progress
+## Exercise-plan local data can be lost on save or delete — fixed locally, CI / hosting pending
 
-Synthetic tests reproduced three preexisting cases in `personal_exercise_plans_v95.js`: an unsupported plan disappears when adding another, two plans with the same ID disappear on one delete, and a newer tab’s plan is overwritten on a stale save. A local WIP safeguard passes these scenarios, but is not integrated or deployed. Preserve original device storage and backups; avoid this editor for irreplaceable plans until the correction is verified.
+Synthetic tests reproduced three preexisting cases in `personal_exercise_plans_v95.js`: an unsupported plan disappears when adding another, two plans with the same ID disappear on one delete, and a newer tab’s plan is overwritten on a stale save. Application `3841f2b` passes synthetic safeguards locally; current CI and hosting remain pending. Raw exercise-plan bytes are included in recovery exports for review, but automatic restoration is not implemented and simultaneous uncooperative-tab writes are not proven atomic. Preserve original device storage and backups; avoid this editor for irreplaceable plans until the correction is verified.
 
 ## Insights category handoff hidden by My Life hub — corrected locally, CI / hosting pending
 
