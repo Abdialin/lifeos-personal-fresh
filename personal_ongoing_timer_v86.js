@@ -74,8 +74,9 @@ function mount(){
  function placeTimer(){
   const mobile=root.matchMedia('(max-width:750px)').matches,view=document.body.dataset.lifeosView,track=document.getElementById('loTrackConceptA');
   const tabs=mobile&&view==='tracking'&&['history','review'].includes(track?.dataset.caActiveTab)?track.querySelector('.ca-workspaces>.ca-tabs'):null;
-  const row=header&&mobile&&view==='dashboard',insights=mobile&&view==='analytics'?document.querySelector('#ilv1-app>.ilv-tabs'):null;
-  if(tabs){
+  const row=header&&mobile&&view==='dashboard',insights=mobile&&view==='analytics'?document.querySelector('#ilv1-app>.ilv-tabs'):null,myLife=mobile&&view==='life'?document.getElementById('mlv1-timer-slot'):null;
+  if(myLife){box.classList.remove('lo86-inline-visible');if(box.parentElement!==myLife)myLife.append(box)}
+  else if(tabs){
    // The Live tab may have hidden this duplicate clock. History and Review
    // have no inline replacement, so clear that state in the same transition.
    box.classList.remove('lo86-inline-visible');
