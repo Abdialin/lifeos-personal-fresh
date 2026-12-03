@@ -3338,9 +3338,9 @@ function recoveryBundle(){
   atomicCheckpointRaw:problem?raw:null,workspaceMirrorRaw:(problem||mirrorIssue)?localStorage.getItem(KEY):null,workspaceMirrorIssue:mirrorIssue,
   offlineJournalRaw:localStorage.getItem(OUTBOX_KEY),
   syncMetadataRaw:localStorage.getItem(SYNC_META_KEY),
-  localPreferencesRaw:{exercisePlans:localStorage.getItem('lifeos.personal.exercise-plans.v95'),exerciseProgress:localStorage.getItem('lifeos.personal.exercise-progress.v100')},
+  localPreferencesRaw:{exercisePlans:localStorage.getItem('lifeos.personal.exercise-plans.v95'),exerciseProgress:localStorage.getItem('lifeos.personal.exercise-progress.v100'),exerciseFavorites:localStorage.getItem('lifeos.personal.exercise-favorites.v1')},
   diagnostic:journalDiagnostic(),
-  warning:'Contains private activity and exercise data. Store securely. The bundle does not contain your server token. Raw exercise plans and exercise details are included for review; automatic restoration of these bytes is not supported.'};
+  warning:'Contains private activity and exercise data. Store securely. The bundle does not contain your server token. Raw exercise plans, exercise details and exercise favorites are included for review; automatic restoration of these bytes is not supported.'};
 }
 async function exportRecovery(){
  const output=$('journalDetails'),button=$('exportRecovery');
@@ -9548,4 +9548,4 @@ body.ap-today #todayAPlus.ap-light #apPage0 .ap-v1-life-area-group .ap-row svg{s
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header h2{font-size:16px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header-section{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}
 }
-</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=v1-fitness-progress-2"><script src="personal_my_life_hub_v1.js?v=v1-fitness-progress-2" defer></script></body></html>
+</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=v1-exercise-library-1"><script src="personal_exercise_library_v1.js?v=v1-exercise-library-1" defer></script><script src="personal_my_life_hub_v1.js?v=v1-exercise-library-1" defer></script></body></html>
