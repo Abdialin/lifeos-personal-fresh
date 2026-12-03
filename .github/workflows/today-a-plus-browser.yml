@@ -24,6 +24,9 @@ jobs:
       - run: node tests/my-life-exercise-transfer-browser.cjs
       - run: node tests/my-life-body-goal-safety.cjs
       - run: node tests/my-life-health-create-safety.cjs
+      - run: node tests/my-life-body-unsupported-edit.cjs
+      - run: node tests/body-measurement-recovery.cjs
+      - run: node tests/body-measurement-recovery-identities.cjs
       - run: node tests/my-life-nutrition-safety.cjs
       - run: node tests/my-life-nutrition-drafts.cjs
       - run: node tests/my-life-demo-seed-safety.cjs
