@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:51 UTC.
+- **Updated:** 2026-12-03 08:16 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`4f7ddb5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4f7ddb5f906e280760ecddffaa1e8768987b7fe7) adds a per-goal historical target trend and explicit completion dates; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`24a531e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/24a531eb5792eaf95ee8abd9d1fc4e38e83bf5b7) explicitly withholds unsupported aggregate goal history; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Complete evidence-backed adjustment / recovery actions for Goals Improve and assess the remaining History summary, while monitoring fresh workflows.
+- **Phase:** Correct an older two-week goal review's ambiguous-identity / missing-evidence handling before assessing the Goals Improve / History gates.
+
+## Latest checkpoint — 08:16 UTC, 3 December
+
+- Evidence-backed Goals recovery handoff was pushed as [`edd20c2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/edd20c214b01c33345dcedccc45ec00286e4a15c). Local both-theme tests passed stale / missing evidence, unverified commitments, review, cancellation, explicit approval, original-record preservation and reload; existing Plan recovery / recommendation, six-section and disposable authenticated-server regressions passed. [`24a531e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/24a531eb5792eaf95ee8abd9d1fc4e38e83bf5b7) explicitly marks unsupported aggregate History figures unavailable because goal start dates are not consistently recorded.
+- A follow-up clarifies that older goal rules may also be unknown and adds fully populated synthetic Improve captures; it passed targeted both-theme History / recovery tests and is uncommitted, preserved on [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-history-limits-20261203) at `2935d2dc8597eb1ebfc68989ec32e10c22b38e77`. Review of the older two-week goal review also found it can display definite comparisons for duplicate identities or missing evidence; this requires correction and regression before functional acceptance. **48/75** development gates remain passed on respective revisions.
+- `c6b1795` passed all five workflows. `24a531e` runtime / mobile / presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47063860449) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47063860450) remain running. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `e795433` and does not contain the later Goals changes. The earlier hosted startup timeout remains unexplained.
+- **Exact next action:** add a regression for duplicate identities, unknown logs, invalid targets and example goals in both two-week review surfaces; correct the underlying review calculation while preserving explicit approval and existing records. Then finish local / CI / hosted verification and assess Improve / History against its references. No user intervention, production data, APK or paid resources are required.
 
 ## Latest checkpoint — 07:51 UTC, 3 December
 
