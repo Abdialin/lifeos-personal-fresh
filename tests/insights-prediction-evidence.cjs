@@ -88,7 +88,7 @@ const serve = route => {
     assert.deepEqual(result.reportValid, { planned: 5 * 3600000, compared: 5 * 3600000, rows: 1 });
     assert(!result.sampleTypes.includes('Workday evidence'), 'Marked sample shifts do not establish behavioral patterns');
     assert.equal(result.sampleUnique, 3600000); assert.deepEqual(result.sampleActivities, ['Study'], 'Sample sessions do not enter the evidence digest');
-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#ilv1-app [data-ilv-tab="review"]').click();
+    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#ilv1-app [data-ilv-tab="review"]').click();await page.locator('#ilv1-app [data-ir-legacy]').click();
     const suggestion = page.locator('#lo186-recommendations .l186-card').filter({ hasText: 'Typical activity duration: Study' });
     await suggestion.waitFor({ state: 'visible' });
     assert((await suggestion.innerText()).includes('median of 4 completed sessions'));

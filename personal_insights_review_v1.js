@@ -8,22 +8,27 @@ function build(workspace,{now=Date.now(),live=root.LifeOSInsightsLiveV1,engine=r
   const today=live.localDay(now),start=live.localDay(now,-6),end=Math.max(now,today+1),period=live.report(workspace,{start,end,now,engine,classify}),recent=live.live(workspace,{now,engine,classify});
   if(!period?.available||!recent?.available||!Array.isArray(recent.days))return unavailable(period?.reason||recent?.reason||'Activity evidence needs review.');
   const days=recent.days.filter(day=>day.recordCount>0).length,distractions=period.records.filter(record=>record.category==='Distraction').sort((a,b)=>(b.intervals[0]?.start||0)-(a.intervals[0]?.start||0));
+  // Pattern engines compare two complete seven-day periods. Do not turn a
+  // missing / duplicate identity or unsupported state into a confident trend.
+  const longer=live.report(workspace,{start:live.localDay(now,-14),end,now,engine,classify});
+  if(!longer?.available)return unavailable(longer?.reason||'Activity evidence needs review.');
+  const patternIssue=longer.records.some(record=>!record.inspectable||!['finished','running','paused'].includes(record.status))?'Some activity identities or statuses need review before patterns can be calculated.':'';
   let patterns=null,predictions=null;
-  if(typeof digest?.getRecommendations==='function'){
+  if(!patternIssue&&typeof digest?.getRecommendations==='function'){
    const result=digest.getRecommendations(workspace,now);
    if(result&&['Limited','Moderate','High'].includes(result.confidence)&&Number.isInteger(result.sampleDays)&&result.sampleDays>=0&&result.sampleDays<=7&&Number.isInteger(result.previousDays)&&result.previousDays>=0&&result.previousDays<=7&&Array.isArray(result.evidence)){
     const valid=result.evidence.every(item=>item&&['baseline','trend','overlap','gap'].includes(item.kind)&&typeof item.title==='string'&&typeof item.detail==='string'&&typeof item.basis==='string'&&typeof item.suggestion==='string');
     if(valid)patterns={confidence:result.confidence,sampleDays:result.sampleDays,previousDays:result.previousDays,evidence:result.evidence.slice(0,3)};
    }
   }
-  if(typeof digest?.getPersonalized==='function'){
+  if(!patternIssue&&typeof digest?.getPersonalized==='function'){
    const result=digest.getPersonalized(workspace,now);
    if(result&&Array.isArray(result.suggestions)&&Array.isArray(result.predictions)){
     const valid=result.suggestions.every(item=>item&&typeof item.title==='string'&&typeof item.detail==='string'&&typeof item.why==='string'&&typeof item.action==='string');
     if(valid)predictions={suggestions:result.suggestions.slice(0,2),predictionCount:result.predictions.length};
    }
   }
-  return {available:true,start,end,recordedMs:period.recordedMs,uniqueMs:period.uniqueMs,overlapMs:period.overlapMs,recordCount:period.recordCount,excludedExamples:period.excludedExamples,daysWithRecords:days,distractions,patterns,predictions};
+  return {available:true,start,end,recordedMs:period.recordedMs,uniqueMs:period.uniqueMs,overlapMs:period.overlapMs,recordCount:period.recordCount,excludedExamples:period.excludedExamples,daysWithRecords:days,distractions,patterns,predictions,patternIssue};
  }catch(_){return unavailable('Review evidence needs review. Saved records are unchanged.')}
 }
 function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
@@ -37,8 +42,8 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
  const actionLabel=kind=>({track:'Open Track History',today:'Open Today Review',history:'Open Insights History',plan:'Open Plan',reliability:'View data reliability'})[target(kind)];
  const finding=(item,index,kind='pattern')=>'<details class="ir-finding" data-ir-key="'+H(kind+':'+index)+'"><summary data-ir-focus="'+H(kind+':'+index)+'"><span class="ir-icon">'+glyph(item.kind)+'</span><span><strong>'+H(item.title)+'</strong><small>'+H(item.detail)+'</small></span><b aria-hidden="true">›</b></summary><div class="ir-finding-detail"><p><b>Evidence:</b> '+H(item.basis||item.why)+'</p><p><b>Suggested next step:</b> '+H(item.suggestion||item.action)+'</p><button type="button" data-ir-go="'+H(target(item.kind))+'">'+H(actionLabel(item.kind))+'</button></div></details>';
  function insights(data){
-  const notes=data.patterns?data.patterns.evidence.map((item,i)=>finding(item,i)).join(''):'<p class="ir-empty">Pattern analysis is unavailable or still loading. Your records are unchanged.</p>';
-  return '<section class="ir-card"><div class="ir-card-head"><h3>Recent insights</h3>'+(data.patterns?'<span>'+H(data.patterns.confidence)+' evidence</span>':'')+'</div>'+notes+'</section><button type="button" class="ir-link" data-ir-reliability><span class="ir-icon">'+glyph('baseline')+'</span><span><strong>Data & reliability</strong><small>How insights are calculated</small></span><b aria-hidden="true">›</b></button><button type="button" class="ir-secondary" data-ir-legacy>Open existing reports</button>';
+  const notes=data.patterns?data.patterns.evidence.map((item,i)=>finding(item,i)).join(''):'<p class="ir-empty">'+H(data.patternIssue||'Pattern analysis is unavailable or still loading. Your records are unchanged.')+'</p>';
+  return '<section class="ir-card"><div class="ir-card-head"><h3>Recent insights</h3>'+(data.patterns?'<span>'+H(data.patterns.confidence)+' evidence</span>':'')+'</div>'+notes+'</section><button type="button" class="ir-link" data-ir-reliability><span class="ir-icon">'+glyph('baseline')+'</span><span><strong>Data & reliability</strong><small>How insights are calculated</small></span><b aria-hidden="true">›</b></button><button type="button" class="ir-secondary" data-ir-legacy>Open previous insights</button>';
  }
  function distractions(data){
   const rows=data.distractions.slice(0,limit).map(record=>{const at=record.intervals[0]?.start,status=record.status==='running'?'Running':record.status==='paused'?'Paused':record.status==='finished'?'Finished':'Status needs review',date=Number.isFinite(at)?new Date(at).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'Date unavailable';return '<div class="ir-record"><span class="ir-icon">'+glyph('distraction')+'</span><span><strong>'+H(record.name)+'</strong><small>'+H(date)+' · '+H(status)+'</small></span><b>'+H(duration(record.recordedMs))+'</b>'+(record.inspectable&&Number.isFinite(at)?'<button type="button" data-ir-record="'+H(record.id)+'" data-ir-at="'+at+'" data-ir-name="'+H(record.name)+'" data-ir-status="'+H(record.status)+'" aria-label="Review '+H(record.name)+'">›</button>':'<small>Identity needs review</small>')+'</div>'}).join('');
@@ -46,12 +51,12 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
   return '<section class="ir-card"><div class="ir-card-head"><h3>Recorded distractions</h3><span>Last 7 local days</span></div><div class="ir-stats"><div><strong>'+data.distractions.length+'</strong><small>Activities</small></div><div><strong>'+H(duration(total))+'</strong><small>Recorded time</small></div></div><p class="ir-note">Only activities explicitly classified as distractions are included. Unlogged time is unknown.</p>'+(rows?'<div class="ir-records">'+rows+'</div>':'<p class="ir-empty">No qualifying distraction records in this period.</p>')+(data.distractions.length>limit?'<button type="button" class="ir-secondary" data-ir-more>Show more activities ('+(data.distractions.length-limit)+' remaining)</button>':'')+'</section><button type="button" class="ir-secondary" data-ir-go="distraction-history">Open distraction history</button>';
  }
  function next(data){
-  if(!data.predictions)return '<section class="ir-card"><h3>Next steps</h3><p class="ir-empty">Personalized pattern evidence is unavailable or still loading.</p></section>';
+  if(!data.predictions)return '<section class="ir-card"><h3>Next steps</h3><p class="ir-empty">'+H(data.patternIssue||'Personalized pattern evidence is unavailable or still loading.')+'</p></section>';
   const rows=data.predictions.suggestions.map((item,i)=>finding(item,i,'suggestion')).join('');
   return '<section class="ir-card"><div class="ir-card-head"><h3>Next steps</h3><span>Suggestions only</span></div>'+(rows||'<p class="ir-empty">No suggestion is available from the current evidence.</p>')+'<p class="ir-note">Nothing is added to your schedule automatically.</p></section>';
  }
  function reliability(data){
-  const pattern=data.patterns,confidence=pattern?pattern.confidence:'Unavailable',detail=pattern?pattern.sampleDays+' of 7 recent complete days and '+pattern.previousDays+' of 7 earlier complete days have recorded activity.':'Pattern evidence is still loading or unavailable.';
+  const pattern=data.patterns,confidence=pattern?pattern.confidence:'Unavailable',detail=pattern?pattern.sampleDays+' of 7 recent complete days and '+pattern.previousDays+' of 7 earlier complete days have recorded activity.':(data.patternIssue||'Pattern evidence is still loading or unavailable.');
   return header('Data & reliability','How your insights are calculated.','review')+'<section class="ir-card"><div class="ir-card-head"><h3>Current evidence</h3><span>'+H(confidence)+'</span></div><p class="ir-note">'+H(detail)+'</p><div class="ir-reliability"><strong>'+data.daysWithRecords+' / 7</strong><span>local dates with activity records, including today</span></div><p class="ir-note">This describes available records, not whether all activity was tracked.</p></section><details class="ir-detail" data-ir-key="calculation"><summary data-ir-focus="calculation">How insights are calculated</summary><p>Recorded duration sums active segments. Unique time merges overlapping intervals; overlap is the additional recorded duration. Local calendar boundaries and pauses are respected. Unlogged time remains unknown.</p></details><details class="ir-detail" data-ir-key="prediction"><summary data-ir-focus="prediction">When predictions become available</summary><p>Comparisons require at least four recorded days in each of two seven-day periods. Activity duration patterns require at least four eligible completed sessions with the same name. These are estimates, not guarantees.</p></details><details class="ir-detail" data-ir-key="privacy"><summary data-ir-focus="privacy">Your data & privacy</summary><p>Review local storage, synchronization and backups in Settings. A browser save or export request alone does not establish a verified backup.</p><button type="button" data-ir-settings>Open data settings</button></details>';
  }
  function render(){

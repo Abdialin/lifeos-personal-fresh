@@ -55,7 +55,7 @@ function mount(){
  const announce=message=>{status.hidden=!message;status.textContent=message||''};
  let history=null,review=null;const historyView=()=>history||(history=root.LifeOSInsightsHistoryV1?.mount({content,read,announce,icon,duration,exit:()=>setMode('live')})||null);
  const openHistory=()=>{const view=historyView();if(!view){announce('Insights History is unavailable.');return}view.reset();setMode('history')};
- const openLegacy=()=>{setMode('legacy');const toggle=doc.getElementById('lo184-detail-toggle');if(toggle&&doc.body.dataset.lo184Advanced!=='yes')toggle.click();else if(!toggle)announce('Existing reports are still loading.')};
+ const openLegacy=(expand=false)=>{setMode('legacy');if(!expand)return;const toggle=doc.getElementById('lo184-detail-toggle');if(toggle&&doc.body.dataset.lo184Advanced!=='yes')toggle.click();else if(!toggle)announce('Existing reports are still loading.')};
  const reviewView=()=>review||(review=root.LifeOSInsightsReviewV1?.mount({content,read,announce,duration,exit:()=>setMode('live'),openHistory,openLegacy})||null);
  function paint(){
   if(doc.body.dataset.lifeosView!=='analytics')return;doc.body.dataset.ilv1Pane=mode;host.classList.toggle('ilv-detail-mode',mode==='live'&&screen!=='overview');host.querySelectorAll('[data-ilv-tab]').forEach(button=>{const active=button.dataset.ilvTab===mode||(mode==='legacy'&&button.dataset.ilvTab==='review');button.toggleAttribute('aria-current',active);if(active)button.setAttribute('aria-current','page')});
@@ -84,7 +84,7 @@ function mount(){
  host.addEventListener('click',event=>{const button=event.target.closest('button');if(!button)return;
   if(button.hasAttribute('data-ilv-theme')){const toggle=doc.querySelector('.lifeos-theme-toggle');if(toggle)toggle.click();else announce('Theme control is unavailable.');return}
   if(button.hasAttribute('data-ilv-settings')){button.closest('details').open=false;const control=doc.getElementById('lo14SettingsButton')||doc.querySelector('.lifeos-settings-action');if(control)control.click();else announce('Settings are unavailable.');return}
-  if(button.hasAttribute('data-ilv-reports')){button.closest('details').open=false;openLegacy();return}
+  if(button.hasAttribute('data-ilv-reports')){button.closest('details').open=false;openLegacy(true);return}
   if(button.dataset.ilvTab==='live'){setMode('live');return}if(button.dataset.ilvTab==='review'){const view=reviewView();if(!view){announce('Insights Review is unavailable.');return}view.reset();setMode('review');return}if(button.dataset.ilvTab==='history'){openHistory();return}
   if(button.hasAttribute('data-ilv-activities')){screen='categories';render();root.scrollTo?.({top:0,behavior:'instant'});content.querySelector('[data-ilv-back]')?.focus({preventScroll:true});return}if(button.hasAttribute('data-ilv-back')){screen=screen==='activity'?'category':screen==='category'?'categories':'overview';render();root.scrollTo?.({top:0,behavior:'instant'});(content.querySelector('[data-ilv-back]')||content.querySelector('[data-ilv-activities]'))?.focus({preventScroll:true});return}
   if(button.hasAttribute('data-ilv-filter')){categoryFilter=button.dataset.ilvFilter;render();[...host.querySelectorAll('[data-ilv-filter]')].find(node=>node.dataset.ilvFilter===categoryFilter)?.focus({preventScroll:true});return}
