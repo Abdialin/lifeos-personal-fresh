@@ -1,5 +1,9 @@
 # Insights visual evidence
 
+## Current authenticated baseline — 3 December 2026
+
+The current `0bd19d5` application was captured with synthetic records in an isolated local authenticated server: [dark](current/v1-baseline-0bd19d5-20261203/insights-overview-dark.png) and [light](current/v1-baseline-0bd19d5-20261203/insights-overview-light.png). The [original six-screen reference](../release-v1/05_Insights/Original_six_screens.png) shows the desired Live / History / Review hierarchy; the current page still has legacy global controls, a long layout and dark content cards in light mode. The [working checklist](../../release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md) is preparation while Goals CI runs; no Insights gate or device verification is claimed.
+
 [Current synthetic overview](current/overview.png) records the earlier browser implementation. The user supplied the [V1 Insights references](../release-v1/05_Insights/), including a release board. The [authenticated local-replica comparison](../authenticated-replica/) shows the existing page against those targets. The required Live / History / Review structure and supporting screens are not yet fully implemented or accepted. Category and timing consistency must be verified before relying on recommendations.
 
 The existing personalized-duration card now excludes future, duplicated, malformed and explicitly marked example sessions from its prediction evidence; its central range uses interpolated 25th and 75th percentiles. Synthetic browser captures show the existing card in [dark](current/v1-prediction-evidence-dark.png) and [light](current/v1-prediction-evidence-light.png). It remains a long-form layout and retains dark cards in light mode, so it does not match the release board's compact navigation or establish visual acceptance.
