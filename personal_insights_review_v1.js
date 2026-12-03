@@ -40,20 +40,20 @@ function build(workspace,{now=Date.now(),live=root.LifeOSInsightsLiveV1,engine=r
   if(!longer?.available)return unavailable(longer?.reason||'Activity evidence needs review.');
   const patternIssue=longer.records.some(record=>!record.inspectable||!['finished','running','paused'].includes(record.status))?'Some activity identities or statuses need review before patterns can be calculated.':'';
   let patterns=null,predictions=null;
-  if(!patternIssue&&typeof digest?.getRecommendations==='function'){
+  if(!patternIssue&&typeof digest?.getRecommendations==='function')try{
    const result=digest.getRecommendations(workspace,now);
    if(result&&['Limited','Moderate','High'].includes(result.confidence)&&Number.isInteger(result.sampleDays)&&result.sampleDays>=0&&result.sampleDays<=7&&Number.isInteger(result.previousDays)&&result.previousDays>=0&&result.previousDays<=7&&Array.isArray(result.evidence)){
     const valid=result.evidence.every(item=>item&&['baseline','trend','overlap','gap'].includes(item.kind)&&typeof item.title==='string'&&typeof item.detail==='string'&&typeof item.basis==='string'&&typeof item.suggestion==='string');
     if(valid)patterns={confidence:result.confidence,sampleDays:result.sampleDays,previousDays:result.previousDays,evidence:result.evidence.slice(0,3)};
    }
-  }
-  if(!patternIssue&&typeof digest?.getPersonalized==='function'){
+  }catch(_){/* Other recorded evidence remains available. */}
+  if(!patternIssue&&typeof digest?.getPersonalized==='function')try{
    const result=digest.getPersonalized(workspace,now);
    if(result&&Array.isArray(result.suggestions)&&Array.isArray(result.predictions)){
     const valid=result.suggestions.every(item=>item&&typeof item.title==='string'&&typeof item.detail==='string'&&typeof item.why==='string'&&typeof item.action==='string');
     if(valid)predictions={suggestions:result.suggestions.slice(0,2),predictionCount:result.predictions.length};
    }
-  }
+  }catch(_){/* Personalized evidence is optional. */}
   return {available:true,start,end,recordedMs:period.recordedMs,uniqueMs:period.uniqueMs,overlapMs:period.overlapMs,recordCount:period.recordCount,excludedExamples:period.excludedExamples,daysWithRecords:days,distractions,patterns,predictions,patternIssue,nextActions:crossSectionActions(workspace,{now,engine,cross})};
  }catch(_){return unavailable('Review evidence needs review. Saved records are unchanged.')}
 }
