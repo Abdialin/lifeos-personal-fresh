@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## Future goal progress in older Insights panels, 3 December 2026
+
+An expanded synthetic browser test reproduced two older Insights panels displaying a future custom goal as `NaN / 2` or `0 / 2`. The panels now show its actual start state and withhold numerical progress until the selected period begins; unreadable targets or evidence also request review instead of inventing a value. Valid current evidence and lifecycle states remain available. The both-theme test confirms both panels update when the period starts, persist the same goal and leave activity records unchanged. Goals Overview, minute targets, six-section responsive navigation, Insights History and Other / review and the personal-progress model also passed locally. The original failing test remains a failure; fresh CI and hosted verification are separate.
+
 ## Future custom goal periods, 3 December 2026
 
 Synthetic model and both-theme browser tests cover future starts, the start and next period, deadline-before-start rejection, explicit edits and cancellation, preserved older rule and threshold bindings, no pre-start activity counting, milestones, History / Improve, Goals / Insights / My Life consistency, reload and unchanged activity records. They include local daylight-saving and skipped-date handling. The disposable authenticated-server test saved a future goal and threshold together and retained the original task / Plan / activity checks. Existing custom / standard period, milestone, editor, inactive-goal, recovery, Today Overview, six-section, Plan evidence and cross-section regressions passed locally. [Reference comparison](design/goals/current/v1-comparison-future-goal-period-20261203.png); fresh CI, hosted and native checks remain separate.
