@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Future custom goal period — 3 December 2026
+
+The supplied Overview reference is [compared with a synthetic future goal in both themes](current/v1-comparison-future-goal-period-20261203.png); individual [dark](current/v1-future-goal-period-20261203/future-dark.png) and [light](current/v1-future-goal-period-20261203/future-light.png) captures use 393 × 780 browser viewports. The upcoming goal shows its start date and no fabricated progress; a current goal remains in the summary. This is an added functional state, not a claim that the illustrative reference depicts this exact state.
+
+The editor and History still use a scrolling sheet and separate milestone manager; non-day recurrence and other Create / edit requirements remain open. These captures do not pass a new subsection gate or establish hosted, native Android or user acceptance.
+
 ## Editing inactive goals — 3 December 2026
 
 The supplied History reference is [compared with scrolled synthetic History cards in both themes](current/v1-comparison-inactive-goal-edit-20261203.png); individual [dark](current/v1-inactive-goal-edit-20261203/history-dark.png) and [light](current/v1-inactive-goal-edit-20261203/history-light.png) captures use a 393 × 780 browser viewport. Completed and archived cards now provide an editor action alongside their existing milestone and reactivation controls.

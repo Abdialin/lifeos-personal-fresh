@@ -177,6 +177,9 @@ jobs:
       - run: node tests/goals-period-ui.cjs
       - run: node tests/goals-period-recovery.cjs
       - run: node tests/goals-custom-period-model.cjs
+      - run: node tests/goals-future-period-model.cjs
+      - run: node tests/goals-future-period.cjs
+      - run: node tests/goals-future-edit.cjs
       - run: node tests/goals-custom-period-ui.cjs
       - run: node tests/goals-custom-orphan-recovery.cjs
       - run: node tests/goals-legacy-period-fallback.cjs

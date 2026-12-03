@@ -1,5 +1,7 @@
 # Data integrity
 
+Future custom goal periods are kept out of current progress totals until their selected local start. Earlier calendar days and periods are explicitly identified as before the start rather than counted as missed activity. A deadline before the start is rejected; existing recorded activity and milestone rules are retained. These changes have synthetic local coverage and require fresh CI and hosted verification.
+
 Completed and archived goals can be edited without changing their lifecycle status. A supported, consistent lifecycle and the exact saved revision are required; the reviewed edit records earlier and new counting rules, leaving historical activity and milestone records intact. Malformed lifecycle histories or changed goals remain blocked. This has synthetic browser and disposable authenticated-server coverage, not native or hosted verification.
 
 Existing-goal milestone changes are saved separately from a goal-definition draft and retain their milestone history. The editor updates its expected goal revision only after a confirmed milestone save that changed no other goal properties; changed or ambiguous goals remain blocked for review. Calendar edit and unplaced-plan repair reference scans distinguish repeated shared in-memory snapshots from a cycle on the current path, while retaining their existing refusal of actual matching references and cycles. These safeguards have local synthetic regression coverage; they do not establish hosted or native verification.
