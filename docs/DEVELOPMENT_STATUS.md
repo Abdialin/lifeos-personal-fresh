@@ -1,5 +1,7 @@
 # Development status
 
+At 12:43 UTC on 3 December, the earlier `ab4d907` full browser workflow passed; current `1757155` full and focused workflows remain running because the habit code subsequently changed. Live hosted verification and then History remain the priority. A separate Review interface draft is uncommitted and unverified; **53/75** development gates pass on respective revisions. [Details and next action](LIVE_PROGRESS.md).
+
 At 12:39 UTC on 3 December, separate Review WIP `21a80c9` has a locally tested read-only evidence model; the Review UI and all its acceptance gates remain open. Live CI / hosted verification and then History remain the immediate priority. **53/75** development gates pass on respective revisions; the synthetic service remains `c81198d`. [Details and next action](LIVE_PROGRESS.md).
 
 At 12:34 UTC on 3 December, an isolated Review WIP `cc10344` locally corrects the reproduced legacy example-counting defect; model and browser tests fail on old code and pass on WIP. It is not integrated or deployed. The immediate priority remains `1757155` Live CI and hosted verification, then History. **53/75** development gates pass on respective revisions; the synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).

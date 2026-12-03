@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:39 UTC.
+- **Updated:** 2026-12-03 12:43 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:43 UTC, 3 December
+
+- The earlier `ab4d907` [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067337) has **passed**, in addition to its focused, runtime, mobile and applicable unchanged-app presentation checks. Application `1757155` adds the habit draft safeguard, so its own [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695721) and remaining [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695768) checks still run; runtime, mobile, targeted Insights and focused timeline-reference passed on the changed code. Do not treat the older full run as verification of the new habit code.
+- The separate Review WIP has an initial **uncommitted, unverified interface draft** in `/dev/shm/lifeos-insights-review-wip-20261203`; its latest committed model / example fix is `21a80c9`. This is preparation during CI only, not an integrated or accepted subsection. Preserve the WIP and return immediately to current CI results. **53/75** development gates remain passed on their respective revisions; Insights Live is **2/3**.
+- **Exact next action:** monitor current CI; on required success deploy rehearsed synthetic port `e2bb980`, run authenticated hosted checks, and assess the Live Browser gate; then integrate History before Review. The [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains `c81198d`. Production, personal data, signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 12:39 UTC, 3 December
 
