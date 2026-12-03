@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 05:22 UTC.
+- **Updated:** 2026-12-03 05:30 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cec7beb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cec7bebcebae179f0619b0012707f06bf50801e6) compacts the goal-editor header; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** An explicit goal schedule preference is uncommitted and under safety / recovery verification; it is separate from target periods and does not create calendar events. The synthetic Insights fix remains deployed and hosted-verified.
+- **Phase:** Goal schedule preference is uncommitted and under consolidated regression. The five-workflow-passed Goal Details port is building on the separate synthetic service; hosted verification is next.
+
+## Latest checkpoint — 05:30 UTC, 3 December
+
+- The goal schedule preference remains **uncommitted**. Its both-theme UI / model tests passed local-day and DST behavior, separate target periods, legacy preservation, stale / cancelled confirmation, rejected atomic-save rollback, unchanged records and reload. A dedicated recovery test passed older-history review and divergent / newer / malformed / unavailable-validator refusal. An uncertain-save test retained the checkpoint and blocked blind retry. The disposable authenticated SQLite test also passed creation, schedule edit and audit synchronization while preserving existing activities. Broader regressions, source review and final visual comparison remain open; **45/75** development gates remain passed on respective revisions.
+- Portable WIP `/workspace/LifeOS_goal_schedule_20261203_0530_wip.tar.gz`, SHA-256 `f163d382101c6d682f019f61375d4c73d188427f34e73d2c192a6dcf15f31f69`, contains the current tracked patch and four new tests on base `4493f42`. Scratch is temporary. The original workspace and all prior archives remain intact; its filesystem has only approximately 8 KiB free, so write working files and test output to `/dev/shm` and do not delete existing data.
+- The separate free synthetic Goal Details port [`9d48e51`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9d48e517370075e9fad12f1205fa21e4cbc4b0f3), from five-workflow-passed application `cb8970f`, passed local isolation / details / future-goal / six-section checks. Render service was reconfirmed free, one instance, manual deployment and in the approved separate workspace. Deployment `dep-dc8fsu7f3r2c73eq5c9g` is **building**, not yet hosted-verified. The previous `0371a66` deployment passed hosted Insights and reviewed-day checks.
+- **Exact next action:** monitor that exact deployment to live and run the prepared unmodified hosted Goal Details, future-goal and reviewed-day checks with non-GET server API writes blocked. Finish goal-schedule source review, broader regression and reference comparison before committing. Native Android and user acceptance remain open. No user action is required; preserve production, original Preview, personal records, backups and signing; no APK, paid resources or personal-data migration.
 
 ## Latest checkpoint — 05:22 UTC, 3 December
 
