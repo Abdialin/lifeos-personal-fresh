@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Compact goal-editor header — 3 December 2026
+
+The [comparison](current/v1-goal-editor-header-20261203/comparison.png) shows the supplied Create Goal reference beside synthetic 393 × 780 browser captures in [dark](current/v1-goal-editor-header-20261203/header-dark.png) and [light](current/v1-goal-editor-header-20261203/header-light.png). The review action shares the editor header instead of occupying a second sticky row, leaving more room for the form. The existing editor remains a scrolling sheet, includes the necessary counting-source field, uses a period selector instead of the reference's recurrence chips, and does not yet reproduce the reference's density. Native Android and user acceptance remain separate; the Create / edit visual gate is still Partial.
+
 ## Inline editing of saved milestones — 3 December 2026
 
 The [comparison](current/v1-inline-milestone-editor-20261203/comparison.png) places the supplied Create Goal reference beside the scrolled existing-goal editor in synthetic [dark](current/v1-inline-milestone-editor-20261203/inline-dark.png) and [light](current/v1-inline-milestone-editor-20261203/inline-light.png) 393 × 780 browser states. Each saved milestone now has an inline name / threshold editor; its separate save keeps unsaved goal fields and records intact. The existing editor is a taller scrolling sheet, and milestone fields expand when edited rather than matching the reference's compact rows. The Create / edit visual gate remains Partial; these browser images are not native Android or user acceptance.

@@ -521,3 +521,12 @@ html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestoneList .gv-inline
 html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestoneList .gv-inline-ms-editor{background:#f7fcfa;border-color:#9cbeb4}
 html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestoneList .gv-inline-ms-editor label,html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestoneList .gv-inline-ms-editor [role=status]{color:#284e57}
 @media(max-width:345px){#gv161-app #goalExistingMilestoneList .gv-inline-ms-editor{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep review access beside the editor title, leaving more room for fields. */
+body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy{scroll-padding-top:68px}
+#gv161-app #gv161-legacy .gv172-toolbar{min-height:60px;box-sizing:border-box;gap:8px;padding:8px 10px}
+#gv161-app #gv161-legacy .gv172-toolbar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:1.2}
+#gv161-app #gv161-legacy .gv172-toolbar .gv172-switch{position:static;display:flex;flex:none;gap:0;padding:0;margin:0;border:0;background:transparent}
+#gv161-app #gv161-legacy .gv172-toolbar .gv172-switch button{min-width:55px;min-height:44px;padding:7px 9px;font-size:12px}
+#gv161-app.gv163-editing:not(.gv169-reviewing) .gv172-switch [data-gv172-mode="edit"],#gv161-app.gv169-reviewing .gv172-switch [data-gv172-mode="review"]{display:none}
+body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy .gv172-toolbar .gv163-close{margin:0!important}
