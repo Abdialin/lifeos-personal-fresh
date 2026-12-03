@@ -99,7 +99,7 @@ const serve = route => {
           await page.locator('#lo28TrendDetails > summary').click();
           await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
           assert((await page.locator('#lo28TrendDetails .lo30-evidence').innerText()).includes('may include examples'), 'Nutrition trends must retain example provenance');
-          await page.locator('#lifeosNavigation [data-view="analytics"]').click();
+          await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#ilv1-app [data-ilv-tab="review"]').click();
           await page.locator('#lo184-detail-toggle').click();
           const panel = page.locator('#analyticsPanel');
           if (await panel.locator('.lo-advanced-toggle').count() && await panel.locator('.lo-advanced-toggle').getAttribute('aria-expanded') === 'false') await panel.locator('.lo-advanced-toggle').click();
