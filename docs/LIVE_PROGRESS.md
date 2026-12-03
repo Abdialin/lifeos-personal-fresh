@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 22:51 UTC.
+- **Updated:** 2026-12-03 23:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`3e5db40`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3e5db406d4091c3c3292bc5afb4edd1e783a75b1) integrates Fitness with the shared recovery safeguards. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
-- **Phase:** Fitness is integrated and its functional gate passes locally; visual and browser gates remain partial. Parallel CI is running; both safety and Fitness synthetic ports have passed isolated rehearsal.
+- **Phase:** a running-timer touch-navigation defect was reproduced on the integrated Fitness build. Its correction is under investigation in a preserved WIP while parallel CI continues.
+
+## Latest checkpoint — 23:08 UTC, 3 December
+
+- A synthetic running-timer scenario reproduces on `3e5db40`: after opening a workout draft, the Fitness Back button moves down 25 browser pixels between pointer-down and pointer-up, so the tap can miss. The draft and active timer remain intact, but this is a genuine usability failure. Fitness Functional returns to Partial; Visual / Browser remain Partial. **62/75 development gates** pass on assessed revisions. No personal data was accessed.
+- Separate WIP [`decdbe8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/decdbe8) adds working My plans / Library / Templates navigation and distinct muscle-group icons using existing saved plans and the exercise reference. Populated / empty / stale / unsupported tests, both themes, short viewports and related Fitness checks passed before the additional running-timer case exposed the defect. [Synthetic reference screenshots and limitations](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-reference-wip-20261203/docs/design/my-life/current/v1-fitness-plan-tabs-wip-20261203/README.md). The WIP and failing regression are pushed; additional trace instrumentation is uncommitted in `/dev/shm/lifeos-fitness-reference-wip-20261203`.
+- Safety-only `bb92754` has four of five required workflows passed; its [full browser run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47218033515) continues. Fitness `3e5db40` has three of five workflows plus its dedicated Fitness job passed; full browser and focused continue. Rehearsed ports `f536968` and `f50e41d` remain undeployed. The live synthetic service remains `cdd3dec` and is for disposable sample data only.
+- **Exact next action:** trace and stabilize the running-timer layout without moving or hiding controls, preserving the workout draft and live timer; rerun both-theme / short-viewport and related navigation regressions. Monitor CI and deploy only a rehearsed, CI-verified candidate to the authorized synthetic service. Preserve all worktrees. No user intervention, production access, personal data, APK or signing changes.
 
 ## Latest checkpoint — 22:51 UTC, 3 December
 

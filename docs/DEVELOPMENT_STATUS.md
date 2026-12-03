@@ -1,5 +1,7 @@
 # Development status
 
+At 23:08 UTC on 3 December, a synthetic running-timer scenario reproduced a Fitness touch-navigation failure on `3e5db40`: layout movement between pointer-down and pointer-up can make Back miss. No records or timers were altered. Fitness Functional returns to Partial; **62/75 development gates** pass on assessed revisions. [Live progress and exact next action](LIVE_PROGRESS.md).
+
 At 22:51 UTC on 3 December, separate synthetic Fitness port [`f50e41d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f50e41d) passed isolation, asset and both-theme authenticated loopback checks with unchanged server state. It is not deployed. Fitness Visual / Browser and Hub Browser remain Partial; full CI and hosted verification continue. [Live progress](LIVE_PROGRESS.md).
 
 At 22:50 UTC on 3 December, [`3e5db40`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3e5db406d4091c3c3292bc5afb4edd1e783a75b1) integrated Fitness. Its Functional gate passes locally and its dedicated GitHub job passes; Visual remains Partial for documented reference differences and Browser remains Partial pending full CI / hosted verification. **63/75 development gates** pass on assessed revisions; native and user acceptance remain open. [Comparison](design/my-life/current/v1-fitness-integrated-20261203/README.md) · [live progress](LIVE_PROGRESS.md).

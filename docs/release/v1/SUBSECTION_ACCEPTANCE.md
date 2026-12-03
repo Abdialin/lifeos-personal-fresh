@@ -1,4 +1,6 @@
-**Current checkpoint, 2026-12-03 22:50 UTC:** Fitness application `3e5db40` passes its Functional gate locally and its dedicated CI job. Fitness Visual remains Partial for the documented plan-tab / icon differences and workout scrolling; Browser remains Partial pending full current CI and hosted verification. Hub Functional passes locally, Browser remains Partial. **63/75 development gates** pass on assessed revisions. [Live progress and exact next action](../../LIVE_PROGRESS.md).
+**Current checkpoint, 2026-12-03 23:08 UTC:** A running-timer touch-navigation failure was reproduced on Fitness `3e5db40`; its Functional gate returns to Partial while the layout shift is corrected. Fitness Visual / Browser and Hub Browser also remain Partial. **62/75 development gates** pass on assessed revisions. [Live progress and exact next action](../../LIVE_PROGRESS.md).
+
+**Historical checkpoint, 2026-12-03 22:50 UTC:** Fitness `3e5db40` passed the then-assessed local functional checks and dedicated CI job; the later running-timer reproduction supersedes that assessment.
 
 **Historical checkpoint, 2026-12-03 22:31 UTC:** Application `bb92754` protected workout recovery and passed focused synthetic checks; CI / hosted verification remained open.
 
@@ -389,7 +391,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Insights · History and day details | Passed | Passed | Passed | Not started | Not started | [Checklist](INSIGHTS_HISTORY_GATE_CHECKLIST.md): local reference / functional checks, all five CI workflows and both-theme hosted synthetic verification passed on `7e135fa` / `1c0e74e`; native and user acceptance remain open |
 | Insights · Review, distractions and reliability | Passed | Passed | Passed | Not started | Not started | [Checklist](INSIGHTS_REVIEW_GATE_CHECKLIST.md): reference / functional checks, all five workflows and hosted synthetic checks passed on `f8e3d43` / `f5179a4`; native and user acceptance remain open |
 | My Life · Hub and overview | Passed | Passed | Partial | Not started | Not started | [Checklist](MY_LIFE_HUB_GATE_CHECKLIST.md): `bb92754` workout recovery correction passes locally; current CI and hosted checks remain open |
-| My Life · Fitness and body measurements | Partial | Passed | Partial | Not started | Not started | [Checklist](MY_LIFE_FITNESS_GATE_CHECKLIST.md): `3e5db40` functional checks pass locally and Fitness CI job passes; visual differences, full CI and hosted verification remain open |
+| My Life · Fitness and body measurements | Partial | Partial | Partial | Not started | Not started | [Checklist](MY_LIFE_FITNESS_GATE_CHECKLIST.md): running-timer touch-navigation failure reproduced; visual, functional and browser checks remain open |
 | My Life · Nutrition, water and meals | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Habits and routines | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Life areas, friends and settings | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
