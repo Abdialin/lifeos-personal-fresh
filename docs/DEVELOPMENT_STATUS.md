@@ -1,5 +1,7 @@
 # Development status
 
+At 13:42 UTC on 3 December, History full / focused CI still runs; runtime, mobile, presentation and targeted Insights / History passed. Review WIP `a88abde` has both-theme reference / coverage evidence and a matching authenticated synthetic-server rehearsal, but is not integrated or counted as passed. **56/75** development gates pass on respective revisions. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 13:27 UTC on 3 December, History CI runtime, mobile, presentation and targeted Insights passed; the full and focused workflows still run. The exact synthetic History port has been compared to integrated application `7e135fa` and remains undeployed. Separate Review WIP `4369fbf` has both-theme local evidence and guarded correction / navigation checks; it remains unintegrated. **56/75** development gates pass on respective revisions. [Evidence, CI links and next action](LIVE_PROGRESS.md).
 
 At 13:15 UTC on 3 December, Insights History / day details was integrated as `7e135fa`. Its Visual and Functional gates passed local reference comparison and focused synthetic regressions; its Browser gate remains Partial pending current CI and hosted checks. **56/75** development gates pass on respective revisions. Insights Live remains verified on the separate synthetic service `4e6a1ac`; Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).

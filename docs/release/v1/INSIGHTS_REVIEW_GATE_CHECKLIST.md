@@ -1,13 +1,13 @@
 # Insights Review, distractions and reliability: working checklist
 
-Read-only discovery was performed while the preceding Insights Live GitHub workflows were running. Live remains the immediate return point; History is separate WIP and must be integrated and verified before this subsection is accepted. No Review gate is passed here.
+Review is prepared on a separate WIP branch while the preceding integrated History GitHub workflows run. History remains the immediate return point and must be verified before this subsection is integrated. No Review gate is counted on the integration branch.
 
 The [original Review and reliability screens](../../design/release-v1/05_Insights/Original_six_screens.png) are the visual authority; the [release board](../../design/release-v1/05_Insights/Release_board.png) is supporting context. [Current dark](../../design/insights/current/v1-review-before-20261203/review-dark.png) and [light](../../design/insights/current/v1-review-before-20261203/review-light.png) captures use synthetic records at 393 × 780 browser pixels. The current route exposes the older digest with a large blank area, lacks the reference's Review / Insights / Distractions / Next steps structure, and uses a dark digest card in light mode. These are material differences, not a pixel-perfect comparison requirement.
 
 | Gate | Current status | Remaining evidence |
 | --- | --- | --- |
-| Visual implementation | Partial | Deliver the compact reference hierarchy, Review tabs and reliability view in both themes, with mobile screenshots and direct comparison. |
-| Functional completeness | Partial | Provide evidence-based findings, explicitly recorded distraction review and existing edit / delete paths, actionable next steps and transparent calculation / privacy / prediction explanations. Do not assume unlogged time was a distraction. |
+| Visual implementation | Partial on integration branch; passed locally on WIP | [Both-theme reference notes](../../design/insights/current/v1-review-reliability-wip-20261203/README.md) and [authenticated local captures](../../design/insights/current/v1-review-final-server-wip-20261203/README.md) preserve the compact tabs, evidence and reliability hierarchy. The two tabs without separate supplied screens follow the approved visual language. Integration and hosted checks remain open. |
+| Functional completeness | Partial on integration branch; passed locally on WIP | Local tests cover evidence-backed findings, explicit distraction details and existing guarded History edit / delete, Plan / Goals navigation, confidence coverage and calculation / privacy / prediction disclosures. Unknown time remains unknown. Integration and current CI remain open. |
 | Integration and browser verification | Partial | Test actual evidence thresholds, synthetic-marker exclusion, raw time and local dates, stale / ambiguous records, read-only findings, guarded actions, empty / populated / high-volume data, navigation, both themes and reduced heights. Preserve access to existing reports. |
 | Native Android | Not started | Verify actual device safe areas, touch and system navigation. |
 | User acceptance | Not started | Focused review after safe deployment. |
@@ -26,3 +26,7 @@ The separate [Review WIP `cc10344`](https://github.com/Abdialin/lifeos-personal-
 - [x] Correct example provenance on isolated WIP and test without changing records; integration, CI and deployment remain open.
 - [ ] Implement Review tabs and reliability presentation against the reference, using existing guarded Track / Plan / Goals workflows and real evidence.
 - [ ] Verify screenshots, local regressions, GitHub workflows and the separate synthetic deployment before passing any gate.
+
+## WIP current checkpoint — 3 December, 13:42 UTC
+
+[Review WIP `a88abde`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a88abde) is locally assessed against the supplied reference and functional requirements, but remains outside the integration branch. Both-theme model / UI tests cover actual coverage counts, marked examples, ambiguous identities, unknown time, confirmed-only deletion, next-step navigation, short viewports, reload and unrelated record preservation. The matching original-marked-seed [synthetic port `8ab7af6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8ab7af6) passed an authenticated disposable-server rehearsal; the preceding port passed synthetic isolation. [Evidence](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-review-wip-20261203/docs/design/insights/current/v1-review-final-server-wip-20261203). The original Live / History assets and sample safeguards remain separate. Integrate only after History is verified; then run current CI and hosted verification. Android and user acceptance remain open.

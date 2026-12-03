@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 13:27 UTC.
+- **Updated:** 2026-12-03 13:42 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
 - **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its five current GitHub workflows are running; the Browser gate and hosted verification remain open.
+
+## Latest checkpoint — 13:42 UTC, 3 December
+
+- History `7e135fa` runtime, mobile, presentation and the dedicated Insights / History browser job passed; the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700188) and [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700099) still run. At the checkpoint the full job had completed 131 / 378 steps and focused 185 / 249; step durations vary, so these are not reliable time percentages. **56/75** development gates remain passed and History Browser stays Partial until required CI and hosted checks finish.
+- The separate [Review WIP `a88abde`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a88abde) now shows [evidence-based confidence coverage in both themes](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-review-wip-20261203/docs/design/insights/current/v1-review-reliability-wip-20261203), with ambiguous evidence withheld. Its model, UI, next-step, stale / sample safety and real distraction edit / explicit delete regressions pass locally. The matching [synthetic port `8ab7af6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8ab7af6) passed a fresh authenticated disposable-server rehearsal in both themes, empty / populated states, navigation, reload and unchanged browser / server records with non-GET API writes blocked. The preceding port also passed synthetic isolation; the follow-up only changed Review display assets. These are local WIP results, not integration, hosted deployment or a counted gate. [Rehearsal screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-review-wip-20261203/docs/design/insights/current/v1-review-final-server-wip-20261203).
+- **Exact next action:** return immediately to History workflow failure or completion. On required success, deploy the already rehearsed History port `9f8b8c6` to the free manual synthetic service and run its hosted verifier. Then integrate Review WIP, run its own CI and hosted checks before claiming gates. The existing synthetic Preview remains verified on `4e6a1ac`; its SQLite / browser data is disposable. **User intervention:** none. Native Android and user acceptance remain open.
 
 ## Latest checkpoint — 13:27 UTC, 3 December
 
