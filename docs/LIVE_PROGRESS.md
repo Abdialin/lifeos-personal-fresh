@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:16 UTC.
+- **Updated:** 2026-12-03 01:19 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`be32b6f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/be32b6ff27b8c31c7e1d208cdf93738cb100f0df) adds the locally verified compact Goals editor; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Distinct-day targets under local regression; a cancelled GitHub runtime setup job has been retried. Return to Overview when its full-browser workflow completes.
+- **Phase:** Overview full-browser failure diagnosed and corrected locally; day-target batch and CI correction are under final review.
+
+## Latest checkpoint — 01:19 UTC, 3 December
+
+- The `1783a0e` [full browser workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) in `test_plan_evidence_v250.cjs`: three exact assertions expected the obsolete `v1-native-settings-order-2` cache version, while the committed HTML and both chained loaders consistently use `v1-goal-identity-review-1`. Updating the three exact expected strings makes the whole Plan evidence test pass locally; unique matching, ambiguity, example exclusion, approval and transaction assertions are unchanged. The original workflow remains failed and later steps did not run. Fresh full CI is required; do not deploy this failed revision as fully verified.
+- The cancelled `be32b6f` runtime browser job was retried individually and the [runtime workflow now passed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552489); the initial setup-timeout cancellation remains recorded. A twenty-minute setup-inclusive timeout is staged only in the uncommitted next batch, with no tests removed. `be32b6f` presentation / mobile passed; focused / full remain running. `0b41c9b` focused / runtime / mobile / presentation passed with full running. Both older full runs still contain the stale version assertion.
+- Distinct recorded-day targets and the exact-version test correction are uncommitted. Synthetic local day / minute / legacy, editor, target, lifecycle, Overview, Today, six-section and disposable authenticated-server regressions passed; screenshots are uncommitted. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` and is disposable. Goals Overview remains Visual / Function locally passed, Browser Partial; **44/75** development gates remain passed on respective revisions.
+- WIP archive `/workspace/LifeOS_goals_days_ci_wip_20261203_0119.tar.gz`, SHA-256 `29120705371ba5e63d85579e42f34c29bb593c5e6dc6bac10bc183846810021e`, includes the day-rule source, new tests, exact Plan version correction, workflow timeout, documentation and synthetic captures. Preserve unrelated untracked files; workspace free space remains low. About three minutes elapsed since the last checkpoint; exact active time is unavailable.
+- **Exact next action:** review the complete uncommitted diff, verify the Plan version and day tests once more, then commit and push the explicit batch with CI enabled. Monitor the fresh focused / full workflows and port to the separate synthetic service only after the selected revision passes all required CI and isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:16 UTC, 3 December
 
