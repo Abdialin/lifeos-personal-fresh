@@ -201,6 +201,50 @@ function goalDeadlineBoundary(value){
  const end=new Date(start);end.setDate(end.getDate()+1);end.setHours(0,0,0,0);
  return Number.isFinite(end.getTime())&&end>start?{ok:true,start:start.getTime(),end:end.getTime()}:{ok:false};
 }
+// A goal schedule is an explicit intended cadence, separate from its target
+// period and from calendar commitments. Missing legacy cadence is not guessed.
+function normalizedGoalSchedule(value){
+ if(value===undefined||value===null)return {ok:true,value:null};
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['mode','anchor','days'].includes(key)))return {ok:false};
+ const mode=value.mode,anchor=value.anchor,valid=typeof anchor==='string'&&goalDeadlineBoundary(anchor);
+ if(!['daily','weekly','custom'].includes(mode)||!valid?.ok||valid.start===null)return {ok:false};
+ if(mode==='custom'){if(!Number.isSafeInteger(value.days)||value.days<2||value.days>366)return {ok:false};return {ok:true,value:{mode,anchor,days:value.days}}}
+ if(Object.prototype.hasOwnProperty.call(value,'days'))return {ok:false};
+ return {ok:true,value:{mode,anchor}};
+}
+function goalScheduleState(goal){
+ const fail=()=>({ok:false,reason:'Goal schedule history needs review.'});
+ if(!goal||typeof goal!=='object'||Array.isArray(goal))return fail();
+ const selected=normalizedGoalSchedule(goal.goalScheduleV1);if(!selected.ok)return fail();
+ const legacy=['recurrence','frequency'].some(key=>goal[key]!=null&&!(typeof goal[key]==='string'&&!goal[key].trim()));
+ const history=goal.goalScheduleHistoryV1;if(history===undefined)return {ok:true,schedule:selected.value,legacy,recordedHistory:false};
+ if(!Array.isArray(history)||history.length>1000)return fail();
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);let prior=-Infinity,after=null;
+ for(let i=0;i<history.length;i++){
+  const event=history[i],before=normalizedGoalSchedule(event?.before),next=normalizedGoalSchedule(event?.after);
+  if(!event||typeof event!=='object'||Array.isArray(event)||Object.keys(event).some(key=>!['version','at','before','after'].includes(key))||!Object.prototype.hasOwnProperty.call(event,'before')||!Object.prototype.hasOwnProperty.call(event,'after')||event.version!==1||!Number.isSafeInteger(event.at)||event.at<=prior||!before.ok||!next.ok||i>0&&!same(after,before.value))return fail();
+  prior=event.at;after=next.value;
+ }
+ if(history.length&&!same(after,selected.value))return fail();
+ return {ok:true,schedule:selected.value,legacy,recordedHistory:true};
+}
+function goalScheduleNext(goal,at=Date.now()){
+ const state=goalScheduleState(goal);if(!state.ok)return state;
+ if(state.legacy)return {ok:false,reason:'Legacy recurrence needs review.'};
+ if(!Number.isFinite(at)||!Number.isFinite(new Date(at).getTime()))return {ok:false,reason:'The current date needs review.'};
+ const life=goalLifecycleState(goal,at),deadline=goalDeadlineBoundary(goal?.goalDeadlineV1);if(!life.ok||!deadline.ok)return {ok:false,reason:'Goal status or deadline needs review.'};
+ if(Array.isArray(goal.goalScheduleHistoryV1)&&goal.goalScheduleHistoryV1.some(event=>event.at>at))return {ok:false,reason:'Goal schedule history needs review.'};
+ if(life.status!=='active')return {ok:true,date:null,inactive:true};
+ if(!state.schedule)return {ok:true,date:null};
+ const ordinal=(year,month,day)=>{const d=new Date(0);d.setUTCHours(0,0,0,0);d.setUTCFullYear(year,month,day);return Math.floor(d.getTime()/86400000)};
+ const [y,m,d]=state.schedule.anchor.split('-').map(Number),start=ordinal(y,m-1,d),current=new Date(at),today=ordinal(current.getFullYear(),current.getMonth(),current.getDate()),step=state.schedule.mode==='daily'?1:state.schedule.mode==='weekly'?7:state.schedule.days;
+ const offset=Math.max(0,Math.ceil((today-start)/step)),candidate=new Date((start+offset*step)*86400000),year=candidate.getUTCFullYear();
+ if(!Number.isFinite(candidate.getTime())||year<1||year>9999)return {ok:false,reason:'The next date needs review.'};
+ const date=String(year).padStart(4,'0')+'-'+String(candidate.getUTCMonth()+1).padStart(2,'0')+'-'+String(candidate.getUTCDate()).padStart(2,'0'),boundary=goalDeadlineBoundary(date);
+ if(!boundary.ok||boundary.start===null)return {ok:false,reason:'The next local date needs review.'};
+ if(deadline.end!==null&&boundary.start>=deadline.end)return {ok:true,date:null,ended:true};
+ return {ok:true,date};
+}
 function goalPace(goal,evidence,at=Date.now()){
  const result=(code,label)=>({code,label});
  if(!goal||typeof goal!=='object'||Array.isArray(goal))return result('status_review','Status needs review');
@@ -260,5 +304,5 @@ function goalMilestoneProgress(goal,item,evidence,at=Date.now()){
  const percent=Math.min(100,evidence.value/saved.thresholdV1.value*100);
  return evidence.value>=saved.thresholdV1.value?{code:'recorded_reached',label:'Recorded threshold reached',percent}:{code:'recorded_progress',label:'Recorded progress',percent};
 }
-return{summarize,localGoalWeek,localGoalPeriod,localGoalPeriodForGoal,goalPeriodBeforeStart,goalPeriodState,goalLifecycleState,goalLifecycleForRange,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalMilestoneMonth,goalMilestoneProgress,goalDeadlineBoundary,goalMetadataState};
+return{summarize,localGoalWeek,localGoalPeriod,localGoalPeriodForGoal,goalPeriodBeforeStart,goalPeriodState,goalLifecycleState,goalLifecycleForRange,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalMilestoneMonth,goalMilestoneProgress,goalDeadlineBoundary,goalMetadataState,goalScheduleState,goalScheduleNext};
 });
