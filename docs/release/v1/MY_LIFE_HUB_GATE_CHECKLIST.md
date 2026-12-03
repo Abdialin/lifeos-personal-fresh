@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Passed locally | Hub, factual Overview, guarded routine start and existing routes passed local checks. `ee574c3` refuses ambiguous / missing health IDs and stale changes, preserves drafts / unrelated records and blocks uncertain saves; targeted synthetic tests passed. Custom Life Areas and dedicated modules remain separate incomplete rows. |
+| Functional completeness | Partial — safety blocker | The health-record identity / checkpoint fix passed locally, but synthetic tests found data loss in the linked legacy exercise-plan editor for unsupported, duplicate and newer-tab plans. A separate WIP safeguard must be integrated and verified. Custom Life Areas and dedicated modules remain separate incomplete rows. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |

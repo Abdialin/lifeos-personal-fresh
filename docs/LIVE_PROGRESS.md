@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 17:08 UTC.
+- **Updated:** 2026-12-03 17:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`6b55ad6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6b55ad6a17566b5579c1c47d648e25d0352de0cd) restores the Insights-to-My Life category handoff after the health safety batch. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** health safety and Hub test corrections are integrated; five current workflows are running and the revised synthetic deployment is being rehearsed.
+
+## Latest checkpoint — 17:18 UTC, 3 December
+
+- A newly reproduced **exercise-plan data-safety blocker** affects an older Fitness tool linked from My Life: synthetic tests showed that adding a plan can discard an unsupported older plan or a newer tab's plan, and deleting one of two plans with the same ID can delete both. No personal data or hosted account was accessed. The currently hosted service and rehearsed Hub port still contain this old behavior; do not use this tool with irreplaceable records. Hub Functional returns to Partial, Browser remains Partial, and **61/75 development gates** pass on assessed revisions. The Hub port is held until this defect is corrected and verified.
+- A separate Fitness WIP has an **uncommitted local safeguard** that preserves unsupported / duplicate / newer bytes, refuses stale changes, checks write results and retains drafts. Its synthetic invalid, duplicate, stale, corrupt, normal, rejected and uncertain-save scenarios passed, along with the existing preferences and exercise-transfer unit tests. Cross-tab simultaneous writes are not yet proven atomic. Integration and current CI remain open. The separate [`06f8c04`](https://github.com/Abdialin/lifeos-personal-fresh/commit/06f8c043fea394e0a289f216b48c4377686a53d3) WIP adds locally tested workout editing; Fitness visual / functional gates remain open and it is not deployed.
+- Current Hub `6b55ad6` [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839385) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839490) workflows continue; runtime and mobile passed and presentation inputs did not change. These runs do not verify the new plan safeguard.
+- **Exact next action:** complete / preserve the exercise-plan safeguard and targeted regression, integrate only that safety patch into the verification branch, run its applicable tests and fresh CI, then port it to the isolated synthetic service and rehearse before deployment. Monitor earlier CI but do not deploy `b26dc36` without this correction. Preserve all raw local plan bytes and existing backup paths. User intervention: none. No original Preview, production, personal data, APK or signing changes.
 
 ## Latest checkpoint — 17:08 UTC, 3 December
 

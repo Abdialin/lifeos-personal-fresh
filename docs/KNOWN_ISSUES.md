@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Exercise-plan local data can be lost on save or delete — reproduced, fix in progress
+
+Synthetic tests reproduced three preexisting cases in `personal_exercise_plans_v95.js`: an unsupported plan disappears when adding another, two plans with the same ID disappear on one delete, and a newer tab’s plan is overwritten on a stale save. A local WIP safeguard passes these scenarios, but is not integrated or deployed. Preserve original device storage and backups; avoid this editor for irreplaceable plans until the correction is verified.
+
 ## Insights category handoff hidden by My Life hub — corrected locally, CI / hosting pending
 
 A synthetic user interaction from the legacy Insights category mix navigated to My Life while leaving the requested activity analytics hidden behind the new hub. `6b55ad6` explicitly opens the preserved detailed route; a failing-before / passing-after both-theme regression and the existing Goals cross-section check pass locally. Current CI and hosted verification remain pending.

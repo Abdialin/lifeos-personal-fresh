@@ -1,5 +1,7 @@
 # Development status
 
+At 17:18 UTC on 3 December, synthetic tests reproduced data loss in the older exercise-plan editor for unsupported, duplicate and newer-tab plans. A separate uncommitted safeguard passes initial synthetic and preference tests, but integration / CI / hosting remain open. Hub Functional returns to Partial and deployment is held; **61/75** development gates pass. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 17:08 UTC on 3 December, synthetic port `b26dc36` passed the updated authenticated health / category-handoff rehearsal; current Hub CI remains pending and the live service is unchanged. Separate Fitness WIP has a failing-before workout-edit test and no accepted Fitness gate. **62/75** development gates pass. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 17:05 UTC on 3 December, `6b55ad6` restored a reproduced Insights-to-My Life analytics handoff and corrected a stale My Life analytics theme-test route; both-theme handoff, Goals integration and theme tests passed locally. A prior full workflow failed and fresh workflows are running; hosted deployment remains held. **62/75** development gates pass on assessed revisions. [Evidence and next action](LIVE_PROGRESS.md).
