@@ -1,6 +1,6 @@
 # Goals Overview development gates
 
-Updated 3 December 2026, 00:27 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. The current identity-safeguard batch is locally tested and awaits its commit, fresh CI and hosted verification.
+Updated 3 December 2026, 00:38 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. Identity safeguard `1783a0e` is committed and locally tested; focused / full CI and hosted verification remain open.
 
 | Gate | Status | Evidence and limits |
 | --- | --- | --- |

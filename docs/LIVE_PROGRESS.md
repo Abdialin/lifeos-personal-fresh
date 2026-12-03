@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 00:27 UTC.
+- **Updated:** 2026-12-03 00:38 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`71b344f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/71b344f079b4e0d7730fcd145dd05bebecc56626) carries locally verified monthly milestones and lifecycle-aggregate correction; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
-- **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing the locally tested duplicate-goal identity safeguard; Overview CI and hosted checks remain.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1783a0e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1783a0efa07d4d73f2cb7bbf38d3c5828507e982) adds the locally verified identity safeguard; its focused and full browser workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
+- **Phase:** Minute-based goal targets under local regression; return to Overview as soon as its pending workflows complete.
+
+## Latest checkpoint — 00:38 UTC, 3 December
+
+- **Goals Overview:** Visual and Function passed locally; Browser remains Partial pending [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544825), [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) and hosted checks on `1783a0e`. Runtime, mobile visual and presentation workflows passed. The local and remote application heads matched before this documentation checkpoint. Development total remains **44/75** gates on their respective revisions; Android and user acceptance are separate.
+- The duplicate-identity safeguard is committed and pushed as `1783a0e`. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe`, with disposable synthetic storage only; the newer lifecycle and identity corrections are not yet deployed. Do not deploy `72ec17f` alone because subsequent commits correct its aggregate defects.
+- **Uncommitted Create / edit batch:** minute-based targets for matching timers, fitness, habits and explicit personal-log durations are being tested. Raw duration is kept, overlapping timer intervals are counted once, linked records are deduplicated and malformed duration evidence is withheld. The initial synthetic model and both-theme creation / edit / cancellation / cross-section / reload test passed. A broader sequential local regression is still running; no new gate or deployment is claimed. Meals remain session-count goals; future start dates, distinct-day units, recurrence and editor visual work remain open.
+- Portable WIP `/workspace/LifeOS_goals_minutes_wip_20261203_0038.tar.gz`, SHA-256 `ea54b3dedcadb02465bba8b35f53ba5459cc914c449b411b4c776acc7b0442bc`, contains the modified source, workflow configuration and new tests based on `1783a0e`. Preserve unrelated untracked files and screenshots. Approximately 11 minutes elapsed since the previous checkpoint; active execution time cannot be measured precisely.
+- **Exact next action:** finish the running local regression, review minute-duration boundaries and cross-section fallbacks, then commit only after relevant checks pass. Monitor Overview workflows; once all five pass, port `1783a0e` to the isolated demo after isolation checks and perform hosted synthetic verification. Return to the Overview browser gate before continuing Create / edit. No user intervention is required.
 
 ## Latest checkpoint — 00:27 UTC, 3 December
 
