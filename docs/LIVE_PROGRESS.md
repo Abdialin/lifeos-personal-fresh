@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:46 UTC.
+- **Updated:** 2026-12-03 01:52 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`d2aefe9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d2aefe952db04ade08b9e769e14a6769d81e10b7) adds locally verified new-goal milestone drafts; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fea958b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fea958b10a9d88ce6ebc7801a96388f7e83238c9) adds paired goal editor actions; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** The inline new-goal milestone batch is committed and pushed. Assess the next coherent Create / edit batch while Overview workflows run.
+- **Phase:** Paired goal actions are committed and pushed. Assess integrated existing-goal milestone editing while Overview workflows run.
+
+## Latest checkpoint — 01:52 UTC, 3 December
+
+- Paired Cancel / Save actions, draft-discard confirmation and stale-consent protection are committed as [`fea958b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fea958b10a9d88ce6ebc7801a96388f7e83238c9). The both-theme synthetic action test passed at 320 × 480 and 393 × 780, including empty / populated drafts, keeping or explicitly discarding changes, stale confirmations and existing-goal cancellation. Compact editor, milestone creation, goal edit safety, Overview and six-section responsive regressions passed locally. [Reference comparison](design/goals/current/v1-comparison-goal-actions-20261203.png) records the remaining scrolling, sheet and milestone-management differences; no Create / edit gate is newly passed.
+- Fresh [`fea958b` full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47015008404), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47015008290), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47015008364), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47015008314) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47015008295) workflows are running. `db93088` now has four workflows passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986316) remains in progress. `d2aefe9` runtime / mobile / presentation passed, with focused / full running.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` with disposable data only. No Android or user acceptance is implied. User-approved day review remains a reversible marker preserving activities and running timers.
+- Portable precommit copy `/workspace/LifeOS_goal_actions_wip_20261203_0151.tar.gz`, SHA-256 `1b44c128509ed29825ce39c62f4098388dadb7c02376791cb4dfc8f763dfadee`, contains the explicit batch and screenshots. Approximately 15 MiB remains free; unrelated work is preserved. About six minutes elapsed since the preceding checkpoint; exact active execution time is unavailable.
+- **Exact next action:** assess existing-goal milestone integration without bypassing audited saves or changing records. Return to Overview when `db93088` full CI finishes; port a CI-passed revision to the separate synthetic service only after isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:46 UTC, 3 December
 
