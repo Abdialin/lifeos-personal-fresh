@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 18:22 UTC.
+- **Updated:** 2026-12-03 18:37 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) protects weight-goal edits after the My Life / health and exercise-plan corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** weight-goal safeguard is locally verified and integrated; current CI and isolated hosted verification remain open.
+- **Phase:** synthetic workout / meal creation data loss reproduced; deployment is held while this safety path is corrected.
+
+## Latest checkpoint — 18:37 UTC, 3 December
+
+- **Deployment held:** independent synthetic tests reproduced the existing workout-create and meal-create forms overwriting a newer body measurement in the device mirror. The failing tests for both paths are preserved in separate [WIP `f6a0797`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f6a0797). Only intercepted browser fixtures were used; no personal or hosted records were accessed. Preserve existing device data / backups and avoid these forms for irreplaceable data until corrected and verified. Hub Functional returns to Partial, Browser remains Partial, and **61/75** development gates pass on their assessed revisions.
+- Application `e7c453f` runtime, mobile, presentation and the Insights job passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412475) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412527) workflows remain running. They predate this newly reproduced creation defect. Do not deploy the rehearsed `5e8ecd6` port without this correction. The existing free synthetic service remains `f5179a4`.
+- Separate Fitness WIP [`f2d6e5e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f2d6e5e) has a compact user-created plan screen and guarded plan editing; its both-theme tests cover real saved plans, stale / unsupported data, metadata preservation, draft retention, write failures and reload. Dedicated history / unlinked invalid-date correction and body precision checks also pass locally. These screens remain unintegrated and do not pass a Fitness gate; standalone exercise-library and remaining complete-subsection verification are open.
+- **Exact next action:** guard workout and meal creation with the verified workspace checkpoint, preserve the optional meal-template transaction, reject duplicate / ambiguous identifiers and links, and retain drafts on failed or uncertain saves. Add synthetic normal, stale, duplicate, prewrite / uncertain and reload tests; integrate the safety-only patch, run affected checks and new CI, and rehearse a revised isolated synthetic port before deployment. Continue monitoring previous workflows but do not count them as verification of the correction. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 18:22 UTC, 3 December
 

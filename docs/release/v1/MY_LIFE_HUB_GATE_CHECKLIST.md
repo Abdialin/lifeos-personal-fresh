@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Passed locally | Weight-goal save / clear, stale workspace / draft and failed / uncertain checkpoint tests pass on `e7c453f`, alongside existing health / exercise-plan safeguards. Current CI and hosted verification remain open. |
+| Functional completeness | Partial | Synthetic workout and meal creation each overwrote a newer device measurement. The exposed creation flows need correction and verification; weight-goal and earlier safeguards remain locally tested. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -61,3 +61,7 @@ A synthetic fixture reproduced the existing weight-goal save replacing a newer m
 ## Weight-goal safeguard integrated — 3 December, 18:09 UTC
 
 Application `e7c453f` preserves unfamiliar goal fields, guards save / clear with the existing checkpoint, refuses stale changes and retains failed drafts. Ordinary save / reload, cancellation / clear, stale and uncertain cases, existing health / navigation and recovery tests passed locally. The synthetic port `5e8ecd6` passed isolation and both-theme authenticated loopback checks. Current CI and hosted verification remain open.
+
+## Workout / meal creation blocker — 3 December, 18:37 UTC
+
+Independent synthetic fixtures reproduced workout and meal creation overwriting a newer body measurement in device storage. Failing-before tests are preserved on [WIP `f6a0797`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f6a0797). Hub Functional is Partial and deployment is held. No personal or hosted records were used.

@@ -1,5 +1,7 @@
 # Development status
 
+At 18:37 UTC on 3 December, synthetic tests reproduced stale-device overwrites in both workout and meal creation. Deployment is held pending a safety correction; Hub Functional / Browser are Partial and **61/75** development gates pass. No personal data was accessed. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 18:22 UTC on 3 December, `e7c453f` runtime / mobile / presentation passed; its two longer workflows remain running. Separate Fitness WIP retains precise measurements and invalid-date records; a dedicated history screen is undergoing local regressions. **62/75** development gates pass and the live synthetic service is unchanged. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 18:09 UTC on 3 December, `e7c453f` integrated locally verified weight-goal save / clear safeguards; a matching isolated synthetic port passed a fresh both-theme authenticated rehearsal and isolation test. Current CI and hosted verification remain open; **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
