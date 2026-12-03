@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:34 UTC.
+- **Updated:** 2026-12-03 03:44 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) corrects future-goal Insights; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`b99dec6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b99dec6b0af9c9716712be3eec3ec9c16217a116) corrects quantity evidence; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goals quantity-evidence corrections are uncommitted and under consolidated regression; Overview remains verified on its earlier revision.
+- **Phase:** Goals quantity-evidence corrections are committed and locally verified; fresh CI is running. Continue Create / edit and details while monitoring it.
+
+## Latest checkpoint — 03:44 UTC, 3 December
+
+- The quantity-evidence batch is committed and pushed as [`b99dec6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b99dec6b0af9c9716712be3eec3ec9c16217a116). Local synthetic model, both-theme cross-section browser, unit / day / minute / future-period / reading / Overview and six-section checks passed; the disposable authenticated SQLite suite passed before the final narrow unclassified-date and wording refinement. Initial reproduced application / fixture failures are retained in [testing](TESTING.md). [Dark](design/goals/current/v1-quantity-evidence-20261203/quantity-dark.png) / [light](design/goals/current/v1-quantity-evidence-20261203/quantity-light.png) synthetic screenshots.
+- Five fresh workflows are running: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869428), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869396), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869340), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869373) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869362). The earlier `1bd9f01` has four passed and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358722) running. Pending runs are not passes.
+- Goals Overview remains 3/3 development gates on its selected `0c39cd9` revision; **45/75** total on respective revisions. Create / edit remains Partial. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and disposable on `e00c33d`; it does not contain `1bd9f01` or `b99dec6`. Android and user acceptance remain separate.
+- **Exact next action:** continue Goals Create / edit and individual evidence details without changing saved activity records. Monitor both full CI runs; port newer work to the separate free synthetic service only after the selected revision passes required checks and isolation is reconfirmed. Preserve the original workspace and untracked files; scratch is temporary. No user intervention is required, and exact active execution time is unavailable.
 
 ## Latest checkpoint — 03:34 UTC, 3 December
 
