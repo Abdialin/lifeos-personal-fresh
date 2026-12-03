@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 10:10 UTC.
+- **Updated:** 2026-12-03 10:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Goals is awaiting current CI and hosted verification. Begin an isolated Insights Live WIP during the long workflow wait; return to Goals immediately on results.
+- **Phase:** Goals CI passed; the rehearsed synthetic port is deploying. Hosted verification is next. Insights remains preserved on a separate WIP branch.
+
+## Latest checkpoint — 10:25 UTC, 3 December
+
+- Goals application `0bd19d5` / test correction `6c9c8af` passed the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617983), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617786), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075618075), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617767), and unchanged-application [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47074270428) checks. Goals Improve / History Browser remains Partial until hosted verification; **50/75** development gates pass on their respective revisions.
+- The verified code was ported as [`c81198d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c81198de791ce8e7cb2f95bbd5ab099f3251ef1f) to the explicitly isolated synthetic branch. The three shared runtime assets match `0bd19d5` exactly and the synthetic index transformation matches the prior live port. Free Render service `srv-dc7n1ee1egvs73955scg`, manual deployment `dep-dc8k6oec6qcc73f9h7e0`, is updating; no hosted pass is claimed yet. The synthetic branch's presentation check passed.
+- Insights Live WIP is saved and pushed separately at [`d0fa9c7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d0fa9c79dd178cc8ba3fc5b04ace780f8aee95a6). Synthetic tests passed large lists, ambiguous identifiers, focus retention, both themes and Today / Track / Insights consistency. This is not merged, deployed or accepted; its History and Review still use existing destinations.
+- **Exact next action:** wait for the synthetic deployment to become live, run the read-only authenticated both-theme hosted Goals Improve / History verifier, record screenshots and server-preservation evidence, then update the gate only if it passes. Return to the single Insights Live batch afterward. No user action, paid resource, production write or APK is required. Synthetic data is disposable.
 
 ## Latest checkpoint — 10:10 UTC, 3 December
 
