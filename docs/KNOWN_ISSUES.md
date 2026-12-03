@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Duplicate health-record IDs can cause multiple deletions — reproduced, fix in progress
+
+In the isolated verification code, deleting one body measurement, workout or meal when two saved records share the same identifier removes both matching records. Independent synthetic browser tests reproduced all three cases; no personal account, production data or existing Preview data was accessed. The body measurement editor also identifies edits only by ID and requires stale / missing-record review. [Failing regression on separate Fitness WIP](https://github.com/Abdialin/lifeos-personal-fresh/commit/9cd132cb85d2aa32b80322ec4d06a1581064a1d6). The My Life synthetic port is held until a guarded fix and appropriate regression / recovery verification pass. Do not use these delete / edit paths on ambiguous records; preserve existing backups.
+
 ## My Life overview example counts — corrected locally, current CI pending
 
 A local synthetic fixture with one unmarked and one `source: development-seed` workout, meal and personal log showed two records for each in the My Life overview; the marked example entries should not become personal evidence. Both themes reproduced it and reload preserved all source records. The earlier overview filtered by date but not supported sample markers. This affected display calculations, not saved records. The integrated My Life batch filters supported markers and passes failing-before / passing-after synthetic regressions; current CI and deployment remain open. [Fixture, screenshots and next work](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md). Other evidence paths are not yet diagnosed.

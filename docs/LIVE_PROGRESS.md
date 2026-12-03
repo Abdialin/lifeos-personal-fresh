@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:13 UTC.
+- **Updated:** 2026-12-03 16:17 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`21c2d2f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/21c2d2f03ca2d9fc4582bf0fa1bd6a2f5919819f) integrates My Life Hub / Overview. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** My Life Hub / Overview is integrated with local Visual and Functional gate passes; current CI is running and hosted verification remains open.
+- **Phase:** My Life Hub / Overview is integrated and CI is running; a newly reproduced linked-editor data-safety defect returns Functional to Partial and holds the synthetic deployment.
+
+## Latest checkpoint — 16:17 UTC, 3 December
+
+- **New critical safety finding:** isolated synthetic tests reproduced deletion of both body measurements, both workouts or both meals when a user deletes one of two records sharing an ID. The body-measurement edit path also requires stale / missing-record protection. No personal account, production data or original Preview was accessed. The failing regression is preserved on [Fitness WIP `9cd132c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9cd132cb85d2aa32b80322ec4d06a1581064a1d6). The Hub / Overview Functional gate returns to Partial because it exposes these editors; Visual remains passed, Browser remains Partial, and **61/75 development gates** now pass on their assessed revisions. Do not use ambiguous-record delete / edit paths; preserve backups.
+- Application `21c2d2f` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703701), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703573) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703826) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703617) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703616) continue. These results test the pre-fix application only. The rehearsed synthetic port `a3e144d` is **held from deployment** until the safety correction is integrated and verified. The existing synthetic service stays on `f5179a4`.
+- **Exact next action:** fix duplicate / stale identity handling and persistence failure behavior in the separate Fitness WIP, expand synthetic regression coverage for confirmed unique operations and recovery, then integrate only after local checks. Re-run appropriate current CI and rehearse a revised synthetic port before deployment. Monitor the existing workflows and record their actual results; do not mistake them for safety-fix verification. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 16:13 UTC, 3 December
 
