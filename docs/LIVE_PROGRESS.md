@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 06:22 UTC.
+- **Updated:** 2026-12-03 06:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`47622d2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/47622d24372d8c3f39396b3362efbca6b6ac7fc2) focuses the goal editor and keeps secondary tools accessible; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ac27eca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ac27eca0ae9a0a118df2543730a00534adff944c) adds guarded direct goal deletion; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Direct editor deletion is uncommitted and under consolidated regression; its WIP is preserved on a non-deploying branch. Earlier goal editor / schedule workflows are running.
+- **Phase:** Goals Create / edit / details passes visual and functional gates locally. Prepare the exact synthetic port and hosted checks while fresh CI runs; browser acceptance remains open.
+
+## Latest checkpoint — 06:25 UTC, 3 December
+
+- Goals Create / edit and details now passes its **Visual and Functional** development gates locally under the user's reasonable-reference standard; Browser remains Partial. Including previous subsections, **47/75** development gates pass on respective revisions. [Acceptance checklist](release/v1/GOALS_EDITOR_GATE_CHECKLIST.md) · [Create](design/goals/current/v1-goal-editor-tools-20261203/comparison-after.png) · [Edit](design/goals/current/v1-goal-editor-delete-20261203/comparison.png) · [Details](design/goals/current/v1-goal-detail-screen-20261203/comparison.png). The editor still scrolls and differs in iconography; the saved goal schedule does not create calendar events or reminders. Android and user acceptance are separate and open.
+- Direct editor deletion is committed and pushed as [`ac27eca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ac27eca0ae9a0a118df2543730a00534adff944c). Local synthetic tests passed explicit consent / cancellation, changed draft / view, a newer tab, failed / uncertain checkpoints, preserved activity / plan records and reload. A disposable authenticated SQLite server test passed synchronization of the deletion and a separate-tab reload. Goal editor, milestone, lifecycle, recovery, evidence and six-section regressions passed; the final change only clarified cancellation text and the direct test was rerun.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844636), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844795), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844627), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844744) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844638) workflows are running. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `7b876dc`; later schedule / editor / deletion changes are not deployed.
+- **Exact next action:** prepare an isolated port and hosted synthetic checks for `ac27eca`, preserving the synthetic-only launcher and HTML guards. Monitor all required workflows; deploy only after they pass and the free service is reconfirmed. Keep server API writes blocked during hosted fixtures. No user intervention is required. Preserve production, original Preview, personal records, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 06:22 UTC, 3 December
 
