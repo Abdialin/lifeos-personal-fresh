@@ -26,6 +26,10 @@ The populated fixture contained **one unmarked record and one `source: developme
 
 ## Next coherent batch after Insights
 
-1. Reproduce the marked-example issue in a dedicated failing regression covering all supported markers and unchanged source records; fix the shared overview evidence without changing personal data.
+1. [x] Reproduce the marked-example issue in a dedicated failing regression covering all supported markers and unchanged source records; the separate `8e14bbb` WIP fixes the overview evidence locally. Integration, current CI and deployment remain open.
 2. Build the reference-shaped hub and dedicated overview using existing destination handlers, preserving History, forms, settings, old deep links and back behavior. Keep unsupported scores / social functionality explicitly unavailable rather than invented.
 3. Capture populated / empty mobile screenshots in both themes, compare with the supplied board, correct material discrepancies, then run focused and consolidated regressions. Do not pass a gate until the batch is integrated and its required evidence exists.
+
+## WIP evidence correction — 3 December, 14:39 UTC
+
+The isolated [My Life WIP `8e14bbb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e14bbb) excludes supported example markers from the overview's workout, meal and routine counts without modifying source records. Its test failed on the previous source with 10 instead of 1 and passes after the change in both themes, including example-only data, a duplicate routine ID and reload. Existing My Life navigation / focus, six-section responsiveness and Goals reading checks passed locally. This is one functional correction only; the reference hub / overview, CI, hosted verification, Android and user acceptance remain open.

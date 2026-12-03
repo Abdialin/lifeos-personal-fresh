@@ -1,5 +1,7 @@
 # Development status
 
+At 14:39 UTC on 3 December, Review targeted Insights / Review, runtime, mobile and presentation passed; full / focused CI still runs. Separate My Life WIP `8e14bbb` locally corrects marked-example overview counts, with a failing-before / passing-after regression and affected navigation / cross-section checks. It is not integrated or deployed. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 14:29 UTC on 3 December, Insights Review / distractions / reliability was integrated as `f8e3d43`. Its Visual and Functional gates passed local reference comparison and synthetic regressions; Browser remains Partial pending five current workflows and hosted verification. **59/75** development gates pass on respective revisions. History is hosted-verified on synthetic deployment `1c0e74e`; Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 14:25 UTC on 3 December, Insights History / day details passed all three development gates on application `7e135fa` and hosted synthetic deployment `1c0e74e`. All five CI workflows and authenticated both-theme hosted checks passed. **57/75** development gates pass on respective revisions. Insights Review is the next subsection; native Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).

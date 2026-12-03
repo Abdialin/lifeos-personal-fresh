@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## My Life overview counts marked examples as recorded evidence — open
+## My Life overview counts marked examples as recorded evidence — locally corrected on WIP
 
-A local synthetic fixture with one unmarked and one `source: development-seed` workout, meal and personal log showed two records for each in the My Life overview; the marked example entries should not become personal evidence. Both themes reproduced it and reload preserved all source records. The active overview filters by date but not the supported sample markers. This affects display calculations, not the saved records. [Fixture, screenshots and next work](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md). Other evidence paths are not yet diagnosed.
+A local synthetic fixture with one unmarked and one `source: development-seed` workout, meal and personal log showed two records for each in the My Life overview; the marked example entries should not become personal evidence. Both themes reproduced it and reload preserved all source records. The active overview filters by date but not the supported sample markers. This affects display calculations, not the saved records. A separate `8e14bbb` WIP corrects the overview filter and passes a failing-before / passing-after synthetic regression; it is not integrated, CI-verified or deployed. [Fixture, screenshots and next work](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md). Other evidence paths are not yet diagnosed.
 
 ## Legacy distraction report counts some examples — integrated, not yet hosted
 

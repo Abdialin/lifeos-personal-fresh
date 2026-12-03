@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 14:29 UTC.
+- **Updated:** 2026-12-03 14:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
 - **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. Its five current GitHub workflows are running; Browser and hosted verification remain open.
+
+## Latest checkpoint — 14:39 UTC, 3 December
+
+- Review `f8e3d43` runtime, mobile, presentation, dedicated Insights / Review and focused timeline-reference jobs passed. The [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019339) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019336) workflows remain running; no Review Browser gate is claimed. **59/75** development gates pass on their respective revisions. Synthetic Preview remains hosted-verified on History `1c0e74e`.
+- During that CI wait, a new isolated, sparse My Life worktree `/dev/shm/lifeos-mylife-hub-wip-20261203` was based on integrated Review `f8e3d43` without changing the original checkout. Its [WIP `8e14bbb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8e14bbb) excludes supported marked examples from overview workout, meal and routine counts while retaining original records and ambiguous routine identity checks. The new synthetic regression failed before the fix (10 shown instead of 1) and passed afterward across both themes, example-only and duplicate-ID states / reload. Existing My Life navigation, focused routine refresh, six-section responsiveness and Goals reading checks passed locally. This is not integrated or deployed; no My Life gate is counted.
+- **Exact next action:** continue the coherent My Life Hub / Overview WIP against the supplied reference, keeping existing forms, route handlers, drafts and recovery. Monitor Review CI and return immediately to failure or completion. Once required Review workflows pass, deploy the rehearsed Review port `bcbd0df` only to the free synthetic service and run hosted tests; only then assess Review Browser. No production / original Preview / personal records / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 14:29 UTC, 3 December
 
