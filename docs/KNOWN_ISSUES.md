@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Body measurement edit can erase unsupported values — reproduced, correction pending
+
+On the current verification application, a synthetic measurement with an unsupported legacy weight was edited only for waist; the saved record replaced the unseen weight with `null`. [Failing WIP test](https://github.com/Abdialin/lifeos-personal-fresh/commit/82638b1). The fix, fresh CI and synthetic-hosted verification are pending. Preserve existing personal device data and backups; no personal records were accessed.
+
 **21:10 UTC, 3 December update:** The previously reproduced Goals readiness, exercise-progress, weight-goal, workout / meal creation and Nutrition stale-write cases below passed the relevant local, five-workflow and authenticated synthetic-hosted checks on `31273ed` / `cdd3dec`. Their earlier headings and notes record the historical reproduction status, not the current deployment state. Raw plan / exercise backup bytes still require manual review; automatic restoration and fully atomic writes across uncooperative tabs remain unverified. Synthetic storage remains disposable, and native Android / personal-data safety are not established by these tests. [Evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md).
 
 ## Focused CI: Goals quantity review readiness race — fixed locally, CI / hosting pending

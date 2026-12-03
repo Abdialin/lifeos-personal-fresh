@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 21:44 UTC.
+- **Updated:** 2026-12-03 21:56 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
-- **Phase:** Hub development gates passed and are live on the isolated synthetic service; separate Fitness WIP is under focused regression checks.
+- **Phase:** a newly reproduced historical-measurement safety defect temporarily reopens Hub Functional / Browser; a targeted correction is in progress.
+
+## Latest checkpoint — 21:56 UTC, 3 December
+
+- A synthetic failing-before regression reproduced an existing body-measurement editor replacing an unsupported old numeric value with `null` when a different field is saved. It reproduces on the current verification application and separate Fitness WIP; no personal records were accessed. [WIP reproduction `82638b1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/82638b1). Hub Functional and Browser return to **Partial** because the Hub exposes this editor; **61/75 development gates** now pass on assessed revisions. The live synthetic service is disposable and must not be used for personal data. Preserve real device records and backups.
+- Fitness WIP `3b3ad69` separately fixes an unreadable high-density measurement chart while retaining all 140 tested data points in the line and accessible list. [Both-theme high-volume evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-fitness-volume-wip-20261203/README.md). It remains unintegrated / unaccepted.
+- **Exact next action:** correct the existing body editor so unchanged unsupported / precise values survive edits, retain explicit correction and stale / failed-write safeguards, run both-theme targeted and health / recovery regressions, then integrate the safety-only patch on the verification branch. Run required CI and redeploy / verify only the isolated synthetic service before reassessing Hub gates. Keep the broader Fitness WIP separate. User intervention: none.
 
 ## Latest checkpoint — 21:44 UTC, 3 December
 

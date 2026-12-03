@@ -19,8 +19,8 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Passed locally | `cc86b1a` guards the reproduced exercise-progress and transfer data-loss paths; health / Nutrition safeguards, affected browser / unit / recovery and authenticated synthetic rehearsal passed locally. Current CI and hosted verification remain separate. |
-| Integration and browser verification | Passed | All five `31273ed` workflows and seven authenticated hosted `cdd3dec` checks passed. Synthetic server state was unchanged and API writes were blocked; native / user gates remain separate. |
+| Functional completeness | Partial | A new synthetic case shows an unsupported body-measurement value can be erased by an unrelated edit. Correction and verification are required. |
+| Integration and browser verification | Partial | `31273ed` / `cdd3dec` passed earlier checks, but the newly reproduced body-value defect invalidates the gate until the correction passes CI and hosted verification. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
 
@@ -85,3 +85,7 @@ Application `cc86b1a` and synthetic port `da74a7d` passed affected local browser
 ## Hosted gate passed — 3 December, 21:10 UTC
 
 Application `31273ed` passed the [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134) workflows. Synthetic deployment `cdd3dec` passed seven authenticated Hub / routine / health / plan / weight-goal / creation / exercise-progress / Goals-readiness checks in both themes, with unchanged server records and non-GET API writes blocked. [Hosted captures](../../design/my-life/current/v1-hub-hosted-cdd3dec-20261203/README.md) · [local reference comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png). Fitness and other My Life rows remain incomplete. Automatic restoration of raw plan / exercise data and atomicity across uncooperative tabs are not established. No native or user acceptance is claimed.
+
+## Body-value preservation blocker — 3 December, 21:56 UTC
+
+Synthetic tests on the verification application and [Fitness WIP `82638b1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/82638b1) reproduced an unsupported historical weight becoming `null` after changing only a waist measurement. No personal records were used. The existing editor needs to preserve unchanged raw values, including precision, and retain stale / failed-write protections before Functional and Browser can pass again. The current synthetic deployment contains the older behavior and remains synthetic-only.
