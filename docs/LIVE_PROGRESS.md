@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:46 UTC.
+- **Updated:** 2026-12-03 07:51 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`014b872`](https://github.com/Abdialin/lifeos-personal-fresh/commit/014b8727abedd4e3c2978d097a187edad2e9d985) adds a recorded daily goal chart; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`4f7ddb5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4f7ddb5f906e280760ecddffaa1e8768987b7fe7) adds a per-goal historical target trend and explicit completion dates; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Complete source review / visual comparison for the locally tested History achievement batch, then commit and continue Improve / History.
+- **Phase:** Complete evidence-backed adjustment / recovery actions for Goals Improve and assess the remaining History summary, while monitoring fresh workflows.
+
+## Latest checkpoint — 07:51 UTC, 3 December
+
+- Goals History target progress and explicitly saved completion dates were committed and pushed as [`4f7ddb5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4f7ddb5f906e280760ecddffaa1e8768987b7fe7). Both-theme synthetic and related lifecycle / recovery / six-section regressions passed locally. [Reference comparison](design/goals/current/v1-goal-history-achievement-20261203/comparison.png) records the per-goal bars and taller completed cards; aggregate summary and Improve adjustment / recovery work remain open. No new gate is claimed; **48/75** development gates pass on respective revisions.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47061038931), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47061038981), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47061038868) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47061038922) checks are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47061038905) passed. `c6b1795` has four passed and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168428) running. The live [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `e795433`; these later changes are not deployed.
+- **Exact next action:** integrate only evidence-backed scheduling / recovery suggestions with the existing Plan review and explicit-approval workflow, preserving unknown commitments and all records; test stale suggestions, cancellation and confirmed actions. Assess a supported aggregate History summary without inventing success. No user intervention, production data, APK or paid resources are required.
 
 ## Latest checkpoint — 07:46 UTC, 3 December
 
