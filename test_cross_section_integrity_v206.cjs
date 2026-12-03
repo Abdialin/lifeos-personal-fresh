@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const integrity=require('./personal_cross_section_integrity_v206.js');
-const goals=require('node:fs').readFileSync('./personal_goals_visual_v161.js','utf8');
+const fs=require('node:fs'),vm=require('node:vm');
 const t=Date.now(),h=3600000;
 const live={id:'s1',name:'Gym',status:'finished',segments:[{start:t-h,end:t}]};
 const w={sessions:[live],workouts:[{id:'w1',sessionId:'s1',minutes:60}],
@@ -19,6 +19,15 @@ assert.equal(integrity.duration({status:'paused',segments:[{start:t-h,end:null}]
 w.workouts.push({id:'w2',sessionId:'s1'});
 r=integrity.inspect(w,t);assert.equal(r.summary.linkedWorkoutDuplicates,1);
 w.sessions.push({...live});r=integrity.inspect(w,t);assert.equal(r.counts.sessions.duplicates,1);
-assert.ok(/g\.unit==='hours'\?minutes\/60:good\.length/.test(goals),'Fitness hours must use recorded minutes, not session count');
+// Verify the public evidence calculation, not a particular source expression:
+// one linked hour plus an independent 30-minute workout is 1.5 hours, not two.
+const context={window:{LifeOSPersonalProgress:require('./personal_progress.js')},document:{readyState:'loading',addEventListener(){}},Date,console,setTimeout};
+vm.runInNewContext(fs.readFileSync('./personal_goals_visual_v161.js','utf8'),context);
+const goal={id:'fitness',name:'Fitness',category:'fitness',unit:'hours',target:3},session={id:'fitness-session',name:'Gym',status:'finished',startAt:t-h,endAt:t,segments:[{start:t-h,end:t}]};
+const evidence={sessions:[session],workouts:[{id:'linked',sessionId:'fitness-session',minutes:60},{id:'manual',endAt:t-1000,minutes:30}]},snapshot=JSON.stringify(evidence),engine=context.window.LifeOSGoalEvidenceV175;
+assert.equal(engine.measure(goal,evidence,t-2*h,t+1).value,1.5,'Fitness hours use recorded duration and deduplicate linked workouts');
+assert.equal(engine.measure({...goal,unit:'minutes'},evidence,t-2*h,t+1).value,90,'Minute and hour targets use the same recorded evidence');
+assert.equal(engine.measure({...goal,unit:'sessions'},evidence,t-2*h,t+1).value,2,'Session goals count records rather than hours');
+assert.equal(JSON.stringify(evidence),snapshot,'Calculating fitness evidence leaves the original records unchanged');
 assert.ok(!/localStorage\.setItem|fetch\(|mutate\(/.test(require('node:fs').readFileSync('./personal_cross_section_integrity_v206.js','utf8')));
 console.log('V206 cross-section integrity and fitness-hour rules PASS');

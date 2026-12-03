@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## Cross-section fitness assertion, 3 December 2026
+
+The [full browser workflow on `db93088`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986316) failed `test_cross_section_integrity_v206.cjs`: its source-text regex expected an older two-branch fitness formula and did not allow the implemented minute and day branches. The workflow remains failed and later steps did not run. The regression now evaluates the public Goals evidence model with one linked 60-minute timer and one independent 30-minute workout: it requires 1.5 hours, 90 minutes, two sessions and unchanged source records. It passed locally against both the exact committed Goals source and the current worktree; the broader minute and recorded-day model tests also passed. Fresh GitHub CI is required.
+
 ## Goal editor actions, 3 December 2026
 
 `tests/goals-cancel-actions.cjs` passed locally with synthetic goals and activity history in both themes. It checks the paired actions at 320 × 480 and 393 × 780, hit targets, empty and populated draft cancellation, keeping a draft, stale confirmation, explicit discard and existing-goal edit cancellation without altering saved records. The existing compact editor, new-goal milestones, goal-edit safety, Overview and six-section responsive tests also passed locally. The reference comparison is in [Goals design evidence](design/goals/README.md); fresh CI, hosted Preview and Android verification remain separate.

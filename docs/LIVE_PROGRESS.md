@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:52 UTC.
+- **Updated:** 2026-12-03 01:59 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fea958b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fea958b10a9d88ce6ebc7801a96388f7e83238c9) adds paired goal editor actions; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Paired goal actions are committed and pushed. Assess integrated existing-goal milestone editing while Overview workflows run.
+- **Phase:** The Overview full CI failure is reproduced and corrected as a stronger behavioral test; existing-goal milestone editor integration is uncommitted under regression.
+
+## Latest checkpoint — 01:59 UTC, 3 December
+
+- The `db93088` [full browser workflow failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986316) at `test_cross_section_integrity_v206.cjs`; four other workflows passed. Its regex expected an obsolete two-branch Fitness formula. A replacement exercises the actual model with linked and independent workout evidence, verifies 1.5 hours / 90 minutes / two sessions and confirms no records change. It passed against the exact committed application source and current worktree; minute and day model tests passed. The original workflow remains failed, later steps did not run and fresh full CI is required.
+- **Uncommitted Create / edit integration:** existing milestones are listed in the goal editor and can open the existing separately audited manager. The editor states that milestone saves are separate and use the saved rule. Its both-theme synthetic test passed preserved unsaved goal edits, explicit milestone changes and history, reload, unavailable validators, stale / concurrent changes, activity preservation and 320 / 393px control reachability. Broader regression, screenshots, source review and CI remain open. It does not pass a Create / edit gate.
+- Portable WIP `/workspace/LifeOS_goal_editor_milestones_wip_20261203_0157.tar.gz`, SHA-256 `9ee427e7da633d89c45c9b71c4bd58dafcc28da3b801db3ecb7e0dc088f0ecb3`, preserves the editor source and test based on `bcd01b8`; the separate behavioral CI-test correction is being committed. Approximately 14 MiB remains free; unrelated untracked files are preserved.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on disposable `ccf64fe`. Native Android and user acceptance are separate. The user-approved day-review action remains a reversible marker and does not change activities or timers.
+- **Exact next action:** push the isolated behavioral test correction with CI enabled; continue the existing-goal milestone batch's regression and visual comparison while CI runs. Port a CI-passed revision to the separate synthetic service only after isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:52 UTC, 3 December
 
