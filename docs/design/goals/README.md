@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Goal Details screen — 3 December 2026
+
+The [side-by-side comparison](current/v1-goal-detail-screen-20261203/comparison.png) shows the supplied reference and new synthetic 393 × 780 browser captures in [dark](current/v1-goal-detail-screen-20261203/detail-dark.png) and [light](current/v1-goal-detail-screen-20261203/detail-light.png). The separate screen has Progress / Activity / Settings, a real progress ring, saved-evidence history and milestone status. The reference uses a five-week chart, streak and dated milestones; the delivered view instead shows four completed periods, qualifying-entry and previous-period totals, and explicitly distinguishes manual completion from recorded thresholds. Those choices reflect the available evidence rather than fabricated dates or streaks. Editing remains in Settings and opening the screen requires expanding a goal first. This is a local comparison, not native Android or user acceptance; the broader Create / edit visual gate remains partial because its editor and milestone management still differ.
+
 ## Individual evidence within goal details — 3 December 2026
 
 The [comparison](current/v1-goal-evidence-details-20261203/comparison.png) places the supplied Goal Details reference beside the current scrolled expanded-card evidence in [dark](current/v1-goal-evidence-details-20261203/evidence-dark.png) and [light](current/v1-goal-evidence-details-20261203/evidence-light.png), using synthetic 393 × 780 browser states. The disclosure adds real source entries and direct activity details, with incremental access for long lists. The reference shows a separate, denser Goal Details screen with Progress / Activity / Settings tabs and different charts; the current expansion, controls and scrolling remain materially different. This is partial implementation evidence, not a passed Create / edit visual gate, hosted verification, native Android verification or user acceptance.
