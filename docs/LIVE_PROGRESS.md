@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 05:10 UTC.
+- **Updated:** 2026-12-03 05:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cec7beb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cec7bebcebae179f0619b0012707f06bf50801e6) compacts the goal-editor header; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** The separate synthetic Insights fix is deployed and hosted-verified. Continue the remaining Goals Create / edit criteria while later application workflows run.
+- **Phase:** An explicit goal schedule preference is uncommitted and under safety / recovery verification; it is separate from target periods and does not create calendar events. The synthetic Insights fix remains deployed and hosted-verified.
+
+## Latest checkpoint — 05:22 UTC, 3 December
+
+- **Goals Create / edit, uncommitted:** a schedule preference distinguishes None, Daily, Weekly and every N local days from the target period and explicitly does not create calendar events or reminders. Local model and both-theme UI tests passed saved / edited preferences, user confirmation / cancellation, independent goal targets, preserved activity / schedule records, reload, local-day / daylight-saving calculations, legacy recurrence preservation and small-screen targets. The initial UI test failed because controls did not exist; a later assertion checked the disabled fieldset itself through a Playwright helper that does not treat fieldsets as disableable, and was corrected to check the native disabled property and radio control. Recovery merge, stale / concurrent saves, cross-section and authenticated regressions, source review and visual comparison remain open; no gate is newly passed.
+- Portable WIP `/workspace/LifeOS_goal_schedule_20261203_0521_wip.tar.gz`, SHA-256 `f5bf9f150938c7a640341ea410617cb53e67b695549f892511ed9a2678e7892e`, preserves the application patch and both tests on base `8dd8615`. Scratch is temporary; the original workspace and existing recovery archives remain intact, with less than 1 MiB free on its filesystem.
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live and hosted-verified on `0371a66`; later Goal Details / editor changes are not yet deployed. `cb8970f` focused / runtime / mobile / presentation workflows passed and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47037255761) remains running. `486489c` and `cec7beb` each have runtime / mobile / presentation passed and focused / full still running. Goals Create / edit remains Partial; **45/75** development gates pass on their respective revisions. Native Android and user acceptance remain separate.
+- **Exact next action:** complete recurrence validation, safe recovery / stale-save and cross-section tests, inspect both-theme comparisons and commit only the verified batch. Monitor later CI and port a coherent verified revision to the separate synthetic service when ready. No user action is required; preserve production, the original Preview, personal records, signing, backups and untracked work. No APK, paid resources or personal-data migration.
 
 ## Latest checkpoint — 05:10 UTC, 3 December
 
