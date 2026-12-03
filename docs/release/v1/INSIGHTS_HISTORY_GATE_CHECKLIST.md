@@ -22,3 +22,7 @@ The supplied [History and Day details screens](../../design/release-v1/05_Insigh
 ## WIP model — 3 December
 
 A separate read-only model now groups the existing shared-engine intervals by local day and week / month. Synthetic tests pass exact recorded / unique / overlap arithmetic, paused and overnight sessions, duplicate identifiers, custom dates, unknown empty periods, the explicit weeks-with-records denominator and 23 / 25-hour clock changes. No History interface or gate is claimed yet. While Live CI is running, return to its result before proceeding with the port.
+
+## WIP UI interruption — 3 December, 11:03 UTC
+
+An initial History / day-details interface and mobile synthetic test are uncommitted / in progress on this isolated branch. The first browser run timed out waiting for the History heading; its cause has not yet been diagnosed. Preserve the WIP and return to the earlier Live CI failures before continuing this subsection. No new History gate is claimed.
