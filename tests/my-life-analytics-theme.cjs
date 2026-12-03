@@ -29,6 +29,8 @@ const serve = route => {
         const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
         const checkpoint = await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic'));
         await page.locator('#lifeosNavigation [data-view="life"]').click();
+        await page.locator('#mlv1-hub [data-ml-open="overview"]').click();
+        await page.locator('#mlv1-overview [data-ml-detail]').click();
         const panel = page.locator('#lo253-activity-analytics'); await panel.waitFor({ state: 'visible' });
         const measurements = panel.locator('#lo254-kpi-toggle'), details = panel.locator('#lo254-analytics-more');
         await measurements.waitFor({state:'visible'}); if (await measurements.getAttribute('aria-expanded') !== 'true') await measurements.click();
