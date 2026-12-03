@@ -11,36 +11,39 @@ function week(fn){
 }
 function trend(rows){const max=Math.max(1,...rows.map(x=>x.value));return '<div class="lo9-week">'+rows.map(x=>'<div><b>'+x.value+'</b><span class="lo9-column"><i style="height:'+Math.round(x.value/max*100)+'%"></i></span><small>'+esc(x.label)+'</small></div>').join('')+'</div>'}
 function history(id,label){const el=$(id);if(!el||el.closest('.lo9-log-details'))return;const d=document.createElement('details');d.className='lo9-log-details';d.innerHTML='<summary>'+esc(label)+'</summary>';el.before(d);d.append(el)}
-function fitness(w){
- const entries=w.workouts||[],dates=week(day=>entries.filter(x=>x.date===day).length),cut=dates[0].day,active=entries.filter(x=>x.date>=cut);
- const allEvidence=window.LifeOSMyLifeV190?.linkedEvidence?.(w,7)||{fitness:[]};
- const byId=new Map();
- for(const part of allEvidence.fitness){
-  if(!byId.has(part.id))byId.set(part.id,[]);
-  byId.get(part.id).push(part);
+// Fitness summaries use the same completed-session evidence as Goals. Unknown
+// identity, date or linked records are withheld rather than silently guessed.
+function fitnessEvidence(w,at=Date.now()){
+ const api=window.LifeOSGoalEvidenceV175,validDay=window.LifeOSPersonalActivities?.validDate;
+ if(!w||!Array.isArray(w.workouts)||!Array.isArray(w.sessions)||typeof api?.measure!=='function'||typeof api?.sample!=='function'||typeof validDay!=='function'||!Number.isFinite(at))return {available:false,reason:'Fitness evidence is unavailable.'};
+ const usable=id=>typeof id==='string'?!!id.trim()&&id.trim()===id:typeof id==='number'&&Number.isFinite(id)&&id!==0;
+ const counts=new Map();for(const row of w.workouts){if(!row||typeof row!=='object'||Array.isArray(row))return {available:false,reason:'A workout needs review.'};if(usable(row.id)){const id=String(row.id);counts.set(id,(counts.get(id)||0)+1)}else if(!api.sample(row))return {available:false,reason:'A workout identifier needs review.'}}
+ const sessionCounts=new Map();for(const row of w.sessions){if(!row||typeof row!=='object'||Array.isArray(row))return {available:false,reason:'Activity evidence needs review.'};if(usable(row.id)){const id=String(row.id);sessionCounts.set(id,(sessionCounts.get(id)||0)+1)}else if(!api.sample(row))return {available:false,reason:'An activity identifier needs review.'}}
+ for(const row of w.sessions)if(!api.sample(row)&&sessionCounts.get(String(row.id))!==1)return {available:false,reason:'An activity identifier is shared.'};
+ const linked=new Set();for(const row of w.workouts){
+  if(api.sample(row))continue;if(counts.get(String(row.id))!==1||!validDay(row.date))return {available:false,reason:'A workout identifier or date needs review.'};
+  if(row.sessionId!==null&&row.sessionId!==undefined&&row.sessionId!==''){
+   if(!usable(row.sessionId)||sessionCounts.get(String(row.sessionId))!==1||linked.has(String(row.sessionId)))return {available:false,reason:'A linked workout needs review.'};
+   const session=w.sessions.find(x=>usable(x.id)&&String(x.id)===String(row.sessionId));if(!session||api.sample(session)||session.status!=='finished'||!Number.isFinite(Number(session.endAt))||!Array.isArray(session.segments)||!session.segments.length||session.segments.some(part=>!part||!Number.isFinite(Number(part.start))||!Number.isFinite(Number(part.end))||Number(part.end)<Number(part.start)))return {available:false,reason:'A linked workout timer needs review.'};linked.add(String(row.sessionId));
+  }
  }
- // A linked workout and its timer are ONE activity; an unlinked workout remains a separate record.
- const linked=new Set(active.map(x=>String(x.sessionId||'')).filter(Boolean));
- const standalone=active.filter(x=>!x.sessionId);
- const unlinkedTimer=[...byId].filter(([id])=>!linked.has(id));
- const combined=standalone.length+linked.size+unlinkedTimer.length;
- const workouts7=active.length;
- const minutesFromLogs=active.filter(x=>!x.sessionId&&num(x.minutes)!==null).reduce((n,x)=>n+num(x.minutes),0);
- const timerMinutes=[...byId.values()].reduce((n,parts)=>n+parts.reduce((sum,p)=>sum+p.ms,0)/60000,0);
- const unknown=standalone.filter(x=>num(x.minutes)===null).length;
- const totalMinutes=minutesFromLogs+timerMinutes;
- const types=new Map();
- for(const x of active)types.set(x.type||'Workout',(types.get(x.type||'Workout')||0)+1);
- const chart=week(day=>{
-  const ids=new Set((allEvidence.fitness||[]).filter(p=>p.day===day).map(p=>p.id));
-  const independent=standalone.filter(x=>x.date===day).length;
-  return ids.size+independent;
- });
- const stats=stat('Activity records · 7 days',combined)+stat('Duration evidence',totalMinutes>0?fmt(totalMinutes,' min'):'Unknown')+stat('Workout details saved',workouts7);
- const x=$('lifeosFitnessDashboard');
- if(x)x.innerHTML='<h3>Fitness overview</h3><div class="lo9-grid">'+stats+'</div><h4>Activity evidence by day</h4>'+trend(chart)+
- '<p class="lo9-muted">Each tracked timer is counted once, including when a workout record is linked. Independent workout entries count separately. Durations are summed only when known'+(unknown?', with '+unknown+' standalone workout(s) missing a duration':'')+'.</p>'+
- (types.size?'<div class="lo9-chiprow">'+[...types].map(([name,n])=>'<span>'+esc(name)+' · '+n+'</span>').join('')+'</div>':'');
+ const end=new Date(at);end.setHours(0,0,0,0);end.setDate(end.getDate()+1);const start=new Date(end);start.setDate(start.getDate()-7);const today=key(at),from=key(start);
+ let sessions,duration;try{sessions=api.measure({category:'fitness',unit:'sessions'},w,start.getTime(),end.getTime());duration=api.measure({category:'fitness',unit:'minutes'},w,start.getTime(),end.getTime())}catch(_){return {available:false,reason:'Fitness evidence is unavailable.'}}
+ if(!sessions||sessions.unavailable||!Number.isFinite(sessions.value))return {available:false,reason:sessions?.src||'Fitness evidence needs review.'};
+ const rows=[];for(let i=0;i<7;i++){const a=new Date(start);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);let count;try{count=api.measure({category:'fitness',unit:'sessions'},w,a.getTime(),b.getTime())}catch(_){}if(!count||count.unavailable||!Number.isFinite(count.value))return {available:false,reason:'Daily fitness evidence needs review.'};rows.push({day:key(a),label:a.toLocaleDateString(undefined,{weekday:'short'}),value:count.value})}
+ const records=w.workouts.filter(row=>!api.sample(row)&&row.date>=from&&row.date<=today);
+ return {available:true,sessions:sessions.value,duration:duration&&!duration.unavailable&&duration.records>0&&Number.isFinite(duration.rawMinutes)?duration.rawMinutes:null,durationNeedsReview:!duration||!!duration.unavailable||!Number.isFinite(duration.rawMinutes),unknownDuration:duration?.unknownDuration||0,workouts:records.length,rows};
+}
+window.LifeOSFitnessEvidenceV1=Object.freeze({fitnessEvidence});
+function fitness(w){
+ const result=fitnessEvidence(w),x=$('lifeosFitnessDashboard');
+ if(x&&!result.available)x.innerHTML='<h3>Fitness overview</h3><p class="lo9-muted">'+esc(result.reason)+' Original records remain unchanged; review the workout history.</p>';
+ if(x&&result.available){
+  const duration=result.duration===null?(result.durationNeedsReview?'Needs review':'Not recorded'):fmt(result.duration,' min');
+  const stats=stat('Completed activity records · 7 days',result.sessions)+stat('Recorded duration',duration)+stat('Workout details saved',result.workouts);
+  x.innerHTML='<h3>Fitness overview</h3><div class="lo9-grid">'+stats+'</div><h4>Completed activity evidence by day</h4>'+trend(result.rows)+
+  '<p class="lo9-muted">Completed Track timers and workout records use the same evidence as Goals. Linked records count once. Recorded duration can include concurrent sessions'+(result.unknownDuration?'; '+result.unknownDuration+' workout duration(s) are unknown':'')+'. Unlogged activity is unknown.</p>';
+ }
  history('fitnessList','Workout history · expand to view or delete');
 }
 function nutrition(w){
@@ -61,6 +64,6 @@ function pattern(w){
  if(!p.querySelector('#lo9PatternDetails')){const d=document.createElement('details');d.id='lo9PatternDetails';d.className='lo9-log-details';d.innerHTML='<summary>Detailed evidence and analysis</summary>';const b=$('analyzePatterns'),r=$('patternResults');if(b)d.append(b);if(r)d.append(r);p.append(d)}
 }
 function refresh(){const w=read();if(!w)return;try{fitness(w);nutrition(w);pattern(w)}catch(e){console.warn('Optional health dashboard unavailable',e)}}
-function init(){refresh();document.addEventListener('submit',e=>{if(e.target.matches('#fitnessForm,#mealForm,#bodyMetricsForm'))setTimeout(refresh,150)});document.addEventListener('click',e=>{if(e.target.closest('[data-delete]'))setTimeout(refresh,150)});$('lifeosNavigation')?.addEventListener('click',()=>setTimeout(refresh,80));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000)}
+function init(){refresh();window.addEventListener('lifeos-health-record-changed',refresh);window.addEventListener('lifeos-v77-tracking-changed',refresh);document.addEventListener('submit',e=>{if(e.target.matches('#fitnessForm,#mealForm,#bodyMetricsForm'))setTimeout(refresh,150)});document.addEventListener('click',e=>{if(e.target.closest('[data-delete]'))setTimeout(refresh,150)});$('lifeosNavigation')?.addEventListener('click',()=>setTimeout(refresh,80));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});setInterval(()=>{if(!document.hidden)refresh()},30000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

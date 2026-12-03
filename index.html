@@ -494,6 +494,7 @@ function healthCommit(kind,next,baseline){
  const uncertain=()=>{trackingCheckpointNeedsReview();return {ok:false,uncertain:true,message:'The health record save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved records.'}};
  if(!saved){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return uncertain()}if(after!==checkpointBefore)return uncertain();data[kind]=previous;return fail('The change was not saved. Existing records were retained.')}
  if(!canonicalCheckpointMatches())return uncertain();
+ try{window.dispatchEvent(new Event('lifeos-health-record-changed'))}catch(_){}
  return {ok:true};
 }
 function resetBodyMetricEditor(){
