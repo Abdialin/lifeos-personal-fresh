@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Quantity evidence — 3 December 2026
+
+Synthetic 393 × 780 browser captures show [dark](current/v1-quantity-evidence-20261203/quantity-dark.png) and [light](current/v1-quantity-evidence-20261203/quantity-light.png) Goals Overview with a four-page record, a differently measured minutes record and an excluded example. Only the four pages and one qualifying entry appear; another goal with only a different unit has no qualifying entries. These captures document a data correction, not a new visual gate, hosted deployment, native Android verification or user acceptance.
+
 ## Hosted Overview — 3 December 2026
 
 The [side-by-side comparison](current/v1-comparison-hosted-overview-20261203.png) places the supplied reference beside the live synthetic `e00c33d` Overview in [dark](current/v1-hosted-overview-dark-20261203.png) and [light](current/v1-hosted-overview-light-20261203.png), at 393 × 780 browser viewport. The summary, status counters, goal cards and navigation use real synthetic fixture records; reference numbers are illustrative. The delivered cards are taller and the synthetic isolation banner consumes space, so fewer cards and the milestone summary appear above the fold than in the reference. Some scrolling remains; this is a documented difference under the user's reasonable-fidelity criterion, not native Android or user acceptance.
