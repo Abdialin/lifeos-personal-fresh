@@ -13,9 +13,9 @@ function crossSectionActions(workspace,{now=Date.now(),engine=root.LifeOSUnified
   for(const plan of workspace.schedule){if(sample(plan))continue;const status=String(plan.status||'').trim().toLowerCase();if(!['planned','started','completed','finished','cancelled','skipped','deleted'].includes(status)||!validId(plan.id)||ids.get(String(plan.id))!==1)throw Error('Plan identity or status needs review')}
   const report=cross.planSummary(workspace,7,now,engine),count=x=>Number.isSafeInteger(x)&&x>=0&&x<=workspace.schedule.length;
   if(!report||report.planTimesUnavailable!==false||!count(report.conflicts)||typeof report.confirmationUnavailable!=='boolean'||(!report.confirmationUnavailable&&!count(report.unverified)))throw Error('Plan evidence needs review');
-  if(report.conflicts)actions.push({kind:'plan',title:'Review overlapping plans',detail:report.conflicts+' upcoming plans overlap.',basis:'Overlap is calculated from the saved planned times.',suggestion:'Review the plans before making any changes.'});
+  if(report.conflicts)actions.push({kind:'plan',title:'Review overlapping plans',detail:report.conflicts+' upcoming plans overlap within 7 days.',basis:'Overlap is calculated from the saved planned times.',suggestion:'Review the plans before making any changes.'});
   if(report.confirmationUnavailable)unavailable.push('Some planned outcomes need review before they can be counted.');
-  else if(report.unverified)actions.push({kind:'plan',title:'Confirm planned activities',detail:report.unverified+' past '+(report.unverified===1?'plan has':'plans have')+' an unverified outcome.',basis:'No confirmed outcome was found in the existing plan records.',suggestion:'Review the plans; untracked activity is not assumed missed.'});
+  else if(report.unverified)actions.push({kind:'plan',title:'Confirm planned activities',detail:report.unverified+' past '+(report.unverified===1?'plan in the last 7 days has':'plans in the last 7 days have')+' an unverified outcome.',basis:'No confirmed outcome was found in the existing plan records.',suggestion:'Review the plans; untracked activity is not assumed missed.'});
  }catch(_){unavailable.push('Plan evidence is unavailable or needs review.');}
  try{
   if(typeof cross?.goalsSummary!=='function')throw Error('Goal evidence unavailable');
