@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## Compact Goals editor development, 3 December 2026
+
+The first synthetic fixture showed the goal name opening below the visible sheet. An initial two-column change then caused paired labels to overlap; a separate test showed a late-loading Insights shortcut appeared before the form in screen-reader and keyboard order. The layout now places the form first in the DOM, and the strengthened test checks label separation, logical focus order including native date segments, 44-pixel controls, preserved draft values, presets and the two-week review in dark and light at 393 × 780 and 320 × 480. It also saves, reloads and reopens a synthetic pages goal with its quantity unit intact. The selected existing goal-edit safety, period, deadline, metadata, minute, lifecycle, Overview and six-section browser regressions passed locally. The initial failures remain recorded; fresh CI remains separate.
+
 ## Goals minute-target development, 3 December 2026
 
 A synthetic model regression first reproduced a linked workout crossing midnight being omitted from its starting day when its name did not itself identify fitness. The correction uses the explicit workout link across every relevant timer segment; both minute and existing hour rules are covered, and session-count goals still count completion on the correct day. No activity is changed.

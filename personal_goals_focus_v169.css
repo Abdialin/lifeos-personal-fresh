@@ -91,3 +91,36 @@ body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy>.panel{
 #gv161-app #gv174-consistent-review .gv174-row>div b{text-align:right}
 #gv161-app #gv174-consistent-review .gv174-row small{display:block;color:#9ab7c1;font-size:11px;margin-top:9px}
 body[data-lifeos-view="goals"] #gv161-app.gv163-editing.gv169-reviewing #gv161-legacy>.panel{display:none!important}
+
+/* Compact create / edit form: keep presets and existing review tools below it. */
+body[data-lifeos-view="goals"] #gv161-app.gv163-editing .gv172-toolbar .gv163-close{width:auto!important;min-height:44px!important}
+#gv161-app .gv172-switch{top:60px}
+#gv161-app .gv172-switch button{min-height:44px}
+body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy .field{min-height:44px!important}
+#gv161-app.gv163-editing:not(.gv169-reviewing) #gv161-legacy #goalForm{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px 10px;align-items:stretch;
+ grid-template-areas:"mode mode" "name-label name-label" "name name" "category-label category-label" "category category" "match-label match-label" "match match" "quantity-label quantity-label" "quantity quantity" "target-label unit-label" "target unit" "period-label period-label" "period period" "custom custom" "deadline-label priority-label" "deadline priority" "note note" "help help" "notes-label notes-label" "notes notes" "save save" "cancel cancel" "status status";
+}
+#gv161-app #goalFormMode{grid-area:mode}#gv161-app #goalFormStatus{grid-area:status}
+#gv161-app #goalForm>label[for="goalName"]{grid-area:name-label}#gv161-app #goalName{grid-area:name}
+#gv161-app #goalForm>label[for="goalCategory"]{grid-area:category-label}#gv161-app #goalCategory{grid-area:category}
+#gv161-app #goalForm>label[for="goalMatch"]{grid-area:match-label}#gv161-app #goalMatch{grid-area:match}
+#gv161-app #goalForm>label[for="goalQuantityUnit"]{grid-area:quantity-label}#gv161-app #goalQuantityUnit{grid-area:quantity}
+#gv161-app #goalForm>label[for="goalTarget"]{grid-area:target-label}#gv161-app #goalTarget{grid-area:target}
+#gv161-app #goalForm>label[for="goalUnit"]{grid-area:unit-label}#gv161-app #goalUnit{grid-area:unit}
+#gv161-app #goalForm>label[for="goalPeriod"]{grid-area:period-label}#gv161-app #goalPeriod{grid-area:period}
+#gv161-app #goalCustomPeriodFields{grid-area:custom}
+#gv161-app #goalForm>label[for="goalDeadline"]{grid-area:deadline-label}#gv161-app #goalDeadline{grid-area:deadline}
+#gv161-app #goalForm>label[for="goalPriority"]{grid-area:priority-label}#gv161-app #goalPriority{grid-area:priority}
+#gv161-app #goalForm>.note{grid-area:note;margin:0}#gv161-app #goalForm>.goal-evidence-help{grid-area:help}
+#gv161-app #goalForm>label[for="goalNotes"]{grid-area:notes-label}#gv161-app #goalNotes{grid-area:notes}
+#gv161-app #goalSubmitButton{grid-area:save}#gv161-app #goalCancelEdit{grid-area:cancel}
+@media(max-width:345px){
+ #gv161-app.gv163-editing:not(.gv169-reviewing) #gv161-legacy #goalForm{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"mode" "name-label" "name" "category-label" "category" "match-label" "match" "quantity-label" "quantity" "target-label" "target" "unit-label" "unit" "period-label" "period" "custom" "deadline-label" "deadline" "priority-label" "priority" "note" "help" "notes-label" "notes" "save" "cancel" "status"}
+}
+/* The earlier full-width label rule must not span paired fields. */
+#gv161-app #goalForm>label[for="goalTarget"],#gv161-app #goalForm>label[for="goalDeadline"]{grid-column:1!important}
+#gv161-app #goalForm>label[for="goalUnit"],#gv161-app #goalForm>label[for="goalPriority"]{grid-column:2!important}
+@media(max-width:345px){#gv161-app #goalForm>label[for="goalTarget"],#gv161-app #goalForm>label[for="goalUnit"],#gv161-app #goalForm>label[for="goalDeadline"],#gv161-app #goalForm>label[for="goalPriority"]{grid-column:1!important}}
+
+#gv161-app .gv172-toolbar>span{font-size:18px;line-height:1.2}

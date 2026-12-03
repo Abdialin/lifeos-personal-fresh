@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Compact Create Goal form — 3 December 2026
+
+The supplied Create Goal reference is [compared directly with the updated synthetic editor in both themes](current/v1-comparison-create-editor-compact-20261203.png), with individual [dark](current/v1-create-editor-compact-dark-20261203.png) and [light](current/v1-create-editor-compact-light-20261203.png) 393 × 780 captures. The goal fields now come first in visual and keyboard order, target / unit and deadline / priority share rows, and fields irrelevant to the chosen counting rule are hidden without clearing draft values. Existing presets, the Insights shortcut and two-week review remain available.
+
+The reference still differs: the implementation uses a scrollable management sheet and review tabs, saves below the initial viewport, and manages milestones separately. The illustrative reference presents an integrated, denser form with inline milestones and paired Cancel / Save actions. Distinct-day counting, additional recurrence choices and full archived editing remain open. This is a partial visual improvement, not a passed Create / edit gate, native Android verification or user approval.
+
 ## Minute-based target editor — 3 December 2026
 
 The supplied Create Goal reference is [compared with the current scrolled editor in both themes](current/v1-comparison-minute-goal-editor-20261203.png). Individual 393 × 780 synthetic captures: [dark](current/v1-minute-goal-editor-dark-20261203.png) · [light](current/v1-minute-goal-editor-light-20261203.png). They show the selected minute unit and target-period controls; the upper goal-name and matching fields are outside this scrolled viewport.
