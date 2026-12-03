@@ -1,11 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:28 UTC.
+- **Updated:** 2026-12-03 12:31 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:31 UTC, 3 December
+
+- While Live CI runs, the reproducible legacy distraction example-filter defect is being addressed in a separate Review worktree `/dev/shm/lifeos-insights-review-wip-20261203`, branch `codex/insights-review-wip-20261203`, based on locally tested History WIP `fb581d0`. First add a synthetic regression that fails on the old predicate, then correct only the evidence filter and verify that source records remain untouched. This is not integrated or deployed and does not pass a Review gate. Return immediately to Live workflow failures or completion; History must be integrated and verified before Review.
+- Application `1757155` remains under [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695721) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695768) CI. Runtime, mobile, targeted Insights and focused timeline-reference passed. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions. Synthetic Preview remains `c81198d`; its replacement `e2bb980` is locally rehearsed but undeployed. Production, personal records, signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 12:28 UTC, 3 December
 
