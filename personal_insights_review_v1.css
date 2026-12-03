@@ -1,0 +1,26 @@
+/* Insights Review WIP: compact, read-only evidence and guarded navigation. */
+body[data-lifeos-view="analytics"][data-ilv1-pane="review"] :is(#lo184-insights-digest,#lo208-weekly-averages,#lo209-activity-insights,#v4Insights),body[data-lifeos-view="analytics"][data-ilv1-pane="review"] main.wrap>.layout{display:none!important}
+body[data-lifeos-view="analytics"][data-ilv1-pane="review"] #ilv1-app :is(.ilv-header,.ilv-tabs){display:none}
+#ilv1-app .ir-heading{margin:8px 0 12px}#ilv1-app .ir-heading h2{font-size:21px;line-height:1.15;color:#effbff}#ilv1-app .ir-heading p{font-size:12px;line-height:1.4;color:#bdd2dd;margin:3px 0 0}
+#ilv1-app .ir-tabs{margin-bottom:10px}
+#ilv1-app .ir-card{padding:12px;margin:9px 0;border:1px solid #315568;border-radius:14px;background:#0c2135;color:#edfaff}
+#ilv1-app .ir-card h3{font-size:15px;margin:0}#ilv1-app .ir-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#ilv1-app .ir-card-head>span{font-size:11px;color:#c5dbdf;text-align:right}
+#ilv1-app .ir-note,#ilv1-app .ir-empty{font-size:12px;line-height:1.45;color:#bdd2dd;margin:8px 0}
+#ilv1-app .ir-finding{margin:7px 0;border:1px solid #315568;border-radius:10px;background:#10283b}
+#ilv1-app .ir-finding summary,#ilv1-app .ir-link{display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:8px;border:0;background:transparent;color:#eaf9ff;text-align:left;list-style:none;cursor:pointer}
+#ilv1-app .ir-finding summary::-webkit-details-marker{display:none}#ilv1-app .ir-finding summary>span:nth-child(2),#ilv1-app .ir-link>span:nth-child(2){flex:1;min-width:0}
+#ilv1-app .ir-finding :is(strong,small),#ilv1-app .ir-link :is(strong,small){display:block;overflow-wrap:anywhere}#ilv1-app .ir-finding strong,#ilv1-app .ir-link strong{font-size:13px}#ilv1-app .ir-finding small,#ilv1-app .ir-link small{font-size:12px;line-height:1.35;color:#bdd2dd;margin-top:3px}
+#ilv1-app .ir-finding summary>b,#ilv1-app .ir-link>b{font-size:21px}#ilv1-app .ir-finding[open] summary>b{transform:rotate(90deg)}
+#ilv1-app .ir-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#124c45;color:#80efc6}#ilv1-app .ir-icon svg{width:22px;height:22px}
+#ilv1-app .ir-finding-detail{padding:0 10px 10px 55px;font-size:12px;line-height:1.45;color:#d4e7ed}#ilv1-app .ir-finding-detail p{margin:6px 0}
+#ilv1-app :is(.ir-finding-detail button,.ir-detail button,.ir-secondary){min-height:44px;padding:8px 11px;border:1px solid #438b7b;border-radius:9px;background:#0b5144;color:#e9fff8;font-size:12px;font-weight:750;text-align:left}
+#ilv1-app .ir-secondary{width:100%;margin:8px 0}#ilv1-app .ir-link{margin:9px 0;padding:9px;border:1px solid #315568;border-radius:11px;background:#10283b}
+#ilv1-app .ir-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#ilv1-app .ir-stats>div{padding:9px;border:1px solid #315568;border-radius:9px;background:#10283b}#ilv1-app .ir-stats :is(strong,small){display:block}#ilv1-app .ir-stats strong{font-size:17px}#ilv1-app .ir-stats small{font-size:11px;color:#bdd2dd}
+#ilv1-app .ir-records{margin-top:8px}#ilv1-app .ir-record{display:flex;align-items:center;gap:8px;min-height:54px;padding:6px 0;border-top:1px solid #315568}#ilv1-app .ir-record>span:nth-child(2){flex:1;min-width:0}#ilv1-app .ir-record :is(strong,small){display:block;overflow-wrap:anywhere}#ilv1-app .ir-record strong,#ilv1-app .ir-record>b{font-size:12px}#ilv1-app .ir-record small{font-size:11px;color:#bdd2dd}#ilv1-app .ir-record button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:#eaf9ff;font-size:22px}
+#ilv1-app .ir-reliability{display:flex;align-items:center;gap:8px;margin:10px 0;padding:10px;border:1px solid #315568;border-radius:9px;background:#10283b}#ilv1-app .ir-reliability strong{font-size:20px;white-space:nowrap;flex:0 0 auto}#ilv1-app .ir-reliability span{font-size:12px;color:#bdd2dd}
+#ilv1-app .ir-detail{margin:8px 0;padding:0 10px;border:1px solid #315568;border-radius:10px;background:#10283b;color:#eaf9ff}#ilv1-app .ir-detail summary{min-height:44px;padding:12px 0;font-size:13px;font-weight:750;cursor:pointer}#ilv1-app .ir-detail p{font-size:12px;line-height:1.45;color:#c5dae2;margin:0 0 10px}#ilv1-app .ir-detail button{margin-bottom:10px}
+html[data-lifeos-theme="light"] #ilv1-app .ir-heading h2{color:#102d40}html[data-lifeos-theme="light"] #ilv1-app .ir-heading p{color:#365b69}
+html[data-lifeos-theme="light"] #ilv1-app :is(.ir-card,.ir-finding,.ir-link,.ir-stats>div,.ir-reliability,.ir-detail){background:#f6faf9;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme="light"] #ilv1-app :is(.ir-finding summary,.ir-link,.ir-record button){color:#153448}html[data-lifeos-theme="light"] #ilv1-app :is(.ir-note,.ir-empty,.ir-card-head>span,.ir-finding small,.ir-link small,.ir-record small,.ir-stats small,.ir-reliability span,.ir-detail p,.ir-finding-detail){color:#365b69}
+html[data-lifeos-theme="light"] #ilv1-app .ir-icon{background:#e0f3eb;color:#075c4d}html[data-lifeos-theme="light"] #ilv1-app .ir-record{border-color:#bdd3ce}
