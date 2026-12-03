@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:06 UTC.
+- **Updated:** 2026-12-03 02:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fea958b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fea958b10a9d88ce6ebc7801a96388f7e83238c9) adds paired goal editor actions; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0c39cd9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0c39cd932ac61290ade6e0219d7b8041992b925c) connects existing-goal milestone management and corrects a Plan reference check; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Existing-goal milestone integration and a reproduced Plan reference-check correction are uncommitted under regression.
+- **Phase:** Existing-goal milestone integration and the Plan reference-check correction are committed; CI is running. Workspace capacity is being assessed before further changes.
+
+## Latest checkpoint — 02:12 UTC, 3 December
+
+- Existing-goal milestone access and the Plan shared-reference correction are locally tested, committed and pushed as [`0c39cd9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0c39cd932ac61290ade6e0219d7b8041992b925c). Synthetic tests passed both-theme editor / threshold / create / cancel / edit safety, Overview, six-section navigation, Calendar edit / series / unplaced repair, actual references and cycles, and the full disposable authenticated-server sequence including milestone / goal sync and the original Plan edit. The initial authenticated failure and a test harness failure remain recorded in [testing](TESTING.md). [Visual comparison](design/goals/current/v1-comparison-edit-milestones-20261203.png) documents remaining differences; Create / edit remains Partial.
+- Fresh `0c39cd9` [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633291) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633475), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633316) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633289) are running. `be92883` runtime / mobile passed; focused / full are still running and its unchanged application passed the path-filtered presentation check on `fea958b`.
+- Goals Overview remains Visual / Function locally passed, Browser Partial (**44/75** development gates on respective revisions). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified `ccf64fe` and uses disposable data only. Native Android and user acceptance remain separate. User-approved day review remains a reversible marker that preserves activities and running timers.
+- The portable precommit copy `/workspace/LifeOS_goal_plan_alias_final_20261203_0211.tar.gz`, SHA-256 `3fbb8334aab75f73026d3bf0560d70e8f0ba39aa2618d76eec6d9bef8174eaca`, contains the explicit batch and synthetic screenshots. The workspace has approximately 8 MiB free; no original workspace files or unrelated work have been deleted. Exact active execution time is unavailable.
+- **Exact next action:** check safe temporary capacity without deleting workspace data; monitor CI, then port a CI-passed revision to the separate synthetic service after isolation checks. Continue the remaining Goals Create / edit criteria when there is enough working space. No user intervention is currently required.
 
 ## Latest checkpoint — 02:06 UTC, 3 December
 
