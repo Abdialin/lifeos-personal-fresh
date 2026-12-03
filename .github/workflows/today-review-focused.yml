@@ -121,6 +121,7 @@ jobs:
       - run: PLAN_CALENDAR_UNPLACED_CAPTURE=1 node tests/plan-calendar-unplaced.cjs
       - run: PLAN_CALENDAR_TODAY_CAPTURE=1 node tests/plan-calendar-today.cjs
       - run: PLAN_CALENDAR_EDIT_CAPTURE=1 node tests/plan-calendar-edit.cjs
+      - run: node tests/plan-shared-reference-safety.cjs
       - run: PLAN_CALENDAR_DST_EDIT_CAPTURE=1 node tests/plan-calendar-dst-edit.cjs
       - run: PLAN_CALENDAR_SERIES_EDIT_CAPTURE=1 node tests/plan-calendar-series-edit.cjs
       - run: node tests/plan-calendar-add-edit.cjs
@@ -171,6 +172,7 @@ jobs:
       - run: node tests/goals-editor-layout.cjs
       - run: node tests/goals-create-milestones.cjs
       - run: node tests/goals-cancel-actions.cjs
+      - run: node tests/goals-editor-milestones.cjs
       - run: node tests/goals-period-ui.cjs
       - run: node tests/goals-period-recovery.cjs
       - run: node tests/goals-custom-period-model.cjs

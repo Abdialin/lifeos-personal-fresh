@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Existing-goal milestones in the editor — 3 December 2026
+
+The supplied Create Goal reference is [compared with the scrolled existing-goal editor in both themes](current/v1-comparison-edit-milestones-20261203.png); individual [dark](current/v1-edit-milestones-20261203/edit-milestones-dark.png) and [light](current/v1-edit-milestones-20261203/edit-milestones-light.png) synthetic captures use 393 × 780 browser viewports. The editor shows a compact summary and opens the existing reviewed milestone manager. Milestone edits save separately against the saved goal rule; unsaved goal-definition changes remain in the form.
+
+The reference shows directly editable milestones in a denser full-page form. The implementation still uses a scrolling sheet and a separate manager, and recurrence and archived editing remain incomplete. This is partial visual evidence, not a passed subsection gate, native Android verification or user approval.
+
 ## Paired goal actions — 3 December 2026
 
 The supplied Create Goal reference is [compared with the scrolled synthetic editor in both themes](current/v1-comparison-goal-actions-20261203.png); individual [dark](current/v1-goal-actions-20261203/goal-actions-dark.png) and [light](current/v1-goal-actions-20261203/goal-actions-light.png) captures use 393 × 780 browser viewports. Cancel and Save now share a compact row, and discarding a populated new-goal draft requires confirmation. The existing edit cancellation remains available.

@@ -13,6 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node test_plan_evidence_v250.cjs
+      - run: node test_goal_unique_durations.cjs
+      - run: node test_cross_section_integrity_v206.cjs
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: TODAY_BROWSER_OUTPUT=today-verification node tests/today-a-plus-browser.cjs
@@ -248,11 +251,8 @@ jobs:
       - run: node test_stage78_duration.cjs
       - run: node test_stage80_duration_profiles.cjs
       - run: node --test test_track_design_v126.test.cjs test_track_focus_v127.test.cjs test_track_polish_v128.test.cjs test_track_visual_v129.test.cjs
-      - run: node test_plan_evidence_v250.cjs
       - run: node test_personal_goals_integration.cjs
       - run: node test_goal_fitness_cross_section_v204.cjs
-      - run: node test_goal_unique_durations.cjs
-      - run: node test_cross_section_integrity_v206.cjs
       - run: GOALS_READING_CAPTURE=1 node tests/goals-reading-evidence.cjs
       - run: GOALS_TARGET_CAPTURE=1 node tests/goals-target-validity.cjs
       - run: node test_personal_progress.cjs
@@ -280,6 +280,7 @@ jobs:
       - run: node tests/goals-editor-layout.cjs
       - run: node tests/goals-create-milestones.cjs
       - run: node tests/goals-cancel-actions.cjs
+      - run: node tests/goals-editor-milestones.cjs
       - run: node tests/goals-period-ui.cjs
       - run: node tests/goals-period-recovery.cjs
       - run: node tests/goals-custom-period-model.cjs
@@ -311,6 +312,7 @@ jobs:
       - run: PLAN_CALENDAR_UNPLACED_CAPTURE=1 node tests/plan-calendar-unplaced.cjs
       - run: PLAN_CALENDAR_TODAY_CAPTURE=1 node tests/plan-calendar-today.cjs
       - run: PLAN_CALENDAR_EDIT_CAPTURE=1 node tests/plan-calendar-edit.cjs
+      - run: node tests/plan-shared-reference-safety.cjs
       - run: PLAN_CALENDAR_DST_EDIT_CAPTURE=1 node tests/plan-calendar-dst-edit.cjs
       - run: PLAN_CALENDAR_SERIES_EDIT_CAPTURE=1 node tests/plan-calendar-series-edit.cjs
       - run: node tests/plan-calendar-add-edit.cjs

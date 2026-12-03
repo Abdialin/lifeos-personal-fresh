@@ -138,3 +138,12 @@ body[data-lifeos-view="goals"] #gv161-app.gv163-editing #gv161-legacy .field{min
 html[data-lifeos-theme="light"] #gv161-app #goalInlineMilestones{background:#edf6f2;border-color:#a7c8c0;color:#173246}
 html[data-lifeos-theme="light"] #gv161-app #goalInlineMilestones :is(p,label){color:#284e57}html[data-lifeos-theme="light"] #gv161-app #goalInlineMilestones button{background:#075c4d;color:#fff;border-color:#075c4d}
 @media(max-width:345px){#gv161-app #goalDraftMilestones .goal-ms-draft{grid-template-columns:minmax(0,1fr)}#gv161-app #goalDraftMilestones label:first-child,#gv161-app #goalDraftMilestones [data-goal-draft-name],#gv161-app #goalDraftMilestones label:nth-of-type(2),#gv161-app #goalDraftMilestones [data-goal-draft-threshold],#gv161-app #goalDraftMilestones [data-goal-draft-remove]{grid-column:1;grid-row:auto}}
+
+/* Existing milestones remain separately reviewed and audited. */
+#gv161-app #goalExistingMilestones{grid-area:milestones;padding:10px;border:1px solid #315365;border-radius:12px;background:#0b2033;color:#eaf8ff}
+#gv161-app #goalExistingMilestones .goal-inline-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#gv161-app #goalExistingMilestones strong{font-size:14px}#gv161-app #goalExistingMilestones p,#gv161-app #goalExistingMilestones li{font-size:12px;line-height:1.35;color:#c2d5e1}#gv161-app #goalExistingMilestones p{margin:5px 0}
+#gv161-app #goalExistingMilestones ul{margin:6px 0 0;padding-left:18px}#gv161-app #goalExistingMilestones li+li{margin-top:3px}
+#gv161-app #goalExistingMilestones button{min-height:44px;padding:8px 10px;border:1px solid #4c9a89;border-radius:9px;background:#0a4f43;color:#e4fff6;font-size:12px;font-weight:700}
+html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestones{background:#edf6f2;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestones :is(p,li){color:#284e57}html[data-lifeos-theme="light"] #gv161-app #goalExistingMilestones button{background:#075c4d;color:#fff;border-color:#075c4d}
