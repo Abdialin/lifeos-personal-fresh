@@ -20,6 +20,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --test test_preferences_v104.test.cjs test_exercise_transfer_v105.test.cjs
       - run: node tests/my-life-exercise-plans-safety.cjs
+      - run: node tests/my-life-exercise-progress-safety.cjs
+      - run: node tests/my-life-exercise-transfer-browser.cjs
       - run: node tests/my-life-body-goal-safety.cjs
       - run: node tests/my-life-health-create-safety.cjs
       - run: node tests/my-life-nutrition-safety.cjs

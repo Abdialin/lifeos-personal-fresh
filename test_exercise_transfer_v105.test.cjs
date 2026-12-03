@@ -43,3 +43,22 @@ test('rejects stale links and prevents duplicate import',()=>{
  assert.equal(transfer.applySelected(device,proposal,[row.id],[workout],progress).ok,true);
  assert.equal(transfer.applySelected(device,proposal,[row.id],[workout],progress).ok,false);
 });
+test('preserves unknown fields and refuses unsupported, duplicate or stale existing details',()=>{
+ const device=store(),existing={...row,id:'old',legacy:{keep:true}},proposal=transfer.inspect(JSON.stringify(transfer.exportData([row])),[workout],[],progress);
+ device.setItem(transfer.KEY,JSON.stringify([existing]));
+ assert.equal(transfer.applySelected(device,proposal,[row.id],[workout],progress).ok,true);
+ assert.deepEqual(JSON.parse(device.getItem(transfer.KEY))[0],existing);
+ for(const raw of [JSON.stringify([{...existing,sets:0}]),JSON.stringify([existing,existing]),'{unreadable']){
+  device.setItem(transfer.KEY,raw);assert.equal(transfer.applySelected(device,proposal,[row.id],[workout],progress).ok,false);assert.equal(device.getItem(transfer.KEY),raw);
+ }
+ device.setItem(transfer.KEY,JSON.stringify([existing]));proposal.existingRaw=device.getItem(transfer.KEY);const newer=JSON.stringify([existing,{...existing,id:'newer'}]);device.setItem(transfer.KEY,newer);
+ assert.equal(transfer.applySelected(device,proposal,[row.id],[workout],progress).ok,false);assert.equal(device.getItem(transfer.KEY),newer);
+});
+test('rejects ambiguous workout links and handles rejected or uncertain writes without rollback',()=>{
+ const proposal=transfer.inspect(JSON.stringify(transfer.exportData([row])),[workout],[],progress),device=store();
+ assert.equal(transfer.applySelected(device,proposal,[row.id],[workout,{...workout} ],progress).ok,false);
+ const rejected={getItem:()=>null,setItem:()=>{throw Error('prewrite')}};
+ assert.equal(transfer.applySelected(rejected,proposal,[row.id],[workout],progress).ok,false);assert.equal(rejected.getItem(transfer.KEY),null);
+ let raw=null;const uncertain={getItem:()=>raw,setItem:(_key,value)=>{raw=value;throw Error('postwrite')}};
+ try{const result=transfer.applySelected(uncertain,proposal,[row.id],[workout],progress);assert.equal(result.uncertain,true);assert.equal(JSON.parse(raw)[0].id,row.id);const after=raw;assert.equal(transfer.applySelected(uncertain,proposal,[row.id],[workout],progress).ok,false);assert.equal(raw,after)}finally{delete globalThis.lifeosExerciseProgressSaveUnverified}
+});
