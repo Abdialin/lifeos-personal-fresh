@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Habit editor draft during changed-evidence refresh — open
+
+A local synthetic reproduction showed that when matching habit evidence changes and a foreground / visibility refresh runs, the habit review closes and an unsaved habit-form draft is discarded. The stored source record remained unchanged. A WIP correction passes its new local regression but is not yet integrated, CI-verified or deployed. This is not proven to be the cause of the earlier intermittent CI failure. Avoid relying on an unfinished habit draft across background / foreground transitions until the fix is verified.
+
 ## Older Insights panel startup — corrected in the synthetic Preview
 
 The earlier synthetic Preview `a46fa0a` could render its older `lo94` review before goal data was ready and leave its goal cards empty until a later refresh. Application `0d60c36` passed all five GitHub workflows; its isolated synthetic port `0371a66` and the later live `9d48e51` passed unmodified authenticated hosted tests in both themes with the panel showing the real future-goal state and subsequent recorded progress. Synthetic server records remained unchanged; this does not establish behavior for every network timing, personal account or native Android device. The earlier hosted failures are retained in [testing](TESTING.md).

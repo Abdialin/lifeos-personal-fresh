@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 11:57 UTC.
+- **Updated:** 2026-12-03 12:05 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** Insights Live CI is running. A separate reproducible habit-editor draft-loss defect discovered while investigating the earlier intermittent test is being corrected in an isolated WIP; it is not yet fixed or deployed.
+- **Phase:** Insights Live CI is running. A separate reproducible habit-editor draft-loss defect has a locally tested correction on isolated WIP; integration, broader regression and deployment are pending.
+
+## Latest checkpoint — 12:05 UTC, 3 December
+
+- A targeted habit-refresh correction is preserved on [WIP `f078c99`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f078c99), with additional uncommitted identifier / regression refinements in `/dev/shm/lifeos-habit-refresh-wip-20261203`. The new synthetic test **fails on the unmodified baseline** and passes on the WIP: both themes retain the same focused editor and draft across a changed-evidence foreground refresh; the refreshed evidence stays open with an explanatory notice, stale edits and duplicate IDs are refused, failed saves retain the draft, and successful create / edit preserves unrelated records and unknown definition fields. Existing habit identity, example-evidence and record-integrity checks passed before the final identifier refinement; affected habit, My Life and six-section tests are now running again. The correction is **not yet integrated, CI-verified or deployed**. It checks the current in-memory definition before saving but is not a cross-tab atomic lock.
+- The `f1d8047` fresh-demo fixture is **on hold**: its distinct source marker is not recognized as an example by older habit-evidence safeguards, so an automatic habit could treat a demonstration record as ordinary evidence. Keep the original marked seed and use previously rehearsed port `925e5a4` until sample provenance is handled consistently. Existing synthetic browser data remains untouched.
+- Insights Live stays **2/3** development gates; **53/75** pass on their respective revisions. `ab4d907` [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067337) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47098067357) are running; runtime, mobile, focused timeline-reference and parallel Insights checks passed. Separate History WIP and its synthetic rehearsal remain preserved. The live [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) is still `c81198d`.
+- **Exact next action:** complete affected WIP regressions and source review; preserve the test and correction on its WIP branch; monitor Live CI and return to failures or completion. Determine the safe integration / synthetic deployment order without treating older CI as verification of changed code. **User intervention:** none. Production, personal data, signing and APK remain untouched.
 
 ## Latest checkpoint — 11:57 UTC, 3 December
 

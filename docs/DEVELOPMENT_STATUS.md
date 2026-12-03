@@ -1,5 +1,7 @@
 # Development status
 
+At 12:05 UTC on 3 December, the habit draft-loss correction passes its new local regression on WIP; affected broader tests, integration and CI remain pending. A proposed synthetic fixture is held because an older habit path does not recognize its sample marker. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 11:57 UTC on 3 December, an independently reproduced foreground-refresh defect can discard an unsaved habit-editor draft when evidence changes; saved synthetic records remained intact. A separate WIP is preparing a correction. The earlier CI failure’s exact cause remains unproven. Insights Live remains **2/3** development gates, **53/75** gates pass on respective revisions, and the synthetic service remains on `c81198d`. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 11:48 UTC on 3 December, Insights Live remains **2/3** development gates and **53/75** gates pass on their respective revisions. Runtime / mobile and focused timeline-reference passed; full / focused GitHub workflows remain running. The isolated fresh-demo fixture `f1d8047` passed local isolation and authenticated two-theme rehearsal without reseeding existing browser data; it is not deployed. The synthetic service remains on `c81198d`. [Evidence and exact next action](LIVE_PROGRESS.md).
