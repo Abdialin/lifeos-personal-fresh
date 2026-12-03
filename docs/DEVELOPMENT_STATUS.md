@@ -1,5 +1,7 @@
 # Development status
 
+At 09:34 UTC on 3 December, the remaining 51 Goals-specific tests and the separately targeted safety / integration checks passed locally. `6c9c8af` runtime / mobile workflows passed; focused / full browser remain running, while the unchanged `0bd19d5` presentation check remains valid. **50/75** development gates pass on respective revisions; Goals Browser remains Partial and the synthetic Preview remains on `e795433`. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 09:26 UTC on 3 December, [`38d0b92` full browser CI failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47068817108) on the obsolete 5-versus-10 Goals target assertion. The locally passing test correction is in `6c9c8af`; its current CI remains running. **50/75** development gates pass on respective revisions, and Goals Browser is Partial. The synthetic Preview remains hosted-verified on `e795433`. [Details and next action](LIVE_PROGRESS.md).
 
 Before 09:26 UTC on 3 December, a stale Goals target / contrast test was corrected and passed locally; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) is running fresh CI. The application remains `0bd19d5`, and its exact synthetic port is rehearsed but undeployed. **50/75** development gates pass on respective revisions; Goals Browser remains Partial. [Details and next action](LIVE_PROGRESS.md).

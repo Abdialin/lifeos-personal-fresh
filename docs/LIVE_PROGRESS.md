@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 09:26 UTC.
+- **Updated:** 2026-12-03 09:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
 - **Phase:** Monitor Goals CI and prepare the isolated synthetic port. Read-only Insights discovery uses workflow waiting time; return to Goals as soon as results are available.
+
+## Latest checkpoint — 09:34 UTC, 3 December
+
+- After the stale target assertion was found, the remaining 51 Goals-specific tests not included in the immediately preceding targeted batch passed locally; targeted History, target validity, recovery startup, lifecycle, navigation and cross-section duration checks also passed. [Testing evidence](TESTING.md) records scope and limits. This does not replace the pending GitHub / hosted checks.
+- Test-only `6c9c8af` has [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075618075) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617767) passed, with [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617786) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617983) still running. The presentation workflow is path-filtered and did not run on this test-only commit; the unchanged application `0bd19d5` [presentation check](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47074270428) passed and remains applicable. The older `38d0b92` full run failed on the corrected target assertion.
+- **50/75** development gates pass on respective revisions; Goals Improve / History Browser remains Partial. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `e795433`, and the locally rehearsed port `dacd4e1` is not deployed. Insights discovery remains read-only while Goals CI runs. **User intervention required:** no. **Exact next action:** monitor current full / focused results, investigate any failure, then publish and verify the isolated synthetic port only after the required checks pass.
 
 ## Latest checkpoint — 09:26 UTC, 3 December
 
