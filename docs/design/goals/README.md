@@ -1,5 +1,13 @@
 # Goals visual evidence
 
+## Minute-based target editor — 3 December 2026
+
+The supplied Create Goal reference is [compared with the current scrolled editor in both themes](current/v1-comparison-minute-goal-editor-20261203.png). Individual 393 × 780 synthetic captures: [dark](current/v1-minute-goal-editor-dark-20261203.png) · [light](current/v1-minute-goal-editor-light-20261203.png). They show the selected minute unit and target-period controls; the upper goal-name and matching fields are outside this scrolled viewport.
+
+A minute-based habit's known and unknown durations are shown in synthetic [dark](current/v1-minute-chart-unknown-dark-20261203b.png) and [light](current/v1-minute-chart-unknown-light-20261203b.png) captures. Unknown durations are disclosed rather than counted or labelled as examples; the daily chart uses only recorded minutes.
+
+The current editor still materially differs from the reference: it uses a management sheet and review tabs, vertically stacks fields, separates milestones, and needs scrolling. Distinct-day units, some recurrence rules, full archived editing and the complete compact Create / edit interface remain open. This comparison does not pass a subsection gate or establish Android behavior or user acceptance.
+
 ## Ambiguous goal identity — 3 December 2026
 
 Synthetic [dark](current/v1-goal-identity-review-dark-20261203.png) and [light](current/v1-goal-identity-review-light-20261203.png) captures show the aggregate withheld and an accessible settings action when saved goal identities collide. Both records remain visible and unchanged. This is a review state, not evidence that a goal was missed.

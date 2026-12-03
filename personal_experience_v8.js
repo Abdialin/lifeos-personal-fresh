@@ -66,7 +66,7 @@ function renderGoals(ws,routineNeedsReview=false){
  const d=new Date(),monday=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7).getTime(),end=new Date(monday);end.setDate(end.getDate()+7);
  const goals=(ws.goals||[]).slice(0,8);
  const rows=goals.map(g=>{
-  const special=g.goalPeriodV1!==undefined&&g.goalPeriodV1!=='weekly'||g.goalDefinitionHistoryV1!==undefined||g.goalDeadlineV1!=null&&g.goalDeadlineV1!==''||['period','recurrence','frequency'].some(k=>g[k]!=null&&g[k]!==''&&!['week','weekly'].includes(String(g[k]).trim().toLowerCase())),unavailable=special||routineNeedsReview&&g.category==='personal',value=unavailable?null:goalValue(g,ws,monday,end.getTime()),goal=Number(g.target)||0,percent=goal>0?Math.min(100,Math.max(0,value/goal*100)):0;
+  const special=g.unit==='minutes'||g.goalPeriodV1!==undefined&&g.goalPeriodV1!=='weekly'||g.goalDefinitionHistoryV1!==undefined||g.goalDeadlineV1!=null&&g.goalDeadlineV1!==''||['period','recurrence','frequency'].some(k=>g[k]!=null&&g[k]!==''&&!['week','weekly'].includes(String(g[k]).trim().toLowerCase())),unavailable=special||routineNeedsReview&&g.category==='personal',value=unavailable?null:goalValue(g,ws,monday,end.getTime()),goal=Number(g.target)||0,percent=goal>0?Math.min(100,Math.max(0,value/goal*100)):0;
   const unit=g.unit==='quantity'?(g.quantityUnit||'units'):(g.unit||'sessions');
   return '<div class="v8-goal-item"><div class="v8-goal-head"><strong>'+esc(g.name)+'</strong><span>'+(unavailable?(special?'Open Goals for this counting rule':'Routine evidence unavailable'):short(value)+' / '+short(goal)+' '+esc(unit))+'</span></div>'+(unavailable?'':'<div class="v8-goal-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(percent)+'" aria-label="'+esc(g.name)+'"><i style="width:'+percent.toFixed(1)+'%"></i></div>')+'</div>';
  }).join('');
@@ -143,6 +143,7 @@ function refresh(){
 function init(){
  const field=$('qualityDate');if(field)field.addEventListener('change',refresh);
  $('lifeosNavigation')?.addEventListener('click',()=>setTimeout(refresh,70));
+ window.addEventListener('lifeos-goal-changed',refresh);
  document.addEventListener('click',e=>{if(e.target.closest('#weeklyDashboardRefresh,#goalRecoveryRefresh,#qualityAnalyze,#personalCheckHealth,#personalReviewWeek'))setTimeout(refresh,120)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  refresh();setInterval(()=>{if(!document.hidden)refresh()},60000);

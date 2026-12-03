@@ -202,7 +202,7 @@ function goalPace(goal,evidence,at=Date.now()){
  const rawTarget=goal.target,target=(typeof rawTarget==='number'||typeof rawTarget==='string'&&rawTarget.trim())?Number(rawTarget):NaN;
  if(!Number.isFinite(target)||target<=0)return result('target_unset','Target not set');
  const norm=value=>typeof value==='string'?value.trim().toLowerCase():'',period=goal.period==null||goal.period===''?'weekly':norm(goal.period),recurrence=goal.recurrence==null||goal.recurrence===''?'weekly':norm(goal.recurrence),frequency=goal.frequency==null||goal.frequency===''?'weekly':norm(goal.frequency),category=norm(goal.category),unit=norm(goal.unit);
- const allowed={fitness:['sessions','hours'],meals:['sessions'],personal:['sessions','quantity'],habit:['sessions','hours','quantity'],sessions:['sessions','hours']};
+ const allowed={fitness:['sessions','hours','minutes'],meals:['sessions'],personal:['sessions','quantity','minutes'],habit:['sessions','hours','quantity','minutes'],sessions:['sessions','hours','minutes']};
  const matching=category==='sessions'?norm(goal.match||goal.name):['personal','habit'].includes(category)?norm(goal.match):'ok';
  const hasBoundary=['deadline','dueDate','startDate','endDate','startAt','endAt'].some(key=>goal[key]!=null&&goal[key]!=='');
  if(!['week','weekly'].includes(period)||!['week','weekly'].includes(recurrence)||!['week','weekly'].includes(frequency)||hasBoundary||!allowed[category]?.includes(unit)||!matching||(unit==='quantity'&&!norm(goal.quantityUnit)))return result('rule_review','Counting rule needs review');

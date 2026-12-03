@@ -52,12 +52,22 @@ function activeDays(s,a,b){
  return days;
 }
 const within=(s,a,b)=>sessionParts(s,a,b).length>0;
-const norm=x=>String(x||'').toLowerCase().trim(),unit=g=>g.unit==='quantity'?g.quantityUnit||'units':g.unit==='hours'?'hours':'sessions';
+const norm=x=>String(x||'').toLowerCase().trim(),unit=g=>g.unit==='quantity'?g.quantityUnit||'units':g.unit==='hours'?'hours':g.unit==='minutes'?'minutes':'sessions';
+// Manual durations have no interval, so only explicit, valid minutes are added.
+// Missing values remain unknown; contradictory or malformed values need review.
+function explicitMinutes(record,fields=['minutes']){
+ let found=null;
+ for(const field of fields){const raw=record?.[field];if(raw==null||typeof raw==='string'&&!raw.trim())continue;
+  if(!['number','string'].includes(typeof raw))return {ok:false};
+  const value=Number(raw);if(!Number.isFinite(value)||value<0||found!==null&&found!==value)return {ok:false};found=value;
+ }
+ return {ok:true,value:found};
+}
 function goalPeriodRule(g,a,b){
  if(g?.goalDefinitionHistoryV1===undefined)return {ok:true,goal:g};
  try{return window.LifeOSPersonalProgress?.goalRuleForRange?.(g,a,b)||{ok:false,reason:'Goal rule history is unavailable.'}}catch(_){return {ok:false,reason:'Goal rule history needs review.'}}
 }
-function measure(g,w,a,b){const periodRule=goalPeriodRule(g,a,b),unavailable=(reason,extra={})=>({value:NaN,records:0,minutes:0,rawMinutes:0,excluded:0,src:reason,unavailable:true,...extra});if(!periodRule.ok)return unavailable(periodRule.reason);g=periodRule.goal;if(g?.goalLifecycleV1!==undefined||g?.status!=null&&g.status!==''){let lifecycle;try{lifecycle=window.LifeOSPersonalProgress?.goalLifecycleForRange?.(g,a,b,Date.now())}catch(_){}if(!lifecycle?.ok)return unavailable(lifecycle?.reason||'Goal status needs review.')}let deadlineEnd=null;if(g.goalDeadlineV1!==undefined&&g.goalDeadlineV1!==null&&g.goalDeadlineV1!==''){let boundary;try{boundary=window.LifeOSPersonalProgress?.goalDeadlineBoundary?.(g.goalDeadlineV1)}catch(_){}if(!boundary?.ok)return unavailable('Deadline needs review.');if(boundary.end<=a)return unavailable('Outside goal deadline.',{outsideDeadline:true});deadlineEnd=boundary.end;b=Math.min(b,boundary.end)}let all=[],good=[],minutes=0,rawMinutes=0,value=0,src='finished timers';const cat=norm(g.category),now=Date.now(),finishAt=g.unit==='sessions'&&deadlineEnd!==null?Math.min(now,deadlineEnd):now,today=new Date(now),endOfToday=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).getTime();b=Math.min(b,endOfToday);
+function measure(g,w,a,b){const periodRule=goalPeriodRule(g,a,b),unavailable=(reason,extra={})=>({value:NaN,records:0,minutes:0,rawMinutes:0,excluded:0,src:reason,unavailable:true,...extra});if(!periodRule.ok)return unavailable(periodRule.reason);g=periodRule.goal;if(g?.goalLifecycleV1!==undefined||g?.status!=null&&g.status!==''){let lifecycle;try{lifecycle=window.LifeOSPersonalProgress?.goalLifecycleForRange?.(g,a,b,Date.now())}catch(_){}if(!lifecycle?.ok)return unavailable(lifecycle?.reason||'Goal status needs review.')}let deadlineEnd=null;if(g.goalDeadlineV1!==undefined&&g.goalDeadlineV1!==null&&g.goalDeadlineV1!==''){let boundary;try{boundary=window.LifeOSPersonalProgress?.goalDeadlineBoundary?.(g.goalDeadlineV1)}catch(_){}if(!boundary?.ok)return unavailable('Deadline needs review.');if(boundary.end<=a)return unavailable('Outside goal deadline.',{outsideDeadline:true});deadlineEnd=boundary.end;b=Math.min(b,boundary.end)}let all=[],good=[],minutes=0,rawMinutes=0,unknownDuration=0,value=0,src='finished timers';const cat=norm(g.category),now=Date.now(),finishAt=g.unit==='sessions'&&deadlineEnd!==null?Math.min(now,deadlineEnd):now,today=new Date(now),endOfToday=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1).getTime();b=Math.min(b,endOfToday);
 if(cat==='fitness'){
  src='workout records + qualifying finished timers';
  const sessions=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b)));
@@ -70,23 +80,32 @@ if(cat==='fitness'){
   return /\b(gym|workout|fitness|strength|weightlifting|exercise|running|run|boxing|cardio|cycling|swimming|pilates|yoga|training|walking|walk|jogging|träning|träna|promenad|löpning|styrketräning|boxning)\b/i.test(String(x.name||''));
  };
  const linked=new Map(sessions.map(x=>[String(x.id),x]));
- const workouts=(w.workouts||[]).filter(x=>interval(linked.get(String(x.sessionId))||x,a,b));
+ // A linked workout identifies the whole timer, including segments before midnight.
+ const workouts=(w.workouts||[]).filter(x=>x.sessionId&&linked.has(String(x.sessionId))||interval(x,a,b));
  const countedIds=new Set();
  all=workouts.slice();
  good=workouts.filter(x=>!sample(x)&&(!x.sessionId||linked.has(String(x.sessionId)))&&!sample(linked.get(String(x.sessionId)))).filter((x,i,list)=>!x.sessionId||list.findIndex(y=>String(y.sessionId)===String(x.sessionId))===i);
  for(const x of good)if(x.sessionId)countedIds.add(String(x.sessionId));
- const matchedSessions=[],manualMinutes=good.reduce((v,x)=>{const session=x.sessionId?linked.get(String(x.sessionId)):null;if(session){matchedSessions.push(session);return v}return v+Math.max(0,Number(x.durationMinutes)||Number(x.minutes)||0)},0);
+ const matchedSessions=[],unknownManual=new Set();let manualMinutes=0;
+ for(const x of good){const session=x.sessionId?linked.get(String(x.sessionId)):null;if(session){matchedSessions.push(session);continue}
+  if(g.unit==='minutes'){const parsed=explicitMinutes(x,['durationMinutes','minutes']);if(!parsed.ok)return unavailable('Workout duration needs review.');if(parsed.value===null){unknownManual.add(x);unknownDuration++}else manualMinutes+=parsed.value}
+  else manualMinutes+=Math.max(0,Number(x.durationMinutes)||Number(x.minutes)||0);
+ }
  for(const x of sessions.filter(x=>isWorkoutSession(x)&&!countedIds.has(String(x.id)))){
   all.push(x);
   if(sample(x))continue;
   good.push(x);countedIds.add(String(x.id));matchedSessions.push(x);
  }
+ if(g.unit==='minutes')good=good.filter(x=>!unknownManual.has(x));
  minutes=uniqueSessionMinutes(matchedSessions,a,b)+manualMinutes;
  rawMinutes=matchedSessions.reduce((sum,x)=>sum+activeMinutes(x,a,b),0)+manualMinutes;
- value=g.unit==='hours'?minutes/60:good.length;
+ value=g.unit==='hours'?minutes/60:g.unit==='minutes'?minutes:good.length;
 }
 else if(cat==='meals'){src='meal records';all=(w.meals||[]).filter(x=>interval(x,a,b));good=all.filter(x=>!sample(x));value=good.length}
-else if(cat==='personal'){src='personal logs';all=(w.personalLogs||[]).filter(x=>interval(x,a,b)&&norm(x.category)===norm(g.match));good=all.filter(x=>!sample(x));value=g.unit==='quantity'?good.filter(x=>!g.quantityUnit||norm(x.unit)===norm(g.quantityUnit)).reduce((v,x)=>v+Math.max(0,Number(x.quantity)||0),0):good.length}
+else if(cat==='personal'){src='personal logs';all=(w.personalLogs||[]).filter(x=>interval(x,a,b)&&norm(x.category)===norm(g.match));good=all.filter(x=>!sample(x));
+ if(g.unit==='minutes'){const known=[];for(const x of good){const parsed=explicitMinutes(x);if(!parsed.ok)return unavailable('Personal log duration needs review.');if(parsed.value!==null){known.push(x);minutes+=parsed.value}else unknownDuration++}good=known;rawMinutes=minutes;value=minutes}
+ else value=g.unit==='quantity'?good.filter(x=>!g.quantityUnit||norm(x.unit)===norm(g.quantityUnit)).reduce((v,x)=>v+Math.max(0,Number(x.quantity)||0),0):good.length;
+}
 else if(cat==='habit'){
  src='finished timers + explicit personal logs';
  const keyword=norm(g.match||'');
@@ -99,18 +118,19 @@ else if(cat==='habit'){
  if(g.unit==='quantity'){
   const qtyLogs=validLogs.filter(x=>norm(x.unit)===norm(g.quantityUnit)&&Number(x.quantity)>0);
   good=qtyLogs;value=qtyLogs.reduce((n,x)=>n+Number(x.quantity),0);
- }else if(g.unit==='hours'){
+ }else if(g.unit==='hours'||g.unit==='minutes'){
   good=[...validTimers,...uniqueLogs.filter(x=>Number(x.minutes)>0)];
-  const manualMinutes=uniqueLogs.reduce((n,x)=>n+Math.max(0,Number(x.minutes)||0),0);
+  let manualMinutes=0;
+  for(const x of uniqueLogs){if(g.unit==='minutes'){const parsed=explicitMinutes(x);if(!parsed.ok)return unavailable('Personal log duration needs review.');if(parsed.value===null)unknownDuration++;else manualMinutes+=parsed.value}else manualMinutes+=Math.max(0,Number(x.minutes)||0)}
   minutes=uniqueSessionMinutes(validTimers,a,b)+manualMinutes;
   rawMinutes=validTimers.reduce((n,x)=>n+activeMinutes(x,a,b),0)+manualMinutes;
-  value=minutes/60;
+  value=g.unit==='hours'?minutes/60:minutes;
  }else{
   good=[...validTimers,...uniqueLogs];value=(g.unit==='sessions'?validTimers.length:validTimers.reduce((n,x)=>n+activeDays(x,a,b).size,0))+uniqueLogs.length;
  }
 }
-else {all=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b))&&norm(g.match||g.name).length>0&&norm(x.name).includes(norm(g.match||g.name)));good=all.filter(x=>!sample(x));minutes=uniqueSessionMinutes(good,a,b);rawMinutes=good.reduce((n,x)=>n+activeMinutes(x,a,b),0);value=g.unit==='hours'?minutes/60:g.unit==='sessions'?good.length:good.reduce((v,x)=>v+activeDays(x,a,b).size,0)}
-return {value,records:good.length,minutes,rawMinutes,excluded:cat==='habit'?all.filter(sample).length:all.length-good.length,src}};
+else {all=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b))&&norm(g.match||g.name).length>0&&norm(x.name).includes(norm(g.match||g.name)));good=all.filter(x=>!sample(x));minutes=uniqueSessionMinutes(good,a,b);rawMinutes=good.reduce((n,x)=>n+activeMinutes(x,a,b),0);value=g.unit==='hours'?minutes/60:g.unit==='minutes'?minutes:g.unit==='sessions'?good.length:good.reduce((v,x)=>v+activeDays(x,a,b).size,0)}
+return {value,records:good.length,minutes,rawMinutes,unknownDuration,excluded:cat==='habit'?all.filter(sample).length:Math.max(0,all.length-good.length-unknownDuration),src}};
 const weekday=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const dayBreakdown=(g,w,from)=>weekday.map((day,i)=>{const a=new Date(from);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);return {day,date:a.toLocaleDateString(undefined,{month:'short',day:'numeric'}),...measure(g,w,a.getTime(),b.getTime())}});
 const dayStrip=(r,w)=>{
@@ -177,7 +197,7 @@ function placeThemeControl(active){
 function dailyReading(r,w){
  const name=norm(r.g.name||''),match=norm(r.g.match||'');
  if(!(name.includes('quran')&&name.includes('read'))&&!(match.includes('quran')&&match.includes('read')))return '';
- if(r.g.unit!=='hours'||!['habit','sessions'].includes(norm(r.g.category)))return '';
+ if(!['hours','minutes'].includes(r.g.unit)||!['habit','sessions'].includes(norm(r.g.category)))return '';
  const start=new Date(monday(0)),now=Date.now();
  // Use the same goal-evidence rules as the weekly total.
  const days=weekday.map((day,i)=>{
@@ -191,7 +211,7 @@ function dailyReading(r,w){
  if(r.cur.unavailable||days.some(day=>day.unavailable&&!day.outsideDeadline))return '<div class="gv169-nologs"><strong>Daily progress needs review</strong><span>The counting rule or its history could not be verified.</span></div>';
  const highest=Math.max(0,...days.map(day=>day.minutes)),recorded=days.filter(day=>day.minutes>0).length;
  const cells=days.map(({day,minutes,outsideDeadline})=>'<div class="gv164-day" title="'+H(day+' · '+(outsideDeadline?'Outside goal deadline':minutes?fmt(minutes)+' recorded minutes':'No recorded time'))+'"><small>'+day+'</small><i style="--fill:'+(highest?minutes/highest*100:0)+'%"></i><b>'+(minutes?fmt(minutes):'—')+'</b></div>').join('');
- return '<div class="gv164-reading"><strong>Recorded minutes by day</strong><div class="gv164-weekdays">'+cells+'</div><small>'+recorded+' days with records · Bars compare recorded time. Empty days are unlogged.</small></div>';
+ return '<div class="gv164-reading"><strong>Recorded minutes by day</strong><div class="gv164-weekdays">'+cells+'</div><small>'+recorded+(recorded===1?' day':' days')+' with records · Bars compare recorded time. Empty days are unlogged.</small></div>';
 }
 // Controls address exactly one saved goal and send its displayed revision to
 // the canonical save path. Unknown status or duplicate IDs remain reviewable.
@@ -205,7 +225,7 @@ function lifecycleControls(r,w){
 function deadlineLabel(g){if(g?.goalDeadlineV1==null||g.goalDeadlineV1==='')return '';let boundary;try{boundary=window.LifeOSPersonalProgress?.goalDeadlineBoundary?.(g.goalDeadlineV1)}catch(_){}return boundary?.ok?'Due '+new Date(boundary.start).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Deadline needs review'}
 function metadataLabel(g){let state;try{state=window.LifeOSPersonalProgress?.goalMetadataState?.(g)}catch(_){}return !state?.ok?'Goal details need review':state.metadata.priority?state.metadata.priority[0].toUpperCase()+state.metadata.priority.slice(1)+' priority':''}
 function metadataNote(g){let state;try{state=window.LifeOSPersonalProgress?.goalMetadataState?.(g)}catch(_){}return state?.ok&&state.metadata.notes?'<p class="gv-goal-notes"><strong>Notes</strong><span>'+H(state.metadata.notes)+'</span></p>':''}
-function card(r,w){const id=String(r.g.id??r.g.name),status=goalState(r.g),pace=paceFor(r),unavailable=['rule_review','deadline_review','evidence_review','status_review','identity_review','unavailable'].includes(pace.code),actual=unavailable?null:percent(r.cur.value,r.t),p=actual===null?0:progress(r.cur.value,r.t);return '<article class="gv161-card gv161-'+tone(r.g)+'" data-gv-card-pace="'+H(pace.code)+'"><div class="gv161-top">'+goalIcon(r.g)+'<div class="gv161-goal-title"><small>'+H((sample(r.g)?'Example · ':'')+(r.g.category||'Goal'))+'</small><h3>'+H(r.g.name)+'</h3>'+(deadlineLabel(r.g)?'<small class="gv-goal-deadline">'+H(deadlineLabel(r.g))+'</small>':'')+(metadataLabel(r.g)?'<small class="gv-goal-priority">'+H(metadataLabel(r.g))+'</small>':'')+(pace.code==='target_unset'?'':'<small class="gv-pace-status" data-gv-pace="'+H(pace.code)+'">'+H(pace.label)+'</small>')+'</div><div class="gv161-ring" role="img" aria-label="'+(actual!==null?Math.round(actual)+'% of target recorded':r.t>0?'Progress unavailable':'Target not set')+'" style="--progress:'+p+'"><b>'+(actual!==null?Math.round(actual)+'%':'—')+'</b></div></div><div class="gv161-metrics"><div><b>'+(unavailable?'—':fmt(r.cur.value))+' / '+targetText(r.t)+'</b><small>'+H(unit(r.g))+' / '+H(periodWord(r.g))+'</small></div><div><b>'+(unavailable?'—':r.cur.records)+'</b><small>saved entries</small></div><div><b>'+(r.cur.minutes?Math.round(r.cur.minutes)+' min':'—')+'</b><small>recorded time</small></div></div>'+(unavailable?'<small class="gv161-target-unset">Progress needs review</small>':bar(r.cur.value,r.t))+dailyReading(r,w)+'<div class="gv161-foot"><span>'+(status==='paused'?'Paused':status==='unknown'?'Status needs review':unavailable?'Needs review':r.cur.records?'Recorded progress':'Awaiting evidence')+'</span><button data-v161-detail="'+H(id)+'" aria-label="'+H((expanded===id?'Hide details for ':'Show details for ')+(r.g.name||'goal'))+'">'+(expanded===id?'Less −':'Details ›')+'</button></div>'+(expanded===id?'<div class="gv161-expand">'+dayStrip(r,w)+'<div><span>Previous '+H(periodWord(r.g))+'<b>'+fmt(r.prev.value)+(Number.isFinite(r.prev.value)?' '+H(r.prev.unit):'')+'</b></span><span>Average duration<b>'+(r.cur.records&&r.cur.rawMinutes?Math.round(r.cur.rawMinutes/r.cur.records)+' min':'Unavailable')+'</b></span><span>Counted from<b>'+H(r.cur.src)+'</b></span><span>Excluded examples<b>'+(unavailable?'—':r.cur.excluded)+'</b></span></div><p>Only qualifying records count. Overlapping timers count once toward duration; untimed manual entries are added separately, with overlap unknown. Examples and plans are not verified completions.</p>'+metadataNote(r.g)+lifecycleControls(r,w)+'<button type="button" data-ms-open="'+H(id)+'" data-gv-goal-revision="'+H(JSON.stringify(r.g))+'">Manage milestones →</button><button type="button" data-v161-edit="'+H(id)+'" data-gv-goal-revision="'+H(JSON.stringify(r.g))+'">Edit goal and counting rule →</button></div>':'')+'</article>'}
+function card(r,w){const id=String(r.g.id??r.g.name),status=goalState(r.g),pace=paceFor(r),unavailable=['rule_review','deadline_review','evidence_review','status_review','identity_review','unavailable'].includes(pace.code),actual=unavailable?null:percent(r.cur.value,r.t),p=actual===null?0:progress(r.cur.value,r.t);return '<article class="gv161-card gv161-'+tone(r.g)+(r.cur.unknownDuration?' gv-has-unknown-duration':'')+'" data-gv-card-pace="'+H(pace.code)+'"><div class="gv161-top">'+goalIcon(r.g)+'<div class="gv161-goal-title"><small>'+H((sample(r.g)?'Example · ':'')+(r.g.category||'Goal'))+'</small><h3>'+H(r.g.name)+'</h3>'+(deadlineLabel(r.g)?'<small class="gv-goal-deadline">'+H(deadlineLabel(r.g))+'</small>':'')+(metadataLabel(r.g)?'<small class="gv-goal-priority">'+H(metadataLabel(r.g))+'</small>':'')+(pace.code==='target_unset'?'':'<small class="gv-pace-status" data-gv-pace="'+H(pace.code)+'">'+H(pace.label)+'</small>')+'</div><div class="gv161-ring" role="img" aria-label="'+(actual!==null?Math.round(actual)+'% of target recorded':r.t>0?'Progress unavailable':'Target not set')+'" style="--progress:'+p+'"><b>'+(actual!==null?Math.round(actual)+'%':'—')+'</b></div></div><div class="gv161-metrics"><div><b>'+(unavailable?'—':fmt(r.cur.value))+' / '+targetText(r.t)+'</b><small>'+H(unit(r.g))+' / '+H(periodWord(r.g))+'</small></div><div><b>'+(unavailable?'—':r.cur.records)+'</b><small>saved entries</small></div><div><b>'+(r.cur.minutes?Math.round(r.cur.minutes)+' min':'—')+'</b><small>recorded time</small></div></div>'+(unavailable?'<small class="gv161-target-unset">Progress needs review</small>':bar(r.cur.value,r.t))+(r.cur.unknownDuration?'<small class="gv-unknown-duration">Duration missing for '+r.cur.unknownDuration+' saved '+(r.cur.unknownDuration===1?'entry':'entries')+'; not counted.</small>':'')+dailyReading(r,w)+'<div class="gv161-foot"><span>'+(status==='paused'?'Paused':status==='unknown'?'Status needs review':unavailable?'Needs review':r.cur.records?'Recorded progress':'Awaiting evidence')+'</span><button data-v161-detail="'+H(id)+'" aria-label="'+H((expanded===id?'Hide details for ':'Show details for ')+(r.g.name||'goal'))+'">'+(expanded===id?'Less −':'Details ›')+'</button></div>'+(expanded===id?'<div class="gv161-expand">'+dayStrip(r,w)+'<div><span>Previous '+H(periodWord(r.g))+'<b>'+fmt(r.prev.value)+(Number.isFinite(r.prev.value)?' '+H(r.prev.unit):'')+'</b></span><span>Average duration<b>'+(r.cur.records&&r.cur.rawMinutes?Math.round(r.cur.rawMinutes/r.cur.records)+' min':'Unavailable')+'</b></span><span>Counted from<b>'+H(r.cur.src)+'</b></span><span>Excluded examples<b>'+(unavailable?'—':r.cur.excluded)+'</b></span></div><p>Only qualifying records count. Overlapping timers count once toward duration; untimed manual entries are added separately, with overlap unknown. Examples and plans are not verified completions.</p>'+metadataNote(r.g)+lifecycleControls(r,w)+'<button type="button" data-ms-open="'+H(id)+'" data-gv-goal-revision="'+H(JSON.stringify(r.g))+'">Manage milestones →</button><button type="button" data-v161-edit="'+H(id)+'" data-gv-goal-revision="'+H(JSON.stringify(r.g))+'">Edit goal and counting rule →</button></div>':'')+'</article>'}
 function plot(r,w){
  if(!r)return '<p>Create a goal to inspect trends.</p>';
  const kind=periodKind(r.g),word=periodWord(r.g),plural=periodPlural(r.g),points=Array.from({length:weeks},(_,i)=>periodEvidence(r.g,w,i-weeks));
