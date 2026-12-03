@@ -343,6 +343,8 @@ jobs:
       - run: MY_LIFE_CAPTURE=1 node tests/my-life-subsections.cjs
       - run: node tests/my-life-hub-example-evidence.cjs
       - run: node tests/my-life-hub-navigation.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-overview-model.cjs
+      - run: node tests/my-life-overview-browser.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/plan-overview-model.cjs

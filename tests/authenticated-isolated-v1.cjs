@@ -360,7 +360,7 @@ async function main() {
       await nav('analytics');
       await capture('insights-overview-' + theme);
       await nav('life');
-      await page.locator('#mlv1-hub [data-ml-open="overview"]').click();
+      await page.locator('#mlv1-hub [data-ml-open="overview"]').click();await page.locator('#mlv1-overview [data-ml-detail]').click();
       for (const name of ['overview', 'routines', 'fitness', 'nutrition', 'friends']) {
         await page.locator('#loLifeSectionTabs [data-lo-life-section="' + name + '"]').click();
         try { await page.waitForFunction(value => document.body.dataset.loLifeSection === value, name); }

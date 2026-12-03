@@ -46,7 +46,7 @@ const serve = route => {
     const before = await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace()));
     await page.locator('#lifeosNavigation [data-view="life"]').click();
     await page.waitForFunction(() => document.body.dataset.lifeosView === 'life');
-    await page.locator('#mlv1-hub [data-ml-open="overview"]').click();
+    await page.locator('#mlv1-hub [data-ml-open="overview"]').click();await page.locator('#mlv1-overview [data-ml-detail]').click();
     for (const theme of ['dark', 'light']) {
       if (theme === 'light') await page.evaluate(() => document.querySelector('.lifeos-theme-toggle').click());
       for (const [section, target] of [['overview', '#loLifeVisual'], ['routines', '#personalActivityPanel'],
