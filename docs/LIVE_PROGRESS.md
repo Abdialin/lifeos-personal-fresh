@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:34 UTC.
+- **Updated:** 2026-12-03 01:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`db93088`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db93088a947bc97b19c6be060b6cdf5a423b0181) adds locally verified distinct-day goals and the Plan CI cache-assertion correction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Inline new-goal milestone draft is uncommitted and under local recovery / authenticated-sync regression while fresh Overview verification runs.
+- **Phase:** The inline new-goal milestone batch passed its selected local synthetic regressions and is under source review before commit; Overview workflows remain running.
+
+## Latest checkpoint — 01:45 UTC, 3 December
+
+- **Goals Create / edit, uncommitted:** New-goal milestone drafts passed both-theme add / remove, atomic save, failed-write rollback, uncertain-save duplicate prevention, 320 × 480 / 393 × 780 reachability, reload and validator-unavailable checks. The disposable authenticated SQLite test passed goal and milestone sync together, preserved synthetic activity records, verified a separate-tab reload and retained its original task-sync assertion. Existing monthly milestone, recovery, Overview, milestone manager, threshold and rebind regressions passed locally. A monthly check initially failed because an unavailable-validator safeguard treated valid `no_evidence` as an error; the corrected code passed the original assertion. The earlier test-fixture failures and post-reload sync reconnection limitation remain documented in [testing](TESTING.md) and [known issues](KNOWN_ISSUES.md).
+- Goals Overview Visual / Function remain locally passed, Browser Partial; **44/75** development gates on respective revisions. Create / edit remains Partial with existing-goal milestone edits in a separate manager, a scrolling form and other visual differences. No Android or user acceptance is implied. Today's approved day-review marker is reversible and leaves activity records and running timers unchanged.
+- `db93088` runtime, mobile and presentation workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986316) remain in progress. The [older full run on `0b41c9b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47006632421) also failed the already corrected Plan cache-version assertion; its failure remains a failure. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` and holds disposable data only.
+- Portable WIP `/workspace/LifeOS_goal_create_milestones_wip_20261203_0144.tar.gz`, SHA-256 `6a23163dc28cfcdc4c9577794c14d4aadbb34bc513b31c3ba15011fd822b71e1`, includes explicit source, workflows, tests, documentation and synthetic screenshots; it is not a full checkout. Approximately 19 MiB is free; unrelated untracked work is preserved. About eleven minutes elapsed since the previous checkpoint; exact active execution time is unavailable.
+- **Exact next action:** finish source review, commit and push the explicit milestone batch with CI enabled. Return to Goals Overview when its workflows finish and port only a CI-passed revision to the separate synthetic service after isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:34 UTC, 3 December
 
