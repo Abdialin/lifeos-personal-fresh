@@ -4,6 +4,15 @@
 'use strict';
 const DAY=86400000;
 const sample=x=>Boolean(x?.seedBatch||['assumed-demo','development-starter','imported-example'].includes(x?.source));
+// Legacy Insights panels must not turn an upcoming or unreadable goal into 0.
+function goalInsight(metrics,row){
+ let state,assessment;try{state=metrics?.goalState?.(row?.g);assessment=metrics?.assessGoal?.(row)}catch(_){}
+ if(['paused','completed','archived'].includes(state))return {value:state[0].toUpperCase()+state.slice(1),detail:'Review saved goal history in Goals.',percent:null};
+ if(assessment?.code==='not_started')return {value:typeof assessment.label==='string'?assessment.label:'Not started',detail:'No progress is counted before the start.',percent:null};
+ const target=row?.t,value=row?.cur?.value,records=row?.cur?.records,excluded=row?.cur?.excluded;
+ if(state!=='active'||!['reached','on_pace','below_pace','no_evidence'].includes(assessment?.code)||!Number.isFinite(target)||target<=0||!Number.isFinite(value)||value<0||!Number.isSafeInteger(records)||records<0)return {value:'Progress needs review',detail:'Saved records are unchanged.',percent:null};
+ return {value:Number(value.toFixed(1))+' / '+target+' '+metrics.unit(row.g),detail:records+' qualifying records · '+(Number.isSafeInteger(excluded)&&excluded>=0?excluded+' example records excluded':'example count unavailable'),percent:Math.min(100,Math.max(0,value/target*100))};
+}
 function duration(s,start,end){
  let ms=0;
  for(const seg of s?.segments||[]){
@@ -104,17 +113,18 @@ function mount(){
    for(const item of rows){
     const card=document.createElement('div');card.style.cssText='padding:10px 0;border-top:1px solid #284b59';
     const name=document.createElement('strong');name.textContent=item.g.name||'Goal';name.style.cssText='display:block;font-size:13px';
-    const value=document.createElement('div');value.textContent=Number(item.cur.value.toFixed(1))+' / '+item.t+' '+metrics.unit(item.g);value.style.cssText='font-size:16px;font-weight:800;margin:5px 0';
+    const insight=goalInsight(metrics,item),value=document.createElement('div');value.textContent=insight.value;value.style.cssText='font-size:16px;font-weight:800;margin:5px 0';
     const line=document.createElement('div');line.style.cssText='height:5px;border-radius:5px;background:#193e50;overflow:hidden';
-    const fill=document.createElement('i');fill.style.cssText='display:block;height:100%;border-radius:5px;background:#18ae88;width:'+Math.min(100,item.t?100*item.cur.value/item.t:0)+'%';line.append(fill);
-    const source=document.createElement('small');source.textContent=item.cur.records+' qualifying records · '+item.cur.excluded+' example records excluded';source.style.cssText='display:block;margin-top:5px;color:#98b9c0';
-    card.append(name,value,line,source);panel.append(card);
+    const fill=document.createElement('i');fill.style.cssText='display:block;height:100%;border-radius:5px;background:#18ae88;width:'+(insight.percent??0)+'%';line.append(fill);
+    const source=document.createElement('small');source.textContent=insight.detail;source.style.cssText='display:block;margin-top:5px;color:#98b9c0';
+    card.append(name,value);if(insight.percent!==null)card.append(line);card.append(source);panel.append(card);
    }
    if(!rows.length){const p=document.createElement('p');p.textContent='No goals configured yet.';panel.append(p)}
   };
   const update=()=>{if(document.body.dataset.lifeosView==='analytics')paint()};
   document.getElementById('lifeosNavigation')?.addEventListener('click',()=>setTimeout(update,90));
   root.addEventListener('lifeos-v77-tracking-changed',update);
+  root.addEventListener('lifeos-goal-changed',update);
   root.addEventListener('focus',update);
   paint();
  }
@@ -152,9 +162,8 @@ function mount(){
   const goalEvidence=root.LifeOSGoalEvidenceV175;
   const goalRows=goalEvidence?.rows?.(w)||[];
   for(const r of goalRows.slice(0,5)){
-   const target=Number(r.t)||0,value=Number(r.cur?.value)||0;
-   cards.push([String(r.g.name||'Goal'),Number(value.toFixed(1))+' / '+target+' '+goalEvidence.unit(r.g),
-    r.cur.records+' qualifying records this week · '+(r.cur.excluded||0)+' examples excluded']);
+   const insight=goalInsight(goalEvidence,r);
+   cards.push([String(r.g.name||'Goal'),insight.value,insight.detail]);
   }
   const box=el('lo94-content');box.replaceChildren();
   const grid=document.createElement('div');grid.className='lo94-grid';
@@ -168,6 +177,7 @@ function mount(){
  el('lo94-period').onchange=render;el('lo94-refresh').onclick=render;
  root.addEventListener('lifeos-v77-tracking-changed',render);
  root.addEventListener('lifeos-v65-plan-committed',render);
+ root.addEventListener('lifeos-goal-changed',render);
  render();
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
