@@ -664,27 +664,40 @@ function loFNRemove(){
  if(!persist()){Object.assign(data,prior);return}
  render();
 }
+// Nutrition actions share the same verified checkpoint as health edits. The
+// UI receives copies and cannot mutate the workspace through a read method.
+function nutritionFailure(error){window.lifeosNutritionLastError=String(error?.message||error||'Nutrition data needs review. No records were changed.');return false}
+function nutritionBaseline(){try{return healthBaseline()}catch(error){nutritionFailure(error);return null}}
+function nutritionCommit(kind,next,baseline){const result=healthCommit(kind,next,baseline);if(!result.ok)return nutritionFailure(result.message);window.lifeosNutritionLastError='';return true}
+function nutritionNewId(kind){const id=uid();if(typeof id!=='string'||!id.trim()||id!==id.trim()||!Array.isArray(data[kind])||data[kind].some(row=>row?.id!=null&&String(row.id)===id))throw Error('A unique record identifier could not be verified. No record was saved.');return id}
 window.lifeosNutritionV25={
- get:()=>({meals:data.meals||[],waterIntake:data.waterIntake||[],mealTemplates:data.mealTemplates||[],habitDefinitions:data.habitDefinitions||[],habitChecks:data.habitChecks||[],friendShares:data.friendShares||[],nutritionSettings:data.nutritionSettings||{}}),
+ get:()=>{try{return JSON.parse(JSON.stringify({meals:data.meals||[],waterIntake:data.waterIntake||[],mealTemplates:data.mealTemplates||[],habitDefinitions:data.habitDefinitions||[],habitChecks:data.habitChecks||[],friendShares:data.friendShares||[],nutritionSettings:data.nutritionSettings||{}}))}catch(_){return null}},
  saveTemplate:meal=>{
-  ensureModules();if(!meal||!String(meal.name||'').trim())return false;
-  const name=String(meal.name).trim().slice(0,100);
-  if(data.mealTemplates.some(t=>t.name.toLowerCase()===name.toLowerCase()))return false;
-  const previous=data.mealTemplates;
-  data.mealTemplates=previous.concat({id:uid(),name,mealCategory:meal.mealCategory||null,calories:meal.calories??null,proteinGrams:meal.proteinGrams??null,carbsGrams:meal.carbsGrams??null,fatGrams:meal.fatGrams??null,fiberGrams:meal.fiberGrams??null,description:meal.description||'',createdAt:now(),source:meal.seedBatch?'from-assumed-example':'user-saved'});
-  if(!persist()){data.mealTemplates=previous;return false}return true
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{
+   if(!Array.isArray(data.mealTemplates)||!meal||typeof meal!=='object'||!String(meal.name||'').trim())throw Error('The meal or saved templates need review. No template was saved.');
+   if(meal.id!=null){const current=healthRecord('meals',meal.id);if(JSON.stringify(current)!==JSON.stringify(meal))throw Error('The meal changed. Review it before saving a template.')}
+   const name=String(meal.name).trim().slice(0,100);if(data.mealTemplates.some(t=>String(t?.name||'').trim().toLowerCase()===name.toLowerCase()))throw Error('A template with this name already exists.');
+   const template={id:nutritionNewId('mealTemplates'),name,mealCategory:meal.mealCategory||null,calories:meal.calories??null,proteinGrams:meal.proteinGrams??null,carbsGrams:meal.carbsGrams??null,fatGrams:meal.fatGrams??null,fiberGrams:meal.fiberGrams??null,description:meal.description||'',createdAt:now(),source:meal.seedBatch?'from-assumed-example':'user-saved'};
+   return nutritionCommit('mealTemplates',data.mealTemplates.concat(template),baseline);
+  }catch(error){return nutritionFailure(error)}
  },
- removeTemplate:id=>{ensureModules();const prev=data.mealTemplates;data.mealTemplates=prev.filter(t=>t.id!==id);if(data.mealTemplates.length===prev.length)return false;if(!persist()){data.mealTemplates=prev;return false}return true},
- logTemplate:(id,date)=>{
-  ensureModules();const t=data.mealTemplates.find(t=>t.id===id);if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return false;
-  const row={...t,id:uid(),date,mealTime:new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}),createdAt:now(),source:'reusable-meal',templateId:t.id};
-  const previous=data.meals;data.meals=previous.concat(row);if(!persist()){data.meals=previous;return false}return true
+ removeTemplate:(id,expected)=>{
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{const original=healthRecord('mealTemplates',id);if(expected!==undefined&&expected!==JSON.stringify(original))throw Error('The template changed. No template was removed.');return nutritionCommit('mealTemplates',data.mealTemplates.filter(row=>row!==original),baseline)}catch(error){return nutritionFailure(error)}
  },
- saveWater:entry=>{ensureModules();if(!entry||typeof entry.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)||!Number.isFinite(entry.ml)||entry.ml<=0||entry.ml>3000)return false;
- const prev=data.waterIntake;data.waterIntake=prev.concat([{id:uid(),date:entry.date,ml:entry.ml,time:entry.time||'',createdAt:now(),source:'manual'}]);
- if(!persist()){data.waterIntake=prev;return false}return true},
- removeWater:id=>{ensureModules();const prev=data.waterIntake;data.waterIntake=prev.filter(x=>x.id!==id);if(prev.length===data.waterIntake.length)return false;if(!persist()){data.waterIntake=prev;return false}return true},
- saveSettings:settings=>{ensureModules();if(!settings||typeof settings!=='object')return false;const prev=data.nutritionSettings;data.nutritionSettings={...settings};if(!persist()){data.nutritionSettings=prev;return false}return true}
+ logTemplate:(id,date,expected)=>{
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{const original=healthRecord('mealTemplates',id);if(expected!==undefined&&expected!==JSON.stringify(original))throw Error('The template changed. No meal was saved.');if(!window.LifeOSPersonalActivities?.validDate?.(date))throw Error('Choose a valid date. No meal was saved.');if(original.sessionId!==null&&original.sessionId!==undefined&&original.sessionId!=='')throw Error('This template has a linked activity that needs review. No meal was saved.');
+   const row={...original,id:nutritionNewId('meals'),date,mealTime:new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}),createdAt:now(),source:'reusable-meal',templateId:original.id};return nutritionCommit('meals',data.meals.concat(row),baseline);
+  }catch(error){return nutritionFailure(error)}
+ },
+ saveWater:entry=>{
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{if(!entry||!window.LifeOSPersonalActivities?.validDate?.(entry.date)||!Number.isFinite(entry.ml)||entry.ml<=0||entry.ml>3000)throw Error('Enter a valid water amount and date. No water was saved.');const row={id:nutritionNewId('waterIntake'),date:entry.date,ml:entry.ml,time:entry.time||'',createdAt:now(),source:'manual'};return nutritionCommit('waterIntake',data.waterIntake.concat(row),baseline)}catch(error){return nutritionFailure(error)}
+ },
+ removeWater:(id,expected)=>{
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{const original=healthRecord('waterIntake',id);if(expected!==undefined&&expected!==JSON.stringify(original))throw Error('The water entry changed. No record was removed.');return nutritionCommit('waterIntake',data.waterIntake.filter(row=>row!==original),baseline)}catch(error){return nutritionFailure(error)}
+ },
+ saveSettings:(settings,expected)=>{
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{if(!settings||typeof settings!=='object'||Array.isArray(settings)||!data.nutritionSettings||typeof data.nutritionSettings!=='object'||Array.isArray(data.nutritionSettings))throw Error('Nutrition settings need review. No settings were changed.');if(expected!==undefined&&expected!==JSON.stringify(data.nutritionSettings))throw Error('Nutrition settings changed. Your draft was kept for review.');return nutritionCommit('nutritionSettings',{...data.nutritionSettings,...settings},baseline)}catch(error){return nutritionFailure(error)}
+ }
 };
 // A habit check must address exactly one definition and one saved check. A
 // colliding historical check ID cannot safely be replaced by an upsert.
