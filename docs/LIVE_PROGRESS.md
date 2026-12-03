@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 05:58 UTC.
+- **Updated:** 2026-12-03 06:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`2a40eda`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2a40eda0c68dc4e6c2c2cca2cd44f5074b815506) adds an explicit goal schedule preference; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
 - **Phase:** A goal-editor presentation batch is locally tested and preserved as WIP; source review, workflow inclusion and the coherent commit remain. Goal schedule CI is running.
+
+## Latest checkpoint — 06:12 UTC, 3 December
+
+- The separately authorized free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live and hosted-verified on [`7b876dc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7b876dcca169f33f038a7c0f8c1bada0864513d0), deployment `dep-dc8gdgnlot8c73ancdtg`, porting five-workflow-passed `cec7beb`. Local isolation / editor / Goal Details / six-section checks and hosted both-theme inline milestone / stale review approval / retained draft / reload checks passed with non-GET API writes blocked and synthetic server state unchanged. System-trust health and login returned 200; no error-level app logs were returned. [Evidence and initial test failures](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The service is disposable and synthetic-only; direct-phone TLS, native Android and user acceptance remain open. Later `2a40eda` and the current uncommitted editor-density batch are not deployed.
+- The editor-density batch remains uncommitted, locally tested and preserved on [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-editor-20261203) at `db9aa48`; subsequent checklist / test-helper updates remain in scratch. The [focused checklist](release/v1/GOALS_EDITOR_GATE_CHECKLIST.md) identifies the missing direct edit-footer Delete action and remaining verification. No new gate is claimed; **45/75** development gates pass on respective revisions.
+- The workspace filesystem filled and prevented one sandbox command before it started. Execution was restored by removing only a reproducible Debian package-index cache from `/tmp`; repositories, application data, backups and downloaded package archives were retained. Continue using the temporary `/dev/shm` checkout and preserve uncommitted work.
+- `2a40eda` runtime / mobile / presentation workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965797) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965823) remain running. Pending runs are not passes.
+- **Exact next action:** review and commit the locally tested editor-density batch with fresh workflows, then implement the missing direct, explicitly confirmed editor Delete action using the existing guarded persistence and preserving activities / plans. Continue the same subsection and monitor CI. No user intervention is required. Preserve production, original Preview, personal records, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 05:58 UTC, 3 December
 
