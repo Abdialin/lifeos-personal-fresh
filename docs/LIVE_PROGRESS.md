@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 09:17 UTC.
+- **Updated:** 2026-12-03 09:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History and preserves daily detail; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Monitor current-revision CI and prepare the isolated synthetic port; Goals Improve / History browser verification remains open.
+- **Phase:** Monitor Goals CI and prepare the isolated synthetic port. Read-only Insights discovery uses workflow waiting time; return to Goals as soon as results are available.
+
+## Latest checkpoint — 09:21 UTC, 3 December
+
+- The exact synthetic port of application `0bd19d5` plus the verified isolation transformation passed the local synthetic-only isolation test and both-theme authenticated Goals Improve / History rehearsal. Its non-deploying [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-synthetic-goals-port-20261203) is [`dacd4e1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dacd4e1c0118ca9c4ba658c2b9dd58e6e4323ae0); this is not deployed and must not be published to the service before application CI passes. All non-GET API writes were blocked in the hosted-scenario rehearsal; synthetic server state remained unchanged.
+- `0bd19d5` [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47074270587) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47074270478) workflows are running. The earlier `38d0b92` focused workflow passed; its full browser remains in progress. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `e795433`. **50/75** development gates pass on respective revisions; Goals Improve / History Browser remains Partial.
+- While the long Goals workflows run, read-only discovery of Insights Live / activity details has begun against the [original references](design/release-v1/05_Insights/Original_six_screens.png) and existing [acceptance row](release/v1/SUBSECTION_ACCEPTANCE.md#insights). Its first batch must use local-day raw interval calculations, distinguish recorded / unique / overlap, provide evidence-backed empty states and preserve existing analytics. No Insights implementation or gate is claimed. This is a deliberate use of waiting time, not abandonment of Goals.
+- **Exact next action:** check `0bd19d5` workflows, return immediately to any failure; after all required checks pass, port the rehearsed tree to the dedicated synthetic branch, verify the deployment and both-theme hosted scenario, and assess the Goals Browser gate. Only then begin the Insights implementation. No user action, paid resource, personal data or APK is required.
 
 ## Latest checkpoint — 09:17 UTC, 3 December
 
