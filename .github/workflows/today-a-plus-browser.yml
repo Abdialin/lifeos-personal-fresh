@@ -290,6 +290,7 @@ jobs:
       - run: node tests/goals-minutes-ui.cjs
       - run: node test_personal_quantity_units.cjs
       - run: node tests/goals-quantity-evidence.cjs
+      - run: node tests/goals-quantity-readiness.cjs
       - run: node tests/goals-quantity-ui.cjs
       - run: node tests/goals-evidence-model.cjs
       - run: node tests/goals-evidence-details.cjs
