@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:02 UTC.
+- **Updated:** 2026-12-03 03:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) corrects future-goal Insights; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Future-goal cross-section regression corrected and locally tested; `0c39cd9` synthetic port is prepared while its full CI runs.
+- **Phase:** `0c39cd9` passed all five workflows; its synthetic port is building on the separate free service. Hosted verification is next.
+
+## Latest checkpoint — 03:15 UTC, 3 December
+
+- The selected application revision [`0c39cd9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0c39cd932ac61290ade6e0219d7b8041992b925c) passed [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633475), runtime, mobile visual and presentation. Its 48-file synthetic port [`e00c33d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e00c33db666f583ed4842f521d6286efc976d936) is pushed only to `codex/synthetic-preview-20261202`. The port additionally passed local synthetic isolation, duplicate-goal identity in both themes, reviewed-day marker / undo / synchronization and the disposable authenticated SQLite test.
+- The separately authorized free Render service deployment `dep-dc8dtf7lot8c73af78sg` is **building**, not yet live or hosted-verified. The service was reconfirmed as free, one instance, synthetic branch, manual deploy and the intended separate workspace. Its temporary SQLite data is disposable; no production or original Preview service is involved.
+- Goals Overview remains Visual / Function locally passed, Browser Partial pending hosted checks (**44/75** development gates on respective revisions). Create / edit remains Partial; Android and user acceptance remain separate. Newer `1bd9f01` future-goal Insights corrections are not included in this deployment; their own CI is still running. The approved day-review marker preserves activities and running timers.
+- **Exact next action:** monitor this exact deployment to `live`; run the prepared authenticated synthetic Goals Overview / identity and day-review browser checks in both themes, with server API writes blocked. Capture and compare synthetic mobile evidence; only then assess the Goals Overview browser gate. Continue Goals Create / edit in scratch and monitor later CI. No user intervention is required.
 
 ## Latest checkpoint — 03:02 UTC, 3 December
 

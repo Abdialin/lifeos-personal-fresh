@@ -1,12 +1,12 @@
 # Goals Overview development gates
 
-Updated 3 December 2026, 01:23 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. `1783a0e` focused CI passed, but full CI failed an obsolete Plan cache-version assertion. Exact-version correction `db93088` passes locally; its fresh full CI and hosted verification remain open.
+Updated 3 December 2026, 03:15 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. The selected `0c39cd9` revision passed all five workflows, including [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304). Its isolated synthetic port is building; hosted verification remains open.
 
 | Gate | Status | Evidence and limits |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Reference comparisons, both themes and empty / populated synthetic screenshots](../../design/goals/README.md). The structure, summary, cards, status colors, icons and milestone summary follow the supplied illustrative reference. The status arrangement and some scrolling differ; the user explicitly accepted reasonable differences instead of unlimited pixel matching. |
 | Functional completeness | Passed locally | Evidence-backed target / pace summary, goal cards, optional deadlines, detail / edit access, explicit lifecycle and manual / recorded milestones are connected to saved records. Local tests below cover unknown and conflicting inputs without inventing progress. This is not proof of durable Preview storage or native behavior. |
-| Integration and browser verification | Partial | Targeted synthetic browser and disposable authenticated-server checks passed. Fresh focused / full GitHub workflows and hosted checks on the consolidated identity-safeguard commit remain required. |
+| Integration and browser verification | Partial | Targeted synthetic browser and disposable authenticated-server checks and all five `0c39cd9` workflows passed. Its synthetic port is building; hosted checks remain required. |
 | Native Android verification | Not started | A browser viewport does not establish WebView, keyboard or system-inset behavior. |
 | User acceptance | Not started | The user has not accepted this subsection on a device. |
 
