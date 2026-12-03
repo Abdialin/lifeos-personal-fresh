@@ -19,6 +19,7 @@ The supplied [Improve](../../design/release-v1/04_Goals/Improve.png) and [Histor
 - [x] Provide an evidence-backed Plan recovery suggestion and existing review / explicit-approval action; retain an honest unknown state for unverified commitments and a safe stale / unavailable path.
 - [x] Add History's completed / archived / all filters and month-to-period drilldowns, retaining prior target versions and withholding ambiguous goal identities. Show current saved-status counts without inferring success rates.
 - [x] Offer per-goal recorded target-progress trends and recently completed cards using validated historical rules and explicitly saved completion dates; unknown periods and undated completions remain unknown.
-- [ ] Assess the reference's aggregate historical summary / trend using supported evidence without inventing success rates or completion dates.
+- [x] Identify that existing goal creation does not consistently save a start date; explicitly mark aggregate success / weeks with goals unavailable and label earlier matching activity as potentially predating the goal.
+- [ ] Assess whether a useful aggregate can be calculated from fully verified goal-period histories without treating unrecorded activity or unknown goal starts as failure.
 - [ ] Complete current-revision regression, reference comparisons in both themes, GitHub workflows and hosted synthetic verification; record deviations and failures.
 - [ ] Verify native Android and obtain user acceptance when safe deployment / device verification is available.

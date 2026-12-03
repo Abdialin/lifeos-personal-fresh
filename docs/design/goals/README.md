@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## History aggregate limitations — 3 December 2026
+
+Synthetic 393 × 780 browser captures in [dark](current/v1-goal-history-limits-20261203/history-dark.png) and [light](current/v1-goal-history-limits-20261203/history-light.png) show the saved-status summary and an explicit unavailable state for historic success / weeks with goals. Existing goal creation does not consistently save when a goal began, so these aggregate figures cannot safely be reconstructed from activity records alone. Earlier matching records in the selected-goal trend are labeled as potentially predating the goal. The reference has numeric aggregate figures; no unsupported values are substituted. The broader subsection gates remain Partial, and these are not native Android or user acceptance.
+
 ## Improve schedule and recovery review — 3 December 2026
 
 The [comparison](current/v1-goals-recovery-20261203/comparison.png) pairs the supplied Improve reference and previous dark view with scrolled synthetic 393 × 780 [dark](current/v1-goals-recovery-20261203/suggestion-dark.png) / [light](current/v1-goals-recovery-20261203/suggestion-light.png) browser captures. A real Plan-engine suggestion now has a direct review action, and the recovery card distinguishes confirmed shortfalls from unverified commitments. Review opens the existing Plan approval sheet; nothing is scheduled automatically. The reference presents denser inline Review / Approve and recovery actions; this implementation uses a separate existing review sheet and requires more scrolling. These are local synthetic captures, not native Android verification, user approval or a passed subsection gate.
