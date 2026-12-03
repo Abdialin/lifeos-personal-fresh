@@ -873,6 +873,7 @@ jobs:
       - run: node tests/my-life-exercise-library-screen.cjs
       - run: node tests/my-life-exercise-plan-edit.cjs
       - run: node tests/my-life-exercise-plan-screen.cjs
+      - run: node tests/my-life-fitness-plan-tabs.cjs
       - run: node tests/my-life-favorites-recovery-browser.cjs
       - run: node tests/my-life-favorites-recovery-uncertain.cjs
   insights-live:
