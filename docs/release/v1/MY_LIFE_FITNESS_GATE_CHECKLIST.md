@@ -37,3 +37,7 @@ Separate WIP `73c9635` has a compact body screen with individually dated values 
 ## Progress-screen WIP — 3 December, 19:45 UTC
 
 Separate WIP `93d2afb` (with readiness follow-up `f718b6a`) presents recorded weight by period, accessible dated values and self-reported exercise summaries without inventing the reference’s percentages or estimated series. Model and both-theme synthetic browser tests passed, including ambiguous / empty states, a saved measurement and reload, and reduced-height controls. [Reference comparison](../../design/my-life/current/v1-fitness-progress-wip-20261203/README.md). Navigation / history / plan regressions passed locally; the WIP is not integrated or deployed and no Fitness gate is passed.
+
+## Measurement trends WIP — 3 December, 20:01 UTC
+
+Separate WIP `6514929` adds selectable recorded weight, body-fat and waist trends, with accurate units / percentage-point changes, dated details and a compact actual exercise summary. Model and both-theme synthetic browser tests passed, including save / reload, ambiguous / empty states and short viewports; related Fitness / Body / Hub tests also passed. [Reference comparison and screenshots](../../design/my-life/current/v1-fitness-measurement-trends-wip-20261203/README.md). Fitness is not integrated or accepted.

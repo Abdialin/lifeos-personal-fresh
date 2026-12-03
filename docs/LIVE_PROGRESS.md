@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:55 UTC.
+- **Updated:** 2026-12-03 20:01 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** the Goals startup race is corrected and locally verified; fresh CI is running before the synthetic-only deployment.
+- **Phase:** the Goals startup fix is in fresh CI; a separate Fitness measurement-trend batch is preserved while waiting.
+
+## Latest checkpoint — 20:01 UTC, 3 December
+
+- Separate Fitness WIP [`6514929`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6514929ed8eda45489c9b4b5d76e8766e44e9522) extends the locally tested progress screen to recorded weight, body fat and waist trends, with actual dates / units, review states and body-fat changes stated in percentage points. Its model, both-theme populated / empty / ambiguous browser, real synthetic measurement save / reload, short viewport and related Fitness / Body / Hub regressions passed locally. [Current reference comparison and both-theme images](design/my-life/current/v1-fitness-measurement-trends-wip-20261203/README.md). This WIP is not integrated, deployed or accepted; Fitness remains Partial.
+- On application `31273ed`, [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152) continue. Hub Browser remains Partial; **62/75** development gates pass on assessed revisions. The live synthetic service remains `f5179a4`.
+- **Exact next action:** return immediately to any `31273ed` workflow failure or completion. On all required CI success, deploy rehearsed `7996a26` only to the free manual synthetic service, then run hosted verification before assessing Hub Browser. During CI wait, continue the same separate Fitness subsection; user intervention: none.
 
 ## Latest checkpoint — 19:55 UTC, 3 December
 

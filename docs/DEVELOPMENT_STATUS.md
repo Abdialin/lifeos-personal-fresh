@@ -1,5 +1,7 @@
 # Development status
 
+At 20:01 UTC on 3 December, separate Fitness WIP `6514929` added locally tested recorded body-fat and waist trends to weight progress; [both-theme visual evidence](design/my-life/current/v1-fitness-measurement-trends-wip-20261203/README.md) is available. It is not integrated or accepted. Three `31273ed` workflows passed and two continue. [Live progress](LIVE_PROGRESS.md).
+
 At 19:55 UTC on 3 December, `31273ed` corrected a deterministically reproduced Goals calculator-readiness race. Relevant local tests and authenticated synthetic rehearsal `7996a26` passed; fresh CI is running and hosted deployment remains pending. Fitness WIP `f718b6a` remains separate. [Live progress](LIVE_PROGRESS.md).
 
 At 19:48 UTC on 3 December, `cc86b1a` focused CI failed `goals-quantity-ui.cjs` on a legacy review quantity-evidence assertion. It passed once locally; diagnosis is running and synthetic deployment remains held. Fitness WIP `93d2afb` and its [comparison](design/my-life/current/v1-fitness-progress-wip-20261203/README.md) are preserved. [Live progress](LIVE_PROGRESS.md).
