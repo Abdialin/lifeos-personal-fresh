@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## My Life overview counts marked examples as recorded evidence — open
+
+A local synthetic fixture with one unmarked and one `source: development-seed` workout, meal and personal log showed two records for each in the My Life overview; the marked example entries should not become personal evidence. Both themes reproduced it and reload preserved all source records. The active overview filters by date but not the supported sample markers. This affects display calculations, not the saved records. [Fixture, screenshots and next work](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md). Other evidence paths are not yet diagnosed.
+
 ## Legacy distraction report counts some examples — locally corrected on WIP
 
 A local synthetic model probe found that `LifeOSInsightsSuiteV94.distraction()` counts records marked `source: development-seed`, `isExample`, `developmentExample`, or `notes: Synthetic Preview test record` as ordinary distractions, although it excludes `seedBatch` and some other markers. It is used by older distraction reports; this does not change saved records. The current synthetic seed contains no distraction entries, but other workspaces may contain marked examples. A separate WIP correction passes synthetic model and both-theme browser / reload checks, but is not integrated or deployed. Do not rely on the deployed report until that correction is verified. [Review checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md).

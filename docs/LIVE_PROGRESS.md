@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 13:49 UTC.
+- **Updated:** 2026-12-03 13:55 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
-- **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its five current GitHub workflows are running; the Browser gate and hosted verification remain open.
+- **Phase:** Insights History is integrated, with its Visual / Functional gates passed locally. Its full browser workflow remains running; the Browser gate and hosted verification remain open.
+
+## Latest checkpoint — 13:55 UTC, 3 December
+
+- History `7e135fa` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700099), runtime, mobile, presentation and the dedicated Insights / History job passed. Its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47113700188) remains running; do not claim it passed. History Browser remains Partial and **56/75** development gates remain passed on their respective revisions.
+- Read-only My Life Hub discovery during that wait compared the supplied boards with current both-theme synthetic populated / empty captures. A fixture with one unmarked and one marked example each for workouts, meals and routines exposed that the current overview reports two of each as recorded evidence; original synthetic records survived reload unchanged. The [discovery checklist](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md) records active dependencies, the reproduction, screenshots and the next coherent batch. No My Life gate is passed and no My Life implementation has been started.
+- **Exact next action:** return immediately to the History full browser result; on success deploy the rehearsed History port `9f8b8c6` only to the free manual synthetic service and run hosted tests. Then integrate locally prepared Review WIP `c376103` with its own CI / hosted verification, and only then begin My Life Hub implementation. Synthetic Preview remains `4e6a1ac`; original Preview / production / personal data / signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 13:49 UTC, 3 December
 

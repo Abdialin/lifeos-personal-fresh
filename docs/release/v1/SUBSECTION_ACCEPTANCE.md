@@ -364,7 +364,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 | Insights · Live and activity details | Passed | Passed | Passed | Not started | Not started | [Checklist](INSIGHTS_LIVE_GATE_CHECKLIST.md): both-theme comparison, current CI and hosted synthetic verification passed on `1757155` / `4e6a1ac`; device and user review remain open |
 | Insights · History and day details | Passed | Passed | Partial | Not started | Not started | [Checklist](INSIGHTS_HISTORY_GATE_CHECKLIST.md): both-theme reference and functional checks passed locally on `7e135fa`; current CI and hosted synthetic verification remain open |
 | Insights · Review, distractions and reliability | Partial | Partial | Partial | Not started | Not started | [Details and reference](#insights) |
-| My Life · Hub and overview | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
+| My Life · Hub and overview | Partial | Partial | Partial | Not started | Not started | [Discovery checklist](MY_LIFE_HUB_GATE_CHECKLIST.md): marked examples currently inflate overview counts; current reference-shaped hub remains open |
 | My Life · Fitness and body measurements | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Nutrition, water and meals | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
 | My Life · Habits and routines | Partial | Partial | Partial | Not started | Not started | [Details and reference](#my-life) |
