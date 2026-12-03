@@ -833,6 +833,45 @@ jobs:
             docs/design/plan/current/v1-skip-*.png
             docs/design/plan/current/v1-series-consent-*.png
             docs/design/plan/current/v1-reminder-*.png
+  mylife-fitness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/my-life-body-extras-model.cjs tests/my-life-fitness-progress-model.cjs tests/my-life-exercise-library-model.cjs tests/my-life-favorites-recovery-model.cjs
+      - run: node tests/workout-exercises-model.cjs
+      - run: node tests/my-life-fitness-evidence.cjs
+      - run: node tests/my-life-fitness-identity.cjs
+      - run: node tests/my-life-fitness-screen.cjs
+      - run: node tests/my-life-fitness-progress-screen.cjs
+      - run: node tests/my-life-fitness-volume.cjs
+      - run: node tests/my-life-body-screen.cjs
+      - run: node tests/my-life-body-extras-screen.cjs
+      - run: node tests/my-life-body-precision.cjs
+      - run: node tests/my-life-body-trend-safety.cjs
+      - run: node tests/my-life-health-history-invalid.cjs
+      - run: node tests/my-life-health-save-safety.cjs
+      - run: node tests/my-life-workout-edit.cjs
+      - run: node tests/my-life-workout-invalid-date-edit.cjs
+      - run: node tests/my-life-workout-history-screen.cjs
+      - run: node tests/my-life-workout-log-screen.cjs
+      - run: node tests/my-life-workout-exercises.cjs
+      - run: node tests/my-life-workout-exercises-unavailable.cjs
+      - run: node tests/my-life-workout-exercises-unsupported.cjs
+      - run: node tests/my-life-workout-sources.cjs
+      - run: node tests/my-life-workout-sources-review.cjs
+      - run: node tests/my-life-workout-sources-volume.cjs
+      - run: node tests/workout-exercises-recovery.cjs
+      - run: node tests/workout-recovery-identities.cjs
+      - run: node tests/my-life-exercise-library-screen.cjs
+      - run: node tests/my-life-exercise-plan-edit.cjs
+      - run: node tests/my-life-exercise-plan-screen.cjs
+      - run: node tests/my-life-favorites-recovery-browser.cjs
+      - run: node tests/my-life-favorites-recovery-uncertain.cjs
   insights-live:
     runs-on: ubuntu-latest
     steps:

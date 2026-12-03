@@ -1,0 +1,7 @@
+# Fitness body measurements — synthetic WIP comparison
+
+Reference: [Fitness and nutrition board](../../../release-v1/06_My_Life/Fitness_nutrition.png), Body Measurements panel. Captures: [dark](dark.png) and [light](light.png), at a 393 × 780 browser viewport with synthetic records. The provided board shows the dark design; light is checked for readability and consistency, not against a separate approved light image.
+
+The WIP preserves the reference's Measurements / History / Trends hierarchy and five named values, with the mint primary action. Muscle mass is an optional self-reported measurement. BMI is shown only when weight and height were saved together in the same entry; it is a calculation from those values, not a medical assessment. Original precision and any unsupported historical values are retained. Dates make the provenance of displayed values visible, while entries and trends remain accessible through the existing routes.
+
+Differences remaining: the application retains its global My Life header, history/trend links and explanatory text, so the body screen is taller than the compact reference; it does not use the reference's chevrons on individual values. Empty values are explicitly labelled rather than populated with example numbers. These captures are browser evidence only, not native Android or user acceptance. This is a separate work-in-progress branch and has not been deployed.
