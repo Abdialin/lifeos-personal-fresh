@@ -1,5 +1,7 @@
 # Development status
 
+At 14:10 UTC on 3 December, History full browser CI remains running; the other four workflows and targeted Insights / History job passed. Review WIP `4aa3a1e` has local failure / recovery tests and a matching isolated-server rehearsal; it remains unintegrated. **56/75** development gates pass on respective revisions. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 13:55 UTC on 3 December, History focused CI passed while its full browser workflow remains running. Read-only My Life discovery found a reproducible marked-example counting defect in the current overview; source records remained intact. Review WIP is locally prepared but unintegrated. **56/75** development gates remain passed on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 13:49 UTC on 3 December, History full / focused CI remains running. Review WIP `c376103` and matching synthetic port `d16e1c2` have current local regressions and an authenticated disposable-server rehearsal; neither is integrated or deployed. Read-only discovery of the next My Life Hub may use CI waiting time without changing the History / Review priority. **56/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
