@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:03 UTC.
+- **Updated:** 2026-12-03 07:07 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`bdd2747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bdd27477290422e98a5f1ba1e19eb071fa8b7d20) adds recorded-evidence Goals Improve; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa) adds Goal History filters / local periods and fixes the previous focused-test interaction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** Resolve a focused CI failure from the Improve disclosure change, finish and review the locally tested History batch, and return to the selected Create / edit deployment as soon as its full CI completes.
+- **Phase:** Continue the remaining Goals Improve / History requirements while Create / edit full CI runs; return to its selected isolated deployment as soon as CI completes.
+
+## Latest checkpoint — 07:07 UTC, 3 December
+
+- Locally tested History status filters / period details were committed and pushed as [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa). The [reference comparison](design/goals/current/v1-goals-history-batch-20261203/comparison.png) shows material remaining differences; Improve / History gates stay Partial. Both-theme, changed historical rules, daylight-saving, data-preservation, six-section and disposable authenticated-server checks passed locally. The previously failed goal-safety test now opens the visible review disclosure and passed locally with its original assertions intact.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168428), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168490), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168446) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168418) checks are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168404) passed. The preceding `bdd2747` focused failure remains documented, not reclassified as a pass. `ac27eca` has four passed checks and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844636) still running.
+- **Exact next action:** assess recorded daily progress and remaining evidence-based Improve / History requirements, while monitoring `ac27eca`. Return immediately if its last CI check finishes or fails; after all five pass, reconfirm the separate free service, push the prepared port and run hosted checks with server writes blocked. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `7b876dc`; **47/75** development gates pass on respective revisions. No user intervention is required; preserve all data, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 07:03 UTC, 3 December
 
