@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 10:25 UTC.
+- **Updated:** 2026-12-03 10:29 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
-- **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Goals CI passed; the rehearsed synthetic port is deploying. Hosted verification is next. Insights remains preserved on a separate WIP branch.
+- **Current section / subsection:** Insights · Live and activity details, on the separate WIP branch. Goals Improve / History now passes its three development gates on the selected revision.
+- **Phase:** Goals CI and hosted verification passed. Resume the isolated Insights Live implementation and verification batch; do not merge or deploy it until its outstanding criteria are met.
+
+## Latest checkpoint — 10:29 UTC, 3 December
+
+- Goals Improve / History now passes Visual, Functional and Browser development gates. `0bd19d5` / `6c9c8af` passed the [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617983), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617786), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075618075), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617767) and applicable [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47074270428) checks. **51/75** development gates pass on their respective revisions; native Android and user acceptance remain open.
+- Free synthetic deployment [`c81198d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c81198de791ce8e7cb2f95bbd5ab099f3251ef1f) is live. The hosted both-theme verifier passed cancellation, evidence, reload and unchanged synthetic server-state checks with API writes blocked. [Screenshots and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). This disposable service is not suitable for personal records. The original Preview and production were not redeployed.
+- Insights WIP [`d0fa9c7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d0fa9c79dd178cc8ba3fc5b04ace780f8aee95a6) is backed up on its non-deploying branch. Locally tested high-volume, ambiguous-identity and focus handling are not a completed Insights gate. History / Review still use existing destinations; compare the supplied references and complete remaining criteria before integration. [Working checklist](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-live-wip-20261203/docs/release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md).
+- **Current tasks:** [x] Goals CI; [x] synthetic port / deployment; [x] hosted both-theme verification; [ ] finish Insights Live source review, accessibility and visual / functional criteria; [ ] run affected regressions, CI and isolated hosted checks. **Execution time:** roughly 10 foreground minutes since 10:19 UTC, including tool and hosted-test waits; no reliable total remaining-time estimate. **User intervention:** none. **Exact next action:** resume Insights Live on the WIP branch, inspect its remaining visual and functional gaps, and complete the coherent subsection batch before integration.
 
 ## Latest checkpoint — 10:25 UTC, 3 December
 
