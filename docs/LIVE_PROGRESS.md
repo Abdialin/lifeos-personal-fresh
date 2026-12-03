@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:22 UTC.
+- **Updated:** 2026-12-03 07:26 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa) adds Goal History filters / local periods and fixes the previous focused-test interaction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
-- **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** Investigate an intermittent hosted startup timeout on the isolated deployment; then resume the Goals Improve daily-chart batch.
+- **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
+- **Phase:** Correct the daily chart's clipped weekday label, then verify the remaining Improve / History acceptance criteria. Continue monitoring the later History workflows.
+
+## Latest checkpoint — 07:26 UTC, 3 December
+
+- Goals Create / edit / details now passes its **Visual, Functional and Browser** development gates on application `ac27eca` and hosted synthetic port [`e795433`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e795433909bdd6a6890f170b8a6b8c9c55324e39). All five GitHub workflows passed; the corrected hosted check passed both themes, schedule save / reload, explicit deletion cancel / confirm, preserved activities / plans, optional tools / draft and unchanged synthetic server state with non-GET API writes blocked. [Dark](design/goals/current/v1-hosted-goal-subsection-e795433-20261203/edit-dark.png) · [light](design/goals/current/v1-hosted-goal-subsection-e795433-20261203/edit-light.png). **48/75** development gates pass on respective revisions. Native Android and user acceptance remain separate.
+- The first tools check raced asynchronous preset mounting; a diagnostic and the final wait-for-visibility run passed. A separate hosted startup timeout did not recur in those runs; its cause is unknown and remains a reliability risk. System-trust health / login returned 200 and post-deploy error-level app logs were empty. [Full hosted evidence and failed attempts](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is disposable and unsuitable for personal records or backups. Later Improve / History commits are not deployed; no APK was built.
+- **Exact next action:** rerun the strengthened Goals Improve daily-chart test after the scoped CSS correction for an existing `!important` repair rule; assess both-theme mobile screenshots, then run affected Goal / six-section regressions and finish the coherent Improve / History batch. The WIP is preserved on non-deploying branch `codex/wip-goal-improve-daily-20261203` at `4759810`; the latest CSS correction is in scratch and must be included in the next WIP / application commit. No user intervention or paid resources are required.
 
 ## Latest checkpoint — 07:22 UTC, 3 December
 
