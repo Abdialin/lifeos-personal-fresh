@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 09:36 UTC.
+- **Updated:** 2026-12-03 09:52 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
 - **Phase:** Goals is awaiting current CI and hosted verification. Begin an isolated Insights Live WIP during the long workflow wait; return to Goals immediately on results.
+
+## Latest checkpoint — 09:52 UTC, 3 December
+
+- During the extended Goals workflow wait, the separate non-deploying [Insights Live WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/insights-live-wip-20261203) reached [`e8754cf`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e8754cf). It adds a read-only shared-engine model for recorded / unique / overlap time and local-day charts, plus an initial Live screen, category list and activity details handoff. Model tests passed overlaps, pauses, overnight records, duplicate identifiers, examples, malformed timing, exact milliseconds and 23 / 25-hour days. The first both-theme browser fixture passed populated / empty / unavailable states, evidence refresh, preserved records, existing destinations and 320–412-pixel controls. It remains isolated WIP, not merged, deployed or accepted.
+- The [reference comparison on the WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-live-wip-20261203/docs/design/insights/current/v1-live-wip-20261203/comparison.png) shows a materially closer Live layout and remaining differences. History currently opens Track; Review uses the existing report; filters, richer activity charts, icons and a floating-timer obstruction remain open. No Insights gate is claimed. The WIP worktree is `/dev/shm/lifeos-insights-wip-20261203`; its source and screenshots are pushed.
+- `6c9c8af` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617786) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617983) workflows are still progressing, with runtime / mobile passed and unchanged `0bd19d5` presentation passed. **50/75** development gates pass on respective revisions; Goals Improve / History Browser is Partial. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `e795433`; port `dacd4e1` is rehearsed but undeployed.
+- **Exact next action:** monitor Goals CI and return immediately on results; once required checks pass, publish only the rehearsed isolated synthetic Goals port and run hosted verification. Meanwhile continue the single Insights Live WIP batch, preserving the separate worktree and user data. No intervention, paid resource or APK is required.
 
 ## Latest checkpoint — 09:36 UTC, 3 December
 

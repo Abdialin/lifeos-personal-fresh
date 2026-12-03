@@ -1,5 +1,7 @@
 # Development status
 
+At 09:52 UTC on 3 December, the isolated [Insights Live WIP](https://github.com/Abdialin/lifeos-personal-fresh/commit/e8754cf) has locally tested raw accounting and an initial both-theme screen; reference differences and incomplete History / Review remain documented, with no new Insights gate claimed. Goals Improve / History remains 2/3 development gates while corrected CI runs; **50/75** development gates pass on respective revisions. The synthetic Preview remains hosted-verified on `e795433`. [Exact return point](LIVE_PROGRESS.md).
+
 At 09:36 UTC on 3 December, Goals Improve / History remains 2/3 development gates while current full / focused CI runs; all affected local Goals checks and the isolated port rehearsal passed. To use the wait productively, an isolated Insights Live WIP is starting, with an explicit return to Goals on CI results. **50/75** development gates pass on respective revisions; the live synthetic Preview remains on `e795433`. [Current tasks and return point](LIVE_PROGRESS.md).
 
 At 09:34 UTC on 3 December, the remaining 51 Goals-specific tests and the separately targeted safety / integration checks passed locally. `6c9c8af` runtime / mobile workflows passed; focused / full browser remain running, while the unchanged `0bd19d5` presentation check remains valid. **50/75** development gates pass on respective revisions; Goals Browser remains Partial and the synthetic Preview remains on `e795433`. [Evidence and next action](LIVE_PROGRESS.md).
