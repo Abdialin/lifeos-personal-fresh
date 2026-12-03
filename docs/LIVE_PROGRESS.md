@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:22 UTC.
+- **Updated:** 2026-12-03 02:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fef4259`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fef42599c3ad2adf6eb9ca6f07ca312674f2f1db) supports reviewed inactive-goal edits; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Completed / archived goal editing is committed; CI is running. Continue in the verified temporary scratch checkout while preserving the original workspace.
+- **Phase:** Prepare the `0c39cd9` synthetic Preview port in a separate temporary checkout while its CI is running; no deployment has been triggered.
+
+## Latest checkpoint — 02:27 UTC, 3 December
+
+- The older full browser runs on [`d2aefe9`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47014220888) and [`fea958b`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47015008404) were intentionally cancelled to avoid running dozens more tests toward the same confirmed obsolete Fitness source assertion. Their focused, runtime, mobile and presentation workflows passed; cancelled runs are not passes. Later revisions contain the behavioral correction and have their own full / focused CI running.
+- A separate temporary synthetic checkout at `/dev/shm/lifeos-synthetic-scratch-20261203` started clean from the existing synthetic branch / hosted `ccf64fe`. The application / test delta from `6cc527d` to `0c39cd9` was applied locally only. All 46 non-synthetic-sensitive changed files match the target byte for byte, and the synthetic-specific differences in `index.html` and the authenticated fixture match their pre-port differences exactly. The disposable synthetic isolation test passed; further selected browser regressions are running. No synthetic branch push or Render deployment has occurred. The original synthetic checkout and its untracked / modified files remain untouched.
+- `0c39cd9` presentation / runtime / mobile CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633475) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304) are running. `fef4259` presentation / runtime / mobile passed with [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067279) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47019067287) running. The port is not a CI pass; select a revision only after required workflows succeed.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions); Create / edit and History remain Partial. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified disposable `ccf64fe`; Android and user acceptance remain separate. The memory-backed scratch checkouts are temporary; the original workspace and user data are preserved.
+- **Exact next action:** finish the synthetic port's selected local regressions, monitor `0c39cd9` CI, and deploy to the separate free synthetic service only after all required checks pass and service isolation is reconfirmed. Continue Goals work without modifying the existing Preview or production. No user intervention is currently required.
 
 ## Latest checkpoint — 02:22 UTC, 3 December
 
