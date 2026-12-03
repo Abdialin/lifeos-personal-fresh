@@ -1,5 +1,7 @@
 # Development status
 
+At 15:39 UTC on 3 December, Insights Review passed current CI and hosted synthetic verification on `f8e3d43` / `f5179a4`; all 9 Insights development gates and **60/75** overall development gates pass on respective revisions. My Life Hub / Overview WIP remains separate and partly implemented; Android and user acceptance are open. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 15:34 UTC on 3 December, all five Insights Review workflows passed on `f8e3d43`; the free synthetic port `f5179a4` is building and hosted verification remains open. Separate My Life WIP `13dcf31` passed current focused and authenticated local-server checks but is not integrated or deployed. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 15:29 UTC on 3 December, Review full browser CI remains running after four workflow passes. Separate My Life WIP `13dcf31` has locally tested connected summaries and recovery-state withholding; its complete current browser / authenticated sequence remains running. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).

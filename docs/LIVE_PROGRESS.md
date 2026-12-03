@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 15:34 UTC.
+- **Updated:** 2026-12-03 15:39 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
-- **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
-- **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. All five current workflows passed; the Review synthetic deployment is building and hosted verification remains open.
+- **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
+- **Phase:** My Life Hub / Overview WIP has local visual comparisons, focused browser checks and authenticated temporary-server coverage; integration and current CI / hosted verification remain open.
+
+## Latest checkpoint — 15:39 UTC, 3 December
+
+- Insights Review / distractions / reliability passed its final Browser development gate on application `f8e3d43` and free synthetic deployment [`f5179a4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f5179a47053c2f5c40905f7bfde5121a091708b9), Render deployment `dep-dc8onvvf3r2c73fhudkg`. All five workflows passed. Authenticated hosted both-theme checks covered Review, reliability, distraction details / History, Plan / Goals next steps, short viewport, reload and unchanged browser / server records with non-GET API writes blocked. Health / login returned 200 using system trust; the post-deploy app-error query was empty. [Hosted screenshots and limits](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) · [acceptance checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md). **60/75 development gates** pass on their respective assessed revisions, including all 9 Insights development gates. Direct-phone TLS, Android and user acceptance remain open; synthetic storage is disposable.
+- My Life Hub / Overview remains a separate WIP at application `13dcf31`, with updated screenshots in documentation commit [`3f0089a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3f0089a). Its current targeted Overview, linked-evidence / recovery, habit-collision, menu, six-section and authenticated local-server checks passed. [Direct reference comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-hub-wip-20261203/docs/design/my-life/current/v1-overview-current-20261203/overview-comparison.png) · [limitations and both-theme captures](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-hub-wip-20261203/docs/design/my-life/current/v1-overview-current-20261203/README.md). The retrospective routine shortcut is labeled Log routine; the reference's Start routine behavior and dedicated routine development remain open. Custom life areas / targets are also not implemented. The WIP is not integrated, CI-verified or deployed; no My Life gate is yet counted.
+- **Exact next action:** review the complete My Life Hub / Overview WIP for data safety and regression coverage, resolve remaining subsection requirements, and integrate a coherent verified batch before running current CI and synthetic hosted checks. Preserve existing editors and recovery. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 15:34 UTC, 3 December
 
