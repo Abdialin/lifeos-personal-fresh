@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:26 UTC.
+- **Updated:** 2026-12-03 07:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa) adds Goal History filters / local periods and fixes the previous focused-test interaction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`014b872`](https://github.com/Abdialin/lifeos-personal-fresh/commit/014b8727abedd4e3c2978d097a187edad2e9d985) adds a recorded daily goal chart; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Correct the daily chart's clipped weekday label, then verify the remaining Improve / History acceptance criteria. Continue monitoring the later History workflows.
+- **Phase:** Continue the remaining Improve / History acceptance criteria and monitor the new workflows; prior Goals editor gates remain verified on their selected revision.
+
+## Latest checkpoint — 07:34 UTC, 3 December
+
+- The Goals Improve daily-chart batch is committed and pushed as [`014b872`](https://github.com/Abdialin/lifeos-personal-fresh/commit/014b8727abedd4e3c2978d097a187edad2e9d985). Both-theme local tests passed one-goal units, overnight / overlapping records, unknown / ambiguous states, changing evidence, historical-rule uncertainty, readable labels, 320–412-pixel controls and unchanged records. Related Improve / History, future-period, goal edit and six-section regressions passed. The first chart-layout check caught a clipped weekday label caused by a legacy `!important` rule; a scoped fix passed. [Comparison](design/goals/current/v1-goals-improve-daily-20261203/comparison.png) records the separate taller chart card and remaining adjustment / recovery differences. Improve / History remains Partial; **48/75** gates pass on respective revisions.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710886), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710904), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710977) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710940) workflows are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710865) passed. Earlier `c6b1795` History workflows remain running. The live [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is verified on `e795433` and does not yet include either later batch.
+- **Exact next action:** complete the Goals History recently-completed / honest historical trend and Improve evidence-backed adjustment / recovery requirements, one coherent batch at a time, with synthetic tests and direct reference comparison. Monitor CI and return immediately on failure. Port newer application code to the separate free service only after its required checks pass. The synthetic service is disposable; preserve personal data, backups and signing, and build no APK. No user intervention is required.
 
 ## Latest checkpoint — 07:26 UTC, 3 December
 
