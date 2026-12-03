@@ -1,5 +1,9 @@
 # Insights visual evidence
 
+## Insights Live and activity drill-down — isolated WIP, 3 December 2026
+
+Updated [Live](current/v1-live-wip2-20261203/live-comparison.png) and [activity](current/v1-live-wip2-20261203/activity-comparison.png) comparisons show synthetic 393 × 780 screens in both themes. The WIP now includes category filters, icons, recorded-day counts, seven-day category bars, named-activity averages from finished records, individual detail links and a sticky row for the existing live timer. [Dark](current/v1-live-wip2-20261203/live-dark.png) / [light](current/v1-live-wip2-20261203/live-light.png) and [category](current/v1-live-wip2-20261203/categories-dark.png) / [activity](current/v1-live-wip2-20261203/activity-dark.png) captures retain the timer without obscuring cards. The target uses a different header and more compact cards; History still opens Track and Review retains the old report. These are WIP browser captures, not subsection, native Android or user acceptance.
+
 ## Insights Live — isolated WIP, 3 December 2026
 
 The [comparison](current/v1-live-wip-20261203/comparison.png) places the original Live reference beside the previous synthetic dark baseline and the new 393 × 780 WIP in [dark](current/v1-live-wip-20261203/live-dark.png) / [light](current/v1-live-wip-20261203/live-light.png). The WIP introduces a compact header, accurate recorded / unique / overlap summary, seven-day recorded-evidence chart and a category / record route. It is not integrated or deployed; History still opens Track and Review retains the old report. Activity cards, filters, icons, richer charts and navigation still differ from the reference, and the existing floating timer can obscure part of a card until scrolling. The comparison is not a visual acceptance gate, native Android verification or user approval.

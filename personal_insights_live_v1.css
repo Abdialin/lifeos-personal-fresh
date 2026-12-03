@@ -45,3 +45,42 @@ html[data-lifeos-theme="light"] #ilv1-app .ilv-ring>div{background:#f6faf9}html[
 html[data-lifeos-theme="light"] #ilv1-app :is(.ilv-card>p,.ilv-note,.ilv-empty,.ilv-ring span,.ilv-summary-stats span,.ilv-day span,.ilv-day small,.ilv-category small,.ilv-record small,.ilv-metrics span,.ilv-subheader p){color:#365b69}
 html[data-lifeos-theme="light"] #ilv1-app .ilv-day i{background:linear-gradient(#14836c,#08645e)}html[data-lifeos-theme="light"] #ilv1-app .ilv-takeaway{background:#e7f6ef;border-color:#8bc7b4}
 @media(max-width:350px){#ilv1-app .ilv-summary{grid-template-columns:minmax(110px,1fr) minmax(120px,1fr);gap:8px}#ilv1-app .ilv-header h1{font-size:22px}}
+#ilv1-app .ilv-filters{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:3px;scrollbar-width:thin}
+#ilv1-app .ilv-filters button{flex:0 0 auto;min-height:44px;padding:7px 13px;border:1px solid #35596b;border-radius:22px;background:#10283b;color:#dceef3;font-size:12px;font-weight:700;white-space:nowrap}
+#ilv1-app .ilv-filters button[aria-pressed="true"]{background:#59dfb2;border-color:#59dfb2;color:#04382f}
+#ilv1-app .ilv-category{display:block;padding:11px;margin:9px 0}
+#ilv1-app .ilv-category-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+#ilv1-app .ilv-category-head>span:nth-child(2){flex:1;min-width:0}#ilv1-app .ilv-category-head>b{font-size:22px}
+#ilv1-app .ilv-category-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:#124c45;color:#80efc6}
+#ilv1-app .ilv-category-icon svg{width:23px;height:23px}
+#ilv1-app .ilv-category .ilv-metrics>span{display:block;padding:7px 4px;border:1px solid #315568;border-radius:9px;text-align:center}
+#ilv1-app .ilv-category .ilv-metrics strong{font-size:14px}#ilv1-app .ilv-category .ilv-metrics small{font-size:10px}
+#ilv1-app .ilv-category-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;height:72px;margin-top:9px}
+#ilv1-app .ilv-category-chart>span{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;border-bottom:1px solid #466777}
+#ilv1-app .ilv-category-chart i{display:block;width:60%;max-width:22px;background:linear-gradient(#79edc0,#18a88a);border-radius:3px 3px 0 0}#ilv1-app .ilv-category-chart small{font-size:10px}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-filters button{background:#fff;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-filters button[aria-pressed="true"]{background:#08715d;border-color:#08715d;color:#fff}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-category-icon{background:#e0f3eb;color:#075c4d}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-category .ilv-metrics>span{border-color:#bdd3ce}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-category-chart i{background:linear-gradient(#14836c,#08645e)}
+
+#ilv1-app .ilv-chart-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:stretch}
+#ilv1-app .ilv-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:end;padding:19px 0 17px;color:#b8d0dc;font-size:10px;white-space:nowrap}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-axis{color:#365b69}
+
+/* Keep the real live timer in its own sticky Insights row rather than over content. */
+#ilv1-app.ilv-detail-mode :is(.ilv-header,.ilv-tabs){display:none}
+@media(max-width:750px){
+ body[data-lifeos-view="analytics"] #ilv1-app>#lo86-timer{position:sticky;top:0;right:auto!important;bottom:auto;width:100%!important;max-width:none!important;min-width:0!important;margin:0 0 8px;padding:4px 8px!important;border-radius:11px}
+ body[data-lifeos-view="analytics"] #ilv1-app>#lo86-timer #lo86-name{display:block!important;max-width:none;font-size:12px}
+ html:has(body[data-lifeos-view="analytics"] #ilv1-app>#lo86-timer:not([hidden])){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+ body[data-lifeos-view="analytics"] #ilv1-app :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="analytics"] #ilv1-app>#lo86-timer{background:#eaf4f1;color:#183047;border-color:#a3c7c0;box-shadow:0 4px 14px #274f4a33}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="analytics"] #ilv1-app>#lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="analytics"] #ilv1-app>#lo86-timer :is(#lo86-status,#lo86-day-label){color:#405f73}
+}
+#ilv1-app .ilv-named{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:9px 0;border:0;border-top:1px solid #315568;background:transparent;color:#eaf9ff;text-align:left}
+#ilv1-app .ilv-named>span{flex:1;min-width:0}#ilv1-app .ilv-named :is(strong,small){display:block;overflow-wrap:anywhere}#ilv1-app .ilv-named strong{font-size:13px}#ilv1-app .ilv-named small{font-size:11px;color:#b8d0dc;margin-top:3px}#ilv1-app .ilv-named>b{font-size:21px}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-named{color:#153448;border-color:#bdd3ce}html[data-lifeos-theme="light"] #ilv1-app .ilv-named small{color:#365b69}
+
+#ilv1-app .ilv-named-chart{margin-top:10px}
