@@ -335,6 +335,7 @@ jobs:
       - run: node tests/insights-review-next-ui.cjs
       - run: node tests/insights-review-ui.cjs
       - run: node tests/insights-review-safety.cjs
+      - run: node tests/insights-review-reliability.cjs
       - run: node tests/insights-review-distraction-actions.cjs
       - run: node tests/insights-review-volume.cjs
       - run: node tests/insights-review-example-ui.cjs
@@ -835,6 +836,7 @@ jobs:
       - run: node tests/insights-review-next-ui.cjs
       - run: node tests/insights-review-ui.cjs
       - run: node tests/insights-review-safety.cjs
+      - run: node tests/insights-review-reliability.cjs
       - run: node tests/insights-review-distraction-actions.cjs
       - run: node tests/insights-review-volume.cjs
       - run: node tests/insights-review-example-ui.cjs

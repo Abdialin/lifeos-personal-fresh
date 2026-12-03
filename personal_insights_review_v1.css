@@ -27,3 +27,5 @@ html[data-lifeos-theme="light"] #ilv1-app .ir-icon{background:#e0f3eb;color:#075
 /* Secondary navigation stays visually subordinate to the current evidence. */
 #ilv1-app button.ir-secondary{background:#10283b;border-color:#315568;color:#eaf9ff}
 html[data-lifeos-theme="light"] #ilv1-app .ir-secondary{background:#f6faf9;border-color:#a7c8c0;color:#153448}
+
+#ilv1-app .ir-coverage{display:grid;gap:8px;margin:10px 0}#ilv1-app .ir-coverage-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12px;color:#d4e7ed}#ilv1-app .ir-coverage-row b{font-variant-numeric:tabular-nums}#ilv1-app .ir-coverage-bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;height:8px}#ilv1-app .ir-coverage-bar i{background:#355268;border-radius:4px}#ilv1-app .ir-coverage-bar i.is-recorded{background:#71e9bd}html[data-lifeos-theme="light"] #ilv1-app .ir-coverage-row{color:#365b69}html[data-lifeos-theme="light"] #ilv1-app .ir-coverage-bar i{background:#b6d1ca}html[data-lifeos-theme="light"] #ilv1-app .ir-coverage-bar i.is-recorded{background:#087762}
