@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:51 UTC.
+- **Updated:** 2026-12-03 17:05 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ee574c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ee574c383ae9b2de1145b60c2126c54c3aa04485) integrates health safety and the corrected My Life Hub / Overview checks. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`6b55ad6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6b55ad6a17566b5579c1c47d648e25d0352de0cd) restores the Insights-to-My Life category handoff after the health safety batch. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** health safety and Hub test corrections are integrated; five current workflows are running and the revised synthetic deployment is being rehearsed.
+
+## Latest checkpoint — 17:05 UTC, 3 December
+
+- The `ee574c3` [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325400) passed the previously failing routine-recovery test but failed a later My Life analytics contrast test that assumed the old direct landing screen. That test now follows Hub → Overview → detailed report without removing any contrast, responsive or data checks and passes locally.
+- Investigation separately reproduced a **real cross-section regression**: an Insights category action navigated to the new My Life hub but left its requested analytics report hidden. Application [`6b55ad6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6b55ad6a17566b5579c1c47d648e25d0352de0cd) restores the explicit detailed route, selected category and back control, and prevents a delayed scroll after leaving My Life. A new both-theme synthetic test failed before and passed after; the existing complete Goals target / cross-section and My Life analytics contrast tests passed locally. No data changed.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839385), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839490), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839363) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47157839397) workflows are pending. Presentation passed on `ee574c3` and its inputs did not change. The older `ee574c3` focused workflow is still running. Hub Browser remains Partial; 62/75 development gates pass on assessed revisions. Live synthetic service remains `f5179a4`.
+- The matching synthetic port is being updated and rehearsed, with generated records and non-GET API writes blocked. **Exact next action:** finish the new port rehearsal and preserve it, monitor all current workflows and return immediately to any failure. Deploy only the verified matching port to the free manual synthetic service after required current CI; verify the hosted handoff, Hub and health safety. Separate Fitness WIP `1200f41` and failing-before workout edit test `c7b299a` remain preserved; do not deploy them ahead of Hub. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 16:51 UTC, 3 December
 

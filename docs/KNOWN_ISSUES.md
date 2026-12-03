@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Insights category handoff hidden by My Life hub — corrected locally, CI / hosting pending
+
+A synthetic user interaction from the legacy Insights category mix navigated to My Life while leaving the requested activity analytics hidden behind the new hub. `6b55ad6` explicitly opens the preserved detailed route; a failing-before / passing-after both-theme regression and the existing Goals cross-section check pass locally. Current CI and hosted verification remain pending.
+
 ## Fitness summary counts samples and future records — reproduced, open
 
 A synthetic fixture with one real 60-minute workout, one marked 30-minute example and one future 35-minute entry showed 3 workouts / 125 minutes rather than the 1 workout / 60 minutes of current non-example evidence. Records were unchanged. The regression is preserved on the separate Fitness WIP; the [Fitness checklist](release/v1/MY_LIFE_FITNESS_GATE_CHECKLIST.md) records the visual and functional work. This is not yet corrected or deployed.
