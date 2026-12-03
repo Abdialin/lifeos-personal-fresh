@@ -1,7 +1,33 @@
 /* Read-only Insights Review evidence. Source records and schedules are never changed. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSInsightsReviewV1=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
-function build(workspace,{now=Date.now(),live=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification,digest=root.LifeOSInsightsDigestV184}={}){
+// These are review prompts only. The existing cross-section engines decide what
+// counts as goal evidence and whether a planned outcome has been confirmed.
+function crossSectionActions(workspace,{now=Date.now(),engine=root.LifeOSUnifiedAnalytics,cross=root.LifeOSInsightsV257}={}){
+ const actions=[],unavailable=[];
+ try{
+  if(!Array.isArray(workspace?.schedule)||typeof cross?.planSummary!=='function')throw Error('Plan evidence unavailable');
+  const ids=new Map(),validId=id=>typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
+  for(const plan of workspace.schedule){if(!plan||typeof plan!=='object'||Array.isArray(plan))throw Error('Plan needs review');if(validId(plan.id)){const id=String(plan.id);ids.set(id,(ids.get(id)||0)+1)}}
+  const sample=p=>!!(p.seedBatch||p.assumed||p.isExample||p.developmentExample)||p.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(p.source);
+  for(const plan of workspace.schedule){if(sample(plan))continue;const status=String(plan.status||'').trim().toLowerCase();if(!['planned','started','completed','finished','cancelled','skipped','deleted'].includes(status)||!validId(plan.id)||ids.get(String(plan.id))!==1)throw Error('Plan identity or status needs review')}
+  const report=cross.planSummary(workspace,7,now,engine),count=x=>Number.isSafeInteger(x)&&x>=0&&x<=workspace.schedule.length;
+  if(!report||report.planTimesUnavailable!==false||!count(report.conflicts)||typeof report.confirmationUnavailable!=='boolean'||(!report.confirmationUnavailable&&!count(report.unverified)))throw Error('Plan evidence needs review');
+  if(report.conflicts)actions.push({kind:'plan',title:'Review overlapping plans',detail:report.conflicts+' upcoming plans overlap.',basis:'Overlap is calculated from the saved planned times.',suggestion:'Review the plans before making any changes.'});
+  if(report.confirmationUnavailable)unavailable.push('Some planned outcomes need review before they can be counted.');
+  else if(report.unverified)actions.push({kind:'plan',title:'Confirm planned activities',detail:report.unverified+' past '+(report.unverified===1?'plan has':'plans have')+' an unverified outcome.',basis:'No confirmed outcome was found in the existing plan records.',suggestion:'Review the plans; untracked activity is not assumed missed.'});
+ }catch(_){unavailable.push('Plan evidence is unavailable or needs review.');}
+ try{
+  if(typeof cross?.goalsSummary!=='function')throw Error('Goal evidence unavailable');
+  const result=cross.goalsSummary(workspace);
+  if(!result?.available||!Array.isArray(result.rows))throw Error('Goal evidence needs review');
+  for(const row of result.rows)if(!row||typeof row.title!=='string'||typeof row.unit!=='string'||typeof row.period!=='string'||!Number.isFinite(row.target)||row.target<=0||!Number.isFinite(row.actual)||row.actual<0||!Number.isFinite(row.ratio)||row.ratio<0)throw Error('Goal evidence needs review');
+  const goal=result.rows.filter(row=>row.actual<row.target).sort((a,b)=>a.ratio-b.ratio)[0];
+  if(goal){const number=n=>String(Math.round(n*10)/10);actions.push({kind:'goal',title:'Review goal progress: '+goal.title,detail:number(goal.actual)+' / '+number(goal.target)+' '+goal.unit+' per '+goal.period+'.',basis:'Progress uses the goal’s existing measurement and period.',suggestion:'Open Goals to review the recorded evidence and target.'})}
+ }catch(_){unavailable.push('Goal evidence is unavailable or needs review.');}
+ return {actions,unavailable};
+}
+function build(workspace,{now=Date.now(),live=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification,digest=root.LifeOSInsightsDigestV184,cross=root.LifeOSInsightsV257}={}){
  const unavailable=reason=>({available:false,reason,distractions:[],patterns:null,predictions:null});
  if(!Number.isFinite(now)||!live?.localDay||!live?.report||!live?.live)return unavailable('Review evidence is unavailable.');
  try{
@@ -28,7 +54,7 @@ function build(workspace,{now=Date.now(),live=root.LifeOSInsightsLiveV1,engine=r
     if(valid)predictions={suggestions:result.suggestions.slice(0,2),predictionCount:result.predictions.length};
    }
   }
-  return {available:true,start,end,recordedMs:period.recordedMs,uniqueMs:period.uniqueMs,overlapMs:period.overlapMs,recordCount:period.recordCount,excludedExamples:period.excludedExamples,daysWithRecords:days,distractions,patterns,predictions,patternIssue};
+  return {available:true,start,end,recordedMs:period.recordedMs,uniqueMs:period.uniqueMs,overlapMs:period.overlapMs,recordCount:period.recordCount,excludedExamples:period.excludedExamples,daysWithRecords:days,distractions,patterns,predictions,patternIssue,nextActions:crossSectionActions(workspace,{now,engine,cross})};
  }catch(_){return unavailable('Review evidence needs review. Saved records are unchanged.')}
 }
 function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
@@ -38,8 +64,8 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
  const snapshot=()=>build(read(),{now:Date.now(),live:root.LifeOSInsightsLiveV1,engine:root.LifeOSUnifiedAnalytics,classify:root.lifeosActivityClassification,digest:root.LifeOSInsightsDigestV184});
  const header=(title,description,back)=>'<div class="ih-heading ih-day-heading ir-heading"><button type="button" data-ir-back="'+H(back)+'" aria-label="'+(back==='live'?'Back to Insights Live':'Back to Review')+'">‹</button><div><h2 class="ir-title" tabindex="-1">'+H(title)+'</h2><p>'+H(description)+'</p></div></div>';
  const tabs=()=>'<div class="ih-switch ir-tabs" role="group" aria-label="Review sections">'+[['insights','Insights'],['distractions','Distractions'],['next','Next steps']].map(([id,label])=>'<button type="button" data-ir-tab="'+id+'" aria-pressed="'+(tab===id)+'">'+label+'</button>').join('')+'</div>';
- const target=kind=>kind==='overlap'?'track':kind==='gap'?'today':kind==='trend'||kind==='daytype'?'history':kind==='duration'?'plan':'reliability';
- const actionLabel=kind=>({track:'Open Track History',today:'Open Today Review',history:'Open Insights History',plan:'Open Plan',reliability:'View data reliability'})[target(kind)];
+ const target=kind=>kind==='overlap'?'track':kind==='gap'?'today':kind==='trend'||kind==='daytype'?'history':kind==='duration'||kind==='plan'?'plan':kind==='goal'?'goals':'reliability';
+ const actionLabel=kind=>({track:'Open Track History',today:'Open Today Review',history:'Open Insights History',plan:'Open Plan',goals:'Open Goals',reliability:'View data reliability'})[target(kind)];
  const finding=(item,index,kind='pattern')=>'<details class="ir-finding" data-ir-key="'+H(kind+':'+index)+'"><summary data-ir-focus="'+H(kind+':'+index)+'"><span class="ir-icon">'+glyph(item.kind)+'</span><span><strong>'+H(item.title)+'</strong><small>'+H(item.detail)+'</small></span><b aria-hidden="true">›</b></summary><div class="ir-finding-detail"><p><b>Evidence:</b> '+H(item.basis||item.why)+'</p><p><b>Suggested next step:</b> '+H(item.suggestion||item.action)+'</p><button type="button" data-ir-go="'+H(target(item.kind))+'">'+H(actionLabel(item.kind))+'</button></div></details>';
  function insights(data){
   const notes=data.patterns?data.patterns.evidence.map((item,i)=>finding(item,i)).join(''):'<p class="ir-empty">'+H(data.patternIssue||'Pattern analysis is unavailable or still loading. Your records are unchanged.')+'</p>';
@@ -51,9 +77,11 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
   return '<section class="ir-card"><div class="ir-card-head"><h3>Recorded distractions</h3><span>Last 7 local days</span></div><div class="ir-stats"><div><strong>'+data.distractions.length+'</strong><small>Activities</small></div><div><strong>'+H(duration(total))+'</strong><small>Recorded time</small></div></div><p class="ir-note">Only activities explicitly classified as distractions are included. Unlogged time is unknown.</p>'+(rows?'<div class="ir-records">'+rows+'</div>':'<p class="ir-empty">No qualifying distraction records in this period.</p>')+(data.distractions.length>limit?'<button type="button" class="ir-secondary" data-ir-more>Show more activities ('+(data.distractions.length-limit)+' remaining)</button>':'')+'</section><button type="button" class="ir-secondary" data-ir-go="distraction-history">Open distraction history</button>';
  }
  function next(data){
-  if(!data.predictions)return '<section class="ir-card"><h3>Next steps</h3><p class="ir-empty">'+H(data.patternIssue||'Personalized pattern evidence is unavailable or still loading.')+'</p></section>';
-  const rows=data.predictions.suggestions.map((item,i)=>finding(item,i,'suggestion')).join('');
-  return '<section class="ir-card"><div class="ir-card-head"><h3>Next steps</h3><span>Suggestions only</span></div>'+(rows||'<p class="ir-empty">No suggestion is available from the current evidence.</p>')+'<p class="ir-note">Nothing is added to your schedule automatically.</p></section>';
+  const patternRows=data.predictions?.suggestions.map((item,i)=>finding(item,i,'suggestion')).join('')||'';
+  const actions=data.nextActions?.actions.map((item,i)=>finding(item,i,'cross')).join('')||'';
+  const issues=data.nextActions?.unavailable.map(issue=>'<p class="ir-note">'+H(issue)+'</p>').join('')||'';
+  const patternMessage=data.predictions?'':data.patternIssue||'Personalized pattern evidence is unavailable or still loading.';
+  return '<section class="ir-card"><div class="ir-card-head"><h3>Next steps</h3><span>Suggestions only</span></div>'+(patternRows||actions?'':'<p class="ir-empty">No suggestion is available from the current evidence.</p>')+(patternMessage?'<p class="ir-note">'+H(patternMessage)+'</p>':'')+patternRows+actions+issues+'<p class="ir-note">Nothing is added to your schedule automatically.</p></section>';
  }
  function reliability(data){
   const pattern=data.patterns,confidence=pattern?pattern.confidence:'Unavailable',detail=pattern?pattern.sampleDays+' of 7 recent complete days and '+pattern.previousDays+' of 7 earlier complete days have recorded activity.':(data.patternIssue||'Pattern evidence is still loading or unavailable.');
@@ -73,7 +101,7 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
   if(destination==='reliability'){screen='reliability';render();root.scrollTo?.({top:0,behavior:'instant'});content.querySelector('.ir-title')?.focus({preventScroll:true});return}
   if(destination==='history'){openHistory?.();return}
   if(destination==='distraction-history'){if(!root.lifeosTrackOpenCategoryHistory?.('Distraction'))announce('Distraction history is unavailable.');return}
-  const view=destination==='track'?'tracking':destination==='today'?'dashboard':destination==='plan'?'schedule':'';
+  const view=destination==='track'?'tracking':destination==='today'?'dashboard':destination==='plan'?'schedule':destination==='goals'?'goals':'';
   const nav=view&&doc.querySelector('#lifeosNavigation [data-view="'+view+'"]');if(!nav){announce('This destination is unavailable.');return}nav.click();
   if(destination==='track')doc.querySelector('#loTrackConceptA [data-ca-tab="history"]')?.click();
   if(destination==='today')doc.querySelector('#apTab3')?.click();
@@ -92,5 +120,5 @@ function mount({content,read,announce,duration,exit,openHistory,openLegacy}){
  root.setTimeout?.(()=>{if(doc.body.dataset.lifeosView==='analytics'&&doc.body.dataset.ilv1Pane==='review')render()},2200);
  return Object.freeze({render,reset(){tab='insights';screen='main';limit=8;last=''}});
 }
-return Object.freeze({build,mount});
+return Object.freeze({build,crossSectionActions,mount});
 });
