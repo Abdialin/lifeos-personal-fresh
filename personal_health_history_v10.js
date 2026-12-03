@@ -131,7 +131,7 @@ function renderBody(rows,goal){
  if(gd&&goal&&!gd.value){gd.value=goal.startDate;gw.value=goal.startWeightKg;td.value=goal.targetWeightKg;ed.value=goal.targetDate}
 }
 function render(workouts,meals){history(workouts,'fitnessList','workout');history(meals,'mealList','meal');const snap=window.lifeosReadOnlyWorkspace?.();renderBody(snap?.bodyMetrics||[],snap?.bodyGoal||null)}
-window.lifeosHealthHistoryV10={render,renderBody};
+window.lifeosHealthHistoryV10={render,renderBody,renderHistory:history};
 function init(){const snap=window.lifeosReadOnlyWorkspace?.();if(snap)render(snap.workouts||[],snap.meals||[])}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
