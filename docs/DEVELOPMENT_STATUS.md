@@ -1,5 +1,7 @@
 # Development status
 
+At 16:08 UTC on 3 December, My Life Hub / Overview was integrated as `21c2d2f` with Visual / Functional gates passed locally; four workflows are running and presentation passed. Browser / hosted, Android and user acceptance remain open. **62/75** development gates pass on respective assessed revisions. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 16:05 UTC on 3 December, My Life Hub / Overview passed its local Visual and Functional development gates; integration CI and hosted verification remain open. **62/75** development gates pass on respective assessed revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 15:53 UTC on 3 December, the separate My Life WIP `29ff3fe` adds guarded scheduled-routine start; its focused safety test passed and broader regressions remain running. Insights is hosted-verified and **60/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).

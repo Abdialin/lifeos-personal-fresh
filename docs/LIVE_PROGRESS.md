@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:05 UTC.
+- **Updated:** 2026-12-03 16:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`21c2d2f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/21c2d2f03ca2d9fc4582bf0fa1bd6a2f5919819f) integrates My Life Hub / Overview. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** My Life Hub / Overview has local Visual and Functional gate passes and is being committed to the isolated verification branch; current CI / hosted verification remain open.
+- **Phase:** My Life Hub / Overview is integrated with local Visual and Functional gate passes; current CI is running and hosted verification remains open.
+
+## Latest checkpoint — 16:08 UTC, 3 December
+
+- My Life Hub / Overview is integrated and pushed as [`21c2d2f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/21c2d2f03ca2d9fc4582bf0fa1bd6a2f5919819f). Its Visual and Functional gates passed locally; Browser remains Partial. The clean merged checkout passed model, connected summaries / recovery, routine start, Overview, authenticated temporary-server and 244-asset checks; the byte-identical WIP passed the broader six-section, Today and Track regressions. [Reference comparison and limitations](design/my-life/current/v1-overview-routine-20261203/README.md) · [acceptance checklist](release/v1/MY_LIFE_HUB_GATE_CHECKLIST.md). **62/75 development gates** pass on respective assessed revisions; Android and user acceptance remain open.
+- Current workflows: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703617), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703616), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703701) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703573) are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703826) passed. Do not count pending workflows as passed. The free synthetic service remains hosted-verified on Insights Review `f5179a4`.
+- A separate non-deploying synthetic port [`2c3bfaa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2c3bfaac088b5cf3a663f27eb94da1a71992238e) copies the matching application assets and retains the existing demo-only isolation. Its isolation and authenticated rehearsal remain to be run; no new deployment has occurred.
+- **Exact next action:** monitor the `21c2d2f` workflows; return immediately to failures or completion. Run the synthetic-port isolation and authenticated local rehearsal using generated test data. Once required CI passes, deploy only the verified matching port to the free manual synthetic service and run hosted My Life checks before assessing Browser. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 16:05 UTC, 3 December
 
