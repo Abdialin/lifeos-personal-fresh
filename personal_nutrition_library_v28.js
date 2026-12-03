@@ -134,12 +134,12 @@ function init(){
    render();$('lo28SavedDetails').open=true;return
   }
   if(b.dataset.lo28Remove){
-   const matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Remove);if(matches.length!==1){alert('This template needs review. No template was removed.');return}const expected=JSON.stringify(matches[0]);if(!confirm('Remove this reusable meal template? Logged meals will stay unchanged.'))return;
+   const matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Remove);if(matches.length!==1){alert('This template needs review. No template was removed.');return}const expected=JSON.stringify(matches[0]),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;if(!confirm('Remove this reusable meal template? Logged meals will stay unchanged.'))return;if(document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section){alert('The view changed. No template was removed.');return}
    if(!api().removeTemplate(b.dataset.lo28Remove,expected))alert(failure('Unable to remove template.'));
    render();$('lo28SavedDetails').open=true;return
   }
   if(b.dataset.lo28Draft){
-   const matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Draft),form=$('mealForm');if(matches.length!==1||!form){alert('This template needs review. Your draft was kept.');return}const expected=JSON.stringify(matches[0]),meal=api().reviewTemplate(b.dataset.lo28Draft,expected),before=formSnapshot(form),day=selectDate();if(!meal){alert(failure('This template needs review. Your draft was kept.'));return}const meaningful=['mealName','mealDescription','mealCalories','mealProtein','mealCarbs','mealFat','mealFiber'].some(id=>!!$(id)?.value);if((form.dataset.lo28Dirty==='1'||meaningful)&&!confirm('Replace the unsaved meal draft with this template? Saved records will remain.'))return;if(formSnapshot(form)!==before||selectDate()!==day||!api().reviewTemplate(b.dataset.lo28Draft,expected)){alert(failure('The template or draft changed. Your draft was kept.'));return}
+   const matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Draft),form=$('mealForm');if(matches.length!==1||!form){alert('This template needs review. Your draft was kept.');return}const expected=JSON.stringify(matches[0]),meal=api().reviewTemplate(b.dataset.lo28Draft,expected),before=formSnapshot(form),day=selectDate(),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;if(!meal){alert(failure('This template needs review. Your draft was kept.'));return}const meaningful=['mealName','mealDescription','mealCalories','mealProtein','mealCarbs','mealFat','mealFiber','mealTime','mealCategory'].some(id=>!!$(id)?.value)||!!$('lo31SaveMealTemplate')?.checked||!!$('mealDate')?.value&&$('mealDate').value!==dateKey(new Date());if((form.dataset.lo28Dirty==='1'||meaningful)&&!confirm('Replace the unsaved meal draft with this template? Saved records will remain.'))return;if(!form.isConnected||document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section||formSnapshot(form)!==before||selectDate()!==day||!api().reviewTemplate(b.dataset.lo28Draft,expected)){alert(failure('The template or draft changed. Your draft was kept.'));return}
    if(form.hidden){const toggle=document.querySelector('[data-lo-form-toggle="mealForm"]');if(toggle)toggle.click();else form.hidden=false}
    const set=(id,value)=>{const input=$(id);if(input)input.value=value??''};
    set('mealName',meal.name);set('mealDate',day);
@@ -150,8 +150,8 @@ function init(){
    form.scrollIntoView({behavior:'smooth',block:'start'});$('mealName')?.focus({preventScroll:true});return
   }
   if(b.dataset.lo28Log){
-   const day=selectDate(),matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Log);if(matches.length!==1){alert('This template needs review. No meal was saved.');return}const expected=JSON.stringify(matches[0]);
-   if(!confirm('Log this reusable meal on '+day+'? Confirm the nutritional values fit the portion you ate.'))return;
+   const day=selectDate(),matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Log);if(matches.length!==1){alert('This template needs review. No meal was saved.');return}const expected=JSON.stringify(matches[0]),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;
+   if(!confirm('Log this reusable meal on '+day+'? Confirm the nutritional values fit the portion you ate.'))return;if(document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section||selectDate()!==day){alert('The view or date changed. No meal was saved.');return}
    if(!api().logTemplate(b.dataset.lo28Log,day,expected)){alert(failure('Unable to save meal.'));return}
    window.lifeosNutritionV25UI?.render();window.lifeosHealthHistoryV10?.render(window.lifeosReadOnlyWorkspace?.().workouts||[],api().get().meals||[]);
    render();$('lo28SavedDetails').open=true;
