@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Compact History — 3 December 2026
+
+The [same-fixture comparison](current/v1-goal-history-compact-20261203/comparison.png) shows the supplied reference and 393 × 780 synthetic before / after captures in both themes. Goal History now combines the repeated page heading and saved-status summary; the existing daily recorded-progress chart is available through a 44-pixel disclosure instead of occupying a second large card. The open chart is shown in [dark](current/v1-goal-history-compact-20261203/daily-dark.png) and [light](current/v1-goal-history-compact-20261203/daily-light.png); its state survives an in-page refresh. The reference has a denser aggregate line and compact completed rows. This implementation uses a per-goal trend and taller actionable cards, and explicitly marks unavailable historical aggregates; scrolling remains. Under the user's illustrative-reference standard the visual development gate is assessed locally as passed, subject to browser / Android verification and user acceptance.
+
 ## Two-week review and populated Improve — 3 December 2026
 
 Synthetic 393 × 780 captures show the two-week review's [unknown evidence in dark](current/v1-goal-review-integrity-20261203/unknown-dark.png) and [light](current/v1-goal-review-integrity-20261203/unknown-light.png), and an optional evidence-supported adjustment in [dark](current/v1-goal-review-integrity-20261203/supported-dark.png) and [light](current/v1-goal-review-integrity-20261203/supported-light.png). The [populated Improve comparison](current/v1-goals-populated-20261203/comparison.png) pairs the supplied reference with the current synthetic screen, including a running timer and recovery suggestion. The review is an existing scrolling sheet, not the reference's separate Review & Calculation Tools screen; some reference controls and density remain different. These images do not establish Android or user acceptance.
