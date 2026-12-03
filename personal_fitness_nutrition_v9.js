@@ -13,7 +13,7 @@ function trend(rows){const max=Math.max(1,...rows.map(x=>x.value));return '<div 
 function history(id,label){const el=$(id);if(!el||el.closest('.lo9-log-details'))return;const d=document.createElement('details');d.className='lo9-log-details';d.innerHTML='<summary>'+esc(label)+'</summary>';el.before(d);d.append(el)}
 // Fitness summaries use the same completed-session evidence as Goals. Unknown
 // identity, date or linked records are withheld rather than silently guessed.
-function fitnessEvidence(w,at=Date.now()){
+function fitnessEvidence(w,at=Date.now(),period='rolling'){
  const api=window.LifeOSGoalEvidenceV175,validDay=window.LifeOSPersonalActivities?.validDate;
  if(!w||!Array.isArray(w.workouts)||!Array.isArray(w.sessions)||typeof api?.measure!=='function'||typeof api?.sample!=='function'||typeof validDay!=='function'||!Number.isFinite(at))return {available:false,reason:'Fitness evidence is unavailable.'};
  const usable=id=>typeof id==='string'?!!id.trim()&&id.trim()===id:typeof id==='number'&&Number.isFinite(id)&&id!==0;
@@ -27,14 +27,19 @@ function fitnessEvidence(w,at=Date.now()){
    const session=w.sessions.find(x=>usable(x.id)&&String(x.id)===String(row.sessionId));if(!session||api.sample(session)||session.status!=='finished'||!Number.isFinite(Number(session.endAt))||!Array.isArray(session.segments)||!session.segments.length||session.segments.some(part=>!part||!Number.isFinite(Number(part.start))||!Number.isFinite(Number(part.end))||Number(part.end)<Number(part.start)))return {available:false,reason:'A linked workout timer needs review.'};linked.add(String(row.sessionId));
   }
  }
- const end=new Date(at);end.setHours(0,0,0,0);end.setDate(end.getDate()+1);const start=new Date(end);start.setDate(start.getDate()-7);const today=key(at),from=key(start);
+ if(!['rolling','week'].includes(period))return {available:false,reason:'Fitness period needs review.'};
+ const todayEnd=new Date(at);todayEnd.setHours(0,0,0,0);todayEnd.setDate(todayEnd.getDate()+1);const start=new Date(todayEnd);if(period==='week'){start.setDate(start.getDate()-1);start.setDate(start.getDate()-(start.getDay()+6)%7)}else start.setDate(start.getDate()-7);const end=new Date(start);end.setDate(end.getDate()+7);const today=key(at),from=key(start);
  let sessions,duration;try{sessions=api.measure({category:'fitness',unit:'sessions'},w,start.getTime(),end.getTime());duration=api.measure({category:'fitness',unit:'minutes'},w,start.getTime(),end.getTime())}catch(_){return {available:false,reason:'Fitness evidence is unavailable.'}}
  if(!sessions||sessions.unavailable||!Number.isFinite(sessions.value))return {available:false,reason:sessions?.src||'Fitness evidence needs review.'};
- const rows=[];for(let i=0;i<7;i++){const a=new Date(start);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);let count;try{count=api.measure({category:'fitness',unit:'sessions'},w,a.getTime(),b.getTime())}catch(_){}if(!count||count.unavailable||!Number.isFinite(count.value))return {available:false,reason:'Daily fitness evidence needs review.'};rows.push({day:key(a),label:a.toLocaleDateString(undefined,{weekday:'short'}),value:count.value})}
+ const rows=[];for(let i=0;i<7;i++){const a=new Date(start);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);const future=key(a)>today;if(future){rows.push({day:key(a),label:a.toLocaleDateString(undefined,{weekday:'short'}),value:null,future:true});continue}let count;try{count=api.measure({category:'fitness',unit:'sessions'},w,a.getTime(),b.getTime())}catch(_){}if(!count||count.unavailable||!Number.isFinite(count.value))return {available:false,reason:'Daily fitness evidence needs review.'};rows.push({day:key(a),label:a.toLocaleDateString(undefined,{weekday:'short'}),value:count.value,future:false})}
  const records=w.workouts.filter(row=>!api.sample(row)&&row.date>=from&&row.date<=today);
- return {available:true,sessions:sessions.value,duration:duration&&!duration.unavailable&&duration.records>0&&Number.isFinite(duration.rawMinutes)?duration.rawMinutes:null,durationNeedsReview:!duration||!!duration.unavailable||!Number.isFinite(duration.rawMinutes),unknownDuration:duration?.unknownDuration||0,workouts:records.length,rows};
+ return {available:true,sessions:sessions.value,duration:duration&&!duration.unavailable&&duration.records>0&&Number.isFinite(duration.rawMinutes)?duration.rawMinutes:null,durationCount:duration?.records||0,durationNeedsReview:!duration||!!duration.unavailable||!Number.isFinite(duration.rawMinutes),unknownDuration:duration?.unknownDuration||0,workouts:records.length,rows};
 }
-window.LifeOSFitnessEvidenceV1=Object.freeze({fitnessEvidence});
+function fitnessGoal(w,at=Date.now()){
+ const api=window.LifeOSGoalEvidenceV175,progress=window.LifeOSPersonalProgress;if(!Array.isArray(w?.goals)||typeof api?.goalIdentityState!=='function'||typeof api?.measurePeriod!=='function'||typeof progress?.goalPeriodState!=='function')return {kind:'review'};
+ try{if(!api.goalIdentityState(w).ok)return {kind:'review'};const fitnessGoals=w.goals.filter(g=>g&&!api.sample(g)&&String(g.category||'').toLowerCase()==='fitness');if(fitnessGoals.some(g=>api.goalState(g)==='unknown'||api.goalState(g)==='active'&&!progress.goalPeriodState(g)?.ok))return {kind:'review'};const candidates=fitnessGoals.filter(g=>g.unit==='sessions'&&progress.goalPeriodState(g)?.period==='weekly'&&api.goalState(g)==='active');if(!candidates.length)return {kind:'none'};if(candidates.length!==1)return {kind:'multiple'};const goal=candidates[0],range=progress.localGoalPeriodForGoal(goal,at,0);if(!range)return {kind:'review'};const evidence=api.measurePeriod(goal,w,range.start,range.end),pace=progress.goalPace(goal,evidence,at);if(evidence.unavailable||!Number.isFinite(evidence.value)||!Number.isFinite(evidence.target)||evidence.target<=0||!['reached','on_pace','below_pace','no_evidence'].includes(pace.code))return {kind:'review'};return {kind:'goal',name:String(goal.name||'Fitness goal'),value:evidence.value,target:evidence.target,percent:Math.round(evidence.value/evidence.target*100)}}catch(_){return {kind:'review'}}
+}
+window.LifeOSFitnessEvidenceV1=Object.freeze({fitnessEvidence,fitnessGoal});
 function fitness(w){
  const result=fitnessEvidence(w),x=$('lifeosFitnessDashboard');
  if(x&&!result.available)x.innerHTML='<h3>Fitness overview</h3><p class="lo9-muted">'+esc(result.reason)+' Original records remain unchanged; review the workout history.</p>';
