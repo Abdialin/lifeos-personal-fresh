@@ -1,5 +1,7 @@
 # Development status
 
+At 15:34 UTC on 3 December, all five Insights Review workflows passed on `f8e3d43`; the free synthetic port `f5179a4` is building and hosted verification remains open. Separate My Life WIP `13dcf31` passed current focused and authenticated local-server checks but is not integrated or deployed. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 15:29 UTC on 3 December, Review full browser CI remains running after four workflow passes. Separate My Life WIP `13dcf31` has locally tested connected summaries and recovery-state withholding; its complete current browser / authenticated sequence remains running. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 15:12 UTC on 3 December, four Review workflows passed and full browser CI remains running. Separate My Life Overview WIP `ea13bb5` has factual record and habit summaries; its current regression suite remains in progress after a reproduced desktop navigation issue was corrected. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).

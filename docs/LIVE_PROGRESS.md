@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 15:29 UTC.
+- **Updated:** 2026-12-03 15:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
-- **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. Four of its five current workflows passed; the full browser workflow and hosted verification remain open.
+- **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. All five current workflows passed; the Review synthetic deployment is building and hosted verification remains open.
+
+## Latest checkpoint — 15:34 UTC, 3 December
+
+- All five workflows passed on Insights Review `f8e3d43`: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019339), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019336), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019197), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019244) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019270). Review Browser remains Partial pending hosted verification; **59/75** development gates pass on respective revisions.
+- Confirmed the authorized synthetic service is free, manual-deploy, in workspace `tea-dc7mtsgm7kps73fgvbdg`, on `codex/synthetic-preview-20261202`, with previous live commit `1c0e74e`. The already rehearsed Review tree `bcbd0df` was ported as [`f5179a4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f5179a47053c2f5c40905f7bfde5121a091708b9); Render deployment `dep-dc8onvvf3r2c73fhudkg` is building. Its Review files and HTML delta match the tested application; both server changes add the same two Review assets. This is not yet a successful live or hosted result.
+- Separate My Life WIP `13dcf31` passed its connected-evidence, Overview, hub navigation, full six-section and fresh authenticated disposable-server checks in both themes, after the prior menu stacking and recovery-state failures were corrected. It remains unintegrated, undeployed and has no new gate claimed. Update the comparison screenshots after verification; [earlier draft comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-hub-wip-20261203/docs/design/my-life/current/v1-overview-draft-20261203/overview-comparison.png) predates the latest touch targets.
+- **Exact next action:** monitor deployment `dep-dc8onvvf3r2c73fhudkg` to a terminal state; confirm live SHA and run the authenticated, read-only synthetic Review verifier, health and recent-error checks. Assess Review Browser only after these pass. Then return to coherent My Life Hub / Overview WIP and its remaining acceptance criteria. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 15:29 UTC, 3 December
 
