@@ -1,5 +1,7 @@
 # Development status
 
+At 18:52 UTC on 3 December, a synthetic water-log fixture reproduced the same stale-device overwrite as workout / meal creation. A broader local Nutrition checkpoint correction passes initial safety tests; related regressions and draft handling remain open. Deployment remains held and **61/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 18:37 UTC on 3 December, synthetic tests reproduced stale-device overwrites in both workout and meal creation. Deployment is held pending a safety correction; Hub Functional / Browser are Partial and **61/75** development gates pass. No personal data was accessed. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 18:22 UTC on 3 December, `e7c453f` runtime / mobile / presentation passed; its two longer workflows remain running. Separate Fitness WIP retains precise measurements and invalid-date records; a dedicated history screen is undergoing local regressions. **62/75** development gates pass and the live synthetic service is unchanged. [Evidence and exact next action](LIVE_PROGRESS.md).

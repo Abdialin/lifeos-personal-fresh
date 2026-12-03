@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 18:37 UTC.
+- **Updated:** 2026-12-03 18:52 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) protects weight-goal edits after the My Life / health and exercise-plan corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** synthetic workout / meal creation data loss reproduced; deployment is held while this safety path is corrected.
+
+## Latest checkpoint — 18:52 UTC, 3 December
+
+- A separate intercepted synthetic fixture also reproduced water logging overwriting a newer device measurement. Inspection identified the same unguarded checkpoint path for water, reusable meals and Nutrition settings. Deployment remains held; Hub Functional / Browser are Partial and **61/75** development gates pass. No personal or hosted records were used.
+- The separate WIP now guards workout / meal creation (`ef4e8bb` / `2835f3a`), including linked timers, ID collisions, optional meal-template atomicity, interrupted / uncertain writes, reload and saved-but-display-refresh-failed messaging. Its expanded local test passed. An **uncommitted local Nutrition API correction** in `/dev/shm/lifeos-mylife-fitness-wip-20261203` guards water, templates and settings, preserves unfamiliar settings and returns read-only copies; its synthetic stale / normal / duplicate / prewrite / uncertain / reload test passed. Existing Nutrition-target and health / My Life regressions are running. Nutrition form drafts / uncertainty messages still need verification. These fixes are not integrated or hosted.
+- Earlier application `e7c453f` focused, runtime, mobile, presentation and dedicated Insights checks passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47170412475) remains running without reported failure. These checks predate the newly found creation / Nutrition risks. Synthetic port `5e8ecd6` remains held; live service stays on `f5179a4`.
+- **Exact next action:** collect the running local regressions, verify and protect Nutrition drafts and uncertain-save messages, then preserve the WIP. Integrate only the coherent health / Nutrition safety patch into the verification branch, run focused regressions and fresh CI, and rehearse a revised isolated synthetic port. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 18:37 UTC, 3 December
 
