@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Hosted Overview — 3 December 2026
+
+The [side-by-side comparison](current/v1-comparison-hosted-overview-20261203.png) places the supplied reference beside the live synthetic `e00c33d` Overview in [dark](current/v1-hosted-overview-dark-20261203.png) and [light](current/v1-hosted-overview-light-20261203.png), at 393 × 780 browser viewport. The summary, status counters, goal cards and navigation use real synthetic fixture records; reference numbers are illustrative. The delivered cards are taller and the synthetic isolation banner consumes space, so fewer cards and the milestone summary appear above the fold than in the reference. Some scrolling remains; this is a documented difference under the user's reasonable-fidelity criterion, not native Android or user acceptance.
+
 ## Future custom goal period — 3 December 2026
 
 The supplied Overview reference is [compared with a synthetic future goal in both themes](current/v1-comparison-future-goal-period-20261203.png); individual [dark](current/v1-future-goal-period-20261203/future-dark.png) and [light](current/v1-future-goal-period-20261203/future-light.png) captures use 393 × 780 browser viewports. The upcoming goal shows its start date and no fabricated progress; a current goal remains in the summary. This is an added functional state, not a claim that the illustrative reference depicts this exact state.

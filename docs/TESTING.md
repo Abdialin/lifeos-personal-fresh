@@ -1,5 +1,11 @@
 # Testing and evidence
 
+## Synthetic hosted Goals Overview and reviewed day, 3 December 2026
+
+Application `0c39cd9` passed all five GitHub workflows, including [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304). Its `e00c33d` synthetic port passed isolated server / identity / reviewed-day and disposable authenticated SQLite checks locally, then authenticated hosted Goals and reviewed-day checks in both themes with API writes blocked. The first hosted Goals attempt timed out on an obsolete combined pace selector; the current UI exposes three distinct counters, so the test was updated to assert the same exact values. The second attempt reached a dynamically loaded Insights model too early; the final test waits for the required models and retains the cross-section identity assertions. Both earlier attempts remain failures, not passes. [Visual comparison](design/goals/current/v1-comparison-hosted-overview-20261203.png). Hosted synthetic data is disposable; browser tests do not verify native Android.
+
+The repeatable hosted checks are `scripts/verify_synthetic_goals_hosted.cjs` and `scripts/verify_synthetic_review_marker_hosted.cjs`. Set `LIFEOS_SYNTHETIC_CREDENTIALS_FILE` to the separate demo credentials file and `LIFEOS_SYNTHETIC_EVIDENCE_DIR` to a fresh output directory; the scripts target the fixed synthetic service and block non-GET API requests. Never use personal credentials or records.
+
 ## Future goal progress in older Insights panels, 3 December 2026
 
 An expanded synthetic browser test reproduced two older Insights panels displaying a future custom goal as `NaN / 2` or `0 / 2`. The panels now show its actual start state and withhold numerical progress until the selected period begins; unreadable targets or evidence also request review instead of inventing a value. Valid current evidence and lifecycle states remain available. The both-theme test confirms both panels update when the period starts, persist the same goal and leave activity records unchanged. Goals Overview, minute targets, six-section responsive navigation, Insights History and Other / review and the personal-progress model also passed locally. The original failing test remains a failure; fresh CI and hosted verification are separate.

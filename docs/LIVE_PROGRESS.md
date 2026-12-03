@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:16 UTC.
+- **Updated:** 2026-12-03 03:21 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) corrects future-goal Insights; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
-- **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** `0c39cd9` passed all five workflows; synthetic port `e00c33d` is live on the separate free service. Hosted verification is running.
+- **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
+- **Phase:** Goals Overview CI and hosted synthetic verification passed. Recording evidence and continuing the remaining Create / edit requirements.
+
+## Latest checkpoint — 03:21 UTC, 3 December
+
+- **Goals Overview: 3/3 development gates passed** on local visual / functional evidence, all five `0c39cd9` workflows and the live authenticated synthetic port `e00c33d`. Total: **45/75 development gates on their respective revisions**. Its [hosted reference comparison](design/goals/current/v1-comparison-hosted-overview-20261203.png) shows taller cards and a synthetic banner, so fewer cards fit above the fold; Android and user acceptance remain separate.
+- The hosted synthetic reviewed-day action passed mark, undo, reload, unchanged activities and disabled imports in both themes. The first hosted Goals test failed on a retired combined-counter selector; the second reached dynamically loaded Insights models too early. The corrected test retains exact counter and cross-section identity assertions and passed. These initial failures remain documented in [testing](TESTING.md). The reproducible hosted scripts passed after being parameterized; the evidence batch is ready to commit.
+- The [free synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on `e00c33d`, deployment `dep-dc8dtf7lot8c73af78sg`; it uses disposable synthetic data. The newer `1bd9f01` future-goal Insights fix is not included; its [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358722) / [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358678) CI remains running. The original Preview and production are untouched.
+- **Exact next action:** finish validating and commit the hosted-check scripts / visual evidence and acceptance updates. Continue Goals Create / edit and details against the remaining recurrence and individual evidence requirements, preserving the guarded saves. Monitor later CI; deploy newer work only after its required checks pass. No user intervention is required. Exact active execution time is unavailable.
 
 ## Latest checkpoint — 03:16 UTC, 3 December
 
