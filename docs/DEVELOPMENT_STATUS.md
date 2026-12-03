@@ -1,5 +1,7 @@
 # Development status
 
+At 13:12 UTC on 3 December, Insights Live / activity details passed its three development gates on application `1757155` and hosted synthetic deployment `4e6a1ac`. Current full, focused, runtime and mobile CI and authenticated both-theme hosted checks passed. **54/75** development gates pass on their respective revisions; native Android and user acceptance remain open. The next subsection is Insights History. The separate Review WIP remains unintegrated. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 12:57 UTC on 3 December, separate Review WIP `39a0124` has initial both-theme screens and local interaction / safety checks; its visual and functional gates are not yet passed. Current `1757155` focused, runtime, mobile and targeted Insights passed, with full browser still running. Live deployment and then History remain the priority. **53/75** development gates pass on respective revisions; the synthetic service remains `c81198d`. [Screenshots and next action](LIVE_PROGRESS.md).
 
 At 12:43 UTC on 3 December, the earlier `ab4d907` full browser workflow passed; current `1757155` full and focused workflows remain running because the habit code subsequently changed. Live hosted verification and then History remain the priority. A separate Review interface draft is uncommitted and unverified; **53/75** development gates pass on respective revisions. [Details and next action](LIVE_PROGRESS.md).

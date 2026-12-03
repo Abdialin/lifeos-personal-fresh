@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 13:08 UTC.
+- **Updated:** 2026-12-03 13:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
-- **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** All four applicable GitHub workflows for Insights Live and the habit safeguard passed. The exact rehearsed synthetic port is building on the separate free service; hosted verification remains pending.
+- **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
+- **Phase:** Insights Live passed its three development gates on the selected revision. Review and integrate the separately tested History batch next; its own CI and hosted checks remain required.
+
+## Latest checkpoint — 13:12 UTC, 3 December
+
+- Insights Live and activity details has passed its Visual, Functional and Browser development gates on application `1757155` / synthetic deployment [`4e6a1ac`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4e6a1ac815ff4afbe28b077bfa28ab0b92dce2c9). All four current workflows passed; authenticated hosted checks passed both themes, populated / empty data, total accounting, activity details, filtered Track History, a short viewport, reload and unchanged synthetic browser / server records. The service returned health / login 200 with no error-level application logs. [Hosted evidence and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) · [reference comparisons](release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md). **54/75** development gates now pass on their respective revisions. Native Android, direct-phone TLS and user acceptance remain open.
+- The separate Review WIP `5b9f436` remains unintegrated. Its guarded Plan / Goals next steps and real-record navigation passed focused local checks in both themes, but it passes no Review gate. The user-selected reviewed-day marker remains reversible; no records or running timers are altered by that marker.
+- **Exact next action:** integrate the clean-merge locally tested Insights History WIP `fb581d0` onto the isolated verification branch, run its registered local / GitHub regressions and prepare its exact synthetic port. Do not deploy History until its current CI passes; then verify the hosted service. The original Preview / production, personal records, signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 13:08 UTC, 3 December
 
