@@ -1,5 +1,7 @@
 # Development status
 
+At 19:45 UTC on 3 December, three `cc86b1a` workflows passed and two continue. During that wait, a separate Fitness progress-screen WIP passed model / both-theme synthetic browser checks; further related regressions are running. [Comparison](design/my-life/current/v1-fitness-progress-wip-20261203/README.md) · [live progress](LIVE_PROGRESS.md). No Fitness gate or deployment is claimed.
+
 At 19:34 UTC on 3 December, `cc86b1a` integrated locally verified exercise-progress / transfer protection and `da74a7d` passed authenticated synthetic rehearsal in both themes. Hub Visual / Functional pass locally, Browser remains Partial pending current CI and hosted verification; **62/75** development gates pass on assessed revisions. [Live progress](LIVE_PROGRESS.md).
 
 At 19:32 UTC on 3 December, exercise-progress and transfer safeguards were preserved in WIP `2daf141` and passed focused browser / unit / recovery checks; integration and authenticated synthetic rehearsal are running. The verification and synthetic-port changes are uncommitted, Hub Functional / Browser remain Partial and deployment remains held. [Live progress](LIVE_PROGRESS.md).

@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:34 UTC.
+- **Updated:** 2026-12-03 19:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cc86b1a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cc86b1ada716d4ec1dfd8151b35562990726d75a) includes the locally verified health / Nutrition and exercise-progress safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** consolidated safeguards passed local / authenticated synthetic rehearsal; fresh application CI is running before the isolated synthetic deployment.
+- **Phase:** current Hub CI is running; during that wait a separate Fitness progress-screen batch is under local regression checks.
+
+## Latest checkpoint — 19:45 UTC, 3 December
+
+- Current `cc86b1a` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248123), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248210) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248320) workflows passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248263) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248184) continue. The free synthetic service remains on `f5179a4`; `da74a7d` is rehearsed but not deployed.
+- While waiting for those Hub workflows, a **separate uncommitted Fitness WIP** adds a reference-shaped weight-progress screen with recorded daily data, period controls, accessible dated values and self-reported exercise summaries. It excludes examples / future records and withholds ambiguous identities; no illustrative percentages or estimated measurements are invented. Its model and both-theme browser tests passed, including actual synthetic measurement save / reload and 320 × 480 controls. Existing Fitness / Body checks passed; navigation / history / plan regressions continue. [Direct visual comparison and states](design/my-life/current/v1-fitness-progress-wip-20261203/README.md). The source is not integrated, deployed or accepted; Fitness remains Partial and the total stays **62/75**.
+- **Exact next action:** collect the Fitness regressions, preserve the WIP source and evidence, and return immediately to the Hub candidate when `cc86b1a` CI completes or fails. On all required CI success, deploy only rehearsed `da74a7d` to the existing free manual synthetic service, run hosted verification and assess the Hub Browser gate. User intervention: none.
 
 ## Latest checkpoint — 19:34 UTC, 3 December
 

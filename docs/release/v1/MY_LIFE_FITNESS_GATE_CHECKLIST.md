@@ -33,3 +33,7 @@ Separate WIP `73c9635` has a compact body screen with individually dated values 
 ## History and measurement precision WIP — 18:22 UTC
 
 `ccb3aa9` preserves precise body values through the existing editor; its failing-before / passing-after actual-route test covers both themes and reload. `4b61e69` retains workouts / meals with missing or invalid dates for review without normalizing or changing them; its targeted regression and affected body / workout / health checks passed. Invalid workout dates cannot yet be corrected in the editor. A dedicated history screen is uncommitted and undergoing its broader local checks. No Fitness acceptance gate is claimed.
+
+## Progress-screen WIP — 3 December, 19:45 UTC
+
+A separate uncommitted Fitness WIP presents recorded weight by period, accessible dated values and self-reported exercise summaries without inventing the reference’s percentages or estimated series. Model and both-theme synthetic browser tests passed, including ambiguous / empty states, a saved measurement and reload, and reduced-height controls. [Reference comparison](../../design/my-life/current/v1-fitness-progress-wip-20261203/README.md). Navigation / history / plan regressions remain running; the WIP is not integrated or deployed and no Fitness gate is passed.
