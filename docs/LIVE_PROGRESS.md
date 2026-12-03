@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 22:08 UTC.
+- **Updated:** 2026-12-03 22:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c0e17ff`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c0e17ff1dbbc5abc912a6555be70ad00446019d4) adds body-measurement preservation to the previously verified work. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
-- **Phase:** body-measurement safety correction passed local / isolated rehearsal checks; required GitHub workflows are running.
+- **Phase:** body-measurement safety correction passed local / isolated rehearsal checks; required GitHub workflows are running. Continue the same Fitness subsection in a separate WIP while CI runs, then return to hosted verification.
+
+## Latest checkpoint — 22:18 UTC, 3 December
+
+- Fitness WIP [`bf86745`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bf86745) adds optional self-reported muscle mass and height; BMI is calculated only when weight and height were saved in the same entry. It preserves raw values and refuses ambiguous results. Both-theme synthetic save / reload, precision, recovery-conflict and reduced-height tests and seven model tests passed locally. [Direct reference comparison and captures](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-body-extras-wip-20261203/README.md) document remaining differences. This WIP is pushed, not integrated, hosted or accepted; no Fitness gate is claimed.
+- On application `c0e17ff`, [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213982115), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213981971) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213982161) passed. [Full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213981969) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213981963) remain running; the new body safety tests have already passed within the full-browser job, but the whole workflows have not finished. The live synthetic service remains `cdd3dec` and still has the reproduced body-editor defect. **62/75** development gates pass on assessed revisions; native and user gates are separate.
+- **Exact next action:** monitor the two running workflows and fix any failure. Once both pass, deploy rehearsed `2c18552` only to the authorized free synthetic service and run its authenticated body-value, Hub and health checks with non-GET API writes blocked. Meanwhile assess the Fitness WIP against its checklist and prepare a careful isolated integration that retains newer safety patches. No user intervention required; no original Preview, production, personal data, APK or signing changes.
 
 ## Latest checkpoint — 22:08 UTC, 3 December
 
