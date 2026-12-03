@@ -1,5 +1,7 @@
 # Development status
 
+At 14:57 UTC on 3 December, Review full / focused CI remains running; the other required workflows and dedicated Insights job passed. Separate My Life hub draft `658cafb` is committed with local navigation, preservation and responsive checks; its dedicated Overview and integration remain unfinished. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 14:39 UTC on 3 December, Review targeted Insights / Review, runtime, mobile and presentation passed; full / focused CI still runs. Separate My Life WIP `8e14bbb` locally corrects marked-example overview counts, with a failing-before / passing-after regression and affected navigation / cross-section checks. It is not integrated or deployed. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 14:29 UTC on 3 December, Insights Review / distractions / reliability was integrated as `f8e3d43`. Its Visual and Functional gates passed local reference comparison and synthetic regressions; Browser remains Partial pending five current workflows and hosted verification. **59/75** development gates pass on respective revisions. History is hosted-verified on synthetic deployment `1c0e74e`; Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).
