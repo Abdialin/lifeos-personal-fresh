@@ -78,13 +78,21 @@ function bodyTrendModel(workspace,period='week',now=Date.now(),field='weightKg')
  const rows=[];for(const [date,group] of byDate){if(group.length>1&&!group.every(x=>x.value===group[0].value)&&(!group.every(x=>x.createdAt!==null)||new Set(group.map(x=>x.createdAt)).size!==group.length))return {available:false};group.sort((a,b)=>(b.createdAt??0)-(a.createdAt??0));rows.push({date,value:group[0].value})}
  rows.sort((a,b)=>a.date.localeCompare(b.date));const first=rows[0],latest=rows.at(-1);return {available:true,start,end,rows,latest:latest||null,change:rows.length>1?latest.value-first.value:null};
 }
-// Exercise details remain separate from workout and timer records. Only a
-// unique matching workout can contribute to the observed summary.
-function exerciseSummary(workspace,state,period='week',now=Date.now(),progress=root.LifeOSExerciseProgressV100){
+// Legacy and workout-embedded exercise details are self-reported. Only a
+// uniquely identified workout can contribute to the observed summary.
+function exerciseSummary(workspace,state,period='week',now=Date.now(),progress=root.LifeOSExerciseProgressV100,exercises=root.LifeOSWorkoutExercisesV1){
  const days={week:7,month:30,quarter:90,year:365}[period];if(!days||!Number.isFinite(now)||!Array.isArray(workspace?.workouts)||!state?.ok||!Array.isArray(state.records)||typeof progress?.valid!=='function')return {available:false};
  const today=new Date(now),end=dayKey(today),start=dayKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-days+1)),workouts=new Map();
  for(const row of workspace.workouts)if(row?.id!=null){const id=String(row.id),group=workouts.get(id)||[];group.push(row);workouts.set(id,group)}
  let entries=0,volume=0,loaded=0;const linked=new Set(),ids=new Set();for(const row of state.records){if(!row||typeof row.id!=='string'||!row.id.trim()||row.id!==row.id.trim()||ids.has(row.id)||!progress.valid(row))return {available:false};ids.add(row.id);if(example(row)||row.date<start||row.date>end)continue;const matches=workouts.get(String(row.workoutId))||[],workout=matches[0];if(matches.length!==1||example(workout)||workout.date!==row.date)return {available:false};entries++;linked.add(String(row.workoutId));if(row.load!==null&&row.load!==undefined&&row.load!==''){volume+=Number(row.sets)*Number(row.reps)*Number(row.load);loaded++}}
+ for(const workout of workspace.workouts){
+  if(!workout||typeof workout!=='object'||!Object.prototype.hasOwnProperty.call(workout,'exerciseEntriesV1')||example(workout))continue;
+  if(typeof workout.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(workout.date)||!validDay(workout.date))return {available:false};
+  if(workout.date<start||workout.date>end)continue;
+  const id=workout.id,validId=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0,found=validId?workouts.get(String(id)):null,details=exercises?.inspect?.(workout);
+  if(!found||found.length!==1||!details?.ok)return {available:false};
+  for(const row of details.entries){const item=exercises.clean(row);entries++;linked.add(String(workout.id));if(item.load!==null){volume+=item.sets*item.reps*item.load;loaded++}}
+ }
  return {available:true,entries,workouts:linked.size,volume:loaded?volume:null,partial:loaded>0&&loaded<entries};
 }
 const tiles=[['overview','Overview','overview'],['routines','Routines','calendar'],['fitness','Fitness','fitness'],['nutrition','Nutrition','nutrition'],['habits','Habits','habit'],['areas','Life Areas','layers'],['friends','Friends & challenges','friends'],['settings','Settings','settings']];
@@ -141,10 +149,13 @@ function mount(){
  function openFitnessLog(){
   if(fitnessLogMove){show('fitness-log');return}const form=doc.getElementById('fitnessForm');if(!form?.parentNode){announce('Workout logging is unavailable. Your records are unchanged.');return}
   const selectors=['label[for="fitnessIntensity"]','#fitnessIntensity','label[for="fitnessDistance"]','#fitnessDistance','label[for="fitnessSets"]','#fitnessSets','.lo23-workout-fields','label[for="fitnessSession"]','#fitnessSession'],nodes=selectors.map(selector=>form.querySelector(selector));const detailLabel=form.querySelector('label[for="fitnessDetail"]'),typeInput=form.querySelector('#fitnessType');if(nodes.some(node=>!node||node.parentNode!==form)||!detailLabel||detailLabel.parentNode!==form||!typeInput||typeInput.parentNode!==form){announce('Workout fields need review. Your draft was kept.');return}
+  const existingExercise=form.querySelector('.mlwe-editor');let preparedExercise=null;try{if(!existingExercise)preparedExercise=root.LifeOSWorkoutExercisesV1?.editor?.(doc)}catch(_){}if(existingExercise&&!root.LifeOSWorkoutExercisesV1?.controller?.(existingExercise)||!existingExercise&&!preparedExercise){announce('Exercise details are unavailable. Your draft was kept.');return}
   const marker=doc.createComment('workout-form-position'),extra=doc.createElement('details'),summary=doc.createElement('summary'),fields=[];extra.className='mlw-extra';summary.textContent='More workout details and timer link';extra.append(summary);form.before(marker);
   for(const node of nodes){const place=doc.createComment('workout-field-position');node.before(place);fields.push({node,marker:place});extra.append(node)}detailLabel.before(extra);
   if(!form.querySelector('#mlw-workout-identity')){const identity=doc.createElement('div');identity.id='mlw-workout-identity';identity.innerHTML='<label class="sub" for="mlwWorkoutName">Workout name (optional)</label><label class="sub" for="mlwWorkoutTime">Time (optional)</label><input class="field" id="mlwWorkoutName" type="text" maxlength="100" placeholder="e.g. Upper body"><input class="field" id="mlwWorkoutTime" type="time" step="60">';typeInput.after(identity)}
+  if(preparedExercise)detailLabel.before(preparedExercise.node);
   let status=doc.getElementById('lifeosHealthCreateStatus-workouts');if(!status){status=doc.createElement('p');status.id='lifeosHealthCreateStatus-workouts';status.className='sub';status.setAttribute('role','status');status.setAttribute('aria-live','polite')}
+  if(!form._lifeosExerciseStatusListener){form._lifeosExerciseStatusListener=true;form.addEventListener('input',event=>{const feedback=doc.getElementById('lifeosHealthCreateStatus-workouts');if(event.target.closest('.mlwe-editor')&&feedback?.textContent==='Review each exercise name, sets, reps and optional load. Your draft was kept.')feedback.textContent=''})}
   fitnessLog.innerHTML='<header class="mlw-head"><h2 tabindex="-1">Log workout</h2><button type="button" data-ml-fitness-log-back>‹ Fitness</button></header><p class="mlw-note">For a linked Track timer, leave optional time empty.</p><div class="mlw-form-slot"></div><button type="button" class="mlw-plans" data-ml-plans>Exercise plans <span>›</span></button>';
   const originalHidden=form.hidden,toggle=doc.querySelector('[data-lo-form-toggle="fitnessForm"]'),observer=new MutationObserver(()=>{if(fitnessLogMove&&pane==='fitness-log'&&form.hidden)form.hidden=false});fitnessLog.querySelector('.mlw-form-slot').append(status,form);form.hidden=false;fitnessLogMove={form,marker,extra,fields,status,toggle,originalHidden,observer};observer.observe(form,{attributes:true,attributeFilter:['hidden']});show('fitness-log');root.scrollTo?.({top:0,behavior:'instant'});fitnessLog.querySelector('h2')?.focus({preventScroll:true});
  }

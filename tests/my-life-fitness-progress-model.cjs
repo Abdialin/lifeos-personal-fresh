@@ -22,3 +22,12 @@ test('exercise summaries use unique linked self-reports without treating plans a
  assert.equal(exerciseSummary({workouts:[workout,{...workout}]},state,'week',now,progress).available,false);assert.equal(exerciseSummary({workouts:[{...workout,date:'2026-11-24'}]},state,'week',now,progress).available,false);assert.equal(exerciseSummary(workspace,{ok:false},'week',now,progress).available,false);
  assert.deepEqual(exerciseSummary(workspace,{ok:true,records:[]},'week',now,progress),{available:true,entries:0,workouts:0,volume:null,partial:false});
 });
+
+test('workout-embedded and legacy self-reported exercises contribute without inventing time',()=>{
+ const progress=require('../personal_exercise_progress_v100.js'),exercises=require('../personal_workout_exercises_v1.js'),{exerciseSummary}=require('../personal_my_life_hub_v1.js');
+ const entry={name:'Bench',sets:3,reps:8,load:20,unknown:'keep'},workout={id:'w',date:'2026-11-25',exerciseEntriesV1:[entry]},legacy={id:'e',workoutId:'w',date:'2026-11-25',exercise:'Row',sets:2,reps:10,load:null},workspace={workouts:[workout,{id:'future',date:'2026-11-27',exerciseEntriesV1:[entry]},{id:'sample',date:'2026-11-25',source:'development-seed',exerciseEntriesV1:[entry]}]},state={ok:true,records:[legacy]},before=structuredClone([workspace,state]);
+ assert.deepEqual(exerciseSummary(workspace,state,'week',now,progress,exercises),{available:true,entries:2,workouts:1,volume:480,partial:true});assert.deepEqual([workspace,state],before);
+ assert.equal(exerciseSummary({workouts:[{...workout,exerciseEntriesV1:null}]},{ok:true,records:[]},'week',now,progress,exercises).available,false);
+ assert.equal(exerciseSummary({workouts:[workout,{...workout}]},{ok:true,records:[]},'week',now,progress,exercises).available,false);
+ assert.equal(exerciseSummary({workouts:[{...workout,id:''}]},{ok:true,records:[]},'week',now,progress,exercises).available,false);
+});
