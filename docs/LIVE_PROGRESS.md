@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 00:51 UTC.
+- **Updated:** 2026-12-03 01:02 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0b41c9b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0b41c9bee97a7ea9bab2c4a71d9a0d1fc2743e36) adds locally verified minute targets and overnight workout correction; its fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Minute-target batch committed; inspect the Create / edit visual and functional gaps while Overview workflows run, and return to Overview as soon as results are available.
+- **Phase:** Compact Create / edit form is uncommitted and undergoing local regression while Overview full-browser CI runs; return to the Overview gate when it completes.
+
+## Latest checkpoint — 01:02 UTC, 3 December
+
+- Goals Overview application `1783a0e` now has **four of five GitHub workflows passed**, including [focused review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544825); its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) remains in progress. The newer `0b41c9b` has runtime, mobile and presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47006632522) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47006632421) are running. No pending workflow is treated as passed.
+- **Uncommitted Create / edit batch:** the existing form opens before presets and the Insights shortcut, preserving DOM / keyboard order; target / unit and deadline / priority share rows on supported widths; irrelevant match / quantity fields are hidden without clearing drafts. Presets and the two-week review remain accessible. The initial both-theme 320 × 480 / 393 × 780 layout, label separation, keyboard, touch and draft tests passed; the selected broader editor / recovery / cross-section regression is still running. A reproduced overlapping-label defect and shortcut-order defect were corrected and retested. The reference comparison was captured locally; the sheet, review tabs, inline milestones and scrolling still differ materially, so no Create / edit gate passes.
+- WIP archive `/workspace/LifeOS_goals_editor_wip_20261203_0102.tar.gz`, SHA-256 `34ccf94643e3d6176ce70a851c5857f3466124ae06f6df53682698a5896e1437`, contains this source, new test, workflow additions and synthetic comparison on top of `0b41c9b`. Unrelated untracked files and screenshots remain untouched. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe`; it is disposable and lacks newer corrections. Today’s approved day-review marker remains reversible and does not alter activities or timers.
+- Goals Overview Visual / Function remain locally passed, Browser Partial; the total stays **44/75** development gates on respective revisions. About eleven minutes elapsed since the previous checkpoint; exact active execution time is unavailable. **Exact next action:** finish the running regression and review the editor changes, then commit with CI enabled. Return to Overview as soon as `1783a0e` full CI finishes and port a CI-passed revision only after isolation checks. No user intervention is required.
 
 ## Latest checkpoint — 00:51 UTC, 3 December
 
