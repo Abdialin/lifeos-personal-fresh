@@ -567,3 +567,122 @@ html[data-lifeos-theme="light"] #gv161-app #gv-goal-tools-toggle{background:#fff
 #gv161-app.gv-editing-record #goalFormActions{grid-template-columns:repeat(3,minmax(0,1fr))}
 #gv161-app #goalDeleteEdit{padding:8px 3px;border-color:#db7984;background:#351b2c;color:#ffe7eb;font-size:12px}
 html[data-lifeos-theme="light"] #gv161-app #goalDeleteEdit{border-color:#b34d5c;background:#fff5f5;color:#8b2838}
+
+/* Goal Improve: compact, evidence-led review using the shared goal model. */
+#gv161-app #gv161-improve .gv-improve-panel,#gv161-app #gv161-improve .gv-improve-previous{margin-top:9px;padding:10px;border:1px solid #315365;border-radius:14px;background:#0b2033;color:#eaf8ff}
+#gv161-app #gv161-improve :is(.gv-improve-panel header){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#gv161-app #gv161-improve :is(.gv-improve-panel h3){font-size:15px;line-height:1.2;margin:0}
+#gv161-app #gv161-improve :is(.gv-improve-panel header span,.gv-improve-empty,.gv-improve-planning p,.gv-improve-previous>p){font-size:12px;line-height:1.4;color:#b8cfda}
+#gv161-app #gv161-improve .gv-improve-insight{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #29485b;min-width:0}
+#gv161-app #gv161-improve .gv-improve-insight .gv161-goal-icon,#gv161-app #gv161-improve .gv-improve-progress-row .gv161-goal-icon{width:36px;height:36px;flex:0 0 36px}
+#gv161-app #gv161-improve .gv-improve-insight>div{flex:1;min-width:0}
+#gv161-app #gv161-improve .gv-improve-insight>div :is(strong,span),#gv161-app #gv161-improve .gv-improve-progress-row :is(strong,small){display:block;overflow-wrap:anywhere}
+#gv161-app #gv161-improve .gv-improve-insight strong,#gv161-app #gv161-improve .gv-improve-progress-row strong{font-size:13px}
+#gv161-app #gv161-improve .gv-improve-insight>div>span,#gv161-app #gv161-improve .gv-improve-progress-row small{font-size:12px;line-height:1.35;color:#bfd3de}
+#gv161-app #gv161-improve :is(.gv-improve-insight button,.gv-improve-planning button){min-height:44px;padding:7px 10px;border:1px solid #438b7b;border-radius:9px;background:#0a4f43;color:#e4fff6;font-size:12px;font-weight:750}
+#gv161-app #gv161-improve .gv-improve-planning p{margin:4px 0 6px}
+#gv161-app #gv161-improve .gv-improve-progress-row{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;padding:7px 0;border:0;border-top:1px solid #29485b;background:transparent;color:#eaf8ff;text-align:left}
+#gv161-app #gv161-improve .gv-improve-progress-row>span:not(.gv161-goal-icon){flex:1;min-width:0}
+#gv161-app #gv161-improve .gv-improve-progress-row>b{font-size:21px;color:#a8c8d3}
+#gv161-app #gv161-improve .gv-improve-progress-row .gv161-bar{margin:4px 0 0}
+#gv161-app #gv161-improve .gv-improve-previous summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:750;cursor:pointer}
+#gv161-app #gv161-improve :is(button,summary):focus-visible{outline:3px solid #76f2c5;outline-offset:2px}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-panel,.gv-improve-previous){background:#f5faf8;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-panel header span,.gv-improve-empty,.gv-improve-planning p,.gv-improve-previous>p,.gv-improve-insight>div>span,.gv-improve-progress-row small){color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-insight,.gv-improve-progress-row){border-color:#c5dad5;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-insight button,.gv-improve-planning button){background:#075c4d;color:#fff;border-color:#075c4d}
+#gv161-app #gv161-improve :is(.gv-improve-insight,.gv-improve-progress-row) .gv161-goal-icon{color:#80e8c6;background:#123c3e;border-color:#438b7b}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-summary .gv165-kpis>div{background:#fff;border-color:#bed2de}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-summary .gv165-kpis b{color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-summary .gv165-kpis span{color:#3c596a}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-insight,.gv-improve-progress-row) .gv161-goal-icon{color:#075c4d;background:#e6f4ef;border-color:#9dbeb6}
+
+#gv161-app .gv-improve-summary{display:grid;grid-template-columns:95px minmax(0,1fr);align-items:center;gap:12px;padding:12px;border:1px solid #315365;border-radius:15px;background:linear-gradient(140deg,#10263b,#0b1d31)}
+html[data-lifeos-theme="light"] #gv161-app .gv-improve-summary{background:#f5faf8;border-color:#a7c8c0;color:#173246}
+@media(max-width:650px){#gv161-app .gv-improve-summary{padding:9px 10px;gap:9px}}
+@media(max-width:350px){#gv161-app .gv-improve-summary{grid-template-columns:72px minmax(0,1fr);gap:7px;padding:9px}}
+
+#gv161-app #gv161-improve .gv-improve-daily header{margin-bottom:2px}
+#gv161-app #gv161-improve .gv-improve-daily select{max-width:180px;min-width:100px;min-height:44px;padding:6px 9px;border:1px solid #438b7b;border-radius:9px;background:#102b3b;color:#eaf8ff;font-size:12px}
+#gv161-app #gv161-improve .gv-improve-daily .gv167-days{margin:0;padding:3px 0 0;border:0;background:transparent}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-dayshead{justify-content:flex-end!important;margin:0 0 4px!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-dayshead b{display:none}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-weekstrip{height:78px!important;align-items:stretch!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-weekstrip>.gv168-day{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;height:78px!important;justify-content:stretch!important;justify-items:center}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv168-day :is(span,strong){font-size:11px!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv168-day i{align-self:end;max-height:100%;margin-top:0!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-note{margin:6px 0 0!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily select{background:#fff;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily :is(.gv167-dayshead b,.gv168-day strong,.gv169-nologs strong){color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily :is(.gv167-dayshead small,.gv168-day span,.gv167-note,.gv169-nologs span){color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv168-day i{background:linear-gradient(#14836c,#08645e)!important}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily .gv169-nologs{background:#edf6f2;color:#173246;border-color:#badbd0}
+
+#gv161-app #gv161-improve .gv-improve-suggestion{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #29485b}
+#gv161-app #gv161-improve .gv-improve-suggestion>div{flex:1;min-width:0}
+#gv161-app #gv161-improve .gv-improve-suggestion :is(strong,span){display:block;overflow-wrap:anywhere}
+#gv161-app #gv161-improve .gv-improve-suggestion strong{font-size:13px}
+#gv161-app #gv161-improve .gv-improve-suggestion span,#gv161-app #gv161-improve [data-gv-recovery-status]{font-size:12px;line-height:1.4;color:#bfd3de}
+#gv161-app #gv161-improve .gv-improve-suggestion button{min-width:64px;min-height:44px;padding:7px 10px;border:1px solid #438b7b;border-radius:9px;background:#0a4f43;color:#e4fff6;font-size:12px;font-weight:750}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-suggestion{border-color:#c5dad5}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-suggestion span,[data-gv-recovery-status]){color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-suggestion button{background:#075c4d;color:#fff;border-color:#075c4d}
+
+/* History status filters and recorded local periods. */
+#gv161-app #gv161-history :is(.gv-history-summary,.gv-history-periods){margin:9px 0;padding:10px;border:1px solid #315365;border-radius:14px;background:#0b2033;color:#eaf8ff}
+#gv161-app #gv161-history :is(.gv-history-summary h3,.gv-history-periods h3){font-size:15px;margin:0 0 8px}
+#gv161-app #gv161-history .gv-history-summary>p,#gv161-app #gv161-history .gv-history-note{font-size:12px;line-height:1.4;color:#b8cfda}
+#gv161-app #gv161-history .gv-history-summary>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#gv161-app #gv161-history .gv-history-summary [data-gv-history-count]{padding:7px 4px;border:1px solid #315365;border-radius:9px;background:#122b40;text-align:center;min-width:0}
+#gv161-app #gv161-history .gv-history-summary :is(b,span){display:block}#gv161-app #gv161-history .gv-history-summary b{font-size:16px}#gv161-app #gv161-history .gv-history-summary span{font-size:11px;overflow-wrap:anywhere;color:#c1d6df}
+#gv161-app #gv161-history .gv-history-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+#gv161-app #gv161-history .gv-history-filters button{min-height:44px;padding:7px 3px;border:1px solid #3e6978;border-radius:10px;background:#0b2033;color:#d9edf1;font-size:12px;font-weight:750}
+#gv161-app #gv161-history .gv-history-filters button[aria-pressed="true"]{background:#075c4d;border-color:#5bd0ac;color:#fff}
+#gv161-app #gv161-history .gv-history-month{margin:5px 0;border:1px solid #355b6d;border-radius:10px;overflow:hidden}
+#gv161-app #gv161-history .gv-history-month summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:750}
+#gv161-app #gv161-history .gv-history-month summary small{color:#b8cfda;font-size:11px}
+#gv161-app #gv161-history .gv-history-period{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid #29485b;font-size:12px;line-height:1.35}
+#gv161-app #gv161-history .gv-history-period strong{text-align:right;overflow-wrap:anywhere}
+#gv161-app #gv161-history :is(button,summary):focus-visible{outline:3px solid #76f2c5;outline-offset:2px}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-summary,.gv-history-periods){background:#f5faf8;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-summary [data-gv-history-count]{background:#fff;border-color:#bed2de}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-summary span,.gv-history-summary>p,.gv-history-note,.gv-history-month summary small){color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-filters button{background:#fff;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-filters button[aria-pressed="true"]{background:#075c4d;border-color:#075c4d;color:#fff}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-month,.gv-history-period){border-color:#bdd3ce}
+
+/* Historical target progress retains each period's saved rule and unit. */
+#gv161-app #gv161-history .gv-history-trend-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+#gv161-app #gv161-history .gv-history-trend-head h3{margin:0;font-size:15px}
+#gv161-app #gv161-history .gv-history-trend-head [role=group]{display:flex;gap:4px}
+#gv161-app #gv161-history .gv-history-trend-head button{min-height:44px;padding:5px 8px;border:1px solid #3e6978;border-radius:9px;background:#0b2033;color:#d9edf1;font-size:11px;font-weight:700}
+#gv161-app #gv161-history .gv-history-trend-head button[aria-pressed=true]{background:#075c4d;border-color:#5bd0ac;color:#fff}
+#gv161-app #gv161-history .gv-history-achievement .gv-history-note{margin:3px 0 8px}
+#gv161-app #gv161-history .gv-achievement-plot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:94px}
+#gv161-app #gv161-history .gv-achievement-point{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;gap:4px}
+#gv161-app #gv161-history .gv-achievement-point>span{display:flex;align-items:end;width:100%;height:70px;border-bottom:1px solid #607c8b}
+#gv161-app #gv161-history .gv-achievement-point i{display:block;width:60%;max-width:20px;margin:0 auto;background:linear-gradient(#66e2b5,#178f8b);border-radius:4px 4px 0 0}
+#gv161-app #gv161-history .gv-achievement-point small{font-size:10px;color:#c1d6df;white-space:nowrap}
+#gv161-app #gv161-history #gv-history-achievement-details summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:12px;font-weight:700}
+#gv161-app #gv161-history #gv-history-achievement-details ul{list-style:none;margin:0;padding:0}
+#gv161-app #gv161-history #gv-history-achievement-details li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #29485b;font-size:12px}
+#gv161-app #gv161-history #gv-history-achievement-details strong{text-align:right;overflow-wrap:anywhere}
+#gv161-app #gv161-history .gv162-reviewbottom{flex-wrap:wrap;justify-content:flex-start;gap:6px}
+#gv161-app #gv161-history .gv162-reviewbottom>span{flex:1 1 100%}
+#gv161-app #gv161-history .gv162-reviewbottom .gv-lifecycle-actions{flex:0 0 auto;margin:0}
+#gv161-app #gv161-history .gv162-reviewbottom :is(button,.gv-lifecycle-actions button){white-space:nowrap}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-trend-head button{background:#fff;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-trend-head button[aria-pressed=true]{background:#075c4d;border-color:#075c4d;color:#fff}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-achievement-point small{color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-achievement-point i{background:linear-gradient(#14836c,#08645e)}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history #gv-history-achievement-details li{border-color:#bdd3ce}
+
+/* History keeps its status and optional daily detail compact and accessible. */
+#gv161-app #gv161-history .gv-history-summary h2{font-size:16px;line-height:1.2;margin:0 0 3px}
+#gv161-app #gv161-history .gv-history-summary .gv-history-summary-caption{margin:0 0 8px;font-size:12px;line-height:1.3}
+#gv161-app #gv161-history #gv-history-daily{margin:6px 0;border:1px solid #315365;border-radius:10px;background:#0b2033}
+#gv161-app #gv161-history #gv-history-daily>summary{display:flex;align-items:center;min-height:44px;padding:7px 10px;cursor:pointer;font-size:12px;font-weight:750}
+#gv161-app #gv161-history #gv-history-daily[open]>summary{border-bottom:1px solid #29485b}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history #gv-history-daily{background:#f5faf8;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history #gv-history-daily[open]>summary{border-color:#bdd3ce}
