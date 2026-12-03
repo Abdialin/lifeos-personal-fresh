@@ -1,5 +1,7 @@
 # Development status
 
+At 17:50 UTC on 3 December, separate Fitness WIP `57518e5` is pushed with locally passing overview / safety / navigation checks and [both-theme comparison evidence](design/my-life/current/v1-fitness-overview-wip-20261203/README.md). Fitness remains incomplete and unintegrated. Current Hub full / focused CI remains running; **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 17:44 UTC on 3 December, synthetic port `71adc0a` passed the new plan-safety rehearsal; three current Hub workflows passed and full / focused remain running. A separate Fitness overview draft is under local visual and regression checks; Fitness remains incomplete. **62/75** development gates pass. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 17:32 UTC on 3 December, `3841f2b` integrated locally tested exercise-plan / preference-transfer safeguards and raw plan bytes in recovery exports. Automatic restoration of the raw plan bytes is not implemented. Fresh CI and a revised synthetic rehearsal remain open; Hub Functional passes locally again and Browser is Partial. **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).

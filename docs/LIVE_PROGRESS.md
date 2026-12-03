@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 17:44 UTC.
+- **Updated:** 2026-12-03 17:50 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`3841f2b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3841f2b544942c0ecb72d18cf9ae61b299309ed1) protects exercise plans and preference transfers after the My Life / health corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** health safety and Hub test corrections are integrated; five current workflows are running and the revised synthetic deployment is being rehearsed.
+- **Phase:** Hub safety corrections are integrated; current full / focused CI is running. A separate Fitness batch is committed and locally tested during that wait.
+
+## Latest checkpoint — 17:50 UTC, 3 December
+
+- The separate Fitness overview batch is preserved and pushed as [WIP `57518e5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/57518e5af5b4b73a86b141b98b282e7a9c082fac). [Reference and synthetic mobile comparisons](design/my-life/current/v1-fitness-overview-wip-20261203/README.md) show both themes, empty and ambiguous states; they are local browser evidence, not native verification or user approval. The overview uses real qualifying weekly records, displays only a valid user-set goal and routes to existing tools. No Fitness gate is passed: reference exercise-library / plan / body detail, complete functionality and hosted / CI checks remain open.
+- Its current Fitness evidence and screen, guarded workout editing, health-save safety, identity, Hub / Overview, My Life subsection navigation and six-section responsive checks passed locally. The Fitness WIP remains unintegrated and is not on the live service. **62/75** development gates pass on their respective assessed revisions; My Life Hub Visual / Functional pass locally and Browser remains Partial.
+- Current `3841f2b` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139224), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139303), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139282) and dedicated Insights job passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139300) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139248) continue without reported failure. The existing free synthetic Preview is still hosted-verified on `f5179a4`; rehearsed matching Hub port `71adc0a` is not deployed.
+- **Exact next action:** monitor current Hub workflows and return immediately on completion or failure. When all required CI passes, recheck the free manual service, deploy only its rehearsed synthetic port and run hosted Hub, health, category-handoff and exercise-plan checks before assessing its Browser gate. Until then, continue the coherent Fitness subsection only in the separate WIP; retain all records and editors. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 17:44 UTC, 3 December
 
