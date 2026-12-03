@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Inline editing of saved milestones — 3 December 2026
+
+The [comparison](current/v1-inline-milestone-editor-20261203/comparison.png) places the supplied Create Goal reference beside the scrolled existing-goal editor in synthetic [dark](current/v1-inline-milestone-editor-20261203/inline-dark.png) and [light](current/v1-inline-milestone-editor-20261203/inline-light.png) 393 × 780 browser states. Each saved milestone now has an inline name / threshold editor; its separate save keeps unsaved goal fields and records intact. The existing editor is a taller scrolling sheet, and milestone fields expand when edited rather than matching the reference's compact rows. The Create / edit visual gate remains Partial; these browser images are not native Android or user acceptance.
+
 ## Goal Details screen — 3 December 2026
 
 The [side-by-side comparison](current/v1-goal-detail-screen-20261203/comparison.png) shows the supplied reference and new synthetic 393 × 780 browser captures in [dark](current/v1-goal-detail-screen-20261203/detail-dark.png) and [light](current/v1-goal-detail-screen-20261203/detail-light.png). The separate screen has Progress / Activity / Settings, a real progress ring, saved-evidence history and milestone status. The reference uses a five-week chart, streak and dated milestones; the delivered view instead shows four completed periods, qualifying-entry and previous-period totals, and explicitly distinguishes manual completion from recorded thresholds. Those choices reflect the available evidence rather than fabricated dates or streaks. Editing remains in Settings and opening the screen requires expanding a goal first. This is a local comparison, not native Android or user acceptance; the broader Create / edit visual gate remains partial because its editor and milestone management still differ.
