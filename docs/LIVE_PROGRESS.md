@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 17:50 UTC.
+- **Updated:** 2026-12-03 18:00 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`3841f2b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3841f2b544942c0ecb72d18cf9ae61b299309ed1) protects exercise plans and preference transfers after the My Life / health corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** Hub safety corrections are integrated; current full / focused CI is running. A separate Fitness batch is committed and locally tested during that wait.
+- **Phase:** synthetic weight-goal data loss reproduced; deployment is held while its safeguard is implemented and verified.
+
+## Latest checkpoint — 18:00 UTC, 3 December
+
+- **Deployment held:** a synthetic stale-device fixture reproduced an existing weight-goal editor defect. Saving the goal overwrote a newer measurement in the device mirror and discarded an unfamiliar saved goal field. Only an intercepted browser fixture was used; no personal or hosted records were accessed. The failing regression is preserved on separate [WIP `5252ef5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5252ef5). Preserve backups and avoid this editor for irreplaceable data until a correction is verified. Hub Functional returns to Partial because the hub exposes this editor; Browser remains Partial and **61/75** development gates pass on assessed revisions.
+- The older body-weight trend also included marked examples and a future measurement. The WIP corrects the synthetic reproduction and withholds ambiguous measurements or invalid goal progress; trend, body-screen and existing health-save tests passed locally. A dedicated body screen is saved on `73c9635`; both-theme local screenshots are not yet integrated or hosted. Fitness remains incomplete and unaccepted.
+- `3841f2b` [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139248), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139224), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139303), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139282) and the dedicated Insights job passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47163139300) remains running. These results predate the newly discovered safety defect. The free synthetic service remains hosted-verified on `f5179a4`; do not deploy port `71adc0a` without this correction.
+- **Exact next action:** safeguard weight-goal save and clear using the existing verified health checkpoint and stale-draft review, preserving unknown fields and failed drafts. Extend synthetic tests for ordinary save / delete, stale workspace / draft, rejected and uncertain writes, and reload; integrate only the safety correction into the verification branch, re-run affected tests and current CI, then rehearse a revised synthetic port. Continue monitoring earlier CI but do not treat it as verification of the correction. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 17:50 UTC, 3 December
 
