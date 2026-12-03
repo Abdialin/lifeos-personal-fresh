@@ -1,5 +1,7 @@
 # Development status
 
+At 12:28 UTC on 3 December, read-only Insights Review discovery captured both themes and identified an older distraction report that counts some marked examples. This remains open; no Review gate is passed. The immediate priority is completing `1757155` Live CI and hosted verification, then integrating History. **53/75** development gates pass on respective revisions; the synthetic service remains `c81198d`. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 12:15 UTC on 3 December, application `1757155` runtime, mobile and focused timeline-reference checks passed; full / focused workflows remain running. Updated History WIP `fb581d0` passed its targeted local checks and an isolated original-marked-seed server rehearsal; it is not integrated or accepted. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions. The synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 12:11 UTC on 3 December, application `1757155` includes the locally tested habit draft safeguard and has fresh GitHub workflows running. The matching isolated synthetic port `e2bb980` passed local isolation, habit and authenticated Insights rehearsals but is not deployed. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. [Workflow links and exact next action](LIVE_PROGRESS.md).

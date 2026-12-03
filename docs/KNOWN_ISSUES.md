@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Legacy distraction report counts some examples — open
+
+A local synthetic model probe found that `LifeOSInsightsSuiteV94.distraction()` counts records marked `source: development-seed`, `isExample`, `developmentExample`, or `notes: Synthetic Preview test record` as ordinary distractions, although it excludes `seedBatch` and some other markers. It is used by older distraction reports; this does not change saved records. The current synthetic seed contains no distraction entries, but other workspaces may contain marked examples. Correct and test the exclusion before relying on this report for the Insights Review gate. [Review checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md).
+
 ## Habit editor draft during changed-evidence refresh — locally corrected
 
 A local synthetic reproduction showed that when matching habit evidence changes and a foreground / visibility refresh runs, the habit review closes and an unsaved habit-form draft is discarded. The stored source record remained unchanged. A correction retains the connected editor and focus, refreshes and labels changed evidence, rejects stale or ambiguous habit edits, and preserves unknown definition fields. It passes the new both-theme synthetic regression and affected local habit / Today / My Life / six-section checks; GitHub and hosted verification are pending. Its definition check is not an atomic lock against uncooperative tabs. This is not proven to be the cause of the earlier intermittent CI failure. Avoid relying on an unfinished habit draft across background / foreground transitions in the currently deployed synthetic service until the fix is verified there.

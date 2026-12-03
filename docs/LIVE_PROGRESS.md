@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:24 UTC.
+- **Updated:** 2026-12-03 12:28 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:28 UTC, 3 December
+
+- Read-only discovery during CI compared the original Insights Review / reliability references with [current dark](design/insights/current/v1-review-before-20261203/review-dark.png) and [light](design/insights/current/v1-review-before-20261203/review-light.png) synthetic mobile captures. The old digest has a large blank region, does not yet provide the reference's three Review tabs and retains a dark card in light mode. The [Review gate checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md) records the specific remaining work; no Review gate is passed.
+- A synthetic model probe also found that the older `LifeOSInsightsSuiteV94.distraction()` counts some marked examples (`development-seed`, `isExample`, `developmentExample` and the synthetic note) as ordinary distractions; `seedBatch` is excluded. This affects the legacy report, not saved records. It is documented as an open defect for the Review batch and must be corrected and tested before relying on those statistics. The currently seeded demo has no distraction entries.
+- **Priority / exact next action:** return immediately to current Live CI failures or completion. On required success deploy rehearsed synthetic port `e2bb980`, verify hosted behavior, close the Live Browser gate if justified, then integrate the tested History WIP. Review discovery is not an implementation or gate claim. Current application is `1757155`; **53/75** development gates pass on their respective revisions. The separate [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains `c81198d`; no production, personal records, signing or APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 12:24 UTC, 3 December
 
