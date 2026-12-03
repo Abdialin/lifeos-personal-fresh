@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:45 UTC.
+- **Updated:** 2026-12-03 01:46 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`db93088`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db93088a947bc97b19c6be060b6cdf5a423b0181) adds locally verified distinct-day goals and the Plan CI cache-assertion correction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`d2aefe9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d2aefe952db04ade08b9e769e14a6769d81e10b7) adds locally verified new-goal milestone drafts; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** The inline new-goal milestone batch passed its selected local synthetic regressions and is under source review before commit; Overview workflows remain running.
+- **Phase:** The inline new-goal milestone batch is committed and pushed. Assess the next coherent Create / edit batch while Overview workflows run.
+
+## Latest checkpoint — 01:46 UTC, 3 December
+
+- New-goal inline milestones, atomic save / recovery safeguards, synthetic screenshots and regression tests were reviewed, committed and pushed as [`d2aefe9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d2aefe952db04ade08b9e769e14a6769d81e10b7). The selected local browser / recovery suite, disposable authenticated sync, Plan evidence, syntax, YAML and whitespace checks passed. [Both-theme reference comparison](design/goals/README.md); Create / edit remains Partial.
+- The new application revision has five fresh workflows running: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47014220888), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47014220900), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47014220995), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47014221093) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47014220953). `db93088` focused / full are also running; its other three workflows passed. Pending results are not passes.
+- Goals Overview Visual / Function are locally passed, Browser Partial; **44/75** development gates on respective revisions. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified `ccf64fe` and uses disposable data. User-approved day review remains a reversible marker; no native Android or user acceptance is implied. Approximately 19 MiB remains free; unrelated work is preserved.
+- **Exact next action:** assess paired Cancel / Save and integrated existing-goal milestone controls as one Create / edit batch while CI runs. Return to Overview when its workflows complete; port only a CI-passed revision after synthetic-isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:45 UTC, 3 December
 
