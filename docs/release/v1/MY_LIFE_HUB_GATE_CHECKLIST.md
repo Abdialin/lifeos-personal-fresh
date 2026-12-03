@@ -1,5 +1,7 @@
 # My Life hub and overview — acceptance checklist
 
+**Current safety assessment, 3 December 22:31 UTC:** `bb92754` refuses ambiguous / duplicate workout identifiers and differing historical backup fields; numeric / missing / mixed-ID, divergent-record, safe restore and Hub tests passed locally using synthetic data. Visual and Functional pass locally, Browser remains Partial pending this commit's CI and hosted verification. Device and user acceptance remain open. [Live checkpoint](../../LIVE_PROGRESS.md).
+
 The first section below records historical discovery; the local Visual and Functional assessments at the end supersede its original gate statuses. The [supplied release hub board](../../design/release-v1/06_My_Life/Release_hub_board.png) and [Overview / Routines / Life Areas board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) are the visual targets; the accompanying specification describes My Life's layout as proposed rather than an original historical screen. Example scores and values are illustrative and must not be treated as user data.
 
 ## Current evidence
