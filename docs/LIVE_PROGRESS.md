@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:21 UTC.
+- **Updated:** 2026-12-03 03:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) corrects future-goal Insights; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goals Overview CI and hosted synthetic verification passed. Recording evidence and continuing the remaining Create / edit requirements.
+- **Phase:** Goals quantity-evidence corrections are uncommitted and under consolidated regression; Overview remains verified on its earlier revision.
+
+## Latest checkpoint — 03:34 UTC, 3 December
+
+- **Goals Create / edit, uncommitted:** a synthetic test reproduced an unrelated minutes record being counted as page-goal evidence; a legacy review also reported `41 / 20 pages` where only `4 / 20` were supported. The shared quantity calculation now includes only the selected unit, withholds ambiguous amounts / units / dates, and the legacy review reuses it. Model and both-theme Goals / Insights / My Life checks passed locally; the consolidated regression is still running. These changes are not yet committed or deployed. Earlier test failures and a stale-render assertion remain failures, not passes.
+- `test_personal_quantity_units.cjs` failed before assertions because its VM lacked `window`; the same failure reproduced on committed `22b757b`. The fixture now supplies that existing browser global, retains the original assertions and adds a shared-model delegation check. Its corrected test passed locally.
+- Portable WIP `/workspace/LifeOS_goals_quantity_evidence_20261203_0334_wip.tar.gz`, SHA-256 `8510303d37b5ad3178bfd0f43b981f6d1f2688c4c675c065b2a57b2eb5d4aa4d`, contains current source / tests / workflows based on `22b757b`. The original workspace and untracked files are untouched; scratch is temporary and the original filesystem has about 1.6 MiB free.
+- Goals Overview remains 3/3 development gates on its selected revision, **45/75** total on respective revisions; Create / edit remains Partial. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live and disposable on `e00c33d`. `1bd9f01` focused / runtime / mobile / presentation passed; [full CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358722) remains running. Android and user acceptance are separate.
+- **Exact next action:** collect the running quantity regression, resolve failures without weakening tests, review the complete diff / recovery effects, then commit and push the batch with fresh CI. Continue the remaining Goals Create / edit and evidence details. No user intervention is required; exact active execution time is unavailable.
 
 ## Latest checkpoint — 03:21 UTC, 3 December
 
