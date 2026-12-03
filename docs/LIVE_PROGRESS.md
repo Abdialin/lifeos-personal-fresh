@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:38 UTC.
+- **Updated:** 2026-12-03 02:52 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fef4259`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fef42599c3ad2adf6eb9ca6f07ca312674f2f1db) supports reviewed inactive-goal edits; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31f9571`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31f957194f3739b0487fc9947c85e472de3d16a1) supports future custom goal periods; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Future custom goal periods are uncommitted under local regression; the `0c39cd9` synthetic port is locally prepared while CI runs.
+- **Phase:** Future custom goal periods are committed and locally tested; the `0c39cd9` synthetic port is locally prepared while CI runs.
+
+## Latest checkpoint — 02:52 UTC, 3 December
+
+- Future custom goal periods are committed and pushed as [`31f9571`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31f957194f3739b0487fc9947c85e472de3d16a1). Before the selected local start, the goal is excluded from current totals and marked upcoming; pre-start days / periods are not interpreted as missed. Existing goal edits require approval and retain earlier rules and threshold bindings. Local synthetic model, both-theme UI, custom-period / milestone / recovery, Today / Goals / Insights / My Life, six-section and disposable authenticated-server checks passed, including DST and skipped dates. Initial test and screenshot races remain recorded in [testing](TESTING.md). [Visual comparison](design/goals/current/v1-comparison-future-goal-period-20261203.png); Create / edit remains Partial.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47023084872), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47023085015), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47023084870), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47023085050) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47023084996) workflows are running. `0c39cd9` focused / presentation / runtime / mobile passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304) is still running. Pending workflows are not passes.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions). The locally tested `0c39cd9` synthetic port remains unpushed and undeployed pending full CI; the separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on disposable `ccf64fe`. Native Android and user acceptance remain separate. The user-approved day-review marker is reversible and preserves activities and running timers.
+- Portable precommit copy `/workspace/LifeOS_future_goal_period_final_20261203_0251.tar.gz`, SHA-256 `d1a4dc57213d3a70f2540d1317e68c954ba44258a0866b01ffc582ca4071d729`, contains this batch and synthetic screenshots. The temporary scratch checkout has capacity; the preserved original filesystem has approximately 3.5 MiB free. Exact active execution time is unavailable.
+- **Exact next action:** monitor `0c39cd9` full CI and finish the separately prepared synthetic deployment only after it passes and isolation is reconfirmed. Continue remaining Goals Create / edit functionality and visual criteria in scratch, preserving WIP and the original workspace. No user intervention is currently required.
 
 ## Latest checkpoint — 02:38 UTC, 3 December
 
