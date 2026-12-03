@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 15:39 UTC.
+- **Updated:** 2026-12-03 15:53 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** My Life Hub / Overview WIP has local visual comparisons, focused browser checks and authenticated temporary-server coverage; integration and current CI / hosted verification remain open.
+
+## Latest checkpoint — 15:53 UTC, 3 December
+
+- Insights remains browser-verified on application `f8e3d43` / separate synthetic deployment `f5179a4`; all five workflows and authenticated hosted checks passed. **60/75** development gates pass on respective revisions. Native Android and user acceptance remain open; the synthetic database is disposable.
+- My Life Hub / Overview now has a guarded Start routine picker in separate [WIP `29ff3fe`](https://github.com/Abdialin/lifeos-personal-fresh/commit/29ff3fed31da510e6074c34a5b8e26db08c671ba), using the existing planned-activity confirmation and tracking save path. It never starts a timer merely by opening the picker, leaves other timers running and keeps past routine logging available separately. The focused test passed both themes, explicit cancellation / start, changed link evidence, duplicated identities, existing linked activity, invalid times, unknown statuses, recovery mode, 18-item paging, focus and reload. The current screenshot / Overview / Today / Track / six-section / authenticated regression batch is running; the source is not integrated, CI-verified or deployed and no My Life gate is counted yet.
+- The [previous My Life comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-hub-wip-20261203/docs/design/my-life/current/v1-overview-current-20261203/overview-comparison.png) predates the Start routine change. Custom life-area editing / targets and the dedicated Routines subsection remain separate unfinished work.
+- **Exact next action:** collect the current regression results, correct failures, capture fresh both-theme Overview / routine-picker images and review the coherent batch. Then integrate it onto the verification branch and run current CI and an isolated synthetic rehearsal before any hosted deployment. Preserve personal records, recovery, Android signing and the original Preview; no APK. **User intervention:** none.
 
 ## Latest checkpoint — 15:39 UTC, 3 December
 
