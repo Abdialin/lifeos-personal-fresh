@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 14:57 UTC.
+- **Updated:** 2026-12-03 15:12 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`f8e3d43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f8e3d43d2f80adf3a57159258e15c3e14571bd1c) integrates Insights Review on top of verified Insights History / Live and habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
-- **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. Its five current GitHub workflows are running; Browser and hosted verification remain open.
+- **Phase:** Insights Review is integrated, with Visual / Functional gates passed locally. Four of its five current workflows passed; the full browser workflow and hosted verification remain open.
+
+## Latest checkpoint — 15:12 UTC, 3 December
+
+- The [focused Review workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019336) now passed on `f8e3d43`; runtime, mobile and presentation also passed. The [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47127019339) remains in progress at 226/389 steps without a reported failure. Review Browser is still Partial pending that workflow and hosted testing. **59/75** development gates pass on respective revisions; the synthetic Preview remains hosted-verified on `1c0e74e`.
+- Separate [My Life WIP `ea13bb5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ea13bb56f1cc00d9976c177bc2515d9daa7ccdcd) now has a dedicated Overview with week / month / all-time factual summaries, a weekly saved-record chart, verified habit checks and existing editor / cross-section shortcuts. The independent model regression passes marked examples, duplicate IDs, malformed dates, future records and a daylight-saving calendar date without changing records. An earlier browser version passed both themes, real synthetic meal save / reload, focus preservation, quick actions and a short viewport; the changed habit evidence still requires the current browser run. The model withholds ambiguous data rather than fabricating a life-balance score.
+- A six-section regression exposed desktop navigation scrolled above the viewport when the detailed overview opened at 768 px. Returning to the top fixed the focused reproduction; the complete mobile / tablet / desktop and affected section suite is currently running on `ea13bb5`. The earlier failure is not counted as a full pass. My Life remains separate, undeployed and has no newly passed gate; custom life-area editing and several reference details remain open.
+- **Exact next action:** finish the running My Life suite, correct any failures and compare fresh dark / light captures with the reference. Continue monitoring Review full CI and return immediately on failure or completion; after required Review CI passes, deploy the rehearsed `bcbd0df` tree only to the free manual synthetic service and run hosted Review verification. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 14:57 UTC, 3 December
 

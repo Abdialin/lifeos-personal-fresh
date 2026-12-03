@@ -1,5 +1,7 @@
 # Development status
 
+At 15:12 UTC on 3 December, four Review workflows passed and full browser CI remains running. Separate My Life Overview WIP `ea13bb5` has factual record and habit summaries; its current regression suite remains in progress after a reproduced desktop navigation issue was corrected. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 14:57 UTC on 3 December, Review full / focused CI remains running; the other required workflows and dedicated Insights job passed. Separate My Life hub draft `658cafb` is committed with local navigation, preservation and responsive checks; its dedicated Overview and integration remain unfinished. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 14:39 UTC on 3 December, Review targeted Insights / Review, runtime, mobile and presentation passed; full / focused CI still runs. Separate My Life WIP `8e14bbb` locally corrects marked-example overview counts, with a failing-before / passing-after regression and affected navigation / cross-section checks. It is not integrated or deployed. **59/75** development gates pass on respective revisions. [Evidence and next action](LIVE_PROGRESS.md).
