@@ -416,3 +416,25 @@ html[data-lifeos-theme="light"] #gv161-app .gv-goal-notes{color:#284e57}
 #gv161-app .gv-unknown-duration{display:block;grid-column:1/-1;color:#c5dce3;font-size:12px;font-weight:500;line-height:1.35;margin:3px 0;text-transform:none}
 @media(max-width:650px){#gv161-app #gv161-overview .gv165-grid .gv-unknown-duration{grid-row:4}#gv161-app #gv161-overview .gv165-grid .gv-has-unknown-duration .gv164-reading{grid-row:5}#gv161-app #gv161-overview .gv165-grid .gv-has-unknown-duration .gv161-expand{grid-row:6}}
 html[data-lifeos-theme="light"] #gv161-app .gv-unknown-duration{color:#365b69}
+
+/* Individual evidence stays compact until the user chooses to inspect it. */
+#gv161-app .gv-evidence-list{margin:8px 0;border:1px solid #315365;border-radius:10px;background:#0b2033;overflow:hidden}
+#gv161-app .gv-evidence-list summary{min-height:44px;display:flex;align-items:center;padding:8px 10px;color:#a9f4da;font-size:13px;font-weight:750;cursor:pointer}
+#gv161-app .gv-evidence-list summary:focus-visible,#gv161-app .gv-evidence-list button:focus-visible{outline:3px solid #aaffdf;outline-offset:-3px}
+#gv161-app .gv-evidence-list ul{list-style:none;margin:0;padding:0 8px}
+#gv161-app .gv-evidence-list li+li{border-top:1px solid #315365}
+#gv161-app .gv-evidence-list li button,#gv161-app .gv-evidence-list li>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-width:0;min-height:44px;padding:7px 4px;border:0;background:transparent;color:#edf8ff;text-align:left}
+#gv161-app .gv-evidence-list li strong{font-size:13px;overflow-wrap:anywhere}
+#gv161-app .gv-evidence-list li small{font-size:12px;line-height:1.35;color:#bed6de;overflow-wrap:anywhere}
+#gv161-app .gv-evidence-list p,#gv161-app .gv-evidence-note{margin:5px 10px 8px;font-size:12px;line-height:1.4;color:#bed6de}
+html[data-lifeos-theme="light"] #gv161-app .gv-evidence-list{background:#f0f8f5;border-color:#a7c8c0}
+html[data-lifeos-theme="light"] #gv161-app .gv-evidence-list summary{color:#075c4d}
+html[data-lifeos-theme="light"] #gv161-app .gv-evidence-list li+li{border-color:#c3d8d1}
+html[data-lifeos-theme="light"] #gv161-app .gv-evidence-list li :is(button,div,strong){color:#173246}
+html[data-lifeos-theme="light"] #gv161-app .gv-evidence-list li small{color:#365b69}
+#gv161-app .gv-evidence-list .gv-evidence-more{min-height:44px;margin:0 8px;padding:8px 10px;border:0;background:transparent;color:#a9f4da;font-size:12px;font-weight:750}
+html[data-lifeos-theme="light"] #gv161-app .gv-evidence-list .gv-evidence-more{color:#075c4d}
+
+#gv161-app .gv-evidence-status:empty{display:none}
+#gv161-app .gv-evidence-list summary::after{content:'▾';margin-left:auto;font-size:15px}
+#gv161-app .gv-evidence-list[open] summary::after{content:'▴'}

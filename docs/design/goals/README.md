@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Individual evidence within goal details — 3 December 2026
+
+The [comparison](current/v1-goal-evidence-details-20261203/comparison.png) places the supplied Goal Details reference beside the current scrolled expanded-card evidence in [dark](current/v1-goal-evidence-details-20261203/evidence-dark.png) and [light](current/v1-goal-evidence-details-20261203/evidence-light.png), using synthetic 393 × 780 browser states. The disclosure adds real source entries and direct activity details, with incremental access for long lists. The reference shows a separate, denser Goal Details screen with Progress / Activity / Settings tabs and different charts; the current expansion, controls and scrolling remain materially different. This is partial implementation evidence, not a passed Create / edit visual gate, hosted verification, native Android verification or user acceptance.
+
 ## Quantity evidence — 3 December 2026
 
 Synthetic 393 × 780 browser captures show [dark](current/v1-quantity-evidence-20261203/quantity-dark.png) and [light](current/v1-quantity-evidence-20261203/quantity-light.png) Goals Overview with a four-page record, a differently measured minutes record and an excluded example. Only the four pages and one qualifying entry appear; another goal with only a different unit has no qualifying entries. These captures document a data correction, not a new visual gate, hosted deployment, native Android verification or user acceptance.
