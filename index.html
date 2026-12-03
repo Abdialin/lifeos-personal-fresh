@@ -468,9 +468,36 @@ async function approveGoal(id,target){
  if(result.ok){render();goalReviewFeedback(result.message)}else if(!result.cancelled)goalReviewFeedback(result.message||'The goal was not changed.');
 }
 
-let editingBodyMetricId=null;
+// Health record edits use identity and checkpoint checks. Ambiguous historical
+// IDs remain untouched for explicit recovery review; they are never repaired here.
+let editingBodyMetricId=null,editingBodyMetricRevision=null;
+function healthFeedback(kind,message){
+ const target=$(kind==='bodyMetrics'?'bodyMetricsForm':kind==='workouts'?'fitnessList':'mealList');if(!target)return;
+ const id='lifeosHealthRecordStatus-'+kind;let status=$(id);if(!status){status=document.createElement('p');status.id=id;status.className='sub';status.setAttribute('role','status');target.before(status)}status.textContent=message;
+}
+function healthRecord(kind,id){
+ const usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
+ if(!usable||!Array.isArray(data[kind]))throw Error('This record identifier needs review. No records were changed.');
+ const matches=data[kind].filter(row=>row&&row.id!=null&&String(row.id)===String(id));
+ if(matches.length!==1)throw Error('This record identifier is missing or shared. No records were changed.');
+ const raw=matches[0].id,valid=typeof raw==='string'?!!raw.trim():typeof raw==='number'&&Number.isFinite(raw)&&raw!==0;
+ if(!valid)throw Error('This record identifier needs review. No records were changed.');return matches[0];
+}
+function healthBaseline(){
+ try{return trackingStartBaseline()}catch(_){throw Error('Saved data or synchronization needs review. No records were changed. Export a recovery bundle if saving is paused.')}
+}
+function healthCommit(kind,next,baseline){
+ const fail=message=>({ok:false,message});
+ try{if(healthBaseline()!==baseline)return fail('The workspace changed. Review the current records and try again.')}catch(error){return fail(String(error.message||error))}
+ let checkpointBefore;try{checkpointBefore=localStorage.getItem(ATOMIC_KEY)}catch(_){return fail('Recovery storage cannot be read. No records were changed.')}
+ const previous=data[kind];data[kind]=next;let saved=false;try{saved=persist()}catch(_){}
+ const uncertain=()=>{trackingCheckpointNeedsReview();return {ok:false,uncertain:true,message:'The health record save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved records.'}};
+ if(!saved){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return uncertain()}if(after!==checkpointBefore)return uncertain();data[kind]=previous;return fail('The change was not saved. Existing records were retained.')}
+ if(!canonicalCheckpointMatches())return uncertain();
+ return {ok:true};
+}
 function resetBodyMetricEditor(){
- editingBodyMetricId=null;
+ editingBodyMetricId=null;editingBodyMetricRevision=null;
  $('bodyMetricsForm').reset();$('bodyMetricDate').value=localDate(now());
  $('bodyMetricSave').textContent='Save measurement';$('bodyMetricCancel').hidden=true;
 }
@@ -479,34 +506,37 @@ function renderBodyMetricEditorHistory(){
  const entries=(data.bodyMetrics||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  node.innerHTML=entries.length?'<h3 style="font-size:15px">Saved measurements</h3>'+entries.map(m=>`<div class="item"><div><strong>${escape(m.date||'')}</strong><div class="sub">${[m.weightKg==null?'':m.weightKg+' kg',m.bodyFatPct==null?'':m.bodyFatPct+'% fat',m.waistCm==null?'':m.waistCm+' cm waist'].filter(Boolean).map(escape).join(' · ')}</div></div><div class="row"><button type="button" class="btn outline tiny" data-edit-body="${escape(m.id)}">Edit</button><button type="button" class="btn danger tiny" data-delete-body="${escape(m.id)}">Delete</button></div></div>`).join(''):'<p class="note">No measurements recorded.</p>';
 }
-function handleBodyMetricAction(e){
+async function handleBodyMetricAction(e){
  const edit=e.target.closest('[data-edit-body]'),del=e.target.closest('[data-delete-body]');if(!edit&&!del)return;
- const id=(edit||del).dataset[edit?'editBody':'deleteBody'];
- const m=(data.bodyMetrics||[]).find(x=>x.id===id);if(!m)return;
+ const kind='bodyMetrics',id=(edit||del).dataset[edit?'editBody':'deleteBody'];let m,baseline;
+ try{m=healthRecord(kind,id);baseline=healthBaseline()}catch(error){healthFeedback(kind,String(error.message||error));return}
  if(edit){
-  editingBodyMetricId=id;$('bodyMetricDate').value=m.date||'';
+  editingBodyMetricId=id;editingBodyMetricRevision=JSON.stringify(m);$('bodyMetricDate').value=m.date||'';
   $('bodyWeight').value=m.weightKg??'';$('bodyFat').value=m.bodyFatPct??'';$('bodyWaist').value=m.waistCm??'';
-  $('bodyMetricSave').textContent='Save changes';$('bodyMetricCancel').hidden=false;
+  $('bodyMetricSave').textContent='Save changes';$('bodyMetricCancel').hidden=false;healthFeedback(kind,'');
   $('bodyMetricsForm').scrollIntoView({behavior:'smooth',block:'center'});return;
  }
- if(!confirm('Delete this saved measurement?'))return;
- const original=data.bodyMetrics;data.bodyMetrics=original.filter(x=>x.id!==id);
- if(!persist()){data.bodyMetrics=original;alert('Delete was not saved; measurement retained.');return}
+ const expected=JSON.stringify(m),view=document.body.dataset.lifeosView;let approved=false;
+ try{approved=await lifeosRepairConsent('Delete measurement?','Delete this saved measurement? Other measurements and activity records will remain. This cannot be undone inside LifeOS.','Delete measurement',{zIndex:2147483004,light:document.documentElement.dataset.lifeosTheme==='light',cancelText:'Keep measurement'})}catch(_){healthFeedback(kind,'Confirmation is unavailable. No records were changed.');return}
+ if(!approved){healthFeedback(kind,'Measurement kept.');return}
+ try{m=healthRecord(kind,id);if(document.body.dataset.lifeosView!==view||JSON.stringify(m)!==expected)throw Error('The measurement or view changed. No records were changed.')}catch(error){healthFeedback(kind,String(error.message||error));return}
+ const result=healthCommit(kind,data[kind].filter(x=>x!==m),baseline);if(!result.ok){healthFeedback(kind,result.message);return}
  if(editingBodyMetricId===id)resetBodyMetricEditor();
- render();renderBodyMetricEditorHistory();
+ render();renderBodyMetricEditorHistory();healthFeedback(kind,'Measurement deleted. Other records were retained.');
 }
 function saveBodyMetrics(e){
- e.preventDefault();ensureModules();
+ e.preventDefault();
  const date=$('bodyMetricDate').value,parse=id=>$(id).value===''?null:Number($(id).value);
  const weightKg=parse('bodyWeight'),bodyFatPct=parse('bodyFat'),waistCm=parse('bodyWaist');
- if(!date||[weightKg,bodyFatPct,waistCm].every(v=>v===null)){alert('Choose a date and enter at least one optional measurement.');return}
- if([weightKg,bodyFatPct,waistCm].some(v=>v!==null&&!Number.isFinite(v)))return;
- const original=data.bodyMetrics.slice(),oldEntry=editingBodyMetricId?data.bodyMetrics.find(x=>x.id===editingBodyMetricId):null;
- const entry=oldEntry?{...oldEntry,date,weightKg,bodyFatPct,waistCm,updatedAt:now()}:{id:uid(),date,weightKg,bodyFatPct,waistCm,source:'self-reported',createdAt:now()};
- if(oldEntry)data.bodyMetrics=data.bodyMetrics.map(x=>x.id===oldEntry.id?entry:x);else data.bodyMetrics.push(entry);
- if(!persist()){data.bodyMetrics=original;alert('Measurement was NOT saved. Your form remains open.');return}
+ if(!window.LifeOSPersonalActivities?.validDate?.(date)||[weightKg,bodyFatPct,waistCm].every(v=>v===null)||[weightKg,bodyFatPct,waistCm].some(v=>v!==null&&!Number.isFinite(v))){healthFeedback('bodyMetrics','Choose a valid date and enter at least one measurement.');return}
+ let oldEntry=null,baseline;try{baseline=healthBaseline();if(!Array.isArray(data.bodyMetrics))throw Error('Measurements need recovery review. No records were changed.');if(editingBodyMetricId!==null){oldEntry=healthRecord('bodyMetrics',editingBodyMetricId);if(JSON.stringify(oldEntry)!==editingBodyMetricRevision)throw Error('This measurement changed. Your draft was kept; review the current record.')}}catch(error){healthFeedback('bodyMetrics',String(error.message||error));return}
+ const id=oldEntry?oldEntry.id:uid();if(!oldEntry&&(!(typeof id==='string'&&id.trim())||data.bodyMetrics.some(x=>x?.id!=null&&String(x.id)===String(id)))){healthFeedback('bodyMetrics','A unique identifier could not be verified. No measurement was saved.');return}
+ const entry=oldEntry?{...oldEntry,date,weightKg,bodyFatPct,waistCm,updatedAt:now()}:{id,date,weightKg,bodyFatPct,waistCm,source:'self-reported',createdAt:now()};
+ const next=oldEntry?data.bodyMetrics.map(x=>x===oldEntry?entry:x):data.bodyMetrics.concat(entry),result=healthCommit('bodyMetrics',next,baseline);
+ if(!result.ok){healthFeedback('bodyMetrics',result.message);return}
  resetBodyMetricEditor();render();renderBodyMetricEditorHistory();
  if(window.lifeosHealthHistoryV10)window.lifeosHealthHistoryV10.renderBody(data.bodyMetrics||[],data.bodyGoal||null);
+ healthFeedback('bodyMetrics','Measurement saved.');
 }
 function saveBodyGoal(e){
  e.preventDefault();const startDate=$('loGoalStartDate').value,targetDate=$('loGoalEndDate').value;
@@ -837,12 +867,14 @@ async function deleteStage3(kind,id,editorContext){
   if(!saved){let checkpointAfter;try{checkpointAfter=localStorage.getItem(ATOMIC_KEY)}catch(_){const result=goalCheckpointNeedsReview();goalFormFeedback(result.message);return result}if(checkpointAfter!==checkpointBefore){const result=goalCheckpointNeedsReview();goalFormFeedback(result.message);return result}data.goals=previous;return fail('The goal was not deleted. Existing records were retained.')}
   if(!canonicalCheckpointMatches()){const result=goalCheckpointNeedsReview();goalFormFeedback(result.message);return result}render();goalFormFeedback('Goal deleted. Activity records and plans were retained.');window.dispatchEvent(new Event('lifeos-goal-changed'));return {ok:true};
  }
- const record=(data[kind]||[]).find(x=>String(x.id)===String(id));if(!record)return;
- const ok=await lifeosRepairConsent('Delete this record?','Remove this '+kind+' entry from your records? The change cannot be undone inside LifeOS.','Delete record');
- if(!ok)return;
- const previous=data[kind];data[kind]=previous.filter(x=>String(x.id)!==String(id));
- if(!persist()){data[kind]=previous;alert('Delete could not be saved; the original record is retained.');return}
- render()
+ if(!['workouts','meals'].includes(kind))return;
+ let record,baseline;try{record=healthRecord(kind,id);baseline=healthBaseline()}catch(error){healthFeedback(kind,String(error.message||error));return}
+ const expected=JSON.stringify(record),view=document.body.dataset.lifeosView;let approved=false;
+ try{approved=await lifeosRepairConsent('Delete this record?','Remove this '+kind+' entry from your records? The change cannot be undone inside LifeOS.','Delete record')}catch(_){healthFeedback(kind,'Confirmation is unavailable. No records were changed.');return}
+ if(!approved){healthFeedback(kind,'Record kept.');return}
+ try{record=healthRecord(kind,id);if(document.body.dataset.lifeosView!==view||JSON.stringify(record)!==expected)throw Error('This record or view changed. No records were changed.')}catch(error){healthFeedback(kind,String(error.message||error));return}
+ const result=healthCommit(kind,data[kind].filter(x=>x!==record),baseline);if(!result.ok){healthFeedback(kind,result.message);return}
+ render();healthFeedback(kind,'Record deleted. Other records were retained.');
 }
 // The individual editor reuses the same confirmed deletion and checkpoint as the goal list.
 window.lifeosDeleteGoalFromEditor=async function(isCurrent){
@@ -898,7 +930,7 @@ function load(){
 }function elapsed(s,t=now()){let total=0;for(let seg of s.segments||[]){let end=seg.end??t;if(end>seg.start)total+=end-seg.start}return total}
 function trackingCheckpointNeedsReview(){
  const uploadInFlight=syncBusy;window.lifeosTrackingCheckpointUnverified=true;atomicBlocked=true;stopSync();
- const message='An activity, schedule or habit save could not be verified. Saving and sync are paused.'+(uploadInFlight?' An upload already in progress may still finish.':'')+' Export a recovery bundle and review the saved records before trying again.';
+ const message='An activity, schedule, habit or health record save could not be verified. Saving and sync are paused.'+(uploadInFlight?' An upload already in progress may still finish.':'')+' Export a recovery bundle and review the saved records before trying again.';
  lifeosLastSaveFailure=message;syncStatus('⚠ '+message);const status=$('status');if(status)status.textContent='⚠ Save needs recovery review. Saving and sync are paused.';
  if(!$('lifeosTrackingSaveWarning')){
   const warning=document.createElement('section');warning.id='lifeosTrackingSaveWarning';warning.setAttribute('role','alert');warning.style.cssText='margin:10px 0;padding:12px;border:1px solid #d79061;border-radius:12px;background:#3b2625;color:#fff5e9;font-size:14px;line-height:1.4';
