@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 06:25 UTC.
+- **Updated:** 2026-12-03 06:30 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ac27eca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ac27eca0ae9a0a118df2543730a00534adff944c) adds guarded direct goal deletion; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
-- **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goals Create / edit / details passes visual and functional gates locally. Prepare the exact synthetic port and hosted checks while fresh CI runs; browser acceptance remains open.
+- **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
+- **Phase:** The exact synthetic port and hosted-check rehearsal passed locally. Fresh CI is running; inspect the next Goals subsection during that wait, then return to Create / edit CI and hosted verification.
+
+## Latest checkpoint — 06:30 UTC, 3 December
+
+- The uncommitted `ac27eca` port in `/dev/shm/lifeos-synthetic-scratch-20261203` preserves the exact synthetic-only HTML patch and unchanged launcher / Docker configuration. Local synthetic isolation, schedule model / UI / recovery / uncertain-save, secondary tools, direct deletion, inline milestones, Goal Details and six-section checks passed. It is **not pushed or deployed**. A hosted-check helper was rehearsed successfully against a disposable local synthetic server with non-GET API writes blocked; the helper is preserved on [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-hosted-check-20261203) at `12650592ac0d18a5bf3a0451e80d4ba698e4ec3b`.
+- `ac27eca` runtime / mobile / presentation workflows passed. [Focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844795) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844636) remain running; they are not passes. **47/75** development gates pass on respective revisions; Goals Create / edit and details Browser remains Partial. The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `7b876dc`.
+- **Temporary switch while CI runs:** inspect the existing Goals Improve / History implementation and reference comparisons to identify its next coherent acceptance batch. Do not treat it as completed, and return immediately to the Create / edit workflows if they fail or finish. Once `ac27eca` passes all required workflows, reconfirm the separate free service, push the prepared port and run the rehearsed hosted check; only then assess its Browser gate. No user action is required. Preserve production, original Preview, personal records, backups, signing and uncommitted work; no APK or paid resources.
 
 ## Latest checkpoint — 06:25 UTC, 3 December
 
