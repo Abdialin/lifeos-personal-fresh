@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 20:20 UTC.
+- **Updated:** 2026-12-03 20:32 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** four current workflows passed; the full browser workflow is running before synthetic-only deployment.
+- **Phase:** four current workflows passed; the full browser workflow is running while a separate Fitness logging batch is preserved.
+
+## Latest checkpoint — 20:32 UTC, 3 December
+
+- The [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128) on `31273ed` is running; its main job reported 290 of 410 steps completed with no failure at this timestamp. The [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152), runtime, mobile and presentation workflows passed. The live synthetic service remains `f5179a4`; Hub Browser is Partial and **62/75** development gates pass on assessed revisions.
+- Separate Fitness WIP [`9cd674e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9cd674e127d9352531eb35f156f6b85aec0359f4) adds a compact dedicated workout log by temporarily moving the one existing canonical form and restoring the same nodes / draft on exit. Both-theme tests passed retained drafts, a linked finished timer without duplicate sessions, stale workspace refusal, successful save / reload and reduced-height controls; related Fitness / Hub / health / editing / library regressions passed. [Reference comparison](design/my-life/current/v1-workout-log-wip-20261203/README.md) documents material missing named-workout, time, per-exercise and New / From plan / Repeat features. Fitness remains Partial; this WIP is not integrated or deployed.
+- **Exact next action:** monitor the current full workflow and immediately address any failure. Once it passes, recheck the free manual service, deploy rehearsed `7996a26` only there and run hosted verification before assessing Hub Browser. Continue the same separate Fitness subsection during the wait; user intervention: none.
 
 ## Latest checkpoint — 20:20 UTC, 3 December
 

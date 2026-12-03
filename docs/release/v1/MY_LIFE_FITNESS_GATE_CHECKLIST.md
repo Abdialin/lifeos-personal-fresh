@@ -45,3 +45,7 @@ Separate WIP `6514929` adds selectable recorded weight, body-fat and waist trend
 ## Exercise reference WIP — 3 December, 20:18 UTC
 
 Separate WIP `bd18fbf` contains a 36-item reference across six groups, search, local favourites and explicit addition to an unsaved plan draft. Synthetic model / both-theme browser, plan handoff, stale / corrupt / uncertain favourite and recovery tests passed; related Fitness / plan / navigation / recovery regressions passed. Raw favourites are exported for review but are not automatically restored or cloud-synced. The reference board’s example counts and individual category icons differ. The status-text follow-up `2297173` passed its browser check. [Reference comparison and both-theme screenshots](../../design/my-life/current/v1-exercise-library-wip-20261203/README.md). The subsection is not integrated, deployed or accepted.
+
+## Dedicated workout log WIP — 3 December, 20:32 UTC
+
+Separate WIP `9cd674e` displays the existing canonical workout form on a compact dedicated screen while preserving its draft and restoring the same nodes on exit. Both-theme synthetic tests passed normal / stale / linked saves, timer preservation, reload, small viewport and existing Fitness / health / history / navigation paths. [Reference comparison](../../design/my-life/current/v1-workout-log-wip-20261203/README.md) records missing name, time, individual exercise rows and New / From plan / Repeat flows. This does not pass a Fitness gate.
