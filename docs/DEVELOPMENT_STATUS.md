@@ -1,5 +1,7 @@
 # Development status
 
+At 20:44 UTC on 3 December, the `31273ed` full browser job was at 395 / 410 steps with no reported failure; four other workflows passed. Fitness WIP `f55552a` adds locally tested optional workout names / times with linked-timer safeguards; [visual comparison](design/my-life/current/v1-workout-identity-wip-20261203/README.md). The remaining individual-exercise and plan / repeat flows are not complete. [Live progress](LIVE_PROGRESS.md).
+
 At 20:32 UTC on 3 December, four `31273ed` workflows passed and the full browser job was at 290 / 410 completed steps. Separate Fitness WIP `9cd674e` adds a locally tested canonical workout-log screen; [comparison and material gaps](design/my-life/current/v1-workout-log-wip-20261203/README.md). It remains unintegrated / unaccepted. [Live progress](LIVE_PROGRESS.md).
 
 At 20:20 UTC on 3 December, four `31273ed` workflows, including the previously failing focused Goals test, passed; full browser CI continues. Fitness WIP `2297173` has a [synthetic reference comparison](design/my-life/current/v1-exercise-library-wip-20261203/README.md) and is not integrated / accepted. [Live progress](LIVE_PROGRESS.md).

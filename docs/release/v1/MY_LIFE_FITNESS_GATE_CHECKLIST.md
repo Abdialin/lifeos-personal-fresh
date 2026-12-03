@@ -49,3 +49,7 @@ Separate WIP `bd18fbf` contains a 36-item reference across six groups, search, l
 ## Dedicated workout log WIP — 3 December, 20:32 UTC
 
 Separate WIP `9cd674e` displays the existing canonical workout form on a compact dedicated screen while preserving its draft and restoring the same nodes on exit. Both-theme synthetic tests passed normal / stale / linked saves, timer preservation, reload, small viewport and existing Fitness / health / history / navigation paths. [Reference comparison](../../design/my-life/current/v1-workout-log-wip-20261203/README.md) records missing name, time, individual exercise rows and New / From plan / Repeat flows. This does not pass a Fitness gate.
+
+## Workout identity WIP — 3 December, 20:44 UTC
+
+Separate WIP `f55552a` adds optional user-entered workout name and local clock time to the existing save / history / guarded edit flow. Linked timers preserve their own timing and reject conflicting manual times. Both-theme synthetic normal / stale / linked / conflict, history / edit / reload, reduced viewport and related health / Fitness tests passed. [Reference comparison](../../design/my-life/current/v1-workout-identity-wip-20261203/README.md). Individually editable exercise rows and New / From plan / Repeat remain incomplete; Fitness is not integrated or accepted.
