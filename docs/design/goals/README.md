@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Goal schedule preference — 3 December 2026
+
+The [comparison](current/v1-goal-schedule-20261203/comparison.png) places the supplied Create Goal reference beside scrolled synthetic 393 × 780 browser captures in [dark](current/v1-goal-schedule-20261203/schedule-dark.png) and [light](current/v1-goal-schedule-20261203/schedule-light.png). None, Daily, Weekly and Custom select an intended schedule independently of the target period; a first local day and an every-N-days interval are explicit. The interface states that this preference creates no calendar events or reminders. The editor remains a taller scrolling sheet with additional counting and history controls, so its visual gate is still Partial. These are local browser captures, not hosted or native Android verification or user acceptance.
+
 ## Compact goal-editor header — 3 December 2026
 
 The [comparison](current/v1-goal-editor-header-20261203/comparison.png) shows the supplied Create Goal reference beside synthetic 393 × 780 browser captures in [dark](current/v1-goal-editor-header-20261203/header-dark.png) and [light](current/v1-goal-editor-header-20261203/header-light.png). The review action shares the editor header instead of occupying a second sticky row, leaving more room for the form. The existing editor remains a scrolling sheet, includes the necessary counting-source field, uses a period selector instead of the reference's recurrence chips, and does not yet reproduce the reference's density. Native Android and user acceptance remain separate; the Create / edit visual gate is still Partial.

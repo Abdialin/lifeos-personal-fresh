@@ -336,6 +336,14 @@ function plot(r,w){
 }
 // The detail screen reuses the overview calculation and guarded edit paths.
 // A missing or ambiguous goal never exposes data or writes to another record.
+function goalScheduleDetails(goal){
+ let state,next;try{state=window.LifeOSPersonalProgress?.goalScheduleState?.(goal);next=window.LifeOSPersonalProgress?.goalScheduleNext?.(goal,Date.now())}catch(_){}
+ if(!state?.ok||state.legacy||!next?.ok)return '<div class="gv-detail-schedule"><strong>Schedule needs review</strong><p>Existing recurrence was preserved. No calendar events or reminders are created.</p></div>';
+ if(!state.schedule)return '<div class="gv-detail-schedule"><strong>No schedule set</strong><p>Schedule preferences do not create calendar events or reminders.</p></div>';
+ const selected=state.schedule,label=selected.mode==='custom'?'Every '+selected.days+' days':selected.mode[0].toUpperCase()+selected.mode.slice(1);
+ let day='';if(next.date){const [year,month,date]=next.date.split('-').map(Number),local=new Date(0);local.setFullYear(year,month-1,date);local.setHours(12,0,0,0);day='<p data-goal-next-date="'+H(next.date)+'">Next intended day · '+H(local.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))+'</p>'}else day='<p>'+(next.inactive?'Goal is inactive.':next.ended?'No intended day before the deadline.':'No upcoming day.')+'</p>';
+ return '<div class="gv-detail-schedule"><strong>'+H(label)+'</strong>'+day+'<p>Schedule preference only; no calendar events or reminders are created.</p></div>';
+}
 function goalDetailScreen(r,w){
  const back='<header class="gv-detail-heading"><button type="button" data-gv-detail-back aria-label="Back to goals">←</button><h2>Goal Details</h2></header><p id="gv-detail-status" role="status" hidden></p>';
  if(!r)return back+'<section class="gv-detail-card" role="status"><h3>Goal unavailable</h3><p>This goal changed or its identity needs review. No records were changed.</p></section>';
@@ -353,7 +361,7 @@ function goalDetailScreen(r,w){
  }else if(goalDetailTab==='activity'){
   content='<section class="gv-detail-card"><h3>Qualifying activity</h3><p>Only saved evidence for this goal and period is shown. Missing records are unknown.</p>'+goalEvidenceDisclosure(r,w,id)+'</section>';
  }else{
-  content='<section class="gv-detail-card gv-detail-settings"><h3>Goal settings</h3><p>Review the saved target, counting rule and goal status.</p>'+metadataNote(g)+lifecycleControls(r,w)+'<button type="button" data-v161-edit="'+H(id)+'" data-gv-goal-revision="'+revision+'">Edit goal and counting rule</button><button type="button" data-ms-open="'+H(id)+'" data-gv-goal-revision="'+revision+'">Manage milestones</button><button type="button" data-gv-detail-history>View goal history</button></section>';
+  content='<section class="gv-detail-card gv-detail-settings"><h3>Goal settings</h3><p>Review the saved target, counting rule and goal status.</p>'+goalScheduleDetails(g)+metadataNote(g)+lifecycleControls(r,w)+'<button type="button" data-v161-edit="'+H(id)+'" data-gv-goal-revision="'+revision+'">Edit goal and counting rule</button><button type="button" data-ms-open="'+H(id)+'" data-gv-goal-revision="'+revision+'">Manage milestones</button><button type="button" data-gv-detail-history>View goal history</button></section>';
  }
  return back+goalHeader+'<nav class="gv-detail-tabs" role="tablist" aria-label="Goal details sections">'+buttons+'</nav><div id="gv-goal-detail-panel" role="tabpanel" aria-labelledby="gv-goal-tab-'+goalDetailTab+'">'+content+'</div>';
 }

@@ -290,6 +290,10 @@ jobs:
       - run: node tests/goals-cancel-actions.cjs
       - run: node tests/goals-editor-milestones.cjs
       - run: node tests/goals-editor-inline-milestones.cjs
+      - run: node tests/goals-schedule-model.cjs
+      - run: node tests/goals-schedule-ui.cjs
+      - run: node tests/goals-schedule-recovery.cjs
+      - run: node tests/goals-schedule-uncertain.cjs
       - run: node tests/goals-inactive-edit.cjs
       - run: node tests/goals-period-ui.cjs
       - run: node tests/goals-period-recovery.cjs
