@@ -21,6 +21,10 @@ jobs:
       - run: node --test test_preferences_v104.test.cjs test_exercise_transfer_v105.test.cjs
       - run: node tests/my-life-exercise-plans-safety.cjs
       - run: node tests/my-life-body-goal-safety.cjs
+      - run: node tests/my-life-health-create-safety.cjs
+      - run: node tests/my-life-nutrition-safety.cjs
+      - run: node tests/my-life-nutrition-drafts.cjs
+      - run: node tests/my-life-demo-seed-safety.cjs
       - run: node tests/my-life-preferences-plan-safety.cjs
       - run: TODAY_BROWSER_OUTPUT=today-verification node tests/today-a-plus-browser.cjs
       - run: node tests/today-a-plus-integration.cjs
