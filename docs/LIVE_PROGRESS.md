@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:18 UTC.
+- **Updated:** 2026-12-03 07:22 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa) adds Goal History filters / local periods and fixes the previous focused-test interaction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** Investigate the hosted secondary-tools failure on the live isolated deployment; then resume the Goals Improve daily-chart batch.
+- **Phase:** Investigate an intermittent hosted startup timeout on the isolated deployment; then resume the Goals Improve daily-chart batch.
+
+## Latest checkpoint — 07:22 UTC, 3 December
+
+- The first hosted optional-tools failure was traced to asynchronous mounting: the tools panel was open before its presets existed; after 1.5 seconds the diagnostic saw the presets and completed both themes, including unchanged server state. The hosted helper now waits for actual visibility rather than checking immediately. Its next run timed out while waiting for app initialization before entering the scenario. A startup diagnostic is running; neither failed attempt is treated as a pass. Render reported no request 4xx / 5xx or app error logs for the interval. [Detailed evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md).
+- The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains live on [`e795433`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e795433909bdd6a6890f170b8a6b8c9c55324e39), from five-workflow-passed `ac27eca`. Create / edit Browser remains Partial and **47/75** development gates pass on respective revisions until a complete unmodified hosted scenario passes. The helper wait change is uncommitted; the separate daily-chart WIP remains on `4759810` with a failing label-layout check.
+- **Exact next action:** collect the startup diagnostic, identify the missing initialization or actual service failure, and rerun the full hosted scenario with API writes blocked and a final unchanged-server-state assertion. Then correct the daily chart label and resume Improve / History. No user intervention, personal data, APK or paid resources are required.
 
 ## Latest checkpoint — 07:18 UTC, 3 December
 
