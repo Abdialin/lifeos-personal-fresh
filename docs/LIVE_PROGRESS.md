@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:15 UTC.
+- **Updated:** 2026-12-03 12:19 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:19 UTC, 3 December
+
+- The changed-evidence notice and preserved habit editor were additionally checked with the current application at **320 × 480** and **393 × 780** browser pixels in both themes. The synthetic test checked readable contrast, at least 12-pixel text and clearance above the browser navigation. [Dark 320](design/my-life/current/v1-habit-draft-refresh-20261203/dark-320x480.png) · [light 320](design/my-life/current/v1-habit-draft-refresh-20261203/light-320x480.png) · [dark 393](design/my-life/current/v1-habit-draft-refresh-20261203/dark-393x780.png) · [light 393](design/my-life/current/v1-habit-draft-refresh-20261203/light-393x780.png). These are a focused safety-state check, not a My Life visual acceptance or native Android claim. The exact synthetic Live + habit port also passed the existing example-evidence and habit-record integrity tests.
+- Current `1757155` runtime, mobile, targeted Insights and focused timeline-reference (including the new habit test) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695721) and the remainder of [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695768) remain running. The earlier `ab4d907` full browser is also running; its focused workflow passed. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions.
+- **Exact next action:** monitor the current workflows and return immediately on failure or completion. After required success, deploy locally rehearsed synthetic port `e2bb980` and run authenticated hosted checks before assessing Live; then integrate the locally tested History WIP. The [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains on `c81198d`; original Preview, production, personal records, signing and APK remain untouched. The alternate sample seed remains held. **User intervention:** none.
 
 ## Latest checkpoint — 12:15 UTC, 3 December
 
