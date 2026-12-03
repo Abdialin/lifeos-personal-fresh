@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 05:47 UTC.
+- **Updated:** 2026-12-03 05:58 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`2a40eda`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2a40eda0c68dc4e6c2c2cca2cd44f5074b815506) adds an explicit goal schedule preference; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goal schedule preference is committed after local regression; fresh CI is running. Continue the remaining Goals Create / edit acceptance criteria and monitor the separate synthetic service.
+- **Phase:** A goal-editor presentation batch is locally tested and preserved as WIP; source review, workflow inclusion and the coherent commit remain. Goal schedule CI is running.
+
+## Latest checkpoint — 05:58 UTC, 3 December
+
+- **Uncommitted Goals Create / edit batch:** optional existing goal tools now open on request instead of appearing under the form, and new milestone name / threshold / remove controls share a compact 44-pixel row at 320 and 393 browser pixels. The existing presets, goal list and Insights shortcut remain available. Both-theme 360 / 393 / 412 synthetic captures and a [direct comparison](design/goals/current/v1-goal-editor-tools-20261203/comparison-after.png) are in the scratch checkout and preserved on the WIP branch below. The form remains a scrolling sheet; no new development gate is claimed.
+- Local secondary-tools / keyboard / saved-draft checks, create-milestone, editor layout, period, edit-safety, inline-milestone and schedule UI regressions passed. The first delete-safety run timed out because the newly collapsed tools were not opened; the test was updated to open them and passed the same assertions. The initial compact-row check caught a two-pixel alignment difference; it passed after correction. These results are local, not hosted or native verification.
+- Scratch and source remain uncommitted on the publishing checkout. They and the captures are preserved on non-deploying [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-editor-20261203) at `db9aa4820793e0c03852c9b1eeacb0edc7cbe196`; this is not a verified application commit. The original workspace and all earlier archives remain intact. The original filesystem is nearly full; continue writing working files to `/dev/shm`.
+- `cec7beb` has four passed workflows and its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47040210062) is still running. `2a40eda` has runtime / mobile / presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965797) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965823) remain running. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `9d48e51`, without these newer changes. **45/75** development gates remain passed on respective revisions; Android and user acceptance remain open.
+- **Exact next action:** add the new focused test to CI, review and document the editor batch, commit and push it without skipping GitHub workflows, and monitor the running checks. Port a coherent newer revision to the separate free synthetic service only after required CI passes and isolation is reconfirmed. No user intervention is required. Preserve production, original Preview, personal records, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 05:47 UTC, 3 December
 
