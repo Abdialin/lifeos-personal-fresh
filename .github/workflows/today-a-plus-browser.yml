@@ -91,6 +91,14 @@ jobs:
       - run: TODAY_PLAN_REPAIR_CAPTURE=1 node tests/today-unplaced-plan-repair.cjs
       - run: TODAY_PAST_ROUTINE_CAPTURE=1 node tests/today-historical-routine-confirmation.cjs
       - run: TODAY_ROUTINE_CHECKPOINT_CAPTURE=1 node tests/today-routine-checkpoint-safety.cjs
+      - run: node tests/insights-live-model.cjs
+      - run: node tests/insights-live-averages.cjs
+      - run: node tests/insights-live-ui.cjs
+      - run: node tests/insights-live-volume.cjs
+      - run: node tests/insights-live-identity.cjs
+      - run: node tests/insights-live-integration.cjs
+      - run: node tests/insights-live-controls.cjs
+      - run: node tests/insights-live-history-link.cjs
       - run: node tests/insights-initial-goals.cjs
       - run: node tests/insights-other-review-model.cjs
       - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
