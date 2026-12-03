@@ -27,6 +27,8 @@ jobs:
       - run: node tests/my-life-body-unsupported-edit.cjs
       - run: node tests/body-measurement-recovery.cjs
       - run: node tests/body-measurement-recovery-identities.cjs
+      - run: node tests/workout-exercises-recovery.cjs
+      - run: node tests/workout-recovery-identities.cjs
       - run: node tests/my-life-nutrition-safety.cjs
       - run: node tests/my-life-nutrition-drafts.cjs
       - run: node tests/my-life-demo-seed-safety.cjs

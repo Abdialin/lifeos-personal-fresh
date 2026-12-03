@@ -1,5 +1,11 @@
 # Development status
 
+At 22:39 UTC on 3 December, Fitness integration [`9a60514`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9a60514d662f25844b20893a68556ad0b7ae143f) passed focused local tests and has [both-theme reference comparisons](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-integration-20261203/docs/design/my-life/current/v1-fitness-integrated-20261203/README.md); cross-section verification remains in progress. Safety port `f536968` passed isolation / loopback rehearsal and awaits `bb92754` CI before synthetic deployment. No Fitness gate is yet claimed on the verification branch. [Live progress](LIVE_PROGRESS.md).
+
+At 22:31 UTC on 3 December, [`bb92754`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bb927540b76ed49b27dac5e82c4c6e9bc808a9b2) corrected the reproduced workout recovery risk and passed focused synthetic tests. Hub Functional passes locally and Browser is Partial pending current CI / hosted checks; **62/75 development gates** pass on assessed revisions. [Live progress and exact next action](LIVE_PROGRESS.md).
+
+At 22:30 UTC on 3 December, synthetic recovery testing reproduced a numeric / missing workout identifier duplication risk on `c0e17ff`. A shared safeguard is under local verification and is not yet committed; Hub Functional / Browser are Partial and **61/75 development gates** pass on assessed revisions. The live synthetic service is disposable and must not be used for personal data. [Live progress and exact next action](LIVE_PROGRESS.md).
+
 At 22:08 UTC on 3 December, `c0e17ff` corrected the reproduced body editor and divergent recovery risks; local / isolated authenticated tests passed and current CI is running. Hub Functional passes locally, Browser remains Partial; **62/75 development gates** pass on assessed revisions. The live synthetic service still has the earlier behavior until deployment is verified. [Live progress](LIVE_PROGRESS.md).
 
 At 21:56 UTC on 3 December, a synthetic regression reproduced the existing body editor replacing an unsupported historical numeric value with `null` during an unrelated edit. Hub Functional / Browser are Partial again and **61/75 development gates** pass. The correction is in progress; no personal data was accessed. [Live progress](LIVE_PROGRESS.md).

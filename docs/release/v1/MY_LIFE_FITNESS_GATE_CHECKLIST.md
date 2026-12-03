@@ -1,5 +1,9 @@
 # My Life Fitness and body measurements — working acceptance checklist
 
+## Integration candidate — 3 December, 22:39 UTC
+
+Separate branch [`9a60514`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9a60514d662f25844b20893a68556ad0b7ae143f) combines the Fitness work with the shared body / workout recovery safeguards. [Fresh direct reference comparison and both-theme synthetic captures](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-integration-20261203/docs/design/my-life/current/v1-fitness-integrated-20261203/README.md) document material differences, including plan tabs, repeated library icons and scrolling to Save. Fourteen model cases, 28 focused model / browser scripts, the updated recovery checks and 246 linked assets passed locally; cross-section testing is running. This branch has not been integrated into the verification branch, CI-verified or hosted; no development, native or user gate is claimed yet.
+
 This subsection remains **Partial**. Its next coherent batch must satisfy the supplied [Fitness reference](../../design/release-v1/06_My_Life/Fitness_nutrition.png) and [functional specification](Prior_remaining_sections_spec.md), without inventing measurements, workout details, targets or health claims. The supplied board includes illustrative figures and exercise / plan screens; those are design targets, not real user records or proof that a library exists.
 
 ## Baseline and measurable gaps — 3 December, 16:44 UTC
