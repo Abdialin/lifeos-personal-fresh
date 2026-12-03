@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:12 UTC.
+- **Updated:** 2026-12-03 02:14 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
-- **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
+- **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0c39cd9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0c39cd932ac61290ade6e0219d7b8041992b925c) connects existing-goal milestone management and corrects a Plan reference check; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Existing-goal milestone integration and the Plan reference-check correction are committed; CI is running. Workspace capacity is being assessed before further changes.
+- **Phase:** Existing-goal milestone integration and the Plan reference-check correction are committed; CI is running. Continue in the verified temporary scratch checkout while preserving the original workspace.
+
+## Latest checkpoint — 02:14 UTC, 3 December
+
+- The original checkout and the remote isolated branch both pointed to `222501f1d8be1b42c1f784164fb9760d0d6b63d6` before a shared-object scratch clone was made in `/dev/shm/lifeos-v1-scratch-20261203`. The clean scratch checkout has the same committed application and checkpoint. Git operates there; `test_cross_section_integrity_v206.cjs`, `goals-editor-milestones.cjs` and `plan-shared-reference-safety.cjs` passed using a memory-backed test temporary directory. The original checkout, its untracked files, archives and screenshots remain untouched.
+- The scratch filesystem is temporary and depends on the original repository's shared Git objects. Commit and push meaningful work, preserve any WIP archive in `/workspace` where capacity permits, and do not assume `/dev/shm` survives a session or machine restart. Approximately 4.3 GiB is available in scratch; the original filesystem has approximately 8 MiB free. No user data or backups were deleted.
+- Application `0c39cd9` has [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633291), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633316) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633289) passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633475) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304) remain running. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on disposable `ccf64fe`.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions). Create / edit remains Partial. Native Android and user acceptance remain separate; the approved reversible day-review marker preserves activities and running timers. No user intervention is currently required.
+- **Exact next action:** continue a coherent Goals Create / edit batch in scratch, keeping code and tests committed and pushed. Return to Overview when its full CI completes; port a CI-passed revision to a temporary synthetic checkout and deploy only after isolation checks. If scratch is lost, resume from the latest pushed `codex/preview-storage-safety-20261127` checkpoint while preserving the original workspace.
 
 ## Latest checkpoint — 02:12 UTC, 3 December
 
