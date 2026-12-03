@@ -10,6 +10,7 @@ assert.deepEqual(result.actions.map(x=>x.kind),['plan','plan','goal']);assert.ma
 const broken=actions({...workspace,schedule:[...workspace.schedule,{...workspace.schedule[1]}]});assert(!broken.actions.some(x=>x.kind==='plan'));assert(broken.unavailable.some(x=>/Plan evidence/.test(x)),'Duplicate plans suppress plan actions');
 const badStatus=actions({...workspace,schedule:[{...workspace.schedule[0],status:'unknown'}]});assert(!badStatus.actions.some(x=>x.kind==='plan'));
 const badTime=actions({...workspace,schedule:[{...workspace.schedule[0],startAt:'unknown'}]});assert(!badTime.actions.some(x=>x.kind==='plan'));
+const small=actions({...workspace,schedule:[],goals:[{...goal,target:0.00002,value:0.00001}]});assert.match(small.actions[0].detail,/≈0\.00001 \/ ≈0\.00002/,'Small nonzero values remain distinct and fractional displays are marked approximate');
 const badGoals=actions({...workspace,goals:[goal,{...goal}]});assert(!badGoals.actions.some(x=>x.kind==='goal'));assert(badGoals.unavailable.some(x=>/Goal evidence/.test(x)));
 const noEngine=review.crossSectionActions(workspace,{now,engine:analytics,cross:null});assert.deepEqual(noEngine.actions,[]);assert.equal(noEngine.unavailable.length,2);
 const noUnverified=actions({...workspace,schedule:[plan('past',now-hour,now-1,{status:'completed'})],goals:[]});assert.deepEqual(noUnverified.actions,[],'Confirmed plans and no goals do not create invented recommendations');

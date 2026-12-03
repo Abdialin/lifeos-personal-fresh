@@ -23,7 +23,7 @@ function crossSectionActions(workspace,{now=Date.now(),engine=root.LifeOSUnified
   if(!result?.available||!Array.isArray(result.rows))throw Error('Goal evidence needs review');
   for(const row of result.rows)if(!row||typeof row.title!=='string'||typeof row.unit!=='string'||typeof row.period!=='string'||!Number.isFinite(row.target)||row.target<=0||!Number.isFinite(row.actual)||row.actual<0||!Number.isFinite(row.ratio)||row.ratio<0)throw Error('Goal evidence needs review');
   const goal=result.rows.filter(row=>row.actual<row.target).sort((a,b)=>a.ratio-b.ratio)[0];
-  if(goal){const number=n=>String(Math.round(n*10)/10);actions.push({kind:'goal',title:'Review goal progress: '+goal.title,detail:number(goal.actual)+' / '+number(goal.target)+' '+goal.unit+' per '+goal.period+'.',basis:'Progress uses the goal’s existing measurement and period.',suggestion:'Open Goals to review the recorded evidence and target.'})}
+  if(goal){const number=n=>Number.isInteger(n)?n.toLocaleString():'≈'+n.toLocaleString(undefined,{maximumSignificantDigits:4});actions.push({kind:'goal',title:'Review goal progress: '+goal.title,detail:number(goal.actual)+' / '+number(goal.target)+' '+goal.unit+' per '+goal.period+'.',basis:'Progress uses the goal’s existing measurement and period.',suggestion:'Open Goals to review the recorded evidence and target.'})}
  }catch(_){unavailable.push('Goal evidence is unavailable or needs review.');}
  return {actions,unavailable};
 }
