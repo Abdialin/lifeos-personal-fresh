@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 20:47 UTC.
+- **Updated:** 2026-12-03 21:03 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** all five application workflows passed; the matching isolated synthetic deployment is building.
+- **Phase:** the verified application is live on the isolated synthetic service; authenticated hosted safety checks continue.
+
+## Latest checkpoint — 21:03 UTC, 3 December
+
+- The authorized free synthetic service is **live** on [`cdd3dec`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cdd3decb8f223c928e5b279ee590f06b2a863371), deployment `dep-dc8taklg1s2s73fnas70`, porting verified application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b). All five required application workflows passed; links are in the preceding checkpoint. Hosted Hub / routine, health / category handoff, exercise-plan preservation and weight-goal protection checks passed in both themes with unchanged synthetic server state. Three further authenticated safety checks are running. Hub Browser remains Partial until they finish; 62/75 development gates pass on assessed revisions.
+- A separate **uncommitted** Fitness WIP extends the canonical workout form with compact self-reported exercise rows, saved in the same guarded workout checkpoint. Initial local model and browser checks passed normal, stale, invalid and reload cases; an expanded edit test exposed a test locator problem and is being corrected and rerun. It is not integrated, deployed or accepted; From plan / Repeat and consolidated regressions remain open. Existing WIP `f55552a` is pushed and recoverable. No personal records, production, signing or APK changes.
+- **Exact next action:** collect the three remaining hosted tests, correct any failure, then assess the Hub Browser gate and update the acceptance matrix. In parallel, finish and preserve the separate Fitness exercise-row batch, including successful edit / unknown-field preservation tests, before implementing draft-only plan / repeat handoff. User intervention: none.
 
 ## Latest checkpoint — 20:47 UTC, 3 December
 
