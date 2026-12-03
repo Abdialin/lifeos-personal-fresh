@@ -66,7 +66,7 @@ function bodyModel(workspace,now=Date.now()){
   if(same.length>1&&!same.every(row=>row.value===same[0].value)&&(!same.every(row=>row.createdAt!==null)||new Set(same.map(row=>row.createdAt)).size!==same.length)){fields[key]={kind:'review'};continue}
   same.sort((a,b)=>(b.createdAt??0)-(a.createdAt??0));fields[key]={kind:'record',value:same[0].value,date};
  }
- return {available:true,count:rows.length,fields};
+ return {available:true,count:rows.length,fields,records:rows};
 }
 const tiles=[['overview','Overview','overview'],['routines','Routines','calendar'],['fitness','Fitness','fitness'],['nutrition','Nutrition','nutrition'],['habits','Habits','habit'],['areas','Life Areas','layers'],['friends','Friends & challenges','friends'],['settings','Settings','settings']];
 function glyph(name){const paths={overview:'<path d="M4 20v-6h3v6M10 20V9h3v11M16 20V4h3v16"/>',calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4 2 2 4-4"/>',fitness:'<path d="M4 9v6M7 7v10m0-5h10m0-5v10m3-8v6"/>',nutrition:'<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 7 0 9v9m0-18v9"/>',habit:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 3h4m5 2 2 2"/>',layers:'<path d="m12 3-9 5 9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M15 14a5 5 0 0 1 6 5v1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>'};return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.overview)+'</svg>'}

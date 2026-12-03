@@ -98,8 +98,16 @@ function renderGoalConnection(goal,rows){
 }
 function renderBody(rows,goal){
  const root=$('loBodyProgress');if(!root)return;
- const ordered=rows.filter(x=>localDate(x.date)).slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
- renderGoalConnection(goal,ordered);
+ // The existing history remains available for inspection. Trends and progress
+ // must not turn examples, future entries or ambiguous records into evidence.
+ let evidence=null;try{if(!window.lifeosRecoveryBlocked&&!window.lifeosTrackingCheckpointUnverified)evidence=window.LifeOSMyLifeHubV1?.bodyModel?.({bodyMetrics:rows})}catch(_){}
+ if(!evidence?.available||Object.values(evidence.fields||{}).some(item=>item.kind==='review')){
+  renderGoalConnection(null,[]);root.innerHTML='<div class="lo10-body-header"><h3>Body measurements &amp; progress</h3></div><p class="lo10-muted">Measurements need review before a trend can be shown. Saved entries remain unchanged in measurement history.</p>';return;
+ }
+ const ordered=evidence.records.slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
+ const validDate=value=>typeof window.LifeOSPersonalActivities?.validDate==='function'&&window.LifeOSPersonalActivities.validDate(value);
+ const goalValid=goal==null||typeof goal==='object'&&!Array.isArray(goal)&&validDate(goal.startDate)&&validDate(goal.targetDate)&&goal.targetDate>goal.startDate&&number(goal.startWeightKg)!==null&&number(goal.targetWeightKg)!==null&&number(goal.startWeightKg)>0&&number(goal.targetWeightKg)>0&&number(goal.startWeightKg)!==number(goal.targetWeightKg);
+ renderGoalConnection(goalValid?goal:null,ordered);
  const months=[...new Set(ordered.map(x=>x.date.slice(0,7)))].sort().reverse();
  if(!selectedMonth||!months.includes(selectedMonth))selectedMonth=months[0]||new Date().toLocaleDateString('sv-SE').slice(0,7);
  const monthly=ordered.filter(x=>x.date.startsWith(selectedMonth));
@@ -107,7 +115,7 @@ function renderBody(rows,goal){
  const rowsHTML=monthly.slice().reverse().map(x=>'<tr><td>'+esc(human(x.date))+'</td><td>'+esc(format(number(x.weightKg)))+'</td><td>'+esc(format(number(x.bodyFatPct)))+'</td><td>'+esc(format(number(x.waistCm)))+'</td></tr>').join('');
  const weighted=ordered.filter(x=>number(x.weightKg)!==null),latest=weighted.at(-1);
  root.innerHTML='<div class="lo10-body-header"><div><h3>Body measurements & progress</h3><p class="lo10-muted">'+ordered.length+' recorded measurements · optional and private</p></div><span class="lo10-body-last">'+(latest?'Latest: '+esc(format(number(latest.weightKg),' kg')):'No weight recorded')+'</span></div>'+
- goalBox(goal,ordered)+
+ (goalValid?goalBox(goal,ordered):'<div class="lo10-goal-empty">Weight goal needs review. The saved goal remains unchanged.</div>')+
  '<label class="sub" for="loBodyMonth">View month</label><select id="loBodyMonth" class="field">'+options+'</select>'+
  '<div class="lo10-chart-wrap"><h4>Weight trend · '+esc(selectedMonth)+'</h4>'+svgTrend(monthly)+'</div>'+
  '<details class="lo189-body-records"><summary>View measurement table · '+monthly.length+' records</summary><div class="lo10-table-wrap"><table class="lo10-table"><caption>All '+monthly.length+' measurements in selected month</caption><thead><tr><th>Date</th><th>Weight (kg)</th><th>Body fat (%)</th><th>Waist (cm)</th></tr></thead><tbody>'+(rowsHTML||'<tr><td colspan="4">No measurements for this month.</td></tr>')+'</tbody></table></div></details>';
