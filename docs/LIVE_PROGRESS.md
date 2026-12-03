@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 11:09 UTC.
+- **Updated:** 2026-12-03 11:19 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live visual and functional gates pass locally. The CI navigation-test correction passed locally; fresh GitHub workflows and hosted deployment remain pending.
+
+## Latest checkpoint — 11:19 UTC, 3 December
+
+- Test-only [`bcaf305`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bcaf305bf26ff9108e40cf53dcd4a62d9ad95d86) is pushed after all eight corrected cross-section tests passed locally. Its [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47093172917) has passed the previously failing timeline-reference job, and its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47093172922) has passed the previously failing Today identity test and the separate Insights job; both workflows remain in progress. Runtime and mobile passed. The unchanged application `dce1c46` presentation workflow passed. **53/75** development gates pass on their respective revisions; Insights Live Browser remains Partial.
+- While waiting, the separate [History WIP `27363c1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/27363c1) gained local weekly / monthly / custom screens and day details. Its raw accounting, daylight-saving boundaries, stale identity, long-range paging, both-theme mobile UI, reload and preservation tests passed locally. The first deferred-module timeout, locale-dependent test assertion, light-mode arrow contrast and misleading empty chart scale were corrected and documented. [History comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-history-wip-20261203/docs/design/insights/current/v1-history-wip-20261203/history-comparison.png) · [day comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-history-wip-20261203/docs/design/insights/current/v1-history-wip-20261203/day-comparison.png). No History gate, hosted or Android claim is made.
+- The synthetic port `925e5a4` remains rehearsed but undeployed; the live [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is still on `c81198d`. **Exact next action:** monitor `bcaf305` workflows and return immediately on failure or completion; after both required workflows pass, deploy the unchanged rehearsed port and run the hosted Insights verifier. While waiting, complete the coherent History WIP regression / real-server rehearsal without merging it. **User intervention:** none. No production or personal-data write, paid resource, signing change or APK.
 
 ## Latest checkpoint — 11:09 UTC, 3 December
 
