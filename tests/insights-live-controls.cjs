@@ -1,0 +1,14 @@
+'use strict';
+// The compact menu reaches existing settings and reports without changing records.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const serve=route=>{const request=route.request(),url=new URL(request.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&request.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'isolated synthetic fixture'})};
+(async()=>{const browser=await chromium.launch({headless:true});try{for(const theme of ['dark','light']){
+ const context=await browser.newContext({viewport:{width:320,height:480},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.route('**/*',serve);await page.addInitScript(()=>{const end=Date.now()-60000,start=end-1800000;localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[{id:'synthetic',name:'Study',status:'finished',startAt:start,endAt:end,segments:[{start,end}]}],events:[],schedule:[],todos:[],goals:[]}))});
+  await page.goto(origin);await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.getElementById('lo14SettingsButton')&&document.getElementById('lo184-insights-digest'));const before=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+  await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.waitForTimeout(2600);const app=page.locator('#ilv1-app');if(theme==='light')await app.locator('[data-ilv-theme]').click();const menu=app.locator('.ilv-header-actions details');await menu.locator('summary').click();await app.locator('[data-ilv-settings]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='settings');assert.equal(await menu.evaluate(node=>node.open),false);await page.locator('#lo14SettingsHub').waitFor({state:'visible'});
+  await page.locator('#lifeosNavigation [data-view="analytics"]').click();await menu.locator('summary').click();await app.locator('[data-ilv-reports]').click();await page.locator('#lo184-insights-digest').waitFor({state:'visible'});await page.locator('#v4Insights').waitFor({state:'visible'});assert.equal(await menu.evaluate(node=>node.open),false);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before);assert.deepEqual(errors,[]);
+ }finally{await context.close()}
+ }console.log('PASS: Insights secondary settings and reports open in both themes without changing records');}finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1});

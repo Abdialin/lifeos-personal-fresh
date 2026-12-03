@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 10:45 UTC.
+- **Updated:** 2026-12-03 10:53 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
-- **Current section / subsection:** Insights · Live and activity details, on the separate WIP branch. Goals Improve / History now passes its three development gates on the selected revision.
-- **Phase:** Goals CI and hosted verification passed. Resume the isolated Insights Live implementation and verification batch; do not merge or deploy it until its outstanding criteria are met.
+- **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
+- **Phase:** Insights Live visual and functional gates pass locally; current GitHub workflows and a later hosted synthetic check are pending. Dedicated Insights History / Review remain open.
+
+## Latest checkpoint — 10:53 UTC, 3 December
+
+- The coherent Insights Live / activity details batch from [WIP `38307ae`](https://github.com/Abdialin/lifeos-personal-fresh/commit/38307ae) is integrated on the isolated verification branch. Local reference comparison and functional gates pass; Browser remains Partial until current CI and hosted synthetic checks complete. **53/75** development gates pass on their respective locally assessed / verified revisions. [Checklist](release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md) · [visual evidence](design/insights/README.md). Dedicated Insights History / Review, native Android and user acceptance remain open.
+- Both-theme synthetic model / UI, high-volume, identity, settings, filtered History, existing Insights reports, Today / Track timer and six-section regressions passed locally. The first authenticated disposable-server rehearsal failed because the backend's static allowlist omitted the two new assets; the static-route regression reproduced it. The allowlist correction, 238-linked-asset / 239-reference checks and a fresh real-server rehearsal passed, with non-GET API writes blocked and synthetic browser / server records unchanged. The new Insights CI job includes the static-route and eight focused tests.
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `c81198d` and does not yet contain this Insights batch. **Exact next action:** push the integrated application commit without skipping CI, monitor all current workflows, and if they pass port only this batch to the synthetic service and run the rehearsed hosted verifier. During the long CI wait, work only on the next coherent Insights History subsection in a separate WIP branch and return immediately on results. **User intervention:** none. No production data, paid resources, signing or APK changes.
 
 ## Latest checkpoint — 10:45 UTC, 3 December
 
