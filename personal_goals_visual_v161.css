@@ -601,3 +601,26 @@ html[data-lifeos-theme="light"] #gv161-app #gv161-improve :is(.gv-improve-insigh
 html[data-lifeos-theme="light"] #gv161-app .gv-improve-summary{background:#f5faf8;border-color:#a7c8c0;color:#173246}
 @media(max-width:650px){#gv161-app .gv-improve-summary{padding:9px 10px;gap:9px}}
 @media(max-width:350px){#gv161-app .gv-improve-summary{grid-template-columns:72px minmax(0,1fr);gap:7px;padding:9px}}
+
+/* History status filters and recorded local periods. */
+#gv161-app #gv161-history :is(.gv-history-summary,.gv-history-periods){margin:9px 0;padding:10px;border:1px solid #315365;border-radius:14px;background:#0b2033;color:#eaf8ff}
+#gv161-app #gv161-history :is(.gv-history-summary h3,.gv-history-periods h3){font-size:15px;margin:0 0 8px}
+#gv161-app #gv161-history .gv-history-summary>p,#gv161-app #gv161-history .gv-history-note{font-size:12px;line-height:1.4;color:#b8cfda}
+#gv161-app #gv161-history .gv-history-summary>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#gv161-app #gv161-history .gv-history-summary [data-gv-history-count]{padding:7px 4px;border:1px solid #315365;border-radius:9px;background:#122b40;text-align:center;min-width:0}
+#gv161-app #gv161-history .gv-history-summary :is(b,span){display:block}#gv161-app #gv161-history .gv-history-summary b{font-size:16px}#gv161-app #gv161-history .gv-history-summary span{font-size:11px;overflow-wrap:anywhere;color:#c1d6df}
+#gv161-app #gv161-history .gv-history-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+#gv161-app #gv161-history .gv-history-filters button{min-height:44px;padding:7px 3px;border:1px solid #3e6978;border-radius:10px;background:#0b2033;color:#d9edf1;font-size:12px;font-weight:750}
+#gv161-app #gv161-history .gv-history-filters button[aria-pressed="true"]{background:#075c4d;border-color:#5bd0ac;color:#fff}
+#gv161-app #gv161-history .gv-history-month{margin:5px 0;border:1px solid #355b6d;border-radius:10px;overflow:hidden}
+#gv161-app #gv161-history .gv-history-month summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:750}
+#gv161-app #gv161-history .gv-history-month summary small{color:#b8cfda;font-size:11px}
+#gv161-app #gv161-history .gv-history-period{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-top:1px solid #29485b;font-size:12px;line-height:1.35}
+#gv161-app #gv161-history .gv-history-period strong{text-align:right;overflow-wrap:anywhere}
+#gv161-app #gv161-history :is(button,summary):focus-visible{outline:3px solid #76f2c5;outline-offset:2px}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-summary,.gv-history-periods){background:#f5faf8;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-summary [data-gv-history-count]{background:#fff;border-color:#bed2de}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-summary span,.gv-history-summary>p,.gv-history-note,.gv-history-month summary small){color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-filters button{background:#fff;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-filters button[aria-pressed="true"]{background:#075c4d;border-color:#075c4d;color:#fff}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-month,.gv-history-period){border-color:#bdd3ce}
