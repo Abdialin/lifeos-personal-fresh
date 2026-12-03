@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:20 UTC.
+- **Updated:** 2026-12-03 19:32 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`79b29b6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/79b29b6bca2bc9650bbe3d90aa14078e04e6f4a0) integrates the locally verified health / Nutrition safety batch. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** a separate exercise-progress data-loss defect was reproduced; deployment is held while its editor and recovery evidence are protected.
+- **Phase:** the exercise-progress / transfer safeguards are preserved in WIP and undergoing integration, recovery and authenticated synthetic rehearsal.
+
+## Latest checkpoint — 19:32 UTC, 3 December
+
+- Separate WIP [`2daf141`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2daf1419441e8ebd024e872002449fc298c10a5e) protects exercise-progress editing and reviewed transfer from unsupported, duplicate, stale and uncertain records, preserves unknown fields and adds exact raw exercise-detail bytes to recovery exports. The new browser tests, 15 transfer / preference unit tests, existing plan safety and reviewed-recovery tests passed locally; automatic restoration of raw exercise bytes is not implemented.
+- Only these safety assets, the recovery-field change, tests and workflow registrations are **uncommitted** in the verification checkout; the matching synthetic port and new hosted test script are also uncommitted. Their integrated authenticated-server checks are running. The separate Fitness visual WIP remains unpublished to the live service and incomplete.
+- The earlier `79b29b6` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183286023), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285879) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285955) workflows passed; its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285936) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285939) continue. These do not include the exercise-progress correction. Hub Functional / Browser remain Partial and **61/75** gates pass pending the current integration checks.
+- **Exact next action:** collect integrated authenticated-server / synthetic rehearsal results, review and commit the safety-only changes to the verification and synthetic WIP branches, run fresh application CI, and deploy the rehearsed port only after all required checks pass. User intervention: none. No production, original Preview, personal records, signing or APK changes.
 
 ## Latest checkpoint — 19:20 UTC, 3 December
 

@@ -1,5 +1,7 @@
 # Development status
 
+At 19:32 UTC on 3 December, exercise-progress and transfer safeguards were preserved in WIP `2daf141` and passed focused browser / unit / recovery checks; integration and authenticated synthetic rehearsal are running. The verification and synthetic-port changes are uncommitted, Hub Functional / Browser remain Partial and deployment remains held. [Live progress](LIVE_PROGRESS.md).
+
 At 19:20 UTC on 3 December, a synthetic reproduction showed the exposed exercise-progress editor overwriting an unsupported historical exercise detail. Deployment is held pending correction and verification; Hub Functional / Browser are Partial and **61/75** development gates pass on their assessed revisions. See [live progress](LIVE_PROGRESS.md).
 
 At 19:18 UTC on 3 December, application `79b29b6` integrated and locally verified the health / Nutrition safety batch; Hub Visual / Functional pass locally, Browser remains Partial pending fresh CI and hosted synthetic checks. **62/75** development gates pass on assessed revisions. The isolated port `43af834` passed authenticated loopback rehearsal but has not been deployed. See [live progress](LIVE_PROGRESS.md) for workflow links and the exact next action.
