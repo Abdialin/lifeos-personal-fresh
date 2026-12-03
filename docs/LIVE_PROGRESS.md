@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 09:21 UTC.
+- **Updated:** 2026-12-03 09:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History and preserves daily detail; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
 - **Phase:** Monitor Goals CI and prepare the isolated synthetic port. Read-only Insights discovery uses workflow waiting time; return to Goals as soon as results are available.
+
+## Latest checkpoint — 09:27 UTC, 3 December
+
+- A review of the full browser suite found that `goals-target-validity.cjs` still expected a target bar for an unrecorded prior period and referenced the removed History heading. It initially failed locally; the revised test separately verifies each unknown period and each invalid recorded target, and measures the actual new heading / caption / limitation contrast against the card background. The full target-validity test now passes locally without removing its existing safety checks. Test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) is pushed; earlier full CI runs have the stale test and should not be assumed to pass. The application files are unchanged from `0bd19d5`, so the rehearsed [synthetic port](https://github.com/Abdialin/lifeos-personal-fresh/commit/dacd4e1c0118ca9c4ba658c2b9dd58e6e4323ae0) remains applicable.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617983), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617786), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075618075) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47075617767) workflows are running; check presentation as it appears. `0bd19d5` runtime / mobile / presentation passed, with full / focused still running. **50/75** development gates pass on respective revisions; Goals Browser remains Partial until the corrected current CI and hosted scenario pass.
+- An authenticated disposable-server run captured current both-theme Insights baselines while waiting; the server fixture contains only synthetic records. This is read-only discovery, not an Insights implementation or gate. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is still on hosted-verified `e795433`. **User intervention required:** no. **Exact next action:** monitor `6c9c8af` workflows and earlier failures; after required current checks pass, publish the rehearsed isolated synthetic port and perform the hosted Goals scenario before proceeding to Insights.
 
 ## Latest checkpoint — 09:21 UTC, 3 December
 
