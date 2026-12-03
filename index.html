@@ -3106,6 +3106,15 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
     const source=inspect(left),current=inspect(right);if(source.unknown&&right.length||current.unknown&&left.length)throw Error('Body measurement identifiers need review. Keep both backups.');
     for(const [id,row] of source.ids){const other=current.ids.get(id);if(!other)continue;if(typeof row.id!=='string'||typeof other.id!=='string')throw Error('Body measurement identifiers need review. Keep both backups.');if(!sameSnapshot(row,other))throw Error('Body measurement records differ between backups. Keep both backups for recovery review.')}
    }
+   if(k==='workouts'){
+    // Local records normally win a shared ID. Do not silently discard the
+    // user-entered workout details from a divergent recovery copy.
+    // The general merge only matches string IDs. Numeric or missing IDs in
+    // both copies would otherwise be appended as separate workouts.
+    const inspect=rows=>{const ids=new Map();let unknown=false;for(const row of rows){const id=row?.id,valid=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;if(!valid){unknown=true;continue}const key=String(id);if(ids.has(key))throw Error('Workout details have duplicate identifiers. Keep both backups for recovery review.');ids.set(key,row)}return {ids,unknown}};
+    const source=inspect(left),current=inspect(right);if(source.unknown&&right.length||current.unknown&&left.length)throw Error('Workout identifiers need review. Keep both backups.');
+    for(const [id,row] of source.ids){const other=current.ids.get(id);if(!other)continue;if(typeof row.id!=='string'||typeof other.id!=='string')throw Error('Workout identifiers need review. Keep both backups.');for(const key of Object.keys(row))if(!Object.prototype.hasOwnProperty.call(other,key)||!sameSnapshot(row[key],other[key]))throw Error('Workout details differ between backups. Keep both backups for recovery review.')}
+   }
    if(k==='todos'){
     // A current record normally wins over a backup record with the same ID.
     // Do not let that rule silently discard an explicit status-review audit.
