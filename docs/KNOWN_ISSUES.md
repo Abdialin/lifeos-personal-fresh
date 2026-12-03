@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## Habit editor draft during changed-evidence refresh — open
+## Habit editor draft during changed-evidence refresh — locally corrected
 
-A local synthetic reproduction showed that when matching habit evidence changes and a foreground / visibility refresh runs, the habit review closes and an unsaved habit-form draft is discarded. The stored source record remained unchanged. A WIP correction passes its new local regression but is not yet integrated, CI-verified or deployed. This is not proven to be the cause of the earlier intermittent CI failure. Avoid relying on an unfinished habit draft across background / foreground transitions until the fix is verified.
+A local synthetic reproduction showed that when matching habit evidence changes and a foreground / visibility refresh runs, the habit review closes and an unsaved habit-form draft is discarded. The stored source record remained unchanged. A correction retains the connected editor and focus, refreshes and labels changed evidence, rejects stale or ambiguous habit edits, and preserves unknown definition fields. It passes the new both-theme synthetic regression and affected local habit / Today / My Life / six-section checks; GitHub and hosted verification are pending. Its definition check is not an atomic lock against uncooperative tabs. This is not proven to be the cause of the earlier intermittent CI failure. Avoid relying on an unfinished habit draft across background / foreground transitions in the currently deployed synthetic service until the fix is verified there.
 
 ## Older Insights panel startup — corrected in the synthetic Preview
 
