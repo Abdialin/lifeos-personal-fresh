@@ -1,0 +1,34 @@
+/* Read-only Nutrition evidence. Saved records and user choices remain authoritative. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSNutritionEvidenceV1=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const dayKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+const validDay=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(new Date(value+'T12:00:00Z').getTime())&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
+const example=row=>!!(row?.seedBatch||row?.assumed||row?.isExample||row?.developmentExample)||row?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(row?.source);
+function number(value){if(value===null||value===undefined||value==='')return null;if(typeof value!=='number'&&(typeof value!=='string'||!value.trim()))return NaN;const result=Number(value);return Number.isFinite(result)&&result>=0?result:NaN}
+function records(rows,today){
+ if(!Array.isArray(rows))return {available:false};const ids=new Set(),result=[];
+ for(const row of rows){
+  if(!row||typeof row!=='object'||Array.isArray(row))return {available:false};const id=row.id,usable=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
+  if(usable){const key=String(id);if(ids.has(key))return {available:false};ids.add(key)}else if(!example(row))return {available:false};
+  if(example(row))continue;if(!validDay(row.date))return {available:false};if(row.date===today)result.push(row);
+ }
+ return {available:true,rows:result};
+}
+function metric(rows,key,positive=false){
+ let total=0,known=0;for(const row of rows){const value=number(row[key]);if(Number.isNaN(value)||positive&&value!==null&&value<=0)return {kind:'review',known,count:rows.length};if(value===null)continue;total+=value;if(!Number.isFinite(total))return {kind:'review',known,count:rows.length};known++}
+ return known?{kind:known===rows.length?'recorded':'partial',value:total,known,count:rows.length}:{kind:'unknown',known:0,count:rows.length};
+}
+function target(settings,key){
+ const value=number(settings[key]);if(Number.isNaN(value))return {kind:'review'};if(value===null||value===0)return {kind:'none'};return {kind:settings.exampleComparisonPreset?'example':'recorded',value};
+}
+function overview(workspace,now=Date.now()){
+ if(!workspace||typeof workspace!=='object'||!Number.isFinite(now))return {available:false};const date=new Date(now);if(!Number.isFinite(date.getTime()))return {available:false};
+ const today=dayKey(date),meals=records(workspace.meals,today),water=records(workspace.waterIntake,today),settings=workspace.nutritionSettings===undefined?{}:workspace.nutritionSettings;
+ if(!meals.available||!water.available||!settings||typeof settings!=='object'||Array.isArray(settings))return {available:false};
+ const metrics={};for(const [name,key] of [['calories','calories'],['protein','proteinGrams'],['carbs','carbsGrams'],['fat','fatGrams']])metrics[name]=metric(meals.rows,key);
+ const hydration=metric(water.rows,'ml',true);
+ const targets={};for(const key of ['calories','protein','carbs','fat','meals','waterMl'])targets[key]=target(settings,key);
+ return {available:true,date:today,meals:meals.rows.slice(),water:water.rows.slice(),metrics,hydration,targets};
+}
+return Object.freeze({overview});
+});
