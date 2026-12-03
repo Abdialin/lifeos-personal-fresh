@@ -2,7 +2,7 @@
 
 ## Older Insights panel startup — corrected in the synthetic Preview
 
-The earlier synthetic Preview `a46fa0a` could render its older `lo94` review before goal data was ready and leave its goal cards empty until a later refresh. Application `0d60c36` passed all five GitHub workflows; its isolated synthetic port `0371a66` is live. Unmodified authenticated hosted tests passed in both themes with the panel showing the real future-goal state and subsequent recorded progress. Synthetic server records remained unchanged; this does not establish behavior for every network timing, personal account or native Android device. The earlier hosted failures are retained in [testing](TESTING.md).
+The earlier synthetic Preview `a46fa0a` could render its older `lo94` review before goal data was ready and leave its goal cards empty until a later refresh. Application `0d60c36` passed all five GitHub workflows; its isolated synthetic port `0371a66` and the later live `9d48e51` passed unmodified authenticated hosted tests in both themes with the panel showing the real future-goal state and subsequent recorded progress. Synthetic server records remained unchanged; this does not establish behavior for every network timing, personal account or native Android device. The earlier hosted failures are retained in [testing](TESTING.md).
 
 ## Sync connection after browser reload
 
