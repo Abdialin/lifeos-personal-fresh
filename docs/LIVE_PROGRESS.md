@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 21:03 UTC.
+- **Updated:** 2026-12-03 21:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
-- **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** the verified application is live on the isolated synthetic service; authenticated hosted safety checks continue.
+- **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
+- **Phase:** Hub development gates passed and are live on the isolated synthetic service; separate Fitness WIP is under focused regression checks.
+
+## Latest checkpoint — 21:10 UTC, 3 December
+
+- My Life Hub and Overview now passes its **visual, functional and browser** development gates on application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) and synthetic deployment [`cdd3dec`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cdd3decb8f223c928e5b279ee590f06b2a863371). All five required CI workflows passed; seven authenticated hosted checks passed Hub / routine, health handoff, plans, weight goals, creation / Nutrition, exercise progress and delayed Goals readiness. Synthetic server state was unchanged and non-GET API writes were blocked. [Hosted screenshots](design/my-life/current/v1-hub-hosted-cdd3dec-20261203/README.md) · [reference comparison](design/my-life/current/v1-overview-routine-20261203/overview-comparison.png). **63/75** development gates pass on their assessed revisions; native Android and user acceptance remain open.
+- The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live, disposable and for synthetic records only; it is not safe storage for personal data. The original Preview and production were untouched. No APK, signing or identity changes.
+- Separate Fitness WIP `f55552a` is pushed. A later **uncommitted** batch adds collapsible workout-exercise rows saved atomically with the existing workout, including guarded edits, draft-discard confirmation and unknown-format preservation. Focused model / both-theme browser / 320 × 480 tests passed; broader related regressions are running. From plan / Repeat, integration, CI and hosted verification remain open. Fitness has not passed a development gate.
+- **Exact next action:** finish the Fitness regressions; fix any failures, preserve the WIP commit / visual evidence, then implement and verify explicit draft-only plan / repeat handoffs. Do not merge or deploy Fitness until its full safety / CI / hosting evidence is complete. User intervention: none.
 
 ## Latest checkpoint — 21:03 UTC, 3 December
 

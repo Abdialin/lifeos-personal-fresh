@@ -20,7 +20,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
 | Functional completeness | Passed locally | `cc86b1a` guards the reproduced exercise-progress and transfer data-loss paths; health / Nutrition safeguards, affected browser / unit / recovery and authenticated synthetic rehearsal passed locally. Current CI and hosted verification remain separate. |
-| Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
+| Integration and browser verification | Passed | All five `31273ed` workflows and seven authenticated hosted `cdd3dec` checks passed. Synthetic server state was unchanged and API writes were blocked; native / user gates remain separate. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
 
@@ -81,3 +81,7 @@ An intercepted synthetic test reproduced the existing exercise-progress editor r
 ## Exercise-progress safeguard integrated — 3 December, 19:34 UTC
 
 Application `cc86b1a` and synthetic port `da74a7d` passed affected local browser / unit / recovery checks and an authenticated both-theme synthetic rehearsal. Unsupported and stale data remains reviewable, uncertain writes are not rolled back automatically, and exact raw exercise bytes are included in recovery export. CI and hosted verification remain open; automatic restoration and simultaneous uncooperative-tab atomicity are not established.
+
+## Hosted gate passed — 3 December, 21:10 UTC
+
+Application `31273ed` passed the [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134) workflows. Synthetic deployment `cdd3dec` passed seven authenticated Hub / routine / health / plan / weight-goal / creation / exercise-progress / Goals-readiness checks in both themes, with unchanged server records and non-GET API writes blocked. [Hosted captures](../../design/my-life/current/v1-hub-hosted-cdd3dec-20261203/README.md) · [local reference comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png). Fitness and other My Life rows remain incomplete. Automatic restoration of raw plan / exercise data and atomicity across uncooperative tabs are not established. No native or user acceptance is claimed.

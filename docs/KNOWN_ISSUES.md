@@ -1,5 +1,7 @@
 # Known issues and evidence gaps
 
+**21:10 UTC, 3 December update:** The previously reproduced Goals readiness, exercise-progress, weight-goal, workout / meal creation and Nutrition stale-write cases below passed the relevant local, five-workflow and authenticated synthetic-hosted checks on `31273ed` / `cdd3dec`. Their earlier headings and notes record the historical reproduction status, not the current deployment state. Raw plan / exercise backup bytes still require manual review; automatic restoration and fully atomic writes across uncooperative tabs remain unverified. Synthetic storage remains disposable, and native Android / personal-data safety are not established by these tests. [Evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md).
+
 ## Focused CI: Goals quantity review readiness race — fixed locally, CI / hosting pending
 
 The `cc86b1a` [focused run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248184) failed the cross-section quantity-evidence assertion: the legacy review showed a needs-review state rather than `4 / 20 pages`. A deliberately delayed calculator reproduced a genuine startup race. `31273ed` refreshes the legacy review on calculator readiness; the new test, unchanged cross-section test and related Goals regressions passed locally. Synthetic port `7996a26` passed authenticated rehearsal. The corrected focused workflow passed on `31273ed`; full CI and hosted verification remain pending. The original failed run is retained.
