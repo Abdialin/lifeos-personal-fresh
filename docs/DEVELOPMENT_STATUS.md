@@ -1,5 +1,7 @@
 # Development status
 
+At 19:20 UTC on 3 December, a synthetic reproduction showed the exposed exercise-progress editor overwriting an unsupported historical exercise detail. Deployment is held pending correction and verification; Hub Functional / Browser are Partial and **61/75** development gates pass on their assessed revisions. See [live progress](LIVE_PROGRESS.md).
+
 At 19:18 UTC on 3 December, application `79b29b6` integrated and locally verified the health / Nutrition safety batch; Hub Visual / Functional pass locally, Browser remains Partial pending fresh CI and hosted synthetic checks. **62/75** development gates pass on assessed revisions. The isolated port `43af834` passed authenticated loopback rehearsal but has not been deployed. See [live progress](LIVE_PROGRESS.md) for workflow links and the exact next action.
 
 At 19:07 UTC on 3 December, synthetic testing found a stale-device overwrite in the example-data removal utility; its guarded add / remove test passes in WIP. The prior application passed all five workflows, but predates this and the other health / Nutrition corrections. Deployment remains held; **61/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).

@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:18 UTC.
+- **Updated:** 2026-12-03 19:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`79b29b6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/79b29b6bca2bc9650bbe3d90aa14078e04e6f4a0) integrates the locally verified health / Nutrition safety batch. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** the consolidated safety batch is committed and locally verified; fresh CI is running before the rehearsed synthetic-only deployment.
+- **Phase:** a separate exercise-progress data-loss defect was reproduced; deployment is held while its editor and recovery evidence are protected.
+
+## Latest checkpoint — 19:20 UTC, 3 December
+
+- A synthetic historical exercise-performance record with unsupported values was silently overwritten when saving a new entry in the existing exposed exercise-progress editor. The [failing browser reproduction](https://github.com/Abdialin/lifeos-personal-fresh/commit/5ca64d5784054b0b9f9b71d0132850f3c75a6d12) is preserved in separate WIP. No personal or hosted data was used. Hub Functional and Browser return to Partial; **61/75** development gates pass on their assessed revisions.
+- The `79b29b6` workflows continue but do not cover this newly reproduced defect; passing them alone cannot authorize the pending synthetic deployment. The live synthetic service remains `f5179a4`. The consolidated health / Nutrition safeguards and loopback rehearsal described below remain valid.
+- **Exact next action:** guard the existing exercise-progress store against unsupported / duplicate / stale data and uncertain writes, preserve unknown fields and raw recovery bytes, add focused synthetic regression cases, integrate only the safety patch, rerun affected tests / fresh CI and a synthetic rehearsal. Then deploy only to the free manual synthetic service and verify hosted behavior. No user intervention is required; protect personal data and original Preview.
 
 ## Latest checkpoint — 19:18 UTC, 3 December
 

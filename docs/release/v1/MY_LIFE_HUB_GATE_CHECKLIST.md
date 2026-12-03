@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Passed locally | `79b29b6` guards the reproduced workout / meal creation, Nutrition and example-utility stale-data paths; focused tests and a disposable authenticated-server regression passed. Current CI and hosted verification remain separate. |
+| Functional completeness | Partial | A synthetic exercise-progress save overwrote an unsupported older record. Correct and verify this exposed editor; the `79b29b6` health / Nutrition safeguards remain locally tested. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -73,3 +73,7 @@ Synthetic water logging and example removal also reproduced stale-device overwri
 ## Consolidated safety batch — 3 December, 19:18 UTC
 
 Application `79b29b6` and synthetic port `43af834` preserve newer data through tested workout / meal creation, Nutrition changes and example utilities. Focused local and authenticated loopback tests passed; current CI and hosted verification are pending. Visual and Functional pass locally; Browser remains Partial. No Android or user acceptance is implied.
+
+## Exercise-progress safety blocker — 3 December, 19:20 UTC
+
+An intercepted synthetic test reproduced the existing exercise-progress editor replacing an unsupported historical entry when adding a new one. [Failing WIP test](https://github.com/Abdialin/lifeos-personal-fresh/commit/5ca64d5784054b0b9f9b71d0132850f3c75a6d12). Deployment is held and Functional returns to Partial until its store, raw recovery, stale / duplicate handling and tests are corrected.
