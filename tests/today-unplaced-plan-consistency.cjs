@@ -63,7 +63,7 @@ const serve = route => {
         }
         await page.setViewportSize({ width: 393, height: 780 }); await page.evaluate(() => scrollTo(0, 0));
         if (process.env.UNPLACED_PLAN_CAPTURE) { fs.mkdirSync('docs/design/plan/current', { recursive: true }); await page.screenshot({ path: 'docs/design/plan/current/v1-unplaced-plan-' + theme + '.png' }); }
-        await page.locator('#lifeosNavigation [data-view="analytics"]').click();
+        await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#ilv1-app [data-ilv-tab="review"]').click();
         await page.locator('#lo184-detail-toggle').click();
         const stat = page.locator('#lo257-insights .lo257-stat').filter({ hasText: 'Verified past plans' });
         await stat.waitFor({ state: 'visible' }); assert.equal(await stat.locator('strong').innerText(), 'Unavailable');
