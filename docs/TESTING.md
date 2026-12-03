@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## Editing inactive goals, 3 December 2026
+
+`tests/goals-inactive-edit.cjs` passed in both themes for completed and archived synthetic goals. It checks cancellation, explicit confirmation, preserved status and lifecycle, retained prior-period targets, stale revisions, malformed lifecycle refusal, unchanged activity records, reload and 320 × 480 action reachability. Existing goal edit, lifecycle, period evidence, archived milestone, recovery, Overview and six-section responsive regressions also passed. The disposable authenticated-server test additionally archived a synthetic goal, edited its target without reactivation and verified the updated goal and earlier milestone / rule history reached the server; the original Plan and task checks remained in place. [History comparison](design/goals/current/v1-comparison-inactive-goal-edit-20261203.png); fresh CI, hosted Preview and native verification remain separate.
+
 ## Existing-goal milestones and Plan references, 3 December 2026
 
 The editor now lists saved milestones and opens their existing audited manager; those milestone changes save separately against the saved goal rule. `tests/goals-editor-milestones.cjs` passed locally in both themes, including retained goal drafts, milestone history, changed or concurrent goals, an unavailable validator, reload, unchanged activities and reduced viewport controls. Existing milestone, threshold, rebind, create, goal-edit, cancel, Overview and six-section responsive regressions also passed. [Synthetic reference comparison](design/goals/current/v1-comparison-edit-milestones-20261203.png) records the remaining visual differences.

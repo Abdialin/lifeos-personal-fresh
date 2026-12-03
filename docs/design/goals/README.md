@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Editing inactive goals — 3 December 2026
+
+The supplied History reference is [compared with scrolled synthetic History cards in both themes](current/v1-comparison-inactive-goal-edit-20261203.png); individual [dark](current/v1-inactive-goal-edit-20261203/history-dark.png) and [light](current/v1-inactive-goal-edit-20261203/history-light.png) captures use a 393 × 780 browser viewport. Completed and archived cards now provide an editor action alongside their existing milestone and reactivation controls.
+
+These captures show one scrolled state and include an intentionally invalid synthetic lifecycle to exercise review handling. History still differs materially from the reference in its filters, summary and chart structure; this does not pass the History or Create / edit gate, native Android verification or user acceptance.
+
 ## Existing-goal milestones in the editor — 3 December 2026
 
 The supplied Create Goal reference is [compared with the scrolled existing-goal editor in both themes](current/v1-comparison-edit-milestones-20261203.png); individual [dark](current/v1-edit-milestones-20261203/edit-milestones-dark.png) and [light](current/v1-edit-milestones-20261203/edit-milestones-light.png) synthetic captures use 393 × 780 browser viewports. The editor shows a compact summary and opens the existing reviewed milestone manager. Milestone edits save separately against the saved goal rule; unsaved goal-definition changes remain in the form.
