@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Fitness summary counts samples and future records — reproduced, open
+
+A synthetic fixture with one real 60-minute workout, one marked 30-minute example and one future 35-minute entry showed 3 workouts / 125 minutes rather than the 1 workout / 60 minutes of current non-example evidence. Records were unchanged. The regression is preserved on the separate Fitness WIP; the [Fitness checklist](release/v1/MY_LIFE_FITNESS_GATE_CHECKLIST.md) records the visual and functional work. This is not yet corrected or deployed.
+
 ## Duplicate health-record IDs can cause multiple deletions — corrected locally, CI and deployment pending
 
 `ee574c3` refuses ambiguous and stale health record mutations and passes targeted synthetic recovery tests locally; current GitHub and hosted verification remain open. Existing ambiguous IDs are preserved for review, not repaired. The currently hosted synthetic service does not contain this correction.
