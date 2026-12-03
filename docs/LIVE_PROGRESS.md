@@ -1,11 +1,20 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:59 UTC.
+- **Updated:** 2026-12-03 02:06 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fea958b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fea958b10a9d88ce6ebc7801a96388f7e83238c9) adds paired goal editor actions; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** The Overview full CI failure is reproduced and corrected as a stronger behavioral test; existing-goal milestone editor integration is uncommitted under regression.
+- **Phase:** Existing-goal milestone integration and a reproduced Plan reference-check correction are uncommitted under regression.
+
+## Latest checkpoint — 02:06 UTC, 3 December
+
+- The stronger Fitness behavioral regression is committed and pushed as [`be92883`](https://github.com/Abdialin/lifeos-personal-fresh/commit/be92883a976cda5ed09a983e58a424b428981c9d). Its runtime and mobile workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47016007548) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47016007244) are running. Its test-only change did not trigger the path-filtered presentation workflow; the identical application on `fea958b` passed presentation. The failed `db93088` run remains failed.
+- **Uncommitted batch:** the existing-goal editor lists milestones and opens their separately saved, audited manager without discarding goal drafts. Both-theme local tests passed valid / stale / concurrent changes, unavailable validation, preserved history and activities, reload and reduced viewport controls. [Synthetic reference comparison](design/goals/current/v1-comparison-edit-milestones-20261203.png); directly editable milestones, scrolling, recurrence and archived editing remain open.
+- The extended disposable authenticated-server test reached and synchronized both milestone and goal changes but then failed its original Calendar-edit step. Investigation found that an audited milestone's shared in-memory snapshot was treated as a cyclic plan reference. Both Calendar edit and unplaced-plan repair now track objects on the current recursion path, retaining blocks for real references and cycles. The first targeted synthetic shared-reference test and existing Calendar edit regression passed; a strengthened cycle case, unplaced / series regressions and the full authenticated rerun remain pending. The initial failure remains recorded and no original assertion was removed.
+- Portable WIP `/workspace/LifeOS_goal_plan_alias_wip_20261203_0206.tar.gz`, SHA-256 `6f0c87889dbed88e202ee272d527896a88e2b52833a4f5d94ba6a019f6261577`, contains the current source, workflows, tests, documentation and synthetic screenshots based on `be92883`. Approximately 12 MiB remains free; unrelated work is preserved.
+- Goals Overview remains Visual / Function locally passed, Browser Partial (**44/75** development gates on respective revisions). The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on disposable `ccf64fe`. Native Android and user acceptance remain separate. The user's reviewed-day choice is a reversible marker and leaves activities and running timers unchanged.
+- **Exact next action:** finish the running Plan / authenticated-server regression, rerun the strengthened cycle test, review and commit the explicit batch with CI enabled. Return to Overview on workflow completion and port only a CI-passed revision after synthetic isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:59 UTC, 3 December
 
