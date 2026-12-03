@@ -1,5 +1,7 @@
 # Development status
 
+At 14:25 UTC on 3 December, Insights History / day details passed all three development gates on application `7e135fa` and hosted synthetic deployment `1c0e74e`. All five CI workflows and authenticated both-theme hosted checks passed. **57/75** development gates pass on respective revisions. Insights Review is the next subsection; native Android and user acceptance remain open. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 14:21 UTC on 3 December, all five History workflows passed on `7e135fa`. The matching free synthetic deployment `1c0e74e` is building; hosted verification and the History Browser gate remain open. **56/75** development gates pass on respective revisions. Review WIP remains separate. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 14:10 UTC on 3 December, History full browser CI remains running; the other four workflows and targeted Insights / History job passed. Review WIP `4aa3a1e` has local failure / recovery tests and a matching isolated-server rehearsal; it remains unintegrated. **56/75** development gates pass on respective revisions. [Evidence and exact next action](LIVE_PROGRESS.md).

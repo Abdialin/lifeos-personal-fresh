@@ -1,11 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 14:21 UTC.
+- **Updated:** 2026-12-03 14:25 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`7e135fa`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7e135faba6b78bc49983208ac5b43606a65d7bfd) integrates Insights History on top of verified Insights Live / habit safeguards. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
-- **Current section / subsection:** Insights · History and day details, following the completed development gates for Insights Live / activity details.
-- **Phase:** All five current Insights History workflows passed. The exact rehearsed synthetic History port is building; its hosted verification and Browser gate remain open.
+- **Current section / subsection:** Insights · Review, distractions and reliability, following the completed development gates for Insights History / day details.
+- **Phase:** Insights History passed its three development gates on the selected revision. Integrate the separately tested Review WIP next; its own CI and hosted checks remain required.
+
+## Latest checkpoint — 14:25 UTC, 3 December
+
+- Insights History / day details has passed its Visual, Functional and Browser development gates on application `7e135fa` / synthetic deployment [`1c0e74e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1c0e74e69b93fa0dc10a62cd6ab953ae5204722e). All five workflows passed; authenticated hosted checks passed both themes, periods, day details, empty states, short viewport, reload and unchanged browser / server records with non-GET API writes blocked. Health / login returned 200 and the post-deploy error-level app-log query was empty. [Evidence and limitations](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md) · [reference comparison](release/v1/INSIGHTS_HISTORY_GATE_CHECKLIST.md). **57/75** development gates now pass on respective revisions; native Android and user acceptance remain open.
+- **Exact next action:** merge the clean-merge locally verified Review WIP [`4aa3a1e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4aa3a1e), run its focused integration checks and push the application commit to trigger current CI. Prepare the matching original-marked-seed synthetic port `bcbd0df`, but deploy only after required CI passes; then run hosted Review verification. My Life's documented marked-example defect is the next coherent batch after Insights. No original Preview / production / personal data / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 14:21 UTC, 3 December
 
