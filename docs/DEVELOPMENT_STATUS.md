@@ -1,5 +1,9 @@
 # Development status
 
+At 23:24 UTC on 3 December, synthetic Fitness port [`1615ad0`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1615ad0) passed generated-credential, both-theme loopback checks with server writes blocked and server state unchanged. It remains undeployed. `b27fe74` CI is running; Fitness Visual / Functional pass locally and its Browser gate is Partial. [Live progress](LIVE_PROGRESS.md).
+
+At 23:23 UTC on 3 December, [`b27fe74`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b27fe748b834100cd72310d120f1e7ca0cfae253) corrected the running-timer focus shift and completed Fitness plan tabs / icons. Fitness Visual and Functional pass locally; Fitness and Hub Browser remain Partial pending current CI / hosted checks. **64/75 development gates** pass on assessed revisions. [Reference evidence](design/my-life/current/v1-fitness-plan-tabs-wip-20261203/README.md) · [live progress](LIVE_PROGRESS.md).
+
 At 23:08 UTC on 3 December, a synthetic running-timer scenario reproduced a Fitness touch-navigation failure on `3e5db40`: layout movement between pointer-down and pointer-up can make Back miss. No records or timers were altered. Fitness Functional returns to Partial; **62/75 development gates** pass on assessed revisions. [Live progress and exact next action](LIVE_PROGRESS.md).
 
 At 22:51 UTC on 3 December, separate synthetic Fitness port [`f50e41d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f50e41d) passed isolation, asset and both-theme authenticated loopback checks with unchanged server state. It is not deployed. Fitness Visual / Browser and Hub Browser remain Partial; full CI and hosted verification continue. [Live progress](LIVE_PROGRESS.md).
