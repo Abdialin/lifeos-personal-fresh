@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:27 UTC.
+- **Updated:** 2026-12-03 02:38 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`fef4259`](https://github.com/Abdialin/lifeos-personal-fresh/commit/fef42599c3ad2adf6eb9ca6f07ca312674f2f1db) supports reviewed inactive-goal edits; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Prepare the `0c39cd9` synthetic Preview port in a separate temporary checkout while its CI is running; no deployment has been triggered.
+- **Phase:** Future custom goal periods are uncommitted under local regression; the `0c39cd9` synthetic port is locally prepared while CI runs.
+
+## Latest checkpoint — 02:38 UTC, 3 December
+
+- **Uncommitted Goals Create / edit batch:** a future custom period can be entered with a valid local start, and its current progress is presented as not started rather than zero or missed. The initial both-theme synthetic test passed before / after start, milestone evidence, deadline validation, reload and current-goal isolation in Insights / My Life. An initial test selected the wrong History goal and also revealed misleading pre-start History wording; selection and wording were corrected before the passing rerun. Earlier-period display, broader model / browser / recovery regressions and source review remain open. No acceptance gate or deployment is claimed.
+- Portable WIP `/workspace/LifeOS_future_goal_period_wip_20261203_0237.tar.gz`, SHA-256 `828afd420379b83188af169fb1c468eed6a5b63863c1b87263fe037fa695ff77`, preserves the current explicit files and test on top of `7a13f9c`. Scratch is temporary and the original workspace retains approximately 5 MiB free; no user data or unrelated files were deleted.
+- The locally prepared `0c39cd9` synthetic port passed the isolated synthetic-server, Goals Overview / editor, Plan reference, six-section, Plan evidence and cross-section behavioral checks. Its portable patch `/workspace/LifeOS_synthetic_port_0c39_wip_20261203_0230.tar.gz`, SHA-256 `45ca48c42dc33166bc215f1280783773a5441a1bacb53baa088dded63eff2cc0`, is based on synthetic `ccf64fe`. No synthetic branch push or deployment has occurred. The free Render service is confirmed on the separate workspace and synthetic branch with auto-deploy off; hosted Preview remains `ccf64fe`.
+- `0c39cd9` presentation / runtime / mobile CI passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633475) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304) remain in progress. Goals Overview remains Visual / Function locally passed, Browser Partial (**44/75** development gates on respective revisions). Native Android and user acceptance are separate. The user-approved day-review marker is reversible and preserves activities and running timers.
+- **Exact next action:** correctly distinguish future and pre-start historical goal periods from invalid history, then run focused model, UI, recovery, cross-section and authenticated-server regressions. Monitor `0c39cd9` CI and deploy the separately prepared synthetic port only after required checks pass. No user intervention is currently required.
 
 ## Latest checkpoint — 02:27 UTC, 3 December
 
