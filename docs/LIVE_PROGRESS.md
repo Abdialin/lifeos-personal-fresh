@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 10:29 UTC.
+- **Updated:** 2026-12-03 10:45 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`0bd19d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0bd19d5cf3e6cde607fb2e25e6a321cf1f2585e9) compacts Goal History; test-only [`6c9c8af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6c9c8af2bdfbd189e1299e9909126a8ce609a00e) corrects its target / contrast regression and has fresh workflows running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Insights · Live and activity details, on the separate WIP branch. Goals Improve / History now passes its three development gates on the selected revision.
 - **Phase:** Goals CI and hosted verification passed. Resume the isolated Insights Live implementation and verification batch; do not merge or deploy it until its outstanding criteria are met.
+
+## Latest checkpoint — 10:45 UTC, 3 December
+
+- The isolated [Insights Live WIP `7bb4600`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7bb4600) has locally assessed Visual / Functional gates, not yet integrated. Its [Live](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-live-wip-20261203/docs/design/insights/current/v1-live-wip2-20261203/live-comparison.png), [activity](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-live-wip-20261203/docs/design/insights/current/v1-live-wip2-20261203/activity-comparison.png), empty and error captures document the reference comparison and differences. Browser remains Partial pending consolidated integration, GitHub and hosted checks; **51/75** development gates remain passed on the integrated branch.
+- Its average now reuses the shared eligible finished-session calculation, including period boundaries and ambiguous identities. Both-theme synthetic tests passed high-volume / empty / unreadable states, settings, existing reports, filtered Track History, category corrections and cross-section raw durations. The initial settings test exposed a global-header collision; its correction and both-theme retry passed. The WIP is backed up on GitHub; [checklist](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/insights-live-wip-20261203/docs/release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md).
+- A consolidated affected Insights / timer / six-section regression is running locally; the new Insights tests are registered as a parallel job in the existing full browser workflow. **Exact next action:** collect the regression results, review and integrate the WIP into the verification branch if they pass, then monitor CI and prepare an isolated hosted check. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains verified on `c81198d` and does not include the Insights WIP. **User intervention:** none. No production or personal records, paid resources, Android signing or APK are involved.
 
 ## Latest checkpoint — 10:29 UTC, 3 December
 
