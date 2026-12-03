@@ -513,7 +513,30 @@ function init(){if(E('gv161-app')||!E('goalForm')||!E('todayOverview'))return;le
 initMilestones();
 root.addEventListener('click',event=>{if(event.target.closest('[data-gv-goal-tools]'))setGoalTools(!root.classList.contains('gv169-tools'))});
 root.addEventListener('click',event=>{if(!event.target.closest('[data-gv-review-plans]'))return;document.querySelector('#lifeosNavigation [data-view="schedule"]')?.click();document.querySelector('#v136Workspace .v136-nav [data-v136-tab="improve"]')?.click()});
-root.addEventListener('click',event=>{const button=event.target.closest('[data-gv-recovery-suggestion]');if(!button)return;let latest;try{latest=window.LifeOSPlanConcept?.recoveryOverview?.(read(),Date.now())?.proposal}catch(_){}if(!latest||JSON.stringify(latest)!==button.dataset.gvRecoveryRevision){render();const status=root.querySelector('[data-gv-recovery-status]');if(status){status.hidden=false;status.textContent='The suggestion changed. Review the current evidence before continuing.'}return}const id=latest.id,revision=button.dataset.gvRecoveryRevision,nav=document.querySelector('#lifeosNavigation [data-view="schedule"]'),tab=document.querySelector('#v136Workspace .v136-nav [data-v136-tab="improve"]');if(!nav||!tab){const status=root.querySelector('[data-gv-recovery-status]');if(status){status.hidden=false;status.textContent='Plan review is unavailable. No records were changed.'}return}nav.click();tab.click();requestAnimationFrame(()=>{if(document.body.dataset.lifeosView!=='schedule')return;let current;try{current=window.LifeOSPlanConcept?.recoveryOverview?.(read(),Date.now())?.proposal}catch(_){}const action=JSON.stringify(current)===revision?[...document.querySelectorAll('#paImprove [data-pa-recovery-suggestion]')].find(node=>node.dataset.v136Recovery===id):null;if(action){action.click();return}const host=E('paImprove');if(host){const status=document.createElement('p');status.setAttribute('role','status');status.textContent='The suggestion changed. Review the current Plan recommendations.';host.prepend(status)}})});
+let recoveryHandoff=0;
+root.addEventListener('click',event=>{
+ const button=event.target.closest('[data-gv-recovery-suggestion]');if(!button)return;
+ let latest;try{latest=window.LifeOSPlanConcept?.recoveryOverview?.(read(),Date.now())?.proposal}catch(_){}
+ if(!latest||JSON.stringify(latest)!==button.dataset.gvRecoveryRevision){render();const status=root.querySelector('[data-gv-recovery-status]');if(status){status.hidden=false;status.textContent='The suggestion changed. Review the current evidence before continuing.'}return}
+ const id=latest.id,revision=button.dataset.gvRecoveryRevision,nav=document.querySelector('#lifeosNavigation [data-view="schedule"]'),tab=document.querySelector('#v136Workspace .v136-nav [data-v136-tab="improve"]');
+ if(!nav||!tab){const status=root.querySelector('[data-gv-recovery-status]');if(status){status.hidden=false;status.textContent='Plan review is unavailable. No records were changed.'}return}
+ const handoff=++recoveryHandoff;nav.click();tab.click();let attempts=0;
+ const showStatus=message=>{const host=E('paImprove');if(host){let status=host.querySelector('[data-gv-handoff-status]');if(!status){status=document.createElement('p');status.setAttribute('role','status');status.dataset.gvHandoffStatus='';host.prepend(status)}status.textContent=message}};
+ const clearStatus=()=>E('paImprove')?.querySelector('[data-gv-handoff-status]')?.remove();
+ const openWhenReady=()=>{
+  if(handoff!==recoveryHandoff)return;if(document.body.dataset.lifeosView!=='schedule'){clearStatus();return}
+  const host=E('paImprove'),screen=host?.closest('[data-v136-screen]');if(!host||screen?.hidden){clearStatus();return}
+  let current;try{current=window.LifeOSPlanConcept?.recoveryOverview?.(read(),Date.now())?.proposal}catch(_){}
+  if(JSON.stringify(current)!==revision){showStatus('The suggestion changed. Review the current Plan recommendations.');return}
+  const sheet=E('v140Dialog');if(sheet&&!sheet.hidden){clearStatus();return}
+  if([...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(node=>node!==sheet&&!node.hidden&&node.getClientRects().length)){clearStatus();return}
+  const picker=E('lo75-item'),action=[...host.querySelectorAll('[data-pa-recovery-suggestion]')].find(node=>node.dataset.v136Recovery===id);
+  if(action&&sheet&&picker&&[...picker.options].some(option=>option.value===String(id))){host.querySelector('[data-gv-handoff-status]')?.remove();action.click();return}
+  if(attempts++<70){showStatus('Opening Plan review…');setTimeout(openWhenReady,100);return}
+  showStatus('Plan review is still loading. Select Review in Plan or try again. No records were changed.');
+ };
+ requestAnimationFrame(openWhenReady);
+});
 root.addEventListener('click',event=>{const filter=event.target.closest('[data-gv-history-filter]');if(!filter)return;historyFilter=filter.dataset.gvHistoryFilter;render();root.querySelector('[data-gv-history-filter="'+historyFilter+'"]')?.focus({preventScroll:true})});
 root.addEventListener('click',event=>{const mode=event.target.closest('[data-gv-history-chart]');if(!mode)return;historyChartMode=mode.dataset.gvHistoryChart;render();root.querySelector('[data-gv-history-chart="'+historyChartMode+'"]')?.focus({preventScroll:true})});
 root.addEventListener('click',event=>{
