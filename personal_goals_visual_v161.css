@@ -602,6 +602,23 @@ html[data-lifeos-theme="light"] #gv161-app .gv-improve-summary{background:#f5faf
 @media(max-width:650px){#gv161-app .gv-improve-summary{padding:9px 10px;gap:9px}}
 @media(max-width:350px){#gv161-app .gv-improve-summary{grid-template-columns:72px minmax(0,1fr);gap:7px;padding:9px}}
 
+#gv161-app #gv161-improve .gv-improve-daily header{margin-bottom:2px}
+#gv161-app #gv161-improve .gv-improve-daily select{max-width:180px;min-width:100px;min-height:44px;padding:6px 9px;border:1px solid #438b7b;border-radius:9px;background:#102b3b;color:#eaf8ff;font-size:12px}
+#gv161-app #gv161-improve .gv-improve-daily .gv167-days{margin:0;padding:3px 0 0;border:0;background:transparent}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-dayshead{justify-content:flex-end!important;margin:0 0 4px!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-dayshead b{display:none}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-weekstrip{height:78px!important;align-items:stretch!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-weekstrip>.gv168-day{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;height:78px!important;justify-content:stretch!important;justify-items:center}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv168-day :is(span,strong){font-size:11px!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv168-day i{align-self:end;max-height:100%;margin-top:0!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv167-note{margin:6px 0 0!important}
+#gv161-app #gv161-improve .gv-improve-daily .gv-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily select{background:#fff;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily :is(.gv167-dayshead b,.gv168-day strong,.gv169-nologs strong){color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily :is(.gv167-dayshead small,.gv168-day span,.gv167-note,.gv169-nologs span){color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily .gv168-days .gv168-day i{background:linear-gradient(#14836c,#08645e)!important}
+html[data-lifeos-theme="light"] #gv161-app #gv161-improve .gv-improve-daily .gv169-nologs{background:#edf6f2;color:#173246;border-color:#badbd0}
+
 /* History status filters and recorded local periods. */
 #gv161-app #gv161-history :is(.gv-history-summary,.gv-history-periods){margin:9px 0;padding:10px;border:1px solid #315365;border-radius:14px;background:#0b2033;color:#eaf8ff}
 #gv161-app #gv161-history :is(.gv-history-summary h3,.gv-history-periods h3){font-size:15px;margin:0 0 8px}
