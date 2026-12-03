@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:17 UTC.
+- **Updated:** 2026-12-03 16:29 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`21c2d2f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/21c2d2f03ca2d9fc4582bf0fa1bd6a2f5919819f) integrates My Life Hub / Overview. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** My Life Hub / Overview is integrated and CI is running; a newly reproduced linked-editor data-safety defect returns Functional to Partial and holds the synthetic deployment.
+- **Phase:** correcting the linked-editor data-safety defect and the failed Hub integration tests; the synthetic deployment is held.
+
+## Latest checkpoint — 16:29 UTC, 3 December
+
+- Both [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703617) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703616) workflows failed on the same `today-routine-log-safety.cjs` check: it expected the old My Life detail screen directly after navigation, but the integrated hub now requires Overview → detailed history. Runtime, mobile and presentation passed on `21c2d2f`. The WIP test now traverses the real route, retains all existing recovery assertions and adds a new unavailable-evidence assertion; the full focused local test passed. A second old focus test needs the same route correction and current checks. These failures are not counted as passed CI.
+- On separate Fitness WIP `9cd132c`, an **uncommitted, locally tested** safety change refuses missing / duplicate IDs, verifies current record and checkpoint before a confirmed delete / measurement save, retains drafts on rejection and pauses writes after an uncertain checkpoint. The duplicate reproduction and a synthetic two-theme ordinary edit / create / cancel / delete / reload / stale / storage-failure regression passed. More identity / stale cases and the changed focus test remain before integration. Original records and activities are not used or changed.
+- **Exact next action:** finish the focused health and navigation tests, add the safety regression to CI, commit and integrate the WIP; run all required workflows on the new revision, then rehearse and deploy only the matching isolated synthetic port after the checks pass. Synthetic hosting remains on `f5179a4`; `a3e144d` remains held. **61/75 development gates** pass on their assessed revisions. User intervention: none. No original Preview, production, personal data, APK or signing changes.
 
 ## Latest checkpoint — 16:17 UTC, 3 December
 

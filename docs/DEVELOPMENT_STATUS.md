@@ -1,5 +1,7 @@
 # Development status
 
+At 16:29 UTC on 3 December, two My Life integration workflows failed on an outdated route expectation; the locally updated full routine safety check passed without removing assertions. The linked health-editor safety correction is locally passing initial tests but remains uncommitted and undeployed. Synthetic deployment is held; **61/75** development gates pass. [Details and exact next action](LIVE_PROGRESS.md).
+
 At 16:17 UTC on 3 December, synthetic tests reproduced a duplicate-ID deletion risk in body measurements, workouts and meals. My Life Hub Functional returns to Partial, its synthetic deployment is held, and **61/75** development gates pass. No personal data was accessed. [Evidence and next action](LIVE_PROGRESS.md).
 
 At 16:13 UTC on 3 December, the My Life Hub synthetic port `a3e144d` passed isolation and authenticated loopback rehearsal. Its integration CI remains running; Browser is Partial and **62/75** development gates pass. Fitness discovery may use the CI wait in a separate WIP, with an immediate return to Hub results. [Evidence and next action](LIVE_PROGRESS.md).
