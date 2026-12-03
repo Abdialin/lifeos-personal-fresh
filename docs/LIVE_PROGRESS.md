@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 04:43 UTC.
+- **Updated:** 2026-12-03 04:53 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cb8970f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cb8970f2690b02d8529122cc6818391ed9ed1b88) adds a Goal Details screen; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goal Details is committed and locally verified. Its remaining editor / recurrence acceptance requirements and fresh CI are open; a separate synthetic port of the prior Insights startup fix is under local checks while its CI runs.
+- **Phase:** Direct saved-milestone editing is uncommitted and under consolidated safety regression. A separate synthetic port of the prior Insights startup fix passed selected local checks and awaits that fix’s full GitHub workflow.
+
+## Latest checkpoint — 04:53 UTC, 3 December
+
+- **Goals Create / edit and details, uncommitted:** saved milestones can be edited within the existing goal editor using the guarded milestone save, with explicit threshold-change approval and preserved milestone history. The both-theme synthetic test passed inline / outer draft preservation, close and reopen, changed drafts during consent, cancelled confirmation, stale or duplicate records, unavailable save API, current versus unsaved counting rules, pagination, small-screen touch targets, reload and unchanged activity records. The original test failed because the direct control did not exist. Existing editor / manager, new-goal, threshold and rebind regressions passed; additional edit-safety, recovery, inactive-goal, detail and disposable authenticated checks are running. The editor and non-day recurrence remain to be assessed; no gate is newly passed.
+- Portable WIP `/workspace/LifeOS_inline_milestones_20261203_0455_wip.tar.gz`, SHA-256 `872b826f05a43e5981232616a543ea973795c739431b9245dc870cd04b64c752`, preserves the code patch, test and both-theme synthetic captures on base `3024a0d`. Scratch is temporary; the original workspace and untracked files remain intact, but the original filesystem has approximately 56 KiB free. Avoid writing additional large files there; do not delete existing work.
+- The uncommitted separate synthetic port of `0d60c36` passed isolation, quantity, initial Insights, future-goal and six-section checks. `0d60c36` focused / runtime / mobile / presentation workflows passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47033211438) is still running. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `a46fa0a` with the known stale older Insights panel; the port is not yet pushed or deployed. `cb8970f` has fresh workflows running. Goals Overview and earlier sections remain **45/75** development gates on their respective revisions; native Android / user acceptance remain separate.
+- **Exact next action:** collect the milestone / recovery / authenticated regression, review the source and visual evidence, and commit the coherent batch. Monitor `0d60c36` full CI; only after it passes, reconfirm the free isolated service, push the prepared port and manually deploy, then rerun unmodified hosted checks. No user intervention is currently required. Preserve production, the original Preview, personal records, backups and signing; no APK or paid resources.
 
 ## Latest checkpoint — 04:43 UTC, 3 December
 
