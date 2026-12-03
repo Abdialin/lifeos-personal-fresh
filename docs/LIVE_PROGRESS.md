@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 10:55 UTC.
+- **Updated:** 2026-12-03 11:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** Insights Live visual and functional gates pass locally; current GitHub workflows and a later hosted synthetic check are pending. Dedicated Insights History / Review remain open.
+- **Phase:** Insights Live visual and functional gates pass locally. CI exposed older regression tests that navigate directly to reports now under Review; the corrected routes are being tested. Hosted deployment remains pending.
+
+## Latest checkpoint — 11:08 UTC, 3 December
+
+- Insights `dce1c46` [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47090321659) failed `today-plan-confirmation-identity.cjs` and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47090321681) failed `today-plan-example-confirmations.cjs`: both attempted to click the now-hidden advanced reports button without first opening the new Insights Review tab. The Insights-specific job, runtime, mobile and presentation passed. These failures are not passes; Browser remains Partial and no Insights deployment has occurred.
+- Eight affected regression tests now follow the visible Review route while retaining their original evidence and record-preservation assertions. The two failing scenarios and an additional commitment scenario have passed locally; the rest of the batch is still running. The uncommitted test correction is backed up as [WIP `2756fca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2756fca9b62e9cd2468c1df9b177c4fe7389dcfa). The synthetic port `925e5a4` is unchanged and remains undeployed. **53/75** development gates remain passed on their respective revisions.
+- While CI was running, a separate [History WIP `73f9aa1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/73f9aa1) added a tested raw-time model and initial interface. Its first UI test timed out before the History heading, cause not yet diagnosed; no History gate is claimed. History is paused until Live CI is repaired.
+- **Exact next action:** finish the eight affected local regressions, correct any failures, commit and push the test-only fix with fresh workflows, then monitor both previously failing jobs. Reuse the existing `dce1c46` application / synthetic port only when applicable CI has passed; run the hosted verifier before claiming Browser. **User intervention:** none. Existing Preview, production data, Android signing and APK remain untouched.
 
 ## Latest checkpoint — 10:55 UTC, 3 December
 
