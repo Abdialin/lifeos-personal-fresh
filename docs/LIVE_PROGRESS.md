@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:44 UTC.
+- **Updated:** 2026-12-03 03:58 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`b99dec6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b99dec6b0af9c9716712be3eec3ec9c16217a116) corrects quantity evidence; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goals quantity-evidence corrections are committed and locally verified; fresh CI is running. Continue Create / edit and details while monitoring it.
+- **Phase:** Individual goal evidence is uncommitted and under local regression; the verified future-goal synthetic port is building.
+
+## Latest checkpoint — 03:58 UTC, 3 December
+
+- Goals Create / edit and details has an **uncommitted** individual-evidence view: expanded goals show only records used by the shared calculation, activity entries open the existing details sheet, ambiguous or stale identifiers are refused, and long lists disclose ten at a time. Local model and both-theme mobile checks passed, including overlap / overnight evidence, manual quantities, unchanged records, stale data, duplicate IDs, a missing activity API, disclosure refresh and a 17-entry list. The wider regression remains running; no subsection gate is newly passed.
+- Portable WIP `/workspace/LifeOS_goals_evidence_details_20261203_0358_wip.tar.gz`, SHA-256 `52703116c7715aa5166058c0fe227151ac20613dc1960e9719af53d912def865`, contains source / tests / workflow additions based on `100c933`; captures remain in scratch. The original workspace and unrelated files are untouched; scratch is temporary and the original filesystem has roughly 528 KiB free.
+- Future-goal / Insights correction `1bd9f01` passed all five workflows, including [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358722). Its 19-file port passed local isolation / Goals / Plan / navigation checks, was pushed as [`a46fa0a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a46fa0abb719e703ab97ea0ff3e218d3d6f49e20) and Render deployment `dep-dc8eho29lscs7380udmg` is **building**, not yet live or hosted-verified. The separate service is confirmed free, synthetic and manually deployed.
+- `b99dec6` runtime / mobile / presentation passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869396) and [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47029869428) are still running. Goals Overview remains 3/3 development gates on its selected revision, **45/75** total on respective revisions; Create / edit remains Partial. Android and user acceptance are separate.
+- **Exact next action:** monitor the exact `a46fa0a` deployment to live, then run authenticated synthetic-only future-goal / Overview and reviewed-day checks with API writes blocked. Finish and review the individual-evidence regression, capture the reference comparison and commit the scoped batch with fresh CI. Do not touch original Preview, production or personal records. No user intervention is required.
 
 ## Latest checkpoint — 03:44 UTC, 3 December
 
