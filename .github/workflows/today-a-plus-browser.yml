@@ -275,6 +275,8 @@ jobs:
       - run: node tests/goals-period-evidence.cjs
       - run: node tests/goals-minutes-model.cjs
       - run: node tests/goals-minutes-ui.cjs
+      - run: node tests/goals-days-model.cjs
+      - run: node tests/goals-days-ui.cjs
       - run: node tests/goals-editor-layout.cjs
       - run: node tests/goals-period-ui.cjs
       - run: node tests/goals-period-recovery.cjs

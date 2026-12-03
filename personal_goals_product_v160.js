@@ -19,7 +19,7 @@ return match.length;
 };
 const num=x=>Number(x||0).toLocaleString(undefined,{maximumFractionDigits:1});
 const unit=g=>g.unit==='quantity'?g.quantityUnit||'units':g.unit==='hours'?'hours':'sessions';
-const legacyNeedsReview=g=>g?.unit==='minutes'||g?.goalPeriodV1!==undefined&&g.goalPeriodV1!=='weekly'||g?.goalDefinitionHistoryV1!==undefined||g?.goalDeadlineV1!=null&&g.goalDeadlineV1!==''||['period','recurrence','frequency'].some(k=>g?.[k]!=null&&g[k]!==''&&!['week','weekly'].includes(String(g[k]).trim().toLowerCase()));
+const legacyNeedsReview=g=>['minutes','days'].includes(g?.unit)||g?.goalPeriodV1!==undefined&&g.goalPeriodV1!=='weekly'||g?.goalDefinitionHistoryV1!==undefined||g?.goalDeadlineV1!=null&&g.goalDeadlineV1!==''||['period','recurrence','frequency'].some(k=>g?.[k]!=null&&g[k]!==''&&!['week','weekly'].includes(String(g[k]).trim().toLowerCase()));
 const rows=w=>(w.goals||[]).filter(g=>!legacyNeedsReview(g)).map(g=>{const [from,to]=week(),[pastFrom,pastTo]=week(-1),[priorFrom,priorTo]=week(-2);const target=Number(g.target)||0,now=get(g,w,from,to),prev=get(g,w,pastFrom,pastTo),prior=get(g,w,priorFrom,priorTo),all=get(g,w,from,to,true);return {g,target,now,prev,prior,excluded:Math.max(0,all-now),pct:target>0?Math.min(100,now/target*100):0}});
 let root,selected='overview',trendPeriod=2,legacy;
 const button=(tab,label)=>'<button type="button" role="tab" data-g160-tab="'+tab+'" aria-selected="'+(tab===selected)+'">'+label+'</button>';

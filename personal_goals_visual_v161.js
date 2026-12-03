@@ -52,7 +52,20 @@ function activeDays(s,a,b){
  return days;
 }
 const within=(s,a,b)=>sessionParts(s,a,b).length>0;
-const norm=x=>String(x||'').toLowerCase().trim(),unit=g=>g.unit==='quantity'?g.quantityUnit||'units':g.unit==='hours'?'hours':g.unit==='minutes'?'minutes':'sessions';
+const norm=x=>String(x||'').toLowerCase().trim(),unit=g=>g.unit==='quantity'?g.quantityUnit||'units':g.unit==='hours'?'hours':g.unit==='minutes'?'minutes':g.unit==='days'?'days':'sessions';
+// A date-only log identifies a local calendar day, never an invented time.
+function recordLocalDay(record){
+ const stamp=Number(record?.endAt);if(Number.isFinite(stamp)&&stamp>0){const d=new Date(stamp);return Number.isFinite(d.getTime())?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):null}
+ const raw=record?.date||record?.completedAt;if(typeof raw!=='string')return null;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const [year,month,day]=raw.split('-').map(Number),d=new Date(year,month-1,day,12);return d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day?raw:null}
+ const iso=/^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?$/.exec(raw);if(!iso)return null;
+ const [year,month,day]=iso.slice(1).map(Number),probe=new Date(0);probe.setUTCFullYear(year,month-1,day);if(probe.getUTCFullYear()!==year||probe.getUTCMonth()!==month-1||probe.getUTCDate()!==day)return null;
+ const parsed=Date.parse(raw);if(!Number.isFinite(parsed))return null;const d=new Date(parsed);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+const addSessionDays=(days,sessions,a,b)=>{for(const session of sessions)for(const day of activeDays(session,a,b))days.add(day)};
+const hasLink=id=>id!==null&&id!==undefined&&id!=='';
+const validLink=id=>typeof id==='string'?!!id.trim()&&id.trim()===id:typeof id==='number'&&Number.isFinite(id)&&id!==0;
+function validLinkedTiming(session){if(!finishedBy(session,Date.now()))return false;const parts=Array.isArray(session?.segments)&&session.segments.length?session.segments:[{start:session?.startAt,end:session?.endAt}],stamp=x=>x==null||!['number','string'].includes(typeof x)||typeof x==='string'&&!x.trim()?NaN:Number(x);return parts.every(part=>Number.isFinite(stamp(part?.start))&&Number.isFinite(stamp(part?.end))&&stamp(part.end)>stamp(part.start))}
 // Manual durations have no interval, so only explicit, valid minutes are added.
 // Missing values remain unknown; contradictory or malformed values need review.
 function explicitMinutes(record,fields=['minutes']){
@@ -71,6 +84,7 @@ function measure(g,w,a,b){const periodRule=goalPeriodRule(g,a,b),unavailable=(re
 if(cat==='fitness'){
  src='workout records + qualifying finished timers';
  const sessions=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b)));
+ if(g.unit==='days'&&(w.workouts||[]).some(x=>{if(sample(x))return false;if(hasLink(x?.sessionId)){if(!validLink(x.sessionId))return true;const matches=(w.sessions||[]).filter(s=>s?.id!=null&&String(s.id)===String(x.sessionId));return matches.length!==1||!validLinkedTiming(matches[0])}return !recordLocalDay(x)}))return unavailable('Workout date or link needs review.');
  // Use the same activity classification as My Life so Gym/Training in different
  // languages contributes to Goals exactly once (linked workout IDs are deduplicated below).
  const isWorkoutSession=x=>{
@@ -79,6 +93,7 @@ if(cat==='fitness'){
   if(typeof classify==='function'&&classify(x.name)==='fitness')return true;
   return /\b(gym|workout|fitness|strength|weightlifting|exercise|running|run|boxing|cardio|cycling|swimming|pilates|yoga|training|walking|walk|jogging|träning|träna|promenad|löpning|styrketräning|boxning)\b/i.test(String(x.name||''));
  };
+ if(g.unit==='days'&&(w.sessions||[]).some(x=>x?.status==='finished'&&!sample(x)&&isWorkoutSession(x)&&!validLinkedTiming(x)))return unavailable('Fitness timer needs review.');
  const linked=new Map(sessions.map(x=>[String(x.id),x]));
  // A linked workout identifies the whole timer, including segments before midnight.
  const workouts=(w.workouts||[]).filter(x=>x.sessionId&&linked.has(String(x.sessionId))||interval(x,a,b));
@@ -86,8 +101,9 @@ if(cat==='fitness'){
  all=workouts.slice();
  good=workouts.filter(x=>!sample(x)&&(!x.sessionId||linked.has(String(x.sessionId)))&&!sample(linked.get(String(x.sessionId)))).filter((x,i,list)=>!x.sessionId||list.findIndex(y=>String(y.sessionId)===String(x.sessionId))===i);
  for(const x of good)if(x.sessionId)countedIds.add(String(x.sessionId));
- const matchedSessions=[],unknownManual=new Set();let manualMinutes=0;
+ const matchedSessions=[],unknownManual=new Set(),manualDays=new Set();let manualMinutes=0;
  for(const x of good){const session=x.sessionId?linked.get(String(x.sessionId)):null;if(session){matchedSessions.push(session);continue}
+  if(g.unit==='days')manualDays.add(recordLocalDay(x));
   if(g.unit==='minutes'){const parsed=explicitMinutes(x,['durationMinutes','minutes']);if(!parsed.ok)return unavailable('Workout duration needs review.');if(parsed.value===null){unknownManual.add(x);unknownDuration++}else manualMinutes+=parsed.value}
   else manualMinutes+=Math.max(0,Number(x.durationMinutes)||Number(x.minutes)||0);
  }
@@ -99,20 +115,27 @@ if(cat==='fitness'){
  if(g.unit==='minutes')good=good.filter(x=>!unknownManual.has(x));
  minutes=uniqueSessionMinutes(matchedSessions,a,b)+manualMinutes;
  rawMinutes=matchedSessions.reduce((sum,x)=>sum+activeMinutes(x,a,b),0)+manualMinutes;
- value=g.unit==='hours'?minutes/60:g.unit==='minutes'?minutes:good.length;
+ if(g.unit==='days')addSessionDays(manualDays,matchedSessions,a,b);
+ value=g.unit==='hours'?minutes/60:g.unit==='minutes'?minutes:g.unit==='days'?manualDays.size:good.length;
 }
-else if(cat==='meals'){src='meal records';all=(w.meals||[]).filter(x=>interval(x,a,b));good=all.filter(x=>!sample(x));value=good.length}
-else if(cat==='personal'){src='personal logs';all=(w.personalLogs||[]).filter(x=>interval(x,a,b)&&norm(x.category)===norm(g.match));good=all.filter(x=>!sample(x));
+else if(cat==='meals'){src='meal records';const records=w.meals||[];if(g.unit==='days'&&records.some(x=>!sample(x)&&!recordLocalDay(x)))return unavailable('Meal date needs review.');all=records.filter(x=>interval(x,a,b));good=all.filter(x=>!sample(x));value=g.unit==='days'?new Set(good.map(recordLocalDay)).size:good.length}
+else if(cat==='personal'){src='personal logs';const logs=w.personalLogs||[],matches=x=>norm(x?.category)===norm(g.match);if(g.unit==='days'&&logs.some(x=>!sample(x)&&(typeof x?.category!=='string'||!x.category.trim()||matches(x)&&!recordLocalDay(x))))return unavailable('Personal log date or category needs review.');const records=logs.filter(matches);all=records.filter(x=>interval(x,a,b));good=all.filter(x=>!sample(x));
  if(g.unit==='minutes'){const known=[];for(const x of good){const parsed=explicitMinutes(x);if(!parsed.ok)return unavailable('Personal log duration needs review.');if(parsed.value!==null){known.push(x);minutes+=parsed.value}else unknownDuration++}good=known;rawMinutes=minutes;value=minutes}
- else value=g.unit==='quantity'?good.filter(x=>!g.quantityUnit||norm(x.unit)===norm(g.quantityUnit)).reduce((v,x)=>v+Math.max(0,Number(x.quantity)||0),0):good.length;
+ else value=g.unit==='quantity'?good.filter(x=>!g.quantityUnit||norm(x.unit)===norm(g.quantityUnit)).reduce((v,x)=>v+Math.max(0,Number(x.quantity)||0),0):g.unit==='days'?new Set(good.map(recordLocalDay)).size:good.length;
 }
 else if(cat==='habit'){
  src='finished timers + explicit personal logs';
  const keyword=norm(g.match||'');
- const timers=(w.sessions||[]).filter(x=>{const name=norm(x?.name);return finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b))&&keyword&&name.includes(keyword)&&!(keyword==='reading'&&/quran|qur’an|qur'an|koran/.test(name))});
- const logs=(w.personalLogs||[]).filter(x=>interval(x,a,b)&&keyword&&norm(x.category).includes(keyword));
+ const matchesTimer=x=>{const name=norm(x?.name);return keyword&&name.includes(keyword)&&!(keyword==='reading'&&/quran|qur’an|qur'an|koran/.test(name))};
+ if(g.unit==='days'&&(w.sessions||[]).some(x=>x?.status==='finished'&&!sample(x)&&matchesTimer(x)&&!validLinkedTiming(x)))return unavailable('Habit timer needs review.');
+ const timers=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b))&&matchesTimer(x));
+ const allLogs=w.personalLogs||[],matches=x=>keyword&&norm(x?.category).includes(keyword);
+ if(g.unit==='days'&&allLogs.some(x=>!sample(x)&&(typeof x?.category!=='string'||!x.category.trim()||matches(x)&&!recordLocalDay(x))))return unavailable('Personal log date or category needs review.');
+ const relevantLogs=allLogs.filter(matches);
+ const logs=relevantLogs.filter(x=>interval(x,a,b));
  const validTimers=timers.filter(x=>!sample(x)),validLogs=logs.filter(x=>!sample(x));
  const timerIds=new Set(validTimers.map(x=>String(x.id)));
+ if(g.unit==='days'&&validLogs.some(x=>hasLink(x.sessionId)&&(!validLink(x.sessionId)||validTimers.filter(s=>s.id!=null&&String(s.id)===String(x.sessionId)).length!==1)))return unavailable('Linked activity needs review.');
  const uniqueLogs=validLogs.filter(x=>!x.sessionId||!timerIds.has(String(x.sessionId)));
  all=[...timers,...logs];
  if(g.unit==='quantity'){
@@ -125,11 +148,13 @@ else if(cat==='habit'){
   minutes=uniqueSessionMinutes(validTimers,a,b)+manualMinutes;
   rawMinutes=validTimers.reduce((n,x)=>n+activeMinutes(x,a,b),0)+manualMinutes;
   value=g.unit==='hours'?minutes/60:minutes;
+ }else if(g.unit==='days'){
+  good=[...validTimers,...uniqueLogs];const days=new Set(uniqueLogs.map(recordLocalDay));addSessionDays(days,validTimers,a,b);value=days.size;
  }else{
   good=[...validTimers,...uniqueLogs];value=(g.unit==='sessions'?validTimers.length:validTimers.reduce((n,x)=>n+activeDays(x,a,b).size,0))+uniqueLogs.length;
  }
 }
-else {all=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b))&&norm(g.match||g.name).length>0&&norm(x.name).includes(norm(g.match||g.name)));good=all.filter(x=>!sample(x));minutes=uniqueSessionMinutes(good,a,b);rawMinutes=good.reduce((n,x)=>n+activeMinutes(x,a,b),0);value=g.unit==='hours'?minutes/60:g.unit==='minutes'?minutes:g.unit==='sessions'?good.length:good.reduce((v,x)=>v+activeDays(x,a,b).size,0)}
+else {const matches=x=>norm(g.match||g.name).length>0&&norm(x?.name).includes(norm(g.match||g.name));if(g.unit==='days'&&(w.sessions||[]).some(x=>x?.status==='finished'&&!sample(x)&&matches(x)&&!validLinkedTiming(x)))return unavailable('Activity timer needs review.');all=(w.sessions||[]).filter(x=>finishedBy(x,finishAt)&&(g.unit==='sessions'?completedIn(x,a,b):within(x,a,b))&&matches(x));good=all.filter(x=>!sample(x));minutes=uniqueSessionMinutes(good,a,b);rawMinutes=good.reduce((n,x)=>n+activeMinutes(x,a,b),0);value=g.unit==='hours'?minutes/60:g.unit==='minutes'?minutes:g.unit==='sessions'?good.length:g.unit==='days'?(()=>{const days=new Set();addSessionDays(days,good,a,b);return days.size})():good.reduce((v,x)=>v+activeDays(x,a,b).size,0)}
 return {value,records:good.length,minutes,rawMinutes,unknownDuration,excluded:cat==='habit'?all.filter(sample).length:Math.max(0,all.length-good.length-unknownDuration),src}};
 const weekday=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const dayBreakdown=(g,w,from)=>weekday.map((day,i)=>{const a=new Date(from);a.setDate(a.getDate()+i);const b=new Date(a);b.setDate(b.getDate()+1);return {day,date:a.toLocaleDateString(undefined,{month:'short',day:'numeric'}),...measure(g,w,a.getTime(),b.getTime())}});

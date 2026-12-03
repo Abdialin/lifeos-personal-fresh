@@ -1,5 +1,17 @@
 # Testing and evidence
 
+## Plan evidence CI cache assertion, 3 December 2026
+
+The [full browser workflow on `1783a0e`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) failed `test_plan_evidence_v250.cjs` at its hard-coded script-cache version. The committed HTML, Plan evidence loader and activity-intelligence loader all use `v1-goal-identity-review-1`, while the three assertions still expected the obsolete `v1-native-settings-order-2`. Their expected exact version is updated; the existing unique-match, ambiguity, simulated-evidence exclusion, approval, transaction and link revalidation assertions remain unchanged and the complete test passed locally. The failed workflow remains a failure, later steps did not run, and fresh full CI is required.
+
+## Distinct recorded-day goal development, 3 December 2026
+
+The `be32b6f` Preview runtime browser job was cancelled during Ubuntu package downloads when the ten-minute setup-inclusive limit expired; its application tests had not started. The separate authenticated job passed, and the cancelled job was retried individually. The next revision increases the browser job limit to twenty minutes without changing the tests. [Original run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47008552489).
+
+A synthetic regression first showed that the prior unexposed fallback added each session's day count, producing four days for records on two local dates. The day rule unions local dates across qualifying timer segments and explicit records, deduplicates linked evidence and withholds results for unplaceable matching dates, missing categories, broken links and unreadable matching timer segments. It does not change the underlying records. Model tests cover overlapping and paused timers, midnight and week boundaries, 23- and 25-hour daylight-saving days, examples, fitness, habits, meals and personal logs.
+
+The new both-theme browser test covers creation, explicit edit / cancel, Today / Goals / Insights / My Life consistency, legacy-view withholding and reload. The first legacy assertion queried hidden text with `innerText`; it now checks the same content with `textContent`, without changing the application's acceptance requirement. The selected existing minute, goal-period, fallback, editor, target, lifecycle, identity, Overview, Today, six-section and disposable authenticated-server regressions passed locally. Fresh GitHub results remain separate; no section or Android acceptance is implied.
+
 ## Compact Goals editor development, 3 December 2026
 
 The first synthetic fixture showed the goal name opening below the visible sheet. An initial two-column change then caused paired labels to overlap; a separate test showed a late-loading Insights shortcut appeared before the form in screen-reader and keyboard order. The layout now places the form first in the DOM, and the strengthened test checks label separation, logical focus order including native date segments, 44-pixel controls, preserved draft values, presets and the two-week review in dark and light at 393 × 780 and 320 × 480. It also saves, reloads and reopens a synthetic pages goal with its quantity unit intact. The selected existing goal-edit safety, period, deadline, metadata, minute, lifecycle, Overview and six-section browser regressions passed locally. The initial failures remain recorded; fresh CI remains separate.

@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Distinct recorded-day targets — 3 December 2026
+
+Synthetic 393 × 780 browser captures show the new day unit in the editor ([dark](current/v1-goal-days-editor-dark-20261203.png) · [light](current/v1-goal-days-editor-light-20261203.png)) and the resulting recorded-day goal on Overview ([dark](current/v1-goal-days-overview-dark-20261203.png) · [light](current/v1-goal-days-overview-light-20261203.png)). The example's two days come from saved synthetic timer segments; repeated sessions on one local date do not add another day. Missing dates or uncertain links need review instead of being silently counted.
+
+These captures show a specific functional state. The [compact editor comparison](current/v1-comparison-create-editor-compact-20261203.png) still records material differences from the supplied reference, including the scrollable sheet and separate milestones. No Create / edit gate, native Android verification or user approval follows from this batch.
+
 ## Compact Create Goal form — 3 December 2026
 
 The supplied Create Goal reference is [compared directly with the updated synthetic editor in both themes](current/v1-comparison-create-editor-compact-20261203.png), with individual [dark](current/v1-create-editor-compact-dark-20261203.png) and [light](current/v1-create-editor-compact-light-20261203.png) 393 × 780 captures. The goal fields now come first in visual and keyboard order, target / unit and deadline / priority share rows, and fields irrelevant to the chosen counting rule are hidden without clearing draft values. Existing presets, the Insights shortcut and two-week review remain available.
