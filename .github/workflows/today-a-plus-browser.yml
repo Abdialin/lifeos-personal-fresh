@@ -286,6 +286,7 @@ jobs:
       - run: node tests/goals-days-ui.cjs
       - run: node tests/goals-editor-layout.cjs
       - run: node tests/goals-editor-header.cjs
+      - run: node tests/goals-editor-secondary-tools.cjs
       - run: node tests/goals-create-milestones.cjs
       - run: node tests/goals-cancel-actions.cjs
       - run: node tests/goals-editor-milestones.cjs
