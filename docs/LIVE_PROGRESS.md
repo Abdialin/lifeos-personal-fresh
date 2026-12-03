@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:58 UTC.
+- **Updated:** 2026-12-03 04:05 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`b99dec6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b99dec6b0af9c9716712be3eec3ec9c16217a116) corrects quantity evidence; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Individual goal evidence is uncommitted and under local regression; the verified future-goal synthetic port is building.
+- **Phase:** The future-goal synthetic port is live, but hosted testing exposed a stale older Insights panel; an isolated hotfix is under regression. Individual goal evidence remains preserved WIP.
+
+## Latest checkpoint — 04:05 UTC, 3 December
+
+- Synthetic deployment `dep-dc8eho29lscs7380udmg` is **live** on [`a46fa0a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a46fa0abb719e703ab97ea0ff3e218d3d6f49e20), porting five-workflow-passed `1bd9f01`. Its first hosted future-goal check failed: the older `lo94` Insights panel contained no goal cards even though the synthetic workspace held three goals. A diagnostic confirmed the other panel correctly displayed the future start, while `lo94` had rendered before the goal model / workspace was ready and did not refresh on navigation. This deployment is live but the new future-goal batch is **not fully hosted-verified**.
+- The defect was reproduced locally by intentionally rendering that panel before the model was available, then opening Insights. An isolated hotfix checkout `/dev/shm/lifeos-insights-startup-20261203` adds a refresh when Insights or Track opens; its first both-theme regression passed and broader checks are running. It is not yet committed or deployed. Preserve the current Goal details WIP in `/dev/shm/lifeos-v1-scratch-20261203`; portable patch / new tests `/workspace/LifeOS_goals_evidence_details_20261203_0401_wip.tar.gz`, SHA-256 `9af69115209560c431a5efcbac1634800784e3a46ded4fc9ff4c1763e66a0702`.
+- The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains disposable; production and the original Preview are untouched. `b99dec6` quantity changes are not deployed and fresh CI remains running. Goals Overview remains **45/75** development gates on respective revisions; Create / edit remains Partial. Native Android and user acceptance are separate. Workspace free space is below 1 MiB; no existing files were removed.
+- **Exact next action:** collect the isolated Insights hotfix regressions, preserve the Goal details WIP, commit only the tested hotfix without staging the WIP, and run fresh CI. Continue the Goal details checks and visual evidence, then return to hosted verification only after a corrected selected revision passes required checks. No user intervention is currently required.
 
 ## Latest checkpoint — 03:58 UTC, 3 December
 
