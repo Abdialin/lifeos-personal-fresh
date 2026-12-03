@@ -43,5 +43,67 @@ function editor(doc,initial=[]){
  const controller=Object.freeze({node:section,read,replace,clear,snapshot});section._lifeosWorkoutExercises=controller;return controller;
 }
 function controller(node){const result=node?._lifeosWorkoutExercises;return result?.node===node?result:null}
-return Object.freeze({LIMIT,clean,inspect,editor,controller});
+// Source choices only prepare an unsaved workout. They never create a record
+// or a timer, and recheck both the source and the user's draft before copying.
+function sources(doc,form,exerciseEditor){
+ const root=doc.defaultView;if(!root||!form||!exerciseEditor?.node)return null;
+ const name=form.querySelector('#mlwWorkoutName'),type=form.querySelector('#fitnessType');if(!name||!type)return null;
+ const section=doc.createElement('section');section.className='mlws-sources';section.setAttribute('aria-label','Workout source');
+ section.innerHTML='<nav class="mlws-tabs" aria-label="Workout source"><button type="button" data-source="new" aria-pressed="true">New</button><button type="button" data-source="plan" aria-pressed="false">From plan</button><button type="button" data-source="repeat" aria-pressed="false">Repeat</button></nav><div class="mlws-picker" hidden><label for="mlws-choice">Choose a source</label><select id="mlws-choice"></select><button type="button" class="mlws-use">Use source</button></div><div class="mlws-confirm" hidden><p>Replace the current workout name, activity and exercise draft? Other fields and saved records stay unchanged.</p><button type="button" data-mlws-confirm>Replace draft</button><button type="button" data-mlws-cancel>Keep draft</button></div><p class="mlws-status" role="status" aria-live="polite"></p>';
+ const tabs=section.querySelectorAll('[data-source]'),picker=section.querySelector('.mlws-picker'),label=picker.querySelector('label'),select=picker.querySelector('select'),use=picker.querySelector('.mlws-use'),confirm=section.querySelector('.mlws-confirm'),status=section.querySelector('.mlws-status');let mode='new',shown=null,pending=null;
+ const raw=key=>{try{return root.localStorage.getItem(key)}catch(_){throw Error('Saved data is unavailable. Your draft was kept.')}};
+ const day=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+ const example=row=>!!(row?.seedBatch||row?.assumed||row?.isExample||row?.developmentExample)||['development-starter','development-seed','assumed-demo','imported-example'].includes(row?.source);
+ function read(kind){
+  if(root.lifeosRecoveryBlocked||root.lifeosTrackingCheckpointUnverified)return {ok:false,reason:'Saved data needs recovery review. Your draft was kept.'};
+  try{
+   if(kind==='plan'){
+    const state=root.LifeOSExercisePlansV95?.inspect?.(root.localStorage);if(!state?.ok)return {ok:false,reason:state?.reason||'Saved plans need review. Your draft was kept.'};
+    const list=state.plans.map(plan=>({id:plan.id,label:plan.name+' · '+plan.exercises.length+' exercises',name:plan.name,type:plan.type,entries:plan.exercises.map(row=>clean({name:row.name,sets:row.sets,reps:row.reps,load:row.load}))}));
+    return {ok:true,stamp:JSON.stringify([state.raw,list]),list};
+   }
+   if(root.lifeosExerciseProgressSaveUnverified)return {ok:false,reason:'Exercise details need recovery review. Your draft was kept.'};
+   const workspace=root.lifeosReadOnlyWorkspace?.(),mirrorRaw=raw('lifeos-live-v1'),mirror=mirrorRaw===null?null:JSON.parse(mirrorRaw),progress=root.LifeOSExerciseProgressV100?.inspect?.(root.localStorage);
+   if(!Array.isArray(workspace?.workouts)||!Array.isArray(mirror?.workouts)||JSON.stringify(workspace.workouts)!==JSON.stringify(mirror.workouts)||!progress?.ok)return {ok:false,reason:'Workout or exercise details changed or need review. Your draft was kept.'};
+   const counts=new Map();for(const row of workspace.workouts)if(row?.id!=null)counts.set(String(row.id),(counts.get(String(row.id))||0)+1);
+   let review=false;const list=[];for(const row of workspace.workouts){
+    const id=row?.id,valid=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
+    if(!valid||counts.get(String(id))!==1||!root.LifeOSPersonalActivities?.validDate?.(row?.date)||row.date>day()||typeof row.type!=='string'||![...type.options].some(option=>option.value===row.type)){review=true;continue}
+    const title=row.workoutNameV1;if(title!=null&&(typeof title!=='string'||title.trim().length>100)){review=true;continue}
+    const state=inspect(row),legacy=progress.records.filter(entry=>String(entry.workoutId)===String(id));if(!state.ok||legacy.some(entry=>entry.date!==row.date)){review=true;continue}
+    const entries=state.entries.map(clean).concat(legacy.map(entry=>clean({name:entry.exercise,sets:entry.sets,reps:entry.reps,load:entry.load})));if(entries.length>LIMIT||entries.some(entry=>!entry)){review=true;continue}
+    list.push({id:String(id),label:row.date+' · '+(title?.trim()||row.type)+(example(row)?' · example':''),name:title?.trim()||'',type:row.type,entries});
+   }
+   list.reverse();return {ok:true,stamp:JSON.stringify([mirrorRaw,progress.raw,list]),list,review};
+  }catch(_){return {ok:false,reason:'Saved data needs review. Your draft was kept.'}}
+ }
+ const draft=()=>JSON.stringify([name.value,type.value,exerciseEditor.snapshot()]);
+ function clearPending(){pending=null;confirm.hidden=true}
+ function display(kind){
+  const previous=mode;mode=kind;clearPending();status.textContent='';for(const button of tabs)button.setAttribute('aria-pressed',String(button.dataset.source===kind));picker.hidden=kind==='new';if(kind==='new'){if(previous!=='new'&&(name.value.trim()||exerciseEditor.node.querySelector('.mlwe-row')))status.textContent='Your current workout draft was kept.';return}
+  shown=read(kind);select.replaceChildren(new root.Option(kind==='plan'?'Select a saved plan':'Select a saved workout',''));
+  label.textContent=kind==='plan'?'Saved plan':'Previous workout';use.textContent=kind==='plan'?'Use plan':'Copy workout';
+  if(!shown.ok){select.disabled=true;use.disabled=true;status.textContent=shown.reason;return}
+  for(const item of shown.list)select.add(new root.Option(item.label,item.id));select.disabled=!shown.list.length;use.disabled=!shown.list.length;
+  if(!shown.list.length)status.textContent=shown.review?'Saved workouts need review before repeating.':'No saved '+(kind==='plan'?'plans':'workouts')+' available yet.';
+  else if(shown.review)status.textContent='Some saved workouts need review and are not listed.';
+ }
+ function refreshChanged(message){const selected=select.value;display(mode);if([...select.options].some(option=>option.value===selected))select.value=selected;status.textContent=message}
+ function apply(proposal){
+  const latest=read(proposal.mode),item=latest.ok&&latest.list.find(row=>row.id===proposal.id);
+  if(mode!==proposal.mode||!latest.ok||latest.stamp!==proposal.stamp||!item||draft()!==proposal.draft){refreshChanged('The source or workout draft changed. Your draft was kept; review the current source.');return}
+  if(![...type.options].some(option=>option.value===item.type)||item.entries.some(row=>!clean(row))||!exerciseEditor.replace(item.entries)){clearPending();status.textContent='The source needs review. Your draft was kept.';return}
+  name.value=item.name;type.value=item.type;name.dispatchEvent(new root.Event('input',{bubbles:true}));type.dispatchEvent(new root.Event('change',{bubbles:true}));clearPending();status.textContent='Copied to your draft. Review the details and save only after the workout.';
+ }
+ for(const button of tabs)button.addEventListener('click',()=>display(button.dataset.source));select.addEventListener('change',()=>{clearPending();status.textContent=''});
+ use.addEventListener('click',()=>{
+  if(!select.value){status.textContent=mode==='plan'?'Choose a saved plan.':'Choose a saved workout.';return}
+  const latest=read(mode),item=latest.ok&&latest.list.find(row=>row.id===select.value);if(!latest.ok||!shown?.ok||latest.stamp!==shown.stamp||!item){refreshChanged('The source changed or needs review. Your draft was kept; review the updated list.');return}
+  const proposal={mode,id:item.id,stamp:latest.stamp,draft:draft()},hasDraft=!!name.value.trim()||exerciseEditor.node.querySelectorAll('.mlwe-row').length>0||type.selectedIndex>0;
+  if(hasDraft){pending=proposal;confirm.hidden=false;status.textContent=''}else apply(proposal);
+ });
+ section.querySelector('[data-mlws-confirm]').addEventListener('click',()=>{if(pending)apply(pending)});section.querySelector('[data-mlws-cancel]').addEventListener('click',()=>{clearPending();status.textContent='Your workout draft was kept.'});
+ return section;
+}
+return Object.freeze({LIMIT,clean,inspect,editor,controller,sources});
 });
