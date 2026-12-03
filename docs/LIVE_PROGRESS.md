@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 21:32 UTC.
+- **Updated:** 2026-12-03 21:44 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
 - **Phase:** Hub development gates passed and are live on the isolated synthetic service; separate Fitness WIP is under focused regression checks.
+
+## Latest checkpoint — 21:44 UTC, 3 December
+
+- Separate Fitness WIP [`4df23d9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/4df23d9) / [`dc49276`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dc49276) adds explicit exercise-favourite export and reviewed restoration from either preferences or an existing recovery bundle. It extracts no activity history, requires a separate approved group, preserves unknown identifiers, rejects stale / corrupt data and pauses after uncertain writes without blind rollback. Both-theme tests using an actual exported synthetic bundle, cancellation / stale / unknown / uncertain cases, existing preference / plan / library / recovery tests and disposable authenticated login / sync passed. [Both-theme secondary-settings evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-favorites-recovery-wip-20261203/README.md). Favourites remain device-local unless manually transferred; this review accepts recovery files up to 32 MiB. The WIP is pushed, not integrated, CI-verified, hosted or accepted.
+- Hub / Overview remains browser-verified on live synthetic `cdd3dec`; **63/75** development gates pass on assessed revisions. Native Android / user acceptance and durable storage remain separate and open.
+- **Exact next action:** finish the Fitness checklist with high-volume history / measurement evidence and direct comparison of all Fitness screens; correct material defects, then integrate the coherent batch without overwriting newer shared changes. Run focused / consolidated local tests, required CI and hosted synthetic checks before passing Fitness Browser. User intervention: none.
 
 ## Latest checkpoint — 21:32 UTC, 3 December
 

@@ -1,5 +1,7 @@
 # Development status
 
+At 21:44 UTC on 3 December, separate Fitness WIP `4df23d9` / `dc49276` added locally tested, explicitly reviewed exercise-favourite recovery and [both-theme evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-favorites-recovery-wip-20261203/README.md). Manual transfer is required and recovery review is limited to 32 MiB; Fitness integration, CI, hosting and acceptance remain open. [Live progress](LIVE_PROGRESS.md).
+
 At 21:32 UTC on 3 December, Fitness WIP `7590833` added locally tested plan / repeat workout drafts and [both-theme synthetic screenshots](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-workout-sources-wip-20261203/README.md). Broader related checks continue; favourites recovery, Fitness integration, CI, hosting and acceptance remain open. [Live progress](LIVE_PROGRESS.md).
 
 At 21:18 UTC on 3 December, separate Fitness WIP `436efad` / `9fa25d6` added locally tested workout-exercise rows, recovery protections and [synthetic visual evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-workout-exercises-wip-20261203/README.md). It is not integrated, deployed or accepted; plan / repeat and the remaining Fitness gates are open. [Live progress](LIVE_PROGRESS.md).
