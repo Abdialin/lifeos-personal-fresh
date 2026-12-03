@@ -1,0 +1,47 @@
+/* Scoped Insights Live WIP; existing reports remain reachable through Review. */
+#ilv1-app{display:none}
+body[data-lifeos-view="analytics"] #ilv1-app{display:block;color:#e8f5fa;padding:14px 12px calc(110px + env(safe-area-inset-bottom,0px));max-width:960px;margin:0 auto}
+body[data-lifeos-view="analytics"] .wrap>header.top,body[data-lifeos-view="analytics"] #lifeosViewTitle,body[data-lifeos-view="analytics"] #lifeosViewIntro,body[data-lifeos-view="analytics"] .wrap>footer.footer{display:none!important}
+body[data-lifeos-view="analytics"][data-ilv1-pane="live"] :is(#lo184-insights-digest,#lo208-weekly-averages,#lo209-activity-insights,#v4Insights),body[data-lifeos-view="analytics"][data-ilv1-pane="live"] main.wrap>.layout{display:none!important}
+#ilv1-app *{box-sizing:border-box}
+#ilv1-app button,#ilv1-app summary,#ilv1-app a{touch-action:manipulation}
+#ilv1-app button:focus-visible,#ilv1-app summary:focus-visible,#ilv1-app a:focus-visible{outline:3px solid #79f3c9;outline-offset:2px}
+#ilv1-app .ilv-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+#ilv1-app .ilv-header small{font-size:11px;color:#7ae3be;font-weight:750}
+#ilv1-app .ilv-header h1{font-size:24px;line-height:1.15;margin:2px 0;color:#f2fcff}
+#ilv1-app .ilv-header p{font-size:12px;line-height:1.35;color:#b8d0dc;margin:3px 0 0}
+#ilv1-app .ilv-header-actions{display:flex;gap:6px;align-items:flex-start}
+#ilv1-app .ilv-header-actions>button,#ilv1-app .ilv-header-actions summary{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #35596b;border-radius:11px;background:#0c2437;color:#daf7ee;font-size:21px;cursor:pointer}
+#ilv1-app .ilv-header-actions details{position:relative}#ilv1-app .ilv-header-actions summary{list-style:none}#ilv1-app .ilv-header-actions summary::-webkit-details-marker{display:none}
+#ilv1-app .ilv-header-actions details>div{position:absolute;right:0;top:48px;z-index:30;width:170px;padding:5px;border:1px solid #35596b;border-radius:10px;background:#10283b;box-shadow:0 8px 22px #0007}
+#ilv1-app .ilv-header-actions details :is(button,a){display:block;width:100%;min-height:44px;padding:10px;border:0;border-radius:7px;background:transparent;color:#e8f5fa;text-align:left;font-size:13px;text-decoration:none}
+#ilv1-app .ilv-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid #345568;border-radius:12px;background:#0b2033;margin-bottom:10px}
+#ilv1-app .ilv-tabs button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#d8e9f1;font-size:13px;font-weight:750}
+#ilv1-app .ilv-tabs button[aria-current]{background:#53ddb0;color:#032f29}
+#ilv1-app .ilv-card{border:1px solid #315568;border-radius:14px;background:#0c2135;padding:12px;margin:9px 0;color:#edfaff}
+#ilv1-app :is(h2,h3,p){margin:0}#ilv1-app .ilv-card h2{font-size:16px;line-height:1.25}#ilv1-app .ilv-card h3{font-size:14px}
+#ilv1-app .ilv-card>p,#ilv1-app .ilv-note,#ilv1-app .ilv-empty{font-size:12px;line-height:1.4;color:#bad0dc;margin-top:4px}
+#ilv1-app .ilv-summary{display:grid;grid-template-columns:minmax(120px,1fr) minmax(130px,1fr);gap:14px;align-items:center;margin:12px 0}
+#ilv1-app .ilv-ring{width:min(100%,150px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#68efbd var(--ilv-progress),#45647a 0);padding:12px;justify-self:center}
+#ilv1-app .ilv-ring>div{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c2135;border-radius:50%}
+#ilv1-app .ilv-ring strong{font-size:23px;line-height:1.2}#ilv1-app .ilv-ring span{font-size:11px;color:#c0d6e0}
+#ilv1-app .ilv-summary-stats{border:1px solid #315568;border-radius:10px;padding:2px 9px;background:#102a3e}
+#ilv1-app .ilv-summary-stats div{padding:7px 0;border-bottom:1px solid #2a4859}#ilv1-app .ilv-summary-stats div:last-child{border:0}
+#ilv1-app .ilv-summary-stats strong,#ilv1-app .ilv-summary-stats span{display:block}#ilv1-app .ilv-summary-stats strong{font-size:15px}#ilv1-app .ilv-summary-stats span{font-size:11px;color:#bed3dd}
+#ilv1-app .ilv-chart{border-top:1px solid #315568;padding-top:10px}#ilv1-app .ilv-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;height:104px;margin-top:8px}
+#ilv1-app .ilv-day{display:grid;grid-template-rows:14px minmax(0,1fr) 16px;gap:3px;text-align:center;min-width:0}#ilv1-app .ilv-day>div{display:flex;align-items:end;justify-content:center;border-bottom:1px solid #547080}#ilv1-app .ilv-day i{display:block;width:65%;max-width:27px;background:linear-gradient(#7af0c1,#17ae8d);border-radius:4px 4px 0 0}#ilv1-app .ilv-day :is(span,small){font-size:10px;color:#c0d6e0;white-space:nowrap}
+#ilv1-app .ilv-takeaway{background:#0d3039;border-color:#3d8c7e}#ilv1-app .ilv-takeaway p{margin-top:5px}
+#ilv1-app .ilv-primary,#ilv1-app .ilv-secondary{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;border:1px solid #51caa6;border-radius:10px;background:#075c4d;color:#f0fff9;font-weight:750;text-align:left}
+#ilv1-app .ilv-subheader{display:flex;gap:10px;align-items:center;margin:8px 0 12px}#ilv1-app .ilv-subheader button{min-width:44px;min-height:44px;border:1px solid #35596b;border-radius:50%;background:#10283b;color:#efffff;font-size:24px}#ilv1-app .ilv-subheader h2{font-size:20px}#ilv1-app .ilv-subheader p{font-size:12px;color:#b8d0dc;margin-top:3px}
+#ilv1-app .ilv-category,#ilv1-app .ilv-record{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 11px;margin:7px 0;border:1px solid #315568;border-radius:11px;background:#0c2135;color:#eaf9ff;text-align:left}#ilv1-app .ilv-category>span,#ilv1-app .ilv-record>div{flex:1;min-width:0}#ilv1-app :is(.ilv-category,.ilv-record) :is(strong,small){display:block;overflow-wrap:anywhere}#ilv1-app :is(.ilv-category,.ilv-record) strong{font-size:13px}#ilv1-app :is(.ilv-category,.ilv-record) small{font-size:11px;color:#b8d0dc;margin-top:3px}#ilv1-app .ilv-category>b{font-size:22px}#ilv1-app .ilv-record button{min-height:44px;border:1px solid #438b7b;border-radius:8px;padding:6px 9px;background:#0a4f43;color:#e5fff7;font-size:12px;font-weight:750}#ilv1-app .ilv-record>span{font-size:11px;color:#c5dae1}
+#ilv1-app .ilv-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#ilv1-app .ilv-metrics>div{padding:9px 5px;border:1px solid #315568;border-radius:9px;text-align:center}#ilv1-app .ilv-metrics :is(strong,span){display:block}#ilv1-app .ilv-metrics strong{font-size:15px}#ilv1-app .ilv-metrics span{font-size:11px;color:#bed3dd}
+#ilv1-app .ilv-status{padding:8px 10px;border:1px solid #8d8661;border-radius:9px;background:#3e3524;color:#fff4cb;font-size:12px}
+html[data-lifeos-theme="light"] body[data-lifeos-view="analytics"] #ilv1-app{color:#153448}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-header h1{color:#102d40}html[data-lifeos-theme="light"] #ilv1-app .ilv-header :is(small,p){color:#315c66}
+html[data-lifeos-theme="light"] #ilv1-app :is(.ilv-card,.ilv-category,.ilv-record,.ilv-tabs,.ilv-header-actions>button,.ilv-header-actions summary,.ilv-subheader button){background:#f6faf9;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-header-actions details>div{background:#fff;border-color:#a7c8c0}html[data-lifeos-theme="light"] #ilv1-app .ilv-header-actions details :is(button,a){color:#153448}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-tabs button{color:#153448}html[data-lifeos-theme="light"] #ilv1-app .ilv-tabs button[aria-current]{background:#08715d;color:#fff}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-ring>div{background:#f6faf9}html[data-lifeos-theme="light"] #ilv1-app .ilv-summary-stats{background:#fff;border-color:#bad5cd}html[data-lifeos-theme="light"] #ilv1-app .ilv-summary-stats div,html[data-lifeos-theme="light"] #ilv1-app .ilv-chart{border-color:#bdd3ce}
+html[data-lifeos-theme="light"] #ilv1-app :is(.ilv-card>p,.ilv-note,.ilv-empty,.ilv-ring span,.ilv-summary-stats span,.ilv-day span,.ilv-day small,.ilv-category small,.ilv-record small,.ilv-metrics span,.ilv-subheader p){color:#365b69}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-day i{background:linear-gradient(#14836c,#08645e)}html[data-lifeos-theme="light"] #ilv1-app .ilv-takeaway{background:#e7f6ef;border-color:#8bc7b4}
+@media(max-width:350px){#ilv1-app .ilv-summary{grid-template-columns:minmax(110px,1fr) minmax(120px,1fr);gap:8px}#ilv1-app .ilv-header h1{font-size:22px}}

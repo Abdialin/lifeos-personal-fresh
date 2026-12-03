@@ -10,6 +10,10 @@ This is preparatory discovery while Goals Improve / History CI runs. It does not
 | Native Android | Not started | Insets, keyboard, gestures and notifications require actual device verification. |
 | User acceptance | Not started | Separate focused review follows a safe deployment. |
 
+## WIP evidence — 3 December
+
+An isolated, non-deploying WIP adds the shared-engine current-week / seven-local-day accounting model and an initial both-theme Live screen, category list and individual activity handoff. Synthetic model tests cover exact milliseconds, overlap, pauses, overnight, duplicate IDs, examples, malformed timing and 23 / 25-hour clock-change days. The first browser fixture passed populated / empty / unavailable states, category details, existing History / Review routes, live evidence refresh, record preservation and 320–412-pixel controls. [Direct visual comparison](../../design/insights/current/v1-live-wip-20261203/comparison.png) records substantial remaining differences. History still opens Track, Review uses the legacy report, activity filters / richer charts are incomplete, and an existing floating timer can obscure card content until scrolling. No subsection gate, CI, hosted or Android claim follows from this WIP.
+
 ## Exact development criteria
 
 - [ ] Keep Today, Track, Plan and Goals intact; expose existing advanced Insights reports through an accessible secondary control rather than deleting them.

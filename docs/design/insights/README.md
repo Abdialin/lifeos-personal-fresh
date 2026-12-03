@@ -1,5 +1,9 @@
 # Insights visual evidence
 
+## Insights Live — isolated WIP, 3 December 2026
+
+The [comparison](current/v1-live-wip-20261203/comparison.png) places the original Live reference beside the previous synthetic dark baseline and the new 393 × 780 WIP in [dark](current/v1-live-wip-20261203/live-dark.png) / [light](current/v1-live-wip-20261203/live-light.png). The WIP introduces a compact header, accurate recorded / unique / overlap summary, seven-day recorded-evidence chart and a category / record route. It is not integrated or deployed; History still opens Track and Review retains the old report. Activity cards, filters, icons, richer charts and navigation still differ from the reference, and the existing floating timer can obscure part of a card until scrolling. The comparison is not a visual acceptance gate, native Android verification or user approval.
+
 ## Current authenticated baseline — 3 December 2026
 
 The current `0bd19d5` application was captured with synthetic records in an isolated local authenticated server: [dark](current/v1-baseline-0bd19d5-20261203/insights-overview-dark.png) and [light](current/v1-baseline-0bd19d5-20261203/insights-overview-light.png). The [original six-screen reference](../release-v1/05_Insights/Original_six_screens.png) shows the desired Live / History / Review hierarchy; the current page still has legacy global controls, a long layout and dark content cards in light mode. The [working checklist](../../release/v1/INSIGHTS_LIVE_GATE_CHECKLIST.md) is preparation while Goals CI runs; no Insights gate or device verification is claimed.
