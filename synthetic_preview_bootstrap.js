@@ -7,9 +7,9 @@
   const now=Date.now(),day=new Date(now);day.setHours(0,0,0,0);const start=+day,elapsed=now-start;
   if(elapsed<600000)return;
   const at=f=>Math.round(start+elapsed*f),stamp=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-  const sample=(id,name,category,a,b)=>({id,name,status:'finished',createdAt:at(a),startAt:at(a),endAt:at(b),segments:[{start:at(a),end:at(b)}],precision:'measured',source:'development-seed',notes:'Synthetic Preview test record',activityDetailsV252:{category}});
+  const sample=(id,name,category,a,b)=>({id,name,status:'finished',createdAt:at(a),startAt:at(a),endAt:at(b),segments:[{start:at(a),end:at(b)}],precision:'measured',source:'synthetic-preview-fixture',syntheticFixtureV1:true,notes:'Synthetic Preview demonstration record',activityDetailsV252:{category}});
   const sessions=[sample('cloud-demo-sleep','Sleep','Sleep',.02,.34),sample('cloud-demo-work','Work project','Work & business',.38,.58),sample('cloud-demo-study','University study','University',.53,.70),sample('cloud-demo-prayer','Prayer','Prayer',.72,.74),sample('cloud-demo-food','Lunch','Nutrition',.76,.79)];
-  sessions.push({id:'cloud-demo-live',name:'Reading',status:'running',createdAt:at(.88),startAt:at(.88),endAt:null,segments:[{start:at(.88),end:null}],precision:'measured',source:'development-seed',notes:'Synthetic Preview test record'});
+  sessions.push({id:'cloud-demo-live',name:'Reading',status:'running',createdAt:at(.88),startAt:at(.88),endAt:null,segments:[{start:at(.88),end:null}],precision:'measured',source:'synthetic-preview-fixture',syntheticFixtureV1:true,notes:'Synthetic Preview demonstration record',activityDetailsV252:{category:'Other / review'}});
   const plan=(id,name,a,b,extra={})=>({id,name,startAt:a,endAt:b,createdAt:start,status:'planned',sessionId:null,reminder:false,notes:'Synthetic Preview test record',...extra});
   const schedule=[plan('cloud-demo-prior','Team meeting',at(.60),at(.68)),plan('cloud-demo-routine','Morning routine',at(.10),at(.12),{idealProposalId:'cloud-demo-approved'}),plan('cloud-demo-next','Gym session',now+30*60000,now+90*60000)];
   const tomorrow=new Date(day);tomorrow.setDate(tomorrow.getDate()+1);const yesterday=new Date(day);yesterday.setDate(yesterday.getDate()-1);
