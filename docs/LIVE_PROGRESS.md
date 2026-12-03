@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:15 UTC.
+- **Updated:** 2026-12-03 07:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa) adds Goal History filters / local periods and fixes the previous focused-test interaction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** Monitor the authorized isolated synthetic deployment and run hosted browser verification; then resume the Goals Improve daily-chart batch.
+- **Phase:** Investigate the hosted secondary-tools failure on the live isolated deployment; then resume the Goals Improve daily-chart batch.
+
+## Latest checkpoint — 07:18 UTC, 3 December
+
+- The authorized free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on port [`e795433`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e795433909bdd6a6890f170b8a6b8c9c55324e39), deployment `dep-dc8hdo29lscs7389ie30`, from five-workflow-passed `ac27eca`. System-trust health / login returned 200 and no post-deploy error-level application logs were returned.
+- Its first hosted check reached schedule save / reload and explicit deletion, then failed when the optional tools button was checked for visibility. Non-GET server API writes were blocked, but the run stopped before its final server-state comparison. A diagnostic repeat is running to distinguish an application defect from initialization / test timing; this run is not a pass and **47/75** gates remain passed on their respective revisions. [Hosted evidence](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md).
+- Goals Improve daily-chart WIP remains preserved on [non-deploying branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-improve-daily-20261203) at `4759810e582aa07a36aba45dc376aba9f933358d`; a label-layout assertion is failing and must be corrected. **Exact next action:** collect the hosted diagnostic, fix the underlying defect or demonstrate the specific test race, then rerun full hosted verification and confirm server state. No user intervention, APK or paid resources are required.
 
 ## Latest checkpoint — 07:15 UTC, 3 December
 
