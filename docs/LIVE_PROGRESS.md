@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:09 UTC.
+- **Updated:** 2026-12-03 12:11 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** Insights Live CI is running. The locally tested habit draft-loss correction is being integrated on the isolated verification branch; its own GitHub workflows and deployment are pending.
+- **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:11 UTC, 3 December
+
+- Application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) is committed and pushed. Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695721), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695768), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695686) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695690) workflows are running; the parallel Insights job passed. The earlier `ab4d907` focused / runtime / mobile and applicable `dce1c46` presentation checks passed; the earlier full browser remains running. These older results do not by themselves verify the changed habit code. Insights Live remains **2/3** development gates, with **53/75** passed on their respective revisions.
+- The corresponding [non-deploying synthetic port `e2bb980`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e2bb980) keeps the original protected sample markers and includes the identical habit application code. Synthetic isolation, the both-theme habit draft / stale edit regression, and an authenticated disposable-server Insights Live rehearsal all passed locally; no non-GET hosted API writes occurred during the rehearsal. The new populated sample fixture remains held because its marker bypasses older sample-evidence safeguards. Existing demo browsers are not reseeded. No new deployment or gate is claimed.
+- Separate History WIP `6bdc897` remains preserved and unintegrated. **Exact next action:** monitor both earlier and new CI and return to any failure; on required current verification success, recheck the free/manual Render service and deploy the rehearsed synthetic port, then run authenticated hosted verification before assessing the Live Browser gate. The live [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains on `c81198d`; its storage is disposable. Production, personal data, signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 12:09 UTC, 3 December
 

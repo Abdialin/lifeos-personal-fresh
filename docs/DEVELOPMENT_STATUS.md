@@ -1,5 +1,7 @@
 # Development status
 
+At 12:11 UTC on 3 December, application `1757155` includes the locally tested habit draft safeguard and has fresh GitHub workflows running. The matching isolated synthetic port `e2bb980` passed local isolation, habit and authenticated Insights rehearsals but is not deployed. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. [Workflow links and exact next action](LIVE_PROGRESS.md).
+
 At 12:09 UTC on 3 December, the locally tested habit draft-loss correction is integrated; new GitHub workflows and hosted verification are required. The prior focused workflow passed, while prior full browser remains running. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. The populated demo fixture stays held for example-provenance safety. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 12:05 UTC on 3 December, the habit draft-loss correction passes its new local regression on WIP; affected broader tests, integration and CI remain pending. A proposed synthetic fixture is held because an older habit path does not recognize its sample marker. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions; the synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).
