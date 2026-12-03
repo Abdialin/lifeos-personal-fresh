@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 03:15 UTC.
+- **Updated:** 2026-12-03 03:16 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) corrects future-goal Insights; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** `0c39cd9` passed all five workflows; its synthetic port is building on the separate free service. Hosted verification is next.
+- **Phase:** `0c39cd9` passed all five workflows; synthetic port `e00c33d` is live on the separate free service. Hosted verification is running.
+
+## Latest checkpoint — 03:16 UTC, 3 December
+
+- Synthetic deployment `dep-dc8dtf7lot8c73af78sg` is **live** on [`e00c33d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e00c33db666f583ed4842f521d6286efc976d936), the isolated port of five-workflow-passed `0c39cd9`. Authenticated synthetic Goals Overview / identity and reviewed-day browser checks are running; live does not yet mean hosted-verified.
+- Goals Overview Browser remains Partial, **44/75** development gates on respective revisions. Newer `1bd9f01` future-goal Insights work remains separately in CI and is not deployed. Android and user acceptance are separate. No personal data, production or original Preview service was touched; the synthetic server is intentionally disposable.
+- **Exact next action:** collect the hosted synthetic browser results, diagnose any failure without weakening assertions, capture / compare mobile evidence, then update the Goals Overview gate only if its criteria are satisfied. Continue Goals Create / edit while monitoring later CI. No user intervention is required.
 
 ## Latest checkpoint — 03:15 UTC, 3 December
 
