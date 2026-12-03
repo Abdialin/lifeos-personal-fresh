@@ -30,6 +30,10 @@ body[data-lifeos-view="life"]:is([data-mlv1-pane="hub"],[data-mlv1-pane="areas"]
 #mlv1-app .mlv1-area span{color:#6ff0c1}#mlv1-app .mlv1-area strong{font-size:13px;overflow-wrap:anywhere}#mlv1-app .mlv1-area small{font-size:12px;color:#bdd2dd}#mlv1-app .mlv1-area b{font-size:20px}
 #mlv1-app :is(.mlv1-area-list p,.mlv1-note,.mlv1-status){font-size:12px;line-height:1.45;color:#bdd2dd}
 @media(max-width:750px){body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-timer{position:sticky!important;top:0;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;margin:0 0 8px;padding:4px 8px!important;border-radius:11px}}
+/* The in-flow timer must not resize when an editor gains or loses focus:
+   otherwise a control can move between pointer-down and pointer-up. */
+@media(max-width:750px){body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-summary{min-height:44px}}
+@media(max-width:600px){body[data-lifeos-view="life"]:has(input:focus,textarea:focus,select:focus) #mlv1-timer-slot #lo86-details:not([hidden]){display:grid!important;visibility:hidden}}
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #mlv1-app{color:#153448}
 html[data-lifeos-theme="light"] #mlv1-app :is(.mlv1-header h1,.mlv1-area-header h2){color:#102d40}
 html[data-lifeos-theme="light"] #mlv1-app :is(.mlv1-header p,.mlv1-area-header p,.mlv1-area small,.mlv1-area-list p,.mlv1-note,.mlv1-status){color:#365b69}
@@ -120,6 +124,14 @@ html[data-lifeos-theme="light"] #mlv1-fitness-log{color:#173a40}html[data-lifeos
 #mlv1-fitness-log label[for="fitnessDetail"]{grid-area:8/1/9/3}
 #mlv1-fitness-log #fitnessDetail{grid-area:9/1/10/3}
 #mlv1-fitness-log #fitnessForm>button[type="submit"]{grid-area:10/1/11/3}
+/* Plans use only saved templates and the existing exercise reference. */
+#mlv1-plans .mlp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid #31586a;border-radius:11px;background:#0b2533}
+#mlv1-plans .mlp-tabs button{min-height:44px;padding:5px;border:0;border-radius:8px;background:transparent;color:#cce3e0;font-size:13px}
+#mlv1-plans .mlp-tabs button[aria-pressed="true"]{background:#7debc0;color:#07392e;font-weight:800}
+#mlv1-plans .mlp-list article.mlp-template{grid-template-columns:minmax(0,1fr)}
+html[data-lifeos-theme="light"] #mlv1-plans .mlp-tabs{background:#f4faf7;border-color:#a3c8bf}
+html[data-lifeos-theme="light"] #mlv1-plans .mlp-tabs button{color:#365d62}
+html[data-lifeos-theme="light"] #mlv1-plans .mlp-tabs button[aria-pressed="true"]{background:#08745d;color:#fff}
 .mlwe-editor{min-width:0;padding:9px;border:1px solid #31586a;border-radius:10px;background:#102c3b;color:#eaf9f7}
 .mlwe-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.mlwe-head strong{font-size:14px}.mlwe-head button,.mlwe-row button{min-height:44px;padding:6px 10px;border:1px solid #438b79;border-radius:8px;background:#123c3a;color:#b5f8d9;font:inherit;font-size:12px;font-weight:700}.mlwe-head button:disabled{opacity:.5}.mlwe-list{display:grid;gap:8px}.mlwe-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:8px;border-top:1px solid #31586a}.mlwe-row label{display:grid;gap:3px;min-width:0;font-size:11px!important}.mlwe-row label:first-child{grid-column:1/-1}.mlwe-row input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:7px;border:1px solid #31586a;border-radius:8px;background:#0c2231;color:#effbf8;font:inherit}.mlwe-row button{grid-column:1/-1;justify-self:end}.mlwe-note{margin:6px 0 0;color:#b9d1d2;font-size:11px;line-height:1.35}.lo10-exercises{margin-top:5px;font-size:12px}.lo10-exercises summary{cursor:pointer;color:inherit}.lo10-exercises div{padding:3px 0}
 html[data-lifeos-theme="light"] .mlwe-editor{background:#f4faf7;border-color:#a3c8bf;color:#173a40}html[data-lifeos-theme="light"] .mlwe-row{border-color:#a3c8bf}html[data-lifeos-theme="light"] .mlwe-row input{background:#fff;border-color:#a3c8bf;color:#173a40}html[data-lifeos-theme="light"] :is(.mlwe-head button,.mlwe-row button){background:#e2f7ec;border-color:#77b5a0;color:#075f4d}html[data-lifeos-theme="light"] .mlwe-note{color:#365d62}
