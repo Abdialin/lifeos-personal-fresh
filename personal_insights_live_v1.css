@@ -84,3 +84,6 @@ html[data-lifeos-theme="light"] #ilv1-app .ilv-axis{color:#365b69}
 html[data-lifeos-theme="light"] #ilv1-app .ilv-named{color:#153448;border-color:#bdd3ce}html[data-lifeos-theme="light"] #ilv1-app .ilv-named small{color:#365b69}
 
 #ilv1-app .ilv-named-chart{margin-top:10px}
+
+#ilv1-app .ilv-more{min-height:44px;padding:7px 10px;margin:5px 0;border:1px solid #438b7b;border-radius:9px;background:#102f3d;color:#dbfff4;font-size:12px;font-weight:750}
+html[data-lifeos-theme="light"] #ilv1-app .ilv-more{background:#fff;color:#075c4d;border-color:#77aaa0}
