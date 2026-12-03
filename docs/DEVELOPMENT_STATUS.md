@@ -1,5 +1,7 @@
 # Development status
 
+At 19:18 UTC on 3 December, application `79b29b6` integrated and locally verified the health / Nutrition safety batch; Hub Visual / Functional pass locally, Browser remains Partial pending fresh CI and hosted synthetic checks. **62/75** development gates pass on assessed revisions. The isolated port `43af834` passed authenticated loopback rehearsal but has not been deployed. See [live progress](LIVE_PROGRESS.md) for workflow links and the exact next action.
+
 At 19:07 UTC on 3 December, synthetic testing found a stale-device overwrite in the example-data removal utility; its guarded add / remove test passes in WIP. The prior application passed all five workflows, but predates this and the other health / Nutrition corrections. Deployment remains held; **61/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 18:52 UTC on 3 December, a synthetic water-log fixture reproduced the same stale-device overwrite as workout / meal creation. A broader local Nutrition checkpoint correction passes initial safety tests; related regressions and draft handling remain open. Deployment remains held and **61/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).

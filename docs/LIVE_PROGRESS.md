@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 19:07 UTC.
+- **Updated:** 2026-12-03 19:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) protects weight-goal edits after the My Life / health and exercise-plan corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`79b29b6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/79b29b6bca2bc9650bbe3d90aa14078e04e6f4a0) integrates the locally verified health / Nutrition safety batch. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** synthetic workout / meal creation data loss reproduced; deployment is held while this safety path is corrected.
+- **Phase:** the consolidated safety batch is committed and locally verified; fresh CI is running before the rehearsed synthetic-only deployment.
+
+## Latest checkpoint — 19:18 UTC, 3 December
+
+- Application [`79b29b6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/79b29b6bca2bc9650bbe3d90aa14078e04e6f4a0) guards workout / meal creation, water, templates, Nutrition settings / drafts and example add / remove against reviewed stale or ambiguous records and uncertain saves. Focused creation, Nutrition, example, goal, health-edit, Overview, recovery and disposable authenticated-server regressions passed locally, including both-theme cases. WIP [`ab1f81c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ab1f81c6bc39e0a31d678c4a27dd8f459936e88b) preserves the separate unfinished Fitness work.
+- Synthetic port [`43af834`](https://github.com/Abdialin/lifeos-personal-fresh/commit/43af834ce621e0923bb3b638ab9c1a43a926a549) passed isolation and generated-credential authenticated loopback checks for workout / meal / water creation, Nutrition drafts, weight goals and stale workspaces in both themes; non-GET API writes were blocked and synthetic server records were unchanged. It has not been deployed. Its HTML includes intentional synthetic-only adaptations; the relevant safety slices and Nutrition assets match the application.
+- My Life Hub Visual and Functional pass locally; Browser remains Partial until fresh CI and hosted checks. **62/75** development gates pass on their assessed revisions. Android / user acceptance remain separate. Raw exercise-plan bytes can be exported but not automatically restored; uncooperative simultaneous-tab writes are not proven atomic.
+- Fresh application workflows: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285936), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285939), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183286023) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285879) are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47183285955) passed. The live [free synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) still runs `f5179a4` and its health endpoint returned 200; it is disposable, not durable storage.
+- **Exact next action:** monitor `79b29b6` CI and immediately resolve any failure; once all required workflows pass, recheck the free manually deployed service, deploy only the rehearsed synthetic port and verify hosted Hub / health / category handoff / plan / Nutrition safety. During CI waiting only, continue the separate Fitness subsection WIP and return to Hub as soon as results arrive. No user intervention is currently required; no production, original Preview, personal data, signing or APK changes.
 
 ## Latest checkpoint — 19:07 UTC, 3 December
 

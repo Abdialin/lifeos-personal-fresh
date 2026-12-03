@@ -1,5 +1,7 @@
 # Known issues and evidence gaps
 
+**19:18 UTC update:** Application `79b29b6` integrates locally passing safeguards for the workout / meal creation, Nutrition and example-utility risks below. CI and hosted verification are still pending; prior failure descriptions remain as reproduction evidence. Automatic exercise-plan recovery and fully atomic writes across uncooperative tabs remain unverified.
+
 ## Workout / meal creation may overwrite newer device data — reproduced; correction pending
 
 Synthetic stale-device fixtures separately reproduced creating a workout or meal overwriting a newer body measurement in the legacy device mirror. The failing regressions are preserved on WIP [`f6a0797`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f6a0797). No personal or hosted records were accessed. Preserve backups and avoid creating irreplaceable workout / meal records through these paths until the correction passes local, CI and hosted verification. Synthetic deployment is held.

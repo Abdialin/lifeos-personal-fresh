@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Partial | Synthetic workout and meal creation each overwrote a newer device measurement. The exposed creation flows need correction and verification; weight-goal and earlier safeguards remain locally tested. |
+| Functional completeness | Passed locally | `79b29b6` guards the reproduced workout / meal creation, Nutrition and example-utility stale-data paths; focused tests and a disposable authenticated-server regression passed. Current CI and hosted verification remain separate. |
 | Integration and browser verification | Partial | Focused local and temporary authenticated-server checks passed on the batch. Current GitHub workflows and isolated hosted verification remain open; retain native / user gates separately. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -69,3 +69,7 @@ Independent synthetic fixtures reproduced workout and meal creation overwriting 
 ## Nutrition and example utility safety — 3 December, 19:07 UTC
 
 Synthetic water logging and example removal also reproduced stale-device overwrites. The local WIP guards the related Nutrition and example actions; initial focused checks pass. The verification / synthetic ports are being updated and require fresh CI and hosting. Hub Functional remains Partial. No personal or hosted data was used.
+
+## Consolidated safety batch — 3 December, 19:18 UTC
+
+Application `79b29b6` and synthetic port `43af834` preserve newer data through tested workout / meal creation, Nutrition changes and example utilities. Focused local and authenticated loopback tests passed; current CI and hosted verification are pending. Visual and Functional pass locally; Browser remains Partial. No Android or user acceptance is implied.
