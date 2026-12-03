@@ -1,0 +1,25 @@
+'use strict';
+// Thresholds describe saved evidence; they never alter manual milestones or activity records.
+process.env.TZ='Europe/Stockholm';
+const assert=require('node:assert/strict'),api=require('../personal_progress.js');
+const at=Date.parse('2026-11-26T16:00:00+01:00'),goal={id:'study',name:'Study',category:'sessions',match:'Study',unit:'hours',target:4},manual={id:'m',title:'Talk to mentor',completed:true},threshold={id:'t',title:'Two hours recorded',completed:false,thresholdV1:{value:2,rule:api.goalRuleSnapshot(goal)}},saved={...goal,goalMilestonesV1:[manual,threshold]},before=JSON.stringify(saved);
+assert.equal(typeof api.goalMilestoneProgress,'function');assert.equal(api.goalMilestoneState(saved).ok,true);
+assert.equal(api.goalMilestoneProgress(saved,manual,{value:0,records:0},at).code,'manual_complete');
+assert.equal(api.goalMilestoneProgress(saved,threshold,{value:2,records:1},at).code,'recorded_reached');
+assert.equal(api.goalMilestoneProgress(saved,threshold,{value:1,records:1},at).code,'recorded_progress');assert.equal(api.goalMilestoneProgress(saved,threshold,{value:1,records:1},at).percent,50);assert.equal(api.goalMilestoneProgress(saved,threshold,{value:10,records:1},at).percent,100);
+assert.equal(api.goalMilestoneProgress(saved,threshold,{value:0,records:0},at).code,'no_evidence');
+const deadlineGoal={...goal,goalDeadlineV1:'2026-11-25'},deadlineThreshold={...threshold,thresholdV1:{value:2,rule:api.goalRuleSnapshot(deadlineGoal)}},deadlineSaved={...deadlineGoal,goalMilestonesV1:[deadlineThreshold]};assert.equal(api.goalMilestoneProgress(deadlineSaved,deadlineThreshold,{value:2,records:1},at).code,'recorded_reached','A reached recorded threshold remains visible after a deadline inside this period');assert.equal(api.goalMilestoneProgress(deadlineSaved,deadlineThreshold,{value:2,records:1},Date.parse('2026-12-01T12:00:00+01:00')).code,'review','An earlier expired period is not reused as current evidence');
+assert.equal(api.goalMilestoneProgress({...saved,match:'Different'},threshold,{value:3,records:1},at).code,'review','A changed counting rule cannot silently reclassify a milestone');
+assert.equal(api.goalMilestoneProgress(saved,threshold,{value:NaN,records:1},at).code,'review');
+assert.equal(api.goalMilestoneProgress({...saved,status:'unknown'},threshold,{value:3,records:1},at).code,'review');
+for(const status of ['paused','completed','archived'])assert.equal(api.goalMilestoneProgress({...saved,status},threshold,{value:3,records:1},at).code,'review','Inactive goals cannot acquire a new recorded milestone automatically');
+const resumed={...saved,status:'active',goalLifecycleV1:[{at:at-2000,from:'active',to:'paused'},{at:at-1000,from:'paused',to:'active'}]};assert.equal(api.goalMilestoneProgress(resumed,threshold,{value:3,records:1},at).code,'review','A period containing a pause or resume is not silently treated as continuous');const earlierResume={...resumed,goalLifecycleV1:[{at:Date.parse('2026-11-17T10:00:00+01:00'),from:'paused',to:'active'}]};assert.equal(api.goalMilestoneProgress(earlierResume,threshold,{value:3,records:1},at).code,'recorded_reached');
+const revised={...goal,target:5},sameCurrent={...saved,goalDefinitionHistoryV1:[{version:1,at:at-2000,before:api.goalRuleSnapshot(goal),after:api.goalRuleSnapshot(revised)},{version:1,at:at-1000,before:api.goalRuleSnapshot(revised),after:api.goalRuleSnapshot(goal)}]};assert.equal(api.goalMilestoneProgress(sameCurrent,threshold,{value:3,records:1},at).code,'review','A rule changed inside the period cannot establish a threshold even if later restored');
+for(const value of [0,-1,Infinity,'2',null])assert.equal(api.goalMilestoneState({...goal,goalMilestonesV1:[{...threshold,thresholdV1:{...threshold.thresholdV1,value}}]}).ok,false);
+assert.equal(api.goalMilestoneState({...goal,goalMilestonesV1:[{...threshold,thresholdV1:{value:2,rule:{unknown:'preserve'}}}]}).ok,false);
+assert.equal(api.goalMilestoneState({...goal,goalMilestonesV1:[{...threshold,thresholdV1:{...threshold.thresholdV1,unknown:true}}]}).ok,false);
+const daily={...goal,goalPeriodV1:'daily'},dayRange=api.localGoalPeriod('daily',at),dailyThreshold={...threshold,thresholdV1:{value:2,rule:api.goalRuleSnapshot(daily)}},dailyGoal={...daily,goalMilestonesV1:[dailyThreshold]};
+assert.equal(api.goalMilestoneProgress(dailyGoal,dailyThreshold,{value:3,records:1},at).code,'review','Daily thresholds require evidence from the correct local period');
+assert.equal(api.goalMilestoneProgress(dailyGoal,dailyThreshold,{value:3,records:1,periodStart:dayRange.start,periodEnd:dayRange.end},at).code,'recorded_reached');
+assert.equal(JSON.stringify(saved),before,'Reading milestone progress does not mutate saved records');
+console.log('PASS: milestone thresholds use explicit rules and recorded evidence without changing manual states');

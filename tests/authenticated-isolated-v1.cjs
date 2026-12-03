@@ -212,6 +212,48 @@ async function main() {
       await page.waitForTimeout(250);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), view + ' must not overflow horizontally');
     }
+    // A new goal and its initial milestones must reach the disposable server
+    // together, without altering the pre-existing synthetic activity history.
+    const beforeGoalMilestones = await page.evaluate(() => window.lifeosReadOnlyWorkspace());
+    await nav('goals'); await page.locator('#gv161-app [data-v161-add]').first().click();
+    const goalForm = page.locator('#goalForm'); await goalForm.waitFor({state:'visible'});
+    await goalForm.locator('#goalName').fill('Synthetic goal with milestones');
+    await goalForm.locator('#goalCategory').selectOption('sessions'); await goalForm.locator('#goalMatch').fill('University study');
+    await goalForm.locator('#goalUnit').selectOption('hours'); await goalForm.locator('#goalTarget').fill('3');
+    await goalForm.getByRole('button',{name:'Add milestone'}).click();
+    await goalForm.locator('[data-goal-draft-name]').fill('One recorded hour'); await goalForm.locator('[data-goal-draft-threshold]').fill('1');
+    await goalForm.locator('#goalSubmitButton').click();
+    await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().goals.some(g=>g.name==='Synthetic goal with milestones'));
+    const afterGoalMilestones = await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+    const syncedGoal = afterGoalMilestones.goals.find(g=>g.name==='Synthetic goal with milestones');
+    assert.equal(syncedGoal.goalMilestonesV1.length,1); assert.equal(syncedGoal.goalMilestoneHistoryV1.length,1);
+    assert.deepEqual(afterGoalMilestones.sessions,beforeGoalMilestones.sessions,'Saving a goal and milestones preserves activity history');
+    await page.locator('#gv161-app [data-gv163-close]').click();
+    let remoteGoal;const goalDeadline=Date.now()+15000;
+    while(Date.now()<goalDeadline){const remote=await(await context.request.get(origin+'/api/state',{headers})).json();remoteGoal=remote.data?.goals?.find(g=>g.id===syncedGoal.id);if(remoteGoal?.goalMilestoneHistoryV1?.length===1)break;await new Promise(resolve=>setTimeout(resolve,200))}
+    assert.deepEqual(remoteGoal,syncedGoal,'The goal and milestone audit reach the isolated server in the same workspace');
+    await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});
+    // Reload a separate tab so the existing connected test session remains
+    // connected: without an explicit tab-token preference a reload does not
+    // automatically reconnect the current sync session.
+    const reloadTab=await context.newPage();reloadTab.on('pageerror',error=>errors.push(error.message));
+    try{await reloadTab.clock.install({time:fixed});await reloadTab.clock.setFixedTime(fixed);await reloadTab.goto(origin+'/');await reloadTab.waitForFunction(id=>window.lifeosReadOnlyWorkspace?.().goals?.some(g=>g.id===id),syncedGoal.id);await reloadTab.reload();await reloadTab.waitForFunction(id=>window.lifeosReadOnlyWorkspace?.().goals?.some(g=>g.id===id),syncedGoal.id);assert.deepEqual((await reloadTab.evaluate(()=>window.lifeosReadOnlyWorkspace())).goals.find(g=>g.id===syncedGoal.id),syncedGoal,'The synced goal and milestones survive reload');}finally{await reloadTab.close()}
+    assert.equal(await page.evaluate(()=>window.lifeosCloudStatusV47?.().connected),true,'The original test session remains connected');
+    // The existing-goal editor may manage milestones without losing a separate
+    // unsaved goal draft; both reviewed changes must reach the disposable server.
+    await page.clock.setFixedTime(new Date(fixed.getTime()+1000));
+    const goalCard=page.locator('#gv161-overview .gv161-card').filter({has:page.getByRole('heading',{name:'Synthetic goal with milestones',exact:true})});
+    await goalCard.locator('[data-v161-detail]').click();await goalCard.getByRole('button',{name:'Edit goal and counting rule'}).click();
+    await goalForm.locator('#goalName').fill('Synthetic revised goal');await goalForm.locator('#goalManageSavedMilestones').click();
+    const milestoneDialog=page.getByRole('dialog',{name:'Milestones'});await milestoneDialog.locator('#gv-ms-title').fill('Synthetic manual review');await milestoneDialog.getByRole('button',{name:'Add milestone'}).click();
+    await page.waitForFunction(id=>window.lifeosReadOnlyWorkspace().goals.find(g=>g.id===id)?.goalMilestonesV1?.length===2,syncedGoal.id);
+    await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});
+    await milestoneDialog.getByRole('button',{name:'Close milestones'}).click();assert.equal(await goalForm.locator('#goalName').inputValue(),'Synthetic revised goal');
+    await goalForm.locator('#goalSubmitButton').click();await page.getByRole('dialog',{name:'Save goal changes?'}).getByRole('button',{name:'Save goal changes',exact:true}).click();
+    await page.waitForFunction(id=>window.lifeosReadOnlyWorkspace().goals.find(g=>g.id===id)?.name==='Synthetic revised goal',syncedGoal.id);
+    const revisedGoal=(await page.evaluate(()=>window.lifeosReadOnlyWorkspace())).goals.find(g=>g.id===syncedGoal.id);assert.equal(revisedGoal.goalMilestoneHistoryV1.length,2);assert.deepEqual((await page.evaluate(()=>window.lifeosReadOnlyWorkspace())).sessions,beforeGoalMilestones.sessions);
+    let revisedRemote;const revisedDeadline=Date.now()+15000;while(Date.now()<revisedDeadline){const remote=await(await context.request.get(origin+'/api/state',{headers})).json();revisedRemote=remote.data?.goals?.find(g=>g.id===syncedGoal.id);if(revisedRemote?.name==='Synthetic revised goal')break;await new Promise(resolve=>setTimeout(resolve,200))}assert.deepEqual(revisedRemote,revisedGoal,'The separately reviewed milestone and goal edit reach the isolated server');
+    await page.waitForFunction(()=>{const state=window.lifeosCloudStatusV47?.();return state?.connected&&!state.uploading&&!state.dirty&&state.queuedOperations===0},null,{timeout:20000});await page.locator('#gv161-app [data-gv163-close]').click();
     // Resolve only the explicitly reviewed synthetic task, then verify the
     // guarded write and its original values reach the disposable server.
     const beforeTaskReview = await page.evaluate(() => window.lifeosReadOnlyWorkspace());

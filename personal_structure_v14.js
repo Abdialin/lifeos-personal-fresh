@@ -61,7 +61,7 @@ function goals(){
  const box=document.createElement('div');box.id='lo14GoalsBridge';box.className='lo14-section-bridge';
  box.innerHTML='<strong>Goals & progress</strong><span>Set targets here, then explore the same progress over time in Insights.</span>';
  box.append(btn('See activity trends',()=>goto('analytics')));
- goals.prepend(box);}
+ const form=$('goalForm');if(form?.parentElement===goals)form.after(box);else goals.prepend(box);}
  const review=$('goalRecoveryPanel');if(review)review.classList.add('lo14-compact-review');
  if(review&&!$('lo14GoalReviewDetails')){
   const group=document.createElement('details');group.id='lo14GoalReviewDetails';group.className='lo14-evidence-details';
