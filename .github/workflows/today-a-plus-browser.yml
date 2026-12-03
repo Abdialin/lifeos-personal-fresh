@@ -179,6 +179,7 @@ jobs:
       - run: TODAY_HABIT_INTEGRITY_CAPTURE=1 TODAY_HABIT_EVIDENCE_CAPTURE=1 node tests/today-habit-record-integrity.cjs
       - run: TODAY_HABIT_EXAMPLE_CAPTURE=1 node tests/today-habit-example-evidence.cjs
       - run: TODAY_HABIT_IDENTITY_CAPTURE=1 node tests/today-habit-evidence-identity.cjs
+      - run: node tests/habit-refresh-draft-safety.cjs
       - run: TODAY_TASK_PROGRESS_CAPTURE=1 node tests/today-task-identity.cjs
       - run: TODAY_TASK_VALIDATOR_CAPTURE=1 node tests/today-task-validator-unavailable.cjs
       - run: TODAY_HABIT_VALIDATOR_CAPTURE=1 node tests/today-habit-validator-unavailable.cjs
