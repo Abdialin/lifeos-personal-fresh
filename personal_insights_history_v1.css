@@ -1,13 +1,13 @@
 /* Scoped Insights History / day details; shared data remains read-only. */
 body[data-lifeos-view="analytics"][data-ilv1-pane="history"] :is(#lo184-insights-digest,#lo208-weekly-averages,#lo209-activity-insights,#v4Insights),body[data-lifeos-view="analytics"][data-ilv1-pane="history"] main.wrap>.layout{display:none!important}
-#ilv1-app.ih-day-view :is(.ilv-header,.ilv-tabs){display:none}
+body[data-lifeos-view="analytics"][data-ilv1-pane="history"] #ilv1-app :is(.ilv-header,.ilv-tabs){display:none}
 #ilv1-app .ih-heading{margin:8px 0 12px}
 #ilv1-app .ih-heading h2{font-size:21px;line-height:1.15;color:#effbff}
 #ilv1-app .ih-heading p,#ilv1-app .ih-note,#ilv1-app .ih-chart p,#ilv1-app .ih-empty{font-size:12px;line-height:1.4;color:#bdd2dd;margin:4px 0 0}
 #ilv1-app .ih-day-heading{display:flex;align-items:center;gap:10px}
 #ilv1-app .ih-day-heading>button,#ilv1-app .ih-date-nav button{min-width:44px;min-height:44px;border:1px solid #36586a;border-radius:50%;background:#10283b;color:#efffff;font-size:24px}
 #ilv1-app .ih-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border:1px solid #345568;border-radius:12px;background:#0b2033;margin:0 0 10px}
-#ilv1-app .ih-switch button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#d8e9f1;font-size:13px;font-weight:750}
+#ilv1-app .ih-switch button{min-height:44px;border:0;border-radius:9px;background:transparent;color:#d8e9f1;font-size:13px;font-weight:750}
 #ilv1-app .ih-switch button[aria-pressed="true"]{background:#53ddb0;color:#032f29}
 #ilv1-app .ih-custom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
 #ilv1-app .ih-custom label{display:grid;gap:3px;min-width:0;color:#bdd2dd;font-size:12px}
@@ -39,3 +39,5 @@ html[data-lifeos-theme="light"] #ilv1-app :is(.ih-period>button,.ih-days button,
 html[data-lifeos-theme="light"] #ilv1-app :is(.ih-days,.ih-days button+button,.ih-activity+.ih-activity){border-color:#bdd3ce}html[data-lifeos-theme="light"] #ilv1-app .ih-activity-icon{background:#e0f3eb;color:#075c4d}
 html[data-lifeos-theme="light"] #ilv1-app .ih-chart .ih-grid line{stroke:#bdd3ce}html[data-lifeos-theme="light"] #ilv1-app .ih-chart text{fill:#365b69}html[data-lifeos-theme="light"] #ilv1-app .ih-chart .ih-plot-line{stroke:#08715d}html[data-lifeos-theme="light"] #ilv1-app .ih-chart circle{fill:#08715d}
 html[data-lifeos-theme="light"] #ilv1-app .ih-custom input{background:#fff;color:#153448;border-color:#a7c8c0;color-scheme:light}html[data-lifeos-theme="light"] #ilv1-app :is(.ih-custom label){color:#365b69}html[data-lifeos-theme="light"] #ilv1-app :is(.ih-custom>button,.ih-more){background:#fff;color:#075c4d;border-color:#77aaa0}
+
+html[data-lifeos-theme="light"] #ilv1-app .ih-date-nav button{background:#f6faf9;color:#153448}

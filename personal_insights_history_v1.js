@@ -8,13 +8,13 @@ function isoWeek(value){const local=new Date(value),d=new Date(Date.UTC(local.ge
 function build(workspace,{now=Date.now(),mode='weekly',from='',to='',live=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification}={}){
  const unavailable=reason=>({available:false,reason,days:[],periods:[],chart:[]});
  if(!Number.isFinite(now)||!live?.localDay||!live?.weekStart||!live?.report||typeof engine?.unionDuration!=='function')return unavailable('History evidence is unavailable.');
- const today=live.localDay(now),last=live.localDay(now,1);let start,displayEnd=today,end=Math.max(now,today+1),unit;
+ const today=live.localDay(now),last=live.localDay(now,1);let start,displayEnd=today,end=Math.max(now,today+1),unit,futureEnd=false;
  if(mode==='weekly'){start=live.localDay(live.weekStart(now),-42);unit='week'}
  else if(mode==='monthly'){start=monthStart(now,-5);unit='month'}
  else if(mode==='custom'){
   const a=parseDay(from),b=parseDay(to);if(a===null||b===null||b<a)return unavailable('Choose a valid start and end date.');
   if(a>today)return unavailable('Choose a start date on or before today.');
-  start=a;displayEnd=Math.min(b,today);end=Math.max(start+1,Math.min(live.localDay(displayEnd,1),now));
+  start=a;futureEnd=b>today;displayEnd=Math.min(b,today);end=Math.max(start+1,Math.min(live.localDay(displayEnd,1),now));
   const calendarDays=(Date.UTC(new Date(displayEnd).getFullYear(),new Date(displayEnd).getMonth(),new Date(displayEnd).getDate())-Date.UTC(new Date(start).getFullYear(),new Date(start).getMonth(),new Date(start).getDate()))/86400000+1;unit=calendarDays>62?'month':'week';
  }else return unavailable('Choose a history period.');
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end>last)return unavailable('History dates need review.');
@@ -26,10 +26,10 @@ function build(workspace,{now=Date.now(),mode='weekly',from='',to='',live=root.L
   const buckets=new Map(),recordedWeeks=new Set();for(const day of daily){const week=live.weekStart(day.start);recordedWeeks.add(week);const key=unit==='week'?week:monthStart(day.start),bucket=buckets.get(key)||{start:key,recordedMs:0,uniqueMs:0,days:[]};bucket.recordedMs+=day.recordedMs;bucket.uniqueMs+=day.uniqueMs;bucket.days.push(day);buckets.set(key,bucket)}
   const chart=[];for(let i=0;i<(unit==='week'?7:6);i++){const key=unit==='week'?live.localDay(live.weekStart(displayEnd),-7*i):monthStart(displayEnd,-i),next=unit==='week'?live.localDay(key,7):monthStart(key,1);if(next<=start)break;const bucket=buckets.get(key);chart.unshift({start:key,recordedMs:bucket?.recordedMs??null,days:bucket?.days.length||0})}
   const periods=[...buckets.values()].sort((a,b)=>b.start-a.start).map(item=>({...item,overlapMs:item.recordedMs-item.uniqueMs,days:item.days.sort((a,b)=>b.start-a.start)})),highest=daily.reduce((best,day)=>!best||day.recordedMs>best.recordedMs?day:best,null);
-  return {available:true,mode,unit,start,end,displayEnd,recordedMs:base.recordedMs,uniqueMs:base.uniqueMs,overlapMs:base.overlapMs,recordedDays:daily.length,recordedWeeks:recordedWeeks.size,averageWeekMs:recordedWeeks.size?base.recordedMs/recordedWeeks.size:null,highestDay:highest,days:daily,periods,chart};
+  return {available:true,mode,unit,start,end,displayEnd,futureEnd,recordedMs:base.recordedMs,uniqueMs:base.uniqueMs,overlapMs:base.overlapMs,recordedDays:daily.length,recordedWeeks:recordedWeeks.size,averageWeekMs:recordedWeeks.size?base.recordedMs/recordedWeeks.size:null,highestDay:highest,days:daily,periods,chart};
  }catch(_){return unavailable('History evidence needs review.')}
 }
-function mount({content,read,announce,icon,duration,live=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification}){
+function mount({content,read,announce,icon,duration,exit,live=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification}){
  const doc=root.document,H=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let mode='weekly',screen='history',opened='',selected='',limit=8,from=dayKey(live.localDay(Date.now(),-29)),to=dayKey(Date.now());
  const snapshot=()=>build(read(),{now:Date.now(),mode,from,to,live,engine:root.LifeOSUnifiedAnalytics||engine,classify:root.lifeosActivityClassification||classify});
@@ -56,7 +56,7 @@ function mount({content,read,announce,icon,duration,live=root.LifeOSInsightsLive
  }
  function historyPage(data){
   const highest=data.highestDay?duration(data.highestDay.recordedMs):'—',average=data.averageWeekMs===null?'—':duration(data.averageWeekMs);
-  content.innerHTML='<div class="ih-heading"><h2 class="ih-title">History</h2><p>Your recorded activity over time.</p></div>'+tabs()+dateFields()+(!data.available?'<section class="ih-card ih-empty" role="status">'+H(data.reason)+'</section>':'<div class="ih-summary"><div><strong>'+data.recordedDays+'</strong><span>Days recorded</span></div><div><strong>'+H(highest)+'</strong><span>Highest recorded day</span></div><div><strong>'+H(average)+'</strong><span>Avg / recorded week</span></div></div><p class="ih-note">'+(data.recordedWeeks?'Recorded time ÷ '+data.recordedWeeks+' '+(data.recordedWeeks===1?'week':'weeks')+' with records.':'No recorded weeks in this range.')+' Unlogged time is unknown.</p>'+chart(data)+periods(data));
+  content.innerHTML='<div class="ih-heading ih-day-heading"><button type="button" data-ih-exit aria-label="Back to Insights Live">‹</button><div><h2 class="ih-title">History</h2><p>Your recorded activity over time.</p></div></div>'+tabs()+dateFields()+(!data.available?'<section class="ih-card ih-empty" role="status">'+H(data.reason)+'</section>':'<div class="ih-summary"><div><strong>'+data.recordedDays+'</strong><span>Days recorded</span></div><div><strong>'+H(highest)+'</strong><span>Highest recorded day</span></div><div><strong>'+H(average)+'</strong><span>Avg / recorded week</span></div></div><p class="ih-note">'+(data.recordedWeeks?'Recorded time ÷ '+data.recordedWeeks+' '+(data.recordedWeeks===1?'week':'weeks')+' with records.':'No recorded weeks in this range.')+' Unlogged time is unknown.'+(data.futureEnd?' Future dates are excluded.':'')+'</p>'+chart(data)+periods(data));
  }
  function dayPage(data){
   const value=parseDay(selected);if(!data.available||value===null){screen='history';historyPage(data);return}
@@ -72,6 +72,7 @@ function mount({content,read,announce,icon,duration,live=root.LifeOSInsightsLive
  }
  content.addEventListener('input',event=>{if(event.target.matches('[data-ih-from]'))from=event.target.value;if(event.target.matches('[data-ih-to]'))to=event.target.value});
  content.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||!content.contains(button))return;
+  if(button.hasAttribute('data-ih-exit')){announce('');exit?.();return}
   if(button.dataset.ihMode){mode=button.dataset.ihMode;screen='history';opened='';limit=8;announce('');render();return}
   if(button.hasAttribute('data-ih-apply')){screen='history';opened='';limit=8;announce('');render();return}
   if(button.dataset.ihPeriod){opened=opened===button.dataset.ihPeriod?'':button.dataset.ihPeriod;render();return}

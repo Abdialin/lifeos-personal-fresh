@@ -815,3 +815,7 @@ jobs:
       - run: node tests/insights-live-integration.cjs
       - run: node tests/insights-live-controls.cjs
       - run: node tests/insights-live-history-link.cjs
+      - run: node tests/insights-history-model.cjs
+      - run: node tests/insights-history-ui.cjs
+      - run: node tests/insights-history-stale.cjs
+      - run: node tests/insights-history-volume.cjs
