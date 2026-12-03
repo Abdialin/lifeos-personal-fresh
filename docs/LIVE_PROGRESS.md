@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 01:23 UTC.
+- **Updated:** 2026-12-03 01:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`db93088`](https://github.com/Abdialin/lifeos-personal-fresh/commit/db93088a947bc97b19c6be060b6cdf5a423b0181) adds locally verified distinct-day goals and the Plan CI cache-assertion correction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Day-target and CI correction committed; continue Goals Create / edit while fresh Overview verification runs.
+- **Phase:** Inline new-goal milestone draft is uncommitted and under local recovery / authenticated-sync regression while fresh Overview verification runs.
+
+## Latest checkpoint — 01:34 UTC, 3 December
+
+- **Uncommitted Create / edit batch:** new goals can draft manual or recorded-threshold milestones in the form. The goal, milestone state and audit history are built before one existing guarded save; uncertain or failed saves retain data for recovery rather than duplicating it. Both-theme synthetic tests passed add / remove, validation, draft preservation, cancellation, reload, 320 × 480 / 393 × 780 touch reachability and contrast, failed-write rollback and uncertain-write duplicate prevention. Existing milestone, recorded-threshold, rebind and reviewed-recovery regressions passed. The broader suite is still running, including a newly added disposable-server sync / reload check; its outcome is not yet known. Existing-goal milestone edits remain in the separate guarded manager.
+- A local reference comparison and both-theme synthetic captures are present in the WIP archive but not yet committed. The form still scrolls and differs from the illustrative reference; no Create / edit gate is newly passed. Goals Overview remains Visual / Function locally passed and Browser Partial; the total stays **44/75** development gates on respective revisions.
+- `db93088` presentation, runtime and mobile workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986343) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47010986316) remain in progress. The older `1783a0e` full workflow failed a stale Plan cache-version assertion; the exact expectation is corrected in `db93088` and passed locally. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on hosted-verified `ccf64fe`, with disposable data only.
+- WIP archive `/workspace/LifeOS_goal_create_milestones_wip_20261203_0133.tar.gz`, SHA-256 `b1306155cd09db77a3b83a133b96301524146b6b0b2402486c149e263075ea8a`, contains the source, local tests, CI additions and synthetic captures based on `db93088`. The workspace has approximately 21 MiB free; unrelated untracked files are preserved. About eleven minutes elapsed since the last checkpoint; exact active time is unavailable.
+- **Exact next action:** finish the selected local suite and inspect the new disposable authenticated sync / reload result; correct any failure without weakening assertions. Then review and commit the explicit batch with fresh CI. Monitor `db93088` workflows and deploy a CI-passed revision only after isolation checks. No user intervention is currently required.
 
 ## Latest checkpoint — 01:23 UTC, 3 December
 
