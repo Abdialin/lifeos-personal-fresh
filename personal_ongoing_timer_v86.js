@@ -74,7 +74,7 @@ function mount(){
  function placeTimer(){
   const mobile=root.matchMedia('(max-width:750px)').matches,view=document.body.dataset.lifeosView,track=document.getElementById('loTrackConceptA');
   const tabs=mobile&&view==='tracking'&&['history','review'].includes(track?.dataset.caActiveTab)?track.querySelector('.ca-workspaces>.ca-tabs'):null;
-  const row=header&&mobile&&view==='dashboard';
+  const row=header&&mobile&&view==='dashboard',insights=mobile&&view==='analytics'?document.querySelector('#ilv1-app>.ilv-tabs'):null;
   if(tabs){
    // The Live tab may have hidden this duplicate clock. History and Review
    // have no inline replacement, so clear that state in the same transition.
@@ -82,8 +82,10 @@ function mount(){
    if(box.parentElement!==tabs.parentElement||box.previousElementSibling!==tabs)tabs.insertAdjacentElement('afterend',box);
   }
   else if(row){if(box.parentElement!==header.parentElement||box.previousElementSibling!==header)header.insertAdjacentElement('afterend',box)}
+  else if(insights){box.classList.remove('lo86-inline-visible');if(box.parentElement!==insights.parentElement||box.previousElementSibling!==insights)insights.insertAdjacentElement('afterend',box)}
   else if(box.parentElement!==document.body)document.body.append(box);
  }
+ root.lifeosPlaceOngoingTimer=placeTimer;
  placeTimer();
  if(root.ResizeObserver)new root.ResizeObserver(measureTimerHeight).observe(box);
  const get=id=>box.querySelector('#'+id),pick=get('lo86-select'),details=get('lo86-details'),toggle=get('lo86-toggle'),status=get('lo86-status');
