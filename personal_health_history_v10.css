@@ -45,3 +45,17 @@
 .lo10-table tr:last-child td{border:0}
 #loBodyMonth{font-size:14px;margin:6px 0 8px}
 @media(max-width:460px){.lo10-goal-stats b{font-size:13px}.lo10-week>summary{padding:11px 8px}.lo10-entry{gap:7px!important;padding:9px!important}.lo10-delete{min-width:55px!important;padding:7px 9px!important}.lo10-body-last{max-width:100%}}
+
+/* A compact, scrollable editor; existing records and the add form remain separate. */
+.lo10-entry-actions{display:flex;flex:none;gap:5px;align-items:center}
+.lo10-entry-actions .lo10-delete{min-height:44px!important}
+.lo10-edit{min-width:48px!important;min-height:44px!important;padding:7px 9px!important;white-space:nowrap;font-size:11px!important}
+.lo-fitness-edit-shade{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:12px;background:#00101edb;box-sizing:border-box}
+.lo-fitness-edit-dialog{width:min(100%,500px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:18px;background:#10293a;color:#effcf9;border:1px solid #396476;border-radius:18px;box-sizing:border-box;box-shadow:0 12px 40px #0009}
+.lo-fitness-edit-dialog h2{font-size:20px;margin:0 0 8px;color:inherit}.lo-fitness-edit-info,.lo-fitness-edit-status{font-size:13px;line-height:1.4;color:#bfdae0;margin:0 0 12px}.lo-fitness-edit-status:empty{display:none}
+.lo-fitness-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lo-fitness-edit-form label{display:grid;gap:5px;min-width:0;font-size:13px}.lo-fitness-edit-form label:first-child,.lo-fitness-edit-form label:has(textarea),.lo-fitness-edit-status,.lo-fitness-edit-actions{grid-column:1/-1}
+.lo-fitness-edit-form input,.lo-fitness-edit-form textarea{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:9px;border:1px solid #466e7e;border-radius:9px;background:#0b2030;color:#f1fbf9;font:inherit}.lo-fitness-edit-form textarea{min-height:76px;resize:vertical}.lo-fitness-edit-form input[readonly]{opacity:.75}
+.lo-fitness-edit-actions{display:flex;gap:8px}.lo-fitness-edit-actions button{flex:1;min-height:48px;border:1px solid #5d9d93;border-radius:10px;background:#1a3b49;color:#eafaf6;font-weight:700}.lo-fitness-edit-actions button[type=submit]{background:#7de8bd;color:#083b30;border-color:#7de8bd}
+html[data-lifeos-theme="light"] .lo-fitness-edit-dialog{background:#f5faf8;color:#16383d;border-color:#9fc7bd}html[data-lifeos-theme="light"] .lo-fitness-edit-info,html[data-lifeos-theme="light"] .lo-fitness-edit-status{color:#355d61}html[data-lifeos-theme="light"] .lo-fitness-edit-form input,html[data-lifeos-theme="light"] .lo-fitness-edit-form textarea{background:white;color:#17383b;border-color:#9bbfb9}html[data-lifeos-theme="light"] .lo-fitness-edit-actions button{background:#e2f0ec;color:#153c36}
+
+html[data-lifeos-theme="light"] .lo-fitness-edit-actions button[type=submit]{background:#08745d;color:#fff;border-color:#08745d}

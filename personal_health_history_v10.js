@@ -44,7 +44,7 @@ function history(rows,id,kind){
      item.effort!=null?'Effort '+item.effort+'/10':null
     ]:[item.mealCategory||null,item.mealTime?'At '+item.mealTime:null,item.calories!=null?item.calories+' kcal':'Calories unknown',item.proteinGrams!=null?item.proteinGrams+' g protein':null];
     const notes=workout?(item.details||''):(item.description||'');
-    return '<article class="lo10-entry"><div class="lo10-entry-content"><strong>'+esc(title)+'</strong><div class="lo10-entry-meta">'+esc(info.filter(Boolean).join(' · '))+'</div>'+(notes?'<div class="lo10-note">'+esc(notes)+'</div>':'')+(sample?'<span class="lo10-sample">Development example</span>':'')+'</div><button type="button" class="btn outline tiny lo10-delete" data-delete="'+esc(item.id)+'" aria-label="Delete '+esc(title)+'">Delete</button></article>';
+    return '<article class="lo10-entry"><div class="lo10-entry-content"><strong>'+esc(title)+'</strong><div class="lo10-entry-meta">'+esc(info.filter(Boolean).join(' · '))+'</div>'+(notes?'<div class="lo10-note">'+esc(notes)+'</div>':'')+(sample?'<span class="lo10-sample">Development example</span>':'')+'</div><div class="lo10-entry-actions">'+(workout?'<button type="button" class="btn outline tiny lo10-edit" data-edit-workout="'+esc(item.id)+'" aria-label="Edit '+esc(title)+'">Edit</button>':'')+'<button type="button" class="btn outline tiny lo10-delete" data-delete="'+esc(item.id)+'" aria-label="Delete '+esc(title)+'">Delete</button></div></article>';
    }).join('');
    return '<details class="lo10-day" '+(index===0&&j===0?'open':'')+'><summary><span>'+esc(human(date,true))+'</span><small>'+entries.length+' '+(entries.length===1?'entry':'entries')+'</small></summary>'+detail+'</details>';
   }).join('');
