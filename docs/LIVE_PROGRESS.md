@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:54 UTC.
+- **Updated:** 2026-12-03 03:02 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31f9571`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31f957194f3739b0487fc9947c85e472de3d16a1) supports future custom goal periods; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) corrects future-goal Insights; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
-- **Phase:** Future custom goal periods are committed and locally tested; the `0c39cd9` synthetic port is locally prepared while CI runs.
+- **Phase:** Future-goal cross-section regression corrected and locally tested; `0c39cd9` synthetic port is prepared while its full CI runs.
+
+## Latest checkpoint — 03:02 UTC, 3 December
+
+- A targeted browser test reproduced older Insights views displaying a future goal as `NaN / 2` or `0 / 2`. The follow-up [`1bd9f01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1bd9f01afec908265d98fd53efc95d9d49dd8629) instead shows the real start state or requests review for unreadable data, and refreshes when the goal changes. Both-theme future-period, Goals Overview, minute-target, six-section, Insights History / Other review and personal-progress regressions passed locally; the earlier failure is retained in [testing](TESTING.md). Fresh [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358722), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47024358678), runtime and mobile workflows are running; presentation passed. No new subsection gate or hosted result is claimed.
+- `0c39cd9` focused / runtime / mobile / presentation passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304) remains running. Its tested port is unpushed / undeployed. The separate Render service was reconfirmed free, one instance, synthetic branch and manual deploy; it remains on hosted-verified disposable `ccf64fe`.
+- Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions); Create / edit remains Partial. Android and user acceptance are separate. The approved day-review marker is reversible and preserves activities and timers. The memory-backed scratch checkout is temporary; the original workspace and untracked files remain preserved. Exact active time is unavailable.
+- **Exact next action:** monitor `0c39cd9` full CI. Once it passes, reconfirm isolation, push the prepared synthetic port, manually deploy and run authenticated synthetic-only hosted checks. Continue Goals Create / edit in scratch while waiting; commit and push safe batches. No user intervention is required.
 
 ## Latest checkpoint — 02:54 UTC, 3 December
 
