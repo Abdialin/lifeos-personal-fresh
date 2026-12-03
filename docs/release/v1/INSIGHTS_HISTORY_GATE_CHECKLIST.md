@@ -1,0 +1,24 @@
+# Insights History and day details: working checklist
+
+The supplied [History and Day details screens](../../design/release-v1/05_Insights/Original_six_screens.png) are illustrative visual references. This separate WIP runs only while the prior Insights Live CI is pending; it does not postpone that gate or deployment.
+
+| Gate | Status | Required evidence |
+| --- | --- | --- |
+| Visual implementation | Partial | Weekly / Monthly / Custom history, compact recorded-day / highest-day / average cards, trend and expandable periods; a compact day-details screen. Compare populated and empty mobile captures in both themes to the supplied reference. |
+| Functional completeness | Partial | Use saved activity intervals and shared classification; support period controls, valid custom dates, weekly / monthly trends, period and day drill-down, day navigation and individual record actions. Missing records remain unknown. |
+| Integration and browser verification | Partial | Verify raw recorded / unique / overlap math, explicit average denominator, overnight and paused sessions, local DST boundaries, empty / high-volume and ambiguous identities, preservation, navigation and reduced viewports; run affected local / GitHub and isolated hosted checks. |
+| Native Android | Not started | Actual device safe areas, touch, keyboard and gestures require device verification. |
+| User acceptance | Not started | Separate focused review after safe deployment. |
+
+## Coherent implementation batch
+
+- [ ] Build a pure read-only history model using the existing Insights and unified interval engines, local-day boundaries and original activity identities.
+- [ ] Distinguish recorded, unique and overlapping time; label the weekly average denominator as weeks with records, not a behavioral estimate for unlogged time.
+- [ ] Implement Weekly / Monthly / Custom selection, evidence-aware trend and expandable periods; show unknown for periods with no qualifying records.
+- [ ] Implement day details, previous / next dates and safe individual-record inspection without creating or changing records.
+- [ ] Capture both-theme synthetic mobile states, compare to the approved references and correct material discrepancies.
+- [ ] Verify affected regressions and preserve the WIP; return immediately to prior Live CI results.
+
+## WIP model — 3 December
+
+A separate read-only model now groups the existing shared-engine intervals by local day and week / month. Synthetic tests pass exact recorded / unique / overlap arithmetic, paused and overnight sessions, duplicate identifiers, custom dates, unknown empty periods, the explicit weeks-with-records denominator and 23 / 25-hour clock changes. No History interface or gate is claimed yet. While Live CI is running, return to its result before proceeding with the port.
