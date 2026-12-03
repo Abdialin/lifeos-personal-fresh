@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 20:18 UTC.
+- **Updated:** 2026-12-03 20:20 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** the Goals startup fix is in fresh CI; a separate Fitness exercise-reference batch is being verified while waiting.
+- **Phase:** four current workflows passed; the full browser workflow is running before synthetic-only deployment.
+
+## Latest checkpoint — 20:20 UTC, 3 December
+
+- The previously failing Goals quantity [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152) now passes on `31273ed`, including the delayed-calculator regression and unchanged original assertion. [Runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134) also pass; the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128) continues. The earlier failed run remains recorded. Hub Browser is Partial; **62/75** development gates pass on assessed revisions.
+- Separate Fitness WIP [`2297173`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2297173c7194321da6b00b63e9643be5991cc5e5) preserves the exercise reference and tested status-text follow-up. [Reference / both-theme comparison](design/my-life/current/v1-exercise-library-wip-20261203/README.md) shows the 36 actual reference entries and documented differences; local favourites / plan-draft / recovery and related Fitness regressions passed. It remains unintegrated, undeployed and not accepted.
+- **Exact next action:** monitor the current full browser workflow and address any failure. After it passes, recheck the free manual service, deploy rehearsed `7996a26` only there and verify hosted Hub / health / category handoff / plans / Nutrition / exercise progress / Goals readiness before assessing Hub Browser. Continue only separate Fitness WIP during the wait. User intervention: none.
 
 ## Latest checkpoint — 20:18 UTC, 3 December
 

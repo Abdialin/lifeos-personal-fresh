@@ -1,0 +1,7 @@
+# Exercise reference — separate Fitness WIP, 3 December 2026
+
+[Reference and dark / light comparison](reference-comparison.png) · Favourites: [dark](dark-favorites.png) / [light](light-favorites.png) · Muscle group: [dark](dark-legs.png) / [light](light-legs.png) · Exercise: [dark](dark-detail.png) / [light](light-detail.png). The reference excerpt is from the supplied [Fitness board](../../../release-v1/06_My_Life/Fitness_nutrition.png); browser captures are 393 × 780 and use synthetic favourites.
+
+Separate WIP [`2297173`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2297173c7194321da6b00b63e9643be5991cc5e5) provides 36 static reference exercises across six groups, search, device-local favourites and an explicit handoff into the existing unsaved plan draft. A plan saves only when the user chooses Save; the reference never records a workout or timer. Unsupported, stale and uncertain favourite storage is protected, and raw favourites are included in recovery export for review. Automatic restore and cloud synchronization of this new preference are not implemented.
+
+The reference shows illustrative larger category counts and distinct muscle icons; this WIP has six entries per category and a shared icon. The header and navigation treatment also differ. Tests covered light / dark, search, favourites, reviewed plan save, empty / invalid / stale data, failed writes, recovery export and reduced browser heights. Fitness remains Partial; the WIP is not integrated or deployed, and these captures do not verify native Android.

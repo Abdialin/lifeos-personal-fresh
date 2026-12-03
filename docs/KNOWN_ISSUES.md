@@ -2,7 +2,7 @@
 
 ## Focused CI: Goals quantity review readiness race — fixed locally, CI / hosting pending
 
-The `cc86b1a` [focused run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248184) failed the cross-section quantity-evidence assertion: the legacy review showed a needs-review state rather than `4 / 20 pages`. A deliberately delayed calculator reproduced a genuine startup race. `31273ed` refreshes the legacy review on calculator readiness; the new test, unchanged cross-section test and related Goals regressions passed locally. Synthetic port `7996a26` passed authenticated rehearsal. Fresh CI / hosted verification remain pending; the original failed run is retained.
+The `cc86b1a` [focused run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47186248184) failed the cross-section quantity-evidence assertion: the legacy review showed a needs-review state rather than `4 / 20 pages`. A deliberately delayed calculator reproduced a genuine startup race. `31273ed` refreshes the legacy review on calculator readiness; the new test, unchanged cross-section test and related Goals regressions passed locally. Synthetic port `7996a26` passed authenticated rehearsal. The corrected focused workflow passed on `31273ed`; full CI and hosted verification remain pending. The original failed run is retained.
 
 ## Exercise-progress save could overwrite unsupported records — fixed locally, CI / hosting pending
 
