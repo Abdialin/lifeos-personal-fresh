@@ -27,11 +27,10 @@ const serve = route => {
   }
   async function nutrition(page) {
     await page.locator('#lifeosNavigation [data-view="life"]').click();
-    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();
+    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();await page.locator('#mlv1-nutrition [data-ml-nutrition-target="lo25GoalDetails"]').first().click();
     await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition');
     await page.locator('#lifeosNutritionDashboard').waitFor({ state: 'visible' });
-    const details = page.locator('#lo25GoalDetails');
-    if (!(await details.evaluate(node => node.open))) await details.locator('summary').click();
+    await page.waitForFunction(() => { const details = document.getElementById('lo25GoalDetails'); return details?.open && details.classList.contains('lo194-highlight'); });
   }
   async function capture(page, theme) {
     if (!process.env.NUTRITION_TARGET_CAPTURE) return;
