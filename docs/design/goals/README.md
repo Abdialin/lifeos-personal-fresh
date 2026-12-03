@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## New-goal milestone draft — 3 December 2026
+
+The supplied Create Goal reference is [compared with the current scrolled milestone draft in both themes](current/v1-comparison-create-milestones-20261203.png). Individual synthetic captures: [dark](current/v1-create-milestones-dark-20261203.png) · [light](current/v1-create-milestones-light-20261203.png). A new goal can include manual milestones or thresholds tied to its selected recorded unit and period; the draft is saved with the goal through one guarded checkpoint.
+
+The reference remains denser and shows milestones as compact rows within a full-page form. The current form scrolls, uses editable draft fields, keeps its two-week review tabs, and manages milestones on existing goals through the separate guarded manager. Paired Cancel / Save controls and other Create / edit requirements remain open. These are synthetic browser captures, not a passed subsection gate, native Android verification or user approval.
+
 ## Distinct recorded-day targets — 3 December 2026
 
 Synthetic 393 × 780 browser captures show the new day unit in the editor ([dark](current/v1-goal-days-editor-dark-20261203.png) · [light](current/v1-goal-days-editor-light-20261203.png)) and the resulting recorded-day goal on Overview ([dark](current/v1-goal-days-overview-dark-20261203.png) · [light](current/v1-goal-days-overview-light-20261203.png)). The example's two days come from saved synthetic timer segments; repeated sessions on one local date do not add another day. Missing dates or uncertain links need review instead of being silently counted.

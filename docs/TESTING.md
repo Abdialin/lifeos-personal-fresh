@@ -1,5 +1,11 @@
 # Testing and evidence
 
+## New-goal milestone sync verification, 3 December 2026
+
+A disposable authenticated-server run confirmed that a new synthetic goal and its initial milestone audit reached the server together. An initial extension then reloaded the original connected test tab without retaining or reconnecting its sync token; its later task-sync assertion failed. Diagnostics showed the post-reload session was disconnected with the acknowledged revision intact. The test now verifies the new goal after reloading a separate tab while retaining the original connected session. A subsequent attempt hit the open goal editor when using bottom navigation; the test now closes that editor through its existing Back control before continuing to require the original task-sync assertion. These are test-fixture corrections; both original failures and the separate reconnection limitation remain documented.
+
+The corrected disposable-server test subsequently passed, including the original task-sync assertion. A separate monthly milestone regression initially failed because a new fail-closed display treated the legitimate `no_evidence` result as a validation error. The display now distinguishes that state from an unavailable or throwing validator, and the existing monthly test passed without changing its assertions. Other affected regressions are still being run; fresh CI and hosted verification remain separate.
+
 ## Plan evidence CI cache assertion, 3 December 2026
 
 The [full browser workflow on `1783a0e`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47003544774) failed `test_plan_evidence_v250.cjs` at its hard-coded script-cache version. The committed HTML, Plan evidence loader and activity-intelligence loader all use `v1-goal-identity-review-1`, while the three assertions still expected the obsolete `v1-native-settings-order-2`. Their expected exact version is updated; the existing unique-match, ambiguity, simulated-evidence exclusion, approval, transaction and link revalidation assertions remain unchanged and the complete test passed locally. The failed workflow remains a failure, later steps did not run, and fresh full CI is required.

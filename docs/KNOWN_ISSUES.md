@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Sync connection after browser reload
+
+On 3 December, a disposable authenticated-server test saved a synthetic goal and its milestones to both local storage and the server. Reloading the original browser tab without opting to retain its sync token left the sync status disconnected; a subsequent synthetic task change stayed local and had not reached the server after 15 seconds. The acknowledged server revision remained recorded. The user must reconnect before relying on synchronization in this configuration. Tab-token preferences, automatic reconnection and native Android behavior require separate verification; this observation does not imply loss of the saved goal or activity history.
+
 ## Unplaceable ordinary plans
 
 Agenda offers an explicitly confirmed time correction for a narrow class of uniquely identified, locally unlinked ordinary plans. Both times must be entered, and the original plan is preserved in its correction audit. Routine, recurring, externally linked, already audited and ambiguous plans remain read-only; links present only on other devices cannot be ruled out. Synthetic browser tests cover the supported path and recovery checks, not native or deployed behavior. The broader Agenda gates remain partial.
