@@ -641,3 +641,25 @@ html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-summar
 html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-filters button{background:#fff;border-color:#a7c8c0;color:#173246}
 html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-filters button[aria-pressed="true"]{background:#075c4d;border-color:#075c4d;color:#fff}
 html[data-lifeos-theme="light"] #gv161-app #gv161-history :is(.gv-history-month,.gv-history-period){border-color:#bdd3ce}
+
+/* Historical target progress retains each period's saved rule and unit. */
+#gv161-app #gv161-history .gv-history-trend-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+#gv161-app #gv161-history .gv-history-trend-head h3{margin:0;font-size:15px}
+#gv161-app #gv161-history .gv-history-trend-head [role=group]{display:flex;gap:4px}
+#gv161-app #gv161-history .gv-history-trend-head button{min-height:44px;padding:5px 8px;border:1px solid #3e6978;border-radius:9px;background:#0b2033;color:#d9edf1;font-size:11px;font-weight:700}
+#gv161-app #gv161-history .gv-history-trend-head button[aria-pressed=true]{background:#075c4d;border-color:#5bd0ac;color:#fff}
+#gv161-app #gv161-history .gv-history-achievement .gv-history-note{margin:3px 0 8px}
+#gv161-app #gv161-history .gv-achievement-plot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;height:94px}
+#gv161-app #gv161-history .gv-achievement-point{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;gap:4px}
+#gv161-app #gv161-history .gv-achievement-point>span{display:flex;align-items:end;width:100%;height:70px;border-bottom:1px solid #607c8b}
+#gv161-app #gv161-history .gv-achievement-point i{display:block;width:60%;max-width:20px;margin:0 auto;background:linear-gradient(#66e2b5,#178f8b);border-radius:4px 4px 0 0}
+#gv161-app #gv161-history .gv-achievement-point small{font-size:10px;color:#c1d6df;white-space:nowrap}
+#gv161-app #gv161-history #gv-history-achievement-details summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:12px;font-weight:700}
+#gv161-app #gv161-history #gv-history-achievement-details ul{list-style:none;margin:0;padding:0}
+#gv161-app #gv161-history #gv-history-achievement-details li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #29485b;font-size:12px}
+#gv161-app #gv161-history #gv-history-achievement-details strong{text-align:right;overflow-wrap:anywhere}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-trend-head button{background:#fff;border-color:#a7c8c0;color:#173246}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-history-trend-head button[aria-pressed=true]{background:#075c4d;border-color:#075c4d;color:#fff}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-achievement-point small{color:#365b69}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history .gv-achievement-point i{background:linear-gradient(#14836c,#08645e)}
+html[data-lifeos-theme="light"] #gv161-app #gv161-history #gv-history-achievement-details li{border-color:#bdd3ce}
