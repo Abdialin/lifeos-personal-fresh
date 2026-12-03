@@ -1,5 +1,7 @@
 # Data integrity
 
+The monthly milestone summary counts currently completed manual milestones only when a validated before / after history contains their most recent explicit completion within the local month. Undated legacy completions are labeled unknown; recorded thresholds are never presented as dated manual completions. Future or inconsistent history withholds the monthly count. Goals Overview also withholds its aggregate percentage when an active goal's lifecycle changed within its target period; a missing or ambiguous period is not zero progress.
+
 Goals Overview icons are decorative and do not write classifications: explicit goal types take precedence, while an exact, unambiguous alias from the existing activity catalog may choose a symbol. Ambiguous or unavailable matches use a generic symbol. Progress colors accompany textual status and never establish a completion without recorded evidence.
 
 Custom goal target periods use `goalPeriodDaysV1` and `goalPeriodAnchorV1` only when `goalPeriodV1` is explicitly `custom`. Periods follow local civil dates, including daylight-saving changes; a skipped date or an interval before the selected anchor is unavailable for review. A changed period retains the prior goal rule and withholds mixed-rule evidence. Reviewed backup merging refuses invalid, orphaned or conflicting custom fields rather than discarding them. The feature does not create plans or alter original activity records. Future anchors are currently refused. Local synthetic tests are not evidence of durable production storage.

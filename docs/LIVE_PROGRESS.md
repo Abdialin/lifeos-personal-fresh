@@ -1,11 +1,19 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 00:04 UTC.
+- **Updated:** 2026-12-03 00:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`02eb66d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/02eb66da005acced56ad99a70f192392414d4f2d) carries locally verified custom target periods; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`9c8e37e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9c8e37e) carries locally verified Overview card refinements; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Reviewing locally tested Goals Overview card presentation and a custom History label correction.
+- **Phase:** Committing the locally tested monthly milestone summary and lifecycle aggregate correction.
+
+## Latest checkpoint — 00:15 UTC, 3 December
+
+- **Goals Overview Visual passes locally** under the user's illustrative-reference standard after both-theme populated / empty comparison, readable pace colors / icons and the new [monthly milestone comparison](design/goals/README.md). Reference differences are recorded: the milestone summary and some cards require scrolling and status badges are arranged differently. Function and Browser remain Partial; Android and user acceptance remain open. This raises the development-gate count to **43/75** on their respective locally compared / verified revisions.
+- The uncommitted monthly summary counts only currently completed manual milestones with validated completion dates in the local month; unknown legacy dates and recorded thresholds remain distinct. Model and both-theme UI tests cover undo, reload, malformed / future histories, month boundaries, contrast and touch targets. A lifecycle test reproduced an incorrect `0%` aggregate after pause / resume within a period; the fix withholds it and passed locally. Existing milestone / threshold / recovery / Overview / custom-period tests also passed.
+- WIP archive `/workspace/LifeOS_goals_monthly_milestones_wip_20261203_0015.zip`, SHA-256 `62b44add7b0636b6b98b698b67d4309a642ff22549ce9cb4298489210af3074a`, preserves this batch on `9c8e37e`. Preserve unrelated files. The source still needs a commit and fresh CI. Review duplicate / ambiguous goal identity handling across Today, Goals, Insights and My Life before closing the functional gate.
+- `f48a7c6` passed all five workflows. `72ec17f` awaits [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46994600107); `02eb66d` awaits [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46998689814) / [full](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46998689877), and `9c8e37e` has fresh CI running. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` with disposable data only.
+- About eleven minutes elapsed since the prior checkpoint; exact active time is unavailable. **Exact next action:** commit this explicit batch with CI enabled, investigate ambiguous goal identities across section summaries, then close the remaining Goals Overview functional / browser gates. No user action is required.
 
 ## Latest checkpoint — 00:04 UTC, 3 December
 

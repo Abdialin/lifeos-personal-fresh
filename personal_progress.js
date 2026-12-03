@@ -72,6 +72,26 @@ function goalMilestoneState(goal){
  }catch(_){return fail()}
  return {ok:true,items,recordedHistory:history.length>0};
 }
+// Count only currently completed manual milestones whose last explicit
+// completion transition is dated within the local month. Older unversioned
+// completion flags have unknown timing and must not be assigned a date.
+function goalMilestoneMonth(goal,at=Date.now()){
+ const state=goalMilestoneState(goal),range=localGoalPeriod('monthly',at),history=goal?.goalMilestoneHistoryV1||[];
+ if(!state.ok||!range||history.some(event=>event.at>at))return {ok:false};
+ let completedThisMonth=0,unknownDates=0;
+ for(const item of state.items){
+  if(item.thresholdV1!==undefined||!item.completed)continue;
+  let markedAt=null;
+  for(let i=history.length-1;i>=0;i--){
+   const event=history[i],after=event.after.find(row=>row.id===item.id),before=event.before.find(row=>row.id===item.id);
+   if(!after||after.thresholdV1!==undefined||!after.completed)break;
+   if(!before||before.thresholdV1!==undefined)break;
+   if(!before.completed){markedAt=event.at;break}
+  }
+  if(markedAt===null)unknownDates++;else if(markedAt>=range.start&&markedAt<range.end)completedThisMonth++;
+ }
+ return {ok:true,completedThisMonth,unknownDates};
+}
 // Priority and notes are descriptive metadata; edits must not alter the goal's
 // counting rule or retroactively change recorded progress.
 function goalMetadataState(goal){
@@ -222,5 +242,5 @@ function goalMilestoneProgress(goal,item,evidence,at=Date.now()){
  const percent=Math.min(100,evidence.value/saved.thresholdV1.value*100);
  return evidence.value>=saved.thresholdV1.value?{code:'recorded_reached',label:'Recorded threshold reached',percent}:{code:'recorded_progress',label:'Recorded progress',percent};
 }
-return{summarize,localGoalWeek,localGoalPeriod,localGoalPeriodForGoal,goalPeriodState,goalLifecycleState,goalLifecycleForRange,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalMilestoneProgress,goalDeadlineBoundary,goalMetadataState};
+return{summarize,localGoalWeek,localGoalPeriod,localGoalPeriodForGoal,goalPeriodState,goalLifecycleState,goalLifecycleForRange,goalPace,goalRuleSnapshot,goalRuleForRange,goalMilestoneState,goalMilestoneMonth,goalMilestoneProgress,goalDeadlineBoundary,goalMetadataState};
 });

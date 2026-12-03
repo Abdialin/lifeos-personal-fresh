@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Monthly milestones and Overview comparison — 3 December 2026
+
+The supplied Overview and scrolled synthetic milestone summaries are [compared side by side](current/v1-comparison-monthly-milestones-20261203.png), with 393 × 780 captures of the [dark Overview](current/v1-monthly-overview-dark-20261203.png), [light Overview](current/v1-monthly-overview-light-20261203.png), [dark summary](current/v1-monthly-milestones-dark-20261203.png) and [light summary](current/v1-monthly-milestones-light-20261203.png). The summary counts currently completed manual milestones only when their last explicit completion is dated in the local month; undated completions are identified as unknown, while recorded thresholds are separate.
+
+The illustrative reference places its compact milestone row within the first viewport and uses dots and right-aligned status badges. The current readable layout requires some scrolling, uses textual milestone totals and keeps expandable details. Under the user's illustrative-reference standard, the Overview visual development gate passes locally: structure, hierarchy, colors and key components are present in both themes. Functional and browser gates, native Android and user acceptance remain separate and open.
+
 ## Overview cards — 3 December 2026
 
 The supplied Overview reference is compared with populated synthetic mobile captures in [dark and light](current/v1-comparison-overview-cards-20261203.png). Individual 393 × 780 captures show [populated dark](current/v1-overview-cards-populated-dark-20261203.png), [populated light](current/v1-overview-cards-populated-light-20261203.png), [empty dark](current/v1-overview-cards-empty-dark-20261203.png) and [empty light](current/v1-overview-cards-empty-light-20261203.png). Cards use a readable numeric percentage, compact target / status grouping and distinct recorded-pace colors. Explicit goal types take precedence; an exact, unambiguous match from the existing activity catalog can suggest a decorative icon, while other names retain a generic icon. No saved classification is changed.

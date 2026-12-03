@@ -264,6 +264,8 @@ jobs:
       - run: node tests/goals-recovery-history.cjs
       - run: node tests/goals-milestones-model.cjs
       - run: node tests/goals-milestones-ui.cjs
+      - run: node tests/goals-milestone-month-model.cjs
+      - run: node tests/goals-milestone-month-ui.cjs
       - run: node tests/goals-deadline-model.cjs
       - run: node tests/goals-deadline-evidence.cjs
       - run: node tests/goals-deadline-ui.cjs
