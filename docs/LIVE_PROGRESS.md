@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:34 UTC.
+- **Updated:** 2026-12-03 07:46 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`014b872`](https://github.com/Abdialin/lifeos-personal-fresh/commit/014b8727abedd4e3c2978d097a187edad2e9d985) adds a recorded daily goal chart; fresh workflows are running. Plan Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Improve and History. Goals Overview and Create / edit / details passed their three development gates on their selected revisions.
-- **Phase:** Continue the remaining Improve / History acceptance criteria and monitor the new workflows; prior Goals editor gates remain verified on their selected revision.
+- **Phase:** Complete source review / visual comparison for the locally tested History achievement batch, then commit and continue Improve / History.
+
+## Latest checkpoint — 07:46 UTC, 3 December
+
+- The uncommitted Goals History batch adds a selectable target-progress trend using each period's saved rule and explicit recorded evidence, with unknown periods kept unknown and values above 100% retained. Completed-goal cards sort by validated recorded completion date; legacy dates are labeled unrecorded, and malformed lifecycle histories do not supply dates. Both-theme synthetic tests passed rule changes, unknown periods, above-target values, saved / undated / invalid completion states, duplicate identities, disclosure refresh, preserved records and 320–412-pixel controls. A screenshot exposed a wrapped Reactivate label; a scoped correction and the strengthened reachability / single-line check passed. The broader target, History, lifecycle, recovery, Improve and six-section regression passed. Final comparison, source review and commit remain.
+- The current source / tests are preserved on non-deploying [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-history-achievement-20261203) at `4a6f7be4b3159091e930bfe8fe9ec8e8df2be33b`. Synthetic screenshots are in `/dev/shm/lifeos-goal-achievement-final2-20261203` and must be committed with the verified batch. Improve / History remains Partial; **48/75** development gates pass on respective revisions.
+- `c6b1795` has [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168490), runtime, mobile and presentation passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47055168428) remains running. `014b872` has runtime / mobile / presentation passed and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710904) / [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47058710886) running. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `e795433`; later work is not deployed.
+- **Exact next action:** inspect both-theme History captures against the reference, review and commit this coherent batch with fresh CI, then complete the remaining evidence-based adjustment / recovery work. Monitor workflows and return on failure. No user intervention, production data, APK or paid resources are required.
 
 ## Latest checkpoint — 07:34 UTC, 3 December
 
