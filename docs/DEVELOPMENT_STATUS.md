@@ -1,5 +1,7 @@
 # Development status
 
+At 21:18 UTC on 3 December, separate Fitness WIP `436efad` / `9fa25d6` added locally tested workout-exercise rows, recovery protections and [synthetic visual evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-workout-exercises-wip-20261203/README.md). It is not integrated, deployed or accepted; plan / repeat and the remaining Fitness gates are open. [Live progress](LIVE_PROGRESS.md).
+
 At 21:10 UTC on 3 December, My Life Hub / Overview completed its three development gates on `31273ed` / live synthetic `cdd3dec` after all five CI workflows and seven authenticated hosted checks passed. **63/75 development gates** pass on their assessed revisions; Android and user acceptance remain open. [Hosted evidence](design/my-life/current/v1-hub-hosted-cdd3dec-20261203/README.md) · [live progress and exact next action](LIVE_PROGRESS.md). Fitness remains a separate incomplete WIP.
 
 At 20:47 UTC on 3 December, all five `31273ed` workflows passed. The rehearsed synthetic-only tree was published as `cdd3dec` and Render deployment `dep-dc8taklg1s2s73fnas70` is building on the authorized free manual service. Hosted verification is pending; Hub Browser remains Partial. [Live progress](LIVE_PROGRESS.md).

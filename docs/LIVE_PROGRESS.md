@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 21:10 UTC.
+- **Updated:** 2026-12-03 21:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
 - **Phase:** Hub development gates passed and are live on the isolated synthetic service; separate Fitness WIP is under focused regression checks.
+
+## Latest checkpoint — 21:18 UTC, 3 December
+
+- Separate Fitness WIP [`436efad`](https://github.com/Abdialin/lifeos-personal-fresh/commit/436efadfe3430981e19027258371219005ed411d), with visual evidence [`9fa25d6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9fa25d65dbaee64e2feb025e05cd07ea211a76a3), adds collapsible, individually editable self-reported exercise details within the existing atomic workout save. It preserves draft fields and unsupported old values, asks before discarding an edit and refuses divergent or duplicate workout details during reviewed recovery. A failing-before recovery test reproduced silent loss and passes after the guard. Both-theme normal / invalid / stale / unknown-format / reload tests, 320 × 480 controls, unavailable-asset preservation, exercise summary model, related workout / health / Fitness / six-section checks, generic recovery, 246 static routes and a disposable authenticated login / sync test passed locally. [Synthetic visual evidence and remaining discrepancies](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-workout-exercises-wip-20261203/README.md). The source and evidence are pushed, but are not integrated, CI-verified, hosted or accepted. From plan / Repeat and full Fitness criteria remain open.
+- Hub remains fully browser-verified on live synthetic `cdd3dec`; **63/75** development gates pass on their assessed revisions. Direct system-trust `/healthz` and `/login` returned HTTP 200. The free service is synthetic-only and disposable; the original Preview, production, personal records, signing and APK remain untouched.
+- **Exact next action:** implement explicit From plan / Repeat handoffs into the existing unsaved workout draft, with stale-source and existing-draft protection; test empty, valid, ambiguous and recovery cases in both themes. Then complete the remaining Fitness acceptance checklist before integrating / running CI / hosting. User intervention: none.
 
 ## Latest checkpoint — 21:10 UTC, 3 December
 
