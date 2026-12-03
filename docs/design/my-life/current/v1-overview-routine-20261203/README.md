@@ -1,0 +1,9 @@
+# My Life Overview and routine start — isolated draft, 3 December 2026
+
+[Direct reference comparison](overview-comparison.png) · populated [dark](overview-dark-populated.png) / [light](overview-light-populated.png) · empty [dark](overview-dark-empty.png) / [light](overview-light-empty.png) · ambiguous routine evidence [dark](overview-dark-collision.png) / [light](overview-light-collision.png). The 393 × 780 browser images contain synthetic local records only.
+
+The reference's wellbeing percentages and life-balance score do not have an approved calculation. The draft shows factual saved-record counts, a labeled recorded-days denominator and a chart of saved entries instead. Its first mobile view retains all four primary actions above navigation; more details and connected summaries scroll. Header spacing, typography, icons and extra evidence / recovery context differ. Browser screenshots do not establish Android system-inset or keyboard behavior.
+
+Start routine now opens an explicit picker for saved scheduled routines and delegates confirmation and recording to the existing guarded planned-activity path. Other active timers continue; opening or cancelling the picker changes no records. A separate past-routine logging action remains available. Picker examples: [populated dark](start-routine-dark-valid.png) / [light](start-routine-light-valid.png) · [empty dark](start-routine-dark-empty.png) / [light](start-routine-light-empty.png) · [ambiguous identity dark](start-routine-dark-collision.png) / [light](start-routine-light-collision.png). This picker is an implementation of the illustrated shortcut; no separate picker reference was supplied.
+
+These captures are local WIP evidence, not a hosted, native Android or user acceptance claim. Custom life areas and dedicated Routines functionality remain separately incomplete. [Earlier comparison](../v1-overview-current-20261203/overview-comparison.png) is retained.
