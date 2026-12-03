@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 07:07 UTC.
+- **Updated:** 2026-12-03 07:15 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`c6b1795`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c6b1795c529929b8ccb7165488e284087675ddfa) adds Goal History filters / local periods and fixes the previous focused-test interaction; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details awaits CI / hosted browser verification; Goals Improve / History is being inspected while those workflows run. Goals Overview and Plan Improve passed on their selected revisions.
-- **Phase:** Continue the remaining Goals Improve / History requirements while Create / edit full CI runs; return to its selected isolated deployment as soon as CI completes.
+- **Phase:** Monitor the authorized isolated synthetic deployment and run hosted browser verification; then resume the Goals Improve daily-chart batch.
+
+## Latest checkpoint — 07:15 UTC, 3 December
+
+- All five required workflows passed on Create / edit application [`ac27eca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ac27eca0ae9a0a118df2543730a00534adff944c), including [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844636) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47049844795). Its exact application files plus the prior synthetic isolation patch were checked again; isolated port [`e795433`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e795433909bdd6a6890f170b8a6b8c9c55324e39) was pushed to `codex/synthetic-preview-20261202`.
+- The user-authorized separate workspace / service was reconfirmed free, one instance and manual deploy. Render deployment `dep-dc8hdo29lscs7389ie30` is **building**, not yet live or hosted-verified. After it is live on `e795433`, run the rehearsed both-theme hosted schedule / direct-delete / navigation check with non-GET server writes blocked; verify health, login and error logs. Until those checks pass, Create / edit Browser remains Partial and **47/75** development gates pass on respective revisions. The last hosted-verified revision was `7b876dc`.
+- Goals Improve daily progress is uncommitted and preserved on non-deploying [WIP branch](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/wip-goal-improve-daily-20261203) at `4759810e582aa07a36aba45dc376aba9f933358d`. Initial both-theme evidence / midnight / overlap / unchanged-record checks passed. A later visual-layout assertion exposed a clipped weekday label and remains failing; correct and retest it after the deployment check. This WIP is **not** in the synthetic port. No user action is required; preserve production, the original Preview, personal records, backups and signing; no APK or paid resources.
+- **Exact next action:** poll Render deployment `dep-dc8hdo29lscs7389ie30`; once live, run `scripts/verify_synthetic_goal_subsection_hosted.cjs` with the stored synthetic credentials file and blocked non-GET API requests, then health / login / logs. Record actual outcomes and assess the Browser gate before returning to the daily-chart layout.
 
 ## Latest checkpoint — 07:07 UTC, 3 December
 
