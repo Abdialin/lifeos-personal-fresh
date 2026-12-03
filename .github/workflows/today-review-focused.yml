@@ -181,6 +181,7 @@ jobs:
       - run: node tests/goals-editor-direct-delete.cjs
       - run: node tests/goals-improve-evidence.cjs
       - run: node tests/goals-history-periods.cjs
+      - run: node tests/goals-improve-daily.cjs
       - run: node tests/goals-create-milestones.cjs
       - run: node tests/goals-cancel-actions.cjs
       - run: node tests/goals-editor-milestones.cjs

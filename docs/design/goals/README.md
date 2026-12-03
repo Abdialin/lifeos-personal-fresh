@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Improve daily progress — 3 December 2026
+
+The [comparison](current/v1-goals-improve-daily-20261203/comparison.png) places the supplied Improve reference beside the previous synthetic dark view and new 393 × 780 [dark](current/v1-goals-improve-daily-20261203/daily-dark.png) / [light](current/v1-goals-improve-daily-20261203/daily-light.png) browser captures. A selectable goal now has daily bars from its own qualifying records; overlapping time is unique and missing logs remain unknown. The reference puts its unlabeled aggregate bars beside the summary ring, while this implementation uses a separate, taller per-goal card with units kept distinct. Its adjustment / recovery sections remain materially different; this is partial visual evidence, not a passed subsection gate, native Android verification or user approval.
+
 ## History status and periods — 3 December 2026
 
 The [comparison](current/v1-goals-history-batch-20261203/comparison.png) shows the supplied History reference, the previous dark view and the new synthetic 393 × 780 [dark](current/v1-goals-history-batch-20261203/history-dark.png) / [light](current/v1-goals-history-batch-20261203/history-light.png) browser states. Scrolled [dark](current/v1-goals-history-batch-20261203/history-periods-dark.png) / [light](current/v1-goals-history-batch-20261203/history-periods-light.png) captures show local-month period details. Saved-status counts and Completed / Archived / All filters now precede the existing per-goal trend. The reference has an aggregate achievement trend, compact recently completed cards and a denser layout; the current page still scrolls and remains materially different. Active / paused saved-status counts are shown rather than unsupported average-success / weeks figures. These synthetic browser captures pass no new subsection gate and are not native Android verification or user acceptance.
