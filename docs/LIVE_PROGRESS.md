@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 02:52 UTC.
+- **Updated:** 2026-12-03 02:54 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31f9571`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31f957194f3739b0487fc9947c85e472de3d16a1) supports future custom goal periods; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview, temporarily working on Create / edit while Overview workflows run. Plan Improve passed its three development gates on `f9c0118`.
 - **Phase:** Future custom goal periods are committed and locally tested; the `0c39cd9` synthetic port is locally prepared while CI runs.
+
+## Latest checkpoint — 02:54 UTC, 3 December
+
+- The `be92883` [full browser workflow passed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47016007244), alongside its focused / runtime / mobile passes; its identical application had already passed the path-filtered presentation workflow on `fea958b`. This revision precedes the subsequently reproduced Plan false-block correction, so it is not selected for deployment by itself. `0c39cd9` includes that correction and has focused / runtime / mobile / presentation passed; its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47017633304) remains running. The locally tested synthetic port targets `0c39cd9` and has not been pushed or deployed.
+- Future custom period application [`31f9571`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31f957194f3739b0487fc9947c85e472de3d16a1) remains locally tested with fresh CI running. Goals Overview Visual / Function remain locally passed, Browser Partial (**44/75** development gates on respective revisions); Create / edit remains Partial. The [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on disposable `ccf64fe`. Native Android and user acceptance are separate.
+- The original workspace, unrelated untracked files and portable WIP archives remain intact. Scratch is memory-backed and temporary; the original filesystem has approximately 3.5 MiB free. The user-approved day-review marker is reversible and preserves activities and running timers. Exact active execution time is unavailable.
+- **Exact next action:** monitor `0c39cd9` full CI; on success recheck synthetic isolation and the free Render service, then commit / push the prepared synthetic port and manually deploy it. Verify the live deploy with synthetic-only authenticated browser checks. Continue the remaining Goals Create / edit requirements in scratch while waiting. No user intervention is currently required.
 
 ## Latest checkpoint — 02:52 UTC, 3 December
 
