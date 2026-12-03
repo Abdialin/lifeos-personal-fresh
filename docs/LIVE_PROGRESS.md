@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 00:15 UTC.
+- **Updated:** 2026-12-03 00:27 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/workspace/lifeos-v1-verified-20261201` · `codex/today-overview-density-20261201`.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`9c8e37e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9c8e37e) carries locally verified Overview card refinements; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`71b344f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/71b344f079b4e0d7730fcd145dd05bebecc56626) carries locally verified monthly milestones and lifecycle-aggregate correction; fresh CI remains in progress. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Overview. Plan Improve has passed its three development gates on `f9c0118`.
-- **Phase:** Committing the locally tested monthly milestone summary and lifecycle aggregate correction.
+- **Phase:** Committing the locally tested duplicate-goal identity safeguard; Overview CI and hosted checks remain.
+
+## Latest checkpoint — 00:27 UTC, 3 December
+
+- **Goals Overview Visual and Function pass locally**; Browser remains Partial until the consolidated commit's focused / full CI and hosted synthetic checks pass. This is **44/75 development gates** on their respective locally compared / verified revisions. [Overview checklist](release/v1/GOALS_OVERVIEW_GATE_CHECKLIST.md) records the exact evidence and preserves the separate Android and user-acceptance gates. Future-start / other recurrence and full archived editing / History remain open in their own rows.
+- A synthetic duplicate-ID fixture reproduced a false `100%` Goals aggregate. The uncommitted correction withholds ambiguous summaries across Today, Goals, Insights and My Life; it preserves all records and offers settings for recovery review. Both-theme small-screen / contrast / settings / reload tests and the relevant goal, Today, six-section and disposable authenticated-server regressions passed locally. WIP archive `/workspace/LifeOS_goals_identity_wip_20261203_0026.zip`, SHA-256 `ab95067bb027e4eefade11cb869c6f37ddfaa856066baf8e3b42d20b90cdbe3b`, contains the source, new test and synthetic captures on `71b344f`.
+- `72ec17f` and `f48a7c6` passed all five workflows, but `72ec17f` alone must not be ported: the later lifecycle aggregate defect is corrected in `71b344f`, and the duplicate-identity defect is corrected in this WIP. `02eb66d` awaits [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46998689877); `9c8e37e` and `71b344f` await focused / full CI. The separate [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `ccf64fe` and is disposable.
+- About twelve minutes elapsed since the prior checkpoint; exact active time is unavailable. **Exact next action:** review and commit the identity batch with CI enabled. While its Overview workflows run, inspect the separate Goals Create / edit gate and return to Overview immediately when results are available; do not port until the consolidated code passes CI and isolation checks. No user intervention is required.
 
 ## Latest checkpoint — 00:15 UTC, 3 December
 

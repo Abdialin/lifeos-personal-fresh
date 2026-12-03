@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Ambiguous goal identity — 3 December 2026
+
+Synthetic [dark](current/v1-goal-identity-review-dark-20261203.png) and [light](current/v1-goal-identity-review-light-20261203.png) captures show the aggregate withheld and an accessible settings action when saved goal identities collide. Both records remain visible and unchanged. This is a review state, not evidence that a goal was missed.
+
 ## Monthly milestones and Overview comparison — 3 December 2026
 
 The supplied Overview and scrolled synthetic milestone summaries are [compared side by side](current/v1-comparison-monthly-milestones-20261203.png), with 393 × 780 captures of the [dark Overview](current/v1-monthly-overview-dark-20261203.png), [light Overview](current/v1-monthly-overview-light-20261203.png), [dark summary](current/v1-monthly-milestones-dark-20261203.png) and [light summary](current/v1-monthly-milestones-light-20261203.png). The summary counts currently completed manual milestones only when their last explicit completion is dated in the local month; undated completions are identified as unknown, while recorded thresholds are separate.

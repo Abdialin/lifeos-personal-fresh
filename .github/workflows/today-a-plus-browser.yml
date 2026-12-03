@@ -290,6 +290,7 @@ jobs:
       - run: node tests/goals-archived-milestones.cjs
       - run: node tests/goals-nav-theme-clearance.cjs
       - run: node tests/goals-overview-reference.cjs
+      - run: node tests/goals-overview-identity.cjs
       - run: node tests/goals-overview-banner.cjs
       - run: INSIGHTS_PREDICTION_CAPTURE=1 node tests/insights-prediction-evidence.cjs
       - run: node tests/insights-history-navigation.cjs

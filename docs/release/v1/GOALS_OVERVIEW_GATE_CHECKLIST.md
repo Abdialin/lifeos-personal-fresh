@@ -1,0 +1,22 @@
+# Goals Overview development gates
+
+Updated 3 December 2026, 00:27 UTC. This checklist covers the **Overview** subsection only; it does not mark Create / edit, Improve / History, Android or user acceptance complete. The current identity-safeguard batch is locally tested and awaits its commit, fresh CI and hosted verification.
+
+| Gate | Status | Evidence and limits |
+| --- | --- | --- |
+| Visual implementation | Passed locally | [Reference comparisons, both themes and empty / populated synthetic screenshots](../../design/goals/README.md). The structure, summary, cards, status colors, icons and milestone summary follow the supplied illustrative reference. The status arrangement and some scrolling differ; the user explicitly accepted reasonable differences instead of unlimited pixel matching. |
+| Functional completeness | Passed locally | Evidence-backed target / pace summary, goal cards, optional deadlines, detail / edit access, explicit lifecycle and manual / recorded milestones are connected to saved records. Local tests below cover unknown and conflicting inputs without inventing progress. This is not proof of durable Preview storage or native behavior. |
+| Integration and browser verification | Partial | Targeted synthetic browser and disposable authenticated-server checks passed. Fresh focused / full GitHub workflows and hosted checks on the consolidated identity-safeguard commit remain required. |
+| Native Android verification | Not started | A browser viewport does not establish WebView, keyboard or system-inset behavior. |
+| User acceptance | Not started | The user has not accepted this subsection on a device. |
+
+## Functional evidence
+
+- `tests/goals-overview-reference.cjs` and `tests/goals-target-validity.cjs`: real recorded target denominators, missing targets, progress, status, readability, both themes, small viewports, controls and unchanged records.
+- `tests/goals-lifecycle-safe.cjs` and `tests/goals-lifecycle-period-evidence.cjs`: explicit pause / resume / complete / archive, preservation, and withholding the aggregate when status changed within the measured period.
+- `tests/goals-overview-identity.cjs`: duplicate, missing / legacy, numeric-string and example-colliding identifiers; Today, Goals, Insights and My Life withhold ambiguous summaries. Settings access, contrast, touch targets and reload are tested in both themes. Records are never deleted or silently reidentified.
+- `tests/goals-milestone-month-model.cjs`, `tests/goals-milestone-month-ui.cjs`, `tests/goals-milestones-ui.cjs` and `tests/goals-milestone-threshold-ui.cjs`: explicit manual completion, dated current-month counts, unknown dates, separate recorded thresholds, undo and reload.
+- `tests/goals-period-ui.cjs`, `tests/goals-custom-period-ui.cjs`, `tests/goals-period-recovery.cjs` and `tests/goals-custom-orphan-recovery.cjs`: supported daily / weekly / monthly / anchored custom-day target periods, consent, stale edits, recovery conflicts and unchanged activity records.
+- `tests/today-overview-progress.cjs`, `tests/six-section-responsive.cjs` and `tests/authenticated-isolated-v1.cjs`: cross-section navigation, Today summary and disposable local authenticated sync / reload.
+
+Future goal start dates, non-day custom recurrence, complete archived-goal editing, detailed History / Improve and their separate visual / functional gates remain open. The current [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is disposable, uses synthetic data only and does not yet contain this latest batch. The original Preview and production remain untouched.

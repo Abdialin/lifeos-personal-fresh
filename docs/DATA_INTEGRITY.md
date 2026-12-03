@@ -1,5 +1,7 @@
 # Data integrity
 
+Goal summaries require an unambiguous saved identifier, or a unique legacy name when an identifier is absent. Duplicate identifiers, numeric / string collisions, invalid identifiers and collisions with example records withhold affected aggregates across Today, Goals, Insights and My Life. The Goals warning links to settings for recovery review; it does not delete, merge or silently reidentify either record. Missing validation also withholds a definite result. Synthetic tests verify the raw goals and activities survive reload unchanged.
+
 The monthly milestone summary counts currently completed manual milestones only when a validated before / after history contains their most recent explicit completion within the local month. Undated legacy completions are labeled unknown; recorded thresholds are never presented as dated manual completions. Future or inconsistent history withholds the monthly count. Goals Overview also withholds its aggregate percentage when an active goal's lifecycle changed within its target period; a missing or ambiguous period is not zero progress.
 
 Goals Overview icons are decorative and do not write classifications: explicit goal types take precedence, while an exact, unambiguous alias from the existing activity catalog may choose a symbol. Ambiguous or unavailable matches use a generic symbol. Progress colors accompany textual status and never establish a completion without recorded evidence.

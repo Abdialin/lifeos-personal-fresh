@@ -20,7 +20,7 @@ function rangeSummary(workspace,days=7,at=Date.now(),engine=root.LifeOSActivityA
 }
 function goalsSummary(workspace,engine=root.LifeOSGoalEvidenceV175){
  const rows=engine?.rows?.(workspace);
- if(!Array.isArray(rows))return {available:false,rows:[],reason:'Goal comparisons will appear when goal evidence is available.'};
+ let identities;try{identities=engine?.goalIdentityState?.(workspace)}catch(_){}if(!Array.isArray(rows)||!identities?.ok)return {available:false,rows:[],reason:'Goal identities or evidence need review. Saved records are unchanged.'};
  const output=[];
  for(const r of rows){
   const g=r?.g||{};if(engine.sample?.(g))continue;const state=engine.goalState?.(g)??'unknown';

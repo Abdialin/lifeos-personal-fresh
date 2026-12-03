@@ -89,7 +89,7 @@ function calculate(workspace,id,days=14,at=Date.now()){
 const fmt=ms=>{const min=Math.round(ms/MIN);return Math.floor(min/60)+'h '+String(min%60).padStart(2,'0')+'m'};
 function categoryGoals(workspace,id,engine=root.LifeOSGoalEvidenceV175,catalog=root.LifeOSActivityIntelligenceV251){
  const rows=engine?.rows?.(workspace);
- if(!Array.isArray(rows))return {available:false,items:[]};
+ let identities;try{identities=engine?.goalIdentityState?.(workspace)}catch(_){}if(!Array.isArray(rows)||!identities?.ok)return {available:false,items:[]};
  const list=[];
  for(const row of rows){
   const g=row?.g||{};if(engine.sample?.(g))continue;const state=engine.goalState?.(g)??'unknown',rule=String(g.category||'').toLowerCase(),match=String(g.match||'').trim();
@@ -234,7 +234,7 @@ if(root.document&&!root.document.getElementById('lo254-script')){
   if(!root.document.getElementById('lo254-style')){
    const style=root.document.createElement('link');style.id='lo254-style';style.rel='stylesheet';style.href='/personal_ux_consolidation_v254.css?v=261';root.document.head.appendChild(style);
   }
-  const script=root.document.createElement('script');script.id='lo254-script';script.src='/personal_ux_consolidation_v254.js?v=v1-goal-custom-period-1';script.defer=true;root.document.head.appendChild(script);
+  const script=root.document.createElement('script');script.id='lo254-script';script.src='/personal_ux_consolidation_v254.js?v=v1-goal-identity-review-1';script.defer=true;root.document.head.appendChild(script);
  };
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',load,{once:true});else load();
 }
