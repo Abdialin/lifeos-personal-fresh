@@ -472,7 +472,7 @@ async function approveGoal(id,target){
 // IDs remain untouched for explicit recovery review; they are never repaired here.
 let editingBodyMetricId=null,editingBodyMetricRevision=null;
 function healthFeedback(kind,message){
- const target=$(kind==='bodyMetrics'?'bodyMetricsForm':kind==='workouts'?'fitnessList':'mealList');if(!target)return;
+ const target=$(kind==='bodyMetrics'?'bodyMetricsForm':kind==='bodyGoal'?'loBodyGoalSetup':kind==='workouts'?'fitnessList':'mealList');if(!target)return;
  const id='lifeosHealthRecordStatus-'+kind;let status=$(id);if(!status){status=document.createElement('p');status.id=id;status.className='sub';status.setAttribute('role','status');target.before(status)}status.textContent=message;
 }
 function healthRecord(kind,id){
@@ -570,22 +570,31 @@ function openWorkoutEditor(id,trigger){
   if(!changed){close();healthFeedback('workouts','No workout changes to save.');return}next.updatedAt=now();const result=healthCommit('workouts',data.workouts.map(row=>row===current?next:row),baseline);if(!result.ok){status.textContent=result.message;return}close(false);render();healthFeedback('workouts','Workout changes saved. Linked activity records were retained.');const updated=[...$('fitnessList').querySelectorAll('[data-edit-workout]')].find(button=>button.dataset.editWorkout===String(id));(updated?.getClientRects().length?updated:$('lo190-fitness-history')?.querySelector('summary'))?.focus({preventScroll:true});
  });
 }
+// A body-goal draft is tied to the reviewed goal; it may not recreate or
+// overwrite a goal changed while the form was open.
+let bodyGoalDraftRevision=null,bodyGoalDraftDirty=false;
+const bodyGoalRevision=()=>JSON.stringify(data.bodyGoal??null);
+function rememberBodyGoalDraft(){if(bodyGoalDraftRevision===null)bodyGoalDraftRevision=bodyGoalRevision()}
 function saveBodyGoal(e){
- e.preventDefault();const startDate=$('loGoalStartDate').value,targetDate=$('loGoalEndDate').value;
+ e.preventDefault();rememberBodyGoalDraft();const startDate=$('loGoalStartDate').value,targetDate=$('loGoalEndDate').value;
  const startWeightKg=Number($('loGoalStartWeight').value),targetWeightKg=Number($('loGoalTargetWeight').value);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(startDate)||!/^\d{4}-\d{2}-\d{2}$/.test(targetDate)||targetDate<=startDate){alert('Choose a target date after the start date.');return}
- if(!Number.isFinite(startWeightKg)||!Number.isFinite(targetWeightKg)||startWeightKg<20||targetWeightKg<20||startWeightKg>500||targetWeightKg>500||startWeightKg===targetWeightKg){alert('Enter two different weights within the supported range.');return}
- const previous=data.bodyGoal;
- data.bodyGoal={startDate,targetDate,startWeightKg,targetWeightKg,createdAt:previous?.createdAt||now(),updatedAt:now()};
- if(!persist()){data.bodyGoal=previous;return}
- if(window.lifeosHealthHistoryV10)window.lifeosHealthHistoryV10.renderBody(data.bodyMetrics||[],data.bodyGoal);
- $('loBodyGoalSetup').open=false;
+ if(!window.LifeOSPersonalActivities?.validDate?.(startDate)||!window.LifeOSPersonalActivities?.validDate?.(targetDate)||targetDate<=startDate){healthFeedback('bodyGoal','Choose a valid target date after the start date.');return}
+ if(!Number.isFinite(startWeightKg)||!Number.isFinite(targetWeightKg)||startWeightKg<20||targetWeightKg<20||startWeightKg>500||targetWeightKg>500||startWeightKg===targetWeightKg){healthFeedback('bodyGoal','Enter two different weights within the supported range.');return}
+ let baseline;const previous=data.bodyGoal;
+ try{baseline=healthBaseline();if(bodyGoalDraftRevision!==bodyGoalRevision())throw Error('The saved weight goal changed. Your draft was kept; review the goal before saving.');if(previous!=null&&(typeof previous!=='object'||Array.isArray(previous)))throw Error('The saved weight goal needs review. Your draft was kept.')}catch(error){healthFeedback('bodyGoal',String(error.message||error));return}
+ const next={...(previous||{}),startDate,targetDate,startWeightKg,targetWeightKg,createdAt:previous?.createdAt??now(),updatedAt:now()},result=healthCommit('bodyGoal',next,baseline);
+ if(!result.ok){healthFeedback('bodyGoal',result.message);return}
+ bodyGoalDraftRevision=bodyGoalRevision();bodyGoalDraftDirty=false;if(window.lifeosHealthHistoryV10)window.lifeosHealthHistoryV10.renderBody(data.bodyMetrics||[],data.bodyGoal);$('loBodyGoalSetup').open=false;healthFeedback('bodyGoal','Weight goal saved.');
 }
-function clearBodyGoal(){
- if(!data.bodyGoal||!confirm('Clear the weight target? Saved measurements will remain unchanged.'))return;
- const previous=data.bodyGoal;data.bodyGoal=null;
- if(!persist()){data.bodyGoal=previous;return}
- if(window.lifeosHealthHistoryV10)window.lifeosHealthHistoryV10.renderBody(data.bodyMetrics||[],null);
+async function clearBodyGoal(){
+ if(data.bodyGoal==null)return;let baseline;const expected=bodyGoalRevision(),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;
+ try{baseline=healthBaseline()}catch(error){healthFeedback('bodyGoal',String(error.message||error));return}
+ let approved=false;try{approved=await lifeosRepairConsent('Clear weight goal?','Clear this saved weight goal? Measurements and activity records will remain.','Clear goal',{zIndex:2147483004,light:document.documentElement.dataset.lifeosTheme==='light',cancelText:'Keep goal'})}catch(_){healthFeedback('bodyGoal','Confirmation is unavailable. No records were changed.');return}
+ if(!approved){healthFeedback('bodyGoal','Weight goal kept.');return}
+ if(bodyGoalRevision()!==expected||document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section){healthFeedback('bodyGoal','The goal or view changed. No records were changed.');return}
+ const result=healthCommit('bodyGoal',null,baseline);if(!result.ok){healthFeedback('bodyGoal',result.message);return}
+ if(!bodyGoalDraftDirty){$('bodyGoalForm').reset();bodyGoalDraftRevision=bodyGoalRevision()}
+ if(window.lifeosHealthHistoryV10)window.lifeosHealthHistoryV10.renderBody(data.bodyMetrics||[],null);healthFeedback('bodyGoal',bodyGoalDraftDirty?'Weight goal cleared. Your earlier draft was kept; review it before saving.':'Weight goal cleared. Measurements were retained.');
 }
 function renderFitnessSessionOptions(){const select=$('fitnessSession');if(!select)return;const selected=select.value;select.innerHTML='<option value="">Independent workout log</option>'+availableFitnessSessions().map(s=>`<option value="${escape(s.id)}">${escape(s.name)} · ${escape(time(s.endAt))} · ${short(elapsed(s,s.endAt))}</option>`).join('');if([...select.options].some(o=>o.value===selected))select.value=selected}
 function renderMealSessionOptions(){
@@ -4588,7 +4597,7 @@ $('personalLogDate').value=localDate(now());$('personalLogForm').addEventListene
  const refuse=()=>{let message=history.querySelector('[data-personal-error]');if(!message){message=document.createElement('div');message.className='sub';message.dataset.personalError='';message.setAttribute('role','alert');history.prepend(message)}message.textContent='This record changed or has a missing or duplicated identifier. No record was deleted; reload and review your backup.'};
  if(!safe(matches())){refuse();return}if(!confirm('Delete this personal log?'))return;const found=matches();if(!safe(found)){refuse();return}const i=data.personalLogs.indexOf(found[0]);const [removed]=data.personalLogs.splice(i,1);if(!persist()){data.personalLogs.splice(i,0,removed);return;}renderPersonalLogs()
 });renderPersonalLogs();
-$('fitnessList').addEventListener('click',e=>{const button=e.target.closest('[data-edit-workout]');if(button)openWorkoutEditor(button.dataset.editWorkout,button)});$('bodyMetricsForm').addEventListener('submit',saveBodyMetrics);$('bodyMetricCancel').addEventListener('click',resetBodyMetricEditor);$('bodyMetricEditorHistory').addEventListener('click',handleBodyMetricAction);$('bodyGoalForm').addEventListener('submit',saveBodyGoal);$('loClearBodyGoal').addEventListener('click',clearBodyGoal);$('bodyMetricDate').value=localDate(now());$('fitnessForm').addEventListener('submit',e=>addStage3(e,'workouts'));$('loFNSeedAdd').addEventListener('click',loFNAdd);$('loFNSeedRemove').addEventListener('click',loFNRemove);$('mealForm').addEventListener('submit',e=>addStage3(e,'meals'));$('goalForm').addEventListener('submit',addGoal);for(const eventName of ['input','change'])$('goalForm').addEventListener(eventName,e=>{if(!$('goalForm').lifeosSetting&&e.target.matches('input,select,textarea')){$('goalForm').lifeosGoalDraftDirty=true;if(['Choose a valid target period and start date. No goal was saved.','Choose a valid goal schedule and start date. No goal was saved.','The goal schedule cannot start after the deadline. No goal was saved.','The goal schedule or deadline could not be verified. No goal was saved.'].includes($('goalFormStatus').textContent))goalFormFeedback('')}});$('goalCancelEdit').addEventListener('click',async()=>{const result=await window.lifeosPrepareGoalForm('add',null,null,()=>document.body.dataset.lifeosView==='goals');if(result.ok)goalFormFeedback('Editing cancelled. Saved goals were not changed.');else if(!result.cancelled)goalFormFeedback(result.message)});$('goalCancelCreate').addEventListener('click',async()=>{
+$('fitnessList').addEventListener('click',e=>{const button=e.target.closest('[data-edit-workout]');if(button)openWorkoutEditor(button.dataset.editWorkout,button)});$('bodyMetricsForm').addEventListener('submit',saveBodyMetrics);$('bodyMetricCancel').addEventListener('click',resetBodyMetricEditor);$('bodyMetricEditorHistory').addEventListener('click',handleBodyMetricAction);$('bodyGoalForm').addEventListener('submit',saveBodyGoal);$('bodyGoalForm').addEventListener('input',()=>{rememberBodyGoalDraft();bodyGoalDraftDirty=true});$('loBodyGoalSetup').addEventListener('toggle',()=>{if($('loBodyGoalSetup').open)rememberBodyGoalDraft()});$('loClearBodyGoal').addEventListener('click',clearBodyGoal);$('bodyMetricDate').value=localDate(now());$('fitnessForm').addEventListener('submit',e=>addStage3(e,'workouts'));$('loFNSeedAdd').addEventListener('click',loFNAdd);$('loFNSeedRemove').addEventListener('click',loFNRemove);$('mealForm').addEventListener('submit',e=>addStage3(e,'meals'));$('goalForm').addEventListener('submit',addGoal);for(const eventName of ['input','change'])$('goalForm').addEventListener(eventName,e=>{if(!$('goalForm').lifeosSetting&&e.target.matches('input,select,textarea')){$('goalForm').lifeosGoalDraftDirty=true;if(['Choose a valid target period and start date. No goal was saved.','Choose a valid goal schedule and start date. No goal was saved.','The goal schedule cannot start after the deadline. No goal was saved.','The goal schedule or deadline could not be verified. No goal was saved.'].includes($('goalFormStatus').textContent))goalFormFeedback('')}});$('goalCancelEdit').addEventListener('click',async()=>{const result=await window.lifeosPrepareGoalForm('add',null,null,()=>document.body.dataset.lifeosView==='goals');if(result.ok)goalFormFeedback('Editing cancelled. Saved goals were not changed.');else if(!result.cancelled)goalFormFeedback(result.message)});$('goalCancelCreate').addEventListener('click',async()=>{
  const form=$('goalForm'),app=$('gv161-app');if(!form||form.lifeosGoalEdit||form.lifeosGoalSaving||$('goalSubmitButton').disabled){goalFormFeedback('This draft needs review before it can be closed.');return}
  const draft=JSON.stringify(goalFormValues());if(form.lifeosGoalDraftDirty){let approved=false;try{approved=await lifeosRepairConsent('Discard unsaved goal changes?','Discard this unsaved goal and its milestone drafts? Saved goals and activity records will remain unchanged.','Discard changes',{zIndex:2147483004,light:document.documentElement.dataset.lifeosTheme==='light',cancelText:'Keep draft'})}catch(_){goalFormFeedback('Confirmation is unavailable. Your draft was kept.');return}if(!approved)return}
  if(document.body.dataset.lifeosView!=='goals'||!app?.classList.contains('gv163-editing')||form.lifeosGoalEdit||form.lifeosGoalSaving||$('goalSubmitButton').disabled||JSON.stringify(goalFormValues())!==draft){goalFormFeedback('The goal form changed. Your draft was kept.');return}
