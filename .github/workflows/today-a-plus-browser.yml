@@ -329,6 +329,17 @@ jobs:
       - run: node tests/goals-overview-banner.cjs
       - run: INSIGHTS_PREDICTION_CAPTURE=1 node tests/insights-prediction-evidence.cjs
       - run: node tests/insights-history-navigation.cjs
+      - run: node tests/insights-review-example-safety.cjs
+      - run: node tests/insights-review-model.cjs
+      - run: node tests/insights-review-next-model.cjs
+      - run: node tests/insights-review-next-ui.cjs
+      - run: node tests/insights-review-ui.cjs
+      - run: node tests/insights-review-safety.cjs
+      - run: node tests/insights-review-engine-failure.cjs
+      - run: node tests/insights-review-reliability.cjs
+      - run: node tests/insights-review-distraction-actions.cjs
+      - run: node tests/insights-review-volume.cjs
+      - run: node tests/insights-review-example-ui.cjs
       - run: MY_LIFE_CAPTURE=1 node tests/my-life-subsections.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
@@ -820,3 +831,14 @@ jobs:
       - run: node tests/insights-history-ui.cjs
       - run: node tests/insights-history-stale.cjs
       - run: node tests/insights-history-volume.cjs
+      - run: node tests/insights-review-example-safety.cjs
+      - run: node tests/insights-review-model.cjs
+      - run: node tests/insights-review-next-model.cjs
+      - run: node tests/insights-review-next-ui.cjs
+      - run: node tests/insights-review-ui.cjs
+      - run: node tests/insights-review-safety.cjs
+      - run: node tests/insights-review-engine-failure.cjs
+      - run: node tests/insights-review-reliability.cjs
+      - run: node tests/insights-review-distraction-actions.cjs
+      - run: node tests/insights-review-volume.cjs
+      - run: node tests/insights-review-example-ui.cjs

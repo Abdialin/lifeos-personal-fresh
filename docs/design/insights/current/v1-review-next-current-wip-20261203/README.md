@@ -1,0 +1,5 @@
+# Insights Review next steps — current WIP
+
+[Dark](next-actions-dark.png) · [light](next-actions-light.png) show a synthetic 393 × 780 browser fixture. The existing Plan engine supplies the explicitly labeled seven-day conflict and unverified-outcome counts; the existing Goals engine supplies progress for the configured period. Untracked activities are not assumed missed, and suggestions open existing review screens without changing data. Fractional goal values are labeled approximate, with small nonzero amounts retained. The [original Review reference](../../../release-v1/05_Insights/Original_six_screens.png) supplies the shared hierarchy but no separate Next steps screen.
+
+The accompanying both-theme browser test checks real Plan / Goals navigation, updates, short-viewport action reachability, reload and unchanged saved records; the model test covers ambiguous identities, unavailable evidence, example exclusion and small goal values. This is local WIP, not hosted or native verification.
