@@ -175,6 +175,9 @@ function mount(){
   const note=document.createElement('p');note.className='sub';note.textContent='Goal figures use the same saved-record rules as Goals; timed fitness and linked workouts count once. Plan evidence: '+plan.confidence+' · '+plan.confirmed+' completed linked sessions out of '+plan.plans+' relevant plans. Debt unverified: '+(debtData.ok?debtData.unverified:'unknown')+'.';box.append(note);
  }
  el('lo94-period').onchange=render;el('lo94-refresh').onclick=render;
+ // The panel can mount before the shared goal model or workspace is ready.
+ // Refresh when its related sections open so existing records are not left stale.
+ document.getElementById('lifeosNavigation')?.addEventListener('click',()=>setTimeout(()=>{if(['analytics','tracking'].includes(document.body.dataset.lifeosView))render()},90));
  root.addEventListener('lifeos-v77-tracking-changed',render);
  root.addEventListener('lifeos-v65-plan-committed',render);
  root.addEventListener('lifeos-goal-changed',render);

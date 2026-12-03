@@ -91,6 +91,7 @@ jobs:
       - run: TODAY_PLAN_REPAIR_CAPTURE=1 node tests/today-unplaced-plan-repair.cjs
       - run: TODAY_PAST_ROUTINE_CAPTURE=1 node tests/today-historical-routine-confirmation.cjs
       - run: TODAY_ROUTINE_CHECKPOINT_CAPTURE=1 node tests/today-routine-checkpoint-safety.cjs
+      - run: node tests/insights-initial-goals.cjs
       - run: node tests/insights-other-review-model.cjs
       - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
       - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs

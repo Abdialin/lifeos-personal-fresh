@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Older Insights panel can start empty
+
+The separate synthetic Preview `a46fa0a` can render its older `lo94` review before goal data is ready and leave its goal cards empty until a refresh or a later data event. The condition is locally reproduced. A targeted refresh on opening Insights or Track passed local and browser-substituted checks; it is not yet CI-verified or deployed. Saved goals are not changed.
+
 ## Sync connection after browser reload
 
 On 3 December, a disposable authenticated-server test saved a synthetic goal and its milestones to both local storage and the server. Reloading the original browser tab without opting to retain its sync token left the sync status disconnected; a subsequent synthetic task change stayed local and had not reached the server after 15 seconds. The acknowledged server revision remained recorded. The user must reconnect before relying on synchronization in this configuration. Tab-token preferences, automatic reconnection and native Android behavior require separate verification; this observation does not imply loss of the saved goal or activity history.
