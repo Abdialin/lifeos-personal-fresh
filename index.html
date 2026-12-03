@@ -486,13 +486,13 @@ function healthRecord(kind,id){
 function healthBaseline(){
  try{return trackingStartBaseline()}catch(_){throw Error('Saved data or synchronization needs review. No records were changed. Export a recovery bundle if saving is paused.')}
 }
-function healthCommit(kind,next,baseline){
+function healthCommit(kind,next,baseline,extras={}){
  const fail=message=>({ok:false,message});
  try{if(healthBaseline()!==baseline)return fail('The workspace changed. Review the current records and try again.')}catch(error){return fail(String(error.message||error))}
  let checkpointBefore;try{checkpointBefore=localStorage.getItem(ATOMIC_KEY)}catch(_){return fail('Recovery storage cannot be read. No records were changed.')}
- const previous=data[kind];data[kind]=next;let saved=false;try{saved=persist()}catch(_){}
+ const entries=Object.entries(extras);if(entries.some(([key])=>key!=='mealTemplates'||key===kind))return fail('The health change needs review. No records were changed.');const previous=data[kind],priorExtras=entries.map(([key])=>[key,data[key]]);data[kind]=next;for(const [key,value] of entries)data[key]=value;let saved=false;try{saved=persist()}catch(_){}
  const uncertain=()=>{trackingCheckpointNeedsReview();return {ok:false,uncertain:true,message:'The health record save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved records.'}};
- if(!saved){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return uncertain()}if(after!==checkpointBefore)return uncertain();data[kind]=previous;return fail('The change was not saved. Existing records were retained.')}
+ if(!saved){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return uncertain()}if(after!==checkpointBefore)return uncertain();data[kind]=previous;for(const [key,value] of priorExtras)data[key]=value;return fail('The change was not saved. Existing records were retained.')}
  if(!canonicalCheckpointMatches())return uncertain();
  try{window.dispatchEvent(new Event('lifeos-health-record-changed'))}catch(_){}
  return {ok:true};
@@ -775,50 +775,38 @@ window.lifeosSocialHabitBridge={
  }
 };
 function renderStage3(){ensureModules();renderBodyMetricEditorHistory();loFNStatus();const m=window.LifeOSPersonalManagement;if(m){const date=localDate(now()),food=m.mealTotals(data.meals,date),start=localDate(now()-6*86400000),fit=m.fitnessSummary(data.workouts,start,date);$('nutritionSummary').textContent=`Today: ${food.count} meals · ${food.caloriesKnown}/${food.count} calorie values (${food.calories} kcal entered) · ${food.proteinKnown}/${food.count} protein values (${food.proteinGrams} g entered)`;$('fitnessSummary').textContent=`Last 7 calendar dates: ${fit.sessions} sessions · ${fit.recordedMinutes} logged minutes (${fit.minutesKnown}/${fit.sessions} with duration)`;} renderFitnessSessionOptions();renderMealSessionOptions();if(window.lifeosHealthHistoryV10){window.lifeosHealthHistoryV10.render(data.workouts||[],data.meals||[])}else{const items=(arr,id,label)=>{$(id).innerHTML=arr.length?arr.slice().reverse().slice(0,12).map(x=>`<div class="item"><div><strong>${escape(label(x))}</strong><div class="sub">${escape(x.date||'')}</div></div><button class="btn outline tiny" data-delete="${escape(x.id)}" style="padding:6px">Delete</button></div>`).join(''):'<div class="empty">No records yet.</div>'};items(data.workouts,'fitnessList',x=>x.type);items(data.meals,'mealList',x=>x.name)};const [a,b]=goalWeekBounds(0);$('goalList').innerHTML=data.goals.length?data.goals.map(g=>{const count=goalProgress(g,a,b),summary=Number.isFinite(count)?escape(Number(count.toFixed(1)))+' / '+escape(g.target)+' '+escape(g.unit)+' this week':'Goal rule or evidence needs review for this week.';return `<div class="item"><div><strong>${escape(g.name)}</strong><div class="sub">${summary}</div></div><button class="btn outline tiny" data-delete="${escape(g.id)}" style="padding:6px">Delete</button></div>`}).join(''):'<div class="empty">No goals yet.</div>';renderGoalReview()}
+// Creation uses the same checkpoint and uncertainty handling as health edits.
+// A meal and its optional template are saved together in that one checkpoint.
+function healthCreateFeedback(kind,message){
+ const form=$(kind==='workouts'?'fitnessForm':'mealForm');if(!form)return;const id='lifeosHealthCreateStatus-'+kind;let status=$(id);if(!status){status=document.createElement('p');status.id=id;status.className='sub';status.setAttribute('role','status');status.setAttribute('aria-live','polite');form.before(status)}status.textContent=message;
+}
+function healthFinishedLink(kind,id){
+ if(!Array.isArray(data.sessions)||!Array.isArray(data[kind]))throw Error('Linked activity records need review. No record was saved.');
+ const found=data.sessions.filter(row=>row?.id!=null&&String(row.id)===String(id)),linked=found[0];
+ if(found.length!==1||!linked||linked.status!=='finished'||!Number.isFinite(linked.startAt)||!Number.isFinite(linked.endAt)||!Array.isArray(linked.segments)||!linked.segments.length||linked.segments[0]?.start!==linked.startAt)throw Error('The linked activity is missing or ambiguous. No record was saved.');
+ let end=-Infinity;for(const segment of linked.segments){if(!segment||!Number.isFinite(segment.start)||!Number.isFinite(segment.end)||segment.start<end||segment.end<segment.start)throw Error('The linked activity times need review. No record was saved.');end=segment.end}if(linked.endAt<end||data[kind].some(row=>row?.sessionId!=null&&String(row.sessionId)===String(id)))throw Error('The linked activity is unavailable or already linked. No record was saved.');return linked;
+}
 function addStage3(e,kind){
- e.preventDefault();const form=kind==='workouts'?'fitnessForm':'mealForm',date=kind==='workouts'?$('fitnessDate').value:$('mealDate').value;
- if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
- const optional=(id)=>{const raw=$(id)?.value??'';return raw===''?null:Number(raw)};
- const id=uid();let record;
- if(kind==='workouts'){
-  const sessionId=$('fitnessSession').value||null;
-  const linked=sessionId?data.sessions.find(s=>s.id===sessionId&&s.status==='finished'):null;
-  if(sessionId&&(!linked||data.workouts.some(w=>w.sessionId===sessionId))){alert('This timer is unavailable or already linked.');return}
-  record={id,date:linked?localDate(linked.endAt):date,type:$('fitnessType').value,
-   minutes:linked?Math.round(elapsed(linked,linked.endAt)/60000):optional('fitnessMinutes'),
-   details:$('fitnessDetail').value.trim(),intensity:$('fitnessIntensity').value||null,
-   distanceKm:optional('fitnessDistance'),sets:optional('fitnessSets'),
-   reps:optional('fitnessReps'),loadKg:optional('fitnessLoad'),rounds:optional('fitnessRounds'),
-   effort:optional('fitnessEffort'),sessionId,createdAt:now()};
- }else{
-  const name=$('mealName').value.trim();if(!name)return;
-  const sessionId=$('mealSession')?.value||null;
-  const linked=sessionId?data.sessions.find(s=>s.id===sessionId&&s.status==='finished'):null;
-  if(sessionId&&(!linked||data.meals.some(m=>m.sessionId===sessionId))){alert('The eating timer is unavailable or already linked to a meal.');return}
-  record={id,date,name,sessionId,mealTime:$('mealTime')?.value||null,mealCategory:$('mealCategory')?.value||null,
-   calories:optional('mealCalories'),proteinGrams:optional('mealProtein'),
-   carbsGrams:optional('mealCarbs'),fatGrams:optional('mealFat'),fiberGrams:optional('mealFiber'),
-   description:$('mealDescription').value.trim(),createdAt:now()};
- }
- // Save the meal and optional reusable template in one workspace change.
- // Roll back both on storage failure, retaining the form for correction.
- const priorRecords=data[kind],priorTemplates=data.mealTemplates;
- data[kind]=priorRecords.concat(record);
- if(kind==='meals'&&$('lo31SaveMealTemplate')?.checked){
-  ensureModules();
-  const name=record.name.trim().toLowerCase();
-  if(!data.mealTemplates.some(t=>String(t.name||'').trim().toLowerCase()===name)){
-   const template={id:uid(),name:record.name,mealCategory:record.mealCategory,calories:record.calories,
-    proteinGrams:record.proteinGrams,carbsGrams:record.carbsGrams,fatGrams:record.fatGrams,
-    fiberGrams:record.fiberGrams,description:record.description,source:'user-saved',createdAt:now()};
-   data.mealTemplates=priorTemplates.concat(template);
+ e.preventDefault();if(!['workouts','meals'].includes(kind))return;const form=kind==='workouts'?'fitnessForm':'mealForm',date=kind==='workouts'?$('fitnessDate').value:$('mealDate').value;
+ if(!window.LifeOSPersonalActivities?.validDate?.(date)){healthCreateFeedback(kind,'Choose a valid date. Your draft was kept.');return}
+ let baseline;try{baseline=healthBaseline();if(!Array.isArray(data[kind]))throw Error('Saved records need recovery review. Your draft was kept.')}catch(error){healthCreateFeedback(kind,String(error.message||error));return}
+ const optional=id=>{const input=$(id),raw=input?.value??'';if(raw==='')return null;const n=Number(raw);if(!Number.isFinite(n)||input?.validity&&!input.validity.valid)throw Error('Review the entered values. Your draft was kept.');return n};
+ let record,id;try{
+  id=uid();if(typeof id!=='string'||!id.trim()||id!==id.trim()||data[kind].some(row=>row?.id!=null&&String(row.id)===id))throw Error('A unique record identifier could not be verified. Your draft was kept.');
+  const sessionId=$(kind==='workouts'?'fitnessSession':'mealSession')?.value||null,linked=sessionId?healthFinishedLink(kind,sessionId):null;
+  if(kind==='workouts'&&!$('fitnessType').value)throw Error('Choose an activity. Your draft was kept.');
+  if(kind==='workouts')record={id,date:linked?localDate(linked.endAt):date,type:$('fitnessType').value,minutes:linked?Math.round(elapsed(linked,linked.endAt)/60000):optional('fitnessMinutes'),details:$('fitnessDetail').value.trim(),intensity:$('fitnessIntensity').value||null,distanceKm:optional('fitnessDistance'),sets:optional('fitnessSets'),reps:optional('fitnessReps'),loadKg:optional('fitnessLoad'),rounds:optional('fitnessRounds'),effort:optional('fitnessEffort'),sessionId,createdAt:now()};
+  else{const name=$('mealName').value.trim();if(!name)throw Error('Enter a meal name. Your draft was kept.');record={id,date,name,sessionId,mealTime:$('mealTime')?.value||null,mealCategory:$('mealCategory')?.value||null,calories:optional('mealCalories'),proteinGrams:optional('mealProtein'),carbsGrams:optional('mealCarbs'),fatGrams:optional('mealFat'),fiberGrams:optional('mealFiber'),description:$('mealDescription').value.trim(),createdAt:now()}}
+ }catch(error){healthCreateFeedback(kind,String(error.message||error));return}
+ const extras={};if(kind==='meals'&&$('lo31SaveMealTemplate')?.checked){
+  if(!Array.isArray(data.mealTemplates)){healthCreateFeedback(kind,'Meal templates need recovery review. Your draft was kept.');return}
+  const name=record.name.trim().toLowerCase();if(!data.mealTemplates.some(template=>String(template?.name||'').trim().toLowerCase()===name)){
+   let templateId;try{templateId=uid()}catch(_){healthCreateFeedback(kind,'A unique meal-template identifier could not be verified. Your draft was kept.');return}if(typeof templateId!=='string'||!templateId.trim()||templateId!==templateId.trim()||data.mealTemplates.some(template=>template?.id!=null&&String(template.id)===templateId)){healthCreateFeedback(kind,'A unique meal-template identifier could not be verified. Your draft was kept.');return}
+   const template={id:templateId,name:record.name,mealCategory:record.mealCategory,calories:record.calories,proteinGrams:record.proteinGrams,carbsGrams:record.carbsGrams,fatGrams:record.fatGrams,fiberGrams:record.fiberGrams,description:record.description,source:'user-saved',createdAt:now()};extras.mealTemplates=data.mealTemplates.concat(template);
   }
  }
- if(!persist()){
-  data[kind]=priorRecords;data.mealTemplates=priorTemplates;
-  alert('Record NOT saved. Check Settings & data and export a recovery backup. Your entries remain in the form.');return;
- }
- $(form).reset();$(kind==='workouts'?'fitnessDate':'mealDate').value=localDate(now());render();
+ const result=healthCommit(kind,data[kind].concat(record),baseline,extras);if(!result.ok){healthCreateFeedback(kind,result.message);return}
+ $(form).reset();$(kind==='workouts'?'fitnessDate':'mealDate').value=localDate(now());render();healthCreateFeedback(kind,kind==='workouts'?'Workout saved.':'Meal saved.');
 }
 function goalFormInlineMilestoneDraft(){const panel=$('goalExistingMilestoneList')?.querySelector('[data-gv-inline-milestone]');if(!panel)return null;const name=panel.querySelector('[data-gv-inline-name]'),threshold=panel.querySelector('[data-gv-inline-threshold]');return {id:panel.dataset.gvInlineMilestone||'',title:name?.value||'',threshold:threshold?.value||'',badThreshold:!!threshold?.validity.badInput,unavailable:!name||!threshold}}
 function goalFormValues(){return {name:$('goalName').value,category:$('goalCategory').value,match:$('goalMatch').value,unit:$('goalUnit').value,target:$('goalTarget').value,quantityUnit:$('goalQuantityUnit').value,deadline:$('goalDeadline').value,period:$('goalPeriod').value,customDays:$('goalCustomDays').value,customAnchor:$('goalCustomAnchor').value,priority:$('goalPriority').value,notes:$('goalNotes').value,scheduleMode:$('goalScheduleFields')?.dataset.legacy==='1'?'legacy':(document.querySelector('#goalScheduleFields input[name=goalScheduleMode]:checked')?.value??'invalid'),scheduleAnchor:$('goalScheduleAnchor')?.value??'',scheduleDays:$('goalScheduleDays')?.value??'',inlineMilestoneDraft:goalFormInlineMilestoneDraft(),milestones:[...$('goalDraftMilestones').querySelectorAll('.goal-ms-draft')].map(row=>({title:row.querySelector('[data-goal-draft-name]').value,threshold:row.querySelector('[data-goal-draft-threshold]').value,badThreshold:row.querySelector('[data-goal-draft-threshold]').validity.badInput}))}}
