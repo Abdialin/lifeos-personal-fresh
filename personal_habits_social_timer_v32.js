@@ -265,7 +265,7 @@ function saveHabit(form){
  const definitions=bridge()?.read().habitDefinitions||[],matches=habitEditingId===null?[]:definitions.filter(x=>x&&String(x.id)===String(habitEditingId));
  const prior=matches.length===1?matches[0]:null;
  if(habitEditingId!==null&&(!prior||JSON.stringify(prior)!==habitEditRevision))return alert('This habit changed or is no longer uniquely identifiable. Your draft is retained; review the saved habit before trying again.');
- const item={...(prior||{}),id:prior?.id||id(),title,category,everyDays,matchText,
+ const item={...(prior||{}),id:prior?prior.id:id(),title,category,everyDays,matchText,
   targetMode,targetAmount,targetUnit,startDate,createdAt:prior?.createdAt||Date.now(),autoComplete,
   autoSince:autoComplete?(prior?.autoComplete&&prior.autoSince||Date.now()):null};
  if(!bridge()?.mutate('habitDefinitions','upsert',item))return alert('Habit could not be saved.');
@@ -387,7 +387,7 @@ function setup(){
    if(button.id==='lo33CancelHabitEdit'){habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});return}
    if(button.dataset.lo33Edit){
     const matches=(bridge()?.read().habitDefinitions||[]).filter(x=>x&&String(x.id)===button.dataset.lo33Edit);
-    if(matches.length!==1)return alert('This habit is no longer uniquely identifiable. Existing records were retained.');
+    if(matches.length!==1||evidenceId(matches[0].id)===null)return alert('This habit is no longer uniquely identifiable. Existing records were retained.');
     const def=matches[0];habitEditingId=def.id;habitEditRevision=JSON.stringify(def);habitUI({resetEditor:true});
     const form=$('lo32HabitForm'),set=(name,value)=>{const el=form?.elements.namedItem(name);if(el)el.value=value??''};
     set('title',def.title);set('category',def.category);set('everyDays',def.everyDays);
