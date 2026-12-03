@@ -3,7 +3,7 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LifeOSInsightsSuiteV94=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
 const DAY=86400000;
-const sample=x=>Boolean(x?.seedBatch||['assumed-demo','development-starter','imported-example'].includes(x?.source));
+const sample=x=>Boolean(x?.seedBatch||x?.assumed||x?.isExample||x?.developmentExample||x?.notes==='Synthetic Preview test record'||['assumed-demo','development-starter','development-seed','imported-example'].includes(x?.source));
 // Legacy Insights panels must not turn an upcoming or unreadable goal into 0.
 function goalInsight(metrics,row){
  let state,assessment;try{state=metrics?.goalState?.(row?.g);assessment=metrics?.assessGoal?.(row)}catch(_){}
