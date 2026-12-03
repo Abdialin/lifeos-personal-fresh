@@ -5,7 +5,7 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[ch]));
 let selectedMonth=null;
-function localDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))?s:null}
+function localDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const date=new Date(s+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===s?s:null}
 function human(s,weekday=false){
  if(!localDate(s))return 'Unknown date';
  return new Date(s+'T12:00:00').toLocaleDateString(undefined,weekday?{weekday:'long',month:'short',day:'numeric'}:{month:'short',day:'numeric'});
@@ -16,9 +16,10 @@ function isoWeek(s){
  return {year,number:1+Math.round(((d-anchor)/86400000-3+(anchor.getDay()+6)%7)/7)};
 }
 function duration(v){const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n)+' min':'Duration unknown'}
+function isExample(item){return !!(item?.seedBatch||item?.assumed||item?.isExample||item?.developmentExample)||item?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(item?.source)||/development starter|sample data|\(sample\)/i.test((item?.details||'')+' '+(item?.name||''))}
 function history(rows,id,kind){
  const root=$(id);if(!root)return;
- const buckets=new Map(),ordered=rows.filter(x=>localDate(x.date)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+ const safeRows=Array.isArray(rows)?rows:[],unresolved=safeRows.filter(x=>!x||typeof x!=='object'||Array.isArray(x)||!localDate(x.date)),buckets=new Map(),ordered=safeRows.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&localDate(x.date)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  for(const entry of ordered){
   const d=isoWeek(entry.date),key=d.year+'-'+String(d.number).padStart(2,'0');
   if(!buckets.has(key))buckets.set(key,{week:d,days:new Map()});
@@ -30,7 +31,7 @@ function history(rows,id,kind){
   const count=[...week.days.values()].reduce((n,x)=>n+x.length,0);
   const days=[...week.days].map(([date,entries],j)=>{
    const detail=entries.map(item=>{
-    const workout=kind==='workout',sample=!!item.seedBatch||item.source==='development-starter'||/development starter|sample data|\(sample\)/i.test((item.details||'')+' '+(item.name||''));
+    const workout=kind==='workout',sample=isExample(item);
     const title=workout?(item.type||'Workout'):(item.name||'Meal');
     const info=workout?[
      item.minutes!=null?duration(item.minutes):null,
@@ -50,7 +51,13 @@ function history(rows,id,kind){
   }).join('');
   return '<details class="lo10-week" '+(index===0?'open':'')+'><summary><strong>Week '+week.week.number+' · '+week.week.year+'</strong><small>'+count+' '+(kind==='workout'?'workouts':'meals')+' · '+week.days.size+' days</small></summary>'+days+'</details>';
  }).join('');
- root.innerHTML=ordered.length?'<div class="lo10-history-header"><strong>'+ordered.length+' saved '+(kind==='workout'?'workouts':'meals')+'</strong><span>Grouped by week and day</span></div>'+content:'<div class="empty">No '+(kind==='workout'?'workouts':'meals')+' logged yet.</div>';
+ const review=unresolved.length?'<details class="lo10-week" open><summary><strong>Date needs review</strong><small>'+unresolved.length+' '+(unresolved.length===1?'record':'records')+'</small></summary>'+unresolved.map(item=>{
+  if(!item||typeof item!=='object'||Array.isArray(item))return '<article class="lo10-entry"><div class="lo10-entry-content"><strong>Unreadable record</strong><div class="lo10-entry-meta">Original data is retained for recovery review.</div></div></article>';
+  const title=kind==='workout'?(item.type||'Workout'):(item.name||'Meal'),date=typeof item.date==='string'&&item.date?item.date:'Not recorded',notes=kind==='workout'?item.details:item.description,id=item.id,usable=typeof id==='string'?!!id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
+  const sample=isExample(item);
+  return '<article class="lo10-entry"><div class="lo10-entry-content"><strong>'+esc(title)+'</strong><div class="lo10-entry-meta">Date needs review: '+esc(date)+'</div>'+(notes?'<div class="lo10-note">'+esc(notes)+'</div>':'')+(sample?'<span class="lo10-sample">Development example</span>':'')+'</div>'+(usable?'<div class="lo10-entry-actions"><button type="button" class="btn outline tiny lo10-delete" data-delete="'+esc(id)+'" aria-label="Delete '+esc(title)+'">Delete</button></div>':'')+'</article>';
+ }).join('')+'</details>':'';
+ root.innerHTML=safeRows.length?'<div class="lo10-history-header"><strong>'+safeRows.length+' saved '+(kind==='workout'?'workouts':'meals')+'</strong><span>Grouped by week and day</span></div>'+review+content:'<div class="empty">No '+(kind==='workout'?'workouts':'meals')+' logged yet.</div>';
 }
 function number(v){return v===null||v===undefined||v===''?null:Number.isFinite(Number(v))?Number(v):null}
 function format(v,suffix=''){return v===null?'Not recorded':(Math.round(v*10)/10).toFixed(1)+suffix}

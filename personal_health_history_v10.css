@@ -14,7 +14,7 @@
 .lo10-day>summary{padding:11px;display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-size:12px;font-weight:650}
 .lo10-entry{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:11px!important;margin:0!important;border-top:1px solid rgba(124,160,201,.18)!important}
 .lo10-entry-content{min-width:0;flex:1}.lo10-entry-content>strong{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.lo10-entry-meta{font-size:11px;margin-top:4px;color:var(--lo-muted,#b1c2d5);line-height:1.4}
+.lo10-entry-meta{font-size:11px;margin-top:4px;color:var(--lo-muted,#b1c2d5);line-height:1.4;overflow-wrap:anywhere}
 .lo10-note{font-size:11px;line-height:1.4;overflow-wrap:anywhere;margin-top:5px;color:var(--lo-muted,#bdc8d6)}
 .lo10-sample{display:inline-block;margin-top:6px;padding:3px 6px;border-radius:20px;border:1px solid rgba(218,173,99,.42);font-size:10px;color:#ebcd9b}
 .lo10-delete{flex:none!important;min-width:60px!important;padding:8px 11px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-size:11px!important}
