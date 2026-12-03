@@ -1,5 +1,7 @@
 # Development status
 
+At 16:51 UTC on 3 December, three Hub workflows passed and two remain running. Separate Fitness WIP `1200f41` locally corrects a reproduced sample / future-record miscount; Fitness visual and functional acceptance remains open and the WIP is not deployed. Hub Browser is Partial; **62/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 16:40 UTC on 3 December, revised synthetic port `2c29869` passed isolation and both-theme authenticated loopback Hub / health rehearsals; current integration workflows remain pending and the live service remains `f5179a4`. Read-only Fitness discovery uses the CI wait. **62/75** development gates pass. [Details and exact next action](LIVE_PROGRESS.md).
 
 At 16:37 UTC on 3 December, `ee574c3` integrated the locally tested health-record safety and My Life route-test corrections. Functional is locally passed again; Browser remains Partial pending five current workflows and hosted synthetic checks. **62/75** development gates pass on their assessed revisions. [Evidence and exact next action](LIVE_PROGRESS.md).

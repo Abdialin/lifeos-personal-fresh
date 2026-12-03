@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:40 UTC.
+- **Updated:** 2026-12-03 16:51 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`ee574c3`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ee574c383ae9b2de1145b60c2126c54c3aa04485) integrates health safety and the corrected My Life Hub / Overview checks. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** health safety and Hub test corrections are integrated; five current workflows are running and the revised synthetic deployment is being rehearsed.
+
+## Latest checkpoint — 16:51 UTC, 3 December
+
+- Hub application `ee574c3`: [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325087), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152324926), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325321), the dedicated Insights job and focused timeline-reference job passed. [Full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325400) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47152325060) are still running without a reported failure. Hub Browser remains Partial; 62/75 development gates pass on their assessed revisions. The live synthetic service remains `f5179a4`; rehearsed matching Hub port `2c29869` is held pending CI.
+- During the CI wait, the [Fitness checklist and baseline](release/v1/MY_LIFE_FITNESS_GATE_CHECKLIST.md) recorded a material visual gap and a synthetic sample / future workout miscount (3 / 125 minutes shown versus 1 / 60 minutes). The separate [Fitness WIP `1200f41`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1200f41a01df9168534b687aa41cb6f9b8945a57) uses shared Goals evidence and passes its local failing-before regression for marked examples, future records, linked timers, paused / overnight / overlapping durations, missing durations, duplicate identities, stale links and immediate refresh after confirmed deletion. It is not integrated, deployed or a passed Fitness gate; visual design, workout editing, broader testing and other requirements remain open.
+- **Exact next action:** continue the cohesive Fitness implementation only during the Hub CI wait, and return immediately to any Hub workflow result. On required CI success, deploy the already rehearsed matching port only to the free synthetic service and run hosted Hub / health verification; then assess the Hub browser gate. User intervention: none. No original Preview, production, personal data, APK or signing changes.
 
 ## Latest checkpoint — 16:40 UTC, 3 December
 
