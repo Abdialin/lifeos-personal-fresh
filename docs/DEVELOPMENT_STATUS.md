@@ -1,5 +1,7 @@
 # Development status
 
+At 22:08 UTC on 3 December, `c0e17ff` corrected the reproduced body editor and divergent recovery risks; local / isolated authenticated tests passed and current CI is running. Hub Functional passes locally, Browser remains Partial; **62/75 development gates** pass on assessed revisions. The live synthetic service still has the earlier behavior until deployment is verified. [Live progress](LIVE_PROGRESS.md).
+
 At 21:56 UTC on 3 December, a synthetic regression reproduced the existing body editor replacing an unsupported historical numeric value with `null` during an unrelated edit. Hub Functional / Browser are Partial again and **61/75 development gates** pass. The correction is in progress; no personal data was accessed. [Live progress](LIVE_PROGRESS.md).
 
 At 21:44 UTC on 3 December, separate Fitness WIP `4df23d9` / `dc49276` added locally tested, explicitly reviewed exercise-favourite recovery and [both-theme evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-fitness-wip-20261203/docs/design/my-life/current/v1-favorites-recovery-wip-20261203/README.md). Manual transfer is required and recovery review is limited to 32 MiB; Fitness integration, CI, hosting and acceptance remain open. [Live progress](LIVE_PROGRESS.md).

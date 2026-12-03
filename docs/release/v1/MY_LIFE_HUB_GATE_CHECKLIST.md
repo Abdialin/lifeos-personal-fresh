@@ -19,7 +19,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | Gate | Status | Evidence / remaining work |
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
-| Functional completeness | Partial | A new synthetic case shows an unsupported body-measurement value can be erased by an unrelated edit. Correction and verification are required. |
+| Functional completeness | Passed locally | `c0e17ff` preserves unsupported / precise values and refuses unsafe body recovery copies; local and authenticated loopback tests passed. |
 | Integration and browser verification | Partial | `31273ed` / `cdd3dec` passed earlier checks, but the newly reproduced body-value defect invalidates the gate until the correction passes CI and hosted verification. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
@@ -89,3 +89,7 @@ Application `31273ed` passed the [full browser](https://github.com/Abdialin/life
 ## Body-value preservation blocker — 3 December, 21:56 UTC
 
 Synthetic tests on the verification application and [Fitness WIP `82638b1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/82638b1) reproduced an unsupported historical weight becoming `null` after changing only a waist measurement. No personal records were used. The existing editor needs to preserve unchanged raw values, including precision, and retain stale / failed-write protections before Functional and Browser can pass again. The current synthetic deployment contains the older behavior and remains synthetic-only.
+
+## Body-value safeguard integrated — 3 December, 22:08 UTC
+
+Application `c0e17ff` preserves unchanged raw values and permits deliberate corrections; reviewed recovery refuses divergent, duplicate or ambiguous body records instead of silently losing or duplicating them. Failing-before / passing-after synthetic tests, health / creation / recovery and Hub regressions passed locally. Synthetic port `2c18552` passed isolation and both-theme authenticated loopback checks. Current CI and hosted verification are pending. Conflicting or ambiguous recovery copies require manual review; no personal records were accessed.

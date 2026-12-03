@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 21:56 UTC.
+- **Updated:** 2026-12-03 22:08 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Fitness and body measurements, following the completed Hub development gates.
-- **Phase:** a newly reproduced historical-measurement safety defect temporarily reopens Hub Functional / Browser; a targeted correction is in progress.
+- **Phase:** body-measurement safety correction passed local / isolated rehearsal checks; required GitHub workflows are running.
+
+## Latest checkpoint — 22:08 UTC, 3 December
+
+- Application [`c0e17ff`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c0e17ff1dbbc5abc912a6555be70ad00446019d4) preserves untouched unsupported / precise body values when another field is edited, permits explicit correction, and refuses divergent, duplicate or ambiguous body-measurement copies during reviewed recovery instead of silently dropping / duplicating them. Both-theme synthetic editor / correction / reload, body identity / recovery, existing health / creation / recovery, Hub / Overview and disposable authenticated login / sync tests passed locally. New regressions are included in CI. A matching synthetic port [`2c18552`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2c18552) passed isolation and authenticated loopback rehearsal with unchanged server state. Recovery conflicts intentionally require manual review; no personal data was accessed.
+- Current workflows on `c0e17ff`: [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213982115) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213981969), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213981963), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213981971) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47213982161) are running. Hub Functional passes locally again; Browser remains Partial pending current CI and hosted checks. **62/75** development gates pass on their assessed revisions. The live synthetic service remains on `cdd3dec` and still has the reproduced defect.
+- Separate Fitness WIP [`2294540`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2294540) includes the same safeguards plus previously documented UI work; it is not integrated or accepted.
+- **Exact next action:** monitor all `c0e17ff` workflows and fix any failure. After they pass, deploy rehearsed `2c18552` only to the authorized free synthetic service, run authenticated body-value and relevant Hub / health checks with non-GET API writes blocked, then assess Hub Browser and resume Fitness acceptance. User intervention: none.
 
 ## Latest checkpoint — 21:56 UTC, 3 December
 

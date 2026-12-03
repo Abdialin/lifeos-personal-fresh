@@ -2,6 +2,8 @@
 
 # Synthetic hosted Preview verification
 
+**Safety correction pending deployment, 22:08 UTC:** `c0e17ff` passed targeted local and synthetic loopback body-edit / recovery checks. Current GitHub workflows are running; live `cdd3dec` still has the earlier defect. The corrected synthetic port `2c18552` must not be deployed until required CI passes.
+
 **Safety update, 21:56 UTC:** A new synthetic test reproduced an unsupported body-measurement value being erased during an unrelated edit on the current application. The earlier hosted tests passed but did not cover this case; Hub Functional / Browser are Partial pending correction and fresh CI / hosting. The service remains disposable and synthetic-only. [Current checkpoint](../../LIVE_PROGRESS.md).
 
 **Latest verified deployment, 2026-12-03 21:10 UTC:** The free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on [`cdd3dec`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cdd3decb8f223c928e5b279ee590f06b2a863371), Render deployment `dep-dc8taklg1s2s73fnas70`, porting application `31273ed` after all five required workflows passed. Seven authenticated hosted tests passed Hub / routine, health / category handoff, exercise plans, weight goals, workout / meal / water creation and Nutrition drafts, exercise progress / transfer and delayed Goals readiness. They used browser-local synthetic fixtures, blocked non-GET API writes and confirmed unchanged server state. [Both-theme hosted screenshots](../../design/my-life/current/v1-hub-hosted-cdd3dec-20261203/README.md). The free service may spin down and its SQLite is disposable; personal records must not be used. Native Android and user acceptance remain unverified.
