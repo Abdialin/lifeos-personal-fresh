@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 05:38 UTC.
+- **Updated:** 2026-12-03 05:47 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cec7beb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cec7bebcebae179f0619b0012707f06bf50801e6) compacts the goal-editor header; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`2a40eda`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2a40eda0c68dc4e6c2c2cca2cd44f5074b815506) adds an explicit goal schedule preference; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goal schedule preference is uncommitted and under consolidated regression. The five-workflow-passed Goal Details port is live and hosted-verified on the separate synthetic service.
+- **Phase:** Goal schedule preference is committed after local regression; fresh CI is running. Continue the remaining Goals Create / edit acceptance criteria and monitor the separate synthetic service.
+
+## Latest checkpoint — 05:47 UTC, 3 December
+
+- Goal schedule preference is committed and pushed as [`2a40eda`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2a40eda0c68dc4e6c2c2cca2cd44f5074b815506). Local model, both-theme UI / keyboard, recovery, failed / uncertain-save, existing goal-editor / inline-milestone and disposable authenticated SQLite synchronization checks passed. Broader period, details, quantity, cross-section and six-section checks passed before the final narrow validation refinements. [Comparison](design/goals/current/v1-goal-schedule-20261203/comparison.png); the editor remains a scrolling sheet. This is a preference only, with no automatic calendar events or reminders. Create / edit remains Partial and **45/75** development gates pass on respective revisions.
+- Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965823), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965797), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965760) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965750) workflows are running; [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47044965833) passed. `486489c` passed all five workflows. `cec7beb` has four passed and its [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47040210062) is running. Pending runs are not passes.
+- The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains hosted-verified on `9d48e51`; it does not yet include inline milestone, compact header or goal schedule changes. Its SQLite and browser fixtures are disposable and must not contain personal data. Original Preview, production, backups and signing are untouched; no APK or paid resources.
+- **Exact next action:** review remaining Goals Create / edit requirements, continue a coherent acceptance batch, and monitor the new CI. Only port a newer revision to the separate synthetic service after its required workflows pass and the isolation configuration is reconfirmed. Native Android and user acceptance remain open. No user intervention is required. Exact active execution time cannot be measured reliably from this session.
 
 ## Latest checkpoint — 05:38 UTC, 3 December
 
