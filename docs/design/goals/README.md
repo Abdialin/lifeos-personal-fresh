@@ -1,5 +1,9 @@
 # Goals visual evidence
 
+## Improve schedule and recovery review — 3 December 2026
+
+The [comparison](current/v1-goals-recovery-20261203/comparison.png) pairs the supplied Improve reference and previous dark view with scrolled synthetic 393 × 780 [dark](current/v1-goals-recovery-20261203/suggestion-dark.png) / [light](current/v1-goals-recovery-20261203/suggestion-light.png) browser captures. A real Plan-engine suggestion now has a direct review action, and the recovery card distinguishes confirmed shortfalls from unverified commitments. Review opens the existing Plan approval sheet; nothing is scheduled automatically. The reference presents denser inline Review / Approve and recovery actions; this implementation uses a separate existing review sheet and requires more scrolling. These are local synthetic captures, not native Android verification, user approval or a passed subsection gate.
+
 ## History target progress and completion dates — 3 December 2026
 
 The [comparison](current/v1-goal-history-achievement-20261203/comparison.png) places the supplied History reference beside scrolled synthetic 393 × 780 trend and completed-goal states in [dark](current/v1-goal-history-achievement-20261203/trend-dark.png) / [light](current/v1-goal-history-achievement-20261203/trend-light.png), plus completed cards in [dark](current/v1-goal-history-achievement-20261203/completed-dark.png) / [light](current/v1-goal-history-achievement-20261203/completed-light.png). Users can choose recorded totals or per-goal target progress with a readable period-value alternative. Completed cards use explicit saved status dates; missing dates remain unknown. The reference uses an aggregate achievement line and smaller completed cards; this version uses per-goal bars and scrollable cards to retain actions and avoid unsupported aggregate scores. This is partial local evidence, not a passed Improve / History gate, native Android verification or user approval.
