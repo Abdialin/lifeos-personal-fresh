@@ -1,5 +1,11 @@
 # Goals visual evidence
 
+## Paired goal actions — 3 December 2026
+
+The supplied Create Goal reference is [compared with the scrolled synthetic editor in both themes](current/v1-comparison-goal-actions-20261203.png); individual [dark](current/v1-goal-actions-20261203/goal-actions-dark.png) and [light](current/v1-goal-actions-20261203/goal-actions-light.png) captures use 393 × 780 browser viewports. Cancel and Save now share a compact row, and discarding a populated new-goal draft requires confirmation. The existing edit cancellation remains available.
+
+The editor still uses a scrolling sheet with review tabs, editable milestone fields and additional existing tools below the form; the reference presents a denser full-page layout. Existing-goal milestone management remains separate. This is partial visual evidence, not a passed subsection gate, native Android verification or user approval.
+
 ## New-goal milestone draft — 3 December 2026
 
 The supplied Create Goal reference is [compared with the current scrolled milestone draft in both themes](current/v1-comparison-create-milestones-20261203.png). Individual synthetic captures: [dark](current/v1-create-milestones-dark-20261203.png) · [light](current/v1-create-milestones-light-20261203.png). A new goal can include manual milestones or thresholds tied to its selected recorded unit and period; the draft is saved with the goal through one guarded checkpoint.

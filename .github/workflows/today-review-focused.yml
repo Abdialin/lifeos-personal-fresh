@@ -170,6 +170,7 @@ jobs:
       - run: node tests/goals-days-ui.cjs
       - run: node tests/goals-editor-layout.cjs
       - run: node tests/goals-create-milestones.cjs
+      - run: node tests/goals-cancel-actions.cjs
       - run: node tests/goals-period-ui.cjs
       - run: node tests/goals-period-recovery.cjs
       - run: node tests/goals-custom-period-model.cjs

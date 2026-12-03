@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## Goal editor actions, 3 December 2026
+
+`tests/goals-cancel-actions.cjs` passed locally with synthetic goals and activity history in both themes. It checks the paired actions at 320 × 480 and 393 × 780, hit targets, empty and populated draft cancellation, keeping a draft, stale confirmation, explicit discard and existing-goal edit cancellation without altering saved records. The existing compact editor, new-goal milestones, goal-edit safety, Overview and six-section responsive tests also passed locally. The reference comparison is in [Goals design evidence](design/goals/README.md); fresh CI, hosted Preview and Android verification remain separate.
+
 ## New-goal milestone sync verification, 3 December 2026
 
 A disposable authenticated-server run confirmed that a new synthetic goal and its initial milestone audit reached the server together. An initial extension then reloaded the original connected test tab without retaining or reconnecting its sync token; its later task-sync assertion failed. Diagnostics showed the post-reload session was disconnected with the acknowledged revision intact. The test now verifies the new goal after reloading a separate tab while retaining the original connected session. A subsequent attempt hit the open goal editor when using bottom navigation; the test now closes that editor through its existing Back control before continuing to require the original task-sync assertion. These are test-fixture corrections; both original failures and the separate reconnection limitation remain documented.
