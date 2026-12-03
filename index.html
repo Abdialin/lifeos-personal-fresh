@@ -470,7 +470,9 @@ async function approveGoal(id,target){
 
 // Health record edits use identity and checkpoint checks. Ambiguous historical
 // IDs remain untouched for explicit recovery review; they are never repaired here.
-let editingBodyMetricId=null,editingBodyMetricRevision=null;
+let editingBodyMetricId=null,editingBodyMetricRevision=null,editingBodyMetricInitial=null;
+const bodyMetricFields=[['bodyWeight','weightKg'],['bodyFat','bodyFatPct'],['bodyWaist','waistCm']];
+function bodyMetricInputs(){return Object.fromEntries(bodyMetricFields.map(([id])=>[id,{value:$(id).value,badInput:!!$(id).validity.badInput}]))}
 function healthFeedback(kind,message){
  const target=$(kind==='bodyMetrics'?'bodyMetricsForm':kind==='bodyGoal'?'loBodyGoalSetup':kind==='workouts'?'fitnessList':'mealList');if(!target)return;
  const id='lifeosHealthRecordStatus-'+kind;let status=$(id);if(!status){status=document.createElement('p');status.id=id;status.className='sub';status.setAttribute('role','status');target.before(status)}status.textContent=message;
@@ -498,7 +500,7 @@ function healthCommit(kind,next,baseline,extras={}){
  return {ok:true};
 }
 function resetBodyMetricEditor(){
- editingBodyMetricId=null;editingBodyMetricRevision=null;
+ editingBodyMetricId=null;editingBodyMetricRevision=null;editingBodyMetricInitial=null;
  $('bodyMetricsForm').reset();$('bodyMetricDate').value=localDate(now());
  $('bodyMetricSave').textContent='Save measurement';$('bodyMetricCancel').hidden=true;
 }
@@ -513,8 +515,9 @@ async function handleBodyMetricAction(e){
  try{m=healthRecord(kind,id);baseline=healthBaseline()}catch(error){healthFeedback(kind,String(error.message||error));return}
  if(edit){
   editingBodyMetricId=id;editingBodyMetricRevision=JSON.stringify(m);$('bodyMetricDate').value=m.date||'';
-  $('bodyWeight').value=m.weightKg??'';$('bodyFat').value=m.bodyFatPct??'';$('bodyWaist').value=m.waistCm??'';
-  $('bodyMetricSave').textContent='Save changes';$('bodyMetricCancel').hidden=false;healthFeedback(kind,'');
+  $('bodyWeight').value=m.weightKg??'';$('bodyFat').value=m.bodyFatPct??'';$('bodyWaist').value=m.waistCm??'';editingBodyMetricInitial=bodyMetricInputs();
+  const hidden=bodyMetricFields.some(([field,key])=>m[key]!==null&&m[key]!==undefined&&m[key]!==''&&editingBodyMetricInitial[field].value==='');
+  $('bodyMetricSave').textContent='Save changes';$('bodyMetricCancel').hidden=false;healthFeedback(kind,hidden?'Some older values cannot be displayed and will be retained unless replaced.':'');
   $('bodyMetricsForm').scrollIntoView({behavior:'smooth',block:'center'});return;
  }
  const expected=JSON.stringify(m),view=document.body.dataset.lifeosView;let approved=false;
@@ -527,12 +530,15 @@ async function handleBodyMetricAction(e){
 }
 function saveBodyMetrics(e){
  e.preventDefault();
- const date=$('bodyMetricDate').value,parse=id=>$(id).value===''?null:Number($(id).value);
- const weightKg=parse('bodyWeight'),bodyFatPct=parse('bodyFat'),waistCm=parse('bodyWaist');
- if(!window.LifeOSPersonalActivities?.validDate?.(date)||[weightKg,bodyFatPct,waistCm].every(v=>v===null)||[weightKg,bodyFatPct,waistCm].some(v=>v!==null&&!Number.isFinite(v))){healthFeedback('bodyMetrics','Choose a valid date and enter at least one measurement.');return}
- let oldEntry=null,baseline;try{baseline=healthBaseline();if(!Array.isArray(data.bodyMetrics))throw Error('Measurements need recovery review. No records were changed.');if(editingBodyMetricId!==null){oldEntry=healthRecord('bodyMetrics',editingBodyMetricId);if(JSON.stringify(oldEntry)!==editingBodyMetricRevision)throw Error('This measurement changed. Your draft was kept; review the current record.')}}catch(error){healthFeedback('bodyMetrics',String(error.message||error));return}
+ const date=$('bodyMetricDate').value,draft=bodyMetricInputs();
+ if(!window.LifeOSPersonalActivities?.validDate?.(date)||bodyMetricFields.some(([field])=>draft[field].badInput||draft[field].value!==''&&!Number.isFinite(Number(draft[field].value)))){healthFeedback('bodyMetrics','Choose a valid date and enter at least one measurement.');return}
+ let oldEntry=null,baseline;try{baseline=healthBaseline();if(!Array.isArray(data.bodyMetrics))throw Error('Measurements need recovery review. No records were changed.');if(editingBodyMetricId!==null){oldEntry=healthRecord('bodyMetrics',editingBodyMetricId);if(!editingBodyMetricInitial||JSON.stringify(oldEntry)!==editingBodyMetricRevision)throw Error('This measurement changed. Your draft was kept; review the current record.')}}catch(error){healthFeedback('bodyMetrics',String(error.message||error));return}
  const id=oldEntry?oldEntry.id:uid();if(!oldEntry&&(!(typeof id==='string'&&id.trim())||data.bodyMetrics.some(x=>x?.id!=null&&String(x.id)===String(id)))){healthFeedback('bodyMetrics','A unique identifier could not be verified. No measurement was saved.');return}
- const entry=oldEntry?{...oldEntry,date,weightKg,bodyFatPct,waistCm,updatedAt:now()}:{id,date,weightKg,bodyFatPct,waistCm,source:'self-reported',createdAt:now()};
+ const entry=oldEntry?{...oldEntry,date,updatedAt:now()}:{id,date,source:'self-reported',createdAt:now()};
+ // Preserve exact older values, including unsupported values an input cannot
+ // display. Only a field the user actually changed is replaced or cleared.
+ for(const [field,key] of bodyMetricFields){if(oldEntry&&JSON.stringify(draft[field])===JSON.stringify(editingBodyMetricInitial[field]))continue;entry[key]=draft[field].value===''?null:Number(draft[field].value)}
+ if(bodyMetricFields.every(([,key])=>entry[key]===null||entry[key]===undefined||entry[key]==='')){healthFeedback('bodyMetrics','Choose a valid date and enter at least one measurement.');return}
  const next=oldEntry?data.bodyMetrics.map(x=>x===oldEntry?entry:x):data.bodyMetrics.concat(entry),result=healthCommit('bodyMetrics',next,baseline);
  if(!result.ok){healthFeedback('bodyMetrics',result.message);return}
  resetBodyMetricEditor();render();renderBodyMetricEditorHistory();
@@ -3093,6 +3099,22 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
   // Preserve any newer local records, including edits to shared record IDs.
   for(const k of kinds){
    const left=Array.isArray(src[k])?src[k]:[],right=Array.isArray(local[k])?local[k]:[];
+   if(k==='bodyMetrics'){
+    // A matching ID is not proof that either measurement copy is newer.
+    // Preserve divergent or ambiguous copies for explicit recovery review.
+    const inspect=rows=>{const ids=new Map();let unknown=false;for(const row of rows){const id=row?.id,valid=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;if(!valid){unknown=true;continue}const key=String(id);if(ids.has(key))throw Error('Body measurement records have duplicate identifiers. Keep both backups for recovery review.');ids.set(key,row)}return {ids,unknown}};
+    const source=inspect(left),current=inspect(right);if(source.unknown&&right.length||current.unknown&&left.length)throw Error('Body measurement identifiers need review. Keep both backups.');
+    for(const [id,row] of source.ids){const other=current.ids.get(id);if(!other)continue;if(typeof row.id!=='string'||typeof other.id!=='string')throw Error('Body measurement identifiers need review. Keep both backups.');if(!sameSnapshot(row,other))throw Error('Body measurement records differ between backups. Keep both backups for recovery review.')}
+   }
+   if(k==='workouts'){
+    // Local records normally win a shared ID. Do not silently discard the
+    // user-entered workout details from a divergent recovery copy.
+    // The general merge only matches string IDs. Numeric or missing IDs in
+    // both copies would otherwise be appended as separate workouts.
+    const inspect=rows=>{const ids=new Map();let unknown=false;for(const row of rows){const id=row?.id,valid=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;if(!valid){unknown=true;continue}const key=String(id);if(ids.has(key))throw Error('Workout details have duplicate identifiers. Keep both backups for recovery review.');ids.set(key,row)}return {ids,unknown}};
+    const source=inspect(left),current=inspect(right);if(source.unknown&&right.length||current.unknown&&left.length)throw Error('Workout identifiers need review. Keep both backups.');
+    for(const [id,row] of source.ids){const other=current.ids.get(id);if(!other)continue;if(typeof row.id!=='string'||typeof other.id!=='string')throw Error('Workout identifiers need review. Keep both backups.');for(const key of Object.keys(row))if(!Object.prototype.hasOwnProperty.call(other,key)||!sameSnapshot(row[key],other[key]))throw Error('Workout details differ between backups. Keep both backups for recovery review.')}
+   }
    if(k==='todos'){
     // A current record normally wins over a backup record with the same ID.
     // Do not let that rule silently discard an explicit status-review audit.
