@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 20:44 UTC.
+- **Updated:** 2026-12-03 20:47 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** four current workflows passed; the full browser workflow is near completion while the separate Fitness logging batch remains in WIP.
+- **Phase:** all five application workflows passed; the matching isolated synthetic deployment is building.
+
+## Latest checkpoint — 20:47 UTC, 3 December
+
+- All five workflows passed on application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b): [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134). The earlier focused failure remains recorded below and was corrected by a tested readiness handoff.
+- The authorized separate Render service was rechecked: workspace `tea-dc7mtsgm7kps73fgvbdg`, service `srv-dc7n1ee1egvs73955scg`, plan free, one instance, automatic deployment off. The rehearsed synthetic tree `7996a26` was published as [`cdd3dec`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cdd3decb8f223c928e5b279ee590f06b2a863371) and manually deployed as `dep-dc8taklg1s2s73fnas70`; it is **building**, not yet live or hosted-verified. Its synthetic isolation test passed again locally. The original Preview, production and personal data were not changed.
+- Hub Browser remains Partial until hosted tests pass; **62/75** development gates pass on assessed revisions. Separate Fitness WIP `f55552a` remains unintegrated and is not included in this deployment. No APK, signing or identity changes.
+- **Exact next action:** poll `dep-dc8taklg1s2s73fnas70` until live; verify its commit and run the seven authenticated synthetic Hub / health / category handoff / plan / Nutrition / exercise-progress / Goals-readiness checks, blocking non-GET API writes. Compare synthetic server state before / after. Assess Hub Browser only after hosted success, then resume the separate Fitness WIP. User intervention: none.
 
 ## Latest checkpoint — 20:44 UTC, 3 December
 
