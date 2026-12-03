@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 16:08 UTC.
+- **Updated:** 2026-12-03 16:13 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`21c2d2f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/21c2d2f03ca2d9fc4582bf0fa1bd6a2f5919819f) integrates My Life Hub / Overview. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** My Life Hub / Overview is integrated with local Visual and Functional gate passes; current CI is running and hosted verification remains open.
+
+## Latest checkpoint — 16:13 UTC, 3 December
+
+- My Life Hub / Overview remains **2/3 development gates** on integrated application `21c2d2f`, with **62/75** overall development gates passed on their assessed revisions. [Runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703701) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703826) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703617), [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703616) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47146703573) are running. Browser remains Partial; the free synthetic Preview remains on `f5179a4`.
+- The separate non-deploying [synthetic port `a3e144d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a3e144da7cdded9f85c747e9934f5fe4c463913c) matches all four changed application assets, the exact HTML insertion and static-asset allowlist delta. Its isolation regression passed with a fresh SQLite database, guarded seeding and disabled file imports. A fresh loopback authenticated rehearsal passed both themes, populated / empty hub and Overview, routine cancellation / explicit start, existing timer preservation, 320 × 480, reload and unchanged synthetic server state; non-GET API writes were blocked. Its verifier is committed on that non-deploying branch. It is not yet hosted.
+- **Use of CI waiting time:** once the synthetic rehearsal is secured, begin read-only discovery of My Life Fitness in a separate WIP based on `21c2d2f`; do not merge or deploy Fitness ahead of Hub / Overview. Return immediately to a Hub workflow failure or completion.
+- **Exact next action:** monitor Hub workflows. On required CI success, recheck the free manual synthetic service and port identity, deploy the already rehearsed port and run authenticated hosted My Life checks before assessing Browser. In parallel with that wait only, inspect Fitness references and canonical workout / body data paths without changing personal records. No original Preview / production / signing / APK changes. **User intervention:** none.
 
 ## Latest checkpoint — 16:08 UTC, 3 December
 
