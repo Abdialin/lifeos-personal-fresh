@@ -1,11 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 12:31 UTC.
+- **Updated:** 2026-12-03 12:34 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`1757155`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1757155846aab29c24a1e7ae90178e0d68edd690) integrates Insights Live / activity details and the habit draft safeguard. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
 - **Phase:** Insights Live and the habit draft safeguard are integrated. Their fresh GitHub workflows are running; the exact isolated synthetic port has passed local rehearsal and is not deployed.
+
+## Latest checkpoint — 12:34 UTC, 3 December
+
+- The legacy example-filter correction is preserved on separate [Review WIP `cc10344`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cc10344). Its model test fails on the old predicate and passes on WIP for supported sample flags, explicit distractions, lifestyle / planning evidence and unchanged records. A both-theme browser / reload regression reproduces **5 sessions instead of 1** on old code and passes on WIP; existing distraction UI and Track visual tests pass locally. This is not integrated, CI-verified or deployed and no Review gate is counted. [Specific checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md).
+- **Priority / exact next action:** monitor current [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695721) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47102695768) CI and return immediately on failure or completion; runtime, mobile, targeted Insights and focused timeline-reference passed. On required current success, deploy the rehearsed synthetic Live + habit port `e2bb980` and verify hosted behavior, then assess Live and integrate History before Review. **53/75** development gates pass on their respective revisions; the separate [synthetic service](https://lifeos-synthetic-testing-preview.onrender.com) remains `c81198d`. Production, personal data, signing and APK remain untouched. **User intervention:** none.
 
 ## Latest checkpoint — 12:31 UTC, 3 December
 

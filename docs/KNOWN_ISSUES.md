@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## Legacy distraction report counts some examples — open
+## Legacy distraction report counts some examples — locally corrected on WIP
 
-A local synthetic model probe found that `LifeOSInsightsSuiteV94.distraction()` counts records marked `source: development-seed`, `isExample`, `developmentExample`, or `notes: Synthetic Preview test record` as ordinary distractions, although it excludes `seedBatch` and some other markers. It is used by older distraction reports; this does not change saved records. The current synthetic seed contains no distraction entries, but other workspaces may contain marked examples. Correct and test the exclusion before relying on this report for the Insights Review gate. [Review checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md).
+A local synthetic model probe found that `LifeOSInsightsSuiteV94.distraction()` counts records marked `source: development-seed`, `isExample`, `developmentExample`, or `notes: Synthetic Preview test record` as ordinary distractions, although it excludes `seedBatch` and some other markers. It is used by older distraction reports; this does not change saved records. The current synthetic seed contains no distraction entries, but other workspaces may contain marked examples. A separate WIP correction passes synthetic model and both-theme browser / reload checks, but is not integrated or deployed. Do not rely on the deployed report until that correction is verified. [Review checklist](release/v1/INSIGHTS_REVIEW_GATE_CHECKLIST.md).
 
 ## Habit editor draft during changed-evidence refresh — locally corrected
 

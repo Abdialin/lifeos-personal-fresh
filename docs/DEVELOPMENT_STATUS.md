@@ -1,5 +1,7 @@
 # Development status
 
+At 12:34 UTC on 3 December, an isolated Review WIP `cc10344` locally corrects the reproduced legacy example-counting defect; model and browser tests fail on old code and pass on WIP. It is not integrated or deployed. The immediate priority remains `1757155` Live CI and hosted verification, then History. **53/75** development gates pass on respective revisions; the synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).
+
 At 12:28 UTC on 3 December, read-only Insights Review discovery captured both themes and identified an older distraction report that counts some marked examples. This remains open; no Review gate is passed. The immediate priority is completing `1757155` Live CI and hosted verification, then integrating History. **53/75** development gates pass on respective revisions; the synthetic service remains `c81198d`. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 12:15 UTC on 3 December, application `1757155` runtime, mobile and focused timeline-reference checks passed; full / focused workflows remain running. Updated History WIP `fb581d0` passed its targeted local checks and an isolated original-marked-seed server rehearsal; it is not integrated or accepted. Insights Live remains **2/3** development gates and **53/75** pass on respective revisions. The synthetic service remains `c81198d`. [Evidence and next action](LIVE_PROGRESS.md).
