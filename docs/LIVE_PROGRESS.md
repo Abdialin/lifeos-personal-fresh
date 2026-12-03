@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 20:01 UTC.
+- **Updated:** 2026-12-03 20:18 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`31273ed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/31273ed0c51da1bf785e9509562c3006424c176b) adds the locally verified Goals calculator-readiness correction to the safety batches. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
-- **Phase:** the Goals startup fix is in fresh CI; a separate Fitness measurement-trend batch is preserved while waiting.
+- **Phase:** the Goals startup fix is in fresh CI; a separate Fitness exercise-reference batch is being verified while waiting.
+
+## Latest checkpoint — 20:18 UTC, 3 December
+
+- While current Hub CI runs, separate Fitness WIP [`bd18fbf`](https://github.com/Abdialin/lifeos-personal-fresh/commit/bd18fbfc2cbf1e3b6c504adcad72acbc394e94c5) adds a 36-item exercise reference grouped into six categories, search, device-local favourites and an explicit handoff into an unsaved exercise-plan draft. It does not create a workout or timer; the supplied reference's larger counts are illustrative and are not claimed. Synthetic model / both-theme browser / recovery and related Fitness, plan, navigation and recovery regressions passed locally. An **uncommitted** follow-up clears stale status text when changing views and its focused test is running. Exact raw favourite bytes are included in recovery export; automatic restoration and cloud sync of them are not implemented. Fitness remains Partial and the WIP is not deployed.
+- Application `31273ed` [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960300), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960297) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960134) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960128) and [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47189960152) continue. Hub Browser remains Partial; **62/75** development gates pass on assessed revisions. The live synthetic service remains `f5179a4`.
+- **Exact next action:** collect and preserve the Fitness follow-up and its visual evidence; monitor `31273ed` CI and immediately address a failure. After all required CI passes, deploy rehearsed `7996a26` only to the existing free manual synthetic service and run hosted verification before assessing Hub Browser. User intervention: none.
 
 ## Latest checkpoint — 20:01 UTC, 3 December
 

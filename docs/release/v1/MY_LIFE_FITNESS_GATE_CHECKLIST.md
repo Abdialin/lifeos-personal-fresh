@@ -41,3 +41,7 @@ Separate WIP `93d2afb` (with readiness follow-up `f718b6a`) presents recorded we
 ## Measurement trends WIP — 3 December, 20:01 UTC
 
 Separate WIP `6514929` adds selectable recorded weight, body-fat and waist trends, with accurate units / percentage-point changes, dated details and a compact actual exercise summary. Model and both-theme synthetic browser tests passed, including save / reload, ambiguous / empty states and short viewports; related Fitness / Body / Hub tests also passed. [Reference comparison and screenshots](../../design/my-life/current/v1-fitness-measurement-trends-wip-20261203/README.md). Fitness is not integrated or accepted.
+
+## Exercise reference WIP — 3 December, 20:18 UTC
+
+Separate WIP `bd18fbf` contains a 36-item reference across six groups, search, local favourites and explicit addition to an unsaved plan draft. Synthetic model / both-theme browser, plan handoff, stale / corrupt / uncertain favourite and recovery tests passed; related Fitness / plan / navigation / recovery regressions passed. Raw favourites are exported for review but are not automatically restored or cloud-synced. The reference board’s example counts and individual category icons differ. A status-text follow-up remains under test. The subsection is not integrated, deployed or accepted.
