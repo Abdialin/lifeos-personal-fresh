@@ -347,6 +347,7 @@ jobs:
       - run: node tests/my-life-overview-browser.cjs
       - run: node tests/my-life-overview-habit-identity.cjs
       - run: node tests/my-life-overview-connected.cjs
+      - run: node tests/my-life-start-routine.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/plan-overview-model.cjs
