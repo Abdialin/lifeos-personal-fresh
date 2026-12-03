@@ -104,11 +104,13 @@ const serve = route => {
     assert(accents.flat().every(value => value >= 4.5), 'Goal category accents need readable light-mode contrast: ' + JSON.stringify(accents));
     for (const tab of ['improve', 'history']) {
       await page.locator('#gv161-app nav [data-v161-tab="' + tab + '"]').click();
+      if (tab === 'improve' && !await page.locator('#gv-improve-two-periods').evaluate(n=>n.open)) await page.locator('#gv-improve-two-periods summary').click();
       const contrast = await page.locator('#gv161-' + tab).evaluate(el => {
         const lum = css => css.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
         const ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
-        const background = 'rgb(241, 245, 249)';
-        const heading = [...el.querySelectorAll('.gv165-title h2,.gv165-title p,.gv165-title small')].map(node => ratio(getComputedStyle(node).color, background));
+        const background = el.id === 'gv161-improve' ? 'rgb(245, 250, 248)' : 'rgb(241, 245, 249)';
+        const headingSelector = el.id === 'gv161-improve' ? '.gv-summary-content h2,.gv-summary-content p,.gv-summary-content>small' : '.gv165-title h2,.gv165-title p,.gv165-title small';
+        const heading = [...el.querySelectorAll(headingSelector)].map(node => ratio(getComputedStyle(node).color, background));
         const card = el.querySelector('.gv162-reviewcard');
         const backgroundColor = getComputedStyle(card).backgroundColor;
         const cardText = [...card.querySelectorAll('.gv162-reviewhead b,.gv162-reviewhead span,.gv162-compare small,.gv162-compare strong,.gv162-reviewbottom span,.gv162-reviewbottom button')].map(node => ratio(getComputedStyle(node).color, backgroundColor));
@@ -203,6 +205,7 @@ const serve = route => {
           }
         }
         await p.locator('#gv161-app nav [data-v161-tab="improve"]').click();
+        if (!await p.locator('#gv-improve-two-periods').evaluate(n=>n.open)) await p.locator('#gv-improve-two-periods summary').click();
         await p.locator('#gv161-improve .gv162-reviewcard').first().locator('button').click();
         assert.equal(await p.locator('#gv161-app nav [data-v161-tab="overview"]').getAttribute('aria-selected'), 'true', 'Explore opens the selected goal');
         assert.equal(await p.locator('#gv161-overview .gv161-expand').count(), 1);
