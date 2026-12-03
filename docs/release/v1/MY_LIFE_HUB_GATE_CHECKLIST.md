@@ -65,3 +65,7 @@ Application `e7c453f` preserves unfamiliar goal fields, guards save / clear with
 ## Workout / meal creation blocker — 3 December, 18:37 UTC
 
 Independent synthetic fixtures reproduced workout and meal creation overwriting a newer body measurement in device storage. Failing-before tests are preserved on [WIP `f6a0797`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f6a0797). Hub Functional is Partial and deployment is held. No personal or hosted records were used.
+
+## Nutrition and example utility safety — 3 December, 19:07 UTC
+
+Synthetic water logging and example removal also reproduced stale-device overwrites. The local WIP guards the related Nutrition and example actions; initial focused checks pass. The verification / synthetic ports are being updated and require fresh CI and hosting. Hub Functional remains Partial. No personal or hosted data was used.

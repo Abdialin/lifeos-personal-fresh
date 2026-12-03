@@ -8,6 +8,10 @@ Synthetic stale-device fixtures separately reproduced creating a workout or meal
 
 An intercepted synthetic water-log fixture reproduced overwriting a newer body measurement. The same unguarded persistence path is used by reusable meals and Nutrition settings. A local WIP applies the verified checkpoint to these actions and passes initial synthetic stale / duplicate / failed-write tests; it is not yet committed, integrated or hosted. Preserve device data and backups, and avoid relying on these actions for irreplaceable records until current verification completes.
 
+## Example-data removal may overwrite newer device data — local correction under test
+
+An intercepted synthetic fixture reproduced the older example-data removal utility replacing a newer measurement in the device mirror. A local WIP guards example add / remove as one checked health transaction, including duplicate IDs and uncertain writes; its focused synthetic test passed. It is not yet integrated or hosted. Do not use the example utility with irreplaceable data until verification completes.
+
 ## Weight-goal save could overwrite newer records — corrected locally, CI / hosting pending
 
 A stale synthetic device fixture reproduced the existing editor overwriting a newer body measurement and dropping an unfamiliar field on the saved weight goal. The failing regression is preserved on WIP [`5252ef5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5252ef5). Application `e7c453f` now guards save and clear, preserves unfamiliar fields / drafts and passes local stale-workspace, stale-confirmation, failed / uncertain-write and reload tests. A synthetic port passed both-theme loopback and isolation checks. Current CI and hosted verification remain open; no personal or hosted records were used. Preserve device data and backups, and avoid weight-goal changes involving irreplaceable data until verified. Simultaneous uncooperative-tab writes are not proven atomic.

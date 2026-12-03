@@ -1,5 +1,7 @@
 # Development status
 
+At 19:07 UTC on 3 December, synthetic testing found a stale-device overwrite in the example-data removal utility; its guarded add / remove test passes in WIP. The prior application passed all five workflows, but predates this and the other health / Nutrition corrections. Deployment remains held; **61/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
+
 At 18:52 UTC on 3 December, a synthetic water-log fixture reproduced the same stale-device overwrite as workout / meal creation. A broader local Nutrition checkpoint correction passes initial safety tests; related regressions and draft handling remain open. Deployment remains held and **61/75** development gates pass. [Evidence and exact next action](LIVE_PROGRESS.md).
 
 At 18:37 UTC on 3 December, synthetic tests reproduced stale-device overwrites in both workout and meal creation. Deployment is held pending a safety correction; Hub Functional / Browser are Partial and **61/75** development gates pass. No personal data was accessed. [Evidence and exact next action](LIVE_PROGRESS.md).

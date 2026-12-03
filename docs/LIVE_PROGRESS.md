@@ -1,11 +1,18 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 18:52 UTC.
+- **Updated:** 2026-12-03 19:07 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`e7c453f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7c453fdd7ce4c4b1658d035ac24b1f882522476) protects weight-goal edits after the My Life / health and exercise-plan corrections. Insights Review `f8e3d43` passed CI and hosted synthetic checks on `f5179a4`. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** My Life · Hub and Overview, following completion of the Insights development gates.
 - **Phase:** synthetic workout / meal creation data loss reproduced; deployment is held while this safety path is corrected.
+
+## Latest checkpoint — 19:07 UTC, 3 December
+
+- A synthetic fixture also reproduced the older example-data removal utility overwriting a newer device measurement. The separate WIP now guards example add / remove with a single verified checkpoint; its stale workspace, changed confirmation, duplicate ID, normal add / remove and failed / uncertain write tests pass locally. No personal or hosted records were used. Hub Functional / Browser remain Partial and **61/75** development gates pass; deployment is held.
+- The current **uncommitted** verification-checkout health / Nutrition patch passed local workout / meal creation, Nutrition data / drafts / targets, weight-goal, health-edit, identity, Hub / Overview, recovery / legacy-mirror and authenticated disposable-server checks. The separate synthetic port passed isolation and authenticated both-theme workout / meal / water / draft rehearsal before the later example-utility change. Both checkouts need the latest WIP update and affected rechecks before commit; do not deploy either yet.
+- All five [workflows](https://github.com/Abdialin/lifeos-personal-fresh/actions?query=branch%3Acodex%2Fpreview-storage-safety-20261127) passed on application `e7c453f`, but it predates the newly reproduced creation / Nutrition / example-utility risks. The live free synthetic service remains `f5179a4`; no new deployment has occurred.
+- **Exact next action:** collect the current WIP Nutrition / example regressions; commit and push the preserved WIP, port only the latest safety changes to the verification checkout and synthetic port, rerun affected health / Nutrition / recovery and isolated rehearsals, then commit the application patch and monitor fresh CI. Deploy only the rehearsed free synthetic port after required current CI and hosted verification. No original Preview, production, personal data, APK or signing changes. User intervention: none.
 
 ## Latest checkpoint — 18:52 UTC, 3 December
 
