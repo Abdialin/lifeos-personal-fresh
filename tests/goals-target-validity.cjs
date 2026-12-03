@@ -216,7 +216,7 @@ const serve = route => {
         assert.equal(await p.locator('#gv161-app nav [data-v161-tab="overview"]').getAttribute('aria-selected'), 'true', 'Explore opens the selected goal');
         assert.equal(await p.locator('#gv161-overview .gv161-expand').count(), 1);
         assert.equal(await p.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), visualBefore, 'Viewing Goals changes no records');
-        await p.locator('#lifeosNavigation [data-view="analytics"]').click();
+        await p.locator('#lifeosNavigation [data-view="analytics"]').click();await p.locator('#ilv1-app [data-ilv-tab="review"]').click();
         await p.locator('#lo184-detail-toggle').click();
         const insight = p.locator('#lo257-insights .lo257-mix-row').first();
         await insight.waitFor({ state: 'visible' }); await insight.click();

@@ -43,7 +43,7 @@ const serve = route => { const request = route.request(), url = new URL(request.
     await page.locator('#lifeosNavigation [data-view="schedule"]').click();
     await page.waitForFunction(() => document.body.dataset.lifeosView === 'schedule' && document.querySelector('#lifeosPlanOverview .pov-summary-grid'));
     assert.equal(await page.locator('#lifeosPlanOverview .pov-summary-grid>div').first().locator('strong').innerText(), '3 / 12', 'The visible Plan summary uses the same evidence');
-    await page.locator('#lifeosNavigation [data-view="analytics"]').click(); await page.locator('#lo184-detail-toggle').click();
+    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#ilv1-app [data-ilv-tab="review"]').click(); await page.locator('#lo184-detail-toggle').click();
     const insight = page.locator('#lo257-insights .lo257-stat').filter({ hasText: 'Verified past plans' }); await insight.waitFor({ state: 'visible' });
     assert.equal(await insight.locator('strong').innerText(), '3 / 12', 'The visible Insights summary uses the same evidence');
     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before); assert.equal(await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic')), checkpoint);

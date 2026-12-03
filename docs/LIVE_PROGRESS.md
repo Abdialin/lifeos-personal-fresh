@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 11:08 UTC.
+- **Updated:** 2026-12-03 11:09 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`dce1c46`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dce1c46ccb222dda87afb5768dd8c3f5eafaf9cc) integrates Insights Live / activity details. Goals application `0bd19d5` / test correction `6c9c8af` passed CI and hosted synthetic checks. Documentation-only commits can follow the application revision.
 - **Current section / subsection:** Insights · Live and activity details, integrated from WIP onto the isolated verification branch. Goals Improve / History passes its three development gates on the selected revision.
-- **Phase:** Insights Live visual and functional gates pass locally. CI exposed older regression tests that navigate directly to reports now under Review; the corrected routes are being tested. Hosted deployment remains pending.
+- **Phase:** Insights Live visual and functional gates pass locally. The CI navigation-test correction passed locally; fresh GitHub workflows and hosted deployment remain pending.
+
+## Latest checkpoint — 11:09 UTC, 3 December
+
+- All eight corrected Today / Plan / Goals / Nutrition regression scenarios passed locally after navigating through the new Insights Review tab; their original assertions remain intact. This test-only batch will trigger fresh CI without changing application `dce1c46`. The [prior full browser failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47090321659) and [focused failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47090321681) remain recorded. **53/75** development gates pass on their respective revisions; Insights Live Browser stays Partial.
+- Synthetic port `925e5a4` remains rehearsed but undeployed; the live [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) remains on `c81198d`. Separate History WIP `73f9aa1` is preserved with its first UI timeout unresolved.
+- **Exact next action:** push this test correction, record and monitor its workflows, and return immediately to any failure or completion. When the required CI passes, deploy the unchanged rehearsed synthetic port and run the authenticated hosted verifier. During the long wait, resume the separate History WIP and diagnose its UI timeout. No user intervention, production write, APK or paid resource is required.
 
 ## Latest checkpoint — 11:08 UTC, 3 December
 
