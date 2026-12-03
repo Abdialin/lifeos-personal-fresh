@@ -16,7 +16,7 @@ const exampleRecord=value=>Boolean(value&&(value.seedBatch||value.assumed||value
 const evidenceId=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
 function evidenceIdCounts(records){const counts=new Map();for(const record of Array.isArray(records)?records:[]){const key=evidenceId(record?.id);if(key!==null)counts.set(key,(counts.get(key)||0)+1)}return counts}
 let habitSelectedDate=local(Date.now()),period=7,habitsInstalled=false,habitEditingId=null;
-let habitRenderedHost=null,habitRenderedMarkup=null;
+let habitRenderedHost=null,habitRenderedMarkup=null,habitRenderedEditingId=null,habitRenderedDay=null,habitEditRevision=null;
 const fmtMs=v=>{const seconds=Math.max(0,Math.floor(v/1000));return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')};
 function timespan(s,now){
  const intervals=s.segments||[];return intervals.reduce((total,seg)=>{
@@ -174,7 +174,7 @@ function evidenceMarkup(def,check,day){
   '<button type="button" data-lo33-confirm="'+esc(def.id)+'" data-lo33-source-type="'+esc(x.sourceType)+'" data-lo33-source="'+esc(x.sourceId)+'" data-lo33-day="'+esc(day)+'" data-lo33-evidence-revision="'+esc(JSON.stringify(x))+'" data-lo33-definition-revision="'+esc(JSON.stringify(def))+'" data-lo33-check-revision="'+esc(JSON.stringify(check||null))+'" '+(x.identityIssue?'disabled title="Identifier needs review"':'')+'>Confirm link</button></div>'
  ).join(''):'<p class="lo32-muted">No matching records for this date. You can still confirm a completed habit manually.</p>')+'</div>';
 }
-function habitUI(){
+function habitUI({resetEditor=false}={}){
  const host=$('lo32HabitHub');if(!host)return;
  syncAutomaticHabits();
  const b=bridge()?.read()||{},defs=b.habitDefinitions||[],checks=b.habitChecks||[];
@@ -186,7 +186,7 @@ function habitUI(){
   const action=existing?.done?'✓ Completed · Undo':due?'Mark completed':'Not scheduled';
   const completionSource=existing?.done?(existing.checkSource==='auto-linked-evidence'?' · Auto-confirmed from finished activity':existing.checkSource==='linked-evidence'?' · Confirmed from linked evidence':' · Manually confirmed'):(existing?.checkSource==='auto-dismissed'?' · Auto-result dismissed':'');
   const goal=Number(def.targetAmount)>0?' · Target '+esc(def.targetAmount)+' '+esc(def.targetMode==='minutes'?'minutes':def.targetUnit||'units'):'';
-  return '<article class="lo32-habit"><div class="lo33-habit-copy"><strong>'+esc(def.title)+'</strong>'+
+  return '<article class="lo32-habit" data-lo32-habit-id="'+esc(def.id??'')+'"><div class="lo33-habit-copy"><strong>'+esc(def.title)+'</strong>'+
    '<small>'+esc(def.category)+' · Every '+esc(def.everyDays)+' day(s)'+goal+(def.autoComplete?' · Automatic (finished sessions)':'')+completionSource+'</small>'+
    '<p>'+progress.completed+'/'+progress.due+' scheduled opportunities in 28 days · '+progress.streak+' consecutive completions'+
     (progress.rate===null?' · Insufficient past evidence':' · '+progress.rate+'% of past opportunities completed')+'</p>'+
@@ -212,11 +212,41 @@ function habitUI(){
  '<h4 class="lo188-habits-today">Your habit progress</h4><label class="lo32-habit-date">Review habit day<input type="date" id="lo32HabitDate" value="'+esc(habitSelectedDate)+'"></label>'+
  (options.length?'<div class="lo32-habit-list">'+cards+'</div>':'<p class="lo32-muted">No habits created yet. Examples: read 10 pages daily, Quran revision every 3 days, or a personal wellbeing habit.</p>')+
  '<p class="lo32-muted">Habit checks can be manual or explicitly linked to a completed activity. Linked activity evidence never changes recorded session time. For habits about avoiding behavior, a completion check reflects your own report, not automatic detection.</p>';
- // Navigation and visibility can queue the same refresh after the user has
- // opened evidence or begun a draft. Keep the live controls when their data
- // is unchanged; real habit or evidence changes still replace the stale view.
- if(host===habitRenderedHost&&markup===habitRenderedMarkup&&host.firstElementChild)return;
- host.innerHTML=markup;habitRenderedHost=host;habitRenderedMarkup=markup;
+ // Keep the editor connected while fresh evidence is rendered. Replacing the
+ // whole hub on foreground refresh loses an unsaved draft and keyboard focus.
+ if(!resetEditor&&host===habitRenderedHost&&markup===habitRenderedMarkup&&host.firstElementChild)return;
+ const previousCards=[...host.querySelectorAll('.lo32-habit[data-lo32-habit-id]')];
+ const priorOpen=new Map();
+ if(host===habitRenderedHost&&habitRenderedDay===habitSelectedDate){
+  for(const card of previousCards){
+   const key=card.dataset.lo32HabitId,panel=card.querySelector('.lo33-evidence-panel');
+   if(!key||!panel?.open||previousCards.filter(other=>other.dataset.lo32HabitId===key).length!==1)continue;
+   const copy=panel.cloneNode(true);copy.querySelector('.lo33-refresh-notice')?.remove();
+   priorOpen.set(key,{contents:copy.innerHTML,focused:panel.contains(document.activeElement)});
+  }
+ }
+ const oldEditor=host.querySelector(':scope > .lo188-habit-editor');
+ const keepEditor=!resetEditor&&host===habitRenderedHost&&habitEditingId===habitRenderedEditingId&&oldEditor;
+ const template=document.createElement('template');template.innerHTML=markup;
+ const incomingEditor=template.content.querySelector('.lo188-habit-editor');
+ if(keepEditor&&incomingEditor){
+  const nodes=[...template.content.childNodes],at=nodes.indexOf(incomingEditor);
+  for(const node of [...host.childNodes])if(node!==oldEditor)node.remove();
+  oldEditor.before(...nodes.slice(0,at));oldEditor.after(...nodes.slice(at+1));
+ }else host.replaceChildren(template.content);
+ const currentCards=[...host.querySelectorAll('.lo32-habit[data-lo32-habit-id]')];
+ for(const card of currentCards){
+  const key=card.dataset.lo32HabitId,previous=priorOpen.get(key),panel=card.querySelector('.lo33-evidence-panel');
+  if(!previous||!panel||currentCards.filter(other=>other.dataset.lo32HabitId===key).length!==1)continue;
+  panel.open=true;
+  if(previous.contents!==panel.innerHTML){
+   const notice=document.createElement('p');notice.className='lo32-muted lo33-refresh-notice';notice.setAttribute('role','status');
+   notice.textContent='Evidence changed. Review the updated details before confirming.';
+   panel.querySelector('summary')?.after(notice);
+  }
+  if(previous.focused)panel.querySelector('summary')?.focus({preventScroll:true});
+ }
+ habitRenderedHost=host;habitRenderedMarkup=markup;habitRenderedEditingId=habitEditingId;habitRenderedDay=habitSelectedDate;
 }
 function saveHabit(form){
  const title=normal(form.elements.namedItem('title').value),category=normal(form.elements.namedItem('category').value);
@@ -232,12 +262,14 @@ function saveHabit(form){
   !['completion','minutes','quantity'].includes(targetMode)||targetAmount!==null&&(!Number.isFinite(targetAmount)||targetAmount<=0||targetAmount>10000)||
   targetMode!=='completion'&&targetAmount===null||targetMode==='quantity'&&!targetUnit||autoComplete&&(!matchText||targetMode==='quantity'||/quit|avoid/i.test(category)))
   return alert('Check the habit name, interval and optional progress target.');
- const prior=habitEditingId?(bridge()?.read().habitDefinitions||[]).find(x=>x.id===habitEditingId):null;
- const item={id:prior?.id||id(),title,category,everyDays,matchText,
+ const definitions=bridge()?.read().habitDefinitions||[],matches=habitEditingId===null?[]:definitions.filter(x=>x&&String(x.id)===String(habitEditingId));
+ const prior=matches.length===1?matches[0]:null;
+ if(habitEditingId!==null&&(!prior||JSON.stringify(prior)!==habitEditRevision))return alert('This habit changed or is no longer uniquely identifiable. Your draft is retained; review the saved habit before trying again.');
+ const item={...(prior||{}),id:prior?.id||id(),title,category,everyDays,matchText,
   targetMode,targetAmount,targetUnit,startDate,createdAt:prior?.createdAt||Date.now(),autoComplete,
   autoSince:autoComplete?(prior?.autoComplete&&prior.autoSince||Date.now()):null};
  if(!bridge()?.mutate('habitDefinitions','upsert',item))return alert('Habit could not be saved.');
- habitEditingId=null;habitUI();
+ habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});
 }
 function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
  const b=bridge()?.read()||{},def=b.habitDefinitions?.find(x=>String(x.id)===String(idValue));
@@ -352,10 +384,11 @@ function setup(){
   panel.addEventListener('change',e=>{if(e.target.id==='lo32HabitDate'){habitSelectedDate=e.target.value;habitUI()}});
   panel.addEventListener('click',e=>{
    const button=e.target.closest('button');if(!button)return;
-   if(button.id==='lo33CancelHabitEdit'){habitEditingId=null;habitUI();return}
+   if(button.id==='lo33CancelHabitEdit'){habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});return}
    if(button.dataset.lo33Edit){
-    const def=bridge()?.read().habitDefinitions.find(x=>x.id===button.dataset.lo33Edit);if(!def)return;
-    habitEditingId=def.id;habitUI();
+    const matches=(bridge()?.read().habitDefinitions||[]).filter(x=>x&&String(x.id)===button.dataset.lo33Edit);
+    if(matches.length!==1)return alert('This habit is no longer uniquely identifiable. Existing records were retained.');
+    const def=matches[0];habitEditingId=def.id;habitEditRevision=JSON.stringify(def);habitUI({resetEditor:true});
     const form=$('lo32HabitForm'),set=(name,value)=>{const el=form?.elements.namedItem(name);if(el)el.value=value??''};
     set('title',def.title);set('category',def.category);set('everyDays',def.everyDays);
     set('matchText',def.matchText);set('targetMode',def.targetMode||'completion');
