@@ -1,11 +1,17 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-03 05:07 UTC.
+- **Updated:** 2026-12-03 05:10 UTC.
 - **Session status:** active at this timestamp; this is not evidence that execution continues after the current turn ends.
 - **Local checkout / branch:** `/dev/shm/lifeos-v1-scratch-20261203` · `codex/v1-scratch-20261203` (temporary memory-backed scratch checkout). Original `/workspace/lifeos-v1-verified-20261201` and all untracked work remain intact.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application [`cec7beb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/cec7bebcebae179f0619b0012707f06bf50801e6) compacts the goal-editor header; fresh workflows are running. Improve application `f9c0118` passed full / focused CI and hosted checks.
 - **Current section / subsection:** Goals · Create / edit and details. Goals Overview has now passed its three development gates on the selected revision; Plan Improve passed on `f9c0118`.
-- **Phase:** Goal-editor header is committed and locally verified. The separate synthetic Insights fix passed all required CI and is building on Render; unmodified hosted checks are next.
+- **Phase:** The separate synthetic Insights fix is deployed and hosted-verified. Continue the remaining Goals Create / edit criteria while later application workflows run.
+
+## Latest checkpoint — 05:10 UTC, 3 December
+
+- The separate free [synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is live on [`0371a66`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0371a6684e0505cb68fd39d353236cb4075a7f29), deployment `dep-dc8fhqmq1p3s73805p10`, porting five-workflow-passed `0d60c36`. Unmodified authenticated hosted tests passed future-goal and subsequent recorded-progress states in both legacy Insights panels and both themes. Reviewed-day mark / undo / reload passed with unchanged synthetic activities, file imports disabled and server API writes blocked; server state remained unchanged. System-trust health / login returned 200 and no error-level app logs were returned after deployment. [Hosted evidence and screenshots](release/v1/SYNTHETIC_HOSTED_VERIFICATION.md). The service is disposable and only synthetic data is permitted; direct-phone TLS, native Android and user acceptance remain open.
+- Later Goal Details `9f2f000` / `cb8970f`, inline milestone `486489c` and compact editor `cec7beb` are **not in the live service**. Their application workflows remain under verification; Create / edit remains Partial and **45/75** development gates remain passed on respective revisions. The approved day-review marker leaves activity records and running timers untouched.
+- **Exact next action:** continue Goals Create / edit recurrence and visual / functional acceptance work; monitor later application CI. Port a newer coherent application revision only after required checks pass, preserve the synthetic launcher and run hosted tests. No user action is required. Preserve production, original Preview, personal records, recovery archives and signing; no APK, new costs or personal-data migration.
 
 ## Latest checkpoint — 05:07 UTC, 3 December
 
