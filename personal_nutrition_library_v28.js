@@ -143,11 +143,11 @@ function init(){
    if(form.hidden){const toggle=document.querySelector('[data-lo-form-toggle="mealForm"]');if(toggle)toggle.click();else form.hidden=false}
    const set=(id,value)=>{const input=$(id);if(input)input.value=value??''};
    set('mealName',meal.name);set('mealDate',day);
-   set('mealTime',new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));
+   set('mealTime',''); // A saved template does not establish when this meal was eaten.
    set('mealCategory',meal.mealCategory);set('mealCalories',meal.calories);set('mealProtein',meal.proteinGrams);
    set('mealCarbs',meal.carbsGrams);set('mealFat',meal.fatGrams);set('mealFiber',meal.fiberGrams);set('mealDescription',meal.description);
    form.dataset.lo28Dirty='1';const extra=form.querySelector('.lo-extra-fields');if(extra)extra.open=true;
-   form.scrollIntoView({behavior:'smooth',block:'start'});$('mealName')?.focus({preventScroll:true});return
+   if(!window.LifeOSMyLifeV190?.openTarget?.('mealForm'))form.scrollIntoView({behavior:'smooth',block:'start'});$('mealName')?.focus({preventScroll:true});return
   }
   if(b.dataset.lo28Log){
    const day=selectDate(),matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Log);if(matches.length!==1){alert('This template needs review. No meal was saved.');return}const expected=JSON.stringify(matches[0]),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;
