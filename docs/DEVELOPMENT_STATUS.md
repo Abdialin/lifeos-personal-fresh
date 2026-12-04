@@ -1,5 +1,7 @@
 # Development status
 
+At 00:14 UTC on 4 December, Nutrition WIP [`3203600`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3203600beae8b2554cee22cc27b900806d16ac94) adds a canonical meal-entry screen and corrects legacy content appearing beneath the new screens. Initial meal saves passed; final visual / safety regressions continue. Nutrition remains incomplete and unintegrated. Fitness full browser CI is still running. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 00:05 UTC on 4 December, Nutrition water WIP [`601d089`](https://github.com/Abdialin/lifeos-personal-fresh/commit/601d08959ff5621ebcca8a15fe1c0228f2030730) passed its final both-theme / short-viewport synthetic checks and related local regressions; [reference evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-nutrition-wip-20261203/docs/design/my-life/current/v1-water-screen-wip-20261204/README.md). Nutrition remains incomplete and unintegrated. Fitness full browser CI is still running. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 00:02 UTC on 4 December, four of five `b27fe74` workflows have passed; full browser CI continues. Nutrition water editing is preserved in unintegrated WIP [`a2543b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a2543b2ad419a6c455a7237d7456da96d49f4878); initial both-theme browser tests passed before final presentation refinements, which need rerun. [Live checkpoint](LIVE_PROGRESS.md).
