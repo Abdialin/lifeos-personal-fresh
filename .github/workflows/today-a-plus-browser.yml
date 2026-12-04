@@ -1024,6 +1024,7 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/my-life-challenge-recovery.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-challenge-restore.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-challenge-drafts.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-settings-ui.cjs
       - run: node tests/my-life-areas-storage.cjs
       - run: node tests/my-life-areas-links-storage.cjs
       - run: node tests/my-life-areas-links-ui.cjs
