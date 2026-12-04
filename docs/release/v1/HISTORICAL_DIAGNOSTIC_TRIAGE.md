@@ -1,5 +1,7 @@
 # Historical V4 diagnostic triage
 
+**4 December 17:52 UTC relationship editor update:** The inaccessible legacy relationship editor described below was safely restored through advanced Settings in application `d53e894`, with stale / ambiguous identifiers, cycles, rejected / uncertain saves, reload and both-theme synthetic checks. All five workflows passed on that historical application revision; the later consolidated synthetic candidate remains held for current CI and hosted verification. The original historical diagnostic itself has not been rerun to a pass. [Restoration evidence](../../design/track/current/v1-activity-relationships-wip-20261204/README.md) · [current checkpoint](../../LIVE_PROGRESS.md).
+
 **4 December 15:59 UTC Track tool follow-up:** A read-only offline synthetic probe found the old relationship editor hidden in the examined Track and advanced Settings paths; unlike backup and timer recovery, no replacement editor was found in the source search. The existing handler requires stale / duplicate-ID safety review before restoration. Track Live Functional / Browser are Partial; the old diagnostic remains unpassed. [Known issue](../../KNOWN_ISSUES.md).
 
 **4 December 14:47 UTC:** The reviewed two-browser recovery regression and runtime workflow step were integrated as `96cf500` after both-theme local and focused WIP CI passed; fresh integration CI runs. This remains evidence for the stated additive / blocked-journal scenarios, not a pass for all historical diagnostic assertions.
