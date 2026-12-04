@@ -262,6 +262,7 @@ jobs:
       - run: node tests/track-focus-alarm.cjs
       - run: TRACK_FOCUS_RESPONSIVE_CAPTURE=1 node tests/track-focus-responsive.cjs
       - run: TRACK_DETAIL_CAPTURE=1 node tests/track-record-details.cjs
+      - run: node tests/activity-edit-clock-change.cjs
       - run: TRACK_TIMER_CAPTURE=1 node tests/track-timer-settings.cjs
       - run: TRACK_DISTRACTION_CAPTURE=1 node tests/track-distraction-review.cjs
       - run: node test_stage74_accountability.cjs
