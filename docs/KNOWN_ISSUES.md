@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## Advanced Plan comparison weekday focus — corrected in separate WIP
+## Advanced Plan comparison weekday focus — integrated, CI / hosting pending
 
-A synthetic probe of the retained advanced Plan comparison found keyboard / pointer selection dropped focus even though its selected-day recorded, planned and overlap values were correct. The local correction and regression in [`74c62e9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/74c62e9f1b2ba04608d66266d87c64e748a58d0e) passed in both themes and reduced mobile viewports; related Plan and six-section tests passed. It is not in application `598b138`, synthetic candidate `9d9f395`, or the live service; integration, CI and hosted verification remain open. [Triage](release/v1/HISTORICAL_DIAGNOSTIC_TRIAGE.md).
+A synthetic probe of the retained advanced Plan comparison found keyboard / pointer selection dropped focus even though its selected-day recorded, planned and overlap values were correct. The local correction and regression in [`74c62e9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/74c62e9f1b2ba04608d66266d87c64e748a58d0e) passed in both themes and reduced mobile viewports; related Plan and six-section tests passed. It is integrated in application `9278644` and rehearsed synthetic port `70c1d31`; it is not in the live service. Exact-commit CI and hosted verification remain open. [Triage](release/v1/HISTORICAL_DIAGNOSTIC_TRIAGE.md).
 
 ## Habits heading stability — corrected locally, CI pending
 
