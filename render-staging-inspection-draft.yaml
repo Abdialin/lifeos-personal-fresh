@@ -1,0 +1,22 @@
+# DRAFT: create a NEW read-only metadata inspector only after review / approval.
+# No databases, disks, existing services or network settings are declared here.
+services:
+  - type: web
+    name: lifeos-staging-metadata-inspection-20261204
+    runtime: python
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install 'psycopg[binary]>=3.2,<4'
+    startCommand: python -u scripts/inspect_staging_readonly.py
+    envVars:
+      - key: LIFEOS_STAGING_INSPECTION_ENABLED
+        value: read-only-metadata
+      - key: LIFEOS_STAGING_INSPECTION_URL
+        fromDatabase:
+          name: lifeos-personal-staging-disposable
+          property: connectionString
+      - key: LIFEOS_STAGING_INSPECTION_HOST
+        fromDatabase:
+          name: lifeos-personal-staging-disposable
+          property: host
