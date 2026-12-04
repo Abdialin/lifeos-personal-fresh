@@ -1870,6 +1870,7 @@ window.lifeosFinishTimerEarlier=function(id,expected,value,choice,isCurrent){
   });
   if(!saved)return window.lifeosTrackingCheckpointUnverified?fail('The finish could not be verified. Saving and sync are paused; export a recovery backup before trying again.',true):fail('The finish was not saved. Existing activities were retained.');
   try{render()}catch(error){console.warn('Recovered timer saved; optional screen repaint failed',error)}
+  try{window.dispatchEvent(new CustomEvent('lifeos-track-action-committed',{detail:{id:String(id),action:'finish',status:'finished'}}))}catch(error){console.warn('Recovered timer saved; optional timer status notification failed',error)}
   try{window.dispatchEvent(new CustomEvent('lifeos-v77-tracking-changed',{detail:{id:String(id)}}))}catch(error){console.warn('Recovered timer saved; optional notification failed',error)}
   return {ok:true,message:'Activity finished at the reviewed time. Other activities were not changed.'};
  }catch(error){return fail('The finish could not be reviewed: '+String(error?.message||error))}
