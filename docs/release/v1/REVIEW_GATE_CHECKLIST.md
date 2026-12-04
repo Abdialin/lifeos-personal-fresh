@@ -29,3 +29,5 @@ Updated 2026-12-02 01:49 UTC. All three development gates are Passed under the u
 
 - [ ] Native Android physical touch, insets, keyboard, sharing and installed-app persistence.
 - [ ] User acceptance after a safe accessible Preview is available.
+
+**Hosted reviewed-day follow-up, 2026-12-04 13:22 UTC:** The user-selected reversible marker passed authenticated synthetic mark / reload / undo / reload in both themes and 393 × 780 / 320 × 480 with the running timer, task and server state unchanged; non-GET API writes were blocked. [Captures](../../design/today/current/v1-reviewed-day-hosted-28e45fc-20261204/README.md). The test-only hosted harness reports 16–20 second reloads above its previous 15-second limit; [performance remains open](../../KNOWN_ISSUES.md). This is browser evidence, not Android or user acceptance.

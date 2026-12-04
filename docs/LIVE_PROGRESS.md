@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 13:19 UTC.
+- **Updated:** 2026-12-04 13:22 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; current integrated application [`e448888`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e448888c27b7eb8ce84bd3b5bde58a4153fa067e) has three passing workflows and two running. Earlier application `0f48cb3` passed all five. The separate synthetic service is live on `28e45fc`, deploy `dep-dc9bn78m7kps7381m2a0`; hosted verification is incomplete.
 - **Current subsection:** Track reviewed timer recovery is integrated; return to the earlier consolidated candidate and hosted verification while CI runs.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 13:22 UTC reviewed-day action hosted:** The user-selected reversible marker passed authenticated synthetic mark → reload → undo → reload in both themes and at 393 × 780 / 320 × 480; the running timer, task and synthetic server state remained unchanged and non-GET API writes were blocked. [Hosted screenshots](design/today/current/v1-reviewed-day-hosted-28e45fc-20261204/README.md). Reloads took about 16–20 seconds via the managed browser, exceeding the original 15-second timeout; the two prior activity-editor failures and [loading issue](KNOWN_ISSUES.md) remain open. The other five hosted checks are running; **68/75** development gates remain passed pending assessment. This does not verify Android or user acceptance.
 
 - **2026-12-04 13:19 UTC hosted reload diagnosis:** Two unchanged activity-editor hosted runs failed at the 15-second reload timeout. A traced diagnostic retained the functional assertions and passed all four theme / viewport cases with reloads of 16.788–18.760 seconds, 256 completed requests and no failed requests at DOM readiness; one activity-intelligence script was still pending. Health / login returned 200 and error-level app logs were empty. Cause remains unproven and direct-phone performance is unmeasured. Test-only [`3ce442e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3ce442e) permits up to 60 seconds for these hosted reloads but reports every case exceeding 15 seconds; it does not change app assets or functional assertions. The hosted batch is running, starting with the user-selected reviewed-day marker. The original failed runs are not counted as passes; [performance issue](KNOWN_ISSUES.md) remains open and **68/75** development gates remain passed pending the rest of the hosted checks. A GitHub API status query also returned HTTP 502 once; retry it.
 
