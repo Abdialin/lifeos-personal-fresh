@@ -1,13 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 06:56 UTC.
+- **Updated:** 2026-12-04 07:03 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3). All five GitHub workflows and the authenticated synthetic verification passed.
-- **Current subsection:** My Life Habits and routines, in separate WIP [`8d9b47d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8d9b47d), plus the uncommitted Recovery batch in `/dev/shm/lifeos-mylife-habits-wip-20261204`.
-- **Phase:** My Life Nutrition Visual, Functional and Browser gates pass on application `1fe2811` / synthetic `02668f7`. Continue Habits and routines; their three development gates remain Partial.
+- **Current subsection:** My Life Habits and routines, in WIP [`ad6f9ab`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ad6f9ab), now being integrated on the verification branch.
+- **Phase:** My Life Nutrition Visual, Functional and Browser gates pass on application `1fe2811` / synthetic `02668f7`. Habits and routines Visual and Functional gates pass locally; Integration / Browser remains Partial pending exact-commit CI and hosted synthetic verification. **71/75 development gates** pass on their assessed revisions.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **Habits / Routines local gate assessment:** WIP [`ad6f9ab`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ad6f9ab) passes Visual and Functional locally under the illustrative-reference standard. Consolidated synthetic checks passed templates, occurrence steps, backup / recovery, disposable SQLite server sync, habit workflows / Goal links / lifecycle, Today / Plan, My Life navigation and six sections. [Acceptance checklist](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/release/v1/MY_LIFE_HABITS_ROUTINES_GATE_CHECKLIST.md) identifies visual differences and unsupported physiological data. Integration / Browser is not passed until exact-commit CI and hosted synthetic verification.
+- **Recovery evidence:** WIP [`116aff6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/116aff6) shows explicitly saved self-reported recovery logs while leaving unsupported scores and health metrics unknown. Both-theme model / browser and related Routines regressions passed. [Reference comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-recovery-logs-wip-20261204/README.md).
 
 - **Shared routine icons:** WIP [`8d9b47d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8d9b47d) uses the existing activity classifier and category icons on Routines Today and Schedule; explicit categories take precedence and ambiguous or sample entries remain neutral. Focused both-theme icon, Today Agenda, Routines, template-history and six-section checks passed. [Comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routine-icons-wip-20261204/comparison.png). It is not integrated or deployed.
 - **Recovery evidence in progress:** uncommitted changes show explicitly saved recovery logs without inventing scores or measurements. Model and both-theme mobile tests have passed locally; surrounding Routines regressions are running. Review the local changes, complete regression and screenshots, then commit and push the WIP before integration. No acceptance gate or deployment is claimed.
@@ -114,8 +117,9 @@
 - [x] Implement the compact Habits list and locally verify empty / populated, category preservation, frequency, quantity and avoidance in WIP `52a4427`.
 - [x] Add the factual 30-day habit history and correct the expanded-title visual defect in WIP `90068e4`.
 - [x] Expose read-only template revision history and verify high-volume lists in WIP `0c0e84d`.
-- [ ] Finish the Habits / Routines acceptance checklist and consolidated verification; consolidate focused and cross-section regressions, then integrate and run exact-commit CI / hosted verification. Native Android and user acceptance remain separate.
+- [x] Assess Habits / Routines Visual and Functional locally and pass consolidated synthetic tests.
+- [ ] Complete the integration merge, run exact-commit CI and hosted synthetic verification; native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** finish the running Recovery / Routines regressions in `/dev/shm/lifeos-mylife-habits-wip-20261204`; document and commit the Recovery batch, then assess Habits / Routines as a whole against its reference checklist. Run consolidated integration and exact-commit CI before a synthetic-only deployment. Original Preview, personal data and Android signing remain untouched. Before interruption, preserve WIP and update this checkpoint to paused.
+**Exact next action:** commit and push the verified WIP integration on `codex/preview-storage-safety-20261127`, then collect all five workflows for that exact commit. Correct any failures before porting to the authorized separate synthetic service; verify the hosted candidate in both themes. Do not redeploy the original Preview. If interrupted, preserve the merge and mark this checkpoint paused.

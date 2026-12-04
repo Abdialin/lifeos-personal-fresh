@@ -11,16 +11,17 @@ let selectedId=null,installed=false;
 function habit(){return (habitApi()?.read().habitDefinitions||[]).find(x=>x.id===selectedId)}
 function proposal(){
  const name=$('lo35PlanName')?.value.trim()||'',start=Date.parse($('lo35PlanStart')?.value||''),minutes=Number($('lo35PlanDuration')?.value),def=habit();
- const valid=def&&name&&name.length<=80&&Number.isFinite(start)&&Number.isInteger(minutes)&&minutes>=5&&minutes<=480&&start>=Date.now()-60000;
+ let lifecycle;try{lifecycle=Number.isFinite(start)?window.LifeOSHabitLifecycleV1?.state?.(def,dateKey(new Date(start))):null;if(!lifecycle&&def?.habitPauseEventsV1===undefined)lifecycle={ok:true,paused:false}}catch(_){lifecycle=null}
+ const valid=def&&name&&name.length<=80&&Number.isFinite(start)&&Number.isInteger(minutes)&&minutes>=5&&minutes<=480&&start>=Date.now()-60000&&lifecycle?.ok&&!lifecycle.paused;
  const end=start+minutes*60000;
  const schedules=window.lifeosReadOnlyWorkspace?.().schedule||[];
  const conflict=valid?schedules.filter(x=>x.status!=='skipped'&&x.status!=='cancelled'&&Number(x.startAt)<end&&Number(x.endAt)>start):[];
- return {valid,start,end,minutes,name,def,conflict};
+ return {valid,start,end,minutes,name,def,conflict,lifecycle};
 }
 function preview(){
  const panel=$('lo35DraftReview'),approve=$('lo35ApprovePlan');if(!panel||!approve)return;
  const p=proposal();approve.disabled=!p.valid||p.conflict.length>0;
- if(!p.valid){panel.innerHTML='<p class="lo35-warning">Enter a valid future start time, a name, and a duration from 5 to 480 minutes.</p>';return}
+ if(!p.valid){panel.innerHTML='<p class="lo35-warning">'+(!p.lifecycle?.ok?'Habit pause history needs review.':p.lifecycle.paused?'This habit is paused on the selected date. Resume it before planning.':'Enter a valid future start time, a name, and a duration from 5 to 480 minutes.')+'</p>';return}
  panel.innerHTML='<div class="lo35-preview"><strong>'+esc(p.name)+'</strong><p>'+esc(fmt(p.start))+' – '+esc(fmt(p.end))+' · '+p.minutes+' min</p>'+
  '<small>New LifeOS planned activity, not a completed timer session or habit check.</small></div>'+
  (p.conflict.length?'<div class="lo35-conflicts"><strong>'+p.conflict.length+' overlapping LifeOS plan(s)</strong>'+
@@ -47,7 +48,8 @@ function show(id,preferred=null){
 function save(e){
  e.preventDefault();const p=proposal(),status=$('lo35SaveStatus');if(!p.valid||p.conflict.length){preview();return}
  if(!confirm('Save this planned activity in LifeOS Plan?\n'+p.name+'\n'+fmt(p.start)+' – '+fmt(p.end)+'\nYour habit will not be marked complete.'))return;
- const res=habitApi()?.proposeHabitPlan({habitId:p.def.id,name:p.name,startAt:p.start,endAt:p.end});
+ const fresh=proposal();if(!fresh.valid||fresh.conflict.length||fresh.start!==p.start||fresh.end!==p.end||fresh.name!==p.name||JSON.stringify(fresh.def)!==JSON.stringify(p.def)){status.textContent='The habit or proposal changed. Review it again; no plan was created.';preview();return}
+ const res=habitApi()?.proposeHabitPlan({habitId:p.def.id,name:p.name,startAt:p.start,endAt:p.end,expectedHabit:JSON.stringify(p.def)});
  if(!res?.ok){status.textContent=res?.error||'Saving failed';preview();return}
  status.textContent='Saved to LifeOS Plan. It is planned, not tracked or completed.';
  $('lo35ApprovePlan').disabled=true;

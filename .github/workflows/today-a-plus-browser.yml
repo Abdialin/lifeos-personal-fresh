@@ -953,3 +953,54 @@ jobs:
               node tests/my-life-meal-template-create.cjs
               ;;
           esac
+  my-life-habits-routines:
+    name: My Life habits and routines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: TZ=Europe/Stockholm node tests/my-life-routines-model.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-sleep-evidence.cjs
+      - run: node tests/my-life-sleep-screen.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-recovery-evidence.cjs
+      - run: node tests/my-life-recovery-screen.cjs
+      - run: node tests/my-life-prayer-quran-evidence.cjs
+      - run: node tests/my-life-prayer-quran-screen.cjs
+      - run: node tests/my-life-prayer-quran-volume.cjs
+      - run: node tests/my-life-routine-templates-model.cjs
+      - run: node tests/my-life-routine-checklists-model.cjs
+      - run: node tests/my-life-routine-template-sync-model.cjs
+      - run: node tests/my-life-routines-overview.cjs
+      - run: node tests/my-life-routine-icons.cjs
+      - run: node tests/my-life-routines-live-review.cjs
+      - run: node tests/my-life-routine-schedule-edit.cjs
+      - run: node tests/my-life-routine-template-storage.cjs
+      - run: node tests/my-life-routine-templates-ui.cjs
+      - run: node tests/my-life-routine-template-history.cjs
+      - run: node tests/my-life-routine-template-volume.cjs
+      - run: node tests/my-life-routine-template-recovery.cjs
+      - run: node tests/my-life-routine-template-cross-tab.cjs
+      - run: node tests/my-life-routine-template-server.cjs
+      - run: node tests/my-life-routine-checklists-ui.cjs
+      - run: node tests/my-life-routine-checklists-safety.cjs
+      - run: node tests/my-life-routine-step-draft.cjs
+      - run: node tests/my-life-routine-checklists-recovery.cjs
+      - run: node tests/my-life-routine-checklists-server.cjs
+      - run: node tests/habit-definition-review-safety.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
+      - run: node tests/my-life-habits-navigation.cjs
+      - run: node tests/my-life-habit-goal-link.cjs
+      - run: node tests/my-life-habits-layout.cjs
+      - run: node tests/my-life-habits-empty.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-details.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-workflows.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-model.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-integration.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-pause-automation.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-recovery.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-server.cjs

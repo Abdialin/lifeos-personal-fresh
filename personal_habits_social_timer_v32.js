@@ -15,7 +15,8 @@ const exampleRecord=value=>Boolean(value&&(value.seedBatch||value.assumed||value
 // including other dates and nonmatching names, before offering a link.
 const evidenceId=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)&&value!==0?String(value):null;
 function evidenceIdCounts(records){const counts=new Map();for(const record of Array.isArray(records)?records:[]){const key=evidenceId(record?.id);if(key!==null)counts.set(key,(counts.get(key)||0)+1)}return counts}
-let habitSelectedDate=local(Date.now()),period=7,habitsInstalled=false,habitEditingId=null;
+const HABIT_LIST_PAGE=5;
+let habitSelectedDate=local(Date.now()),period=7,habitsInstalled=false,habitEditingId=null,habitWeekExpanded=false,habitFilter='all',habitListLimit=HABIT_LIST_PAGE;
 let habitRenderedHost=null,habitRenderedMarkup=null,habitRenderedEditingId=null,habitRenderedDay=null,habitEditRevision=null;
 const fmtMs=v=>{const seconds=Math.max(0,Math.floor(v/1000));return String(Math.floor(seconds/3600)).padStart(2,'0')+':'+String(Math.floor(seconds/60)%60).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')};
 function timespan(s,now){
@@ -63,23 +64,79 @@ function scheduledDates(def,days=28){
   const date=new Date(start);date.setDate(start.getDate()+offset);const key=local(date.getTime());
   if(key<created)continue;
   const diff=Math.round((dateTime(key)-dateTime(created))/86400000);
-  if(diff>=0&&diff%every===0)list.push(key);
+  const lifecycle=habitLifecycle(def,key);if(!lifecycle.ok)return null;
+  if(diff>=0&&diff%every===0&&!lifecycle.paused)list.push(key);
  }
  return list;
 }
-function habitProgress(def,checks,days=28){
- const dueDates=scheduledDates(def,days),now=local(Date.now());
- const done=new Set(checks.filter(c=>c.habitId===def.id&&c.done).map(c=>c.date));
- const completed=dueDates.filter(d=>done.has(d)).length;
- const past=dueDates.filter(d=>d<now),pastCompleted=past.filter(d=>done.has(d)).length;
- let streak=0;
- for(let i=dueDates.length-1;i>=0;i--){
-  if(dueDates[i]===now&&!done.has(now))continue;
-  if(!done.has(dueDates[i]))break;
-  streak++;
+function habitLifecycle(def,day){
+ try{const api=window.LifeOSHabitLifecycleV1;if(api&&typeof api.state==='function')return api.state(def,day);return def?.habitPauseEventsV1===undefined?{ok:true,paused:false}:{ok:false}}catch(_){return {ok:false}}
+}
+function habitCalendarDate(value){
+ const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));if(!match)return null;
+ const d=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]),12);
+ return d.getFullYear()===Number(match[1])&&d.getMonth()===Number(match[2])-1&&d.getDate()===Number(match[3])?d:null;
+}
+// A habit can point to one explicitly selected goal; the goal remains the
+// source of its own progress and a habit check never creates goal evidence.
+function habitGoalChoices(previous){
+ const workspace=read(),goals=Array.isArray(workspace.goals)?workspace.goals:[],counts=evidenceIdCounts(goals);
+ const usable=goals.filter(goal=>{const key=evidenceId(goal?.id);return key!==null&&counts.get(key)===1&&!exampleRecord(goal)});
+ const prior=previous?.habitGoalIdV1,key=evidenceId(prior),validPrior=key!==null&&usable.some(goal=>String(goal.id)===key);
+ let out='<option value="">No linked goal</option>';
+ if(prior!==undefined&&!validPrior)out+='<option value="__keep__" selected>Saved link needs review (keep unchanged)</option>';
+ return out+usable.map(goal=>'<option value="'+esc('g:'+String(goal.id))+'" data-goal-revision="'+esc(JSON.stringify(goal))+'" '+(validPrior&&String(goal.id)===key?'selected':'')+'>'+esc(goal.name||'Goal')+'</option>').join('');
+}
+function habitGoalDetails(def){
+ if(!Object.prototype.hasOwnProperty.call(def||{},'habitGoalIdV1'))return '';
+ const key=evidenceId(def.habitGoalIdV1),workspace=read(),goals=Array.isArray(workspace.goals)?workspace.goals:[],matches=key===null?[]:goals.filter(goal=>goal?.id!=null&&String(goal.id)===key);
+ let detail='Linked goal needs review. Its records remain unchanged.';
+ if(matches.length===1&&!exampleRecord(matches[0])){
+  const goal=matches[0];detail='Linked goal: '+String(goal.name||'Goal');
+  try{
+   const api=window.LifeOSGoalEvidenceV175;
+   if(api?.goalIdentityState?.(workspace)?.ok){
+    const rows=api.rows(workspace).filter(row=>row.g?.id!=null&&String(row.g.id)===key),row=rows.length===1?rows[0]:null,pace=row&&api.assessGoal(row);
+    if(row&&['reached','on_pace','below_pace','no_evidence'].includes(pace?.code)&&Number.isFinite(row.cur?.value)&&Number.isFinite(row.t)&&row.t>0){
+     const fmt=value=>new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(value);
+     detail+=' · '+fmt(row.cur.value)+' / '+fmt(row.t)+' '+api.unit(goal)+' this '+api.periodWord(goal);
+    }else detail+=' · Progress needs review in Goals';
+   }else detail+=' · Progress needs review in Goals';
+  }catch(_){detail+=' · Progress unavailable in Goals'}
  }
- return {due:dueDates.length,completed,streak,pastDue:past.length,pastCompleted,
-  rate:past.length?Math.round(pastCompleted/past.length*100):null};
+ return '<div class="lo32-linked-goal"><strong>'+esc(detail)+'</strong><small>Habit checks do not automatically count towards goal progress. Goals use their own evidence.</small><button type="button" data-lo32-open-goals>Open Goals ›</button></div>';
+}
+function habitProgress(def,checks,days=28,definitions=[]){
+ const key=evidenceId(def?.id),defCounts=evidenceIdCounts(definitions),checkCounts=evidenceIdCounts(checks);
+ const start=def?.startDate?habitCalendarDate(def.startDate):Number.isFinite(Number(def?.createdAt))&&Number(def.createdAt)>0?habitCalendarDate(local(Number(def.createdAt))):null;
+ const interval=def?.everyDays==null?1:Number(def.everyDays);
+ if(key===null||defCounts.get(key)!==1||!start||!Number.isInteger(interval)||interval<1||interval>30||!habitLifecycle(def,local(Date.now())).ok||exampleRecord(def)||checks.some(c=>!c||evidenceId(c.habitId)===null))return {available:false};
+ const relevant=checks.filter(c=>String(c.habitId)===key),seen=new Set();
+ for(const check of relevant){const checkKey=evidenceId(check.id);if(checkKey===null||checkCounts.get(checkKey)!==1||!habitCalendarDate(check.date)||typeof check.done!=='boolean'||seen.has(check.date))return {available:false};seen.add(check.date)}
+ const dueDates=scheduledDates(def,days),now=local(Date.now()),examples=relevant.some(c=>exampleRecord(c)||c.evidenceSimulated===true);
+ if(!dueDates)return {available:false};
+ const done=new Set(relevant.filter(c=>c.done&&!exampleRecord(c)&&c.evidenceSimulated!==true&&c.date<=now).map(c=>c.date));
+ const completed=dueDates.filter(d=>done.has(d)).length;
+ let streak=0;
+ for(let i=dueDates.length-1;i>=0;i--){if(dueDates[i]===now&&!done.has(now))continue;if(!done.has(dueDates[i]))break;streak++}
+ return {available:true,due:dueDates.length,completed,streak,examples,dueDates,confirmedDates:[...done]};
+}
+function habitHistoryMarkup(def,checks,definitions){
+ const progress=habitProgress(def,checks,30,definitions);
+ if(!progress.available)return '<section class="lo32-history-chart" data-lo32-history><h4>Confirmation history · 30 days</h4><p>Saved history needs review; no trend is inferred.</p></section>';
+ const due=new Set(progress.dueDates),confirmed=new Set(progress.confirmedDates),relevant=checks.filter(check=>String(check?.habitId)===String(def.id));
+ const first=new Date();first.setHours(12,0,0,0);first.setDate(first.getDate()-29);
+ const cells=Array.from({length:30},(_,offset)=>{
+  const date=new Date(first);date.setDate(first.getDate()+offset);const day=local(date),check=relevant.find(entry=>entry.date===day),lifecycle=habitLifecycle(def,day);
+  let kind='off',label='Not scheduled';
+  if(check&&(exampleRecord(check)||check.evidenceSimulated===true)){kind='example';label='Example confirmation; review'}
+  else if(confirmed.has(day)){kind=due.has(day)?'confirmed':'outside';label=lifecycle.paused?'Confirmed on paused day':due.has(day)?'Confirmed':'Confirmed outside current schedule'}
+  else if(lifecycle.paused){kind='paused';label='Paused'}
+  else if(due.has(day)){kind='unconfirmed';label='Not confirmed'}
+  return '<span class="lo32-history-'+kind+'" role="img" data-lo32-history-date="'+esc(day)+'" aria-label="'+esc(day+': '+label)+'" title="'+esc(day+': '+label)+'"></span>';
+ }).join('');
+ const legend=[['confirmed','Counted'],['unconfirmed','Not confirmed'],['paused','Paused / off'],['example','Example'],['outside','Outside schedule']].map(([kind,label])=>'<span><i class="lo32-history-'+kind+'" aria-hidden="true"></i>'+label+'</span>').join('');
+ return '<section class="lo32-history-chart" data-lo32-history><div class="lo32-history-head"><h4>Confirmation history</h4><strong>'+progress.completed+' / '+progress.due+' scheduled · 30 days</strong></div><div class="lo32-history-grid" role="group" aria-label="Last 30 local days">'+cells+'</div><p class="lo32-history-legend">'+legend+'</p><small>Unconfirmed does not mean missed. Past days use the current frequency; pause history is retained.</small></section>';
 }
 
 /* V196: consent-based habit completion from real finished sessions only. */
@@ -91,6 +148,7 @@ function automaticHabitCandidates(def,day,workspace,at=Date.now()){
  return (workspace.sessions||[]).filter(session=>{
   const key=evidenceId(session?.id);if(key===null||counts.get(key)!==1)return false;
   if(session.status!=='finished'||!Number.isFinite(session.endAt)||session.endAt<since||session.endAt>at||local(session.endAt)!==day)return false;
+  let lifecycle;try{lifecycle=window.LifeOSHabitLifecycleV1?.stateAt?.(def,session.endAt)}catch(_){}if(!lifecycle?.ok||lifecycle.paused)return false;
   if(exampleRecord(session))return false;
   if(!String(session.name||'').toLowerCase().includes(term))return false;
   const duration=timespan(session,session.endAt);
@@ -161,7 +219,8 @@ function targetStatus(def,candidate){
 function habitDue(def,day){
  const begin=def.startDate||local(def.createdAt||Date.now());
  const diff=Math.round((dateTime(day)-dateTime(begin))/86400000);
- return day<=local(Date.now())&&diff>=0&&diff%(Number(def.everyDays)||1)===0;
+ const lifecycle=habitLifecycle(def,day);
+ return lifecycle.ok&&!lifecycle.paused&&day<=local(Date.now())&&diff>=0&&diff%(Number(def.everyDays)||1)===0;
 }
 function evidenceMarkup(def,check,day){
  if(!habitDue(def,day))return '<p class="lo32-muted">Not a scheduled habit day. Choose another date.</p>';
@@ -174,43 +233,92 @@ function evidenceMarkup(def,check,day){
   '<button type="button" data-lo33-confirm="'+esc(def.id)+'" data-lo33-source-type="'+esc(x.sourceType)+'" data-lo33-source="'+esc(x.sourceId)+'" data-lo33-day="'+esc(day)+'" data-lo33-evidence-revision="'+esc(JSON.stringify(x))+'" data-lo33-definition-revision="'+esc(JSON.stringify(def))+'" data-lo33-check-revision="'+esc(JSON.stringify(check||null))+'" '+(x.identityIssue?'disabled title="Identifier needs review"':'')+'>Confirm link</button></div>'
  ).join(''):'<p class="lo32-muted">No matching records for this date. You can still confirm a completed habit manually.</p>')+'</div>';
 }
+// Weekly history shows saved confirmations, never infers missed behavior. It
+// uses today's saved schedule for historical dates and explicitly says so.
+function habitWeekMarkup(definitions,checks,selected){
+ const parseDay=habitCalendarDate;
+ const chosen=parseDay(selected);
+ if(!chosen)return '<details class="lo32-habit-week" '+(habitWeekExpanded?'open':'')+'><summary>Weekly consistency</summary><p class="lo32-muted">Choose a valid date to review the week.</p></details>';
+ const monday=new Date(chosen);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+ const days=Array.from({length:7},(_,i)=>{const day=new Date(monday);day.setDate(day.getDate()+i);return {key:local(day.getTime()),label:day.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2),number:day.getDate()}});
+ const defCounts=evidenceIdCounts(definitions),checkCounts=evidenceIdCounts(checks),today=local(Date.now());
+ const readStatus=(def,day)=>{
+  const key=evidenceId(def?.id),matches=checks.filter(check=>check?.habitId!=null&&String(check.habitId)===key&&check.date===day);
+  if(key===null||defCounts.get(key)!==1||matches.length>1)return ['review','Needs review','!'];
+  const check=matches[0];
+  if(check){const checkKey=evidenceId(check.id);if(checkKey===null||checkCounts.get(checkKey)!==1||typeof check.done!=='boolean'||day>today)return ['review','Needs review','!'];
+   if(exampleRecord(def)||exampleRecord(check)||check.evidenceSimulated===true)return ['example','Example; review','E'];
+   return check.done?['confirmed','Confirmed','✓']:['unconfirmed','Not confirmed','○'];
+  }
+  if(day>today)return ['future','Future','–'];
+  const start=def.startDate?parseDay(def.startDate):Number.isFinite(Number(def.createdAt))&&Number(def.createdAt)>0?parseDay(local(Number(def.createdAt))):null;
+  const interval=def.everyDays==null?1:Number(def.everyDays);
+  if(!start||!Number.isInteger(interval)||interval<1||interval>30)return ['review','Schedule needs review','!'];
+  const lifecycle=habitLifecycle(def,day);if(!lifecycle.ok)return ['review','Pause history needs review','!'];
+  if(lifecycle.paused)return ['paused','Paused','Ⅱ'];
+  const delta=Math.round((dateTime(day)-start.getTime())/86400000);
+  if(!Number.isFinite(delta))return ['review','Schedule needs review','!'];
+  if(delta<0||delta%interval!==0)return ['off','Not scheduled','–'];
+  if(exampleRecord(def))return ['example','Example; review','E'];
+  return ['unconfirmed','Not confirmed','○'];
+ };
+ const header='<span class="lo32-week-name-head">Habit</span>'+days.map(day=>'<span class="lo32-week-day" aria-label="'+esc(day.key)+'">'+esc(day.label)+'<b>'+day.number+'</b></span>').join('');
+ const rows=definitions.map(def=>'<span class="lo32-week-name" title="'+esc(def?.title||'Habit')+'">'+esc(def?.title||'Habit')+'</span>'+days.map(day=>{const [kind,label,symbol]=readStatus(def,day.key);return '<span class="lo32-week-state lo32-week-'+kind+'" role="img" data-week-habit="'+esc(def?.id??'')+'" data-week-date="'+esc(day.key)+'" aria-label="'+esc((def?.title||'Habit')+', '+day.key+': '+label)+'">'+symbol+'</span>'}).join('')).join('');
+ return '<details class="lo32-habit-week" '+(habitWeekExpanded?'open':'')+'><summary>Weekly consistency</summary><p class="lo32-muted">Unconfirmed does not mean missed. Past dates use the current frequency; earlier settings may differ. Pause history is retained.</p>'+(definitions.length?'<div class="lo32-week-grid" aria-label="Habit confirmations this week">'+header+rows+'</div><p class="lo32-week-legend">✓ Confirmed · ○ Not confirmed · Ⅱ Paused · – Not scheduled / future · ! Needs review · E Example</p>':'<p class="lo32-muted">Create a habit to review its week.</p>')+'</details>';
+}
+function habitIcon(def){
+ const icons={'Reading':'<path d="M4 5c3-1 5-.5 8 1v14c-3-1.5-5-2-8-1V5Zm16 0c-3-1-5-.5-8 1v14c3-1.5 5-2 8-1V5Z"/>','Quran & memorization':'<path d="M4 5c3-1 5-.5 8 1v14c-3-1.5-5-2-8-1V5Zm16 0c-3-1-5-.5-8 1v14c3-1.5 5-2 8-1V5Z"/>','Learning':'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v5c4 3 8 3 12 0v-5m3-1v6"/>','Prayer':'<path d="M18 17A8 8 0 0 1 9 4a8 8 0 1 0 9 13Zm-2-12v4m-2-2h4"/>','Wellbeing':'<path d="M12 20S4 15.4 4 9.5C4 6.1 8 4.7 12 8c4-3.3 8-1.9 8 1.5C20 15.4 12 20 12 20Z"/>','Fitness':'<path d="M4 9v6M7 7v10m0-5h10m0-5v10m3-8v6"/>','Sleep':'<path d="M3 18V7m0 8h18v3M3 11h18v4H3m4-4V8h5v3"/>','Nutrition':'<path d="M5 3v7m-2-7v5c0 2 4 2 4 0V3m-2 7v11M17 3c-3 2-3 8 0 9v9m0-18v9"/>','Work':'<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16m-10 0v2h4v-2"/>','Quit or avoid a habit':'<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6l-7-3Zm-3 9 2 2 4-5"/>'};
+ return '<span class="lo32-habit-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[def?.category]||'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')+'</svg></span>';
+}
+const habitCategories=['Reading','Quran & memorization','Prayer','Learning','Fitness','Sleep','Nutrition','Work','Wellbeing','Quit or avoid a habit','Other'];
+function habitCategoryChoices(previous){
+ const prior=previous?.category,extra=typeof prior==='string'&&prior.trim()&&!habitCategories.includes(prior)?'<option value="'+esc(prior)+'">Current: '+esc(prior)+'</option>':'';
+ return (previous&&(typeof prior!=='string'||!prior.trim())?'<option value="">Unspecified (keep)</option>':'')+habitCategories.map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join('')+extra;
+}
 function habitUI({resetEditor=false}={}){
  const host=$('lo32HabitHub');if(!host)return;
+ const previousWeek=host.querySelector(':scope > .lo32-habit-week');if(previousWeek)habitWeekExpanded=previousWeek.open;
  syncAutomaticHabits();
  const b=bridge()?.read()||{},defs=b.habitDefinitions||[],checks=b.habitChecks||[];
  const options=defs.slice().sort((a,b)=>Number(a.createdAt)-Number(b.createdAt));
- const cards=options.map(def=>{
-  const progress=habitProgress(def,checks,28),existing=checks.find(c=>c.habitId===def.id&&c.date===habitSelectedDate);
-  const delta=Math.round((dateTime(habitSelectedDate)-dateTime(def.startDate||local(def.createdAt)))/86400000);
-  const due=delta>=0&&delta%(Number(def.everyDays)||1)===0&&habitSelectedDate<=local(Date.now());
-  const action=existing?.done?'✓ Completed · Undo':due?'Mark completed':'Not scheduled';
-  const completionSource=existing?.done?(existing.checkSource==='auto-linked-evidence'?' · Auto-confirmed from finished activity':existing.checkSource==='linked-evidence'?' · Confirmed from linked evidence':' · Manually confirmed'):(existing?.checkSource==='auto-dismissed'?' · Auto-result dismissed':'');
+ const visible=options.filter(def=>{const lifecycle=habitLifecycle(def,local(Date.now())),matches=checks.filter(check=>String(check?.habitId)===String(def?.id)&&check.date===habitSelectedDate);return habitFilter==='all'||habitFilter==='active'&&lifecycle.ok&&!lifecycle.paused||habitFilter==='paused'&&lifecycle.ok&&lifecycle.paused||habitFilter==='confirmed'&&matches.length===1&&matches[0].done===true});
+ const cards=visible.slice(0,habitListLimit).map(def=>{
+  const progress=habitProgress(def,checks,28,defs),matches=checks.filter(c=>c?.habitId!=null&&String(c.habitId)===String(def.id)&&c.date===habitSelectedDate),existing=matches.length===1?matches[0]:null;
+  let issue;try{issue=typeof window.lifeosHabitIdentityIssue==='function'?window.lifeosHabitIdentityIssue(def.id,habitSelectedDate):'Habit safety checks unavailable.'}catch(_){issue='Habit safety checks unavailable.'}
+  const lifecycle=habitLifecycle(def,local(Date.now())),selectedLifecycle=habitLifecycle(def,habitSelectedDate);
+  const selectedIssue=typeof issue!=='string'||!!issue||matches.length>1||!!existing&&typeof existing.done!=='boolean'||!selectedLifecycle.ok;
+  const due=habitDue(def,habitSelectedDate);
+  const action=selectedIssue?'Review saved checks':existing?.done?'✓ Completed · Undo':due?'Mark completed':selectedLifecycle.paused?'Paused':'Not scheduled';
+  const completionSource=existing?.done?(exampleRecord(existing)||existing.evidenceSimulated===true?' · Example confirmation':existing.checkSource==='auto-linked-evidence'?' · Auto-confirmed from finished activity':existing.checkSource==='linked-evidence'?' · Confirmed from linked evidence':' · Manually confirmed'):(existing?.checkSource==='auto-dismissed'?' · Auto-result dismissed':'');
   const goal=Number(def.targetAmount)>0?' · Target '+esc(def.targetAmount)+' '+esc(def.targetMode==='minutes'?'minutes':def.targetUnit||'units'):'';
-  return '<article class="lo32-habit" data-lo32-habit-id="'+esc(def.id??'')+'"><div class="lo33-habit-copy"><strong>'+esc(def.title)+'</strong>'+
-   '<small>'+esc(def.category)+' · Every '+esc(def.everyDays)+' day(s)'+goal+(def.autoComplete?' · Automatic (finished sessions)':'')+completionSource+'</small>'+
-   '<p>'+progress.completed+'/'+progress.due+' scheduled opportunities in 28 days · '+progress.streak+' consecutive completions'+
-    (progress.rate===null?' · Insufficient past evidence':' · '+progress.rate+'% of past opportunities completed')+'</p>'+
-   '<div class="lo33-meter"><i style="width:'+((progress.due?progress.completed/progress.due:0)*100).toFixed(1)+'%"></i></div>'+
+  const frequency=Number(def.everyDays||1)===1?'Daily':'Every '+esc(def.everyDays)+' days';
+  return '<article class="lo32-habit" data-lo32-habit-id="'+esc(def.id??'')+'"><div class="lo33-habit-copy">'+
+   '<details class="lo32-habit-details"><summary>'+habitIcon(def)+'<span class="lo32-habit-title"><strong>'+esc(def.title||'Habit')+'</strong>'+
+   '<small>'+esc(def.category||'Habit')+' · '+frequency+goal+(def.autoComplete?' · Automatic (finished sessions)':'')+(lifecycle.ok&&lifecycle.paused?' · Paused':!lifecycle.ok?' · Pause history needs review':'')+completionSource+'</small></span></summary>'+
+   (progress.available?'<p>'+progress.completed+'/'+progress.due+' scheduled days confirmed in the last 28 days · '+progress.streak+' consecutive confirmations · Current schedule'+(progress.examples?' · Examples excluded':'')+'</p><div class="lo33-meter"><i style="width:'+((progress.due?progress.completed/progress.due:0)*100).toFixed(1)+'%"></i></div>':'<p>Habit history needs review; no progress is inferred.</p>')+habitHistoryMarkup(def,checks,defs)+(def.habitPauseEventsV1!==undefined?'<p class="lo32-muted">Paused days are excluded from scheduled totals. The last pause or resume on a day applies to that day; saved checks remain.</p>':'')+
    '<details class="lo33-evidence-panel"><summary>Review matching tracked activities'+(def.matchText?' · '+esc(def.matchText):'')+'</summary>'+
-   evidenceMarkup(def,existing,habitSelectedDate)+'</details></div>'+
-   '<div class="lo32-habit-actions"><button type="button" data-lo32-check="'+esc(def.id)+'" '+(!due&&!existing?'disabled':'')+'>'+action+'</button>'+
-   '<button type="button" data-lo33-edit="'+esc(def.id)+'">Edit</button><button type="button" data-lo32-remove="'+esc(def.id)+'">Delete</button></div></article>';
+   evidenceMarkup(def,existing,habitSelectedDate)+'</details>'+habitGoalDetails(def)+
+   '<div class="lo32-habit-actions"><button type="button" data-lo32-pause="'+esc(def.id)+'" data-lo32-pause-revision="'+esc(JSON.stringify(def))+'" '+(!lifecycle.ok?'disabled':'')+'>'+(lifecycle.paused?'Resume':'Pause')+' from today</button><button type="button" data-lo33-edit="'+esc(def.id)+'">Edit</button><button type="button" data-lo32-remove="'+esc(def.id)+'" data-lo32-definition-revision="'+esc(JSON.stringify(def))+'">Delete</button></div></details></div>'+
+   '<div class="lo32-habit-actions lo32-check-action"><button type="button" aria-pressed="'+String(!!existing?.done)+'" data-lo32-state="'+(selectedIssue?'review':existing?.done?'done':due?'pending':'off')+'" data-lo32-check="'+esc(def.id)+'" data-lo32-check-day="'+esc(habitSelectedDate)+'" data-lo32-check-revision="'+esc(JSON.stringify(existing||null))+'" data-lo32-check-definition="'+esc(JSON.stringify(def))+'" '+(selectedIssue||!due&&!existing?'disabled':'')+'>'+action+'</button></div></article>';
  }).join('');
- const markup='<div class="lo32-heading"><h3>Habits & personal development</h3>'+
- '<p>A tracked session is evidence of time spent, but a habit is a commitment. You review matching activities before linking them to habit completion. No automatic checkmarks or duplicate timer entries.</p></div>'+
- '<details class="lo188-habit-editor" '+(habitEditingId?'open':'')+'><summary>'+(habitEditingId?'Edit habit':'Create a new habit')+'</summary><form id="lo32HabitForm" class="lo32-habit-form"><label>Habit name<input name="title" required maxlength="80" placeholder="Read a book, Quran revision, memorize a page"></label>'+
- '<label>Type<select name="category"><option>Reading</option><option>Quran & memorization</option><option>Prayer</option><option>Learning</option><option>Wellbeing</option><option>Quit or avoid a habit</option><option>Other</option></select></label>'+
+ const editedDefinition=habitEditingId===null?null:defs.find(def=>String(def?.id)===String(habitEditingId));
+ const editor='<details class="lo188-habit-editor" '+(habitEditingId?'open':'')+'><summary>'+(habitEditingId?'Edit habit':'＋ Create habit')+'</summary><form id="lo32HabitForm" class="lo32-habit-form"><label>Habit name<input name="title" required maxlength="80" placeholder="Read a book, Quran revision, memorize a page"></label>'+
+ '<label>Type<select name="category">'+habitCategoryChoices(editedDefinition)+'</select></label>'+
  '<label>Repeat every (days)<input name="everyDays" type="number" min="1" max="30" value="1" required></label>'+
  '<label>Habit start date<input name="startDate" type="date" required value="'+esc(local(Date.now()))+'"></label>'+
  '<label>Match tracked activity containing (optional)<input name="matchText" maxlength="80" placeholder="e.g. reading, Quran, gym"></label>'+
  '<label>Progress target (optional)<select name="targetMode"><option value="completion">Completion only</option><option value="minutes">Minutes per scheduled day</option><option value="quantity">Quantity per scheduled day</option></select></label>'+
  '<label>Target amount (optional)<input name="targetAmount" type="number" min="0" max="10000" step="0.1" placeholder="e.g. 30"></label>'+
  '<label>Quantity unit (if needed)<input name="targetUnit" maxlength="30" placeholder="pages, repetitions"></label>'+
+ '<label>Linked goal (optional)<select name="habitGoalIdV1">'+habitGoalChoices(editedDefinition)+'</select><small>Goal progress uses its own evidence; a habit confirmation does not add goal progress.</small></label>'+
  '<label class="lo196-auto-setting"><input name="autoComplete" type="checkbox"> Automatically confirm eligible finished activities (optional)<small>Requires a matching phrase and completed session; available for attendance or minutes targets only. No previous activity is backfilled. For pages or quitting a habit, confirm manually.</small></label>'+
  '<button class="btn primary" type="submit">'+(habitEditingId?'Save habit changes':'+ Add habit')+'</button>'+
- (habitEditingId?'<button class="btn outline" type="button" id="lo33CancelHabitEdit">Cancel editing</button>':'')+'</form></details>'+
- '<h4 class="lo188-habits-today">Your habit progress</h4><label class="lo32-habit-date">Review habit day<input type="date" id="lo32HabitDate" value="'+esc(habitSelectedDate)+'"></label>'+
- (options.length?'<div class="lo32-habit-list">'+cards+'</div>':'<p class="lo32-muted">No habits created yet. Examples: read 10 pages daily, Quran revision every 3 days, or a personal wellbeing habit.</p>')+
+ (habitEditingId?'<button class="btn outline" type="button" id="lo33CancelHabitEdit">Cancel editing</button>':'')+'</form></details>';
+ const markup='<div class="lo32-heading"><h3>Habits & personal development</h3><p>Review your habits and choose whether to link matching activity evidence.</p></div>'+
+ '<nav class="lo32-habit-filters" aria-label="Habit filters">'+[['all','All'],['active','Active'],['paused','Paused'],['confirmed','Confirmed']].map(([key,label])=>'<button type="button" data-lo32-filter="'+key+'" aria-pressed="'+String(habitFilter===key)+'">'+label+'</button>').join('')+'</nav><p id="lo32HabitLifecycleStatus" role="status"></p>'+
+ (visible.length?'<div class="lo32-habit-list">'+cards+'</div>':options.length?'<p class="lo32-muted">No habits in this filter.</p>':'<p class="lo32-muted">No habits created yet. Examples: read 10 pages daily, Quran revision every 3 days, or a personal wellbeing habit.</p>')+
+ (visible.length>habitListLimit?'<button type="button" class="lo32-habit-more" data-lo32-more>Show more habits ('+(visible.length-habitListLimit)+' remaining)</button>':habitListLimit>HABIT_LIST_PAGE&&visible.length>HABIT_LIST_PAGE?'<button type="button" class="lo32-habit-more" data-lo32-fewer>Show fewer habits</button>':'')+
+ editor+'<h4 class="lo188-habits-today">Review habit history</h4><label class="lo32-habit-date">Review habit day<input type="date" id="lo32HabitDate" value="'+esc(habitSelectedDate)+'"></label>'+habitWeekMarkup(options,checks,habitSelectedDate)+
  '<p class="lo32-muted">Habit checks can be manual or explicitly linked to a completed activity. Linked activity evidence never changes recorded session time. For habits about avoiding behavior, a completion check reflects your own report, not automatic detection.</p>';
  // Keep the editor connected while fresh evidence is rendered. Replacing the
  // whole hub on foreground refresh loses an unsaved draft and keyboard focus.
@@ -219,12 +327,14 @@ function habitUI({resetEditor=false}={}){
  const priorOpen=new Map();
  if(host===habitRenderedHost&&habitRenderedDay===habitSelectedDate){
   for(const card of previousCards){
-   const key=card.dataset.lo32HabitId,panel=card.querySelector('.lo33-evidence-panel');
-   if(!key||!panel?.open||previousCards.filter(other=>other.dataset.lo32HabitId===key).length!==1)continue;
-   const copy=panel.cloneNode(true);copy.querySelector('.lo33-refresh-notice')?.remove();
-   priorOpen.set(key,{contents:copy.innerHTML,focused:panel.contains(document.activeElement)});
+   const key=card.dataset.lo32HabitId,detail=card.querySelector('.lo32-habit-details'),panel=card.querySelector('.lo33-evidence-panel');
+   if(!key||!detail?.open||previousCards.filter(other=>other.dataset.lo32HabitId===key).length!==1)continue;
+   const copy=panel?.cloneNode(true);copy?.querySelector('.lo33-refresh-notice')?.remove();
+   priorOpen.set(key,{evidenceOpen:!!panel?.open,contents:copy?.innerHTML,focused:!!panel?.contains(document.activeElement),detailFocused:detail.contains(document.activeElement)});
   }
  }
+ // The focus module owns this heading. Keep it when only habit evidence changes.
+ const oldToolbar=host.querySelector(':scope > .lo190-toolbar');if(oldToolbar)oldToolbar.remove();
  const oldEditor=host.querySelector(':scope > .lo188-habit-editor');
  const keepEditor=!resetEditor&&host===habitRenderedHost&&habitEditingId===habitRenderedEditingId&&oldEditor;
  const template=document.createElement('template');template.innerHTML=markup;
@@ -234,10 +344,13 @@ function habitUI({resetEditor=false}={}){
   for(const node of [...host.childNodes])if(node!==oldEditor)node.remove();
   oldEditor.before(...nodes.slice(0,at));oldEditor.after(...nodes.slice(at+1));
  }else host.replaceChildren(template.content);
+ if(oldToolbar)host.prepend(oldToolbar);
  const currentCards=[...host.querySelectorAll('.lo32-habit[data-lo32-habit-id]')];
  for(const card of currentCards){
-  const key=card.dataset.lo32HabitId,previous=priorOpen.get(key),panel=card.querySelector('.lo33-evidence-panel');
-  if(!previous||!panel||currentCards.filter(other=>other.dataset.lo32HabitId===key).length!==1)continue;
+  const key=card.dataset.lo32HabitId,previous=priorOpen.get(key),detail=card.querySelector('.lo32-habit-details'),panel=card.querySelector('.lo33-evidence-panel');
+  if(!previous||!detail||!panel||currentCards.filter(other=>other.dataset.lo32HabitId===key).length!==1)continue;
+  detail.open=true;
+  if(!previous.evidenceOpen){if(previous.detailFocused)detail.querySelector('summary')?.focus({preventScroll:true});continue}
   panel.open=true;
   if(previous.contents!==panel.innerHTML){
    const notice=document.createElement('p');notice.className='lo32-muted lo33-refresh-notice';notice.setAttribute('role','status');
@@ -258,17 +371,28 @@ function saveHabit(form){
  const targetAmount=rawAmount===''?null:Number(rawAmount);
  const targetUnit=normal(form.elements.namedItem('targetUnit').value).slice(0,30);
  const autoComplete=!!form.elements.namedItem('autoComplete')?.checked;
- if(!title||title.length>80||!Number.isInteger(everyDays)||everyDays<1||everyDays>30||!/^\d{4}-\d{2}-\d{2}$/.test(startDate)||startDate>local(Date.now())||
+ if(!title||title.length>80||!Number.isInteger(everyDays)||everyDays<1||everyDays>30||!habitCalendarDate(startDate)||
   !['completion','minutes','quantity'].includes(targetMode)||targetAmount!==null&&(!Number.isFinite(targetAmount)||targetAmount<=0||targetAmount>10000)||
   targetMode!=='completion'&&targetAmount===null||targetMode==='quantity'&&!targetUnit||autoComplete&&(!matchText||targetMode==='quantity'||/quit|avoid/i.test(category)))
   return alert('Check the habit name, interval and optional progress target.');
  const definitions=bridge()?.read().habitDefinitions||[],matches=habitEditingId===null?[]:definitions.filter(x=>x&&String(x.id)===String(habitEditingId));
  const prior=matches.length===1?matches[0]:null;
  if(habitEditingId!==null&&(!prior||JSON.stringify(prior)!==habitEditRevision))return alert('This habit changed or is no longer uniquely identifiable. Your draft is retained; review the saved habit before trying again.');
+ if(!category&&!prior)return alert('Choose a habit type before saving.');
  const item={...(prior||{}),id:prior?prior.id:id(),title,category,everyDays,matchText,
   targetMode,targetAmount,targetUnit,startDate,createdAt:prior?.createdAt||Date.now(),autoComplete,
   autoSince:autoComplete?(prior?.autoComplete&&prior.autoSince||Date.now()):null};
- if(!bridge()?.mutate('habitDefinitions','upsert',item))return alert('Habit could not be saved.');
+ if(!category&&prior){if(Object.prototype.hasOwnProperty.call(prior,'category'))item.category=prior.category;else delete item.category}
+ const goalSelect=form.elements.namedItem('habitGoalIdV1'),chosen=goalSelect?.value;
+ if(chosen==='')delete item.habitGoalIdV1;
+ else if(chosen==='__keep__'){if(!prior||!Object.prototype.hasOwnProperty.call(prior,'habitGoalIdV1'))return alert('The linked goal needs review. Your draft is retained.')}
+ else if(typeof chosen==='string'&&chosen.startsWith('g:')){
+  const goalId=chosen.slice(2),same=prior&&evidenceId(prior.habitGoalIdV1)===goalId,goals=read().goals,matching=Array.isArray(goals)?goals.filter(goal=>goal?.id!=null&&String(goal.id)===goalId):[];
+  if(!same&&(matching.length!==1||exampleRecord(matching[0])||JSON.stringify(matching[0])!==goalSelect.selectedOptions[0]?.dataset.goalRevision))return alert('The selected goal changed or needs review. Your draft is retained.');
+  item.habitGoalIdV1=same?prior.habitGoalIdV1:goalId;
+ }else return alert('The linked goal needs review. Your draft is retained.');
+ const result=bridge()?.saveReviewedHabitDefinition?.({id:item.id,previous:prior?habitEditRevision:'null',next:item});
+ if(!result?.ok)return alert(result?.error||'Habit save verification is unavailable. Existing records were retained.');
  habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});
 }
 function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
@@ -296,8 +420,10 @@ function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
  try{habitUI()}catch(error){console.warn('Habit check saved but its view could not refresh.',error)}
  return {ok:true,done:next.done};
 }
-function toggleHabit(idValue,evidence){
- const result=updateHabitCheck(idValue,habitSelectedDate,evidence);
+function toggleHabit(button){
+ const {lo32Check:idValue,lo32CheckDay:day,lo32CheckRevision:expected,lo32CheckDefinition:definition}=button.dataset;
+ if(day!==habitSelectedDate||typeof expected!=='string'||typeof definition!=='string')return alert('This habit changed. Review its current status and try again.');
+ const result=updateHabitCheck(idValue,day,null,expected,definition);
  if(!result.ok)alert(result.error);
 }
 // Today invokes the same saved-check workflow with an exact stale-state check.
@@ -384,19 +510,38 @@ function setup(){
   panel.addEventListener('change',e=>{if(e.target.id==='lo32HabitDate'){habitSelectedDate=e.target.value;habitUI()}});
   panel.addEventListener('click',e=>{
    const button=e.target.closest('button');if(!button)return;
+   if(button.dataset.lo32Filter){if(['all','active','paused','confirmed'].includes(button.dataset.lo32Filter)){habitFilter=button.dataset.lo32Filter;habitListLimit=HABIT_LIST_PAGE;habitUI();panel.querySelector('[data-lo32-filter="'+habitFilter+'"]')?.focus({preventScroll:true})}return}
+   if(button.hasAttribute('data-lo32-more')){const previous=habitListLimit;habitListLimit+=HABIT_LIST_PAGE;habitUI();panel.querySelectorAll('.lo32-habit-details > summary')[previous]?.focus({preventScroll:true});return}
+   if(button.hasAttribute('data-lo32-fewer')){habitListLimit=HABIT_LIST_PAGE;habitUI();panel.querySelector('[data-lo32-more]')?.focus({preventScroll:true});return}
+   if(button.dataset.lo32Pause){
+    const message=text=>{const status=$('lo32HabitLifecycleStatus');if(status)status.textContent=text};
+    const habitId=button.dataset.lo32Pause,expected=button.dataset.lo32PauseRevision,definitions=bridge()?.read()?.habitDefinitions;
+    if(button.disabled||!button.isConnected||document.body.dataset.lifeosView!=='life'||document.body.dataset.loLifeSection!=='habits'||!Array.isArray(definitions)||typeof expected!=='string')return;
+    const matches=definitions.filter(def=>def&&String(def.id)===habitId),def=matches.length===1?matches[0]:null;
+    if(!def||evidenceId(def.id)===null||JSON.stringify(def)!==expected){message('This habit changed or needs review. Existing records were retained.');return}
+    if(habitEditingId!==null&&String(habitEditingId)===habitId){message('Finish or cancel the habit edit before changing its pause status.');return}
+    const now=Date.now(),api=window.LifeOSHabitLifecycleV1,current=api?.state?.(def,local(now));
+    if(!current?.ok){message('Habit pause history needs review. Existing records were retained.');return}
+    const next=api.transition(def,current.paused?'resume':'pause',now);
+    if(!next?.ok){message(next?.reason||'Pause status could not be verified.');return}
+    const result=bridge()?.saveReviewedHabitDefinition?.({id:def.id,previous:expected,next:next.next});
+    if(!result?.ok){message(result?.error||'Pause status could not be saved. Existing records were retained.');return}
+    habitUI();message(current.paused?'Habit resumed from today. Earlier paused days and confirmations are retained.':'Habit paused from today. Existing confirmations and plans are retained.');return;
+   }
+   if(button.hasAttribute('data-lo32-open-goals')){document.querySelector('#lifeosNavigation [data-view="goals"]')?.click();return}
    if(button.id==='lo33CancelHabitEdit'){habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});return}
    if(button.dataset.lo33Edit){
     const matches=(bridge()?.read().habitDefinitions||[]).filter(x=>x&&String(x.id)===button.dataset.lo33Edit);
     if(matches.length!==1||evidenceId(matches[0].id)===null)return alert('This habit is no longer uniquely identifiable. Existing records were retained.');
     const def=matches[0];habitEditingId=def.id;habitEditRevision=JSON.stringify(def);habitUI({resetEditor:true});
     const form=$('lo32HabitForm'),set=(name,value)=>{const el=form?.elements.namedItem(name);if(el)el.value=value??''};
-    set('title',def.title);set('category',def.category);set('everyDays',def.everyDays);
+    set('title',def.title);set('category',typeof def.category==='string'?def.category:'');set('everyDays',def.everyDays);
     set('matchText',def.matchText);set('targetMode',def.targetMode||'completion');
     set('targetAmount',def.targetAmount);set('targetUnit',def.targetUnit);set('startDate',def.startDate||local(def.createdAt));
     const auto=form?.elements.namedItem('autoComplete');if(auto)auto.checked=!!def.autoComplete;
     form?.scrollIntoView({behavior:'smooth',block:'start'});return
    }
-   if(button.dataset.lo32Check)toggleHabit(button.dataset.lo32Check);
+   if(button.dataset.lo32Check)toggleHabit(button);
    if(button.dataset.lo33Confirm){
     if(button.disabled)return;
     const habitId=button.dataset.lo33Confirm,day=button.dataset.lo33Day,expectedDef=button.dataset.lo33DefinitionRevision,expectedCheck=button.dataset.lo33CheckRevision,expectedEvidence=button.dataset.lo33EvidenceRevision;
@@ -425,8 +570,14 @@ function setup(){
     habitUI();friendsUI();
    }
    if(button.dataset.lo32Remove){
-    const def=bridge()?.read().habitDefinitions.find(x=>x.id===button.dataset.lo32Remove);if(!def||!confirm('Delete this habit definition? Existing completion records remain private and stored.'))return;
-    if(bridge()?.mutate('habitDefinitions','remove',def))habitUI();
+    const habitId=button.dataset.lo32Remove,expected=button.dataset.lo32DefinitionRevision;
+    const reviewed=()=>{const definitions=bridge()?.read()?.habitDefinitions;if(!Array.isArray(definitions)||typeof expected!=='string')return null;const matches=definitions.filter(x=>x&&String(x.id)===habitId);return matches.length===1&&evidenceId(matches[0].id)!==null&&JSON.stringify(matches[0])===expected?matches[0]:null};
+    if(!reviewed())return alert('This habit changed or its identifier needs review. Existing records were retained.');
+    if(!confirm('Delete this habit definition? Existing completion records remain private and stored.'))return;
+    if(!button.isConnected||document.body.dataset.loLifeSection!=='habits'||!reviewed())return alert('This habit changed while being reviewed. Existing records were retained.');
+    const result=bridge()?.saveReviewedHabitDefinition?.({id:habitId,previous:expected,next:null});
+    if(!result?.ok)return alert(result?.error||'Habit deletion could not be verified. Existing records were retained.');
+    habitUI();
    }
   });
  }
@@ -474,6 +625,7 @@ function setup(){
  });
  document.addEventListener('visibilitychange',()=>{timer();if(!document.hidden){habitUI();friendsUI()}});
  window.addEventListener('lifeos-v77-tracking-changed',()=>{const updated=syncAutomaticHabits();if(updated)habitUI()});
+ window.addEventListener('lifeos-goal-changed',()=>habitUI());
  window.addEventListener('focus',()=>{if(syncAutomaticHabits())habitUI()});
  window.setInterval(timer,1000);
  window.setInterval(()=>{

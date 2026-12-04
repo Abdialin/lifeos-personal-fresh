@@ -137,7 +137,7 @@ const serve = route => {
           window.setTimeout = (fn, delay, ...args) => delay === 100 ? (pending.push(() => fn(...args)), 1) : original(fn, delay, ...args);
           try { document.getElementById('lifeosNavigation').dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { window.setTimeout = original; }
           const panel = document.querySelector('#lo32HabitHub details.lo33-evidence-panel');
-          panel.open = true; panel.querySelector('summary').focus(); window.__openedHabitEvidence = panel;
+          panel.closest('.lo32-habit-details').open = true; panel.open = true; panel.querySelector('summary').focus(); window.__openedHabitEvidence = panel;
           window.__habitDelayedRefreshCount = pending.length; for (const refresh of pending) refresh();
         });
         assert((await page.evaluate(() => window.__habitDelayedRefreshCount)) > 0, 'The fixture must execute the queued navigation refresh');

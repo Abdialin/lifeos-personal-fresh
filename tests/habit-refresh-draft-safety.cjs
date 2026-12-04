@@ -24,7 +24,7 @@ const serve = route => {
     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosSocialHabitBridge?.read && document.querySelector('#lo32HabitHub'));
     if (theme === 'light') await page.locator('#todayAPlus .ap-header button').first().click();
     await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
-    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await page.clock.runFor(200);
+    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await page.clock.runFor(200); await hub.locator('.lo32-habit-details > summary').first().click();
     await page.evaluate(() => { window.__draftAlerts = []; window.alert = text => window.__draftAlerts.push(String(text)); window.confirm = () => false; });
     return { context, page, hub, errors };
   }
@@ -112,7 +112,7 @@ const serve = route => {
       try {
         await x.hub.locator('[data-lo33-edit="h1"]').click();
         const title = x.hub.locator('#lo32HabitForm input[name="title"]'); await title.fill('Retain failed save');
-        const before = await x.page.evaluate(() => { const bridge = window.lifeosSocialHabitBridge, data = JSON.parse(JSON.stringify(bridge.read())); bridge.mutate = () => false; return data; });
+        const before = await x.page.evaluate(() => { const bridge = window.lifeosSocialHabitBridge, data = JSON.parse(JSON.stringify(bridge.read())); bridge.saveReviewedHabitDefinition = () => ({ok:false,error:'Habit could not be saved.'}); return data; });
         await x.hub.getByRole('button', { name: 'Save habit changes' }).click();
         assert((await x.page.evaluate(() => window.__draftAlerts)).some(text => /could not be saved/i.test(text)));
         assert.equal(await title.inputValue(), 'Retain failed save');

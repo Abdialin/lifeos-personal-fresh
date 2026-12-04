@@ -20,7 +20,7 @@ const serve = route => { const req = route.request(), url = new URL(req.url()), 
     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosSocialHabitBridge?.read && document.querySelector('#lo32HabitHub'));
     if (theme === 'light') await page.locator('#todayAPlus .ap-header button').first().click();
     await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
-    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo33-evidence-panel summary').click();
+    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo32-habit-details > summary').first().click(); await hub.locator('.lo33-evidence-panel summary').click();
     // Navigation schedules a 100 ms habit refresh. Finish it with unchanged
     // evidence before exercising stale-data actions, and verify it did not
     // replace the user's open disclosure.

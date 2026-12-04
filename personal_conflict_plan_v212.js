@@ -3,7 +3,7 @@
  * are not displayed in the high-level report. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root)root.LifeOSConflictPlanV212=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const GROUPS=Object.freeze(['sessions','events','schedule','todos','workouts','meals','goals','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1']);
+const GROUPS=Object.freeze(['sessions','events','schedule','todos','workouts','meals','goals','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1']);
 const normalize=v=>Array.isArray(v)?v.map(normalize):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,normalize(v[k])])):v;
 const same=(a,b)=>JSON.stringify(normalize(a))===JSON.stringify(normalize(b));
 function mapOf(rows){
@@ -19,7 +19,7 @@ function inspect(local,server,revision=null,baseRevision=null){
  const groups=[],otherKeys=new Set([...Object.keys(local),...Object.keys(server)].filter(k=>!GROUPS.includes(k)));
  let localOnly=0,serverOnly=0,modified=0,invalid=0,missing=0,mutual=0;
  for(const name of GROUPS){
-  const l=name==='dailyReviewEventsV1'&&local[name]===undefined?[]:local[name],r=name==='dailyReviewEventsV1'&&server[name]===undefined?[]:server[name];
+  const l=['dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1'].includes(name)&&local[name]===undefined?[]:local[name],r=['dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1'].includes(name)&&server[name]===undefined?[]:server[name];
   if(!Array.isArray(l)||!Array.isArray(r)){missing++;groups.push({name,localOnly:0,serverOnly:0,modified:0,mutual:0,invalid:0,missing:true});continue}
   const x=mapOf(l),y=mapOf(r);let onlyLocal=0,onlyServer=0,conflicting=0,shared=0;
   for(const [id,item] of x.map){if(!y.map.has(id))onlyLocal++;else if(!same(item,y.map.get(id)))conflicting++;else shared++}

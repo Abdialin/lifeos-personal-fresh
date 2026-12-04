@@ -42,7 +42,16 @@ function summarizeHabits(habitData,b,now){
   if(!usable(item.id)||!usable(item.habitId)||checkIds.get(id)!==1||definitionIds.get(habitId)!==1||pairs.get(pair)!==1){unavailable=true;continue}
   checked.add(habitId);
  }
- return {habits:{total:definitions.filter(Boolean).length,checked:definitions.filter(item=>item&&checked.has(String(item.id))).length},habitValidationUnavailable:unavailable||!!root.lifeosTrackingCheckpointUnverified};
+ const eligible=definitions.filter(item=>{
+  if(!item||typeof item!=='object')return false;
+  let active=false;
+  for(const point of b.days.slice(0,7)){const day=key(point);if(day>today)break;let state;
+   try{state=root.LifeOSHabitLifecycleV1?.state?.(item,day)??(item.habitPauseEventsV1===undefined?{ok:true,paused:false}:{ok:false})}catch(_){state={ok:false}}
+   if(!state?.ok){unavailable=true;return true}if(!state.paused)active=true;
+  }
+  return active;
+ });
+ return {habits:{total:eligible.length,checked:eligible.filter(item=>checked.has(String(item.id))).length},habitValidationUnavailable:unavailable||!!root.lifeosTrackingCheckpointUnverified};
 }
 function build(workspace,now,analytics,habitData={}){
  const b=bounds(now),today=key(now),plans=(Array.isArray(workspace?.schedule)?workspace.schedule:[]).filter(validPlan),sessions=(Array.isArray(workspace?.sessions)?workspace.sessions:[]).filter(realSession),todos=(Array.isArray(workspace?.todos)?workspace.todos:[]).filter(t=>t&&typeof t==='object');
