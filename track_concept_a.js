@@ -572,6 +572,12 @@ function chooseTab(name){
  if(name==='live')renderLive();
  shell.scrollIntoView({block:'start',behavior:'auto'});
 }
+// Expose the existing manual entry without replacing an open sheet or draft.
+window.lifeosTrackOpenManualPast=function(){
+ if(window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)return false;
+ if(!dialog)build();if(!dialog||!dialog.hidden)return false;
+ sheet('past');return !dialog.hidden&&dialog.dataset.caContext==='track-past';
+};
 // Open the existing History filters without changing any activity records.
 window.lifeosTrackOpenCategoryHistory=function(category){
  if(!shell||typeof category!=='string'||!category.trim())return false;
