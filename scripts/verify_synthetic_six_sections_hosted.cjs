@@ -8,7 +8,7 @@ if(origin!==hosted&&!(url.protocol==='http:'&&url.hostname==='127.0.0.1'&&url.po
 if(!process.env.LIFEOS_SYNTHETIC_CREDENTIALS_FILE||!process.env.LIFEOS_SYNTHETIC_EVIDENCE_DIR)throw Error('Set synthetic credentials and a new evidence directory');
 const credentials=JSON.parse(fs.readFileSync(process.env.LIFEOS_SYNTHETIC_CREDENTIALS_FILE,'utf8')),output=process.env.LIFEOS_SYNTHETIC_EVIDENCE_DIR;
 fs.mkdirSync(output,{recursive:true});const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
-const views=[['dashboard','#todayAPlus'],['tracking','#loTrackConceptA'],['schedule','#v136Workspace'],['goals','#gv161-app'],['analytics','#v4Insights'],['life','#loLifeVisual']];
+const views=[['dashboard','#todayAPlus'],['tracking','#loTrackConceptA'],['schedule','#v136Workspace'],['goals','#gv161-app'],['analytics','#ilv1-app'],['life','#mlv1-app']];
 (async()=>{const browser=await chromium.launch({headless:true,proxy:origin===hosted&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined});try{
  for(const populated of [false,true])for(const theme of ['dark','light'])for(const size of [{width:393,height:780},{width:320,height:480}]){
   console.log('Checking:',populated?'populated':'empty',theme,size.width+'x'+size.height);
