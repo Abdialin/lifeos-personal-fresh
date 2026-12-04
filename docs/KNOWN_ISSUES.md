@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Habits heading stability — current CI failure
+
+The `d679747` [My Life Habits / Routines job](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801860/job/144989194385) failed `tests/my-life-habits-navigation.cjs`: after changing the reviewed date, the previously captured heading was no longer connected. The same job passed on `1cec8b7`, whose Habits code is the same, indicating a timing-sensitive failure; its exact cause is not yet proven. The focus-module refresh currently rebuilds its toolbar, which is a candidate mechanism under investigation. No personal records were accessed. Hold the next synthetic deployment until a correction and relevant verification are complete.
+
 ## Calendar day selection loses keyboard focus — WIP corrected locally
 
 On application `1cec8b7`, a synthetic browser probe selected a day from the Calendar week view. The day view opened, but rebuilding the calendar removed the focused control; the selected day did not retain keyboard focus. No saved records were changed. The historical diagnostic had required focus after day selection, so this is a current accessibility defect rather than merely an obsolete selector. A correction is being prepared separately in `/dev/shm/lifeos-mylife-areas-wip-20261204`, branch `codex/calendar-date-focus-wip-20261204`. Separate WIP [`76f5a02`](https://github.com/Abdialin/lifeos-personal-fresh/commit/76f5a02) transfers focus to the rebuilt day heading; both-theme keyboard / pointer / reduced-height and related Calendar / six-section tests passed locally. Its first expanded test failed because the Plan screen hides the global theme toggle; setup was corrected and the rerun passed. Exact-commit CI and hosted verification remain open. The current synthetic deployment is unaffected and still has the defect. [Live checkpoint](LIVE_PROGRESS.md).
