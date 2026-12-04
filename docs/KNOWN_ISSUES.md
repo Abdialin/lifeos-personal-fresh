@@ -2,7 +2,9 @@
 
 ## Today category legend can lag a saved correction
 
-A synthetic cross-section test on the currently deployed application assets changed a University activity explicitly to Fitness. The saved category, Today snapshot and tested downstream evidence updated, but the visible Timeline legend could still show University immediately afterward. The strengthened test failed on the autumn light case; an earlier dark capture showed the same stale legend. Periodic refresh may later correct it; the real-browser delay is not yet measured. No original record or duration was lost. Timeline Functional and Browser are Partial while a focused correction is prepared. [Live checkpoint](LIVE_PROGRESS.md).
+**2026-12-04 15:46 UTC:** Focus-safe correction `b1756a9` passes the new cross-section / running-timer / keyboard-focus tests and twelve related local regressions. Timeline Functional passes locally, but Browser remains Partial pending CI and hosted verification; synthetic `7eb5e7b` remains affected. The original failure and the first immediate-redraw focus failure are preserved. [Evidence](design/today/current/v1-cross-section-clock-20261204/README.md).
+
+A synthetic cross-section test on the currently deployed application assets changed a University activity explicitly to Fitness. The saved category, Today snapshot and tested downstream evidence updated, but the visible Timeline legend could still show University immediately afterward. The strengthened test failed on the autumn light case; an earlier dark capture showed the same stale legend. Periodic refresh may later correct it; the real-browser delay is not yet measured. No original record or duration was lost. At the time of discovery, Timeline Functional and Browser were Partial while a focused correction was prepared. [Live checkpoint](LIVE_PROGRESS.md).
 
 ## Slow hosted synthetic reloads through the managed browser connection
 
