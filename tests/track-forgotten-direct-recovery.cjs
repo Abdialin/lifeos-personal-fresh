@@ -13,6 +13,8 @@ async function setup(browser,theme,size,variant='normal'){
   const t=s=>Date.parse(s),start=t('2026-10-25T00:20:00.123+02:00'),pause=t('2026-10-25T00:50:00+02:00'),resume=t('2026-10-25T01:15:00+02:00'),other=t('2026-10-25T03:30:00+01:00');
   const timer={id:'forgotten',name:'Synthetic study',status:'running',startAt:start,createdAt:start,endAt:null,segments:[{start,end:pause},{start:resume,end:null}],precision:'measured'};
   if(kind==='malformed')timer.segments[0].end=resume+1;
+  if(kind==='inconsistent-end')timer.endAt=pause;
+  if(kind==='inconsistent-start')timer.startAt=start-60000;
   const concurrent={id:'other',name:'Concurrent activity',status:'running',startAt:other,createdAt:other,endAt:null,segments:[{start:other,end:null}],precision:'measured'};
   const sessions=kind==='duplicate'?[timer,{...timer},concurrent]:[timer,concurrent];
   localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[{id:'pause-demo',sessionId:'forgotten',type:'PAUSE',time:pause},{id:'resume-demo',sessionId:'forgotten',type:'RESUME',time:resume}],schedule:[],todos:[]}));localStorage.setItem('forgotten-direct-fixture','1');
@@ -59,7 +61,7 @@ async function setup(browser,theme,size,variant='normal'){
     assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
-  for(const variant of ['normal','malformed','duplicate','prewrite','postwrite','dispatch','first','second','stale-storage']){
+  for(const variant of ['normal','malformed','duplicate','inconsistent-end','inconsistent-start','prewrite','postwrite','dispatch','first','second','stale-storage']){
    const {context,page,errors}=await setup(browser,'dark',{width:393,height:780},variant);
    try{
     const workspace=()=>page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before=await workspace();
@@ -67,7 +69,7 @@ async function setup(browser,theme,size,variant='normal'){
     if(variant==='normal'){
      for(const [value,choice,current] of [['2026-03-29T02:30','',true],['2026-10-25T02:30','',true],['2026-10-25T02:30','123',true],['2026-10-25T01:00','',true],['2026-10-25T05:00','',true],['2026-10-25T03:00','',false]])assert.equal((await attempt(value,choice,current)).ok,false);
      assert.deepEqual(await workspace(),before,'Invalid and stale drafts change nothing');
-    }else if(variant==='malformed'||variant==='duplicate'){
+    }else if(['malformed','duplicate','inconsistent-end','inconsistent-start'].includes(variant)){
      assert.equal((await attempt('2026-10-25T03:00','')).ok,false);assert.deepEqual(await workspace(),before);
     }else if(variant==='stale-storage'){
      const result=await page.evaluate(()=>{const row=window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id==='forgotten');return window.lifeosFinishTimerEarlier('forgotten',JSON.stringify(row),'2026-10-25T03:00','',()=>{const copy=JSON.parse(localStorage.getItem('lifeos-live-v1'));copy.sessions.find(s=>s.id==='other').notes='External synthetic change';localStorage.setItem('lifeos-live-v1',JSON.stringify(copy));return true})});

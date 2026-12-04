@@ -1847,7 +1847,7 @@ window.lifeosFinishTimerEarlier=function(id,expected,value,choice,isCurrent){
   const rows=data.sessions.filter(item=>item&&String(item.id)===String(id)),session=rows[0];
   if(rows.length!==1||session.status!=='running'||JSON.stringify(session)!==expected)return fail('This activity changed. Reopen it before finishing.');
   const segments=session.segments,recordedAt=now();
-  if(!Array.isArray(segments)||!segments.length||!Number.isSafeInteger(recordedAt))return fail('The saved activity timeline needs review. No activity changed.');
+  if(!Array.isArray(segments)||!segments.length||!Number.isSafeInteger(recordedAt)||!Number.isSafeInteger(session.startAt)||session.startAt!==segments[0]?.start||session.endAt!=null)return fail('The saved activity timeline needs review. No activity changed.');
   let previousEnd=null;
   for(let i=0;i<segments.length;i++){
    const segment=segments[i],last=i===segments.length-1;
