@@ -909,3 +909,45 @@ jobs:
       - run: node tests/insights-review-distraction-actions.cjs
       - run: node tests/insights-review-volume.cjs
       - run: node tests/insights-review-example-ui.cjs
+  nutrition:
+    name: Nutrition ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [evidence, entry, library]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify Nutrition and cross-section behavior
+        shell: bash
+        run: |
+          set -e
+          case "${{ matrix.group }}" in
+            evidence)
+              node --test tests/my-life-nutrition-evidence-model.cjs tests/my-life-nutrition-trends-model.cjs tests/my-life-meal-items-model.cjs
+              node tests/my-life-nutrition-overview.cjs
+              node tests/my-life-nutrition-targets-screen.cjs
+              node tests/my-life-nutrition-trends-screen.cjs
+              node tests/my-life-nutrition-legacy-trends.cjs
+              node tests/nutrition-legacy-daily-evidence.cjs
+              node tests/nutrition-insights-evidence.cjs
+              node tests/nutrition-reminder-evidence.cjs
+              ;;
+            entry)
+              node tests/my-life-water-screen.cjs
+              node tests/my-life-meal-log-screen.cjs
+              node tests/my-life-meal-edit-safety.cjs
+              node tests/my-life-meal-items-screen.cjs
+              node tests/my-life-meal-photo-identity.cjs
+              ;;
+            library)
+              node tests/my-life-meal-library-screen.cjs
+              node tests/my-life-meal-library-safety.cjs
+              node tests/my-life-meal-library-photo.cjs
+              ;;
+          esac

@@ -27,11 +27,10 @@ const serve = route => {
   }
   async function nutrition(page) {
     await page.locator('#lifeosNavigation [data-view="life"]').click();
-    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();
+    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();await page.locator('#mlv1-nutrition [data-ml-targets-open]').first().click();await page.locator('#mlv1-targets [data-ml-nutrition-target="lo25GoalDetails"]').click();
     await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition');
     await page.locator('#lifeosNutritionDashboard').waitFor({ state: 'visible' });
-    const details = page.locator('#lo25GoalDetails');
-    if (!(await details.evaluate(node => node.open))) await details.locator('summary').click();
+    await page.waitForFunction(() => { const details = document.getElementById('lo25GoalDetails'); return details?.open && details.classList.contains('lo194-highlight'); });
   }
   async function capture(page, theme) {
     if (!process.env.NUTRITION_TARGET_CAPTURE) return;
@@ -56,7 +55,7 @@ const serve = route => {
           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
           const ratio = (foreground, background) => { const a = lum(foreground), b = lum(background); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
           const bg = getComputedStyle(panel).backgroundColor;
-          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
+          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > span, .lo25-goal > div:first-child strong, .lo25-goal > div:first-child span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
           const input = panel.querySelector('#lo25GoalsForm input');
           return { labels: labels.map(label => ratio(getComputedStyle(label).color, bg)), input: ratio(getComputedStyle(input).color, getComputedStyle(input).backgroundColor) };
         });
@@ -72,7 +71,7 @@ const serve = route => {
         await page.locator('#lo25GoalsForm button[type="submit"]').click();
         const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings);
         assert.equal(saved.calories, 1900); assert.equal(saved.waterMl, 1750);
-        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(saved[field], null, field + ' remains unset');
+        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(saved[field] ?? null, null, field + ' remains unset');
         assert.equal(saved.exampleComparisonPreset, undefined);
         const populatedContrast = await page.locator('.lo25-day-panel').evaluate(panel => {
           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
@@ -113,6 +112,41 @@ const serve = route => {
         await page.reload(); await page.waitForFunction(() => window.lifeosNutritionV25);
         assert.deepEqual(await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings), settings, 'Existing user or example settings remain unchanged');
         assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const settings = { calories: 'unsupported legacy target', protein: 100, waterMl: 2100, exampleComparisonPreset: 'synthetic-example', customPreference: 'retain' };
+      const { context, page, errors } = await setup(settings, true);
+      try {
+        await nutrition(page);
+        assert.equal(await page.locator('#lo25GoalsForm [name="calories"]').inputValue(), '');
+        await page.locator('#lo25GoalsForm [name="waterMl"]').fill('1750');
+        await page.locator('#lo25GoalsForm button[type="submit"]').click();
+        const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings);
+        assert.equal(saved.calories, 'unsupported legacy target', 'An undisplayable, untouched target must survive');
+        assert.equal(saved.waterMl, 1750); assert.equal(saved.userEditedTargetsV1.waterMl, true);
+        assert.equal(saved.protein, 100); assert.equal(saved.userEditedTargetsV1.protein, undefined);
+        assert.equal(saved.customPreference, 'retain');
+        assert.match(await page.locator('.lo25-water-summary').innerText(), /Your goal: 1750 ml/);
+        const targetState = await page.evaluate(() => window.LifeOSNutritionEvidenceV1.targetModel(window.lifeosNutritionV25.get().nutritionSettings));
+        assert.equal(targetState.fields.waterMl.kind, 'recorded'); assert.equal(targetState.fields.protein.kind, 'example'); assert.equal(targetState.fields.calories.kind, 'review');
+        await page.reload(); await page.waitForFunction(() => window.lifeosNutritionV25); assert.deepEqual(await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings), saved);
+        assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const settings = { calories: 2100, protein: 100, exampleComparisonPreset: 'synthetic-example' };
+      const { context, page, errors } = await setup(settings, true);
+      try {
+        await nutrition(page); await page.locator('#lo25GoalsForm [name="calories"]').fill('2000'); await page.locator('#lo25GoalsForm button[type="submit"]').click();
+        const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings); assert.equal(saved.userEditedTargetsV1.calories, true);
+        await page.locator('#lo28TrendDetails > summary').click(); await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
+        assert.match(await page.locator('#lo28TrendDetails .lo30-evidence').innerText(), /your chosen 2000 kcal target/i, 'Nutrition trends use the explicitly corrected target');
+        await page.locator('#lifeosNavigation [data-view="analytics"]').click(); await page.locator('#ilv1-app [data-ilv-tab="review"]').click(); await page.locator('#ilv1-app [data-ir-legacy]').click(); await page.locator('#lo184-detail-toggle').click();
+        const panel = page.locator('#analyticsPanel'); if (await panel.locator('.lo-advanced-toggle').count() && await panel.locator('.lo-advanced-toggle').getAttribute('aria-expanded') === 'false') await panel.locator('.lo-advanced-toggle').click();
+        const reports = page.locator('#lo257-other-reports'); if (!(await reports.evaluate(node => node.open))) await reports.locator(':scope > summary').click();
+        await page.locator('#lo31Lifestyle').waitFor({ state: 'visible' }); assert.match(await page.locator('#lo31Lifestyle').innerText(), /your 2000 kcal target/i, 'Insights uses the same explicit target provenance');
+        assert.deepEqual(await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings), saved); assert.deepEqual(errors, []);
       } finally { await context.close(); }
     }
     console.log('PASS: nutrition targets remain unset until explicitly saved; existing settings survive');
