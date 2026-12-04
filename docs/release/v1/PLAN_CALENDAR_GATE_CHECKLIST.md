@@ -1,3 +1,5 @@
+**4 December, 10:34 UTC:** A later synthetic current-interface probe found selected-day focus loss despite prior CI / hosting. Separate WIP [`76f5a02`](https://github.com/Abdialin/lifeos-personal-fresh/commit/76f5a02) corrects it; focused both-theme / reduced-height, sticky, Today, DST, edit and six-section regressions passed locally. The first expanded test used a hidden theme control, then passed after correcting setup. Functional passes locally; Browser remains Partial until integration, CI and hosted verification. The current synthetic deployment still has the defect. [Detailed evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/calendar-date-focus-wip-20261204/docs/release/v1/CALENDAR_SELECTED_DATE_FOCUS_20261204.md).
+
 # Plan Calendar: development-gate checklist
 
 Started 2 December 2026 while the corrected Plan Overview CI runs. This is the next approved subsection; return immediately to the Overview workflow result or any failure. Preserve Today, Track, the approved Plan Overview, all saved records, Android identity and the existing Preview.

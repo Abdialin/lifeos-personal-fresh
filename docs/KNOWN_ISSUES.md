@@ -1,8 +1,8 @@
 # Known issues and evidence gaps
 
-## Calendar day selection loses keyboard focus — reproduced
+## Calendar day selection loses keyboard focus — WIP corrected locally
 
-On application `1cec8b7`, a synthetic browser probe selected a day from the Calendar week view. The day view opened, but rebuilding the calendar removed the focused control; the selected day did not retain keyboard focus. No saved records were changed. The historical diagnostic had required focus after day selection, so this is a current accessibility defect rather than merely an obsolete selector. A correction is being prepared separately in `/dev/shm/lifeos-mylife-areas-wip-20261204`, branch `codex/calendar-date-focus-wip-20261204`. The current synthetic deployment is unaffected and still has the defect. [Live checkpoint](LIVE_PROGRESS.md).
+On application `1cec8b7`, a synthetic browser probe selected a day from the Calendar week view. The day view opened, but rebuilding the calendar removed the focused control; the selected day did not retain keyboard focus. No saved records were changed. The historical diagnostic had required focus after day selection, so this is a current accessibility defect rather than merely an obsolete selector. A correction is being prepared separately in `/dev/shm/lifeos-mylife-areas-wip-20261204`, branch `codex/calendar-date-focus-wip-20261204`. Separate WIP [`76f5a02`](https://github.com/Abdialin/lifeos-personal-fresh/commit/76f5a02) transfers focus to the rebuilt day heading; both-theme keyboard / pointer / reduced-height and related Calendar / six-section tests passed locally. Its first expanded test failed because the Plan screen hides the global theme toggle; setup was corrected and the rerun passed. Exact-commit CI and hosted verification remain open. The current synthetic deployment is unaffected and still has the defect. [Live checkpoint](LIVE_PROGRESS.md).
 
 ## Account profile and password management are not established
 
