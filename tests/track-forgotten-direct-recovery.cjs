@@ -47,6 +47,12 @@ async function setup(browser,theme,size,variant='normal'){
     assert.deepEqual(row.segments[0],before.sessions[0].segments[0]);assert.equal(row.segments[1].start,before.sessions[0].segments[1].start);assert.equal(row.segments[1].end,row.endAt);
     assert.deepEqual(after.sessions.find(s=>s.id==='other'),before.sessions.find(s=>s.id==='other'));assert.deepEqual(after.events.slice(0,before.events.length),before.events);
     const audit=after.events.find(e=>e.type==='RECOVER_FORGOTTEN_TIMER');assert.deepEqual(audit.before.segments,before.sessions[0].segments);assert.equal(audit.chosenEndAt,row.endAt);
+    if(theme==='dark'&&size.width===393){
+     await dialog.locator('[data-ca-recovery-cancel]').click();await page.locator('#lifeosNavigation [data-view="dashboard"]').click();
+     const snapshot=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot()),other=after.sessions.find(s=>s.id==='other'),expected=row.segments.reduce((n,s)=>n+s.end-s.start,0)+(Date.parse('2026-10-25T04:00:00+01:00')-other.segments[0].start);
+     assert.equal(snapshot.metrics.total,expected,'Today uses the corrected raw durations');assert.equal(snapshot.metrics.unique,expected);assert.equal(snapshot.metrics.overlap,0);assert.equal(snapshot.metrics.unique+snapshot.metrics.unlogged,snapshot.metrics.elapsed);assert.equal(snapshot.metrics.elapsed+snapshot.metrics.remaining,snapshot.metrics.dayLength);
+     await page.locator('#lifeosNavigation [data-view="tracking"]').click();await page.locator('[data-ca-tab="history"]').click();await page.locator('button[data-ca-period="all"]').click();await page.locator('#caHistorySearch').fill('Synthetic study');await page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="forgotten"]').first().waitFor({state:'attached'});
+    }
     await page.reload();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready'));assert.deepEqual((await workspace()).sessions,after.sessions);assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
