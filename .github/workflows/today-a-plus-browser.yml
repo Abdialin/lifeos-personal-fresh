@@ -1018,3 +1018,7 @@ jobs:
       - run: node tests/my-life-areas-storage.cjs
       - run: node tests/my-life-areas-recovery.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-areas-server.cjs
+      - run: node tests/my-life-areas-ui.cjs
+      - run: node tests/my-life-areas-safety.cjs
+      - run: node tests/my-life-areas-volume.cjs
+      - run: node tests/my-life-areas-reference.cjs
