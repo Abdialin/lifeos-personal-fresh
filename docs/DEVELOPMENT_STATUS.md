@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 17:39 UTC, eight related local routine regression files and the strengthened routine test on synthetic WIP `34a03f7` passed. The candidate differs from rehearsed `e83414c` only by the test correction and remains undeployed while fresh CI runs. **68/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:36 UTC, the earlier routine approval CI failure reproduced: the test injected verifier failure before a new preflight, rejecting the save earlier than its old expected post-write path. Test-only `e473bca` separately verifies both preflight refusal and post-write uncertainty; the full test passes locally and related tests / fresh CI run. No application source changed. Agenda Functional passes locally, Browser remains Partial; **68/75 development gates** pass on assessed revisions. Synthetic candidate remains held. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:33 UTC, the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381983015) for `86449dc` failed the routine inline approval test at line 101. Cause is being investigated; a new preflight may alter the injected verifier-failure timing. Today Agenda Functional and Browser are Partial, leaving **67/75 development gates** on assessed revisions. Focused Review continues; synthetic candidate `e83414c` is held. [Failure and exact next action](LIVE_PROGRESS.md).
