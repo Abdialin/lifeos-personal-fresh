@@ -1,6 +1,12 @@
 # Preview storage and recovery runbook
 
-This is a proposal and a record of local rehearsals, not an authorization to provision, migrate, restore, connect or deploy. Protect the original Beta, production, staging, device storage and existing backups. Never place credentials, database URLs, exports or real activity data in the repository, screenshots, test fixtures or logs.
+This runbook records the storage investigation and local rehearsals. On 4 December 2026 the user explicitly authorized a separate Neon Free project for synthetic testing only, with no card, paid resources or personal-data migration. This does not authorize changes to existing Preview, production or staging, network settings, or personal migration. Protect the original Beta, production, staging, device storage and existing backups. Never place credentials, database URLs, exports or real activity data in the repository, screenshots, test fixtures or logs.
+
+## Scoped authorization and access, 4 December 2026 23:40 UTC
+
+A separate free Neon project for synthetic records is authorized. The Neon integration is not connected and no Neon account or project has been accessed or created. Confirm free / no-card eligibility and provider identity before provisioning or connecting. Provider compatibility, persistence, synchronization, concurrent writes, backup / independent restore, account isolation and authentication remain unverified. Keep the existing Render synthetic service as a fallback; connectivity alone does not satisfy secure account-management acceptance.
+
+The existing staging database remains available with unknown contents and an expiry of 8 December at 06:15:44 UTC. A read-only connection attempt was refused before SQL because its external allowlist is empty; neither network settings nor data were changed. Obtain authorized private access or a separately approved narrowly scoped method before expiry. Do not place credentials in chat or logs.
 
 ## Observed state, 27 November 2026
 
