@@ -755,7 +755,7 @@ window.lifeosNutritionV25={
    const allowed=['calories','protein','carbs','fat','meals','waterMl','fiber','sugar','sodium'],keys=Object.keys(changes);if(keys.some(key=>!allowed.includes(key)))throw Error('Nutrition targets need review. Your draft was kept.');
    for(const key of keys){const value=changes[key];if(value!==null&&(!Number.isFinite(value)||value<0||value>10000||key==='meals'&&!Number.isInteger(value)))throw Error('Enter valid non-negative targets. Your draft was kept.')}
    if(!keys.length){window.lifeosNutritionLastError='';return true}const next={...current,...changes};
-   if(current.exampleComparisonPreset){const map=current.userEditedTargetsV1;if(map!==undefined&&(!map||typeof map!=='object'||Array.isArray(map)))throw Error('Target provenance needs review. Your draft was kept.');const provenance={...(map||{})};for(const key of keys){if(Object.prototype.hasOwnProperty.call(provenance,key)&&typeof provenance[key]!=='boolean')throw Error('Target provenance needs review. Your draft was kept.');provenance[key]=true}next.userEditedTargetsV1=provenance}
+   const map=current.userEditedTargetsV1;if(map!==undefined&&(!map||typeof map!=='object'||Array.isArray(map)))throw Error('Target provenance needs review. Your draft was kept.');const provenance={...(map||{})};for(const key of keys){if(Object.prototype.hasOwnProperty.call(provenance,key)&&typeof provenance[key]!=='boolean')throw Error('Target provenance needs review. Your draft was kept.');provenance[key]=true}next.userEditedTargetsV1=provenance;
    return nutritionCommit('nutritionSettings',next,baseline);
   }catch(error){return nutritionFailure(error)}
  },

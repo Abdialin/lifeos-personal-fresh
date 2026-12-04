@@ -24,3 +24,5 @@ test('valid water evidence remains available when unrelated meals or goals need 
 test('explicit target corrections take precedence without relabeling other examples',()=>{
  const settings={calories:2100,protein:100,waterMl:2000,exampleComparisonPreset:'demo',userEditedTargetsV1:{calories:true,protein:false,waterMl:'unknown'}},model=require('../personal_nutrition_evidence_v1.js').targetModel(settings);assert.equal(model.fields.calories.kind,'recorded');assert.equal(model.fields.protein.kind,'example');assert.equal(model.fields.waterMl.kind,'review');assert.equal(model.fields.carbs.kind,'none');assert.equal(require('../personal_nutrition_evidence_v1.js').targetModel([]).available,false);
 });
+
+test('unsupported target ranges remain reviewable without invalid proportions',()=>{const api=require('../personal_nutrition_evidence_v1.js'),model=api.targetModel({calories:10001,protein:1e308,meals:1.5});assert.equal(model.fields.calories.kind,'review');assert.equal(model.fields.protein.kind,'review');assert.equal(model.fields.meals.kind,'review')});

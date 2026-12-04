@@ -19,7 +19,7 @@ function metric(rows,key,positive=false){
  return known?{kind:known===rows.length?'recorded':'partial',value:total,known,count:rows.length}:{kind:'unknown',known:0,count:rows.length};
 }
 function target(settings,key){
- const value=number(settings[key]);if(Number.isNaN(value))return {kind:'review'};if(value===null||value===0)return {kind:'none'};
+ const value=number(settings[key]);if(Number.isNaN(value)||value!==null&&(value>10000||key==='meals'&&!Number.isInteger(value)))return {kind:'review'};if(value===null||value===0)return {kind:'none'};
  if(settings.exampleComparisonPreset){const map=settings.userEditedTargetsV1;if(map!==undefined&&(!map||typeof map!=='object'||Array.isArray(map)))return {kind:'review'};const flag=map?.[key];if(flag!==undefined&&typeof flag!=='boolean')return {kind:'review'};return {kind:flag===true?'recorded':'example',value}}
  return {kind:'recorded',value};
 }
