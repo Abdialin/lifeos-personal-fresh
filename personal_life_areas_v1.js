@@ -71,5 +71,22 @@ function evidence(area,workspace,{start,end,now=Date.now(),insights=root.LifeOSI
   return {available:true,associated:true,uniqueMs,recordedMs,overlapMs:recordedMs-uniqueMs,recordCount:records.length,targetMs,records,excludedExamples:report.excludedExamples};
  }catch(_){return unavailable}
 }
-return Object.freeze({icons,colors,inspect,propose,evidence});
+// Seven actual local calendar days, never inferred behaviour or target history.
+function history(area,workspace,{now=Date.now(),days=7,insights=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification}={}){
+ const unavailable={available:false,associated:false,days:[]};
+ if(!Number.isFinite(now)||!Number.isInteger(days)||days<1||days>30||typeof insights?.localDay!=='function')return unavailable;
+ try{
+  const first=insights.localDay(now,1-days),today=insights.localDay(now),end=Math.max(now,today+1),result=evidence(area,workspace,{start:first,end,now,insights,engine,classify});
+  if(!result.available)return unavailable;if(!result.associated)return {available:true,associated:false,days:[],excludedExamples:result.excludedExamples};
+  const output=[];
+  for(let i=0;i<days;i++){
+   const start=insights.localDay(now,i+1-days),finish=insights.localDay(start,1),limit=Math.min(finish,now),intervals=[];let recordCount=0;
+   for(const row of result.records){let found=false;for(const part of row.intervals){const a=Math.max(start,part.start),b=Math.min(limit,part.end);if(b>a){intervals.push({start:a,end:b});found=true}}if(found)recordCount++}
+   const uniqueMs=recordCount?engine.unionDuration(intervals):null;if(uniqueMs!==null&&(!Number.isFinite(uniqueMs)||uniqueMs<0))return unavailable;
+   output.push({start,end:finish,uniqueMs,recordCount});
+  }
+  return {available:true,associated:true,days:output,excludedExamples:result.excludedExamples};
+ }catch(_){return unavailable}
+}
+return Object.freeze({icons,colors,inspect,propose,evidence,history});
 });

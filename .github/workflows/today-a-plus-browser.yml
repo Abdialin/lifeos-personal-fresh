@@ -1015,6 +1015,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: TZ=Europe/Stockholm node tests/my-life-areas-model.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-areas-history.cjs
       - run: node tests/my-life-areas-storage.cjs
       - run: node tests/my-life-areas-recovery.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-areas-server.cjs
