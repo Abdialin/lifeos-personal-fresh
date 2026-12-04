@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 10:54 UTC.
+- **Updated:** 2026-12-04 11:00 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest integrated candidate [`d679747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d679747f20066360ff49690de7d46f2bcd99b935); its workflows are running. The earlier My Life candidate `1cec8b7` also has two workflows running. Previous application `87718f6` passed all five exact-commit workflows. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
 - **Current subsection:** My Life Life Areas, Friends and Settings, in integrated WIP `a7aad78`; Habits / Routines has completed its three development gates.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **11:00 UTC stronger toolbar check:** WIP `458432d` is preserved, with a further uncommitted refinement in `/dev/shm/lifeos-mylife-areas-wip-20261204`: a stronger synthetic test showed that optional destinations appearing / disappearing could still replace the heading. The toolbar now updates actions in place and keeps the heading connected; that test and eight further runs of the original both-theme navigation test passed. Wider Habits / Fitness / Nutrition / navigation checks are running. The synthetic port in `/dev/shm/lifeos-synthetic-habits-wip-20261204` is staged from the earlier WIP and must be updated before final rehearsal; nothing is deployed. **70/75 development gates** remain passed until this batch is assessed.
 
 - **10:54 UTC Habits correction:** separate WIP [`458432d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/458432d) prevents an unchanged focus-module refresh from replacing the toolbar and keeps it connected during Habits evidence updates. A deterministic synthetic test reproduced both hazards before the fix; after correction it passed dynamic optional actions, draft preservation and both themes. The previously failing navigation test passed eight consecutive local runs; Habits, Routines, Friends, Settings, six-section, static-asset and sync-token checks passed. Fitness / Nutrition / Hub cross-checks are running because the shared toolbar serves those views. The exact cause of the original intermittent CI failure remains unproven. Both synthetic deployments remain held; no new gate is claimed yet.
 
@@ -187,4 +189,4 @@ The following entries are historical snapshots; their earlier in-progress statem
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** collect the Fitness / Nutrition / Hub cross-checks for Habits WIP `458432d`, assess its Functional gate, integrate the correction and bundled sync-token test, and start fresh exact-commit CI. Prepare an isolated synthetic port and loopback rehearsal in parallel. Hold deployment until corrected CI and synthetic safeguards pass; monitor earlier workflow results without treating them as verification of the correction. Preserve the original Preview and personal records. If interrupted, mark this checkpoint paused.
+**Exact next action:** collect the running cross-section checks for the uncommitted Habits toolbar refinement, review and commit it on the WIP branch, update the staged synthetic port to the final source and rerun isolation / authenticated loopback checks. Integrate the corrected batch and sync-token regression, then run fresh exact-commit CI. Hold synthetic deployment pending correction verification. Preserve both worktrees, original Preview and personal records; if interrupted, mark this checkpoint paused.
