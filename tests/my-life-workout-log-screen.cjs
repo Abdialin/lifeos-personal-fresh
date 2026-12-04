@@ -2,7 +2,7 @@
 // Real canonical workout form with intercepted synthetic assets and device data only.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com',atomic='lifeos-v4-stage21-atomic';
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/personal_my_life_hub_v1\.js\?v=v1-habits-routines-1/);assert.match(html,/personal_my_life_hub_v1\.css\?v=v1-habits-routines-1/);
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(html,/personal_my_life_hub_v1\.js\?v=wip-settings-account-1/);assert.match(html,/personal_my_life_hub_v1\.css\?v=wip-settings-account-2/);
 const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&req.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'synthetic fixture'})};
 (async()=>{const browser=await chromium.launch({headless:true});try{for(const theme of ['dark','light'])for(const mode of ['normal','stale','linked','linked-conflict']){
  const context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];page.setDefaultTimeout(10000);

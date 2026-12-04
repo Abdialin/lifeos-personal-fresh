@@ -1,0 +1,53 @@
+/* Compact Life Areas; colour is an explicitly selected user preference. */
+#mlv1-areas{padding-bottom:16px;color:#e9f8fb}
+#mlv1-areas .mla-head{margin:0 0 12px}
+#mlv1-areas .mla-head>button{min-height:44px;padding:8px 12px;margin-bottom:8px;border:1px solid #315a69;border-radius:10px;background:#10283b;color:#d8f6f1;font-weight:650}
+#mlv1-areas .mla-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 12px;border:1px solid #315a69;border-radius:12px;background:#0d2334}
+#mlv1-areas .mla-tabs button{min-width:0;min-height:44px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d7edf0;font-weight:700}
+#mlv1-areas .mla-tabs button[aria-pressed=true]{background:#65e8bb;color:#073c31}
+#mlv1-areas .mla-row,#mlv1-areas .mla-card,#mlv1-areas .mla-editor,#mlv1-areas .mla-confirm,#mlv1-areas .mla-archived,#mlv1-areas .mla-recorded{margin:0 0 8px;border:1px solid #315a69;border-radius:11px;background:#10283b}
+#mlv1-areas .mla-row-main{display:grid;grid-template-columns:38px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:54px;padding:7px 9px;text-align:left;border:0;border-radius:10px;background:transparent;color:#e9f8fb}
+#mlv1-areas .mla-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;color:var(--mla-accent);background:#174841}
+#mlv1-areas .mla-icon svg{width:23px;height:23px}
+#mlv1-areas .mla-row-main strong,#mlv1-areas .mla-record strong{display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#mlv1-areas .mla-row-main small,#mlv1-areas .mla-record small{display:block;color:#bfd3dc;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#mlv1-areas .mla-row-main b,#mlv1-areas .mla-record b{font-size:20px}
+#mlv1-areas .mla-meter{display:block;height:6px;margin-top:6px;overflow:hidden;border-radius:8px;background:#385568}
+#mlv1-areas .mla-meter i{display:block;height:100%;border-radius:8px;background:var(--mla-accent,#65e8bb)}
+#mlv1-areas .mla-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 9px 9px}
+#mlv1-areas :is(.mla-actions button,.mla-secondary,.mla-card button,.mla-archived-row button,.mla-editor-actions button){min-height:44px;padding:8px 14px;border:1px solid #3b6b77;border-radius:9px;background:#0c2233;color:#d9f7ee;font-weight:700}
+#mlv1-areas .mla-primary{display:block;width:100%;min-height:48px;padding:10px 14px;margin:10px 0;border:1px solid #65e8bb;border-radius:11px;background:#65e8bb;color:#073c31;font-weight:750}
+#mlv1-areas .mla-secondary{width:100%;margin-bottom:8px}
+#mlv1-areas .mla-card,#mlv1-areas .mla-confirm{padding:12px}
+#mlv1-areas :is(.mla-card,.mla-confirm) h3{margin:0 0 8px;font-size:15px}
+#mlv1-areas :is(.mla-card,.mla-confirm) p,#mlv1-areas .mla-note,#mlv1-areas .mla-empty{font-size:12px;line-height:1.45;color:#bfd3dc}
+#mlv1-areas .mla-empty{padding:14px;border:1px dashed #3b6b77;border-radius:10px}
+#mlv1-areas .mla-card .mla-record{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:5px 0}
+#mlv1-areas :is(.mla-archived,.mla-recorded)>summary,#mlv1-areas .mla-category-pick>summary{min-height:44px;padding:12px;font-size:13px;font-weight:700;cursor:pointer}
+#mlv1-areas .mla-recorded button,#mlv1-areas .mla-archived-row{display:flex;width:100%;min-height:44px;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:0;border-top:1px solid #315a69;background:transparent;color:inherit;text-align:left}
+#mlv1-areas .mla-recorded small{color:#bfd3dc;font-size:12px}
+#mlv1-areas .mla-editor{display:grid;gap:12px;padding:12px}
+#mlv1-areas .mla-editor>label{display:grid;gap:5px;font-size:13px;font-weight:700}
+#mlv1-areas .mla-editor :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;min-height:44px;padding:9px;border:1px solid #3b6b77;border-radius:9px;background:#0b1e2e;color:#e9f8fb;font-size:16px}
+#mlv1-areas .mla-editor fieldset{min-width:0;margin:0;padding:0;border:0}#mlv1-areas .mla-editor legend{margin-bottom:5px;font-size:13px;font-weight:700}
+#mlv1-areas .mla-swatches{display:flex;flex-wrap:wrap;gap:7px}#mlv1-areas .mla-swatch{width:44px;height:44px;border:4px solid #10283b;border-radius:50%;background:var(--mla-accent);outline:1px solid #537d80}
+#mlv1-areas .mla-swatch[aria-pressed=true]{outline:3px solid #e9f8fb}
+#mlv1-areas .mla-category-pick{border:1px solid #315a69;border-radius:9px}#mlv1-areas .mla-category-pick p{margin:0 12px 8px;color:#bfd3dc;font-size:12px}
+#mlv1-areas .mla-category-pick>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0 10px 10px}#mlv1-areas .mla-category-pick label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;overflow-wrap:anywhere}
+#mlv1-areas .mla-editor-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}#mlv1-areas .mla-editor-actions .mla-primary{margin:0}
+html[data-lifeos-theme=light] #mlv1-areas{color:#14394a}
+html[data-lifeos-theme=light] #mlv1-areas :is(.mla-row,.mla-card,.mla-editor,.mla-confirm,.mla-archived,.mla-recorded,.mla-head>button){background:#f6faf9;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme=light] #mlv1-areas .mla-tabs{background:#e8f3f0;border-color:#a7c8c0}html[data-lifeos-theme=light] #mlv1-areas .mla-tabs button{color:#153448}html[data-lifeos-theme=light] #mlv1-areas .mla-tabs button[aria-pressed=true]{background:#08765f;color:white}
+html[data-lifeos-theme=light] #mlv1-areas :is(.mla-row-main,.mla-recorded button){color:#153448}html[data-lifeos-theme=light] #mlv1-areas :is(.mla-row-main small,.mla-record small,.mla-note,.mla-empty,.mla-card p,.mla-confirm p,.mla-recorded small,.mla-category-pick p){color:#365b69}
+html[data-lifeos-theme=light] #mlv1-areas .mla-icon{background:#d9f2e8;color:#08765f}html[data-lifeos-theme=light] #mlv1-areas :is(.mla-actions button,.mla-secondary,.mla-card button,.mla-archived-row button,.mla-editor-actions button:not(.mla-primary)){background:#edf7f3;border-color:#a7c8c0;color:#075642}
+html[data-lifeos-theme=light] #mlv1-areas .mla-editor :is(input:not([type=checkbox]),select,textarea){background:#fff;color:#153448;border-color:#a7c8c0}html[data-lifeos-theme=light] #mlv1-areas .mla-swatch{border-color:#f6faf9}html[data-lifeos-theme=light] #mlv1-areas .mla-swatch[aria-pressed=true]{outline-color:#075642}
+
+#mlv1-areas .mla-history h3{margin-bottom:12px}#mlv1-areas .mla-chart-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}#mlv1-areas .mla-chart-bars>div{display:grid;grid-template-rows:18px 76px 20px;gap:3px;min-width:0}#mlv1-areas .mla-chart-bars span,#mlv1-areas .mla-chart-bars small{font-size:10px;color:#bfd3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mlv1-areas .mla-chart-bars>div>div{display:flex;align-items:end;justify-content:center;border-bottom:1px solid #567481}#mlv1-areas .mla-chart-bars i{width:65%;max-width:26px;border-radius:4px 4px 0 0;background:var(--mla-accent)}#mlv1-areas .mla-history summary{min-height:44px;padding:12px 0 4px;font-size:12px;font-weight:700;cursor:pointer}#mlv1-areas .mla-history ul{padding-left:20px;color:#bfd3dc;font-size:12px;line-height:1.7}html[data-lifeos-theme=light] #mlv1-areas :is(.mla-chart-bars span,.mla-chart-bars small,.mla-history ul){color:#365b69}
+
+#mlv1-areas .mla-link-pick{border:1px solid #315a69;border-radius:9px}#mlv1-areas .mla-link-pick>summary{min-height:44px;padding:12px;font-size:13px;font-weight:700;cursor:pointer}#mlv1-areas .mla-link-pick p{margin:0 12px 8px;color:#bfd3dc;font-size:12px}#mlv1-areas .mla-link-pick strong{display:block;margin:8px 12px;font-size:13px}#mlv1-areas .mla-link-pick>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:0 10px 10px}#mlv1-areas .mla-link-pick label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;overflow-wrap:anywhere}#mlv1-areas .mla-card ul{padding-left:20px;font-size:13px;line-height:1.6}html[data-lifeos-theme=light] #mlv1-areas .mla-link-pick p{color:#365b69}
+
+#mlv1-areas .mla-link-pick>div button{min-height:44px;padding:8px;border:1px solid #3b6b77;border-radius:9px;background:#0c2233;color:#d9f7ee;font-size:12px;font-weight:700}html[data-lifeos-theme=light] #mlv1-areas .mla-link-pick>div button{background:#edf7f3;border-color:#a7c8c0;color:#075642}
+
+#mlv1-areas .mla-target-row{padding:8px 0 12px;border-bottom:1px solid #315a69}#mlv1-areas .mla-target-row:first-child{padding-top:0}#mlv1-areas .mla-target-row>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#mlv1-areas .mla-target-row h3{margin:0;font-size:14px}#mlv1-areas .mla-target-row strong{font-size:13px;text-align:right}#mlv1-areas .mla-target-row p{margin:5px 0;font-size:12px}html[data-lifeos-theme=light] #mlv1-areas .mla-target-row{border-color:#c3d9d3}
+
+#mlv1-areas .mla-revisions{margin-top:12px;border-top:1px solid #315a69}#mlv1-areas .mla-revisions>summary,#mlv1-areas .mla-revision-entry summary{min-height:44px;padding:12px 0;font-size:12px;font-weight:700;cursor:pointer}#mlv1-areas .mla-revisions ol{padding-left:20px}#mlv1-areas .mla-revision-entry p{margin:0 0 8px}html[data-lifeos-theme=light] #mlv1-areas .mla-revisions{border-color:#c3d9d3}

@@ -121,6 +121,7 @@ const serve = route => {
     await page.reload(); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready'));
     await page.locator('#lifeosNavigation [data-view="life"]').click();
     await page.locator('#mlv1-hub [data-ml-open="friends"]').click();
+    await page.locator('#lo197-challenges [data-lo197-tab="challenges"]').click();
     await page.locator('#lo197-challenges .lo197-card').getByText('Synthetic reading challenge').waitFor({ state: 'visible' });
     assert.deepEqual(errors, []);
     console.log('PASS: My Life subsection navigation, overview scope, themes, records and mobile viewports');
