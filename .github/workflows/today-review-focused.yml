@@ -121,6 +121,7 @@ jobs:
       - run: PLAN_HIGH_VOLUME_CAPTURE=1 node tests/plan-overview-high-volume.cjs
       - run: PLAN_CALENDAR_UNPLACED_CAPTURE=1 node tests/plan-calendar-unplaced.cjs
       - run: PLAN_CALENDAR_TODAY_CAPTURE=1 node tests/plan-calendar-today.cjs
+      - run: node tests/plan-calendar-selected-date-focus.cjs
       - run: PLAN_CALENDAR_EDIT_CAPTURE=1 node tests/plan-calendar-edit.cjs
       - run: node tests/plan-shared-reference-safety.cjs
       - run: PLAN_CALENDAR_DST_EDIT_CAPTURE=1 node tests/plan-calendar-dst-edit.cjs

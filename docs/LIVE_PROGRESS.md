@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 10:34 UTC.
+- **Updated:** 2026-12-04 10:38 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; integrated candidate [`1cec8b7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1cec8b7f1be68730d3eb10c5ced3abbe567a221a); its workflows are running. Previous application `87718f6` passed all five exact-commit workflows. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
 - **Current subsection:** My Life Life Areas, Friends and Settings, in integrated WIP `a7aad78`; Habits / Routines has completed its three development gates.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **10:38 UTC Calendar integration:** the `76f5a02` focus fix is being merged to the isolated verification branch while the earlier My Life workflows continue. Starting its required exact-commit CI in parallel reduces waiting; the earlier `1cec8b7` results still determine the first My Life synthetic deployment. Synthetic port [`d4f756a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d4f756a) passed the Calendar focus fixture, synthetic isolation and authenticated disposable-server both-theme / reduced-height checks with unchanged server state. It is not deployed; its own application CI and hosted checks remain required.
 
 - **10:34 UTC Calendar focus correction:** separate WIP [`76f5a02`](https://github.com/Abdialin/lifeos-personal-fresh/commit/76f5a02) transfers focus to the selected day heading after Calendar updates. Both-theme keyboard / pointer / reduced-height focus and reachability, sticky, Today jump, DST, edit, six-section and static-asset checks passed locally. The initial expanded test failed on a hidden light-theme setup control; its corrected setup passed. Calendar Functional passes locally, Browser remains Partial; **72/75 development gates** pass on assessed revisions. This WIP is not in `1cec8b7` or synthetic candidate `7b1ec43`. Full browser / Review CI for My Life remain running; return to their results and the authorized synthetic deployment before integrating this follow-up.
 
@@ -177,4 +179,4 @@ The following entries are historical snapshots; their earlier in-progress statem
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** collect `1cec8b7` full browser and Review workflow results. If all five pass, snapshot synthetic-only state, fast-forward the authorized synthetic branch to rehearsed `7b1ec43`, deploy and run hosted checks; disclose that it does not include Calendar WIP `76f5a02`. Then integrate the tested focus correction, run its exact-commit CI and update the synthetic service when verified. Account profile / password management remains open. Preserve the original Preview and personal records; if interrupted, mark this checkpoint paused.
+**Exact next action:** commit and push the Calendar integration, monitor both its exact-commit workflows and the earlier `1cec8b7` My Life workflows. Return to My Life first: after all five earlier workflows pass, snapshot synthetic-only state and deploy rehearsed `7b1ec43`, with the Calendar issue disclosed. After Calendar integration CI passes, deploy rehearsed `d4f756a` and run its hosted focus checks. Account profile / password management remains open; never touch the original Preview or personal records. If interrupted, mark this checkpoint paused.

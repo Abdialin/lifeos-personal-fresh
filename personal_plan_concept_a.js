@@ -438,7 +438,7 @@ function init(){
  host.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.paRange){state.range=b.dataset.paRange;calendar();return}
-  if(b.dataset.paDate){state.anchor=b.dataset.paDate;state.range='day';calendar();return}
+  if(b.dataset.paDate){state.anchor=b.dataset.paDate;state.range='day';calendar();host.querySelector('#paCalendar .pa-day-head')?.focus({preventScroll:true});return}
   if(b.dataset.paCalMove){const d=new Date(day(state.anchor)),n=+b.dataset.paCalMove;if(state.range==='month'){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setDate(d.getDate()+n*(state.range==='week'?7:state.range==='three'?3:1));state.anchor=key(d);calendar();return}
   if(b.hasAttribute('data-pa-today')){state.anchor=key(Date.now());calendar();if(state.range!=='month')root.requestAnimationFrame(jumpToCurrentTime);return}
   if(b.hasAttribute('data-pa-review-plan-times')){root.document.querySelector('#lifeosNavigation [data-view="dashboard"]')?.click();$('apTab2')?.click();root.requestAnimationFrame(()=>{const warning=root.document.querySelector('#apPage2 .ap-v1-unplaced-plan-warning,#apPage2 .ap-v1-routine-time-warning');if(warning){warning.open=true;const summary=warning.querySelector('summary');summary?.scrollIntoView({block:'center'});summary?.focus({preventScroll:true})}});return}

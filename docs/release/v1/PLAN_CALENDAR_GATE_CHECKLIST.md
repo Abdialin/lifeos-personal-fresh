@@ -1,3 +1,5 @@
+**4 December, 10:38 UTC:** Synthetic port `d4f756a` passed the isolated launcher and authenticated disposable-server Calendar focus / reachability scenario in both themes with unchanged server state. The focus fix is being integrated to start CI in parallel with the earlier My Life workflows; it is not deployed or hosted-verified.
+
 **4 December, 10:34 UTC:** A later synthetic current-interface probe found selected-day focus loss despite prior CI / hosting. Separate WIP [`76f5a02`](https://github.com/Abdialin/lifeos-personal-fresh/commit/76f5a02) corrects it; focused both-theme / reduced-height, sticky, Today, DST, edit and six-section regressions passed locally. The first expanded test used a hidden theme control, then passed after correcting setup. Functional passes locally; Browser remains Partial until integration, CI and hosted verification. The current synthetic deployment still has the defect. [Detailed evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/calendar-date-focus-wip-20261204/docs/release/v1/CALENDAR_SELECTED_DATE_FOCUS_20261204.md).
 
 # Plan Calendar: development-gate checklist
