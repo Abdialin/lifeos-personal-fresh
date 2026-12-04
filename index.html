@@ -3763,6 +3763,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
    '<label for="lifeosV150File">Choose recovery file</label><input id="lifeosV150File" type="file" accept=".json,application/json">'+
    '<div id="lifeosV150Preview" role="status" aria-live="polite">Select a recovery file to begin.</div>'+
    '<button type="button" id="lifeosV150Backup" class="btn outline">1. Export current browser backup</button>'+
+   '<details id="lifeosV150LegacyExport"><summary>Older workspace JSON</summary><p>In a browser, export the older workspace format if another tool needs it. The full recovery backup above includes additional recovery information. On Android use the full recovery backup. If recovery is blocked, a recovery bundle is exported instead.</p><button type="button" id="lifeosV150LegacyExportButton" class="btn outline">Export workspace JSON</button><div id="lifeosV150LegacyExportStatus" role="status"></div></details>'+
    '<label class="lifeos-v150-check"><input type="checkbox" id="lifeosV150ConfirmBackup"> I checked that the current browser backup was downloaded and stored safely.</label>'+
    '<button type="button" id="lifeosV150Commit" class="btn primary" disabled>2. Restore reviewed records on this device</button>'+
    '<p class="lifeos-v150-warning">Local-only restore. Cloud upload stays disabled until you explicitly review the server copy. Reload after successful restore.</p>';
@@ -3807,6 +3808,17 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
    }catch(e){output.textContent='Cannot prepare restoration: '+String(e.message||e)}
   });
   $('lifeosV150Backup').addEventListener('click',()=>exportRecovery());
+  $('lifeosV150LegacyExportButton').addEventListener('click',()=>{
+   const status=$('lifeosV150LegacyExportStatus'),existing=$('backup');
+   if(window.LifeOSNative){status.textContent='Older workspace export is available in a browser. Use the full recovery backup above on Android.';return}
+   try{
+    if(v71StaleTab||!v71CheckpointUnchanged(localStorage.getItem(ATOMIC_KEY))){status.textContent='This tab may have older records. Export the full recovery backup and review the saved copies before relying on a workspace export.';return}
+   }catch(_){status.textContent='Storage could not be checked. Export the full recovery backup and review the saved copies.';return}
+   if(existing&&typeof existing.onclick==='function'){
+    status.textContent='Browser download requested. Check the saved file before relying on it; a recovery bundle may be exported if storage needs review.';
+    existing.click();
+   }else status.textContent='Workspace export is unavailable. Use the full browser backup above.';
+  });
   commit.addEventListener('click',()=>{
    if(!reviewed)return;
    if(!check.checked){output.textContent='Download and verify the current browser backup first. No changes made.';return}
