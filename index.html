@@ -6003,6 +6003,7 @@ const date=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1
 const str=v=>String(v==null?'':v);
 const sample=x=>!!(x?.seedBatch||x?.assumed||x?.isExample||x?.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(x?.source)||x?.notes==='Synthetic Preview test record');
 const id=()=>win.crypto?.randomUUID?.()||'challenge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+let challengeTab='overview',lastChallengeRenderKey=null,lastChallengePanel=null;
 function valid(raw){
  if(!raw||typeof raw!=='object'||!['day','week'].includes(raw.period)||!['sessions','minutes','quantity'].includes(raw.metric))return null;
  const title=str(raw.title).trim().slice(0,80),match=str(raw.match).trim().slice(0,60),unit=str(raw.unit).trim().slice(0,24);
@@ -6046,6 +6047,7 @@ function segments(session,start,end){
  return ms;
 }
 function measure(challenge,w,now=Date.now()){
+ if(!w||typeof w!=='object'||(challenge.metric==='quantity'?!Array.isArray(w.personalLogs):!Array.isArray(w.sessions)||!Array.isArray(w.workouts)))return null;
  const {start,end}=windowBounds(challenge.period,now);
  const match=challenge.match.toLowerCase(),earliest=Math.max(start,challenge.joinedAt||0);
  if(challenge.metric==='quantity'){
@@ -6098,38 +6100,48 @@ function mount(force=false){
   const title=document.createElement('summary');title.textContent='Advanced sharing & legacy progress cards';legacy.append(title);host.append(legacy);
  }
  for(const child of [...host.children])if(child!==panel&&child!==legacy)legacy.append(child);
- const snapshot=inspectState(),entries=snapshot.ok?snapshot.entries:[],w=win.lifeosReadOnlyWorkspace?.()||{};
- panel.replaceChildren();panel.dataset.lo197Dirty='0';
+ const snapshot=inspectState(),entries=snapshot.ok?snapshot.entries:[];let w={};try{if(!win.lifeosRecoveryBlocked&&!win.lifeosTrackingCheckpointUnverified)w=win.lifeosReadOnlyWorkspace?.()||{}}catch(_){}
+ let renderKey=null;try{renderKey=JSON.stringify([snapshot.ok,snapshot.raw,w.sessions,w.workouts,w.personalLogs,date(Date.now())])}catch(_){}
+ if(!force&&renderKey!==null&&lastChallengePanel===panel&&lastChallengeRenderKey===renderKey)return;
+ lastChallengePanel=panel;lastChallengeRenderKey=renderKey;panel.replaceChildren();panel.dataset.lo197Dirty='0';
  const heading=document.createElement('div');heading.className='lo197-head';
  const title=document.createElement('div');const h=document.createElement('h3');h.textContent='Friends & challenges';title.append(h);
  const subtitle=document.createElement('p');subtitle.textContent='Join a challenge and see your progress from real recorded activities. Invite codes exchange challenge rules, not personal data.';title.append(subtitle);
  const badge=document.createElement('span');badge.className='lo197-badge';badge.textContent='Private · on this device';heading.append(title,badge);panel.append(heading);
+ const tabs=document.createElement('nav');tabs.className='lo197-tabs';tabs.setAttribute('aria-label','Friends and challenges sections');
+ for(const [key,label] of [['overview','Overview'],['challenges','Challenges'],['sharing','Friends']]){const button=document.createElement('button');button.type='button';button.dataset.lo197Tab=key;button.textContent=label;tabs.append(button)}
+ const overview=document.createElement('section');overview.className='lo197-overview';overview.innerHTML='<div class="lo197-summary"><div><strong data-lo197-count></strong><small>Local challenges</small></div><div><strong>Manual</strong><small>Private sharing</small></div></div><p>Challenge progress uses your recorded evidence. Unrecorded activity is unknown; other people’s live progress is not shown here.</p>';overview.querySelector('[data-lo197-count]').textContent=snapshot.ok?String(entries.length):'Review';
+ if(snapshot.ok&&entries.length){const first=entries[0],card=document.createElement('button');card.type='button';card.className='lo197-overview-card';card.dataset.lo197Overview='challenges';const name=document.createElement('strong');name.textContent=first.title;const detail=document.createElement('small');let amount=null;try{const supported=first.metric==='quantity'?Array.isArray(w.personalLogs):Array.isArray(w.sessions)&&Array.isArray(w.workouts);if(supported)amount=measure(first,w)}catch(_){}detail.textContent=Number.isFinite(amount)?amount+' / '+first.target+' '+(first.metric==='quantity'?first.unit:first.metric)+' recorded'+(first.metric==='minutes'?' (may overlap)':''):'Recorded evidence unavailable';card.append(name,detail);overview.append(card)}
+ const challengeView=document.createElement('section');challengeView.className='lo197-challenge-view';const sharingView=document.createElement('section');sharingView.className='lo197-sharing-view';sharingView.innerHTML='<p>Progress cards are exchanged manually. No activity records are sent automatically.</p><button type="button" data-lo197-sharing-open>Open sharing settings and cards</button>';
+ panel.append(tabs,overview,challengeView,sharingView);
  const actions=document.createElement('div');actions.className='lo197-actions';
  const create=document.createElement('button');create.textContent='Create challenge';create.type='button';
- const join=document.createElement('button');join.textContent='Join with a code';join.type='button';actions.append(create,join);panel.append(actions);
+ const join=document.createElement('button');join.textContent='Join with a code';join.type='button';actions.append(create,join);panel.insertBefore(actions,challengeView);
+ const showTab=key=>{if(!['overview','challenges','sharing'].includes(key))return;challengeTab=key;overview.hidden=key!=='overview';challengeView.hidden=key!=='challenges';sharingView.hidden=key!=='sharing';actions.hidden=key==='sharing';tabs.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lo197Tab===key)))};
+ tabs.addEventListener('click',event=>{const button=event.target.closest('[data-lo197-tab]');if(button)showTab(button.dataset.lo197Tab)});overview.addEventListener('click',event=>{const button=event.target.closest('[data-lo197-overview]');if(button)showTab(button.dataset.lo197Overview)});sharingView.querySelector('[data-lo197-sharing-open]').addEventListener('click',()=>{legacy.open=true;legacy.scrollIntoView({block:'start',behavior:'smooth'})});
  const editor=document.createElement('details');editor.className='lo197-editor';editor.id='lo197-create';editor.hidden=true;
  editor.innerHTML='<summary>Create your challenge</summary><form id="lo197-form"><label>Challenge name<input name="title" required maxlength="80" placeholder="Gym 4 times a week"></label><label>Repeat<select name="period"><option value="week">Weekly</option><option value="day">Daily</option></select></label><label>Measure<select name="metric"><option value="sessions">Completed sessions</option><option value="minutes">Recorded minutes</option><option value="quantity">Recorded quantity</option></select></label><label>Activity matching text<input name="match" required maxlength="60" placeholder="Gym, Reading, Quran"></label><label>Target<input name="target" required type="number" min="0.1" max="10000" step="0.1" value="4"></label><label>Quantity unit (only for quantity)<input name="unit" maxlength="24" placeholder="pages"></label><div class="lo197-form-actions"><button type="button" data-lo197-cancel="create">Cancel</button><button type="submit">Save challenge</button></div></form>';
  const importer=document.createElement('details');importer.className='lo197-editor';importer.id='lo197-join';importer.hidden=true;
  importer.innerHTML='<summary>Join a shared challenge</summary><form id="lo197-import"><label>Paste challenge invitation<input name="code" required maxlength="2500" placeholder="Paste the challenge JSON code"></label><div class="lo197-form-actions"><button type="button" data-lo197-cancel="join">Cancel</button><button type="submit">Join challenge</button></div></form><p class="lo197-quiet">Codes share only the challenge definition. They do not connect accounts or reveal another person’s progress.</p>';
- panel.append(editor,importer);
+ challengeView.append(editor,importer);
  const createForm=editor.querySelector('form'),joinForm=importer.querySelector('form'),signature=form=>JSON.stringify([...new FormData(form).entries()]),initialCreate=signature(createForm),initialJoin=signature(joinForm);let recoveryFile=null;
  const drafts=()=>({create:signature(createForm)!==initialCreate,join:signature(joinForm)!==initialJoin,recovery:!!recoveryFile?.files?.length});
  const refreshDraft=()=>{panel.dataset.lo197Dirty=Object.values(drafts()).some(Boolean)?'1':'0'};panel.oninput=refreshDraft;panel.onchange=refreshDraft;
- create.addEventListener('click',()=>{const d=drafts();if(d.join||d.recovery){status.textContent='Finish or cancel the other challenge draft first.';return}editor.hidden=false;editor.open=true;importer.open=false;editor.scrollIntoView({block:'nearest',behavior:'smooth'})});
- join.addEventListener('click',()=>{const d=drafts();if(d.create||d.recovery){status.textContent='Finish or cancel the other challenge draft first.';return}importer.hidden=false;importer.open=true;editor.open=false;importer.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ create.addEventListener('click',()=>{const d=drafts();if(d.join||d.recovery){status.textContent='Finish or cancel the other challenge draft first.';return}showTab('challenges');editor.hidden=false;editor.open=true;importer.open=false;editor.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ join.addEventListener('click',()=>{const d=drafts();if(d.create||d.recovery){status.textContent='Finish or cancel the other challenge draft first.';return}showTab('challenges');importer.hidden=false;importer.open=true;editor.open=false;importer.scrollIntoView({block:'nearest',behavior:'smooth'})});
  for(const [form,box,key] of [[createForm,editor,'create'],[joinForm,importer,'join']])form.querySelector('[data-lo197-cancel]').addEventListener('click',()=>{if(drafts()[key]&&!confirm('Discard this unsaved challenge draft?'))return;form.reset();box.open=false;box.hidden=true;refreshDraft();status.textContent='Draft closed. No challenge was changed.'});
- const status=document.createElement('div');status.setAttribute('role','status');status.id='lo197-status';panel.append(status);
- if(!snapshot.ok){create.disabled=true;join.disabled=true;status.textContent='Challenge history needs review. Saved entries are unchanged; saving is paused.';return}
- if(!entries.length){const empty=document.createElement('div');empty.className='lo197-empty';empty.textContent='No challenges joined yet. Create a gym, reading, or Quran challenge to begin tracking your own progress.';panel.append(empty)}
+ const status=document.createElement('div');status.setAttribute('role','status');status.id='lo197-status';panel.insertBefore(status,challengeView);
+ if(!snapshot.ok){create.disabled=true;join.disabled=true;status.textContent='Challenge history needs review. Saved entries are unchanged; saving is paused.';showTab('overview');return}
+ if(!entries.length){const empty=document.createElement('div');empty.className='lo197-empty';empty.textContent='No challenges joined yet. Create a gym, reading, or Quran challenge to begin tracking your own progress.';challengeView.append(empty)}
  for(const item of entries){
-  const amount=measure(item,w),pct=Math.min(100,Math.round(amount/item.target*100));
+  const amount=measure(item,w),pct=Number.isFinite(amount)?Math.min(100,Math.round(amount/item.target*100)):null;
   const card=document.createElement('article');card.className='lo197-card';
   const top=document.createElement('div');top.className='lo197-card-top';
   const strong=document.createElement('strong');strong.textContent=item.title;
   const meta=document.createElement('small');meta.textContent=(item.period==='day'?'Today':'This week')+' · '+item.target+' '+(item.metric==='quantity'?item.unit:item.metric)+' target';
   top.append(strong,meta);card.append(top);
-  const progress=document.createElement('p');progress.textContent=amount+' / '+item.target+' '+(item.metric==='quantity'?item.unit:item.metric)+' · '+pct+'%';card.append(progress);
-  const bar=document.createElement('div');bar.className='lo197-progress';const fill=document.createElement('i');fill.style.width=pct+'%';bar.append(fill);card.append(bar);
+  const progress=document.createElement('p');progress.textContent=pct===null?'Recorded evidence unavailable. No progress inferred.':amount+' / '+item.target+' '+(item.metric==='quantity'?item.unit:item.metric)+' recorded'+(item.metric==='minutes'?' (may overlap)':'')+' · '+pct+'%';card.append(progress);
+  if(pct!==null){const bar=document.createElement('div');bar.className='lo197-progress';const fill=document.createElement('i');fill.style.width=pct+'%';bar.append(fill);card.append(bar)}
   const links=document.createElement('div');links.className='lo197-card-actions';
   const invite=document.createElement('button');invite.type='button';invite.textContent='Copy invite code';
   invite.addEventListener('click',async()=>{
@@ -6139,10 +6151,10 @@ function mount(force=false){
   });
   const remove=document.createElement('button');remove.type='button';remove.textContent='Leave';
   remove.addEventListener('click',()=>{if(Object.values(drafts()).some(Boolean)){status.textContent='Finish or cancel your challenge draft before leaving another challenge.';return}if(!confirm('Leave this challenge? Your original tracking records will remain untouched.'))return;const problem=save(snapshot.rows.filter(x=>x.id!==item.id),snapshot.raw);if(problem)status.textContent=problem;else mount(true)});
-  links.append(invite,remove);card.append(links);panel.append(card);
+  links.append(invite,remove);card.append(links);challengeView.append(card);
  }
- const note=document.createElement('p');note.className='lo197-quiet';note.textContent='Progress uses completed tracked sessions or recorded quantities. Historical records before joining are excluded. Other people’s live progress, friend notifications and cross-device challenge sync require a separate secure account backend.';panel.append(note);
- const recovery=document.createElement('details');recovery.className='lo197-editor';recovery.innerHTML='<summary>Restore local challenge history</summary><p class="lo197-quiet">Choose a LifeOS recovery bundle. Only challenge history will be read. Restoration is available only when this device has no saved challenge history.</p><label>Recovery bundle <input type="file" accept="application/json,.json" data-lo197-recovery-file></label><p data-lo197-recovery-status role="status"></p><div class="lo197-form-actions"><button type="button" data-lo197-recovery-cancel>Cancel</button><button type="button" data-lo197-recovery-restore disabled>Restore reviewed challenge history</button></div>';panel.append(recovery);
+ const note=document.createElement('p');note.className='lo197-quiet';note.textContent='Progress uses completed tracked sessions or recorded quantities. Historical records before joining are excluded. Other people’s live progress, friend notifications and cross-device challenge sync require a separate secure account backend.';challengeView.append(note);
+ const recovery=document.createElement('details');recovery.className='lo197-editor';recovery.innerHTML='<summary>Restore local challenge history</summary><p class="lo197-quiet">Choose a LifeOS recovery bundle. Only challenge history will be read. Restoration is available only when this device has no saved challenge history.</p><label>Recovery bundle <input type="file" accept="application/json,.json" data-lo197-recovery-file></label><p data-lo197-recovery-status role="status"></p><div class="lo197-form-actions"><button type="button" data-lo197-recovery-cancel>Cancel</button><button type="button" data-lo197-recovery-restore disabled>Restore reviewed challenge history</button></div>';challengeView.append(recovery);
  recoveryFile=recovery.querySelector('[data-lo197-recovery-file]');const recoveryStatus=recovery.querySelector('[data-lo197-recovery-status]'),restore=recovery.querySelector('[data-lo197-recovery-restore]');let recoveryChoice=null,recoveryVersion=0;
  recovery.querySelector('[data-lo197-recovery-cancel]').addEventListener('click',()=>{recoveryVersion++;recoveryChoice=null;recoveryFile.value='';restore.disabled=true;recoveryStatus.textContent='';recovery.open=false;refreshDraft();status.textContent='Recovery review closed. No challenge was changed.'});
  recoveryFile.addEventListener('change',async()=>{
@@ -6168,6 +6180,7 @@ function mount(force=false){
    recoveryChoice=null;restore.disabled=true;mount(true);const message=$('lo197-status');if(message)message.textContent=inspectRaw(raw).ok?'Challenge history restored. Other records were unchanged.':'Challenge history restored exactly and needs review. Other records were unchanged.';
   }catch(_){recoveryChoice=null;restore.disabled=true;recoveryStatus.textContent='The restore could not be verified. Preserve the saved data and review it before retrying.'}
  });
+ showTab(challengeTab);
  panel.onsubmit=function submit(event){
   if(!event.target.matches('#lo197-form,#lo197-import'))return;
   event.preventDefault();
@@ -6195,7 +6208,7 @@ function init(){
  return true;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(!init())setTimeout(init,700)},{once:true});else if(!init())setTimeout(init,700);
-win.LifeOSChallengesV197={validate:valid,parseInvite,measure,state,inspectState,windowBounds};
+win.LifeOSChallengesV197={validate:valid,parseInvite,measure,state,inspectState,windowBounds,refresh:()=>mount()};
 })(window);
 </script><style id="lo200-unified-style">
 /* V200 unified experience: one navigational layer, one activity detail, no data writes. */
@@ -9891,4 +9904,4 @@ body.ap-today #todayAPlus.ap-light #apPage0 .ap-v1-life-area-group .ap-row svg{s
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header h2{font-size:16px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header-section{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}
 }
-</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=wip-settings-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="routine_checklists_v1.js?v=wip-checklists-3" defer></script><script src="personal_life_areas_v1.js?v=wip-areas-4" defer></script><script src="personal_life_areas_ui_v1.js?v=wip-areas-ui-6" defer></script><script src="personal_my_life_hub_v1.js?v=wip-settings-1" defer></script></body></html>
+</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=wip-friends-tabs-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="routine_checklists_v1.js?v=wip-checklists-3" defer></script><script src="personal_life_areas_v1.js?v=wip-areas-4" defer></script><script src="personal_life_areas_ui_v1.js?v=wip-areas-ui-6" defer></script><script src="personal_my_life_hub_v1.js?v=wip-settings-1" defer></script></body></html>

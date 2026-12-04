@@ -285,3 +285,22 @@ body[data-lifeos-view="life"][data-mlv1-pane="legacy"][data-lo-life-section="fri
 #mlv1-settings .mls-about p{margin:0;padding:10px 12px;font-size:13px;line-height:1.4;color:#bdd2dd}#mlv1-settings .mls-advanced{width:100%;min-height:44px;margin-top:12px;padding:8px 11px;border:1px solid #315a69;border-radius:10px;background:transparent;color:#9de7d0;text-align:left;font-weight:700}#mlv1-settings .mls-advanced span{float:right}
 html[data-lifeos-theme="light"] #mlv1-settings{color:#153448}html[data-lifeos-theme="light"] #mlv1-settings :is(.mls-head p,small,.mls-about p){color:#365b69}html[data-lifeos-theme="light"] #mlv1-settings :is(.mls-list>button,.mls-about>summary){background:#f6faf9;border-color:#a7c8c0;color:#153448}html[data-lifeos-theme="light"] #mlv1-settings .mls-icon{background:#dbf2e9;color:#087762}html[data-lifeos-theme="light"] #mlv1-settings .mls-advanced{border-color:#a7c8c0;color:#075e4f}
 #mlv1-settings :is(button,summary):focus-visible{outline:3px solid #79e9bf;outline-offset:2px}
+
+/* Friends / Challenges retain the existing local-only actions and privacy tools. */
+body[data-lifeos-view="life"][data-lo-life-section="friends"] #lo32FriendHub>.lo190-toolbar{display:none!important}
+#lo197-challenges .lo197-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid #315a69;border-radius:12px;background:#10283b}
+#lo197-challenges .lo197-tabs button{min-width:0;min-height:44px;margin:0;padding:5px 2px;border:0;border-radius:9px;background:transparent;color:#c6dfe6;font-size:12px}
+#lo197-challenges .lo197-tabs button[aria-pressed="true"]{background:#6debc1;color:#073e35;font-weight:800}
+#lo197-challenges .lo197-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#lo197-challenges .lo197-summary>div{display:grid;gap:3px;padding:10px;border:1px solid #315a69;border-radius:11px;background:#10283b}#lo197-challenges .lo197-summary strong{font-size:20px}#lo197-challenges .lo197-summary small{font-size:12px;color:#bdd2dd}
+#lo197-challenges .lo197-overview-actions{display:flex;gap:8px;flex-wrap:wrap}#lo197-challenges .lo197-overview-actions button{flex:1 1 130px}
+html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="friends"] #lo32FriendHub{background:#f6faf9;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme="light"] #lo197-challenges{color:#153448}html[data-lifeos-theme="light"] #lo197-challenges :is(p,.lo197-quiet,.lo197-card small,.lo197-summary small){color:#365b69}
+html[data-lifeos-theme="light"] #lo197-challenges :is(.lo197-tabs,.lo197-summary>div,.lo197-card,.lo197-empty,details.lo197-editor){background:#e5f3ef;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme="light"] #lo197-challenges .lo197-tabs button{color:#365b69}html[data-lifeos-theme="light"] #lo197-challenges .lo197-tabs button[aria-pressed="true"]{background:#69dfb8;color:#073e35}
+html[data-lifeos-theme="light"] #lo197-challenges :is(form label,details>summary){color:#153448}html[data-lifeos-theme="light"] #lo197-challenges :is(form input,form select,form textarea,[data-lo197-recovery-file]){background:#fff;border-color:#a7c8c0;color:#153448}
+html[data-lifeos-theme="light"] #lo32FriendHub>.lo197-legacy>summary{color:#075e4f}
+#lo197-challenges :is(.lo197-actions button,.lo197-card-actions button,.lo197-overview-actions button,.lo197-sharing-view button){min-height:44px}
+#lo197-challenges .lo197-overview-card{display:grid;gap:3px;width:100%;min-height:54px;margin:0;text-align:left;border:1px solid #315a69;background:#10283b;color:#effaff}#lo197-challenges .lo197-overview-card small{color:#bdd2dd;font-weight:400}
+html[data-lifeos-theme="light"] #lo197-challenges .lo197-overview-card{background:#e5f3ef;border-color:#a7c8c0;color:#153448}html[data-lifeos-theme="light"] #lo197-challenges .lo197-overview-card small{color:#365b69}html[data-lifeos-theme="light"] #lo197-challenges .lo197-badge{color:#075e4f;border-color:#478c7b}
+#lo197-challenges .lo197-form-actions button,#lo197-challenges details.lo197-editor>summary,#lo32FriendHub>.lo197-legacy>summary{box-sizing:border-box;min-height:44px}
