@@ -1,10 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs'),vm=require('node:vm');
-const stub={value:'all',textContent:'',innerHTML:'',addEventListener(){},onclick:null},elements={search:{...stub,value:''}};
-const ctx={module:{exports:{}},URLSearchParams,location:{search:''},localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:id=>elements[id]||(elements[id]={...stub}),addEventListener(){}},fetch:()=>Promise.resolve({json:()=>Promise.resolve({configured:false})}),Date,console};
-vm.runInNewContext(fs.readFileSync('calendar.js','utf8'),ctx);
-const {conflictDetails,conflictWarning}=ctx.module.exports;
+const {conflictDetails,conflictWarning}=require('./calendar.js');
 const base=Date.UTC(2026,10,14,9,0);
 const candidate={title:'Study',start:base,end:base+60*60000};
 const workspace={schedule:[{name:'Appointment',startAt:base+30*60000,endAt:base+90*60000}],sessions:[{name:'Reading',status:'stopped',segments:[{start:base-10*60000,end:base+10*60000}]}]};

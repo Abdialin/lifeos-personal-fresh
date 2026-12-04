@@ -91,7 +91,7 @@ jobs:
           node test_stage26.cjs
           node test_stage28.cjs
           node test_stage29.cjs
-          node test_stage52.cjs
+          node tests/calendar-conflict-browser-fixture.cjs
       - name: Reject stale compact-storage repair
         run: node tests/compact-repair-stale.cjs
       - name: Protect task identities and checkpoint results
