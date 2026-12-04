@@ -1,5 +1,7 @@
 # Plan Improve: development-gate checklist
 
+**Current status, 2026-12-04 18:42 UTC:** Visual and Functional pass on assessed revisions; Browser remains Partial pending CI and hosted verification of `5133df8`. The linked habit-plan action now refuses changed copies, and its previously hidden approval handoff is visible and tested locally. The surrounding retained legacy report cards still appear dark in light mode. [Captures](../../design/plan/current/v1-habit-handoff-loopback-20261204/README.md) · [current checkpoint](../../LIVE_PROGRESS.md). Earlier results below are historical.
+
 Use the [approved reference](../../design/release-v1/03_Plan/Improve.png), [release specification](RELEASE_SPEC.md) and [acceptance matrix](SUBSECTION_ACCEPTANCE.md). The reference's example values and recommendations are illustrative; the application must not invent them. The `f9c0118` focused / full CI and hosted synthetic verification passed. Later code changes require their own regression checks. Native Android and user acceptance are separate gates.
 
 ## Visual implementation — Passed locally

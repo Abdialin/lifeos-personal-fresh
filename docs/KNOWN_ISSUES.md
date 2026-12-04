@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Recent sample and habit-planning fixes need hosting
+
+Application `5133df8` corrects a reproduced failed sample-seed rollback and a habit-plan changed-copy overwrite, and makes the Plan-to-Insights approval form visible. Focused local tests and synthetic authenticated loopback passed; exact CI and hosted verification remain open. The live synthetic service remains on earlier `7eb5e7b`. The retained approval form now supports light mode, but surrounding legacy report cards remain dark in light mode. Android confirmation dialogs, system navigation and user acceptance are unverified. [Evidence and current state](LIVE_PROGRESS.md).
+
 ## Shared tracking transaction needs changed-copy protection
 
 **2026-12-04 16:59 UTC:** Guard `86449dc` passed focused and cross-section local synthetic checks; exact CI, corrected synthetic deployment and hosted verification remain open. Live synthetic `7eb5e7b` remains affected. [Live checkpoint](LIVE_PROGRESS.md).

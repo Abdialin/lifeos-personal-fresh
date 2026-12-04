@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 18:42 UTC, the current `5133df8` CI has three workflows passed and two running; the new seed / habit safety steps passed within both running workflows. Supabase and Neon inactivity / restore research was refreshed without provisioning. [Provider evidence](PREVIEW_FREE_POSTGRES_EVALUATION.md) · [live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 18:38 UTC, the new seed rollback, habit-plan safety and approval handoff steps passed inside both still-running `5133df8` browser workflows. The workflows as a whole have not completed; candidate `1bcdfa8` is not deployed. **65/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 18:34 UTC, synthetic candidate `1bcdfa8` passed selected local and authenticated loopback habit approval / reload / changed-copy tests in both themes, with API writes blocked and unchanged server state. [Captures](design/plan/current/v1-habit-handoff-loopback-20261204/README.md). The earlier full `e473bca` browser workflow passed but predates newer application fixes. Exact `5133df8` CI and hosting remain open; **65/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).

@@ -2,7 +2,7 @@
 
 # My Life — Habits and routines development gate checklist
 
-**Status: Visual and Functional development gates passed locally under the illustrative-reference standard; Integration / Browser passed after all five exact-commit workflows and authenticated hosted synthetic verification.** Native Android verification and user acceptance remain independent gates. Reference: [My Life routines board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) and supporting [Habits board](../../design/release-v1/06_My_Life/Alternative_board.png). The board values are illustrative.
+**Current status, 2026-12-04 18:42 UTC: Visual and Functional pass on assessed revisions; Integration / Browser is Partial pending current CI and hosted verification of habit-plan safety in `5133df8`.** Earlier hosted and CI evidence remains historical.  Native Android verification and user acceptance remain independent gates. Reference: [My Life routines board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) and supporting [Habits board](../../design/release-v1/06_My_Life/Alternative_board.png). The board values are illustrative.
 
 ## Visual implementation
 
