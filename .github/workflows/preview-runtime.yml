@@ -85,6 +85,13 @@ jobs:
         run: TZ=Europe/Stockholm node tests/plan-tools-initializer-order.cjs
       - name: Verify approved calendar handoff filtering
         run: node test_stage27.cjs
+      - name: Verify historical calendar parser and review fixtures
+        run: |
+          node test_stage23.cjs
+          node test_stage26.cjs
+          node test_stage28.cjs
+          node test_stage29.cjs
+          node test_stage52.cjs
       - name: Reject stale compact-storage repair
         run: node tests/compact-repair-stale.cjs
       - name: Protect task identities and checkpoint results
