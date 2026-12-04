@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 14:02 UTC.
+- **Updated:** 2026-12-04 14:05 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; current application [`d292495`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d292495c0978f10101641c6c0b827f2c4c6e8ee5) has fresh preload CI running. Earlier `e448888` recovery passed all five workflows; its synthetic port `69343fb` is building as Render deploy `dep-dc9cfj40916s738skms0`. The earlier synthetic `28e45fc` was functionally hosted-verified.
 - **Current subsection:** Track reviewed timer recovery is integrated; return to the earlier consolidated candidate and hosted verification while CI runs.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 14:05 UTC preload visual preservation:** Offline synthetic before / after captures of all six sections in both themes at 393 × 780 showed eleven pixel-identical pairs; light Today differed at 11 of 306,540 pixels by at most one colour value per channel. Records stayed unchanged. [All captures and analysis](design/performance/v1-preload-visual-20261204/README.md); the initial image-analysis command failed before its corrected calculation. This is not Android or user acceptance. Synthetic recovery deploy `dep-dc9cfj40916s738skms0` is live on `69343fb`; its hosted checks are running. Preload `d292495` remains undeployed with CI running. **74/75 development gates** remain passed on assessed revisions.
 
 - **2026-12-04 14:02 UTC recovery deployment started:** All five exact-commit workflows passed for [`e448888`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e448888c27b7eb8ce84bd3b5bde58a4153fa067e), including its [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47339085772) and reviewed-recovery regression. A fresh protected synthetic-only snapshot succeeded; after confirming the live branch was `28e45fc` and a fast-forward ancestor, it advanced to rehearsed [`69343fb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/69343fb35be8851cf691dcb6cd2de003f9d4a916). Free Render deploy `dep-dc9cfj40916s738skms0` is building. It is not yet live or hosted-verified. The separately integrated preload change `d292495` remains undeployed with CI running. **74/75 development gates** pass on assessed revisions; performance, account management, durable storage, native Android and user acceptance remain open.
 
