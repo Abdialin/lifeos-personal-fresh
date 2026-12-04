@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 03:47 UTC.
+- **Updated:** 2026-12-04 03:49 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3). GitHub Actions and hosted synthetic verification are pending.
 - **Current subsection:** My Life Nutrition synthetic deployment and hosted verification; Habits / routines work remains separate WIP.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- Render reports synthetic deploy `dep-dc93f9lg1s2s73a8b1d0` **live** at 03:47 UTC on exact commit [`02668f7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/02668f7320b2ee230aff49f69a42d62899d97818). Authenticated Nutrition, Fitness, body, Hub and health browser checks are running with API writes blocked. The Nutrition Browser gate remains Partial until their results are collected; the service is disposable and for synthetic data only.
 
 - All five GitHub workflows now pass on application [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3), including the [full browser run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47254106212). A predeployment read of the separate synthetic server initially returned HTTP 401 without a session; an authenticated retry succeeded and saved an owner-only synthetic snapshot outside the repository. The rehearsed candidate tree was pushed without force as synthetic [`02668f7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/02668f7320b2ee230aff49f69a42d62899d97818). Free Render service deploy `dep-dc93f9lg1s2s73a8b1d0` started at 03:46 UTC and is **building**; it has not yet been verified live. Nutrition Browser remains Partial until authenticated hosted checks pass.
 
@@ -66,9 +68,10 @@
 - [x] Complete the independent template-creation checks and both-theme visual comparison; Nutrition Visual and Functional pass locally.
 - [x] Publish integration `1fe2811` to the isolated verification branch and rehearse synthetic candidate `ac63897` locally.
 - [x] Collect all five GitHub workflows for `1fe2811`; all passed.
-- [ ] Wait for synthetic deploy `dep-dc93f9lg1s2s73a8b1d0`, then run hosted verification before claiming the Nutrition Browser gate.
+- [x] Synthetic deploy `dep-dc93f9lg1s2s73a8b1d0` is live at `02668f7`.
+- [ ] Collect hosted verification before claiming the Nutrition Browser gate.
 - [ ] Continue subsection by subsection using the accepted reference standard and reuse valid evidence. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** poll Render deploy `dep-dc93f9lg1s2s73a8b1d0` for exact synthetic commit `02668f7`; once live, run the authenticated Nutrition, body, Fitness, Hub and health checks in both themes with API writes blocked and server state comparisons. While waiting, finish the running My Life regression group and continue the remaining Habits / routines requirements in separate WIP `b4de23d`;  return immediately to Nutrition CI / hosting when both workflows complete. Do not deploy the original Preview or use personal data. Native Android and user acceptance remain separate. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
+**Exact next action:** collect the running authenticated Nutrition, Fitness, body, Hub and health checks for live synthetic `02668f7`; investigate any failure before updating the Nutrition Browser gate. While waiting, finish the running My Life regression group and continue the remaining Habits / routines requirements in separate WIP `b4de23d`;  return immediately to Nutrition CI / hosting when both workflows complete. Do not deploy the original Preview or use personal data. Native Android and user acceptance remain separate. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
