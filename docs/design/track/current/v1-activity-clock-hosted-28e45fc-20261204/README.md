@@ -1,0 +1,5 @@
+# Activity edit clock choices — hosted synthetic check
+
+[Dark](activity-clock-dark.png) · [light](activity-clock-light.png), 393 × 780 browser pixels, on synthetic `28e45fc`. The sheet is scrolled to show the repeated-time choice and save action. The authenticated check passed both themes and 393 × 780 / 320 × 480: it requires an explicit occurrence, rejects a skipped local time, retains the original segment audit and survives reload without changing the other synthetic record or server state. API writes were blocked. Two preceding runs failed at the original 15-second reload timeout; test-only `3ce442e` reported longer reloads while retaining functional assertions. [Loading issue](../../../../KNOWN_ISSUES.md).
+
+The [illustrative edit reference](../../../release-v1/02_Track/Edit_activity.png) uses a full-screen card with separate date / duration and category controls; this existing interface uses a scrollable sheet with datetime controls and category correction elsewhere. These captures verify the clock-safety change, not an exact visual match to that full reference. Android and user acceptance remain open.
