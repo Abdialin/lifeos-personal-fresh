@@ -24,6 +24,9 @@ const serve=route=>{const req=route.request(),u=new URL(req.url()),file=path.res
    }finally{await context.close()}
   }
   {
+   const {context,page,errors}=await setup();try{await open(page);const before=await read(page),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));await page.evaluate(()=>{window.__reviewVerify=window.LifeOSPersistenceValidatorV70.verify;delete window.LifeOSPersistenceValidatorV70.verify});try{await page.locator('[data-ca-category-save]').click();assert.match(await page.locator('#caCategoryMessage').innerText(),/verification is unavailable/i);assert.deepEqual(await read(page),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint)}finally{await page.evaluate(()=>{window.LifeOSPersistenceValidatorV70.verify=window.__reviewVerify;delete window.__reviewVerify})}assert.deepEqual(errors,[]);console.log('PASS: missing verifier prevents mutation')}finally{await context.close()}
+  }
+  {
    const {context,page,errors}=await setup();try{await open(page);await page.evaluate(()=>{window.__reviewVerify=window.LifeOSPersistenceValidatorV70.verify;window.LifeOSPersistenceValidatorV70.verify=()=>({ok:false})});try{await page.locator('[data-ca-category-save]').click();assert.equal(await page.evaluate(()=>window.lifeosTrackingCheckpointUnverified),true);assert.match(await page.locator('#caCategoryMessage').innerText(),/could not be verified|paused/i);assert(await page.locator('#loCADialog').isVisible())}finally{await page.evaluate(()=>{window.LifeOSPersistenceValidatorV70.verify=window.__reviewVerify;delete window.__reviewVerify})}assert.deepEqual(errors,[]);console.log('PASS: failed read-back verification pauses further saving')}finally{await context.close()}
   }
  }finally{await browser.close()}

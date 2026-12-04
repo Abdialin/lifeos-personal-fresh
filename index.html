@@ -1457,7 +1457,7 @@ window.addEventListener('lifeos-v252-save-review',function(evt){
  // Compare the canonical checkpoint and every relevant device mirror before
  // changing reviewed details. Another writer's copy must not be overwritten.
  const validator=window.LifeOSPersistenceValidatorV70;
- if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function')return void(d.result.message='Recovery verification is unavailable. No activity details were changed.');
+ if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function'||typeof validator?.verify!=='function')return void(d.result.message='Recovery verification is unavailable. No activity details were changed.');
  try{todayRoutineBaseline(validator.same,validator.compareRecords,true,true)}catch(error){return void(d.result.message=String(error?.message||'Saved copies need recovery review. No activity details were changed.'))}
  const previous={fields:original.activityDetailsV252||{},correction:correction?{startAt:original.startAt,endAt:original.endAt,segments:original.segments.map(x=>({...x}))}:null};
  const saved=trackingCommit(()=>{
