@@ -5,15 +5,16 @@ const dayKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0')
 const validDay=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(new Date(value+'T12:00:00Z').getTime())&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
 const example=row=>!!(row?.seedBatch||row?.assumed||row?.isExample||row?.developmentExample)||row?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(row?.source);
 function number(value){if(value===null||value===undefined||value==='')return null;if(typeof value!=='number'&&(typeof value!=='string'||!value.trim()))return NaN;const result=Number(value);return Number.isFinite(result)&&result>=0?result:NaN}
-function records(rows,today){
+function recordsRange(rows,start,end){
  if(!Array.isArray(rows))return {available:false};const ids=new Set(),result=[];
  for(const row of rows){
   if(!row||typeof row!=='object'||Array.isArray(row))return {available:false};const id=row.id,usable=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;
   if(usable){const key=String(id);if(ids.has(key))return {available:false};ids.add(key)}else if(!example(row))return {available:false};
-  if(example(row))continue;if(!validDay(row.date))return {available:false};if(row.date===today)result.push(row);
+  if(example(row))continue;if(!validDay(row.date))return {available:false};if(row.date>=start&&row.date<=end)result.push(row);
  }
  return {available:true,rows:result};
 }
+function records(rows,today){return recordsRange(rows,today,today)}
 function metric(rows,key,positive=false){
  let total=0,known=0;for(const row of rows){const value=number(row[key]);if(Number.isNaN(value)||positive&&value!==null&&value<=0)return {kind:'review',known,count:rows.length};if(value===null)continue;total+=value;if(!Number.isFinite(total))return {kind:'review',known,count:rows.length};known++}
  return known?{kind:known===rows.length?'recorded':'partial',value:total,known,count:rows.length}:{kind:'unknown',known:0,count:rows.length};
@@ -41,5 +42,18 @@ function overview(workspace,now=Date.now()){
  const targets={};for(const key of ['calories','protein','carbs','fat','meals','waterMl'])targets[key]=target(settings,key);
  return {available:true,date:today,meals:meals.rows.slice(),water:water.rows.slice(),metrics,hydration,targets};
 }
-return Object.freeze({overview,waterOverview,targetModel});
+// Calendar-day periods deliberately use local dates rather than fixed 24-hour
+// milliseconds, so daylight-saving changes do not move records between days.
+function trends(workspace,days=7,now=Date.now()){
+ if(!workspace||typeof workspace!=='object'||![7,14,30].includes(days)||!Number.isFinite(now))return {available:false};
+ const date=new Date(now);if(!Number.isFinite(date.getTime()))return {available:false};
+ const dates=Array.from({length:days*2},(_,i)=>dayKey(new Date(date.getFullYear(),date.getMonth(),date.getDate()-(days*2-1-i),12)));
+ const meals=recordsRange(workspace.meals,dates[0],dates.at(-1)),water=recordsRange(workspace.waterIntake,dates[0],dates.at(-1));
+ const settings=workspace.nutritionSettings===undefined?{}:workspace.nutritionSettings,targets=targetModel(settings);
+ const rows=dates.map(day=>{const m=meals.available?meals.rows.filter(row=>row.date===day):[],w=water.available?water.rows.filter(row=>row.date===day):[];return {date:day,meals:meals.available?m.length:null,waterEntries:water.available?w.length:null,metrics:{calories:meals.available?metric(m,'calories'):{kind:'review'},protein:meals.available?metric(m,'proteinGrams'):{kind:'review'},carbs:meals.available?metric(m,'carbsGrams'):{kind:'review'},fat:meals.available?metric(m,'fatGrams'):{kind:'review'},water:water.available?metric(w,'ml',true):{kind:'review'}}}});
+ function summarize(entries,key){let value=0,recordedDays=0,partialDays=0,known=0,count=0;for(const entry of entries){const item=entry.metrics[key];if(item.kind==='review')return {kind:'review'};if(item.kind==='recorded'||item.kind==='partial'){value+=item.value;if(!Number.isFinite(value))return {kind:'review'};recordedDays++;if(item.kind==='partial')partialDays++;known+=item.known;count+=item.count}else count+=item.count||0}return recordedDays?{kind:partialDays||known<count?'partial':'recorded',value,recordedDays,days:entries.length,known,count,partialDays}:{kind:'unknown',recordedDays:0,days:entries.length,known:0,count}}
+ const previous=rows.slice(0,days),current=rows.slice(days),summaries={};for(const key of ['calories','protein','carbs','fat','water'])summaries[key]={current:summarize(current,key),previous:summarize(previous,key)};
+ return {available:meals.available||water.available,mealsAvailable:meals.available,waterAvailable:water.available,days,current,previous,summaries,targets:targets.available?targets.fields:null};
+}
+return Object.freeze({overview,waterOverview,targetModel,trends});
 });
