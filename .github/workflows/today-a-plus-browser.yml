@@ -61,6 +61,8 @@ jobs:
       - run: node test_main_analytics_integration.cjs
       - run: node tests/today-v250-colors.cjs
       - run: TZ=UTC node tests/today-preview-seed-checkpoint-failure.cjs
+      - run: TZ=Europe/Stockholm node tests/habit-plan-checkpoint-safety.cjs
+      - run: TZ=Europe/Stockholm node tests/habit-plan-approval-handoff.cjs
       - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - run: node tests/today-category-stale.cjs
       - run: ACTIVITY_IDENTITY_CAPTURE=1 node tests/activity-identity-safety.cjs
