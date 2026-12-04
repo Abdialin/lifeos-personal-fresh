@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 18:08 UTC, offline synthetic test `e21eb93` reproduced a habit-to-plan approval overwriting a newer saved workspace mirror. My Life Habits / routines Functional and Browser return to Partial, leaving **65/75 development gates** on assessed revisions. No hosted or personal data was accessed. Correct and test before deploying candidate `7c52cef`. Seed-test follow-up `7cc58d1` fixes only the synthetic auto-preload fixture; it passed on both branches. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 18:04 UTC, sample-seed rollback fix `6d34c61` is integrated after the focused synthetic test and eleven related local regression files passed. Overview Functional passes locally, Browser remains Partial; **67/75 development gates** pass on assessed revisions. Synthetic port `1524f8a` is under local test; exact CI runs and no deployment has occurred. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 18:00 UTC, seed rollback correction WIP `834f23b` passed its synthetic rejected / normal / uncertain / reload / feedback regression in both themes and two viewports. [Captures](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/wip-common-checkpoint-safety-20261204/docs/design/today/current/v1-seed-rollback-final-wip-20261204/README.md). A wider suite runs before integration; candidate `8927ea9` remains held and **66/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
