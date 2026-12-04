@@ -85,6 +85,8 @@ jobs:
         run: TZ=Europe/Stockholm node tests/plan-tools-initializer-order.cjs
       - name: Verify approved calendar handoff filtering
         run: node test_stage27.cjs
+      - name: Verify current six-section navigation
+        run: TZ=Europe/Stockholm node tests/six-section-responsive.cjs
       - name: Verify historical calendar parser and review fixtures
         run: |
           node test_stage23.cjs
