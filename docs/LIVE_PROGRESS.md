@@ -1,13 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 20:04 UTC.
+- **Updated:** 2026-12-04 20:05 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`c26fd25`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c26fd25e176e2759df235619e0eba16bd00cfdd3). Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384673), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384506), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384536), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384487) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384531) workflows are running.
-- **Current work:** Synthetic port `82f274e` passed the delayed-initializer test and relationship / habit-plan scenarios on disposable loopback. Three `c26fd25` workflows passed and two run. Once exact CI passes, recheck the separate free service, take a fresh synthetic state-only snapshot, deploy the port and rerun hosted relationships.
+- **Current work:** While the full and focused `c26fd25` CI workflows run, check remaining Neon / Supabase free-plan retention uncertainties without provisioning or connecting data. The synthetic correction `82f274e` passed local loopback; return to CI and the protected synthetic deployment sequence when results are available.
 - **Phase:** **71/75 development gates** pass on assessed revisions, including Today 15/15 on application `5133df8` / synthetic `1bcdfa8`. Track Live Functional / Browser and My Life Settings Functional / Browser remain Partial. The newer `c26fd25` correction is not yet hosted; native Android and user acceptance remain separate.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 20:05 UTC CI-wait infrastructure task:** Three `c26fd25` workflows pass and two run. Synthetic port `82f274e` passed the delayed-initializer test and relationship / habit-plan loopback scenarios in both themes; it is not deployed. Hosted habit-plan checks passed on the earlier live `1bcdfa8`. While CI runs, investigate outstanding free-provider retention terms only; no account, database, resource or migration will be created. Return to the Track correction when CI completes.
+
 
 - **2026-12-04 20:04 UTC hosted habit and Track assessment:** On synthetic `1bcdfa8`, habit-plan approval / cancellation / reload and changed-copy refusal passed in both themes with API writes blocked and server state unchanged. [Hosted captures](design/plan/current/v1-habit-plan-hosted-1bc-20261204/README.md). Earlier activity-save, manual / distraction and timer-recovery hosted checks also passed, so Track History / Manual, Plan Improve and My Life Habits Browser gates pass on assessed `5133df8` / `1bcdfa8`; overall **71/75** development gates pass. Synthetic correction `82f274e` passed the delayed-initializer test and both-theme relationship / habit-plan scenarios on disposable loopback. [Loopback captures](design/track/current/v1-relationships-fix-loopback-82-20261204/README.md). Three `c26fd25` workflows passed; full and focused browser workflows continue. The corrected candidate is not deployed, and native / user acceptance remain open.
 
