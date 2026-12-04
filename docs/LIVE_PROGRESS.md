@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 10:19 UTC.
+- **Updated:** 2026-12-04 10:25 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; integrated candidate [`1cec8b7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1cec8b7f1be68730d3eb10c5ced3abbe567a221a); its workflows are running. Previous application `87718f6` passed all five exact-commit workflows. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
 - **Current subsection:** My Life Life Areas, Friends and Settings, in integrated WIP `a7aad78`; Habits / Routines has completed its three development gates.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **10:25 UTC sign-out rehearsal:** the synthetic-only test script on [`7b1ec43`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7b1ec43) passed both-theme cancel-sign-out, confirmed sign-out, sign-in again, reload and unchanged synthetic server / local activity checks. Its first expanded run clicked navigation before the reloaded app was ready; a diagnostic showed `lo-ca-ready` was false. A subsequent wait initially accessed `document.body` while null; the corrected readiness wait passed. These were failed test attempts, not claimed passes; the exact cause of any real-user timing issue remains unproven. The dedicated My Life CI job is green; full browser and Review remain running. While they run, review the remaining historical-diagnostic scenario coverage, then return to these workflow results.
 
 - **10:19 UTC synthetic rehearsal and account assessment:** isolated synthetic port [`e7b02e8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e7b02e887daf4d6185b577510038fc2c0b2a963e) passed local synthetic isolation and the authenticated loopback Life Areas / Friends / Settings scenario in both themes, with API writes blocked and unchanged synthetic server state. It is not deployed. The dedicated My Life CI job passed; full browser and Review workflows remain running. The active login uses server-configured credentials; the separate account API is opt-in and lacks password reset / a reviewed PostgreSQL adapter, so profile / password management is not claimed. No personal data was accessed.
 
@@ -171,4 +173,4 @@ The following entries are historical snapshots; their earlier in-progress statem
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** collect the remaining `1cec8b7` workflow results. If all pass, take a protected snapshot of the existing synthetic-only server state, fast-forward the authorized synthetic branch to rehearsed `e7b02e8`, trigger its free manual deployment, and run authenticated hosted checks. The original Preview remains untouched. Account profile / password management remains an explicit separate limitation. If interrupted, mark this checkpoint paused and retain all work.
+**Exact next action:** while `1cec8b7` full browser and Review workflows run, check the historical diagnostic scenario list against already-passed current-interface evidence without rerunning unchanged tests. Return to those workflows as soon as results are available. If all five pass, snapshot synthetic-only server state, fast-forward the authorized synthetic branch to rehearsed `7b1ec43`, deploy the free service and run hosted checks. Account profile / password management remains an explicit limitation; the original Preview and personal records remain untouched. If interrupted, mark this checkpoint paused.
