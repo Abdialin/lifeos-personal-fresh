@@ -71,7 +71,7 @@ const serve = route => {
         await page.locator('#lo25GoalsForm button[type="submit"]').click();
         const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings);
         assert.equal(saved.calories, 1900); assert.equal(saved.waterMl, 1750);
-        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(saved[field], null, field + ' remains unset');
+        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(saved[field] ?? null, null, field + ' remains unset');
         assert.equal(saved.exampleComparisonPreset, undefined);
         const populatedContrast = await page.locator('.lo25-day-panel').evaluate(panel => {
           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
@@ -111,6 +111,26 @@ const serve = route => {
         }
         await page.reload(); await page.waitForFunction(() => window.lifeosNutritionV25);
         assert.deepEqual(await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings), settings, 'Existing user or example settings remain unchanged');
+        assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
+    {
+      const settings = { calories: 'unsupported legacy target', protein: 100, waterMl: 2100, exampleComparisonPreset: 'synthetic-example', customPreference: 'retain' };
+      const { context, page, errors } = await setup(settings, true);
+      try {
+        await nutrition(page);
+        assert.equal(await page.locator('#lo25GoalsForm [name="calories"]').inputValue(), '');
+        await page.locator('#lo25GoalsForm [name="waterMl"]').fill('1750');
+        await page.locator('#lo25GoalsForm button[type="submit"]').click();
+        const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings);
+        assert.equal(saved.calories, 'unsupported legacy target', 'An undisplayable, untouched target must survive');
+        assert.equal(saved.waterMl, 1750); assert.equal(saved.userEditedTargetsV1.waterMl, true);
+        assert.equal(saved.protein, 100); assert.equal(saved.userEditedTargetsV1.protein, undefined);
+        assert.equal(saved.customPreference, 'retain');
+        assert.match(await page.locator('.lo25-water-summary').innerText(), /Your goal: 1750 ml/);
+        const targetState = await page.evaluate(() => window.LifeOSNutritionEvidenceV1.targetModel(window.lifeosNutritionV25.get().nutritionSettings));
+        assert.equal(targetState.fields.waterMl.kind, 'recorded'); assert.equal(targetState.fields.protein.kind, 'example'); assert.equal(targetState.fields.calories.kind, 'review');
+        await page.reload(); await page.waitForFunction(() => window.lifeosNutritionV25); assert.deepEqual(await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings), saved);
         assert.deepEqual(errors, []);
       } finally { await context.close(); }
     }

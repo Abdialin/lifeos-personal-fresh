@@ -19,8 +19,12 @@ function metric(rows,key,positive=false){
  return known?{kind:known===rows.length?'recorded':'partial',value:total,known,count:rows.length}:{kind:'unknown',known:0,count:rows.length};
 }
 function target(settings,key){
- const value=number(settings[key]);if(Number.isNaN(value))return {kind:'review'};if(value===null||value===0)return {kind:'none'};return {kind:settings.exampleComparisonPreset?'example':'recorded',value};
+ const value=number(settings[key]);if(Number.isNaN(value))return {kind:'review'};if(value===null||value===0)return {kind:'none'};
+ if(settings.exampleComparisonPreset){const map=settings.userEditedTargetsV1;if(map!==undefined&&(!map||typeof map!=='object'||Array.isArray(map)))return {kind:'review'};const flag=map?.[key];if(flag!==undefined&&typeof flag!=='boolean')return {kind:'review'};return {kind:flag===true?'recorded':'example',value}}
+ return {kind:'recorded',value};
 }
+function targetModel(settings){if(!settings||typeof settings!=='object'||Array.isArray(settings))return {available:false};const fields={};for(const key of ['calories','protein','carbs','fat','meals','waterMl','fiber','sugar','sodium'])fields[key]=target(settings,key);return {available:true,fields}}
+
 // A malformed meal collection or target must not hide otherwise valid water
 // records. Unknown targets are withheld independently of water-entry evidence.
 function waterOverview(workspace,now=Date.now()){
@@ -37,5 +41,5 @@ function overview(workspace,now=Date.now()){
  const targets={};for(const key of ['calories','protein','carbs','fat','meals','waterMl'])targets[key]=target(settings,key);
  return {available:true,date:today,meals:meals.rows.slice(),water:water.rows.slice(),metrics,hydration,targets};
 }
-return Object.freeze({overview,waterOverview});
+return Object.freeze({overview,waterOverview,targetModel});
 });

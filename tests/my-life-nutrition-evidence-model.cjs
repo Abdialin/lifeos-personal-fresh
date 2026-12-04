@@ -20,3 +20,7 @@ test('example targets remain marked for review and unsupported settings are not 
 test('valid water evidence remains available when unrelated meals or goals need review',()=>{
  const data={meals:[{id:'duplicate'},{id:'duplicate'}],waterIntake:[water('w','2026-11-26',{ml:250})],nutritionSettings:[]},before=structuredClone(data),result=waterOverview(data,now);assert.equal(result.available,true);assert.equal(result.hydration.value,250);assert.equal(result.targets.waterMl.kind,'review');assert.deepEqual(data,before);assert.equal(waterOverview({...data,waterIntake:[...data.waterIntake,...data.waterIntake]},now).available,false);
 });
+
+test('explicit target corrections take precedence without relabeling other examples',()=>{
+ const settings={calories:2100,protein:100,waterMl:2000,exampleComparisonPreset:'demo',userEditedTargetsV1:{calories:true,protein:false,waterMl:'unknown'}},model=require('../personal_nutrition_evidence_v1.js').targetModel(settings);assert.equal(model.fields.calories.kind,'recorded');assert.equal(model.fields.protein.kind,'example');assert.equal(model.fields.waterMl.kind,'review');assert.equal(model.fields.carbs.kind,'none');assert.equal(require('../personal_nutrition_evidence_v1.js').targetModel([]).available,false);
+});
