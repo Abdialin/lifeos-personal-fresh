@@ -7,7 +7,7 @@
 - [x] Capture the initial synthetic entry and correct the unrelated analytics panel preceding Habits; retain its established navigation route.
 - [x] Build compact Habits rows, explicit completion controls and progressive detail disclosure; [both-theme comparison and remaining differences](../../design/my-life/current/v1-habits-overview-wip-20261204/README.md).
 - [x] Show a read-only weekly consistency grid with accessible labels and honest unknown / example / review states.
-- [ ] Complete dedicated routine Today, Schedule, Templates and detail presentation; compare populated and empty captures in both themes with the reference.
+- [ ] Complete dedicated routine Today, Schedule, Templates and detail presentation; compare populated and empty captures in both themes with the reference. The Today / Schedule work-in-progress now refreshes changed evidence without losing focus and offers a read-only handoff for linked / uncertain routines; [both-theme synthetic review captures](../../design/my-life/current/v1-routines-review-wip-20261204/README.md).
 - [ ] Review remaining Habits differences: filters and lifecycle support, category icons, editor / details, density, long names, and small / reduced-height viewports.
 
 ## Functional completeness
@@ -21,7 +21,7 @@
 
 ## Integration and browser verification
 
-- [x] Targeted synthetic checks cover stale deletion / completion, failed and uncertain checkpoint outcomes, history retention, examples, conflicting checks, local clock change, both themes, compact navigation and unchanged unrelated records.
+- [x] Targeted synthetic checks cover stale deletion / completion, failed and uncertain checkpoint outcomes, history retention, examples, conflicting checks, local clock change, both themes, compact navigation and unchanged unrelated records. The routine review / refresh test also covers the correct current Agenda date after historical navigation, future-start updates, 393 × 780 and 320 × 480, focus, touch hit testing and unchanged synthetic records. It initially failed because no review route existed; the implemented route passed locally.
 - [ ] Run a consolidated integration suite, authenticated disposable-server / reload checks, cross-section Today / Plan / Goals consistency, backup / recovery and all exact-commit workflows.
 - [ ] Deploy to the separately authorized synthetic Preview only after verification; do not put personal data there. Verify the actual hosted result.
 
