@@ -2,13 +2,19 @@
 
 ## Shared tracking transaction needs changed-copy protection
 
+**2026-12-04 16:59 UTC:** Guard `86449dc` passed focused and cross-section local synthetic checks; exact CI, corrected synthetic deployment and hosted verification remain open. Live synthetic `7eb5e7b` remains affected. [Live checkpoint](LIVE_PROGRESS.md).
+
 On 4 December, synthetic test `c81523a` reproduced a legacy reviewed-gap action overwriting a separately changed browser mirror through the shared `trackingCommit` helper. WIP `a601d48` applies the existing recovery-copy preflight at that boundary; focused checks passed and a broad cross-section batch runs. The live service and older synthetic candidates remain affected. This is an application-wide data-safety blocker; the check is optimistic and cannot make an uncooperative older writer atomic. No personal or hosted data was used in the test. [Live checkpoint](LIVE_PROGRESS.md).
 
 ## Distraction classification needs changed-copy protection
 
+**2026-12-04 16:59 UTC:** Guard `86449dc` passed focused and cross-section local synthetic checks; exact CI, corrected synthetic deployment and hosted verification remain open. Live synthetic `7eb5e7b` remains affected. [Live checkpoint](LIVE_PROGRESS.md).
+
 On 4 December, offline synthetic test `bde3f99` reproduced distraction classification overwriting a changed browser workspace mirror. Guard WIP `0e3b1bd` passed focused local safety tests; integration, CI and hosted verification remain open. No personal or hosted data was used. The live synthetic service and staged candidates remain affected. [Live checkpoint](LIVE_PROGRESS.md).
 
 ## Gap and manual past saves need changed-copy protection
+
+**2026-12-04 16:59 UTC:** Guard `86449dc` passed focused and cross-section local synthetic checks; exact CI, corrected synthetic deployment and hosted verification remain open. Live synthetic `7eb5e7b` remains affected. [Live checkpoint](LIVE_PROGRESS.md).
 
 On 4 December, offline synthetic regression `e8492d1` reproduced a gap save overwriting a separately changed browser workspace mirror. Manual past activity uses the same save handler; its regression case was not reached because the gap assertion failed first. No hosted or personal data was used. The current service and staged synthetic candidate remain affected. Hold deployment while the shared entry path receives the existing recovery-copy preflight and failure handling, and verify normal / stale / uncertain saves. [Live checkpoint](LIVE_PROGRESS.md).
 
