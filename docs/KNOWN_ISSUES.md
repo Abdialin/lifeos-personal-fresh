@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Shared activity-details save can overwrite a changed browser copy
+
+On 4 December, offline synthetic regression `2ce6350` reproduced a category save overwriting a separately changed `lifeos-live-v1` mirror and replacing the recovery checkpoint. The shared handler also saves other reviewed activity fields and certain time corrections; it is reachable from Today, Track and other sections. The test used no personal data or hosted state. The current synthetic service and staged candidates remain affected. Hold deployment and personal-data use of the affected path until an existing recovery-copy preflight, failure handling and regression checks are implemented and verified. [Live checkpoint](LIVE_PROGRESS.md).
+
 ## Legacy activity relationships are inaccessible in examined paths
 
 **2026-12-04 16:16 UTC:** Guarded editor `d53e894` passes local synthetic safety / mobile checks; exact CI and hosted verification remain open. The running synthetic service still has the older hidden editor. [Evidence](design/track/current/v1-activity-relationships-wip-20261204/README.md).
