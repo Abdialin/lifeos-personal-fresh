@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Synthetic service wake delay — observed, cause unconfirmed
+
+On 4 December at 11:36 UTC, health and login requests to the free synthetic service each timed out after 30 seconds without a response. Retries returned HTTP 200; Render reported the service live and returned no error-level application logs for the queried period. A free-service cold start is plausible but not proven. Allow time for the service to wake; do not treat this as a durable or always-available environment. The original Preview was not modified.
+
 ## Advanced Plan comparison weekday focus — integrated, CI / hosting pending
 
 A synthetic probe of the retained advanced Plan comparison found keyboard / pointer selection dropped focus even though its selected-day recorded, planned and overlap values were correct. The local correction and regression in [`74c62e9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/74c62e9f1b2ba04608d66266d87c64e748a58d0e) passed in both themes and reduced mobile viewports; related Plan and six-section tests passed. It is integrated in application `9278644` and rehearsed synthetic port `70c1d31`; it is not in the live service. Exact-commit CI and hosted verification remain open. [Triage](release/v1/HISTORICAL_DIAGNOSTIC_TRIAGE.md).
