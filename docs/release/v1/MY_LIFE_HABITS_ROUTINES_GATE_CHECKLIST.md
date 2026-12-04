@@ -32,3 +32,5 @@
 ## Explicit limitations
 
 No supplied reference establishes native Samsung safe areas, keyboard behavior or notifications. Sleep targets and physiological recovery metrics must not be simulated or described as complete; checklist step actions are manual and do not confirm a routine. The original Preview remains blocked pending durable storage and verified recovery. The isolated synthetic Preview is disposable.
+
+**Hosted follow-up, 2026-12-04 13:36 UTC:** `0f48cb3` passed all five workflows and `28e45fc` passed hosted heading / draft checks in both themes. [Focused captures](../../design/my-life/current/v1-habits-heading-hosted-28e45fc-20261204/README.md). Browser passes on that assessed revision; the earlier intermittent CI failure remains recorded. The original hosted activity-editor timeouts and [loading-performance issue](../../KNOWN_ISSUES.md) remain open; Android and user acceptance are separate.

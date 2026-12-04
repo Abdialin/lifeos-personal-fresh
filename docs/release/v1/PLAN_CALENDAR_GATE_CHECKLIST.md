@@ -36,3 +36,5 @@ Started 2 December 2026 while the corrected Plan Overview CI runs. This is the n
 
 - [ ] Physical Android viewport, safe areas, keyboard and touch behavior.
 - [ ] User acceptance.
+
+**Hosted follow-up, 2026-12-04 13:36 UTC:** `0f48cb3` passed all five workflows and `28e45fc` passed hosted selected-day focus / reachability in both themes. [Focused captures](../../design/plan/current/v1-calendar-focus-hosted-28e45fc-20261204/README.md). Browser passes on that assessed revision. The original hosted activity-editor timeouts and [loading-performance issue](../../KNOWN_ISSUES.md) remain open; Android and user acceptance are separate.

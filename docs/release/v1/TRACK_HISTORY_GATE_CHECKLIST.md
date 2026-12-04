@@ -63,3 +63,5 @@ At 09:26 UTC the plan-time measure passed [hosted synthetic verification](SYNTHE
 
 - [ ] Physical Android navigation / safe area, keyboard, touch and background behavior.
 - [ ] User acceptance.
+
+**Hosted follow-up, 2026-12-04 13:36 UTC:** `0f48cb3` passed all five workflows and `28e45fc` passed hosted shared-editor clock / audit / reload checks in both themes. [Focused screenshots and reference differences](../../design/track/current/v1-activity-clock-hosted-28e45fc-20261204/README.md). Browser passes on that assessed revision; later `e448888` recovery remains unhosted. The original hosted activity-editor timeouts and [loading-performance issue](../../KNOWN_ISSUES.md) remain open; Android and user acceptance are separate.
