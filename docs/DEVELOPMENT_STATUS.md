@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 16:50 UTC, synthetic regression `c81523a` reproduced changed-copy overwrite in a legacy action using the common tracking transaction. WIP `a601d48` adds an existing recovery-copy preflight at that boundary; focused changed-copy and fresh-workspace checks passed. A 23-file cross-section / recovery batch runs before integration. This is an application-wide data-safety blocker; `5dbe98f` remains on hold and **66/75 development gates** are only assessed-revision progress, not release readiness. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 16:46 UTC, offline synthetic regression `bde3f99` found the same changed-copy risk in distraction classification. Guarded WIP `0e3b1bd` passed focused changed-copy, normal-save, failure / uncertainty and verification checks; the twelve-test gap / manual / DST / recovery batch passed and final targeted rechecks run. No personal or hosted data was used. The batch is not integrated or deployed and **66/75 development gates** remain passed on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 16:42 UTC, gap / manual save guard WIP `3f7cffb` passed changed-mirror tests in both themes and first saves / reloads in fresh empty workspaces; related regression batch runs. It is not integrated or deployed; `5dbe98f` remains on hold. **66/75 development gates** remain passed on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
