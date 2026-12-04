@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 15:08 UTC, all five `d292495` workflows passed. A fresh synthetic-only snapshot succeeded after an initial missing-warning failure, direct health / login returned 200 and the warning was present, and the authorized synthetic branch fast-forwarded to `7eb5e7b`. Render deploy `dep-dc9dettg1s2s73b4h5q0` is building and has not yet been hosted-verified. The `96cf500` test-integration runtime / mobile workflows pass; Review / browser run. No original Preview, production data or signing was changed. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 14:55 UTC, the authorized free synthetic Render service remained live at `69343fb` with auto-deploy off. The `96cf500` integration runtime and mobile-visual workflows passed; Review / browser continue. Four `d292495` workflows pass and its full browser suite remains active. The preload candidate is not deployed; a fresh protected synthetic snapshot and exact branch / hosted checks remain required. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 14:47 UTC, the reviewed two-browser recovery regression and runtime workflow were integrated as [`96cf500`](https://github.com/Abdialin/lifeos-personal-fresh/commit/96cf500cda7ee9a38debf0e0a5361ea65538ecf5); application assets remain byte-identical to `d292495`. Focused CI passed on source WIP `8858d86`; fresh integration workflows run. The earlier `d292495` full browser workflow remains active before the synthetic preload deployment decision. No personal data or existing service was changed. [Live checkpoint](LIVE_PROGRESS.md).
