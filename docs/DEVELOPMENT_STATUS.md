@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 17:22 UTC, a local 2,000-record synthetic category save preserved other records / reload and took 1,777 ms including synchronous UI work. A four-sample intercepted-HTML Plan reminder comparison measured 138–282 ms; these are not phone benchmarks or a precise guard-overhead measurement. Probes are preserved on test-only WIP `6f18ec0`. Current `86449dc` CI remains three passed / two running; synthetic candidate is not deployed. **69/75 development gates** pass on assessed revisions; scratch has about 12 MiB free. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:15 UTC, the cross-section clock and all seven newly added changed-copy / recovery safety steps passed inside the still-running focused Review workflow for `86449dc`. The focused workflow and full browser workflow are not yet complete; three other workflows passed. The synthetic candidate remains undeployed and **69/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:14 UTC, test-only WIP `254541d` passed same-origin two-tab changed-copy checks for gap entry, category correction and a Plan reminder in both themes, with the second tab’s synthetic mirror and checkpoint preserved. It is supplementary local evidence, not integrated / CI-run or a guarantee of general atomicity. `86449dc` CI and the synthetic deployment remain pending; **69/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
