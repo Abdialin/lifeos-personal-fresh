@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 19:04 UTC, synthetic snapshot helper / safety tests were preserved on non-deploying [WIP `d36c130`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d36c130484d0391076ba96844e04323544157145). Three local tests passed; a state-only snapshot is not a complete backup. Exact `5133df8` browser CI remains in progress and the synthetic service is unchanged. [Checkpoint and next action](LIVE_PROGRESS.md).
+
 At 2026-12-04 18:52 UTC, the temporary scratch worktree was reconstructed from published GitHub commits after the environment restarted. Existing modified workspaces and backups were preserved. Exact application `5133df8` has three workflows passed and two still running; synthetic candidate `1bcdfa8` remains undeployed. The separate free staging database is listed as available but expires on **8 December 2026 at 06:15:44 UTC**; its contents and relation to Preview are unknown and it was not queried. The user chose a reversible reviewed-day marker; existing synthetic tests and implementation remain in place. [Current checkpoint and next action](LIVE_PROGRESS.md).
 
 At 2026-12-04 18:42 UTC, the current `5133df8` CI has three workflows passed and two running; the new seed / habit safety steps passed within both running workflows. Supabase and Neon inactivity / restore research was refreshed without provisioning. [Provider evidence](PREVIEW_FREE_POSTGRES_EVALUATION.md) · [live checkpoint](LIVE_PROGRESS.md).
