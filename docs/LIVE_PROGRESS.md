@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 18:41 UTC.
+- **Updated:** 2026-12-04 18:45 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). [Presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) run.
 - **Current work:** Collect exact-application `5133df8` CI. Candidate `1bcdfa8` passed selected authenticated synthetic loopback and local safety checks; after CI passes, recheck candidate / free service, take a fresh protected synthetic-only snapshot, then deploy and hosted-test only that service.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 18:45 UTC CI and service checkpoint:** On `5133df8`, the new seed and habit safety / handoff steps passed in both still-running browser workflows; the full browser job had completed 97 of 425 steps when checked. Its previous full run on older `e473bca` took about 58 minutes, so the remaining wait may be substantial and is not a completion guarantee. Render still reports the isolated synthetic service free, unsuspended and auto-deploy off; its branch remains at `7eb5e7b`, and candidate `1bcdfa8` is a fast-forward descendant. These are preliminary checks and must be repeated with a fresh protected synthetic snapshot immediately before any deployment. No deployment or new gate is claimed. **65/75 development gates** pass on assessed revisions.
 
 - **2026-12-04 18:41 UTC provider-policy research:** Current Supabase documentation describes a one-year dashboard restore window for paused free projects; an older notice gave 90 days, so account-specific terms must be confirmed. Neon’s later free-plan announcement describes six-hour instant restore, while an older article also described a 1 GB change-history cap; the current applicability of that cap and Neon long-term inactive-project retention remain unverified. [Sources and limits](PREVIEW_FREE_POSTGRES_EVALUATION.md). No database was provisioned or connected and no records were moved. Exact `5133df8` CI continues; **65/75 development gates** remain passed on assessed revisions.
 
