@@ -190,3 +190,24 @@ html[data-lifeos-theme="light"] #lo32HabitHub .lo32-linked-goal button{backgroun
 html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-filters button{background:#edf7f2;color:#153448;border-color:#a7c8c0}
 html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-filters button[aria-pressed="true"]{background:#08715c;color:white;border-color:#08715c}
 html[data-lifeos-theme="light"] #lo32HabitLifecycleStatus{color:#075e54}
+
+/* The habit itself is the disclosure target, leaving a compact first screen. */
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo32-habit-details>summary{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;min-height:44px;align-items:center;list-style:none}
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo32-habit-details>summary::before{content:none}
+#lo32HabitHub .lo32-habit-details>summary::-webkit-details-marker{display:none}
+#lo32HabitHub .lo32-habit-glyph{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#164a42;color:#78edc6}
+#lo32HabitHub .lo32-habit-glyph svg{width:22px;height:22px}
+#lo32HabitHub .lo32-habit-title{min-width:0;display:block}
+#lo32HabitHub .lo32-habit-title strong{color:#e9f7fb;overflow-wrap:anywhere}
+#lo32HabitHub .lo32-habit-title small{display:block;overflow-wrap:anywhere}
+#lo32HabitHub .lo32-habit-more{min-height:44px;width:100%;margin:7px 0 0;border:1px solid #365c6d;border-radius:10px;background:#10283a;color:#c9f3e6;font:650 13px system-ui;cursor:pointer}
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor{margin:10px 0}
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor>summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:#d6fff1}
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor:not([open]){background:#75ebc1;border-color:#75ebc1}
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor:not([open])>summary{color:#083c30;font-size:14px;font-weight:750}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-glyph{background:#d8f3e8;color:#08705c}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-title strong{color:#183047}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-more{background:#edf7f2;border-color:#a7c8c0;color:#075e54}
+html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor>summary{color:#075e54}
+html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor:not([open]){background:#75ebc1;border-color:#75ebc1}
+html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor:not([open])>summary{color:#083c30}
