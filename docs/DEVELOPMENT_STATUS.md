@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 17:26 UTC, reviewed-day marker model, browser mark / undo and sync steps passed within the still-running focused workflow for `86449dc`. The marker is already live on synthetic `7eb5e7b`; the consolidated candidate is not deployed. All five historical `d53e894` workflows passed but do not include later safeguards. Current focused / full browser workflows continue; **69/75 development gates** remain passed on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:22 UTC, a local 2,000-record synthetic category save preserved other records / reload and took 1,777 ms including synchronous UI work. A four-sample intercepted-HTML Plan reminder comparison measured 138–282 ms; these are not phone benchmarks or a precise guard-overhead measurement. Probes are preserved on test-only WIP `6f18ec0`. Current `86449dc` CI remains three passed / two running; synthetic candidate is not deployed. **69/75 development gates** pass on assessed revisions; scratch has about 12 MiB free. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:15 UTC, the cross-section clock and all seven newly added changed-copy / recovery safety steps passed inside the still-running focused Review workflow for `86449dc`. The focused workflow and full browser workflow are not yet complete; three other workflows passed. The synthetic candidate remains undeployed and **69/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
