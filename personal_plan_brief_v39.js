@@ -74,8 +74,15 @@ function review(){
  // V35 approval form is in Insights; navigate first so the form is visible.
  document.querySelector('#lifeosNavigation button[data-view="analytics"]')?.click();
  setTimeout(()=>{
+  // The current Insights shell initially hides its retained reports. Open the
+  // existing reports route and its parent details before showing the review.
+  // This only reveals the proposal; saving still requires the existing consent.
+  const reports=el('ilv1-app')?.querySelector('[data-ilv-reports]');if(reports)reports.click();
+  const other=el('lo257-other-reports');if(other?.tagName==='DETAILS')other.open=true;
   approval.show(def.id,{name:def.title,startAt:p.startAt,duration:p.duration});
-  el('lo35PlanReview')?.scrollIntoView({behavior:'smooth',block:'start'});
+  const form=el('lo35PlanReview'),heading=form?.querySelector('h3');
+  form?.scrollIntoView({behavior:'smooth',block:'start'});
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
  },100);
 }
 function init(){

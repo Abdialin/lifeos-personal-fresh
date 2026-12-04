@@ -1063,10 +1063,9 @@ window.lifeosSocialHabitBridge={
   if(item.startAt<now()-60000)return {ok:false,error:'Choose a future start time'};
   const conflicts=data.schedule.filter(x=>x.status!=='skipped'&&x.status!=='cancelled'&&Number(x.startAt)<item.endAt&&Number(x.endAt)>item.startAt);
   if(conflicts.length)return {ok:false,error:'Schedule conflicts changed; review before approving',conflicts:conflicts.map(x=>({id:x.id,name:x.name,startAt:x.startAt,endAt:x.endAt}))};
-  const previous=data.schedule;
   const plan={id:uid(),name:item.name.trim(),startAt:item.startAt,endAt:item.endAt,notes:'Habit planning suggestion — '+habit.title+'. User-approved; not a completion record.',reminder:false,status:'planned',sessionId:null,createdAt:now(),habitId:habit.id,source:'approved-habit-proposal'};
-  data.schedule=previous.concat(plan);
-  if(!persist()){data.schedule=previous;return {ok:false,error:'Plan was not saved; nothing changed'};}
+  if(typeof plan.id!=='string'||!plan.id.trim()||data.schedule.some(row=>row?.id!=null&&String(row.id)===plan.id))return {ok:false,error:'A unique plan identifier could not be verified. No plan was added.'};
+  if(!trackingCommit(()=>data.schedule.push(plan)))return {ok:false,uncertain:!!window.lifeosTrackingCheckpointUnverified,error:window.lifeosTrackingCheckpointUnverified?'The plan save could not be verified. Saving and sync are paused; export a recovery bundle.':String(lifeosLastSaveFailure||'Plan was not saved. Existing records were retained.')};
   try{render()}catch(err){console.warn('Saved habit plan, view refresh incomplete',err)}
   return {ok:true,id:plan.id};
  },
