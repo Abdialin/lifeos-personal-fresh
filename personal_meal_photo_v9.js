@@ -13,7 +13,13 @@ async function write(id,file){
  const db=await database();try{await new Promise((ok,fail)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(file,id);tx.oncomplete=ok;tx.onerror=()=>fail(tx.error||Error('Photo save error'));tx.onabort=()=>fail(tx.error||Error('Photo storage aborted'))})}finally{db.close()}
 }
 async function read(id){const db=await database();try{return await new Promise((ok,fail)=>{const req=db.transaction(STORE,'readonly').objectStore(STORE).get(id);req.onsuccess=()=>ok(req.result||null);req.onerror=()=>fail(req.error)})}finally{db.close()}}
-function eligible(s){return /eating|meal|breakfast|lunch|dinner|snack|food/i.test(s.name)}
+function eligible(s){
+ if(/eating|meal|breakfast|lunch|dinner|snack|food/i.test(s.name))return true;
+ // An explicit, uniquely identified meal link is evidence even if the
+ // activity name itself is ambiguous. No category is inferred from the name.
+ let meals;try{meals=window.lifeosReadOnlyWorkspace?.()?.meals}catch(_){return false}if(!Array.isArray(meals)||s?.id==null)return false;
+ return meals.some(meal=>{const id=meal?.id,usable=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;return usable&&meal.sessionId!=null&&String(meal.sessionId)===String(s.id)&&meals.filter(row=>row?.id!=null&&String(row.id)===String(id)).length===1});
+}
 // A photo must be attached to one specific reviewed session, even when
 // multiple sessions have the same name. Never replace an ambiguous identity.
 function uniqueSession(id){const usable=typeof id==='string'?!!id.trim()&&id===id.trim():typeof id==='number'&&Number.isFinite(id)&&id!==0;if(!usable)return null;let rows;try{rows=window.lifeosReadOnlyWorkspace?.()?.sessions}catch(_){return null}if(!Array.isArray(rows))return null;const matches=rows.filter(row=>row?.id!=null&&String(row.id)===String(id));return matches.length===1&&eligible(matches[0])?matches[0]:null}
@@ -36,11 +42,10 @@ function trigger(id,context){const session=uniqueSession(id),selection=session?{
  }input.click()}
 function decorateDetails(){
  const modal=$('activityDetailsModal'),box=$('loDetailFields');if(!modal||!box||modal.hidden)return;
- const title=$('loDetailSummary')?.textContent||'';if(!/eating|meal|breakfast|lunch|dinner|snack|food/i.test(title))return;
+ const title=$('loDetailSummary')?.textContent||'',id=window.lifeosReviewedDetailsSessionId?.(),matching=uniqueSession(id);if(!matching&&!/eating|meal|breakfast|lunch|dinner|snack|food/i.test(title))return;
  if($('loMealCameraInDetails'))return;
  const row=document.createElement('div');row.id='loMealCameraInDetails';row.className='lo-meal-camera';row.innerHTML='<button type="button" class="btn outline" id="loMealCameraAction">Take / choose a meal photo</button><p class="note">Optional. Photo is stored locally and not included in cloud sync or backups. No automatic calorie estimate is made.</p><div id="loMealPhotoPreview"></div><div role="status" id="loMealCameraStatus" class="sub"></div>';
  box.append(row);
- const id=window.lifeosReviewedDetailsSessionId?.(),matching=uniqueSession(id);
  if(!matching||matching.status!=='finished'){row.querySelector('button').disabled=true;message('Activity identity needs review. No photo can be attached.');return}
  row.querySelector('button').addEventListener('click',()=>trigger(id,'details'));preview(id);
 }
