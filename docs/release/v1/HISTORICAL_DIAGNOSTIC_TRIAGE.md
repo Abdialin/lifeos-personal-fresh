@@ -1,6 +1,8 @@
 # Historical V4 diagnostic triage
 
-**4 December 14:48 UTC:** The both-theme reviewed additive activity / blocked divergent-queued-timer scenario passed [focused CI on `8858d86`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47356685048). It remains a separate test-only WIP and does not establish general reconciliation or turn the old diagnostic into a pass.
+**4 December 14:47 UTC:** The reviewed two-browser recovery regression and runtime workflow step were integrated as `96cf500` after both-theme local and focused WIP CI passed; fresh integration CI runs. This remains evidence for the stated additive / blocked-journal scenarios, not a pass for all historical diagnostic assertions.
+
+**4 December 14:46 UTC:** The both-theme reviewed additive activity / blocked divergent-queued-timer scenario passed [focused CI on `8858d86`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47356685048). It remains a separate test-only WIP and does not establish general reconciliation or turn the old diagnostic into a pass.
 
 **4 December divergent-journal follow-up:** The reviewed reconciliation regression `b89e281` passed its focused CI. Locally in both themes, follow-up `8858d86` also confirmed that an older differing queued timer snapshot blocks fast-forward and is retained across reload after explicit additive publication. A first strengthened test miscounted Load’s additional backup; the corrected test asserts it separately and passed. [Fresh focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47356685048) runs. No application recovery logic changed, and this does not establish general conflict resolution or make the old diagnostic pass.
 
