@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 21:38 UTC.
+- **Updated:** 2026-12-04 21:40 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`9cd29d5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9cd29d5546a782fd8c1c085eb4e6a556c46f95bd). [Runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47425843129), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47425843162) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47425843001) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47425843100) and [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47425843060) are running.
 - **Current work:** Restore an isolated checkout of pushed synthetic candidate `66e87b0` after the command-service interruption. Monitor exact `9cd29d5` CI; once it passes, recheck the separate free service, take a fresh state-only snapshot, fast-forward the synthetic branch, deploy once and rerun hosted checks. The historical test-only WIP `e06b4ca` passed its focused runtime workflow; original Stage 52 direct Node import remains failing.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 21:40 UTC staging metadata:** Read-only Render hourly connection metrics reported value 1 at 08:00, 09:00 and 21:00 UTC on 4 December for the separate expiring staging PostgreSQL resource. These samples do not identify a client, establish usage or reveal contents; do not treat it as unused or empty. No database connection, SQL, network setting or data change occurred. It expires 8 December 06:15:44 UTC; private or separately approved narrow access is still needed to inspect contents. [Runbook](PREVIEW_STORAGE_RUNBOOK.md). This independent metadata check does not change the synthetic deployment plan; `9cd29d5` CI remains active.
 
 - **2026-12-04 21:38 UTC command recovery / CI:** The command transport disconnected and the temporary shell was lost; a fresh `pwd` command succeeds again. No application changes were uncommitted at the interruption. Main application `9cd29d5`, synthetic candidate `66e87b0`, verifier scripts / screenshots and test-only WIP `e06b4ca` were already pushed. Restore an isolated checkout rather than resetting existing workspaces. The [focused WIP runtime workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47429844866) passed, including the four corrected historical tests and separate browser-context conflict fixture; the original direct Node import test still fails. `9cd29d5` full browser was at 171 / 426 with no failures at the last check; focused Review also runs. **71/75** development gates pass on assessed revisions; candidate is not deployed.
 
