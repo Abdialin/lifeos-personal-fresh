@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 17:14 UTC.
+- **Updated:** 2026-12-04 17:15 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`86449dc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/86449dc67129c2a5bb07828e2a35edc5f973080f). [Presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381982846) passed; [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381982872), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381982900), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381983143) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381983015) run. Live synthetic `7eb5e7b` and earlier candidate `5dbe98f` lack the latest guards.
 - **Current work:** Collect exact-commit CI for `86449dc`. Combined synthetic candidate `e83414c` passed loopback and two-browser recovery checks; deploy only after CI passes, branch safety is rechecked and a fresh synthetic-only snapshot succeeds.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 17:15 UTC focused CI steps passed:** In the still-running [focused Review workflow for `86449dc`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381983143), the cross-section clock test and all seven newly added category, activity-details, gap, distraction, common-transaction and Plan-reminder safety test steps completed successfully. The workflow as a whole and the full browser workflow are still running; no overall CI pass or deployment is claimed. Three other workflows passed. **69/75 development gates** remain passed on assessed revisions.
 
 - **2026-12-04 17:14 UTC same-origin two-tab check:** Test-only WIP [`254541d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/254541d8a1dcd1fcaca3fd307095ac7d8b177a75) passed an offline synthetic two-tab shared-storage scenario in both themes. A changed mirror written by the second tab was retained when the first attempted gap entry, category correction or a Plan reminder; the canonical checkpoint and original in-memory records stayed unchanged. The gap draft was retained. This is supplementary local evidence on the same application source, not general cross-device atomicity; the test-only WIP is not integrated or CI-run. Current `86449dc` CI remains three passed / two running. Synthetic candidate `e83414c` remains rehearsed, not deployed. **69/75 development gates** pass on assessed revisions.
 
