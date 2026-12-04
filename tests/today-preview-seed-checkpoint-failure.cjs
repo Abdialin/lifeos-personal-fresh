@@ -2,10 +2,12 @@
 // Offline, empty synthetic Preview workspace; all network requests are intercepted.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+// Suppress only the separate demo branch's automatic sample preload.
+const preventAutoSeed=()=>localStorage.setItem('lifeos-seed-test-fixture','1');
 const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&req.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic fixture'})};
 (async()=>{const browser=await chromium.launch({headless:true}),context=await browser.newContext({viewport:{width:393,height:780},timezoneId:'UTC'}),page=await context.newPage(),errors=[];try{
  page.on('pageerror',error=>errors.push(error.message));await page.route('**/*',serve);await page.clock.install({time:new Date('2026-11-26T16:00:00Z')});await page.clock.setFixedTime(new Date('2026-11-26T16:00:00Z'));
- await page.goto(origin+'/');await page.waitForFunction(()=>window.lifeosTodayPreviewCanSeed&&window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'));
+ await page.addInitScript(preventAutoSeed);await page.goto(origin+'/');await page.waitForFunction(()=>window.lifeosTodayPreviewCanSeed&&window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'));
  assert.equal(await page.evaluate(()=>window.lifeosTodayPreviewCanSeed()),true,'The workspace starts genuinely empty');
  const before=await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),copies=await page.evaluate(()=>['lifeos-v4-stage21-atomic','lifeos-live-v1','lifeos-v4-stage11-outbox','lifeos-v4-sync-meta'].map(k=>localStorage.getItem(k)));
  const result=await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='lifeos-v4-stage21-atomic')throw Error('synthetic rejected checkpoint');return original.call(this,key,value)};try{return window.lifeosSeedTodayPreview()}finally{Storage.prototype.setItem=original}});
@@ -13,7 +15,7 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
  for(const mode of ['normal','uncertain','ui-dark','ui-light','ui-narrow-dark','ui-narrow-light']){
   const fresh=await browser.newContext({viewport:mode.includes('narrow')?{width:320,height:480}:{width:393,height:780},timezoneId:'UTC'}),tab=await fresh.newPage(),issues=[];
   try{
-   tab.on('pageerror',error=>issues.push(error.message));await tab.route('**/*',serve);await tab.clock.install({time:new Date('2026-11-26T16:00:00Z')});await tab.clock.setFixedTime(new Date('2026-11-26T16:00:00Z'));await tab.goto(origin+'/');await tab.waitForFunction(()=>window.lifeosTodayPreviewCanSeed&&window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'));assert(await tab.evaluate(()=>window.lifeosTodayPreviewCanSeed()));
+   tab.on('pageerror',error=>issues.push(error.message));await tab.route('**/*',serve);await tab.clock.install({time:new Date('2026-11-26T16:00:00Z')});await tab.clock.setFixedTime(new Date('2026-11-26T16:00:00Z'));await tab.addInitScript(preventAutoSeed);await tab.goto(origin+'/');await tab.waitForFunction(()=>window.lifeosTodayPreviewCanSeed&&window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'));assert(await tab.evaluate(()=>window.lifeosTodayPreviewCanSeed()));
    if(mode.startsWith('ui-')){
     if(mode.endsWith('light'))await tab.locator('#todayAPlus .ap-header button').click();
     const original=await tab.evaluate(()=>window.lifeosReadOnlyWorkspace()),savedCopies=await tab.evaluate(()=>['lifeos-v4-stage21-atomic','lifeos-live-v1','lifeos-v4-stage11-outbox','lifeos-v4-sync-meta'].map(k=>localStorage.getItem(k))),button=tab.getByRole('button',{name:'Load synthetic test records'});
