@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const code=fs.readFileSync('calendar.js','utf8');
 const stub={value:'all',textContent:'',innerHTML:'',addEventListener(){},onclick:null};
 const elements={search:{...stub,value:''},'source-filter':{...stub},'conflict-filter':{...stub},'approval-filter':{...stub}};
-const ctx={module:{exports:{}},localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:id=>elements[id]||(elements[id]={...stub}),addEventListener(){}},fetch:()=>Promise.resolve({json:()=>Promise.resolve({configured:false})}),Date,console};
+const ctx={module:{exports:{}},URLSearchParams,location:{search:''},localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:id=>elements[id]||(elements[id]={...stub}),addEventListener(){}},fetch:()=>Promise.resolve({json:()=>Promise.resolve({configured:false})}),Date,console};
 vm.runInNewContext(code,ctx);
 const {prepareHandoff,planningKey}=ctx.module.exports;
 const events=[{uid:'abc',title:'Study',start:100,end:200,source:'google',conflicts:[]},{uid:'def',title:'Gym',start:300,end:400,source:'ics-import',conflicts:['Work']}];
