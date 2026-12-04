@@ -11,6 +11,10 @@ This is a proposal and a record of local rehearsals, not an authorization to pro
 
 Sources: [Render free resources](https://render.com/docs/free), [persistent disks](https://render.com/docs/disks).
 
+## Metadata recheck, 2026-12-04 18:52 UTC
+
+Render lists `lifeos-personal-staging-disposable` as available and not suspended, with expiry **8 December 2026 at 06:15:44 UTC**. Its contents and any connection to the original Preview have not been verified. Only resource metadata was read; no database connection, modification, export or migration was made. Do not assume this instance contains or backs up Preview records.
+
 ## Proposed dedicated storage
 
 [`infra/preview-postgres.proposal.yaml`](../infra/preview-postgres.proposal.yaml) describes only a new Frankfurt PostgreSQL 17 database and a new isolated project environment. It does not adopt, connect or change any existing service. It disables public database access and storage autoscaling. Review Render's actual plan, workspace capabilities and current prices before approval or provisioning.
