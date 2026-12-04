@@ -701,6 +701,20 @@ window.lifeosNutritionV25={
  saveWater:entry=>{
   const baseline=nutritionBaseline();if(baseline===null)return false;try{if(!entry||!window.LifeOSPersonalActivities?.validDate?.(entry.date)||!Number.isFinite(entry.ml)||entry.ml<=0||entry.ml>3000)throw Error('Enter a valid water amount and date. No water was saved.');const row={id:nutritionNewId('waterIntake'),date:entry.date,ml:entry.ml,time:entry.time||'',createdAt:now(),source:'manual'};return nutritionCommit('waterIntake',data.waterIntake.concat(row),baseline)}catch(error){return nutritionFailure(error)}
  },
+ // Edits replace only explicitly changed fields of the uniquely reviewed entry.
+ // Unknown legacy fields and untouched raw values remain byte-for-byte equivalent
+ // in the canonical record; stale snapshots and recovery blocks prevent saving.
+ updateWater:(id,expected,changes)=>{
+  const baseline=nutritionBaseline();if(baseline===null)return false;try{
+   const original=healthRecord('waterIntake',id);if(typeof expected!=='string'||expected!==JSON.stringify(original))throw Error('The water entry changed. Your draft was kept for review.');
+   if(!changes||typeof changes!=='object'||Array.isArray(changes))throw Error('The water changes need review. No record was changed.');
+   const keys=Object.keys(changes);if(!keys.length||keys.some(key=>!['date','ml','time'].includes(key)))throw Error('The water changes need review. No record was changed.');
+   if(keys.includes('date')&&!window.LifeOSPersonalActivities?.validDate?.(changes.date))throw Error('Choose a valid date. Your draft was kept.');
+   if(keys.includes('ml')&&(!Number.isFinite(changes.ml)||changes.ml<=0||changes.ml>3000))throw Error('Enter a valid water amount. Your draft was kept.');
+   if(keys.includes('time')&&(typeof changes.time!=='string'||!/^$|^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?$/.test(changes.time)))throw Error('Choose a valid time. Your draft was kept.');
+   const revised={...original,...changes};return nutritionCommit('waterIntake',data.waterIntake.map(row=>row===original?revised:row),baseline);
+  }catch(error){return nutritionFailure(error)}
+ },
  removeWater:(id,expected)=>{
   const baseline=nutritionBaseline();if(baseline===null)return false;try{const original=healthRecord('waterIntake',id);if(expected!==undefined&&expected!==JSON.stringify(original))throw Error('The water entry changed. No record was removed.');return nutritionCommit('waterIntake',data.waterIntake.filter(row=>row!==original),baseline)}catch(error){return nutritionFailure(error)}
  },
