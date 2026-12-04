@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 18:38 UTC.
+- **Updated:** 2026-12-04 18:41 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). [Presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) run.
 - **Current work:** Collect exact-application `5133df8` CI. Candidate `1bcdfa8` passed selected authenticated synthetic loopback and local safety checks; after CI passes, recheck candidate / free service, take a fresh protected synthetic-only snapshot, then deploy and hosted-test only that service.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 18:41 UTC provider-policy research:** Current Supabase documentation describes a one-year dashboard restore window for paused free projects; an older notice gave 90 days, so account-specific terms must be confirmed. Neon’s later free-plan announcement describes six-hour instant restore, while an older article also described a 1 GB change-history cap; the current applicability of that cap and Neon long-term inactive-project retention remain unverified. [Sources and limits](PREVIEW_FREE_POSTGRES_EVALUATION.md). No database was provisioned or connected and no records were moved. Exact `5133df8` CI continues; **65/75 development gates** remain passed on assessed revisions.
 
 - **2026-12-04 18:38 UTC selected exact-commit CI steps:** The new synthetic seed rollback, habit-plan checkpoint safety and Plan approval handoff steps all passed inside both the still-running [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383) and [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338) workflows for application `5133df8`. The workflows themselves remain in progress and are not claimed passed. Candidate `1bcdfa8` has matching application changes and passed authenticated synthetic loopback; the free service remains unsuspended with auto-deploy off on the separate synthetic branch. Recheck immediately before deployment. **65/75 development gates** remain passed on assessed revisions; no deployment occurred.
 
