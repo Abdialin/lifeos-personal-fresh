@@ -182,3 +182,11 @@ html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-secti
 #lo32HabitHub .lo32-linked-goal button{justify-self:start;min-height:44px;padding:8px 12px;border:1px solid #4c947f;border-radius:9px;background:#123a37;color:#d9fff2;font:inherit;cursor:pointer}
 html[data-lifeos-theme="light"] #lo32HabitHub .lo32-linked-goal{background:#e8f7f0;border-color:#a7c8c0;color:#153448}
 html[data-lifeos-theme="light"] #lo32HabitHub .lo32-linked-goal button{background:#e0f5ed;border-color:#83bfb0;color:#075447}
+#lo32HabitHub .lo32-habit-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0}
+#lo32HabitHub .lo32-habit-filters button{min-width:0;min-height:44px;padding:5px 2px;border:1px solid #365c6d;border-radius:10px;background:#10283a;color:#dceef2;font:650 12px system-ui;cursor:pointer}
+#lo32HabitHub .lo32-habit-filters button[aria-pressed="true"]{background:#75ebc1;color:#092e29;border-color:#75ebc1}
+#lo32HabitLifecycleStatus:empty{display:none}
+#lo32HabitLifecycleStatus{font-size:12px;line-height:1.4;margin:6px 0;color:#b9f2df}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-filters button{background:#edf7f2;color:#153448;border-color:#a7c8c0}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-filters button[aria-pressed="true"]{background:#08715c;color:white;border-color:#08715c}
+html[data-lifeos-theme="light"] #lo32HabitLifecycleStatus{color:#075e54}

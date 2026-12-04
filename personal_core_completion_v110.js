@@ -33,13 +33,15 @@ function habitsAudit(workspace,at=Date.now(),days=14){
  const today=local(at),start=new Date(today+'T12:00:00').getTime()-(days-1)*DAY;
  const rows=[];
  for(const def of defs){
+  const state=day=>{try{return root.LifeOSHabitLifecycleV1?.state?.(def,day)??(def.habitPauseEventsV1===undefined?{ok:true,paused:false}:{ok:false})}catch(_){return {ok:false}}};
+  if(!state(today).ok)return {days,rows:[],scheduled:0,completed:0,unavailable:true,warning:'Habit pause history needs review.'};
   const freq=Number(def.everyDays)||1,begin=def.startDate||local(def.createdAt||at);
   const scheduled=[];
   for(let offset=0;offset<days;offset++){
    const date=new Date(start);date.setDate(date.getDate()+offset);
    const key=local(date.getTime());
    const distance=Math.round((new Date(key+'T12:00:00')-new Date(begin+'T12:00:00'))/DAY);
-   if(distance>=0&&distance%freq===0&&key<=today)scheduled.push(key);
+   if(distance>=0&&distance%freq===0&&key<=today&&!state(key).paused)scheduled.push(key);
   }
   const completed=new Set(checks.filter(c=>c.habitId===def.id).map(c=>c.date));
   const done=scheduled.filter(x=>completed.has(x)).length;
@@ -100,7 +102,7 @@ function mount(){
   const cards=[
    ['Sync boundary',sync.cloudPreferenceGroups.length+' groups','Reviewed preferences only; no true multi-user accounts'],
    ['Active timers',timers.running+' running',timers.overdue+' overdue · '+timers.invalid+' need review'],
-   ['Habit confirmations',habits.completed+'/'+habits.scheduled,days+'-day scheduled opportunities'],
+   ['Habit confirmations',habits.unavailable?'Needs review':habits.completed+'/'+habits.scheduled,habits.unavailable?'Pause history needs review':days+'-day scheduled opportunities'],
    ['Logged workouts',String(life.workouts),life.workoutDays+' workout days · '+life.linkedExerciseEntries+' linked exercise details'],
    ['Logged meals',String(life.meals),'No missing meals inferred'],
    ['Calendar review',String(cal.pending)+' pending',cal.approved+' approved · '+cal.conflicts+' planning overlaps']
@@ -120,6 +122,7 @@ function mount(){
    describe('Timer needs review',item.name+' · '+Math.round(item.minutes)+' recorded minutes · expected '+item.expectedMinutes+' minutes · '+item.reason,{label:'Open timer controls',view:'tracking',id:'lo80-profiles'});
   }
   const pendingHabits=habits.rows.filter(h=>h.scheduled>h.completed).sort((a,b)=>(b.scheduled-b.completed)-(a.scheduled-a.completed));
+  if(habits.unavailable)describe('Habit history','Pause history needs review; confirmations were not summarized.',{label:'Review habits',view:'life',section:'habits',id:'lo32HabitHub'});
   for(const h of pendingHabits.slice(0,5)){
    describe('Habit opportunities',h.name+' · '+h.completed+' / '+h.scheduled+' confirmed. No automatic completion.',{label:'Review habits',view:'life',section:'habits',id:'lo32HabitHub'});
   }
@@ -129,7 +132,7 @@ function mount(){
   if(cal.pending||cal.conflicts||cal.invalid){
    describe('Calendar review',cal.pending+' pending, '+cal.conflicts+' approved events overlapping existing plans, '+cal.invalid+' invalid date ranges.',{label:'Open Calendar Review',view:'schedule',id:'scheduleEditorPanel'});
   }
-  if(!timers.items.some(x=>x.overdue||x.malformed)&&!pendingHabits.length&&!cal.pending&&!cal.conflicts&&!cal.invalid){
+  if(!habits.unavailable&&!timers.items.some(x=>x.overdue||x.malformed)&&!pendingHabits.length&&!cal.pending&&!cal.conflicts&&!cal.invalid){
    describe('No urgent flags','No overdue timers, missed habit opportunities or pending calendar items were identified. Tracking completeness may still be limited.');
   }
   result.append(detail);

@@ -989,3 +989,9 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
       - run: node tests/my-life-habits-navigation.cjs
       - run: node tests/my-life-habit-goal-link.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-model.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-integration.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-pause-automation.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-recovery.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-lifecycle-server.cjs
