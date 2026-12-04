@@ -259,3 +259,5 @@ html[data-lifeos-theme="light"] #mlv1-routines .mlr-step-menu>div{background:#f4
 
 #mlv1-routines .mlr-spiritual-row{padding:8px 0;border-top:1px solid #315a69}#mlv1-routines .mlr-spiritual-row :is(strong,small){display:block;overflow-wrap:anywhere}#mlv1-routines .mlr-spiritual-row strong{font-size:13px}#mlv1-routines .mlr-spiritual-row small{font-size:12px;color:#bfd2da;margin-top:3px}#mlv1-routines .mlr-spiritual-row p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0;font-size:12px}#mlv1-routines .mlr-actions button:last-child:nth-child(odd){grid-column:1/-1}
 html[data-lifeos-theme="light"] #mlv1-routines .mlr-spiritual-row{border-color:#c1d9d2}html[data-lifeos-theme="light"] #mlv1-routines .mlr-spiritual-row small{color:#405f73}
+
+#mlv1-routines .mlr-row .mlr-pref-edit{width:auto;padding:0 8px;font-size:12px;font-weight:700}
