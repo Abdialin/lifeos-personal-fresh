@@ -185,7 +185,12 @@ function makeAdvanced(){
  // These legacy schedule panels used to appear BEFORE the calendar, forcing long scrolling.
  // Keep their original nodes and approval handlers, but present them under More.
  for(const id of ['calendarHandoffPanel','calendarChangePanel','smartSchedulePanel','calendarReviewPanel']){
-  const panel=$(id),slot=$('v136Old-more');if(panel&&slot&&!slot.contains(panel))slot.append(panel);
+  const panel=$(id),slot=$('v136Old-more');if(!panel||!slot)continue;
+  if(!slot.contains(panel))slot.append(panel);
+  // A legacy Track initializer may have classified these panels before Plan
+  // adopted them. Restore Plan ownership without replacing their controls.
+  panel.dataset.lifeosArea='schedule';
+  if(document.body.dataset.lifeosView==='schedule'){panel.hidden=false;panel.classList.remove('lifeos-hidden-panel');panel.setAttribute('aria-hidden','false')}
  }
 }
 function screen(tab){selected=tab;tabs();if(tab==='overview')window.LifeOSPlanOverview?.render();if(tab==='calendar')renderCalendar();if(tab==='tasks')window.LifeOSPlanConcept?.render('tasks');if(tab==='compare')renderCompare();if(tab==='improve')renderImprove();if(tab==='review')renderReview();const add=host.querySelector('[data-v136-action="new"]');if(add)add.textContent=tab==='tasks'?'＋ Add task':'＋ Add';const menu=host.querySelector('.pov-settings');if(menu)menu.open=false;host.scrollIntoView({block:'start',behavior:'instant'})}

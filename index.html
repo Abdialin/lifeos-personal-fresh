@@ -7561,9 +7561,11 @@ function init(){
  const ids=['trackingRecoveryPanel','activityHierarchyPanel','calendarHandoffPanel','calendarChangePanel'];
  for(const id of ids){
   const el=document.getElementById(id);
-  // Settings may have adopted these original panels before this legacy
-  // initializer runs. Do not move them back into the hidden Track workspace.
-  if(el&&!document.getElementById('lo14SettingsHub')?.contains(el))body.appendChild(el);
+  // Settings or advanced Plan may have adopted the original panels before
+  // this legacy initializer runs. Preserve their current owner and listeners.
+  const inSettings=document.getElementById('lo14SettingsHub')?.contains(el);
+  const inPlan=document.getElementById('v136Old-more')?.contains(el);
+  if(el&&!inSettings&&!inPlan)body.appendChild(el);
  }
  // Keep original DOM elements, listeners, and form state. No activity or calendar records are touched.
 }
