@@ -1455,6 +1455,11 @@ window.addEventListener('lifeos-v252-save-review',function(evt){
   if(!Number.isSafeInteger(begin)||!Number.isSafeInteger(end)||end<=begin||end>at+60000||end-begin>36*3600000||begin<946684800000)return void(d.result.message='Choose a valid past start and finish (maximum 36 hours).');
   correction={startAt:begin,endAt:end,reason:String(d.correction.reason||'User correction').slice(0,160)};
  }
+ // Compare the canonical checkpoint and every relevant device mirror before
+ // changing reviewed details. Another writer's copy must not be overwritten.
+ const validator=window.LifeOSPersistenceValidatorV70;
+ if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function'||typeof validator?.verify!=='function')return void(d.result.message='Recovery verification is unavailable. No activity details were changed.');
+ try{todayRoutineBaseline(validator.same,validator.compareRecords,true,true)}catch(error){return void(d.result.message=String(error?.message||'Saved copies need recovery review. No activity details were changed.'))}
  const previous={fields:original.activityDetailsV252||{},correction:correction?{startAt:original.startAt,endAt:original.endAt,segments:original.segments.map(x=>({...x}))}:null};
  const saved=trackingCommit(()=>{
   const session=data.sessions.find(s=>String(s.id)===id);
@@ -1473,9 +1478,9 @@ window.addEventListener('lifeos-v252-save-review',function(evt){
   }
   event(session,'DETAILS_REVIEWED',now(),{keys:Object.keys(clean)});
  });
- if(!saved)return void(d.result.message='Could not save; existing records retained.');
- const check=window.LifeOSPersistenceValidatorV70?.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack);
- if(!check?.ok)return void(d.result.message='Recovery verification failed. Export a backup before refreshing.');
+ if(!saved)return void(d.result.message=window.lifeosTrackingCheckpointUnverified?'The save could not be verified. Saving is paused; export a recovery backup.':'Could not save; existing records retained.');
+ let check;try{check=validator.verify?.(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)}catch(_){}
+ if(!check?.ok){trackingCheckpointNeedsReview();return void(d.result.message='The save could not be verified. Saving is paused; export a recovery backup.')}
  d.result={ok:true,message:'Activity details'+(correction?' and corrected time':'')+' saved.'};
  // Keep downstream analytics and native notification refreshes, while
  // distinguishing a record correction from a timer transition.
