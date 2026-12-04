@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 19:54 UTC, Today reaches **15/15 development gates** on assessed application `5133df8` / hosted synthetic `1bcdfa8`; [browser captures](design/today/current/v1-hosted-consolidated-1bc-20261204/README.md). Overall **67/75 development gates** pass on assessed revisions. Track / Settings relationships remain Partial after an intermittent placement failure; WIP `6deb9f9` passes focused and seven related local tests. Native Android, user acceptance and durable storage remain open. [Checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 19:42 UTC, six selected hosted checks passed on live synthetic `1bcdfa8`; the activity-relationships check failed in light mode at panel visibility before saving, after both dark sizes passed. Cause is under investigation; habit-plan check did not run. [Checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 19:34 UTC, all five `5133df8` workflows passed and isolated synthetic candidate `1bcdfa8` entered Render build as `dep-dc9hb86i0phs73anj0i0` after a state-only snapshot. Live status and hosted verification remain pending. [Checkpoint](LIVE_PROGRESS.md).

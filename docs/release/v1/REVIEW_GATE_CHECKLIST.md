@@ -1,5 +1,7 @@
 # Today Review: development-gate checklist
 
+**Current assessment, 2026-12-04 19:54 UTC:** Review Visual, Functional and Browser gates pass on assessed references, all five `5133df8` workflows and relevant `1bcdfa8` hosted synthetic checks. [hosted synthetic evidence](../../design/today/current/v1-hosted-consolidated-1bc-20261204/README.md). Native Android and user acceptance remain open. A separate Track / Settings relationship-placement issue is under correction.
+
 Updated 2026-12-02 01:49 UTC. All three development gates are Passed under the user's illustrative-reference standard, based on the existing Review evidence and the locally verified reversible day-reviewed marker. The new application commit's GitHub workflows and hosted deployment remain to be checked separately. This is not native Android or user acceptance.
 
 ## Visual implementation — Passed

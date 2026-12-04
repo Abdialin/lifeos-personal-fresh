@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Relationships editor can be moved out of Settings
+
+At 2026-12-04 19:54 UTC, hosted synthetic testing reproduced the editor being moved into hidden Track history by a late legacy initializer. Deterministic WIP test `f273268` failed before the fix; WIP `6deb9f9` preserves Settings-owned panels and passes both-theme / two-size local tests plus seven related files. Integration, exact-commit CI and hosted recheck remain. No personal records were used. [Failure evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/wip-synthetic-snapshot-20261204/docs/design/track/current/v1-relationships-hidden-20261204/README.md).
+
 ## Recent sample and habit-planning fixes need hosting
 
 Application `5133df8` corrects a reproduced failed sample-seed rollback and a habit-plan changed-copy overwrite, and makes the Plan-to-Insights approval form visible. Focused local tests and synthetic authenticated loopback passed; exact CI and hosted verification remain open. The live synthetic service remains on earlier `7eb5e7b`. The retained approval form now supports light mode, but surrounding legacy report cards remain dark in light mode. Android confirmation dialogs, system navigation and user acceptance are unverified. [Evidence and current state](LIVE_PROGRESS.md).

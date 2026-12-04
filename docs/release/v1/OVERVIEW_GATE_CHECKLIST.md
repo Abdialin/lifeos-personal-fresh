@@ -1,6 +1,8 @@
 # Today Overview: development-gate checklist
 
-**Current status, 2026-12-04 18:04 UTC:** Visual and Functional pass on assessed revisions; Browser remains Partial pending current CI / hosting. Offline regression `539a237` found two synthetic tasks remained after rejected sample-seeding; application `6d34c61` corrects this and passed focused / related local tests. The original failure is preserved. Earlier gate results below are historical. [Live checkpoint](../../LIVE_PROGRESS.md).
+**Current assessment, 2026-12-04 19:54 UTC:** Overview Visual, Functional and Browser gates pass on assessed references, all five `5133df8` workflows and relevant `1bcdfa8` hosted synthetic checks. [hosted synthetic evidence](../../design/today/current/v1-hosted-consolidated-1bc-20261204/README.md). Native Android and user acceptance remain open. A separate Track / Settings relationship-placement issue is under correction.
+
+**Earlier status, 2026-12-04 18:04 UTC:** Visual and Functional pass on assessed revisions; Browser remains Partial pending current CI / hosting. Offline regression `539a237` found two synthetic tasks remained after rejected sample-seeding; application `6d34c61` corrects this and passed focused / related local tests. The original failure is preserved. Earlier gate results below are historical. [Live checkpoint](../../LIVE_PROGRESS.md).
 
 **2026-12-02 04:50 UTC:** On committed `cd3e3ff`, the [complete browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812), including the original failed sync test and new held-upload test, passed. The focused, runtime, mobile visual and presentation workflows also passed. Overview's Browser gate is Passed again. Android and user acceptance remain separate.
 
