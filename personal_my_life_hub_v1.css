@@ -213,7 +213,7 @@ html[data-lifeos-theme="light"] #mlv1-nutrition .mllib-action{background:#f4faf7
 
 /* Dedicated routines use saved plans and reviewed weekly preferences. */
 #mlv1-routines{padding:4px 0 16px;color:#eaf8f7}#mlv1-routines .mlr-head h2{margin:0;font-size:23px}#mlv1-routines .mlr-head p,#mlv1-routines .mlr-note{font-size:12px;line-height:1.45;color:#bfd2da;margin:5px 0 10px}
-#mlv1-routines .mlr-tabs{display:grid;grid-template-columns:1fr 1fr;padding:3px;margin:9px 0 12px;border:1px solid #315a69;border-radius:12px;background:#10283b;gap:4px}
+#mlv1-routines .mlr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;margin:9px 0 12px;border:1px solid #315a69;border-radius:12px;background:#10283b;gap:4px}
 #mlv1-routines .mlr-tabs button,#mlv1-routines .mlr-actions button,#mlv1-routines .mlr-secondary{min-height:44px;border:1px solid #315a69;border-radius:9px;background:#10283b;color:#eaf8f7;font:700 13px system-ui;cursor:pointer}
 #mlv1-routines .mlr-tabs button[aria-pressed="true"]{background:#6beac0;color:#08382f;border-color:#6beac0}#mlv1-routines h3{font-size:15px;margin:12px 0 7px}
 #mlv1-routines .mlr-row{display:flex;align-items:center;gap:9px;min-height:62px;padding:7px 9px;margin:6px 0;border:1px solid #315a69;border-radius:11px;background:#10283b}
@@ -226,3 +226,14 @@ html[data-lifeos-theme="light"] #mlv1-routines{color:#183047}html[data-lifeos-th
 #mlv1-routines .mlr-row .mlr-review{width:auto;padding:0 8px;font-size:12px;font-weight:700}
 #mlv1-routines .mlr-review-link{min-height:44px;padding:4px 8px;border:0;background:transparent;color:#73e8c0;font-weight:700;text-decoration:underline}
 html[data-lifeos-theme="light"] #mlv1-routines .mlr-review-link{color:#075447}
+
+#mlv1-routines :is(.mlr-template-top,.mlr-template,.mlr-template-actions){display:flex;align-items:center;gap:6px}
+#mlv1-routines .mlr-template-top{justify-content:space-between}#mlv1-routines .mlr-template-top h3{margin:6px 0}
+#mlv1-routines :is(.mlr-template-top button,.mlr-template button,.mlr-template-actions button,.mlr-template-archived summary){min-height:44px;border:1px solid #4d8279;border-radius:9px;padding:6px 9px;background:#153b3c;color:#eafff8;font:700 12px system-ui;cursor:pointer}
+#mlv1-routines .mlr-template{margin:6px 0;padding:8px;border:1px solid #315a69;border-radius:10px;background:#10283b}#mlv1-routines .mlr-template div{flex:1;min-width:0}#mlv1-routines .mlr-template :is(strong,small){display:block;overflow-wrap:anywhere}#mlv1-routines .mlr-template small{font-size:12px;color:#bfd2da;margin-top:3px}
+#mlv1-routines :is(.mlr-template-editor,.mlr-template-confirm){padding:10px;border:1px solid #315a69;border-radius:10px;background:#10283b}#mlv1-routines .mlr-template-editor label{display:block;font-size:13px;font-weight:700;margin:8px 0}#mlv1-routines .mlr-template-editor :is(input,textarea){display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #668b98;border-radius:8px;background:#081b2a;color:#f3fffb;font:14px system-ui}#mlv1-routines .mlr-template-editor input{min-height:44px}#mlv1-routines :is(.mlr-template-editor p,.mlr-template-confirm p){color:#bfd2da;font-size:12px;line-height:1.4}#mlv1-routines .mlr-template-actions{flex-wrap:wrap;justify-content:flex-end}#mlv1-routines .mlr-template-actions p{width:100%}
+#mlv1-routines .mlr-template-archived{margin-top:8px}#mlv1-routines .mlr-template-archived summary{display:flex;align-items:center;list-style:none}
+html[data-lifeos-theme="light"] #mlv1-routines :is(.mlr-template,.mlr-template-editor,.mlr-template-confirm){background:#f4faf7;border-color:#a7c8c0;color:#153448}html[data-lifeos-theme="light"] #mlv1-routines :is(.mlr-template small,.mlr-template-editor p,.mlr-template-confirm p){color:#405f73}html[data-lifeos-theme="light"] #mlv1-routines :is(.mlr-template-top button,.mlr-template button,.mlr-template-actions button,.mlr-template-archived summary){background:#e0f5ed;color:#075447;border-color:#83bfb0}html[data-lifeos-theme="light"] #mlv1-routines .mlr-template-editor :is(input,textarea){background:#fff;color:#183047;border-color:#71988e}
+
+#mlv1-routines .mlr-template-details summary{cursor:pointer;min-height:24px;overflow-wrap:anywhere}#mlv1-routines .mlr-template-details :is(ol,p){margin:6px 0;padding-left:20px;font-size:12px;color:#bfd2da}#mlv1-routines .mlr-template-details button{margin:4px 0}
+html[data-lifeos-theme="light"] #mlv1-routines .mlr-template-details :is(ol,p){color:#405f73}

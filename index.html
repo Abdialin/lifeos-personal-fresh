@@ -1033,7 +1033,7 @@ function validateWorkspace(d){
   if(s.status==='running'&&open!==1||s.status!=='running'&&open!==0)throw new Error('Session status and intervals disagree');
   if(s.status==='finished'&&(!Number.isFinite(s.endAt)||s.endAt<s.segments[s.segments.length-1].end))throw new Error('Invalid session finish');
  }
- for(const key of ['todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','dailyReviewEventsV1'])if(d[key]!==undefined&&!Array.isArray(d[key]))throw new Error('Invalid '+key+' records');
+ for(const key of ['todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','dailyReviewEventsV1','routineTemplateEventsV1'])if(d[key]!==undefined&&!Array.isArray(d[key]))throw new Error('Invalid '+key+' records');
  return d;
 }
 
@@ -1920,7 +1920,7 @@ const lifeosPreviewSampleRows=[['Sleep',0,.40,'Sleep'],['Prayer',.45,.52,'Prayer
 // Never offer or add example records to such a workspace.
 window.lifeosTodayPreviewCanSeed=function(){
  if(location.hostname!=='lifeos-today-aplus-preview.onrender.com'||window.lifeosRecoveryBlocked)return false;
- const collections=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1'];
+ const collections=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1','routineTemplateEventsV1'];
  if(collections.some(key=>data[key]!==undefined&&(!Array.isArray(data[key])||data[key].length)))return false;
  const settings=data.nutritionSettings;if(settings!==undefined&&(!settings||typeof settings!=='object'||Array.isArray(settings)||Object.keys(settings).length))return false;
  return data.bodyGoal==null;
@@ -3210,7 +3210,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
 /* V150: user-controlled local recovery from a privately selected JSON file.
    No network upload, no automatic restoration, and no alteration of the source file. */
 (function setupRecoveryV150(){
- const kinds=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1'];
+ const kinds=['sessions','events','todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1','routineTemplateEventsV1'];
  const clone=x=>JSON.parse(JSON.stringify(x));
  let reviewed=null;
  function summary(w){const o={};for(const k of kinds)o[k]=Array.isArray(w?.[k])?w[k].length:0;return o}
@@ -3304,6 +3304,12 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
      }
     }
    }
+   if(k==='routineTemplateEventsV1'){
+    // Template events are immutable: reject divergent copies of a shared ID.
+    const checked=rows=>{const ids=new Set();for(const row of rows){if(!row||typeof row.id!=='string'||!row.id.trim()||ids.has(row.id))throw Error('Routine template history needs recovery review. Keep both backups.');ids.add(row.id)}};
+    checked(left);checked(right);const existing=new Map(left.map(row=>[row.id,row]));
+    if(right.some(row=>existing.has(row.id)&&!sameSnapshot(existing.get(row.id),row)))throw Error('Routine template history differs between backups. Keep both backups.');
+   }
    if(k==='dailyReviewEventsV1'){
     // Review events are immutable. A conflicting copy must never be silently
     // replaced by the other backup, including duplicate IDs in either copy.
@@ -3330,7 +3336,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
  function previewText(workspace){
   const c=summary(workspace),assumed=workspace.sessions.filter(s=>s.source==='development-starter'||s.seedBatch).length;
   const running=workspace.sessions.filter(s=>s.status==='running').length;
-  return 'Backup contains: '+c.sessions+' sessions, '+c.events+' events, '+c.schedule+' plans, '+c.todos+' tasks, '+c.goals+' goals, '+c.idealRoutines+' ideal routines and '+c.dailyReviewEventsV1+' day-review updates.\n'+
+  return 'Backup contains: '+c.sessions+' sessions, '+c.events+' events, '+c.schedule+' plans, '+c.todos+' tasks, '+c.goals+' goals, '+c.idealRoutines+' ideal routines, '+c.routineTemplateEventsV1+' routine-template revisions and '+c.dailyReviewEventsV1+' day-review updates.\n'+
    assumed+' session(s) are labeled development examples and will keep their labels. '+running+' active timer(s) require review.';
  }
  function loadPanel(){
@@ -3364,6 +3370,8 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
     if(original){try{const stored=JSON.parse(original);const w=stored.format===2?window.LifeOSCompactRecovery.unpack(stored).workspace:stored.workspace;canonicalExisting=validateWorkspace(w)}catch(e){canonicalWarning='Current canonical checkpoint could not be decoded ('+String(e.message||e)+'). Its raw bytes remain in your current-browser export.'}}
     const candidateMerged=merge(merge(candidate,canonicalExisting||{}),existing);
     validateWorkspace(candidateMerged);
+    const templates=candidateMerged.routineTemplateEventsV1||[],templateModel=window.LifeOSRoutineTemplatesV1;
+    if(templates.length&&(!templateModel?.inspect||!templateModel.inspect(templates).ok))throw Error('Routine template history has conflicting or unreadable revisions. Keep both backups for recovery review.');
     const stats=summary(candidateMerged);
     const reviewHistory=candidateMerged.dailyReviewEventsV1||[],reviewModel=window.LifeOSDailyReviewV1;
     const reviewWarning=reviewHistory.length&&(!reviewModel?.reviewMarkerHistoryValid||!reviewModel.reviewMarkerHistoryValid(reviewHistory))?'Reviewed-day history contains conflicting or unreadable entries. They will be preserved, but review status may need recovery.':'';
@@ -3371,7 +3379,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
     for(const s of candidateMerged.sessions)if(s.status==='running')warnings.push(s.name);
     reviewed={merged:candidateMerged,original,mirror,filename:f.name,warnings,
       sourceCount:summary(candidate),mergedCount:stats};
-    output.textContent=previewText(candidate)+'\n\nAfter safe merge: '+stats.sessions+' sessions, '+stats.schedule+' plans, '+stats.todos+' tasks and '+stats.dailyReviewEventsV1+' day-review updates.\n'+
+    output.textContent=previewText(candidate)+'\n\nAfter safe merge: '+stats.sessions+' sessions, '+stats.schedule+' plans, '+stats.todos+' tasks, '+stats.routineTemplateEventsV1+' routine-template revisions and '+stats.dailyReviewEventsV1+' day-review updates.\n'+
       'The '+warnings.length+' running timer(s) will be paused at their last known start for duration review (no extra time added).\n'+
       'Cloud records will not be uploaded or replaced.'+(canonicalWarning?'\nWARNING: '+canonicalWarning:'')+(reviewWarning?'\nWARNING: '+reviewWarning:'');
     commit.disabled=false;
@@ -4784,7 +4792,7 @@ function atomicCommit(workspace,journal,meta){
 // default. Other differences, including unknown fields, need recovery review.
 function recoveryValuesMatch(a,b){const normalized=value=>{if(Array.isArray(value))return value.map(normalized);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalized(value[key])]));return value};return JSON.stringify(normalized(a))===JSON.stringify(normalized(b))}
 function recoveryWorkspacesMatch(a,b){
- const optional=['todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','dailyReviewEventsV1'];
+ const optional=['todos','workouts','meals','goals','schedule','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','dailyReviewEventsV1','routineTemplateEventsV1'];
  const withDefaults=workspace=>{const copy={...workspace};for(const key of optional)if(!Object.prototype.hasOwnProperty.call(copy,key))copy[key]=[];if(!Object.prototype.hasOwnProperty.call(copy,'nutritionSettings'))copy.nutritionSettings={};return copy};
  return recoveryValuesMatch(withDefaults(a),withDefaults(b));
 }
@@ -5124,7 +5132,7 @@ function renderSmartSchedule(){
   }
  }catch(err){$('smartPredictionVisuals').replaceChildren();evidence.textContent='Pattern suggestions unavailable: '+err.message+'. Confirmed plans above are unchanged.'}
 }
-window.lifeosReadOnlyWorkspace=()=>JSON.parse(JSON.stringify({sessions:data.sessions||[],schedule:data.schedule||[],events:data.events||[],habitDefinitions:data.habitDefinitions||[],idealRoutines:data.idealRoutines===undefined?[]:data.idealRoutines,goals:data.goals||[],todos:data.todos||[],workouts:data.workouts||[],meals:data.meals||[],bodyMetrics:data.bodyMetrics||[],waterIntake:data.waterIntake||[],mealTemplates:data.mealTemplates||[],nutritionSettings:data.nutritionSettings||{},bodyGoal:data.bodyGoal||null,personalLogs:data.personalLogs||[],dailyReviewEventsV1:data.dailyReviewEventsV1}));
+window.lifeosReadOnlyWorkspace=()=>JSON.parse(JSON.stringify({sessions:data.sessions||[],schedule:data.schedule||[],events:data.events||[],habitDefinitions:data.habitDefinitions||[],idealRoutines:data.idealRoutines===undefined?[]:data.idealRoutines,goals:data.goals||[],todos:data.todos||[],workouts:data.workouts||[],meals:data.meals||[],bodyMetrics:data.bodyMetrics||[],waterIntake:data.waterIntake||[],mealTemplates:data.mealTemplates||[],nutritionSettings:data.nutritionSettings||{},bodyGoal:data.bodyGoal||null,personalLogs:data.personalLogs||[],dailyReviewEventsV1:data.dailyReviewEventsV1,routineTemplateEventsV1:data.routineTemplateEventsV1===undefined?[]:data.routineTemplateEventsV1}));
 // A lifecycle change preserves the goal's target, evidence and historical
 // records. It is applied only to a uniquely identified, freshly reviewed goal.
 let lifeosGoalCheckpointUnverified=false;
@@ -5410,6 +5418,41 @@ function canonicalCheckpointMatches(){
   return !!record&&same(data,record.workspace)&&same(outbox,record.journal)&&same(syncMeta,record.meta);
  }catch(_){return false}
 }
+// Routine templates use immutable revisions within the same verified workspace
+// and journal as activities. A template never creates a plan or a timer.
+window.lifeosRoutineTemplateState=function(){
+ if(atomicBlocked||outboxCorrupt||window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)return {ok:false,reason:'Template history is unavailable while recovery needs attention.'};
+ const model=window.LifeOSRoutineTemplatesV1,history=data.routineTemplateEventsV1===undefined?[]:data.routineTemplateEventsV1;
+ try{const state=model?.inspect?.(history);if(!state?.ok)return {ok:false,reason:state?.reason||'Template review is unavailable.'};return {...state,expectedHistory:JSON.stringify(history)}}catch(_){return {ok:false,reason:'Template history is unavailable. Existing records were not changed.'}}
+};
+window.lifeosSaveRoutineTemplate=function(request){
+ const refuse=message=>({ok:false,message});
+ const notify=()=>{try{window.dispatchEvent(new Event('lifeos-routine-templates-changed'))}catch(_){}};
+ if(!request||typeof request!=='object'||outboxCorrupt||atomicBlocked||window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)return refuse('Saving is paused for recovery review. No template was changed.');
+ const history=data.routineTemplateEventsV1===undefined?[]:data.routineTemplateEventsV1,model=window.LifeOSRoutineTemplatesV1;
+ if(!Array.isArray(history)||typeof request.expectedHistory!=='string'||JSON.stringify(history)!==request.expectedHistory||typeof model?.propose!=='function')return refuse('Template history changed or needs review. Your draft was kept.');
+ const validator=window.LifeOSPersistenceValidatorV70,same=validator?.same,compare=validator?.compareRecords,verify=validator?.verify;
+ if(typeof same!=='function'||typeof compare!=='function'||typeof verify!=='function')return refuse('Recovery verification is unavailable. Your draft was kept.');
+ try{
+  const canonical=localStorage.getItem(ATOMIC_KEY),mirror=localStorage.getItem(KEY);
+  if(canonical!==null||mirror!==null)todayRoutineBaseline(same,compare,true);
+  else{
+   const empty=Object.entries(data).every(([key,value])=>key==='version'?value===1:value==null||Array.isArray(value)&&value.length===0||value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===0);
+   const rawOutbox=localStorage.getItem(OUTBOX_KEY),rawMeta=localStorage.getItem(SYNC_META_KEY);
+   if(!empty||syncBusy||outbox.length||syncMeta.dirty||syncMeta.revision!==null||rawOutbox!==null&&!same(JSON.parse(rawOutbox),outbox)||rawMeta!==null&&!same(JSON.parse(rawMeta),syncMeta))throw Error('Saved workspace or synchronization needs review. No records changed.');
+  }
+ }catch(error){return refuse(String(error?.message||'Recovery copies could not be verified. Your draft was kept.'))}
+ let proposal;try{proposal=model.propose(history,{action:request.action,templateId:request.action==='create'?uid():request.templateId,eventId:uid(),expected:request.action==='create'?null:request.expected,at:now(),values:request.values})}catch(_){return refuse('The template could not be reviewed. Your draft was kept.')}
+ if(!proposal?.ok)return refuse(proposal?.reason||'The template could not be reviewed. Your draft was kept.');
+ let checkpointBefore,desired;try{checkpointBefore=localStorage.getItem(ATOMIC_KEY);desired=JSON.parse(JSON.stringify(data));desired.routineTemplateEventsV1=[...history,proposal.event]}catch(_){return refuse('Recovery storage cannot be read. Your draft was kept.')}
+ const previous=data.routineTemplateEventsV1;data.routineTemplateEventsV1=[...history,proposal.event];
+ let saved=false;try{saved=persist()}catch(_){}
+ const uncertain=()=>{trackingCheckpointNeedsReview();notify();return {ok:false,uncertain:true,message:'The template save could not be verified. Saving and sync are paused; export a recovery backup and review it before retrying.'}};
+ if(!saved){let after;try{after=localStorage.getItem(ATOMIC_KEY)}catch(_){return uncertain()}if(after!==checkpointBefore)return uncertain();if(previous===undefined)delete data.routineTemplateEventsV1;else data.routineTemplateEventsV1=previous;return refuse('The template was not saved. Existing records and your draft were retained.')}
+ let exact=false;try{exact=window.LifeOSPersistenceValidatorV70===validator&&validator.same===same&&validator.verify===verify&&same(data,desired)&&canonicalCheckpointMatches()&&verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)?.ok}catch(_){}
+ if(!exact)return uncertain();
+ notify();return {ok:true,templateId:proposal.event.templateId,message:'Template saved. Plans, activities and timers were not changed.'};
+};
 // A reviewed day is an explicit, reversible marker. It does not stop a timer,
 // change activity history or lock a date. Mark and undo append immutable events
 // through the same verified checkpoint and sync journal as other saved data.
@@ -7707,7 +7750,7 @@ function prefillAgendaPlan(selectedAt){
  if(!Number.isFinite(firstAt)||!Number.isFinite(lastAt)||lastAt<=firstAt){notice.textContent='A clock change affects the suggested time. Choose the date and times; the existing draft was kept.';return}
  start.value=first;end.value=last;notice.textContent='Date prefilled from Agenda; review the start and finish before saving.';
 }
-function openQuick(kind,selectedAt){
+function openQuick(kind,selectedAt,templateSource){
  const fromAgenda=document.getElementById('apTab2')?.getAttribute('aria-selected')==='true';
  const routineTools=kind==='routine-tools';if(routineTools)kind='routine-plan';
  if(kind==='routine-plan'&&!routineTools&&window.lifeosTrackOpenTodayRoutines?.(selectedAt))return;
@@ -7722,6 +7765,22 @@ function openQuick(kind,selectedAt){
   whenReady(()=>document.body.dataset.lifeosView==='schedule'&&!!document.querySelector('#v136Workspace [data-v136-tab="more"]')&&!!document.querySelector('#v136Workspace [data-v136-screen="more"] #idealRoutineForm'),()=>{
    document.querySelector('#v136Workspace [data-v136-tab="more"]').click();
    const form=document.getElementById('idealRoutineForm');for(let node=form.parentElement;node&&node.id!=='v136Workspace';node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+   document.getElementById('lifeosRoutineTemplateHandoff')?.remove();
+   if(templateSource){
+    const templateStatus=message=>{let status=document.getElementById('idealRoutineDefinitionStatus');if(!status){status=document.createElement('p');status.id='idealRoutineDefinitionStatus';status.setAttribute('role','status');form.after(status)}status.textContent=message};
+    let state=null;try{state=window.lifeosRoutineTemplateState?.()}catch(_){}
+    const item=state?.ok&&state.expectedHistory===templateSource.expectedHistory&&state.templates.find(row=>row.id===templateSource.templateId&&row.revision===templateSource.revision&&!row.archived);
+    if(!item)templateStatus('The template changed or needs review. Your planning draft was kept.');
+    else{
+     const panel=document.createElement('div');panel.id='lifeosRoutineTemplateHandoff';panel.className='sub';const heading=document.createElement('strong');heading.textContent='Template: '+item.name;panel.append(heading);
+     const note=document.createElement('p');note.textContent='Steps are a reference only. They are not automatically added to a plan or marked complete.';panel.append(note);
+     if(item.steps.length){const list=document.createElement('ol');for(const step of item.steps){const li=document.createElement('li');li.textContent=step;list.append(li)}panel.append(list)}form.before(panel);
+     const name=document.getElementById('idealRoutineName'),day=document.getElementById('idealRoutineDay'),time=document.getElementById('idealRoutineTime'),minutes=document.getElementById('idealRoutineMinutes');
+     const empty=name&&day&&time&&minutes&&!name.value&&day.value===day.options[0]?.value&&time.value===time.defaultValue&&minutes.value===minutes.defaultValue;
+     if(empty&&item.name.length<=name.maxLength){name.value=item.name;name.dispatchEvent(new Event('input',{bubbles:true}));templateStatus('Template name copied. Choose the day and time, then review before saving.')}
+     else templateStatus(!name||item.name.length>name.maxLength?'The template name cannot be placed in this planning form. Your draft was kept.':'Your existing planning draft was kept. The template steps are shown above.');
+    }
+   }
    const summary=form.closest('details')?.querySelector(':scope > summary'),target=summary||form;
    // Plan can still be revealing its workspace after the navigation event.
    // Focus only once the destination is rendered, without opening the keyboard.
@@ -7756,7 +7815,7 @@ function openQuick(kind,selectedAt){
   if(kind==='task')window.LifeOSPlanConcept.taskEditor(undefined,fromAgenda?{dueAt:selectedAt}:undefined);else{document.querySelector('#v136Workspace [data-v136-action="new"]')?.click();if(fromAgenda&&kind==='plan'){window.LifeOSPlanConcept?.selectDate?.(selectedAt);prefillAgendaPlan(selectedAt)}}
  });
 }
-window.lifeosTodayOpenRoutineTools=()=>openQuick('routine-tools');
+window.lifeosTodayOpenRoutineTools=templateSource=>openQuick('routine-tools',undefined,templateSource);
 function render(force=false){
  if(!document.body.classList.contains('ap-today'))return;
  let d;try{d=window.lifeosTodayAPlusSnapshot()}catch(e){previewNoteMode=null;note.hidden=false;note.classList.remove('ap-compact-note');note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);note.textContent='Live data unavailable. No records changed.';return}
@@ -9657,4 +9716,4 @@ body.ap-today #todayAPlus.ap-light #apPage0 .ap-v1-life-area-group .ap-row svg{s
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header h2{font-size:16px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header-section{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}
 }
-</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=wip-routines-live-review-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="personal_my_life_hub_v1.js?v=wip-routines-live-review-1" defer></script></body></html>
+</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=wip-routines-templates-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="personal_my_life_hub_v1.js?v=wip-routines-templates-1" defer></script></body></html>

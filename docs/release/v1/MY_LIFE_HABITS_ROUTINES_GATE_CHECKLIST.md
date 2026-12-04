@@ -14,7 +14,7 @@
 
 - [x] Preserve create / edit, opt-in automatic matching, manual checks, linked evidence and history. Guard reviewed definition updates and stale delete / completion actions; keep existing completion records on deletion.
 - [x] Exclude marked examples and withhold conflicting records from the 28-day card summary; weekly history uses the current definition for older dates and identifies that limitation.
-- [ ] Complete and verify Today routine checklist, saved schedule definitions, reusable routine templates and their editing; use the existing planned-routine engine and approval flow.
+- [ ] Complete and verify Today routine checklist, saved schedule definitions, reusable routine templates and their editing; use the existing planned-routine engine and approval flow. WIP templates now support create / edit / archive / restore, immutable recovery history and a guarded name / reference-steps handoff to Plan; individual steps are not yet linked to occurrences or completion. [Captures and verification](../../design/my-life/current/v1-routine-templates-wip-20261204/README.md).
 - [ ] Verify prayer / Quran, sleep and recovery workflows against actual saved evidence, without inventing health data.
 - [ ] Verify Habits frequency, start date, target / units, auto-confirm consent, quantity / avoidance manual checks, history, edit and delete, and Goals linkage across supported records.
 - [ ] Resolve behavior for unsupported / ambiguous definitions, inaccessible template history and long / high-volume lists without altering saved data.
@@ -27,4 +27,4 @@
 
 ## Explicit limitations
 
-No supplied reference establishes native Samsung safe areas, keyboard behavior or notifications. Templates and sleep / recovery functionality must not be simulated or described as complete. The original Preview remains blocked pending durable storage and verified recovery. The isolated synthetic Preview is disposable.
+No supplied reference establishes native Samsung safe areas, keyboard behavior or notifications. Template step completion and sleep / recovery functionality must not be simulated or described as complete. The original Preview remains blocked pending durable storage and verified recovery. The isolated synthetic Preview is disposable.

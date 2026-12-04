@@ -953,3 +953,25 @@ jobs:
               node tests/my-life-meal-template-create.cjs
               ;;
           esac
+  my-life-habits-routines:
+    name: My Life habits and routines
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: TZ=Europe/Stockholm node tests/my-life-routines-model.cjs
+      - run: node tests/my-life-routine-templates-model.cjs
+      - run: node tests/my-life-routine-template-sync-model.cjs
+      - run: node tests/my-life-routines-overview.cjs
+      - run: node tests/my-life-routines-live-review.cjs
+      - run: node tests/my-life-routine-template-storage.cjs
+      - run: node tests/my-life-routine-templates-ui.cjs
+      - run: node tests/my-life-routine-template-recovery.cjs
+      - run: node tests/my-life-routine-template-cross-tab.cjs
+      - run: node tests/habit-definition-review-safety.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
+      - run: node tests/my-life-habits-navigation.cjs

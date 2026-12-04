@@ -10,7 +10,7 @@ const local=()=>{
  return {...w,habitDefinitions:habits.habitDefinitions||[],habitChecks:habits.habitChecks||[]};
 };
 let checking=false;
-const TYPES=['sessions','schedule','todos','goals','workouts','meals','personalLogs','habitDefinitions','habitChecks','idealRoutines'];
+const TYPES=['sessions','schedule','todos','goals','workouts','meals','personalLogs','habitDefinitions','habitChecks','idealRoutines','routineTemplateEventsV1'];
 function counts(w){
  const o={};
  for(const type of TYPES)o[type]=Array.isArray(w?.[type])?w[type].length:0;

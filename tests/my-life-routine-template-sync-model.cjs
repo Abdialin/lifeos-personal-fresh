@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const parity=require('../personal_cloud_parity_v210.js'),conflicts=require('../personal_conflict_plan_v212.js');require('../personal_pending_queue_recovery_v244.js');require('../personal_fresh_device_adoption_v234.js');
+const keys=['sessions','events','schedule','todos','workouts','meals','goals','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','idealRoutines','dailyReviewEventsV1'],old={version:1,nutritionSettings:{}};for(const key of keys)old[key]=[];
+const empty={...old,routineTemplateEventsV1:[]},event={id:'event',templateId:'template',version:1,previousId:null,action:'create',at:1,after:{name:'Routine',steps:[],archived:false}},withTemplate={...old,routineTemplateEventsV1:[event]};
+assert(parity.compare(old,empty).same,'Older backups and empty new optional histories compare equally');assert(!parity.compare(withTemplate,old).same,'A saved template must not be ignored in parity comparisons');
+assert(conflicts.inspect(old,empty,1,1).summary.same);const plan=conflicts.inspect(withTemplate,old,1,1);assert.equal(plan.groups.find(g=>g.name==='routineTemplateEventsV1').localOnly,1);
+const queue=globalThis.LifeOSPendingQueueRecoveryV244,forward=queue.inspect({local:withTemplate,remote:old,queue:[],meta:{revision:1},remoteRevision:2});assert(forward.ok);assert(!forward.fastForwardSafe,'A remote copy without the local template cannot fast-forward away the record');
+const newer=queue.inspect({local:old,remote:withTemplate,queue:[],meta:{revision:1},remoteRevision:2});assert(newer.ok&&newer.fastForwardSafe,'A new server revision can be reviewed as a strict record superset');
+const adoption=globalThis.LifeOSFreshDeviceAdoptionV234;assert.equal(adoption.describe(withTemplate).routineTemplateEventsV1,1);assert(!adoption.inspect({local:withTemplate,remote:{revision:1,data:old},queue:[],meta:{revision:null,dirty:true}}).ok,'A device with template history is not empty');
+console.log('PASS: template revisions participate in parity, conflict, pending-queue and fresh-device safety');

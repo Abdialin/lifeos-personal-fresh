@@ -5,7 +5,7 @@
 'use strict';
 const collections=['sessions','events','todos','workouts','meals','goals','schedule',
  'personalLogs','bodyMetrics','waterIntake','habitDefinitions','habitChecks',
- 'friendShares','idealRoutines','mealTemplates'];
+ 'friendShares','idealRoutines','mealTemplates','routineTemplateEventsV1'];
 function normalize(value){
  if(Array.isArray(value))return value.map(normalize);
  if(value&&typeof value==='object')return Object.fromEntries(
