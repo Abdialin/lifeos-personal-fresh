@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 02:45 UTC.
+- **Updated:** 2026-12-04 02:54 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
-- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest locally verified application candidate [`313728f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/313728f). GitHub Actions and hosted synthetic verification are pending.
-- **Current subsection:** My Life Nutrition, water and meals, in its separate WIP.
+- **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3). GitHub Actions and hosted synthetic verification are pending.
+- **Current subsection:** My Life Nutrition CI / synthetic verification; beginning read-only Habits discovery only while those checks run.
 - **Phase:** My Life Nutrition Visual and Functional pass on the locally tested integration candidate; its Integration / Browser gate remains Partial pending CI and hosted synthetic verification. Hub and Fitness were previously verified on `b27fe74` / synthetic `5152e89`.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- On `1fe2811`, [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47254106269), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47254106286) and [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47254106327) workflows passed; [focused](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47254106248) and [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47254106212) remain in progress. The full workflow's three new Nutrition jobs and its Fitness job passed; other jobs remain active. Synthetic candidate [`ac63897`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ac63897) preserves demo isolation and the stronger body test. Local isolation, asset parity and authenticated loopback Nutrition / reload checks passed in both themes with server records unchanged. It is not deployed. While CI runs, inspect Habits in a separate WIP; return to Nutrition immediately when CI completes.
 
 - Nutrition Visual and Functional now pass their local development gates: **68/75 development gates** pass on assessed revisions. The integrated candidate includes compact Nutrition views, guarded meal / water management, independent reusable-template creation, linked device-only photos, evidence-based trends and corrected cross-section summaries. [Acceptance checklist](release/v1/MY_LIFE_NUTRITION_GATE_CHECKLIST.md) · [template comparison](design/my-life/current/v1-meal-template-create-20261204/README.md). The final workout-log regression and static asset check passed; CI and hosted checks have not yet run for this candidate. Photos remain outside existing backups, and native Android / user acceptance remain open.
 
@@ -54,9 +56,10 @@
 - [x] Collect the three consolidated browser groups and correct / verify high-volume water history in WIP `c69ff6b`.
 - [x] Collect final Fitness and six-section follow-up checks.
 - [x] Complete the independent template-creation checks and both-theme visual comparison; Nutrition Visual and Functional pass locally.
-- [ ] Publish the integration to the isolated verification branch, collect GitHub Actions results, then verify the authorized synthetic deployment before claiming the Browser gate.
+- [x] Publish integration `1fe2811` to the isolated verification branch and rehearse synthetic candidate `ac63897` locally.
+- [ ] Collect the two remaining GitHub workflows, then deploy and verify the authorized synthetic service before claiming the Nutrition Browser gate. While CI runs, use a separate WIP for Habits discovery and return promptly.
 - [ ] Continue subsection by subsection using the accepted reference standard and reuse valid evidence. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this turn's foreground activity began approximately 23:41 UTC and an end-to-end completion estimate is not yet reliably measurable.
 
-**Exact next action:** publish the prepared integration from `/dev/shm/lifeos-nutrition-integration-wip-20261204` to the isolated verification branch and collect GitHub Actions results for its exact head. After CI passes, prepare and rehearse a synthetic-only port, deploy it to the authorized free synthetic service and run authenticated hosted checks. Do not deploy the original Preview or use personal data. Native Android and user acceptance remain separate. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
+**Exact next action:** monitor the focused and full browser workflows for `1fe2811`; if they pass, port the rehearsed synthetic tree `ac63897` to the authorized synthetic branch, deploy the free service, and run authenticated hosted checks. While waiting, inspect the Habits references and existing functionality in a separate WIP, then return immediately to Nutrition CI / hosting. Do not deploy the original Preview or use personal data. Native Android and user acceptance remain separate. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
