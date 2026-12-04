@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 09:55 UTC.
+- **Updated:** 2026-12-04 10:09 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; integrated candidate [`87718f6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/87718f6b4d91067fbe4a9c469f4eee74b09516ac). All five exact-commit workflows pass. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
 - **Current subsection:** My Life Life Areas, Friends and Settings, in separate WIP `8503f29`; Habits / Routines has completed its three development gates.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **10:09 UTC My Life acceptance batch:** the consolidated Life Areas / Friends / Settings safety, backup, disposable-server, model and UI checks passed locally. An uncommitted Settings correction in `/dev/shm/lifeos-mylife-areas-wip-20261204` exposes the existing sign-out separately from connection settings and explicitly states profile / password editing is unavailable; both-theme Settings, My Life, Workout, Friends, areas and six-section checks passed. A new 360 / 412-pixel comparison first used the wrong Friends selector, then passed after correcting the fixture. Its light-theme capture showed a dark navigation strip; a scoped surface correction and related tests are running. A hosted synthetic verification script is prepared but not yet rehearsed. WIP committed head remains `8503f29`; no new gate or deployment is claimed.
 
 - **09:55 UTC Friends safety and sharing:** separate WIP [`8503f29`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8503f29355838ea8675f1d4d3ed35936b8515888) includes the malformed activity-evidence safeguards from `4ceee66` and a selectable in-page invitation fallback when the clipboard is unavailable. A synthetic two-card test initially exposed incorrect focus return; the correction passed. Both-theme challenge sharing / drafts / Friends / My Life / Workout / navigation checks and 254 static assets passed locally. A mistaken `pytest` invocation could not run because pytest is not installed; the actual standalone asset script passed. [Synthetic captures and limitations](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-areas-wip-20261204/docs/design/my-life/current/v1-friends-tabs-wip-20261204/README.md). The WIP is not integrated, CI-verified or deployed; no additional gate is claimed.
 
@@ -163,4 +165,4 @@ The following entries are historical snapshots; their earlier in-progress statem
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** assess the grouped Life Areas / Friends / Settings visual and functional requirements against the supplied references and current synthetic evidence in `/dev/shm/lifeos-mylife-areas-wip-20261204`. Correct material gaps, run consolidated tests and integrate only when warranted. Keep the original Preview and personal records untouched. If interrupted, preserve the WIP and mark this checkpoint paused.
+**Exact next action:** collect the running responsive / Settings / Friends / Workout tests in `/dev/shm/lifeos-mylife-areas-wip-20261204`, review the resulting screenshots, preserve and push the uncommitted batch, then assess local gates and integrate for exact-commit CI. Rehearse the hosted synthetic verification without touching the original Preview or personal records. If interrupted, preserve all uncommitted work and mark this checkpoint paused.
