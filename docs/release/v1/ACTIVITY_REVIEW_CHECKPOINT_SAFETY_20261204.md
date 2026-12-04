@@ -1,0 +1,9 @@
+# Reviewed activity details: checkpoint safety
+
+An offline browser test using synthetic records reproduced an existing data-loss risk in the shared `lifeos-v252-save-review` handler. After a separate writer changed the local `lifeos-live-v1` mirror, an explicit category save replaced that changed copy and its recovery checkpoint. The failing regression is preserved in commit `2ce6350`; it did not contact a hosted service or use personal records. The same handler also accepts other reviewed fields and certain time corrections.
+
+The candidate checks the existing canonical workspace, compatibility mirror, pending journal and sync metadata through the established recovery preflight before mutation. A changed or unreadable copy refuses the save and retains the copies for recovery review. A rejected checkpoint restores the known original state; an uncertain checkpoint or failed read-back verification pauses further saving and asks for a recovery export. Normal saves still use the existing activity checkpoint, audit and raw timestamps.
+
+Focused tests passed for a changed mirror in dark and light themes, normal category save / reload, preserved segments and a concurrent timer, blocked details / time correction when the mirror changed, rejected and uncertain writes, and failed read-back verification. The broader Today, Track, identity and cross-section batch is running at this checkpoint. The test-only fixture does not prove a personal backup, general multi-device reconciliation, a durable provider or native Android behavior. The preflight is optimistic: an older or uncooperative writer can still race between checking and writing.
+
+The synthetic Preview and earlier staged candidates remain affected until a corrected version passes CI, a safe synthetic snapshot is taken, and the new candidate is deployed and hosted-verified. The original Preview and personal records have not been touched.
