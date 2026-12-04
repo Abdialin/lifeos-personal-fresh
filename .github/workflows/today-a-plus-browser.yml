@@ -977,6 +977,8 @@ jobs:
       - run: node tests/my-life-routine-schedule-edit.cjs
       - run: node tests/my-life-routine-template-storage.cjs
       - run: node tests/my-life-routine-templates-ui.cjs
+      - run: node tests/my-life-routine-template-history.cjs
+      - run: node tests/my-life-routine-template-volume.cjs
       - run: node tests/my-life-routine-template-recovery.cjs
       - run: node tests/my-life-routine-template-cross-tab.cjs
       - run: node tests/my-life-routine-template-server.cjs
