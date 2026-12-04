@@ -940,6 +940,7 @@ jobs:
               ;;
             entry)
               node tests/my-life-water-screen.cjs
+              node tests/my-life-water-volume.cjs
               node tests/my-life-meal-log-screen.cjs
               node tests/my-life-meal-edit-safety.cjs
               node tests/my-life-meal-items-screen.cjs

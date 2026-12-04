@@ -203,3 +203,5 @@ html[data-lifeos-theme="light"] #mlv1-nutrition .mllib-action{background:#f4faf7
 .mllib-head>div{display:flex;gap:5px}.mllib-head .mllib-primary{width:auto;margin:0;white-space:nowrap;font-size:12px}
 
 .mllib-head .mllib-primary{background:#7debc0;border-color:#7debc0;color:#07392e}
+
+.mlwater-history-actions{display:flex;gap:6px;margin-top:6px}.mlwater-history-actions button{flex:1;min-width:0;font-size:12px}
