@@ -92,6 +92,13 @@ const checkpoint = workspace => JSON.stringify({ format: 1, workspace: JSON.pars
       await page.evaluate(() => document.querySelector('#backup').click());
       const legacyBackup = JSON.parse(await fs.promises.readFile(await (await legacyBackupPromise).path(), 'utf8'));
       assert.equal(legacyBackup.workspaceMirrorRaw, fixture.raw, 'The ordinary backup action must not export an empty workspace as a complete backup');
+      await page.waitForFunction(() => !document.querySelector('#exportRecovery').disabled);
+      const surfacedBackupPromise = page.waitForEvent('download');
+      await page.evaluate(() => document.querySelector('#lifeosV150LegacyExportButton').click());
+      const surfacedBackup = JSON.parse(await fs.promises.readFile(await (await surfacedBackupPromise).path(), 'utf8'));
+      assert.equal(surfacedBackup.format, 'lifeos-recovery-v1', 'Blocked legacy export must fall back to a recovery bundle');
+      assert.equal(surfacedBackup.workspaceMirrorRaw, fixture.raw, 'Surfaced export preserves unreadable original bytes');
+      assert(!JSON.stringify(surfacedBackup).includes('synthetic-token'), 'Surfaced recovery export excludes sync credentials');
       await page.locator('#lifeosV150File').setInputFiles({ name: 'synthetic-recovery.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(bundle)) });
       await page.waitForFunction(() => /unreadable original data/i.test(document.querySelector('#lifeosV150Preview')?.textContent || ''));
       assert.equal(await page.locator('#lifeosV150Commit').isDisabled(), true, 'The reviewed merge also refuses an incomplete bundle');

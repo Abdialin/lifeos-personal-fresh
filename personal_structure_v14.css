@@ -2,6 +2,12 @@
 #lo14SettingsHub{display:none;scroll-margin-top:80px}
 body[data-lifeos-view="settings"] #lo14SettingsHub{display:block}
 #lo14SettingsHub .panel{margin:13px 0;scroll-margin-top:80px}
+/* The retained Settings disclosures need a reliable mobile touch target. */
+body[data-lifeos-view="settings"] #lo14SettingsHub .lo-advanced-toggle{min-height:44px}
+#lifeosV150LegacyExport>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+#lifeosV150LegacyExport>summary::before{content:"▸";margin-right:.5em}
+#lifeosV150LegacyExport[open]>summary::before{content:"▾"}
+html[data-lifeos-theme="light"] #lifeosV150Restore :is(#lifeosV150Backup,#lifeosV150LegacyExportButton){background:#e8f5ef!important;color:#103e37!important;border-color:#8dc3b4!important}
 .lo14-hub-heading{margin:12px 0 19px}.lo14-hub-heading h2{font-size:24px;margin:0 0 8px}.lo14-hub-heading p{font-size:13px;color:var(--lo-muted,#9eabc6);line-height:1.55}
 .lo14-tech-details{margin:14px 0;padding:14px;border:1px solid var(--lo-border,#32445f);border-radius:13px}.lo14-tech-details summary{font-weight:700;cursor:pointer}
 .lo14-settings-button{font-size:12px!important;padding:9px 12px!important;white-space:normal;max-width:130px}
