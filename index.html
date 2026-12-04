@@ -5985,6 +5985,8 @@ body[data-lifeos-view="life"] #lo197-challenges{color:#e7f8f2;font-family:system
 #lo197-challenges form input,#lo197-challenges form select,#lo197-challenges form textarea{width:100%;box-sizing:border-box;min-height:40px;border-radius:8px;border:1px solid #456676;background:#071725;color:#e8f7f4;padding:8px 10px}
 #lo197-challenges form textarea{min-height:85px;resize:vertical}
 #lo197-challenges form button{grid-column:1/-1}
+#lo197-challenges .lo197-form-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#lo197-challenges .lo197-form-actions button{flex:1 1 auto}
 #lo197-challenges .lo197-quiet{font-size:11px;line-height:1.5;color:#99b8c3}
 #lo197-challenges .lo197-empty{padding:18px;background:#0a2533;border:1px dashed #43707a;border-radius:12px}
 #lo197-challenges [hidden]{display:none!important}
@@ -6097,7 +6099,7 @@ function mount(force=false){
  }
  for(const child of [...host.children])if(child!==panel&&child!==legacy)legacy.append(child);
  const snapshot=inspectState(),entries=snapshot.ok?snapshot.entries:[],w=win.lifeosReadOnlyWorkspace?.()||{};
- panel.replaceChildren();panel.dataset.lo197Dirty='0';panel.oninput=()=>{panel.dataset.lo197Dirty='1'};panel.onchange=()=>{panel.dataset.lo197Dirty='1'};
+ panel.replaceChildren();panel.dataset.lo197Dirty='0';
  const heading=document.createElement('div');heading.className='lo197-head';
  const title=document.createElement('div');const h=document.createElement('h3');h.textContent='Friends & challenges';title.append(h);
  const subtitle=document.createElement('p');subtitle.textContent='Join a challenge and see your progress from real recorded activities. Invite codes exchange challenge rules, not personal data.';title.append(subtitle);
@@ -6106,12 +6108,16 @@ function mount(force=false){
  const create=document.createElement('button');create.textContent='Create challenge';create.type='button';
  const join=document.createElement('button');join.textContent='Join with a code';join.type='button';actions.append(create,join);panel.append(actions);
  const editor=document.createElement('details');editor.className='lo197-editor';editor.id='lo197-create';editor.hidden=true;
- editor.innerHTML='<summary>Create your challenge</summary><form id="lo197-form"><label>Challenge name<input name="title" required maxlength="80" placeholder="Gym 4 times a week"></label><label>Repeat<select name="period"><option value="week">Weekly</option><option value="day">Daily</option></select></label><label>Measure<select name="metric"><option value="sessions">Completed sessions</option><option value="minutes">Recorded minutes</option><option value="quantity">Recorded quantity</option></select></label><label>Activity matching text<input name="match" required maxlength="60" placeholder="Gym, Reading, Quran"></label><label>Target<input name="target" required type="number" min="0.1" max="10000" step="0.1" value="4"></label><label>Quantity unit (only for quantity)<input name="unit" maxlength="24" placeholder="pages"></label><button type="submit">Save challenge</button></form>';
+ editor.innerHTML='<summary>Create your challenge</summary><form id="lo197-form"><label>Challenge name<input name="title" required maxlength="80" placeholder="Gym 4 times a week"></label><label>Repeat<select name="period"><option value="week">Weekly</option><option value="day">Daily</option></select></label><label>Measure<select name="metric"><option value="sessions">Completed sessions</option><option value="minutes">Recorded minutes</option><option value="quantity">Recorded quantity</option></select></label><label>Activity matching text<input name="match" required maxlength="60" placeholder="Gym, Reading, Quran"></label><label>Target<input name="target" required type="number" min="0.1" max="10000" step="0.1" value="4"></label><label>Quantity unit (only for quantity)<input name="unit" maxlength="24" placeholder="pages"></label><div class="lo197-form-actions"><button type="button" data-lo197-cancel="create">Cancel</button><button type="submit">Save challenge</button></div></form>';
  const importer=document.createElement('details');importer.className='lo197-editor';importer.id='lo197-join';importer.hidden=true;
- importer.innerHTML='<summary>Join a shared challenge</summary><form id="lo197-import"><label>Paste challenge invitation<input name="code" required maxlength="2500" placeholder="Paste the challenge JSON code"></label><button type="submit">Join challenge</button></form><p class="lo197-quiet">Codes share only the challenge definition. They do not connect accounts or reveal another person’s progress.</p>';
+ importer.innerHTML='<summary>Join a shared challenge</summary><form id="lo197-import"><label>Paste challenge invitation<input name="code" required maxlength="2500" placeholder="Paste the challenge JSON code"></label><div class="lo197-form-actions"><button type="button" data-lo197-cancel="join">Cancel</button><button type="submit">Join challenge</button></div></form><p class="lo197-quiet">Codes share only the challenge definition. They do not connect accounts or reveal another person’s progress.</p>';
  panel.append(editor,importer);
- create.addEventListener('click',()=>{editor.hidden=false;editor.open=true;importer.open=false;editor.scrollIntoView({block:'nearest',behavior:'smooth'})});
- join.addEventListener('click',()=>{importer.hidden=false;importer.open=true;editor.open=false;importer.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ const createForm=editor.querySelector('form'),joinForm=importer.querySelector('form'),signature=form=>JSON.stringify([...new FormData(form).entries()]),initialCreate=signature(createForm),initialJoin=signature(joinForm);let recoveryFile=null;
+ const drafts=()=>({create:signature(createForm)!==initialCreate,join:signature(joinForm)!==initialJoin,recovery:!!recoveryFile?.files?.length});
+ const refreshDraft=()=>{panel.dataset.lo197Dirty=Object.values(drafts()).some(Boolean)?'1':'0'};panel.oninput=refreshDraft;panel.onchange=refreshDraft;
+ create.addEventListener('click',()=>{const d=drafts();if(d.join||d.recovery){status.textContent='Finish or cancel the other challenge draft first.';return}editor.hidden=false;editor.open=true;importer.open=false;editor.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ join.addEventListener('click',()=>{const d=drafts();if(d.create||d.recovery){status.textContent='Finish or cancel the other challenge draft first.';return}importer.hidden=false;importer.open=true;editor.open=false;importer.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ for(const [form,box,key] of [[createForm,editor,'create'],[joinForm,importer,'join']])form.querySelector('[data-lo197-cancel]').addEventListener('click',()=>{if(drafts()[key]&&!confirm('Discard this unsaved challenge draft?'))return;form.reset();box.open=false;box.hidden=true;refreshDraft();status.textContent='Draft closed. No challenge was changed.'});
  const status=document.createElement('div');status.setAttribute('role','status');status.id='lo197-status';panel.append(status);
  if(!snapshot.ok){create.disabled=true;join.disabled=true;status.textContent='Challenge history needs review. Saved entries are unchanged; saving is paused.';return}
  if(!entries.length){const empty=document.createElement('div');empty.className='lo197-empty';empty.textContent='No challenges joined yet. Create a gym, reading, or Quran challenge to begin tracking your own progress.';panel.append(empty)}
@@ -6132,12 +6138,13 @@ function mount(force=false){
    catch{const dialog=prompt('Copy the challenge invitation code:',code);if(dialog!==null)status.textContent='Copy the code to share the challenge definition.'}
   });
   const remove=document.createElement('button');remove.type='button';remove.textContent='Leave';
-  remove.addEventListener('click',()=>{if(!confirm('Leave this challenge? Your original tracking records will remain untouched.'))return;const problem=save(snapshot.rows.filter(x=>x.id!==item.id),snapshot.raw);if(problem)status.textContent=problem;else mount(true)});
+  remove.addEventListener('click',()=>{if(Object.values(drafts()).some(Boolean)){status.textContent='Finish or cancel your challenge draft before leaving another challenge.';return}if(!confirm('Leave this challenge? Your original tracking records will remain untouched.'))return;const problem=save(snapshot.rows.filter(x=>x.id!==item.id),snapshot.raw);if(problem)status.textContent=problem;else mount(true)});
   links.append(invite,remove);card.append(links);panel.append(card);
  }
  const note=document.createElement('p');note.className='lo197-quiet';note.textContent='Progress uses completed tracked sessions or recorded quantities. Historical records before joining are excluded. Other people’s live progress, friend notifications and cross-device challenge sync require a separate secure account backend.';panel.append(note);
- const recovery=document.createElement('details');recovery.className='lo197-editor';recovery.innerHTML='<summary>Restore local challenge history</summary><p class="lo197-quiet">Choose a LifeOS recovery bundle. Only challenge history will be read. Restoration is available only when this device has no saved challenge history.</p><label>Recovery bundle <input type="file" accept="application/json,.json" data-lo197-recovery-file></label><p data-lo197-recovery-status role="status"></p><button type="button" data-lo197-recovery-restore disabled>Restore reviewed challenge history</button>';panel.append(recovery);
- const recoveryFile=recovery.querySelector('[data-lo197-recovery-file]'),recoveryStatus=recovery.querySelector('[data-lo197-recovery-status]'),restore=recovery.querySelector('[data-lo197-recovery-restore]');let recoveryChoice=null,recoveryVersion=0;
+ const recovery=document.createElement('details');recovery.className='lo197-editor';recovery.innerHTML='<summary>Restore local challenge history</summary><p class="lo197-quiet">Choose a LifeOS recovery bundle. Only challenge history will be read. Restoration is available only when this device has no saved challenge history.</p><label>Recovery bundle <input type="file" accept="application/json,.json" data-lo197-recovery-file></label><p data-lo197-recovery-status role="status"></p><div class="lo197-form-actions"><button type="button" data-lo197-recovery-cancel>Cancel</button><button type="button" data-lo197-recovery-restore disabled>Restore reviewed challenge history</button></div>';panel.append(recovery);
+ recoveryFile=recovery.querySelector('[data-lo197-recovery-file]');const recoveryStatus=recovery.querySelector('[data-lo197-recovery-status]'),restore=recovery.querySelector('[data-lo197-recovery-restore]');let recoveryChoice=null,recoveryVersion=0;
+ recovery.querySelector('[data-lo197-recovery-cancel]').addEventListener('click',()=>{recoveryVersion++;recoveryChoice=null;recoveryFile.value='';restore.disabled=true;recoveryStatus.textContent='';recovery.open=false;refreshDraft();status.textContent='Recovery review closed. No challenge was changed.'});
  recoveryFile.addEventListener('change',async()=>{
   const version=++recoveryVersion,file=recoveryFile.files?.[0];recoveryChoice=null;restore.disabled=true;recoveryStatus.textContent='';if(!file)return;
   if(file.size>10*1024*1024){recoveryStatus.textContent='The recovery bundle is too large to review here.';return}
@@ -6152,6 +6159,7 @@ function mount(force=false){
  });
  restore.addEventListener('click',()=>{
   if(!recoveryChoice||restore.disabled)return;
+  const d=drafts();if(d.create||d.join){recoveryStatus.textContent='Finish or cancel the other challenge draft first.';return}
   if(!confirm('Restore the reviewed challenge history to this empty device? No activities or other backup data will be imported.'))return;
   try{
    if(localStorage.getItem(KEY)!==null){recoveryStatus.textContent='Challenge history changed. Existing data was not overwritten.';restore.disabled=true;return}
@@ -6163,6 +6171,7 @@ function mount(force=false){
  panel.onsubmit=function submit(event){
   if(!event.target.matches('#lo197-form,#lo197-import'))return;
   event.preventDefault();
+  const d=drafts(),other=event.target.id==='lo197-form'?d.join||d.recovery:d.create||d.recovery;if(other){status.textContent='Finish or cancel the other challenge draft first.';return}
   let item;
   if(event.target.id==='lo197-form'){const form=new FormData(event.target);item=valid(Object.fromEntries(form.entries()))}
   else{item=parseInvite(new FormData(event.target).get('code'))}
