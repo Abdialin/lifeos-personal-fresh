@@ -82,30 +82,41 @@ function openTarget(id){
 function installNav(){
  const key=document.body.dataset.loLifeSection||'routines',panel=section(key);
  if(!panel||!config[key])return;
- // Preserve the connected toolbar when neither its identity nor available actions changed.
- const cfg=config[key],available=cfg.actions.filter(([,id])=>!!$(id));
+ const cfg=config[key],available=cfg.actions.map(([label,id],index)=>({label,id,index})).filter(action=>!!$(action.id));
  const signature=JSON.stringify([cfg.title,cfg.subtitle,available]);
- const existing=panel.querySelector('.lo190-toolbar');
- if(existing&&existing.dataset.section===key&&existing.dataset.signature===signature){const old=panel.querySelector('.lo187-jump');if(old)old.hidden=true;return}
- if(existing)existing.remove();
- const toolbar=document.createElement('div');
- toolbar.className='lo190-toolbar';toolbar.dataset.section=key;toolbar.dataset.signature=signature;
- const title=document.createElement('div');title.className='lo190-heading';
- const name=document.createElement('strong');name.textContent=cfg.title;
- const subtitle=document.createElement('span');subtitle.textContent=cfg.subtitle;
- title.append(name,subtitle);toolbar.append(title);
- const row=document.createElement('div');row.className='lo190-actions';
- cfg.actions.forEach(([label,id],index)=>{
-  if(!$(id))return;
-  const b=document.createElement('button');b.type='button';b.textContent=label;
-  if(index===0)b.className='lo190-primary';
-  b.addEventListener('click',()=>{if(!openTarget(id)){const note=toolbar.querySelector('.lo194-nav-note')||document.createElement('p');note.className='lo194-nav-note';note.textContent='This feature is not available on this screen yet.';toolbar.append(note)}});row.append(b);
- });
- toolbar.append(row);
- const heading=panel.querySelector('h2');if(heading&&heading.parentElement===panel){heading.after(toolbar);heading.classList.add('lo190-old-heading')}else panel.prepend(toolbar);
+ let toolbar=panel.querySelector('.lo190-toolbar');
+ if(toolbar&&toolbar.dataset.section!==key){toolbar.remove();toolbar=null}
+ if(!toolbar){
+  toolbar=document.createElement('div');toolbar.className='lo190-toolbar';toolbar.dataset.section=key;
+  const title=document.createElement('div');title.className='lo190-heading';
+  const name=document.createElement('strong');name.textContent=cfg.title;
+  const subtitle=document.createElement('span');subtitle.textContent=cfg.subtitle;
+  title.append(name,subtitle);toolbar.append(title);
+  const row=document.createElement('div');row.className='lo190-actions';toolbar.append(row);
+  const heading=panel.querySelector('h2');if(heading&&heading.parentElement===panel){heading.after(toolbar);heading.classList.add('lo190-old-heading')}else panel.prepend(toolbar);
+ }
+ // Keep the heading and unchanged controls connected, including when optional destinations mount later.
+ if(toolbar.dataset.signature!==signature){
+  let row=toolbar.querySelector('.lo190-actions');if(!row){row=document.createElement('div');row.className='lo190-actions';toolbar.append(row)}
+  const previousFocus=document.activeElement,hadFocus=row.contains(previousFocus),kept=new Set();
+  available.forEach(({label,id,index},position)=>{
+   let button=[...row.querySelectorAll(':scope > button')].find(node=>node.dataset.lo190Target===id&&node.dataset.lo190Label===label);
+   if(!button){
+    button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.lo190Target=id;button.dataset.lo190Label=label;
+    button.addEventListener('click',()=>{if(!openTarget(id)){const note=toolbar.querySelector('.lo194-nav-note')||document.createElement('p');note.className='lo194-nav-note';note.textContent='This feature is not available on this screen yet.';toolbar.append(note)}});
+   }
+   button.classList.toggle('lo190-primary',index===0);kept.add(button);
+   if(row.children[position]!==button)row.insertBefore(button,row.children[position]||null);
+  });
+  for(const child of [...row.children])if(!kept.has(child))child.remove();
+  toolbar.classList.toggle('lo190-actions-empty',row.childElementCount===0);toolbar.dataset.signature=signature;
+  if(hadFocus&&document.activeElement!==previousFocus){
+   const fallback=previousFocus.isConnected?previousFocus:row.querySelector('button')||toolbar.querySelector('.lo190-heading');
+   if(fallback){if(!fallback.matches('button'))fallback.tabIndex=-1;fallback.focus({preventScroll:true})}
+  }
+ }
  // Earlier quick-link list duplicates the same routes.
  const old=panel.querySelector('.lo187-jump');if(old)old.hidden=true;
- if(row.childElementCount===0)toolbar.classList.add('lo190-actions-empty');
 }
 /* V194: read-only evidence connection, never invent meals or workout sets. */
 const dateKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
