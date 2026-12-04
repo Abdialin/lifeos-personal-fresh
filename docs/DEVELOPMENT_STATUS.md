@@ -1,5 +1,7 @@
 # Development status
 
+At 00:25 UTC on 4 December, Nutrition WIP [`a192eff`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a192eff1713731c7fa51f6c6b00d8fcf1f74cc56) adds guarded meal-history editing with both-theme synthetic safety checks and [supplemental screenshots](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-nutrition-wip-20261203/docs/design/my-life/current/v1-meal-history-edit-wip-20261204/README.md). Nutrition remains incomplete / unintegrated; Fitness full browser CI continues. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 00:18 UTC on 4 December, Nutrition WIP [`dd2183b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/dd2183bd7b05146cbd61def4bcd3f7741b503203) records corrected meal / water captures and both-theme local regression results. The legacy panel visibility defect was fixed; meal items, history editing and other Nutrition requirements remain open. Fitness full browser CI continues. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 00:14 UTC on 4 December, Nutrition WIP [`3203600`](https://github.com/Abdialin/lifeos-personal-fresh/commit/3203600beae8b2554cee22cc27b900806d16ac94) adds a canonical meal-entry screen and corrects legacy content appearing beneath the new screens. Initial meal saves passed; final visual / safety regressions continue. Nutrition remains incomplete and unintegrated. Fitness full browser CI is still running. [Live checkpoint](LIVE_PROGRESS.md).
