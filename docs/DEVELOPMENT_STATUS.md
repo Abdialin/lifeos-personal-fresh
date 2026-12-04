@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 18:38 UTC, the new seed rollback, habit-plan safety and approval handoff steps passed inside both still-running `5133df8` browser workflows. The workflows as a whole have not completed; candidate `1bcdfa8` is not deployed. **65/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 18:34 UTC, synthetic candidate `1bcdfa8` passed selected local and authenticated loopback habit approval / reload / changed-copy tests in both themes, with API writes blocked and unchanged server state. [Captures](design/plan/current/v1-habit-handoff-loopback-20261204/README.md). The earlier full `e473bca` browser workflow passed but predates newer application fixes. Exact `5133df8` CI and hosting remain open; **65/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 18:30 UTC, habit-plan safety / visible handoff application `5133df8` was integrated after focused, seven related and four final local regression files passed. Plan Improve and My Life Habits Functional pass locally; Browser remains Partial pending exact CI / hosting. Synthetic port `67483de` runs local checks and remains undeployed; **65/75 development gates** pass on assessed revisions. [Captures](design/plan/current/v1-habit-handoff-light-fix-wip-20261204/README.md) · [live checkpoint](LIVE_PROGRESS.md).
