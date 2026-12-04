@@ -466,6 +466,7 @@ function build(){
  });
  dialog.addEventListener('focusin',event=>{if(event.target.id==='caTodayCategory')revealTodayCategorySave()});
  dialog.addEventListener('input',event=>{
+  if(dialog.dataset.caContext==='track-recover-timer'&&event.target.id==='caRecoveryEnd'){refreshActivityEditOccurrence('caRecoveryEnd');resetTimerRecoveryReview();return}
   if(dialog.dataset.caContext==='track-edit-record'&&['caEditStart','caEditEnd'].includes(event.target.id)){refreshActivityEditOccurrence(event.target.id);if($('caEditError'))$('caEditError').textContent='';return}
   if(syncGapTime(event.target))return;
   if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();updateManualPastDuration();return}
@@ -484,6 +485,7 @@ function build(){
   }
  });
  dialog.addEventListener('change',event=>{
+  if(dialog.dataset.caContext==='track-recover-timer'&&['caRecoveryEnd','caRecoveryEndOccurrence'].includes(event.target.id)){if(event.target.id==='caRecoveryEnd')refreshActivityEditOccurrence('caRecoveryEnd');resetTimerRecoveryReview();return}
   if(dialog.dataset.caContext==='track-edit-record'&&['caEditStart','caEditEnd'].includes(event.target.id)){refreshActivityEditOccurrence(event.target.id);if($('caEditError'))$('caEditError').textContent='';return}
   if(dialog.dataset.caContext==='track-edit-record'&&['caEditStartOccurrence','caEditEndOccurrence'].includes(event.target.id)){if($('caEditError'))$('caEditError').textContent='';return}
   if(syncGapTime(event.target))return;
@@ -1314,7 +1316,7 @@ function updateActiveActivityScreen(){
 function openDialog(title,subtitle,content){
  restoreTodayModalNavigation();dialogVersion++;gapDraftBaseline=null;selectedMove=null;moveDraftBaseline=null;selectedPlanRepair=null;planRepairDraftBaseline=null;routineDraftBaseline=null;routineEditing=null;
  manualMode='single';manualBatch=[];manualBatchBaseline=null;manualBatchPending=false;
- delete dialog._caActivityRevision;delete dialog._caRecordRevision;
+ delete dialog._caActivityRevision;delete dialog._caRecordRevision;delete dialog._caRecovery;
  delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialog.querySelector('.ca-today-header-history')?.remove();
  delete dialog.dataset.caFocusLive;
@@ -1347,7 +1349,7 @@ function closeDialog(){
  delete dialog.dataset.caCompactDetails;
  delete dialog.dataset.caActivityId;
  delete dialog.dataset.caActivityStatus;
- delete dialog._caActivityRevision;delete dialog._caRecordRevision;
+ delete dialog._caActivityRevision;delete dialog._caRecordRevision;delete dialog._caRecovery;
  delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
@@ -1772,6 +1774,58 @@ function historyRecordFacts(id){
  concurrent.sort((a,b)=>b.overlap-a.overlap||a.name.localeCompare(b.name));
  return {session,intervals,recorded,start,end,unrecorded,pauses,concurrent};
 }
+// A reviewed earlier finish corrects only the open segment of a running timer.
+// The draft and source record are checked again by the persistence layer at save.
+function resetTimerRecoveryReview(){
+ if(dialog?._caRecovery)dialog._caRecovery.draft=null;
+ const summary=$('caRecoverySummary'),confirm=$('caRecoveryConfirm'),status=$('caRecoveryStatus');
+ if(summary){summary.hidden=true;summary.textContent=''}if(confirm)confirm.hidden=true;if(status){status.textContent='';delete status.dataset.caSuccess}
+}
+function openTimerRecovery(id,expected){
+ if(!expected||typeof window.lifeosFinishTimerEarlier!=='function')return false;
+ let session;try{session=JSON.parse(expected)}catch(_){return false}
+ if(session.status!=='running'||String(session.id)!==String(id))return false;
+ const origin=previousFocus;
+ openDialog('Review finish time','Correct a timer that ended earlier.',
+  '<p class="ca-editor-footnote">Choose when this activity ended. Earlier pauses and other running timers stay unchanged.</p>'
+  +'<label class="ca-form-label" for="caRecoveryEnd">Actual finish</label><input id="caRecoveryEnd" type="datetime-local" step="60" class="ca-input" required>'
+  +'<div id="caRecoveryEndOccurrenceWrap" hidden><label class="ca-form-label" for="caRecoveryEndOccurrence">Time occurrence</label><select id="caRecoveryEndOccurrence" class="ca-input"></select></div>'
+  +'<p id="caRecoveryStatus" class="ca-inline-error" role="status" aria-live="polite"></p>'
+  +'<button type="button" class="ca-sheet-secondary" data-ca-recovery-review>Review finish</button>'
+  +'<p id="caRecoverySummary" class="ca-editor-footnote" role="status" hidden></p>'
+  +'<button type="button" id="caRecoveryConfirm" class="ca-sheet-primary" data-ca-recovery-confirm hidden>Confirm finish</button>'
+  +'<button type="button" class="ca-sheet-secondary" data-ca-recovery-cancel>Back to activity</button>');
+ previousFocus=origin;dialog.dataset.caContext='track-recover-timer';dialog._caRecovery={id:String(id),expected,draft:null,done:false};
+ return true;
+}
+function reviewTimerRecovery(){
+ const recovery=dialog._caRecovery,input=$('caRecoveryEnd'),status=$('caRecoveryStatus');if(!recovery||!input||!status)return;
+ resetTimerRecoveryReview();
+ let rows;try{rows=(window.lifeosReadOnlyWorkspace?.()?.sessions||[]).filter(row=>row&&String(row.id)===recovery.id)}catch(_){status.textContent='Saved activities are unavailable. No activity changed.';return}const session=rows[0];
+ if(rows.length!==1||JSON.stringify(session)!==recovery.expected||window.lifeosActivityIdentityIssue?.(recovery.id)){status.textContent='This activity changed. Reopen it before finishing.';return}
+ let choices=[];try{choices=window.lifeosActivityEditTimeChoices?.(input.value)||[]}catch(_){}
+ if(!choices.length){status.textContent='Choose a valid local finish time. Times skipped by a clock change cannot be used.';return}
+ const choice=editOccurrenceChoice('caRecoveryEnd');
+ if(choices.length>1&&!choice){status.textContent='This local time occurs twice. Choose its first or second occurrence.';return}
+ const candidate=choices.length===1?choices[0]:choices.find(item=>String(item.at)===choice);
+ const last=Array.isArray(session.segments)?session.segments.at(-1):null;
+ if(!candidate||!last||!Number.isSafeInteger(last.start)||last.end!==null||candidate.at<=last.start||candidate.at>Date.now()){status.textContent='Choose a finish after the latest resume and no later than now.';return}
+ const draft={value:input.value,choice,version:dialogVersion};recovery.draft=draft;
+ const when=new Date(candidate.at).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const summary=$('caRecoverySummary');summary.textContent='Finish “'+String(session.name||'this activity')+'” at '+when+' · '+gapOffsetLabel(candidate.at)+'. Earlier pauses and other timers will be retained.';summary.hidden=false;
+ $('caRecoveryConfirm').hidden=false;$('caRecoveryConfirm').focus();
+}
+function confirmTimerRecovery(){
+ const recovery=dialog._caRecovery,draft=recovery?.draft,button=$('caRecoveryConfirm'),status=$('caRecoveryStatus');if(!draft||!button||!status)return;
+ const current=()=>!dialog.hidden&&dialog.dataset.caContext==='track-recover-timer'&&dialogVersion===draft.version&&dialog._caRecovery===recovery&&recovery.draft===draft&&$('caRecoveryEnd')?.value===draft.value&&editOccurrenceChoice('caRecoveryEnd')===draft.choice;
+ if(!current()){resetTimerRecoveryReview();status.textContent='The finish time changed. Review it again.';return}
+ button.disabled=true;let result;
+ try{result=window.lifeosFinishTimerEarlier(recovery.id,recovery.expected,draft.value,draft.choice,current)}catch(_){try{window.lifeosManualBatchNeedsReview?.()}catch(__){}result={ok:false,uncertain:true,message:'The save could not be verified. Export a recovery backup and review the activity before trying again.'}}
+ status.textContent=result?.message||'The finish could not be saved. Existing activities were retained.';
+ if(result?.ok){status.dataset.caSuccess='1';recovery.done=true;recovery.draft=null;button.hidden=true;$('caRecoveryEnd').disabled=true;const select=$('caRecoveryEndOccurrence');if(select)select.disabled=true;dialogBody.querySelector('[data-ca-recovery-review]').hidden=true;dialogBody.querySelector('[data-ca-recovery-cancel]').textContent='Close';setTimeout(refresh,100);return}
+ if(result?.uncertain){dialogBody.querySelectorAll('input,select,button').forEach(control=>{control.disabled=true});return}
+ button.disabled=false;
+}
 function sheet(type,id,dayKey){
  if(type==='past'){
   selectedGap=null;
@@ -1818,6 +1872,7 @@ function sheet(type,id,dayKey){
    +'<button class="ca-detail-action" data-ca-act="switch" data-ca-id="'+htmlEscape(current.id)+'"><b>'+liveIcon('switch')+'</b><span>Switch</span></button>'
    +'<button class="ca-detail-action" data-ca-act="edit" data-ca-id="'+htmlEscape(current.id)+'"><b>'+liveIcon('edit')+'</b><span>Edit</span></button></div>';
   content+='<p id="caActivityChangedStatus" class="ca-inline-error" role="status" aria-live="polite"></p><button class="ca-detail-finish" data-ca-act="finish" data-ca-id="'+htmlEscape(current.id)+'">■ &nbsp; '+(pendingFinish(current.id)?'Confirm finish':'Finish activity')+'</button>';
+  if(current.status==='running')content+='<button type="button" class="ca-recovery-link" data-ca-recover-open>Activity ended earlier? Review finish time</button>';
   content+='<div class="ca-detail-metrics"><div><span>Current status</span><strong>'+htmlEscape(current.status==='running'?'Running':'Paused')+'</strong></div>'
    +'<div><span>Recorded time</span><strong data-ca-active-clock>'+htmlEscape(current.clock)+'</strong></div></div>';
   const source=timerSession(current.id),startAt=source?.startAt==null?NaN:Number(source.startAt),startDate=new Date(startAt);
@@ -2275,6 +2330,13 @@ async function handleDialogClick(event){
   if(input&&button){delete button.dataset.lifeosStartResult;input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));button.click();if(button.dataset.lifeosStartResult==='saved'){closeDialog();setTimeout(refresh,100)}else{if(status)status.textContent=trackStartFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)event.target.closest('[data-ca-custom-start]').disabled=true}}else if(status)status.textContent='Starting this activity is unavailable.';
   return;
  }
+ if(event.target.closest('[data-ca-recover-open]')){
+  const id=dialog.dataset.caActivityId,expected=dialog._caActivityRevision;
+  if(!openTimerRecovery(id,expected)){const status=$('caActivityChangedStatus');if(status)status.textContent='Recovery is unavailable. No activity changed.'}return;
+ }
+ if(event.target.closest('[data-ca-recovery-review]')){reviewTimerRecovery();return}
+ if(event.target.closest('[data-ca-recovery-confirm]')){confirmTimerRecovery();return}
+ if(event.target.closest('[data-ca-recovery-cancel]')){const recovery=dialog._caRecovery,origin=previousFocus;if(recovery&&!recovery.done&&activeSessions().some(row=>String(row.id)===recovery.id)){sheet('activity',recovery.id);previousFocus=origin}else closeDialog();return}
  const act=event.target.closest('[data-ca-act]');
  if(act){
   if(act.dataset.caAct==='switch'){
