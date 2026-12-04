@@ -1,13 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 19:35 UTC.
+- **Updated:** 2026-12-04 19:37 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). All five exact-commit workflows passed: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263).
-- **Current work:** Candidate `1bcdfa8` is live on the separate free synthetic service. Health / login and error-log checks passed; authenticated synthetic hosted checks are running. Assess their results before changing any acceptance gates.
+- **Current work:** Synthetic candidate `1bcdfa8` is live. Hosted reviewed-day and Overview / Agenda checks passed; the remaining gap, activity, Timeline, timer, relationships and habit checks are running. Assess all results before updating gates.
 - **Phase:** **65/75 development gates** pass on assessed revisions: Plan Improve and My Life Habits / routines Functional pass locally after guarded habit planning / handoff correction; their Browser gates, Today Overview / Agenda / Timeline / activity-details Browser, Track Live / History / manual Browser, and My Life account Functional remain Partial. This is not release readiness; durable storage, phone performance, native Android and user acceptance remain open.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 19:37 UTC initial hosted checks:** On live synthetic candidate `1bcdfa8`, reviewed-day mark / undo / reload and Overview rejected / successful sample-save plus Agenda unverified-commitment / routine-confirmation / reload checks passed in both themes with browser API writes blocked and synthetic server state unchanged. Remaining hosted checks continue; no acceptance gate or native verification is claimed yet.
+
 
 - **2026-12-04 19:35 UTC synthetic candidate live:** Render reports deploy `dep-dc9hb86i0phs73anj0i0` live on exact synthetic candidate `1bcdfa8`. System-trust health and login returned HTTP 200 with the synthetic-only warning; no new error-level application logs were returned. The service remains free, unsuspended and auto-deploy off. Authenticated browser checks are running with application API writes blocked. No new acceptance gate or native-device verification is claimed yet.
 
