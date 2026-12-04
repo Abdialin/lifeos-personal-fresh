@@ -15,9 +15,11 @@ async function setup(browser,theme,size,variant='normal'){
   if(kind==='malformed')timer.segments[0].end=resume+1;
   if(kind==='inconsistent-end')timer.endAt=pause;
   if(kind==='inconsistent-start')timer.startAt=start-60000;
+  if(['legacy-event','malformed-recovery-event','future-recovery-event','ancient-recovery-event'].includes(kind)){timer.status='finished';timer.endAt=t('2026-10-25T02:30:00+01:00');timer.segments[1].end=timer.endAt}
   const concurrent={id:'other',name:'Concurrent activity',status:'running',startAt:other,createdAt:other,endAt:null,segments:[{start:other,end:null}],precision:'measured'};
   const sessions=kind==='duplicate'?[timer,{...timer},concurrent]:kind==='solo'?[timer]:[timer,concurrent];
-  localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[{id:'pause-demo',sessionId:'forgotten',type:'PAUSE',time:pause},{id:'resume-demo',sessionId:'forgotten',type:'RESUME',time:resume}],schedule:[],todos:[]}));localStorage.setItem('forgotten-direct-fixture','1');
+  const events=[{id:'pause-demo',sessionId:'forgotten',type:'PAUSE',time:pause},{id:'resume-demo',sessionId:'forgotten',type:'RESUME',time:resume}];if(['legacy-event','malformed-recovery-event','future-recovery-event','ancient-recovery-event'].includes(kind))events.push({id:'old-recovery',sessionId:'forgotten',type:'RECOVER_FORGOTTEN_TIMER',at:Date.now(),detail:{chosenEndAt:kind==='legacy-event'?timer.endAt:kind==='future-recovery-event'?Date.now()+60000:kind==='ancient-recovery-event'?start-60000:'invalid'}});
+  localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events,schedule:[],todos:[]}));localStorage.setItem('forgotten-direct-fixture','1');
  },variant);
  await page.goto(origin+'/');await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.LifeOSPersistenceValidatorV70?.same&&window.lifeosFinishTimerEarlier);
  if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
@@ -54,6 +56,7 @@ async function setup(browser,theme,size,variant='normal'){
      const snapshot=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot()),other=after.sessions.find(s=>s.id==='other'),expected=row.segments.reduce((n,s)=>n+s.end-s.start,0)+(Date.parse('2026-10-25T04:00:00+01:00')-other.segments[0].start);
      assert.equal(snapshot.metrics.total,expected,'Today uses the corrected raw durations');assert.equal(snapshot.metrics.unique,expected);assert.equal(snapshot.metrics.overlap,0);assert.equal(snapshot.metrics.unique+snapshot.metrics.unlogged,snapshot.metrics.elapsed);assert.equal(snapshot.metrics.elapsed+snapshot.metrics.remaining,snapshot.metrics.dayLength);
      await page.locator('#lifeosNavigation [data-view="tracking"]').click();await page.locator('[data-ca-tab="history"]').click();await page.locator('button[data-ca-period="all"]').click();await page.locator('#caHistorySearch').fill('Synthetic study');await page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="forgotten"]').first().waitFor({state:'attached'});
+     assert.equal(await page.evaluate(()=>{const button=document.querySelector('#history [data-act="details"][data-id="forgotten"]');if(!button)return false;button.click();return true}),true);const legacyTimeline=await page.locator('#activityDetailsModal .lo207-event-history ol').innerText();const finishLabel=await page.evaluate(at=>new Date(at).toLocaleString()+' — Finished',row.endAt);assert(legacyTimeline.includes(finishLabel),'The retained activity timeline shows the reviewed finish');await page.locator('#loDetailSkip').click();
     }
     await page.reload();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready'));assert.deepEqual((await workspace()).sessions,after.sessions);assert.deepEqual(errors,[]);
    }finally{await context.close()}
@@ -69,7 +72,7 @@ async function setup(browser,theme,size,variant='normal'){
     assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
-  for(const variant of ['normal','malformed','duplicate','inconsistent-end','inconsistent-start','prewrite','postwrite','dispatch','first','second','stale-storage','solo']){
+  for(const variant of ['normal','malformed','duplicate','inconsistent-end','inconsistent-start','prewrite','postwrite','dispatch','first','second','stale-storage','solo','legacy-event','malformed-recovery-event','future-recovery-event','ancient-recovery-event']){
    const {context,page,errors}=await setup(browser,'dark',{width:393,height:780},variant);
    try{
     const workspace=()=>page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before=await workspace();
@@ -79,6 +82,8 @@ async function setup(browser,theme,size,variant='normal'){
      assert.deepEqual(await workspace(),before,'Invalid and stale drafts change nothing');
     }else if(['malformed','duplicate','inconsistent-end','inconsistent-start'].includes(variant)){
      assert.equal((await attempt('2026-10-25T03:00','')).ok,false);assert.deepEqual(await workspace(),before);
+    }else if(['legacy-event','malformed-recovery-event','future-recovery-event','ancient-recovery-event'].includes(variant)){
+     assert.equal(await page.evaluate(()=>{const button=document.querySelector('#history [data-act="details"][data-id="forgotten"]');if(!button)return false;button.click();return true}),true);const timeline=await page.locator('#activityDetailsModal .lo207-event-history ol').innerText();const label=await page.evaluate(at=>new Date(at).toLocaleString()+' — Finished',before.sessions[0].endAt);assert.equal(timeline.includes(label),variant==='legacy-event','Only a valid stored recovery finish is presented');assert.deepEqual(await workspace(),before,'Viewing legacy recovery writes nothing');
     }else if(variant==='stale-storage'){
      const result=await page.evaluate(()=>{const row=window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id==='forgotten');return window.lifeosFinishTimerEarlier('forgotten',JSON.stringify(row),'2026-10-25T03:00','',()=>{const copy=JSON.parse(localStorage.getItem('lifeos-live-v1'));copy.sessions.find(s=>s.id==='other').notes='External synthetic change';localStorage.setItem('lifeos-live-v1',JSON.stringify(copy));return true})});
      assert.equal(result.ok,false);assert.deepEqual(await workspace(),before);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1')).sessions.find(s=>s.id==='other').notes),'External synthetic change','The changed saved copy is not overwritten');
