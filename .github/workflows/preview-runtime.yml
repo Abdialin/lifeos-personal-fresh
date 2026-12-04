@@ -114,3 +114,7 @@ jobs:
         run: node tests/authenticated-isolated-v1.cjs
       - name: Verify two-browser sync conflict safety
         run: node tests/two-browser-ui-conflict.cjs
+      - name: Verify reviewed two-browser activity reconciliation
+        run: |
+          TEST_THEME=dark node tests/two-browser-reviewed-reconciliation.cjs
+          TEST_THEME=light node tests/two-browser-reviewed-reconciliation.cjs
