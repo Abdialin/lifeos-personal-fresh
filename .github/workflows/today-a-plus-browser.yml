@@ -966,6 +966,9 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/my-life-routines-model.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-sleep-evidence.cjs
       - run: node tests/my-life-sleep-screen.cjs
+      - run: node tests/my-life-prayer-quran-evidence.cjs
+      - run: node tests/my-life-prayer-quran-screen.cjs
+      - run: node tests/my-life-prayer-quran-volume.cjs
       - run: node tests/my-life-routine-templates-model.cjs
       - run: node tests/my-life-routine-checklists-model.cjs
       - run: node tests/my-life-routine-template-sync-model.cjs
