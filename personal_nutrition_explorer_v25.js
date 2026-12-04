@@ -86,16 +86,19 @@ function saveReminder(form){
 function logWater(ml,form=null){const date=state.day||today();if(!api().saveWater({date,ml,time:date===today()?new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):''})){alert(failure('Water was not saved.'));return}if(form)delete form.dataset.lo25Dirty;show()}
 function checkReminder(){
  const notice=$('lo25ReminderNotice'),prefs=cleanSetting(api()?.get().nutritionSettings);if(!notice||!prefs.reminder||document.hidden)return;
+ const timePattern=/^(?:[01]\d|2[0-3]):[0-5]\d$/,serving=Number(prefs.servingMl),interval=Number(prefs.intervalHours);
+ if(typeof prefs.from!=='string'||typeof prefs.until!=='string'||!timePattern.test(prefs.from)||!timePattern.test(prefs.until)||!Number.isFinite(serving)||serving<50||serving>1000||!Number.isFinite(interval)||interval<1||interval>12){notice.textContent='Water reminder settings need review. Saved settings remain unchanged.';return}
  const now=new Date(),minute=now.getHours()*60+now.getMinutes(),from=prefs.from.split(':').map(Number),until=prefs.until.split(':').map(Number);
- const first=from[0]*60+from[1],last=until[0]*60+until[1],step=Number(prefs.intervalHours)*60;
- if(!Number.isFinite(step)||step<=0||minute<first||minute>last)return;
+ const first=from[0]*60+from[1],last=until[0]*60+until[1],step=interval*60;
+ if(minute<first||minute>last)return;
  const slot=first+Math.floor((minute-first)/step)*step;if(minute-slot>15)return;
  // Skip a prompt when already on or ahead of the user's own planned drinking schedule.
  // This is a scheduling convenience, not a physiological hydration calculation.
- const waterRows=api()?.get().waterIntake||[];
- const loggedToday=waterRows.filter(w=>w.date===today()).reduce((total,w)=>total+(n(w.ml)??0),0);
- const plannedBySlot=(Math.floor((slot-first)/step)+1)*Number(prefs.servingMl);
- if(Number.isFinite(plannedBySlot)&&plannedBySlot>0&&loggedToday>=plannedBySlot){
+ let evidence=null;try{if(!window.lifeosRecoveryBlocked&&!window.lifeosTrackingCheckpointUnverified)evidence=window.LifeOSNutritionEvidenceV1?.waterOverview?.(api()?.get())}catch(_){}
+ if(!evidence?.available||evidence.hydration?.kind==='review'){notice.textContent='Water records need review; reminder status is unavailable.';return}
+ const loggedToday=evidence.hydration?.kind==='recorded'?evidence.hydration.value:null;
+ const plannedBySlot=(Math.floor((slot-first)/step)+1)*serving;
+ if(loggedToday!==null&&Number.isFinite(plannedBySlot)&&plannedBySlot>0&&loggedToday>=plannedBySlot){
   notice.innerHTML='<p class="lo25-muted">Water log is on or ahead of your chosen reminder schedule ('+esc(loggedToday)+' ml today). The next reminder is skipped.</p>';
   return;
  }
