@@ -55,7 +55,7 @@ const serve = route => {
           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
           const ratio = (foreground, background) => { const a = lum(foreground), b = lum(background); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
           const bg = getComputedStyle(panel).backgroundColor;
-          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
+          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > span, .lo25-goal > div:first-child strong, .lo25-goal > div:first-child span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
           const input = panel.querySelector('#lo25GoalsForm input');
           return { labels: labels.map(label => ratio(getComputedStyle(label).color, bg)), input: ratio(getComputedStyle(input).color, getComputedStyle(input).backgroundColor) };
         });

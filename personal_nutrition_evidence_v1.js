@@ -55,5 +55,6 @@ function trends(workspace,days=7,now=Date.now()){
  const previous=rows.slice(0,days),current=rows.slice(days),summaries={};for(const key of ['calories','protein','carbs','fat','water'])summaries[key]={current:summarize(current,key),previous:summarize(previous,key)};
  return {available:meals.available||water.available,mealsAvailable:meals.available,waterAvailable:water.available,mealRecords:meals.available?meals.rows.slice():null,waterRecords:water.available?water.rows.slice():null,days,current,previous,summaries,targets:targets.available?targets.fields:null};
 }
-return Object.freeze({overview,waterOverview,targetModel,trends});
+function observations(rows,start,end){return validDay(start)&&validDay(end)&&start<=end?recordsRange(rows,start,end):{available:false}}
+return Object.freeze({overview,waterOverview,targetModel,trends,observations});
 });
