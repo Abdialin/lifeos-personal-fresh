@@ -2,6 +2,8 @@
 
 ## Legacy activity relationships are inaccessible in examined paths
 
+**2026-12-04 16:16 UTC:** Guarded editor `d53e894` passes local synthetic safety / mobile checks; exact CI and hosted verification remain open. The running synthetic service still has the older hidden editor. [Evidence](design/track/current/v1-activity-relationships-wip-20261204/README.md).
+
 On 4 December, an offline synthetic probe found the existing descriptive parent / subactivity editor hidden in current Track and advanced Settings paths. The old navigation classifies the panel as Track but its CSS and moved parent require Settings. A source search found no replacement editor. Its legacy save handler uses first-match IDs and lacks a stale-form guard, so exposing it unchanged could modify an unintended record. Preserve existing relationship data; a safe accessible replacement and browser verification remain open. This does not imply that concurrent timers or interval accounting have failed. [Live checkpoint](LIVE_PROGRESS.md).
 
 ## Today category legend can lag a saved correction
