@@ -1,0 +1,5 @@
+# Synthetic recovery-export rehearsal
+
+On a disposable authenticated loopback server using generated demo-only credentials and a new SQLite directory, the combined candidate passed browser-only raw workspace and full recovery export, synthetic-token exclusion, stale-tab refusal, untouched running timer and reload in [dark 393 × 780](legacy-export-dark-393.png), [dark 320 × 480](legacy-export-dark-320.png), [light 393 × 780](legacy-export-light-393.png) and [light 320 × 480](legacy-export-light-320.png). Synthetic file imports remained disabled, all non-GET application API traffic was blocked, and server state was unchanged.
+
+The same local candidate passed the relationship link / cycle refusal / unlink / reload check in both themes and sizes and the reviewed-day mark / undo / reload check in both themes. The synthetic isolation and preload checks also passed. These are loopback results, not hosted verification or native Android evidence. The surrounding legacy recovery panel remains dark in light mode. The temporary server was stopped after testing; no personal account or data was used.
