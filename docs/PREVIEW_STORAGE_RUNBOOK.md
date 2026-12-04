@@ -23,6 +23,10 @@ Read-only Render logs for `lifeos-today-aplus-preview` include a **4 December 20
 
 A filtered eight-day startup-log query for the other existing service returned a Render error. A narrower one-day query succeeded with no matching startup message. Neither result establishes which database that service uses. Do not treat the expiring staging database as unused or safe to remove. A feedback submission for the log-query error was rejected by the Render feedback endpoint because its feedback limit was reached; no retry was made. No service or database configuration was changed.
 
+## Read-only staging metadata query blocked, 2026-12-04 19:19 UTC
+
+An attempted read-only query for table names on `lifeos-personal-staging-disposable` was refused before execution: Render reported an empty external IP allowlist, and its hosted MCP service has no allowlistable IPs. No connection or SQL query was executed and no settings changed. The database still expires **8 December 2026 at 06:15:44 UTC**. Its contents remain unknown; checking them would require an authorized private connection or a separately approved, narrowly scoped network-access procedure. Do not open the database publicly, create resources in the existing workspace, or migrate records as a workaround.
+
 ## Proposed dedicated storage
 
 [`infra/preview-postgres.proposal.yaml`](../infra/preview-postgres.proposal.yaml) describes only a new Frankfurt PostgreSQL 17 database and a new isolated project environment. It does not adopt, connect or change any existing service. It disables public database access and storage autoscaling. Review Render's actual plan, workspace capabilities and current prices before approval or provisioning.

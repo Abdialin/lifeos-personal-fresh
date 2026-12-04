@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 19:19 UTC, Render refused a read-only staging table-metadata query before execution because external access is blocked and hosted MCP has no allowlistable IP. Staging expires **8 December 2026 at 06:15:44 UTC**; contents remain unknown. No settings or records were changed. [Runbook](PREVIEW_STORAGE_RUNBOOK.md) · [checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 19:16 UTC, a read-only original Preview startup log at 18:59:51 UTC reported SQLite via `LIFEOS_DB`; the database path, contents and recoverability remain unknown. The separately expiring staging PostgreSQL instance was not accessed and other service usage is unknown. [Storage runbook](PREVIEW_STORAGE_RUNBOOK.md) · [checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 19:12 UTC, two managed-proxy synthetic browser reloads reached ready in 3.1–3.2 seconds; earlier 16.8–18.8 second reloads were not reproduced. [Measurement and limits](release/v1/SYNTHETIC_STARTUP_MEASURE_20261204.md). Native performance remains unverified; exact `5133df8` full browser CI remains in progress. [Checkpoint](LIVE_PROGRESS.md).
