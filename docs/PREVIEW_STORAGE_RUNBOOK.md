@@ -19,6 +19,10 @@ Render lists `lifeos-personal-staging-disposable` as available and not suspended
 
 Read-only Render logs for `lifeos-today-aplus-preview` include a **4 December 2026 18:59:51 UTC** startup reporting `storage_backend=sqlite`, configured by `LIFEOS_DB`. This identifies the backend reported at that startup, not its path, contents or recoverability. It does not establish whether the separately expiring staging PostgreSQL instance is used by another service or held historical records. No database was connected, queried, exported or modified. Continue to preserve devices and backups and do not infer data loss or successful recovery from this log.
 
+## Other service linkage check, 2026-12-04 19:18 UTC
+
+A filtered eight-day startup-log query for the other existing service returned a Render error. A narrower one-day query succeeded with no matching startup message. Neither result establishes which database that service uses. Do not treat the expiring staging database as unused or safe to remove. A feedback submission for the log-query error was rejected by the Render feedback endpoint because its feedback limit was reached; no retry was made. No service or database configuration was changed.
+
 ## Proposed dedicated storage
 
 [`infra/preview-postgres.proposal.yaml`](../infra/preview-postgres.proposal.yaml) describes only a new Frankfurt PostgreSQL 17 database and a new isolated project environment. It does not adopt, connect or change any existing service. It disables public database access and storage autoscaling. Review Render's actual plan, workspace capabilities and current prices before approval or provisioning.

@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 19:16 UTC.
+- **Updated:** 2026-12-04 19:18 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). [Presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) and [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383) remains in progress.
 - **Current work:** The CI-wait startup measurement is complete. Return to the remaining full `5133df8` browser workflow; if it passes, recheck the synthetic-only service / fast-forward ancestry, take a fresh protected synthetic-state snapshot, then deploy and hosted-test only that service.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 19:18 UTC staging-linkage limit:** The other existing service's filtered eight-day startup-log query returned an error; a one-day query succeeded but found no matching message. Its database linkage therefore remains unknown. The Render feedback endpoint returned a feedback-limit error; it was not retried. [Runbook](PREVIEW_STORAGE_RUNBOOK.md). Full `5133df8` browser CI was at 331/425 with no failed steps when checked; no deployment or gate changed.
 
 - **2026-12-04 19:16 UTC original Preview storage observation:** A read-only startup log reported `storage_backend=sqlite`, configured by `LIFEOS_DB`, at **18:59:51 UTC on 4 December**. It does not reveal the SQLite path, contents or recoverability, and does not establish whether another service uses the separately expiring staging PostgreSQL instance. No database was accessed or modified. [Storage runbook](PREVIEW_STORAGE_RUNBOOK.md). Full application browser CI was at 310/425 with no failed steps when checked; it remains in progress. No deployment or acceptance gate changed.
 
