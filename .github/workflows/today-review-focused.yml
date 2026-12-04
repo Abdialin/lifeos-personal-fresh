@@ -95,6 +95,7 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/track-distraction-checkpoint-safety.cjs
       - run: TZ=Europe/Stockholm node tests/track-distraction-recovery.cjs
       - run: TZ=Europe/Stockholm node tests/tracking-common-checkpoint-safety.cjs
+      - run: TZ=UTC node tests/today-preview-seed-checkpoint-failure.cjs
       - run: TZ=Europe/Stockholm node tests/tracking-common-plan-checkpoint.cjs
       - run: TODAY_OVERLAP_IDENTITY_CAPTURE=1 node tests/today-overlap-identity.cjs
       - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
