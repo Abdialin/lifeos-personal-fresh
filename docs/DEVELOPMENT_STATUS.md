@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 20:10 UTC, Track Live Functional passes locally on integrated `c26fd25`; its Browser gate remains Partial pending exact CI and hosted verification. **72/75 development gates** pass on assessed revisions. The live synthetic service remains on earlier `1bcdfa8`. [Checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 20:07 UTC, current Neon documentation clarified its Free restore-history, inactivity and quota behavior, including blocked exports when compute / egress is exhausted. [Evaluation](PREVIEW_FREE_POSTGRES_EVALUATION.md). No provider resource was provisioned and no data moved. `c26fd25` CI continues; [checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 20:04 UTC, hosted habit-plan and earlier Track History / Manual checks passed on assessed `5133df8` / `1bcdfa8`; **71/75 development gates** pass, including Today 15/15. Track Live and My Life Settings remain Partial due to the placement race / account capability. Correction `c26fd25` has three CI workflows passed and two running; synthetic port `82f274e` passed loopback and is not deployed. [Checkpoint](LIVE_PROGRESS.md).

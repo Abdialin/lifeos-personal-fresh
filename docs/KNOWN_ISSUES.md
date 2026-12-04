@@ -2,6 +2,8 @@
 
 ## Relationships editor can be moved out of Settings
 
+**2026-12-04 20:10 UTC:** Correction `c26fd25` is integrated and passes the deterministic local test and seven related files; synthetic port `82f274e` passes loopback. Exact CI and hosted verification remain open, and the live synthetic service is still affected.
+
 At 2026-12-04 19:54 UTC, hosted synthetic testing reproduced the editor being moved into hidden Track history by a late legacy initializer. Deterministic WIP test `f273268` failed before the fix; WIP `6deb9f9` preserves Settings-owned panels and passes both-theme / two-size local tests plus seven related files. Integration, exact-commit CI and hosted recheck remain. No personal records were used. [Failure evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/wip-synthetic-snapshot-20261204/docs/design/track/current/v1-relationships-hidden-20261204/README.md).
 
 ## Recent sample and habit-planning fixes need hosting

@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 20:07 UTC.
+- **Updated:** 2026-12-04 20:10 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`c26fd25`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c26fd25e176e2759df235619e0eba16bd00cfdd3). Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384673), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384506), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384536), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384487) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384531) workflows are running.
 - **Current work:** Provider-policy research is complete for this pass. Continue monitoring exact `c26fd25` full / focused CI; after both pass, recheck the separate free synthetic service, take a fresh state-only snapshot, deploy port `82f274e` and rerun hosted relationships.
-- **Phase:** **71/75 development gates** pass on assessed revisions, including Today 15/15 on application `5133df8` / synthetic `1bcdfa8`. Track Live Functional / Browser and My Life Settings Functional / Browser remain Partial. The newer `c26fd25` correction is not yet hosted; native Android and user acceptance remain separate.
+- **Phase:** **72/75 development gates** pass on assessed revisions. Track Live Functional passes locally on `c26fd25`; its Browser gate and My Life Settings Functional / Browser remain Partial. Today 15/15 is assessed on `5133df8` / synthetic `1bcdfa8`; native Android and user acceptance remain separate.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 20:10 UTC Track functional gate:** Integrated `c26fd25` matches the locally verified correction. Its deterministic delayed-initializer test passed in both themes / two sizes, seven related local files and the preload check passed, and synthetic port `82f274e` passed relationship / habit-plan loopback. Track Live Functional passes locally; Browser remains Partial pending exact CI and a hosted recheck. **72/75 development gates** pass on assessed revisions. The live synthetic service remains on `1bcdfa8` and still has the intermittent Settings placement issue.
 
 - **2026-12-04 20:07 UTC Neon free-plan clarification:** Current official [plans](https://neon.com/docs/introduction/plans) and [pricing FAQ](https://neon.com/pricing) specify a six-hour / 1 GB change-history limit, one manual snapshot, no free scheduled backups, 1 GB/project and 20 GB total storage, 100 CU-hours and 5 GB egress per project monthly. Neon says inactivity scales compute to zero without pausing the project or deleting its data; exhausting compute or egress can block connections and `pg_dump` until reset or upgrade. [Updated evaluation](PREVIEW_FREE_POSTGRES_EVALUATION.md). These are provider statements, not a tested account or backup guarantee. No resource was created or data moved. `c26fd25` CI continues; synthetic port `82f274e` is not deployed.
 
