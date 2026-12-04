@@ -1,3 +1,5 @@
+**Follow-up, 2026-12-04 15:34 UTC:** The failing legend test / before captures are preserved in WIP `bdedc33`. A first immediate redraw exposed a keyboard-focus failure; a revised uncommitted WIP defers redraw until the dialog closes and passed the both-theme 23- / 25-hour cross-section and focus test. Related regressions and live-clock verification remain open. Functional / Browser remain Partial. [Live checkpoint](../../LIVE_PROGRESS.md).
+
 **Current follow-up, 2026-12-04 15:27 UTC:** A new offline synthetic cross-section regression reproduced the visible Today legend retaining University immediately after the saved record and snapshot changed to Fitness. The strengthened run failed on the autumn light case; an earlier capture also showed the stale dark legend. Periodic refresh may later update it, but real-browser delay is not yet measured. Functional and Browser return to Partial until corrected and verified; original records / durations were preserved. [Live checkpoint](../../LIVE_PROGRESS.md).
 
 # Today Timeline: development-gate checklist
