@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 00:55 UTC.
+- **Updated:** 2026-12-04 01:02 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`b27fe74`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b27fe748b834100cd72310d120f1e7ca0cfae253). Documentation-only commits can follow it.
 - **Current subsection:** My Life Nutrition, water and meals, in its separate WIP.
@@ -33,4 +33,4 @@
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this turn's foreground activity began approximately 23:41 UTC and an end-to-end completion estimate is not yet reliably measurable.
 
-**Exact next action:** continue the Nutrition subsection from WIP `6c24989`, starting with reference-shaped targets and trends using real user-set values. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
+**Exact next action:** continue the Nutrition subsection from WIP `6c24989`, continuing reference-shaped targets and trends using real user-set values. Collect the restarted target / draft tests and preserve all worktrees. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
