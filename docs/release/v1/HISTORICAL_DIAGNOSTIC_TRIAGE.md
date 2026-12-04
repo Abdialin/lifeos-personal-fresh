@@ -1,5 +1,8 @@
 # Historical V4 diagnostic triage
 
+**4 December 2026 22:46 UTC — exact integrated diagnostic:** [Personal UI workflow on `36470680`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47439507300) reached the original V4 diagnostic and the step again **failed with 6 failures and 24 errors in 31 tests**. The enclosing workflow concluded success because that step is non-gating; this is not a diagnostic pass. The original Stage 52 direct-Node import also remains unpassed. The exact integration runtime passed the separate current-route regressions; full browser CI is still running.
+
+
 **4 December 2026 22:41 UTC — integrated current-route tests:** The [exact `36470680` runtime workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47439508601) passed the new Insights current-theme / retained-day-report regression, weekly report test, current six-section selector and browser-context calendar fixture. The [exact personal UI rerun](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47439507300) is still running its historical diagnostic. Existing `my-life-overview-browser.cjs` and `my-life-subsections.cjs` passed on application `9cd29d5`, exercising current editor paths and routine focus; those selected tests do not execute all assertions in the historical V4 cases. The original V4 diagnostic and original Stage 52 direct-Node import remain unpassed.
 
 
