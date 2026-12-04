@@ -1,5 +1,8 @@
 # Historical V4 diagnostic triage
 
+**4 December 2026 23:01 UTC — focused current My Life checks:** The [WIP runtime workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47442451538) passed on `daef47b9`, including the current routine-day and actual editor-visibility regressions. They remain test-only WIP pending integration. The original historical V4 diagnostic still failed 6 / 24 on exact `36470680`; those original assertions and the intermittent-focus risk are not declared resolved.
+
+
 **4 December 2026 22:56 UTC — My Life editors / routine:** The [routine-route WIP runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47441922512) passed on `36e137ca`. A strengthened synthetic `my-life-overview-browser.cjs` on [`5d1d206d`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5d1d206d8407bc038bfb6ea2f98885afb61811fc) passed locally and additionally checks that the existing workout, meal, habit and routine forms are actually visible after current shortcuts open them. It retains the existing empty / populated / collision, both-theme, preservation and reload assertions. [Focused WIP CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47442451538) on `daef47b9` is running. These current-route checks do not alter or pass the original historical diagnostic, and do not prove the earlier intermittent focus issue cannot recur.
 
 
