@@ -1018,6 +1018,10 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/my-life-areas-history.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-areas-targets.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-areas-activity-volume.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-friends-settings-baseline.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-challenge-integrity.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-challenge-guard.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-challenge-recovery.cjs
       - run: node tests/my-life-areas-storage.cjs
       - run: node tests/my-life-areas-links-storage.cjs
       - run: node tests/my-life-areas-links-ui.cjs

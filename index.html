@@ -3488,9 +3488,9 @@ function recoveryBundle(){
   atomicCheckpointRaw:problem?raw:null,workspaceMirrorRaw:(problem||mirrorIssue)?localStorage.getItem(KEY):null,workspaceMirrorIssue:mirrorIssue,
   offlineJournalRaw:localStorage.getItem(OUTBOX_KEY),
   syncMetadataRaw:localStorage.getItem(SYNC_META_KEY),
-  localPreferencesRaw:{exercisePlans:localStorage.getItem('lifeos.personal.exercise-plans.v95'),exerciseProgress:localStorage.getItem('lifeos.personal.exercise-progress.v100'),exerciseFavorites:localStorage.getItem('lifeos.personal.exercise-favorites.v1')},
+  localPreferencesRaw:{exercisePlans:localStorage.getItem('lifeos.personal.exercise-plans.v95'),exerciseProgress:localStorage.getItem('lifeos.personal.exercise-progress.v100'),exerciseFavorites:localStorage.getItem('lifeos.personal.exercise-favorites.v1'),challengeHistory:localStorage.getItem('lifeos.personal.challenges.local.v197')},
   diagnostic:journalDiagnostic(),
-  warning:'Contains private activity and exercise data. Store securely. The bundle does not contain your server token. Raw exercise plans, exercise details and exercise favorites are included for review; automatic restoration of these bytes is not supported. Exercise favourites can be restored separately after review in personal preferences.'};
+  warning:'Contains private activity and exercise data. Store securely. The bundle does not contain your server token. Raw exercise plans, exercise details, exercise favorites and local challenge history are included for review; automatic restoration of these bytes is not supported. Exercise favourites can be restored separately after review in personal preferences.'};
 }
 async function exportRecovery(){
  const output=$('journalDetails'),button=$('exportRecovery');
@@ -5997,7 +5997,7 @@ body[data-lifeos-view="life"] #lo197-challenges{color:#e7f8f2;font-family:system
 const KEY='lifeos.personal.challenges.local.v197', MAX=30, $=id=>document.getElementById(id);
 const date=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const str=v=>String(v==null?'':v);
-const sample=x=>!!(x?.seedBatch||x?.assumed||x?.isExample||['assumed-demo','development-starter','imported-example'].includes(x?.source));
+const sample=x=>!!(x?.seedBatch||x?.assumed||x?.isExample||x?.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(x?.source)||x?.notes==='Synthetic Preview test record');
 const id=()=>win.crypto?.randomUUID?.()||'challenge-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 function valid(raw){
  if(!raw||typeof raw!=='object'||!['day','week'].includes(raw.period)||!['sessions','minutes','quantity'].includes(raw.metric))return null;
@@ -6006,8 +6006,27 @@ function valid(raw){
  if(!title||!match||!Number.isFinite(target)||target<=0||target>10000||raw.metric==='quantity'&&!unit)return null;
  return {id:typeof raw.id==='string'&&raw.id.length<110?raw.id:id(),title,match,period:raw.period,metric:raw.metric,target,unit:raw.metric==='quantity'?unit:'',joinedAt:Number.isFinite(raw.joinedAt)?raw.joinedAt:Date.now()};
 }
-function state(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.map(valid).filter(Boolean).slice(0,MAX):[]}catch{return []}}
-function save(rows){try{localStorage.setItem(KEY,JSON.stringify(rows));return true}catch{alert('Challenge could not be saved on this device.');return false}}
+function inspectState(){
+ try{
+  const raw=localStorage.getItem(KEY),rows=raw===null?[]:JSON.parse(raw);
+  if(!Array.isArray(rows)||rows.length>MAX)return {ok:false};
+  const seen=new Set(),entries=[];
+  for(const row of rows){
+   if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.id!=='string'||!row.id.trim()||row.id.length>=110||seen.has(row.id)||!Number.isFinite(row.joinedAt))return {ok:false};
+   const entry=valid(row);if(!entry)return {ok:false};seen.add(row.id);entries.push(entry);
+  }
+  return {ok:true,raw,rows,entries};
+ }catch(_){return {ok:false}}
+}
+function state(){const result=inspectState();return result.ok?result.entries:[]}
+function save(rows,expected){
+ try{
+  if(localStorage.getItem(KEY)!==expected)return 'Challenge history changed. Return to Friends and review it before saving.';
+  const next=JSON.stringify(rows);localStorage.setItem(KEY,next);
+  if(localStorage.getItem(KEY)!==next)return 'The challenge save could not be verified. Preserve your data and review it before retrying.';
+  return '';
+ }catch(_){return 'The challenge save could not be verified. Preserve your data and review it before retrying.'}
+}
 function windowBounds(period,now=Date.now()){
  const end=now,begin=new Date(now);begin.setHours(0,0,0,0);
  if(period==='week')begin.setDate(begin.getDate()-((begin.getDay()+6)%7));
@@ -6060,9 +6079,10 @@ function parseInvite(text){
  const item=valid(raw);if(!item)return null;
  item.id=id();item.joinedAt=Date.now();return item;
 }
-function mount(){
+function mount(force=false){
  const host=$('lo32FriendHub');if(!host)return;
  let panel=$('lo197-challenges'),legacy=host.querySelector(':scope > .lo197-legacy');
+ if(!force&&panel?.parentElement===host&&panel.dataset.lo197Dirty==='1')return;
  if(!panel){
   panel=document.createElement('section');panel.id='lo197-challenges';host.prepend(panel);
  }
@@ -6073,8 +6093,8 @@ function mount(){
   const title=document.createElement('summary');title.textContent='Advanced sharing & legacy progress cards';legacy.append(title);host.append(legacy);
  }
  for(const child of [...host.children])if(child!==panel&&child!==legacy)legacy.append(child);
- const entries=state(),w=win.lifeosReadOnlyWorkspace?.()||{};
- panel.replaceChildren();
+ const snapshot=inspectState(),entries=snapshot.ok?snapshot.entries:[],w=win.lifeosReadOnlyWorkspace?.()||{};
+ panel.replaceChildren();panel.dataset.lo197Dirty='0';panel.oninput=()=>{panel.dataset.lo197Dirty='1'};panel.onchange=()=>{panel.dataset.lo197Dirty='1'};
  const heading=document.createElement('div');heading.className='lo197-head';
  const title=document.createElement('div');const h=document.createElement('h3');h.textContent='Friends & challenges';title.append(h);
  const subtitle=document.createElement('p');subtitle.textContent='Join a challenge and see your progress from real recorded activities. Invite codes exchange challenge rules, not personal data.';title.append(subtitle);
@@ -6090,6 +6110,7 @@ function mount(){
  create.addEventListener('click',()=>{editor.hidden=false;editor.open=true;importer.open=false;editor.scrollIntoView({block:'nearest',behavior:'smooth'})});
  join.addEventListener('click',()=>{importer.hidden=false;importer.open=true;editor.open=false;importer.scrollIntoView({block:'nearest',behavior:'smooth'})});
  const status=document.createElement('div');status.setAttribute('role','status');status.id='lo197-status';panel.append(status);
+ if(!snapshot.ok){create.disabled=true;join.disabled=true;status.textContent='Challenge history needs review. Saved entries are unchanged; saving is paused.';return}
  if(!entries.length){const empty=document.createElement('div');empty.className='lo197-empty';empty.textContent='No challenges joined yet. Create a gym, reading, or Quran challenge to begin tracking your own progress.';panel.append(empty)}
  for(const item of entries){
   const amount=measure(item,w),pct=Math.min(100,Math.round(amount/item.target*100));
@@ -6108,7 +6129,7 @@ function mount(){
    catch{const dialog=prompt('Copy the challenge invitation code:',code);if(dialog!==null)status.textContent='Copy the code to share the challenge definition.'}
   });
   const remove=document.createElement('button');remove.type='button';remove.textContent='Leave';
-  remove.addEventListener('click',()=>{if(!confirm('Leave this challenge? Your original tracking records will remain untouched.'))return;const next=state().filter(x=>x.id!==item.id);if(save(next))mount()});
+  remove.addEventListener('click',()=>{if(!confirm('Leave this challenge? Your original tracking records will remain untouched.'))return;const problem=save(snapshot.rows.filter(x=>x.id!==item.id),snapshot.raw);if(problem)status.textContent=problem;else mount(true)});
   links.append(invite,remove);card.append(links);panel.append(card);
  }
  const note=document.createElement('p');note.className='lo197-quiet';note.textContent='Progress uses completed tracked sessions or recorded quantities. Historical records before joining are excluded. Other people’s live progress, friend notifications and cross-device challenge sync require a separate secure account backend.';panel.append(note);
@@ -6119,9 +6140,10 @@ function mount(){
   if(event.target.id==='lo197-form'){const form=new FormData(event.target);item=valid(Object.fromEntries(form.entries()))}
   else{item=parseInvite(new FormData(event.target).get('code'))}
   if(!item){status.textContent='Check the challenge fields or invitation code.';return}
-  const rows=state();if(rows.length>=MAX){status.textContent='Up to '+MAX+' local challenges are supported.';return}
-  if(rows.some(x=>x.title.toLowerCase()===item.title.toLowerCase()&&x.match.toLowerCase()===item.match.toLowerCase())){status.textContent='This challenge is already joined.';return}
-  if(save([...rows,item]))mount();
+  if(entries.length>=MAX){status.textContent='Up to '+MAX+' local challenges are supported.';return}
+  if(entries.some(x=>x.id===item.id)){status.textContent='A unique challenge identifier could not be created. Your draft is unchanged.';return}
+  if(entries.some(x=>x.title.toLowerCase()===item.title.toLowerCase()&&x.match.toLowerCase()===item.match.toLowerCase())){status.textContent='This challenge is already joined.';return}
+  const problem=save([...snapshot.rows,item],snapshot.raw);if(problem)status.textContent=problem;else mount(true);
  };
 }
 function init(){
@@ -6137,7 +6159,7 @@ function init(){
  return true;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(!init())setTimeout(init,700)},{once:true});else if(!init())setTimeout(init,700);
-win.LifeOSChallengesV197={validate:valid,parseInvite,measure,state,windowBounds};
+win.LifeOSChallengesV197={validate:valid,parseInvite,measure,state,inspectState,windowBounds};
 })(window);
 </script><style id="lo200-unified-style">
 /* V200 unified experience: one navigational layer, one activity detail, no data writes. */
@@ -9833,4 +9855,4 @@ body.ap-today #todayAPlus.ap-light #apPage0 .ap-v1-life-area-group .ap-row svg{s
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header h2{font-size:16px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header-section{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}
 }
-</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=v1-habits-routines-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="routine_checklists_v1.js?v=wip-checklists-3" defer></script><script src="personal_life_areas_v1.js?v=wip-areas-4" defer></script><script src="personal_life_areas_ui_v1.js?v=wip-areas-ui-6" defer></script><script src="personal_my_life_hub_v1.js?v=wip-life-areas-2" defer></script></body></html>
+</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=wip-friends-display-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="routine_checklists_v1.js?v=wip-checklists-3" defer></script><script src="personal_life_areas_v1.js?v=wip-areas-4" defer></script><script src="personal_life_areas_ui_v1.js?v=wip-areas-ui-6" defer></script><script src="personal_my_life_hub_v1.js?v=wip-life-areas-2" defer></script></body></html>

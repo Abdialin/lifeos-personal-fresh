@@ -275,3 +275,5 @@ html[data-lifeos-theme="light"] #mlv1-routines .mlr-spiritual-row{border-color:#
 html[data-lifeos-theme="light"] #mlv1-routines .mlr-template-history{background:#edf7f3;border-color:#a7c8c0;color:#153448}
 html[data-lifeos-theme="light"] #mlv1-routines .mlr-template-history :is(summary,p){color:#315c53}
 html[data-lifeos-theme="light"] #mlv1-routines .mlr-template-history button{background:#e0f5ed;color:#075447;border-color:#83bfb0}
+/* The Friends destination owns its first screen; keep unrelated analytics available elsewhere. */
+body[data-lifeos-view="life"][data-mlv1-pane="legacy"][data-lo-life-section="friends"] #lo253-activity-analytics{display:none!important}
