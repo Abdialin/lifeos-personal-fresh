@@ -316,6 +316,7 @@ jobs:
       - run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
       - run: node tests/track-live-edit-safety.cjs
       - run: node tests/track-activity-relationships.cjs
+      - run: TZ=Europe/Stockholm node tests/relationships-initializer-order.cjs
       - run: node tests/track-live-control-safety.cjs
       - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
       - run: node tests/track-live-sync-inflight.cjs

@@ -29,9 +29,11 @@ const serve=route=>{const req=route.request(),u=new URL(req.url()),file=path.res
    await page.locator('#lifeosNavigation [data-view="life"]').click();await page.locator('#mlv1-hub [data-ml-open="settings"]').click();
    await page.locator('#mlv1-settings [data-ml-settings-target="advanced"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='settings');
    const panel=page.locator('#activityHierarchyPanel');assert(await panel.isVisible(),'Settings initially exposes relationship editor');
+   const settingsOwned=await page.evaluate(()=>['trackingRecoveryPanel','activityHierarchyPanel','calendarHandoffPanel','calendarChangePanel'].filter(id=>document.getElementById('lo14SettingsHub')?.contains(document.getElementById(id))));assert(settingsOwned.includes('activityHierarchyPanel'));
    await page.evaluate(()=>{window.__originalRelationshipPanel=document.getElementById('activityHierarchyPanel');new Function(document.getElementById('lo-track-advanced-script-v285').textContent)()});
    assert.equal(await panel.evaluate(el=>el.parentElement?.id),'lo14SettingsHub','Late Track initializer must not steal the Settings editor');
    assert(await panel.isVisible(),'Relationship editor remains visible after the delayed initializer');
+   for(const id of settingsOwned)assert(await page.evaluate(id=>document.getElementById('lo14SettingsHub')?.contains(document.getElementById(id)),id),'A Settings-owned recovery or calendar panel must not be moved into Track: '+id);
    assert(await page.evaluate(()=>document.getElementById('activityHierarchyPanel')===window.__originalRelationshipPanel),'The original element and listeners remain intact');
    assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before,'Placement must not change records');
    const toggle=panel.locator('.lo-advanced-toggle');if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
