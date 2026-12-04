@@ -1331,6 +1331,9 @@ function trackingCheckpointNeedsReview(){
 /* Activity and plan mutations are rolled back only when the checkpoint is known unchanged. */
 function trackingCommit(change){
  if(window.lifeosTrackingCheckpointUnverified)return false;
+ // Every caller of this shared transaction must preserve a newer device copy,
+ // including older actions that do not have their own form-level preflight.
+ try{trackingStartBaseline()}catch(error){lifeosLastSaveFailure=String(error?.message||'Saved copies need recovery review. No records changed.').replace('No activity started.','No records changed.');syncStatus('⚠ '+lifeosLastSaveFailure);const status=$('status');if(status)status.textContent='⚠ '+lifeosLastSaveFailure;return false}
  let checkpointBefore;try{checkpointBefore=localStorage.getItem(ATOMIC_KEY)}catch(_){lifeosLastSaveFailure='Recovery storage cannot be read. No changes were made.';syncStatus('⚠ '+lifeosLastSaveFailure);return false}
  const previous={
   sessions:JSON.parse(JSON.stringify(data.sessions||[])),
@@ -1493,16 +1496,20 @@ window.addEventListener('lifeos-v74-classify-distraction',function(event){
  const category=String(detail.category||''),trigger=String(detail.trigger||'').trim();
  detail.result={ok:false,message:'Classification not saved.'};
  if(!window.LifeOSAccountabilityV74?.CATEGORIES?.includes(category)||trigger.length>100){detail.result.message='Choose a valid category and keep the trigger under 100 characters.';return}
- const session=(data.sessions||[]).find(s=>s.id===id);
+ const identityIssue=lifeosActivityIdentityIssue(detail.id);if(identityIssue){detail.result.message=identityIssue;return}
+ const session=(data.sessions||[]).find(s=>String(s.id)===id);
  if(!session||lifeosActivityGroupV278(session.name,session)!=='Distraction'||session.source==='development-starter'||session.source==='assumed-demo'||session.seedBatch){
   detail.result.message='This is not an eligible recorded distraction.';return;
  }
+ const validator=window.LifeOSPersistenceValidatorV70;
+ if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function'||typeof validator?.verify!=='function'){detail.result.message='Recovery verification is unavailable. No classification was changed.';return}
+ try{todayRoutineBaseline(validator.same,validator.compareRecords,true,true)}catch(error){detail.result.message=String(error?.message||'Saved copies need recovery review. No classification was changed.');return}
  if(!trackingCommit(()=>{
-  const target=data.sessions.find(s=>s.id===id);
+  const target=data.sessions.find(s=>String(s.id)===id);
   target.activityType='distraction';target.distractionCategory=category;target.distractionTrigger=trigger;
- })){detail.result.message='Classification could not be saved. Preserve your recovery backup.';return}
- const checkpoint=window.LifeOSPersistenceValidatorV70?.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack);
- if(!checkpoint?.ok){detail.result.message='Saved classification could not be verified. Export a backup before refreshing.';return}
+ })){detail.result.message=window.lifeosTrackingCheckpointUnverified?'The save could not be verified. Saving is paused; export a recovery backup.':'Classification could not be saved. Preserve your recovery backup.';return}
+ let checkpoint;try{checkpoint=validator.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)}catch(_){}
+ if(!checkpoint?.ok){trackingCheckpointNeedsReview();detail.result.message='The save could not be verified. Saving is paused; export a recovery backup.';return}
  detail.result={ok:true,message:'Classification saved and verified locally. Cloud synchronization is not confirmed.'};
  try{render()}catch(_){}
  window.dispatchEvent(new Event('lifeos-v74-records-changed'));
@@ -2189,6 +2196,9 @@ function savePast(e){
  e.preventDefault();const gapGuard=$('pastForm').lifeosGapGuard,manualTimes=$('pastForm').lifeosManualTimes,name=$('pastName').value.trim(),start=gapGuard?gapGuard.startAt:manualTimes?manualTimes.startAt:new Date($('pastStart').value).getTime(),end=gapGuard?gapGuard.endAt:manualTimes?manualTimes.endAt:new Date($('pastEnd').value).getTime();
  if(!name||!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end>now()){const message='Please enter an activity with a start before the end, and an end no later than now.';if(gapGuard)gapGuard.error=message;else alert(message);return}
  if(gapGuard&&!window.lifeosTodayAPlusGapValid(gapGuard,start,end)){gapGuard.error='The unlogged interval changed or the selected times are outside it. Review the remaining gap and try again.';return}
+ // A gap or manual entry must not replace another writer's device copy.
+ // This also handles a genuinely new empty workspace without creating one.
+ try{trackingStartBaseline()}catch(error){const message=String(error?.message||'Saved copies need recovery review. No activity was added.');if(gapGuard)gapGuard.error=message;else if(manualTimes)manualTimes.error=message;else alert(message);return}
  const s={id:uid(),name,status:'finished',createdAt:now(),startAt:start,endAt:end,segments:[{start,end}],notes:$('pastNotes').value,precision:'retrospective-approximate',source:'manual-past-entry'};
  const selectedCategory=gapGuard?gapGuard.category:manualTimes?.category;
  if(typeof selectedCategory==='string'&&selectedCategory.trim())s.activityDetailsV252={category:selectedCategory.trim()};

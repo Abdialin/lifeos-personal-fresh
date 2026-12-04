@@ -2578,8 +2578,9 @@ async function handleDialogClick(event){
    // The native submit handler persists the session and rolls back on failure.
    // Dispatching a validated submit event avoids focus errors in the hidden original form.
    const gapGuard=selectedGap?{...selectedGap,startAt:start,endAt:end,category}:null;
+   const manualGuard=selectedGap?null:{startAt:start,endAt:end,category,error:''};
    original.lifeosGapGuard=gapGuard;
-   original.lifeosManualTimes=selectedGap?null:{startAt:start,endAt:end,category};
+   original.lifeosManualTimes=manualGuard;
    try{original.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}finally{delete original.lifeosGapGuard;delete original.lifeosManualTimes}
    if(window.lifeosTrackingCheckpointUnverified){
     if(error)error.textContent='The activity save could not be verified. Saving and sync are paused. Export a recovery bundle and review the saved records before trying again.';
@@ -2594,7 +2595,7 @@ async function handleDialogClick(event){
    const after=window.lifeosReadOnlyWorkspace();
    const newRecord=(after.sessions||[]).find(x=>!oldIds.has(String(x.id))&&x.source==='manual-past-entry'&&x.name===name&&x.startAt===start&&x.endAt===end);
    if(!newRecord){
-    if(error)error.textContent=gapGuard?.error||'The activity could not be confirmed as saved. Your entries remain here for correction or retry.';
+    if(error)error.textContent=gapGuard?.error||manualGuard?.error||'The activity could not be confirmed as saved. Your entries remain here for correction or retry.';
     return;
    }
    state.lastHistory=0;
