@@ -1,0 +1,7 @@
+# Activity edit clock-change correction — local WIP
+
+Synthetic mobile browser captures at 393 × 780 show the existing shared Today / Track activity editor asking for the occurrence of a repeated local time. The sheet is scrolled slightly to keep the choice and save controls visible. [Dark](activity-edit-clock-dark.png) · [light](activity-edit-clock-light.png). This is a targeted safety correction, not a redesign of the approved Track interface.
+
+Before the fix, separate synthetic probes saved both a repeated time using the browser's default offset and a nonexistent spring time after normalization. WIP `76d22b6` adds an explicit first / second occurrence choice, refuses nonexistent times, keeps unchanged raw seconds and milliseconds, validates choices again in the shared save function and preserves the previous segments in the edit audit. The focused test passed both themes / mobile heights, the retained legacy editor, Today-to-Track edit, stale / forged / unavailable choices, reload and Stockholm, New York and Lord Howe clock changes. Existing History, identity, background timer, gap / Move / Calendar DST, six-section and static-asset regressions passed locally.
+
+The first expanded Today-route fixture passed the wrong interval start to the details bridge and failed; the corrected fixture passed. An earlier long-running-timer probe used the wrong audit property and failed before its corrected test passed. These captures show synthetic data only. WIP CI, hosted verification, native Android and user acceptance remain open.
