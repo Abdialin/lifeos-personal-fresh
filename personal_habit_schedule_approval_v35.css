@@ -23,3 +23,13 @@
 #lo34Recommendations .lo35-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 #lo34Recommendations .lo35-actions>button{min-height:42px}
 @media(max-width:460px){#lo35PlanReview{padding:10px}#lo35PlanReview form{grid-template-columns:minmax(0,1fr)}#lo35PlanReview form label:first-child,#lo35PlanReview #lo35DraftReview,#lo35PlanReview #lo35ApprovePlan{grid-column:auto}}
+/* Keep the retained approval form readable in the application's light theme. */
+html[data-lifeos-theme="light"] #lo35PlanReview{background:#f4faf8;border-color:#94bfb3;color:#17384a}
+html[data-lifeos-theme="light"] #lo35PlanReview :is(.lo35-description,form label,.lo35-preview small){color:#355b68}
+html[data-lifeos-theme="light"] #lo35PlanReview form input{background:#fff;border-color:#9dbeb7;color:#17384a}
+html[data-lifeos-theme="light"] #lo35PlanReview .lo35-preview{background:#e7f5f0;border-color:#a7c9bf;color:#17384a}
+html[data-lifeos-theme="light"] #lo35PlanReview .lo35-conflicts{background:#fff2e4;border-color:#b67a3d;color:#573913}
+html[data-lifeos-theme="light"] #lo35PlanReview .lo35-safe{color:#075a45}
+html[data-lifeos-theme="light"] #lo35PlanReview .lo35-warning{color:#754313}
+html[data-lifeos-theme="light"] #lo35PlanReview #lo35SaveStatus{color:#075a45}
+html[data-lifeos-theme="light"] #lo35PlanReview #lo35Close{background:#fff;border-color:#8fb7ad;color:#164b43}
