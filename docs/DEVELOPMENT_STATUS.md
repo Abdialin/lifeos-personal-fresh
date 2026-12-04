@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 18:00 UTC, seed rollback correction WIP `834f23b` passed its synthetic rejected / normal / uncertain / reload / feedback regression in both themes and two viewports. [Captures](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/wip-common-checkpoint-safety-20261204/docs/design/today/current/v1-seed-rollback-final-wip-20261204/README.md). A wider suite runs before integration; candidate `8927ea9` remains held and **66/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:54 UTC, offline synthetic test `539a237` reproduced two sample tasks remaining in memory when a synthetic Preview seed checkpoint is rejected; no hosted or personal data was involved. Today Overview Functional / Browser are Partial, leaving **66/75 development gates** on assessed revisions. Candidate `8927ea9` is held pending a correction, tests, CI and a new port. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:50 UTC, the scheduled-prompt failure was traced to mismatched Node / browser fixture timezones before any action. Test-only `f6408e5` fixes the fixture; local and Preview-hostname cases passed from Stockholm-configured host, as did notification evidence and Focus safety. Synthetic test port `8927ea9` runs its local check. No application source changed. Agenda Functional passes locally, Browser remains Partial; **68/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
