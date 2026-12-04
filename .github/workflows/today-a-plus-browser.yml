@@ -192,6 +192,7 @@ jobs:
       - run: TODAY_ACTIVATION_CAPTURE=1 node tests/today-agenda-activation.cjs
       - run: node tests/scheduled-prompt-obstruction.cjs
       - run: node tests/native-settings-load-order.cjs
+      - run: TZ=Europe/Stockholm node tests/relationships-initializer-order.cjs
       - run: node tests/friends-pagehide-cleanup.cjs
       - run: SCHEDULED_PROMPT_CAPTURE=1 SCHEDULED_PROMPT_ORIGIN=https://lifeos-today-aplus-preview.onrender.com node tests/scheduled-prompt-obstruction.cjs
       - run: TODAY_ROUTINES_CAPTURE=1 node tests/today-agenda-routines.cjs

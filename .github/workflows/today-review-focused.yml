@@ -171,6 +171,36 @@ jobs:
       - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
       - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 TODAY_HEADER_TEXT_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
       - run: node tests/track-live-controls.cjs
+      - run: TRACK_SWITCH_CAPTURE=1 node tests/track-live-switch.cjs
+      - run: TRACK_START_CAPTURE=1 node tests/track-live-start-safety.cjs
+      - run: TRACK_LIVE_ACCEPTANCE_CAPTURE=1 node tests/track-live-acceptance.cjs
+      - run: TRACK_HISTORY_TIMER_CAPTURE=1 node tests/track-history-timer-dock.cjs
+      - run: TRACK_HISTORY_RECOVERY_CAPTURE=1 node tests/track-history-recovery.cjs
+      - run: TRACK_HISTORY_RECOVERY_COPY_CAPTURE=1 node tests/track-history-recovery-copy.cjs
+      - run: TRACK_HISTORY_EMPTY_CAPTURE=1 node tests/track-history-empty.cjs
+      - run: TRACK_HISTORY_LOG_AGAIN_CAPTURE=1 node tests/track-history-log-again.cjs
+      - run: TRACK_HISTORY_CHART_CAPTURE=1 node tests/track-history-chart-readability.cjs
+      - run: TRACK_HISTORY_TAGS_CAPTURE=1 node tests/track-history-tags.cjs
+      - run: TRACK_HISTORY_COVERAGE_CAPTURE=1 node tests/track-history-plan-coverage.cjs
+      - run: TRACK_MANUAL_DST_CAPTURE=1 node tests/track-manual-clock-change.cjs
+      - run: TRACK_MANUAL_DURATION_CAPTURE=1 node tests/track-manual-duration.cjs
+      - run: TRACK_MANUAL_MULTIPLE_CAPTURE=1 node tests/track-manual-multiple.cjs
+      - run: node tests/track-manual-multiple-safety.cjs
+      - run: TRACK_ACTIVE_DETAIL_CAPTURE=1 node tests/track-live-details.cjs
+      - run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
+      - run: node tests/track-live-edit-safety.cjs
+      - run: node tests/track-activity-relationships.cjs
+      - run: TZ=Europe/Stockholm node tests/relationships-initializer-order.cjs
+      - run: node tests/track-live-control-safety.cjs
+      - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
+      - run: node tests/track-live-sync-inflight.cjs
+      - run: node tests/track-focus-mode.cjs
+      - run: node tests/track-focus-safety.cjs
+      - run: TRACK_FOCUS_SETUP_CAPTURE=1 node tests/track-focus-setup.cjs
+      - run: TRACK_FOCUS_CYCLE_CAPTURE=1 node tests/track-focus-cycles.cjs
+      - run: TRACK_FOCUS_EDIT_CAPTURE=1 node tests/track-focus-edit.cjs
+      - run: node tests/track-focus-alarm.cjs
+      - run: TRACK_FOCUS_RESPONSIVE_CAPTURE=1 node tests/track-focus-responsive.cjs
       - run: node tests/my-life-navigation-race.cjs
       - run: node tests/my-life-routine-focus-stability.cjs
       - run: node tests/today-review-categories.cjs
