@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Slow hosted synthetic reloads through the managed browser connection
+
+On 4 December, two unchanged hosted activity-editor checks failed at the 15-second reload timeout on synthetic `28e45fc`. A traced diagnostic retained the same functional assertions and completed four reloads in 16.788, 17.549, 18.760 and 17.624 seconds; each had 256 completed requests, one still-pending activity-intelligence script and no failed requests at DOM readiness. System-trust health / login returned 200 and the queried error-level app logs were empty. The precise cause is unproven; managed-proxy / many-asset latency is plausible, but direct Android loading has not been measured. Treat this as an open performance / availability concern, not a release-ready or device-verification pass. Test-only branch `codex/wip-synthetic-hosted-load-20261204` uses a 60-second reload ceiling while reporting any load above the original 15-second threshold; functional assertions remain in place. The original failed runs remain failures.
+
 ## Older one-step forgotten-timer control not found in examined paths
 
 A new reviewed earlier-finish route is locally implemented in the separate Track recovery work and is being integrated for CI. It preserves existing pause segments and unrelated running timers, rejects stale or inconsistent data, and records the prior timeline in the audit. Local synthetic and related Track / Today regressions passed in both themes. It has not yet been verified on the hosted synthetic service or Android, and it does not establish that the old legacy control itself is accessible. [Local evidence](design/track/current/v1-forgotten-timer-recovery-wip-20261204/README.md).
