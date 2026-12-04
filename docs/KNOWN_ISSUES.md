@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Advanced Plan comparison weekday focus — corrected in separate WIP
+
+A synthetic probe of the retained advanced Plan comparison found keyboard / pointer selection dropped focus even though its selected-day recorded, planned and overlap values were correct. The local correction and regression in [`74c62e9`](https://github.com/Abdialin/lifeos-personal-fresh/commit/74c62e9f1b2ba04608d66266d87c64e748a58d0e) passed in both themes and reduced mobile viewports; related Plan and six-section tests passed. It is not in application `598b138`, synthetic candidate `9d9f395`, or the live service; integration, CI and hosted verification remain open. [Triage](release/v1/HISTORICAL_DIAGNOSTIC_TRIAGE.md).
+
 ## Habits heading stability — corrected locally, CI pending
 
 The `d679747` [My Life Habits / Routines job](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801860/job/144989194385) failed `tests/my-life-habits-navigation.cjs`: after changing the reviewed date, the previously captured heading was no longer connected. The same job passed on `1cec8b7`, whose Habits code is the same, indicating a timing-sensitive failure; its exact cause is not yet proven. The focus-module refresh currently rebuilds its toolbar, which is a candidate mechanism under investigation. Final WIP `6325b05` corrects deterministic hazards: an unchanged refresh replaced the toolbar, a Habits update temporarily detached it, and changing optional actions could replace it again. Stronger both-theme tests, eight consecutive runs of the previously failing navigation test and Fitness / Nutrition / Hub cross-checks passed locally. The correction is integrated in `598b138`; fresh CI and hosted verification remain open. The exact cause of the original intermittent CI failure remains unproven. No personal records were accessed. Hold the next synthetic deployment until a correction and relevant verification are complete.
