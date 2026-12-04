@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 13:22 UTC.
+- **Updated:** 2026-12-04 13:26 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; current integrated application [`e448888`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e448888c27b7eb8ce84bd3b5bde58a4153fa067e) has three passing workflows and two running. Earlier application `0f48cb3` passed all five. The separate synthetic service is live on `28e45fc`, deploy `dep-dc9bn78m7kps7381m2a0`; hosted verification is incomplete.
 - **Current subsection:** Track reviewed timer recovery is integrated; return to the earlier consolidated candidate and hosted verification while CI runs.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 13:26 UTC hosted progress and load comparison:** Reviewed-day, activity-editor clock choices and Habits heading / draft checks passed on synthetic `28e45fc` in both themes. The activity-editor check passed with test-only `3ce442e` while reporting slow reloads; its two original 15-second timeout failures remain failures. A single equivalent dark / 393 px loopback diagnostic reloaded in 2.106 seconds versus 16.788–18.760 seconds through the managed hosted browser. The HTML references 163 external scripts and 92 stylesheets; authenticated hosted HTML / Track responses use Brotli and no-store. This indicates an external connection / hosting contribution but does not identify the exact cause or establish phone performance. [Open issue](KNOWN_ISSUES.md). Calendar, Life Areas / Settings and advanced comparison hosted checks remain in progress; **68/75** development gates remain passed until assessment.
 
 - **2026-12-04 13:22 UTC reviewed-day action hosted:** The user-selected reversible marker passed authenticated synthetic mark → reload → undo → reload in both themes and at 393 × 780 / 320 × 480; the running timer, task and synthetic server state remained unchanged and non-GET API writes were blocked. [Hosted screenshots](design/today/current/v1-reviewed-day-hosted-28e45fc-20261204/README.md). Reloads took about 16–20 seconds via the managed browser, exceeding the original 15-second timeout; the two prior activity-editor failures and [loading issue](KNOWN_ISSUES.md) remain open. The other five hosted checks are running; **68/75** development gates remain passed pending assessment. This does not verify Android or user acceptance.
 
