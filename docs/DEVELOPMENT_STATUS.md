@@ -1,5 +1,7 @@
 # Development status
 
+At 01:11 UTC on 4 December, compact Nutrition target screens are preserved in separate WIP [`a9a8208`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a9a82088b0f83e7d13fa92254cafd365945c6730). An earlier screen run passed; final provenance / safety / draft regressions continue. Nutrition remains incomplete and unintegrated. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 01:02 UTC on 4 December, Nutrition target provenance and unsupported-value safeguards are preserved in WIP [`339d9f4`](https://github.com/Abdialin/lifeos-personal-fresh/commit/339d9f47024053c9a0228bb6b77176455ca4c04f). API / model checks passed; target / draft browser checks restarted after the workspace restarted. Nutrition remains incomplete and unintegrated. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 00:55 UTC on 4 December, My Life Hub / Overview and Fitness / body pass all three development gates on application `b27fe74` and disposable synthetic `5152e89`: **66/75 gates** pass on assessed revisions. All five CI workflows and hosted Fitness, Hub, health and repeated real-click body checks passed. The earlier programmatic body-test timeout and its unproven cause remain [documented](KNOWN_ISSUES.md). Native / user acceptance remain open; Nutrition WIP is not integrated. [Live checkpoint](LIVE_PROGRESS.md).
