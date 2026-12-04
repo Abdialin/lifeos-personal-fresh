@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Account profile and password management are not established
+
+The active single-user browser authentication uses server-configured credentials and offers confirmation-protected sign-out; no in-app profile or password-change route was found. The separate opt-in account API is isolated from the existing workspace and its source explicitly lacks password reset and a reviewed PostgreSQL adapter. Do not enable it or migrate personal data as a shortcut. My Life Settings now exposes the existing sign-out and connection routes and says profile / password changes are unavailable in this view. A secure account-management design and its storage / migration review remain necessary before claiming those capabilities. [Subsection checklist](release/v1/MY_LIFE_AREAS_FRIENDS_SETTINGS_GATE_CHECKLIST.md).
+
 ## Synthetic hosted body-test timeout — harness weakness found, exact cause unproven
 
 On synthetic `5152e89`, the first programmatic body-value test timed out on a second edit. An instrumented rerun passed and showed that the old harness clicked the editor while hidden in both themes. A [stronger visible-control test](https://github.com/Abdialin/lifeos-personal-fresh/commit/45fc00aa7835db7283bb0968bc2bd9f36044ea72) passed twice in both themes using actual browser clicks, with original precision retained and synthetic server state unchanged. No app defect was reproduced, but the timeout’s exact cause is not proven; preserve the original result and carry the stronger test into the next synthetic source port. This does not establish native Android behavior or personal-data safety.
