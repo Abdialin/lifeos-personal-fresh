@@ -1,4 +1,7 @@
 'use strict';
+// The starter generator uses Node's local timezone; match the UTC browser
+// context and fixed timestamps even when this test runs on a non-UTC host.
+process.env.TZ='UTC';
 // Synthetic data and fully intercepted requests; this never connects to Preview.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
