@@ -1,4 +1,6 @@
-**Current checkpoint, 2026-12-04 17:50 UTC:** Scheduled Start now passed in UTC; the previous local failure was due to a Node / browser fixture timezone mismatch before the action. Test-only `f6408e5` fixes the mismatch and both hostname fixtures pass from a Stockholm-configured host. Agenda Functional passes locally; Browser remains Partial pending CI / hosting. **68/75 development gates** pass on assessed revisions. [Live checkpoint](../../LIVE_PROGRESS.md).
+**Current checkpoint, 2026-12-04 17:54 UTC:** Offline synthetic test `539a237` found that rejected sample seeding leaves two sample tasks in memory. Today Overview Functional and Browser return to Partial pending correction, regression and verification; **66/75 development gates** pass on assessed revisions. No hosted or personal data was accessed. [Live checkpoint](../../LIVE_PROGRESS.md).
+
+**Historical checkpoint, 2026-12-04 17:50 UTC:** Scheduled Start now passed in UTC; the previous local failure was due to a Node / browser fixture timezone mismatch before the action. Test-only `f6408e5` fixes the mismatch and both hostname fixtures pass from a Stockholm-configured host. Agenda Functional passes locally; Browser remains Partial pending CI / hosting. **68/75 development gates** pass on assessed revisions. [Live checkpoint](../../LIVE_PROGRESS.md).
 
 **Historical checkpoint, 2026-12-04 17:46 UTC:** Local `scheduled-prompt-obstruction.cjs` failed before Start now because the expected synthetic plan was missing. A Node / browser timezone mismatch is suspected and a UTC rerun is underway; the cause is not yet confirmed. Agenda Functional and Browser are Partial; **67/75 development gates** pass on assessed revisions. [Live checkpoint](../../LIVE_PROGRESS.md).
 
@@ -426,7 +428,7 @@ The synthetic Today/Track precision fixture now checks the same short durations 
 
 | Subsection | Visual | Function | Browser | Android | User | Evidence and outstanding requirements |
 | --- | --- | --- | --- | --- | --- | --- |
-| Today · Overview | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](OVERVIEW_GATE_CHECKLIST.md); `cd3e3ff` CI passed |
+| Today · Overview | Passed | Partial | Partial | Not started | Not started | [Checklist and evidence](OVERVIEW_GATE_CHECKLIST.md); sample-seed rollback failure |
 | Today · Timeline | Passed | Passed | Partial | Not started | Not started | [Checklist and evidence](TIMELINE_GATE_CHECKLIST.md): gap / common save guards pass locally on `86449dc`; CI / hosted verification pending. shared category save guard passes locally on `c626212`; CI / hosted verification pending. the category-refresh correction passes locally; exact-commit CI and hosted verification remain open. One earlier scroll-stability timeout remains unexplained |
 | Today · Agenda | Passed | Passed | Partial | Not started | Not started | [Checklist and evidence](AGENDA_GATE_CHECKLIST.md); corrected routine / scheduled-start tests pass locally, CI / hosting pending |
 | Today · Review | Passed | Passed | Passed | Not started | Not started | [Checklist and evidence](REVIEW_GATE_CHECKLIST.md); `f390da4` CI passed on retry |

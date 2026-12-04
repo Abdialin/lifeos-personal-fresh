@@ -1,5 +1,7 @@
 # Today Overview: development-gate checklist
 
+**Current status, 2026-12-04 17:54 UTC:** Visual remains Passed; Functional and Browser return to Partial after offline synthetic regression `539a237` found that a rejected sample-seed checkpoint leaves two synthetic tasks in memory. The original failure is preserved; correction, fresh tests, CI and hosted verification are pending. Earlier gate results below are historical. [Live checkpoint](../../LIVE_PROGRESS.md).
+
 **2026-12-02 04:50 UTC:** On committed `cd3e3ff`, the [complete browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/46807961812), including the original failed sync test and new held-upload test, passed. The focused, runtime, mobile visual and presentation workflows also passed. Overview's Browser gate is Passed again. Android and user acceptance remain separate.
 
 **2026-12-02 04:12 UTC:** The `cd3e3ff` correction passed the unchanged failed concurrent-sync test, a new successful in-flight timer/start/switch/edit/finish test and related Today/recovery regressions locally. Function is Passed locally again; Browser remains Partial until the new GitHub workflow result is assessed. The `da06cda` failure below remains part of the record.
