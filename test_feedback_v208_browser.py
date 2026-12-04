@@ -70,6 +70,9 @@ class FeedbackBrowser(unittest.TestCase):
     def test_weekly_averages_no_page_errors(self):
         p=self.page
         p.locator('#lifeosNavigation button[data-view="analytics"]').click()
+        # The historical reports are now reached from the current Insights tools menu.
+        p.locator('#ilv1-app summary[aria-label="Insights settings and tools"]').click()
+        p.locator('#ilv1-app [data-ilv-reports]').click()
         p.locator('#lo208-weekly-averages').wait_for(state='visible',timeout=6000)
         p.locator('#lo208-weekly-averages .lo208-day').first.wait_for(state='visible',timeout=6000)
         self.assertEqual(p.locator('#lo208-weekly-averages .lo208-day').count(),7)

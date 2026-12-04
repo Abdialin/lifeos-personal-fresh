@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const stub={value:'all',textContent:'',innerHTML:'',addEventListener(){},onclick:null};const elements={search:{...stub,value:''},'source-filter':{...stub},'conflict-filter':{...stub},'approval-filter':{...stub}};
-const ctx={module:{exports:{}},localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:id=>elements[id]||(elements[id]={...stub}),addEventListener(){}},fetch:()=>Promise.resolve({json:()=>Promise.resolve({configured:false})}),Date,console};vm.runInNewContext(fs.readFileSync('calendar.js','utf8'),ctx);
+const ctx={URLSearchParams,location:{search:''},module:{exports:{}},localStorage:{getItem:()=>null,setItem(){}},document:{getElementById:id=>elements[id]||(elements[id]={...stub}),addEventListener(){}},fetch:()=>Promise.resolve({json:()=>Promise.resolve({configured:false})}),Date,console};vm.runInNewContext(fs.readFileSync('calendar.js','utf8'),ctx);
 const {reconcileCalendar,safeReconcile}=ctx.module.exports;
 const plan={id:'p1',calendarKey:'google|abc|100',name:'Study',startAt:100,endAt:200};const ws={schedule:[plan]};const event={uid:'abc',source:'google',title:'Study',start:150,end:250};
 assert.equal(reconcileCalendar([event],ws).length,1);assert.equal(reconcileCalendar([{...event,start:100,end:200}],ws).length,0);
