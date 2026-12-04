@@ -91,6 +91,7 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/cross-section-clock-accounting.cjs
       - run: TZ=Europe/Stockholm node tests/today-category-checkpoint-safety.cjs
       - run: TZ=Europe/Stockholm node tests/today-activity-details-recovery.cjs
+      - run: TZ=Europe/Stockholm node tests/today-gap-checkpoint-safety.cjs
       - run: TODAY_OVERLAP_IDENTITY_CAPTURE=1 node tests/today-overlap-identity.cjs
       - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
       - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs

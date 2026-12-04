@@ -2188,6 +2188,9 @@ function savePast(e){
  e.preventDefault();const gapGuard=$('pastForm').lifeosGapGuard,manualTimes=$('pastForm').lifeosManualTimes,name=$('pastName').value.trim(),start=gapGuard?gapGuard.startAt:manualTimes?manualTimes.startAt:new Date($('pastStart').value).getTime(),end=gapGuard?gapGuard.endAt:manualTimes?manualTimes.endAt:new Date($('pastEnd').value).getTime();
  if(!name||!Number.isFinite(start)||!Number.isFinite(end)||start>=end||end>now()){const message='Please enter an activity with a start before the end, and an end no later than now.';if(gapGuard)gapGuard.error=message;else alert(message);return}
  if(gapGuard&&!window.lifeosTodayAPlusGapValid(gapGuard,start,end)){gapGuard.error='The unlogged interval changed or the selected times are outside it. Review the remaining gap and try again.';return}
+ // A gap or manual entry must not replace another writer's device copy.
+ // This also handles a genuinely new empty workspace without creating one.
+ try{trackingStartBaseline()}catch(error){const message=String(error?.message||'Saved copies need recovery review. No activity was added.');if(gapGuard)gapGuard.error=message;else if(manualTimes)manualTimes.error=message;else alert(message);return}
  const s={id:uid(),name,status:'finished',createdAt:now(),startAt:start,endAt:end,segments:[{start,end}],notes:$('pastNotes').value,precision:'retrospective-approximate',source:'manual-past-entry'};
  const selectedCategory=gapGuard?gapGuard.category:manualTimes?.category;
  if(typeof selectedCategory==='string'&&selectedCategory.trim())s.activityDetailsV252={category:selectedCategory.trim()};
