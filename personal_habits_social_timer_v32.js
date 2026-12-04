@@ -334,17 +334,19 @@ function habitUI({resetEditor=false}={}){
   }
  }
  // The focus module owns this heading. Keep it when only habit evidence changes.
- const oldToolbar=host.querySelector(':scope > .lo190-toolbar');if(oldToolbar)oldToolbar.remove();
+ const oldToolbar=host.querySelector(':scope > .lo190-toolbar');
  const oldEditor=host.querySelector(':scope > .lo188-habit-editor');
  const keepEditor=!resetEditor&&host===habitRenderedHost&&habitEditingId===habitRenderedEditingId&&oldEditor;
  const template=document.createElement('template');template.innerHTML=markup;
  const incomingEditor=template.content.querySelector('.lo188-habit-editor');
  if(keepEditor&&incomingEditor){
   const nodes=[...template.content.childNodes],at=nodes.indexOf(incomingEditor);
-  for(const node of [...host.childNodes])if(node!==oldEditor)node.remove();
+  for(const node of [...host.childNodes])if(node!==oldEditor&&node!==oldToolbar)node.remove();
   oldEditor.before(...nodes.slice(0,at));oldEditor.after(...nodes.slice(at+1));
+ }else if(oldToolbar){
+  for(const node of [...host.childNodes])if(node!==oldToolbar)node.remove();
+  oldToolbar.after(template.content);
  }else host.replaceChildren(template.content);
- if(oldToolbar)host.prepend(oldToolbar);
  const currentCards=[...host.querySelectorAll('.lo32-habit[data-lo32-habit-id]')];
  for(const card of currentCards){
   const key=card.dataset.lo32HabitId,previous=priorOpen.get(key),detail=card.querySelector('.lo32-habit-details'),panel=card.querySelector('.lo33-evidence-panel');

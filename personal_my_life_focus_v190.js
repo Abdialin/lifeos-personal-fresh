@@ -82,10 +82,14 @@ function openTarget(id){
 function installNav(){
  const key=document.body.dataset.loLifeSection||'routines',panel=section(key);
  if(!panel||!config[key])return;
+ // Preserve the connected toolbar when neither its identity nor available actions changed.
+ const cfg=config[key],available=cfg.actions.filter(([,id])=>!!$(id));
+ const signature=JSON.stringify([cfg.title,cfg.subtitle,available]);
  const existing=panel.querySelector('.lo190-toolbar');
+ if(existing&&existing.dataset.section===key&&existing.dataset.signature===signature){const old=panel.querySelector('.lo187-jump');if(old)old.hidden=true;return}
  if(existing)existing.remove();
- const cfg=config[key],toolbar=document.createElement('div');
- toolbar.className='lo190-toolbar';toolbar.dataset.section=key;
+ const toolbar=document.createElement('div');
+ toolbar.className='lo190-toolbar';toolbar.dataset.section=key;toolbar.dataset.signature=signature;
  const title=document.createElement('div');title.className='lo190-heading';
  const name=document.createElement('strong');name.textContent=cfg.title;
  const subtitle=document.createElement('span');subtitle.textContent=cfg.subtitle;

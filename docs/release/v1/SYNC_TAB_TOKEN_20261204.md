@@ -1,0 +1,5 @@
+# Synthetic tab-only sync credential check
+
+The historical two-browser diagnostic used retired Track controls before it reached its tab-token assertions. `tests/sync-tab-token-safety.cjs` exercises those protections through the current Settings route with intercepted requests and a synthetic credential only. It checks that explicit opt-in alone and a rejected authentication do not save a token; a successful synthetic Connect saves it only in the current tab; another tab does not receive it; reload restores it in that tab; local storage excludes it; editing or unchecking clears it; and a later reload leaves the field empty. The synthetic workspace remains unchanged and no server-state write is allowed.
+
+The test passed locally on the `d679747` application tree. It does not establish real-provider behavior, Android encrypted storage, native backup, or all of the older two-browser synchronization scenario. The existing reviewed-recovery test separately checks that its export excludes a synthetic token. The new test and its workflow entry remain isolated WIP until integrated and run in CI; no application behavior was changed in this batch.

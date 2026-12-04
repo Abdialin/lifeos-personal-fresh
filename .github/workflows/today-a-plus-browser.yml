@@ -246,6 +246,7 @@ jobs:
       - run: node tests/track-background-clock.cjs
       - run: node tests/recovery-reviewed-merge.cjs
       - run: node tests/sync-uncertain-ack.cjs
+      - run: node tests/sync-tab-token-safety.cjs
       - run: node tests/sync-concurrent-edit.cjs
       - run: node tests/track-live-sync-inflight.cjs
       - run: node tests/two-browser-ui-conflict.cjs
@@ -993,6 +994,7 @@ jobs:
       - run: node tests/habit-definition-review-safety.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
       - run: node tests/my-life-habits-navigation.cjs
+      - run: node tests/my-life-habits-heading-stability.cjs
       - run: node tests/my-life-habit-goal-link.cjs
       - run: node tests/my-life-habits-layout.cjs
       - run: node tests/my-life-habits-empty.cjs
