@@ -1338,7 +1338,10 @@ function trackingCommit(change){
  const previous={
   sessions:JSON.parse(JSON.stringify(data.sessions||[])),
   schedule:JSON.parse(JSON.stringify(data.schedule||[])),
-  events:JSON.parse(JSON.stringify(data.events||[]))
+  events:JSON.parse(JSON.stringify(data.events||[])),
+  // The Preview sample transaction also adds tasks; a rejected checkpoint
+  // must restore them with the activities and plans as a single operation.
+  todos:JSON.parse(JSON.stringify(data.todos||[]))
  };
  try{
   change();
@@ -1348,7 +1351,7 @@ function trackingCommit(change){
  }catch(err){
   let checkpointAfter;try{checkpointAfter=localStorage.getItem(ATOMIC_KEY)}catch(_){trackingCheckpointNeedsReview();return false}
   if(checkpointAfter!==checkpointBefore){trackingCheckpointNeedsReview();return false}
-  data.sessions=previous.sessions;data.schedule=previous.schedule;data.events=previous.events;
+  data.sessions=previous.sessions;data.schedule=previous.schedule;data.events=previous.events;data.todos=previous.todos;
   console.warn('LifeOS activity or plan change not committed; restored previous state.',err);
   const cause=String(lifeosLastSaveFailure||err?.message||'Unknown recovery checkpoint error');
   const info=$('status');if(info)info.textContent='⚠ Activity or plan not saved: '+cause+' Existing records retained.';
@@ -8412,7 +8415,7 @@ function render(force=false){
  if(noteMode!==previewNoteMode){
   note.hidden=noteMode==='hidden';note.classList.toggle('ap-compact-note',noteMode==='compact');
   if(noteMode==='compact'){note.innerHTML='<span class="ap-preview-wide" aria-hidden="true">Test Preview</span><span class="ap-preview-narrow" aria-hidden="true">Preview</span><span class="ap-v1-sr-only">Isolated Preview · test records only</span>';note.title='Isolated Preview · test records only';const meta=root.querySelector('.ap-header-meta');if(note.parentElement!==meta)meta.insertBefore(note,document.getElementById('apClock'))}
-  else{note.textContent='Isolated Preview · test records only';note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);if(noteMode==='seed'){const b=document.createElement('button');b.textContent='Load synthetic test records';b.onclick=()=>{if(confirm('Add synthetic records to this empty Preview?')&&window.lifeosSeedTodayPreview())render(true)};note.append(' ',b)}}
+  else{note.textContent='Isolated Preview · test records only';note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);if(noteMode==='seed'){const b=document.createElement('button'),feedback=document.createElement('div');b.textContent='Load synthetic test records';feedback.setAttribute('role','status');b.onclick=()=>{if(!confirm('Add synthetic records to this empty Preview?'))return;if(window.lifeosSeedTodayPreview())render(true);else feedback.textContent=window.lifeosTrackingCheckpointUnverified?' Sample save could not be verified. Saving is paused; export a recovery bundle.':' Sample records were not added. Check storage before trying again.'};note.append(' ',b,feedback)}}
   previewNoteMode=noteMode;
  }
  // The Overview drill-down hides the ordinary header. Update its compact
