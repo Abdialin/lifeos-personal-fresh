@@ -1,10 +1,10 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 00:47 UTC.
+- **Updated:** 2026-12-04 00:52 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`b27fe74`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b27fe748b834100cd72310d120f1e7ca0cfae253). Documentation-only commits can follow it.
 - **Current subsection:** My Life Fitness hosted verification; Nutrition remains a separate WIP.
-- **Phase:** all Fitness CI workflows passed and synthetic `5152e89` is live. Hosted Fitness passed, but the body-value check timed out on a second edit; investigation is active. Nutrition has not been integrated or accepted.
+- **Phase:** all Fitness CI workflows passed and synthetic `5152e89` is live. Hosted Fitness, Hub and health passed; a stronger body test passed once and is being repeated after the original timeout. Nutrition has not been integrated or accepted.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
@@ -13,7 +13,7 @@
 - [Synthetic Preview](https://lifeos-synthetic-testing-preview.onrender.com) is a **disposable test environment**: use synthetic data only. Its free service may sleep and its local server data can disappear on restart; it is not a backup or a safe personal-data environment. Original Preview and production have not been redeployed.
 - Fitness Visual and Functional gates passed locally; Fitness and Hub Browser gates remain Partial pending hosted checks on the new build. **64/75 development gates** pass on the revisions assessed in the matrix; native Android and user acceptance remain separate and open. [Fitness reference comparison](design/my-life/current/v1-fitness-plan-tabs-wip-20261203/README.md).
 - `b27fe74` [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47226765790), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47226765707), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47226765963) and the dedicated Fitness job in the [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47226765878) passed. The [focused workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47226765723) and full browser workflow also passed: all five workflows are green.
-- The Fitness synthetic candidate [`1615ad0`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1615ad0) passed an isolated authenticated loopback rehearsal in both themes. Its tree was ported without force to synthetic commit [`5152e89`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5152e896f8807b345e2ed8d59db06a15b8219ee1); Render deploy `dep-dc90mhnavr4c73ckgl90` became live at 00:38 UTC. Hosted Fitness passed in both themes; the subsequent body-value check timed out waiting for a second synthetic edit. Hub and health checks in that sequence have not run. An instrumented rerun passed but showed the old harness clicked the editor while it was still hidden in both themes. A stronger test using visible controls and real browser clicks is running; the timeout itself remains recorded and no browser gate is yet claimed on this build.
+- The Fitness synthetic candidate [`1615ad0`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1615ad0) passed an isolated authenticated loopback rehearsal in both themes. Its tree was ported without force to synthetic commit [`5152e89`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5152e896f8807b345e2ed8d59db06a15b8219ee1); Render deploy `dep-dc90mhnavr4c73ckgl90` became live at 00:38 UTC. Hosted Fitness passed in both themes; the subsequent body-value check timed out waiting for a second synthetic edit. An instrumented rerun passed but showed the old harness clicked the editor while it was still hidden in both themes. A [stronger visible-control test](https://github.com/Abdialin/lifeos-personal-fresh/commit/45fc00aa7835db7283bb0968bc2bd9f36044ea72) passed using real browser clicks; its repeat is running because the original timeout was intermittent. Independent Hub and health checks passed in both themes. The timeout remains recorded, its exact cause is not proven, and no browser gate is yet claimed on this build.
 
 ## Nutrition work in progress
 
@@ -26,10 +26,11 @@
 - [x] Collect the hosted body, Hub and health checks for `f9c3726`; all passed in both themes with synthetic server state unchanged.
 - [x] All five `b27fe74` workflows passed; the rehearsed Fitness tree was ported without force and the authorized synthetic deployment started.
 - [x] Render deploy `dep-dc90mhnavr4c73ckgl90` is live at exact commit `5152e89`; hosted Fitness passed in both themes.
-- [ ] Diagnose the body-value timeout, distinguish a real defect from test timing, fix the cause and rerun the body, Hub and health hosted checks. Reassess browser gates only after valid evidence.
+- [x] Independent Hub and health hosted checks passed in both themes; the stronger visible-control body check passed once.
+- [ ] Collect the repeat body check and reassess browser gates with the original timeout and its unresolved cause explicitly documented.
 - [ ] Preserve and test the separate Nutrition WIP, capture both-theme comparisons, then continue its missing data-safe flows before claiming any Nutrition gate.
 - [ ] Continue subsection by subsection using the accepted reference standard and reuse valid evidence. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this turn's foreground activity began approximately 23:41 UTC and an end-to-end completion estimate is not yet reliably measurable.
 
-**Exact next action:** collect the real-click body test and independent Hub / health hosted checks. Preserve the original timeout and the observed hidden-control harness flaw; investigate any further failures before reassessing gates. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
+**Exact next action:** collect the repeat real-click body test, preserve the original timeout and observed hidden-control harness flaw, then reassess Fitness / Hub browser gates. Investigate any further failures before changing acceptance. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
