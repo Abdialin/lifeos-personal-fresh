@@ -8349,6 +8349,7 @@ function openQuick(kind,selectedAt,templateSource){
  });
 }
 window.lifeosTodayOpenRoutineTools=templateSource=>openQuick('routine-tools',undefined,templateSource);
+let pendingReviewedActivityRefresh=false;
 function render(force=false){
  if(!document.body.classList.contains('ap-today'))return;
  let d;try{d=window.lifeosTodayAPlusSnapshot()}catch(e){previewNoteMode=null;note.hidden=false;note.classList.remove('ap-compact-note');note.removeAttribute('title');if(note.parentElement!==root)root.querySelector('.ap-tabs').after(note);note.textContent='Live data unavailable. No records changed.';return}
@@ -8438,6 +8439,10 @@ function render(force=false){
  const currentGap=root.querySelector('[data-ap-unscheduled-current]'),gapEnd=Number(currentGap?.dataset.apUnscheduledEnd);if(currentGap&&Number.isFinite(gapEnd)&&gapEnd>d.at){currentGap.dataset.apUnscheduledStart=String(d.at);const title=currentGap.querySelector('.ap-item strong'),range=currentGap.querySelector('.ap-item small');if(title)title.textContent=displayDuration(gapEnd-d.at)+' unscheduled time';if(range)range.textContent=planningRange(d.at,gapEnd)}
  const existingPlan=root.querySelector('#apPage0 .ap-v1-live-plan');if(existingPlan&&Number.isFinite(currentPlanPercent)){const label=currentPlanPercent+'% of planned time';if(existingPlan.getAttribute('aria-valuetext')!==label){const capped=Math.min(100,currentPlanPercent);existingPlan.setAttribute('aria-valuenow',String(capped));existingPlan.setAttribute('aria-valuetext',label);existingPlan.querySelector('i').style.width=capped+'%';existingPlan.querySelector('small').textContent=label}}
  const taskValidator=d.todos.length?window.lifeosTaskIdentityIssue:null,habitValidator=(habits.habitDefinitions?.length||habits.habitChecks?.length)?window.lifeosHabitIdentityIssue:null,routineDateValidator=window.LifeOSPersonalActivities?.validDate,focusEvidenceReady=typeof window.lifeosTodayActivityEvidence==='function',sameData=sig===last&&goalDependency===renderedGoalDependency&&averageDependency===renderedAverageDependency&&routineLogDependency===renderedRoutineLogDependency&&routineDateValidator===renderedRoutineDateValidator&&taskValidator===renderedTaskValidator,onlyMapResize=!force&&sameData&&timelineScale!==lastTimelineScale,onlyHabitValidationRefresh=!force&&sameData&&habitValidator!==renderedHabitValidator,onlyReviewEvidenceRefresh=!force&&sameData&&focusEvidenceReady!==renderedFocusEvidence;
+ // Keep the dialog opener connected until close, while allowing the in-place
+ // clock and timer updates above to continue behind the dialog.
+ const activityDialog=document.getElementById('loCADialog');
+ if(pendingReviewedActivityRefresh&&activityDialog&&!activityDialog.hidden)return;
  if(!force&&sameData&&!onlyMapResize&&!onlyHabitValidationRefresh&&!onlyReviewEvidenceRefresh)return;last=sig;lastTimelineScale=timelineScale;renderedGoalDependency=goalDependency;renderedAverageDependency=averageDependency;renderedRoutineLogDependency=routineLogDependency;renderedRoutineDateValidator=routineDateValidator;renderedTaskValidator=taskValidator;renderedHabitValidator=habitValidator;renderedFocusEvidence=focusEvidenceReady;dayOffsetCache.clear();
  // Disclosure labels may be identical in different tabs. Restore only the
  // state belonging to the page being redrawn, not a disclosure in another tab.
@@ -9268,6 +9273,15 @@ root.addEventListener('change',e=>{if(e.target.hasAttribute('data-ap-agenda-date
 // Refresh before the next interaction, while retaining the delayed pass for
 // older layout layers that may finish switching asynchronously.
 root.addEventListener('lifeos-today-visible',()=>render());
+// Reviewed edits are committed before this event. Defer an open dialog's
+// redraw until it has restored its opener; otherwise update immediately.
+window.addEventListener('lifeos-v77-tracking-changed',event=>{
+ if(event.detail?.change!=='details-reviewed')return;
+ const dialog=document.getElementById('loCADialog');
+ if(dialog&&!dialog.hidden){pendingReviewedActivityRefresh=true;return}
+ render();
+});
+window.addEventListener('lifeos-track-dialog-closed',()=>{if(pendingReviewedActivityRefresh){pendingReviewedActivityRefresh=false;render()}});
 window.addEventListener('lifeos-day-review-changed',()=>render());
 document.querySelector('#lifeosNavigation [data-view="dashboard"]')?.addEventListener('click',()=>setTimeout(()=>render(),100));
 // Width changes affect SVG text sizing; a height-only resize leaves the

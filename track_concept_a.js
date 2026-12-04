@@ -1353,6 +1353,8 @@ function closeDialog(){
  delete dialog._caFocusRevision;delete dialog._caFocusSaveFailed;delete dialog._caFocusEditRevision;delete dialog._caAlarmRevision;
  dialogBody.innerHTML='';
  if(previousFocus&&previousFocus.isConnected&&previousFocus.focus)previousFocus.focus();
+ // Let Today redraw reviewed activity details after the opener regains focus.
+ try{window.dispatchEvent(new Event('lifeos-track-dialog-closed'))}catch(error){console.warn('Optional Today refresh unavailable',error)}
 }
 function restoreTodayModalNavigation(){
  const nav=$('lifeosNavigation');if(!navAnchor)return;
