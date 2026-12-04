@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 19:37 UTC.
+- **Updated:** 2026-12-04 19:42 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). All five exact-commit workflows passed: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263).
-- **Current work:** Synthetic candidate `1bcdfa8` is live. Hosted reviewed-day and Overview / Agenda checks passed; the remaining gap, activity, Timeline, timer, relationships and habit checks are running. Assess all results before updating gates.
+- **Current work:** Investigate the hosted light-theme activity-relationships visibility failure on live synthetic `1bcdfa8`. Six hosted checks passed; the batch stopped before habit-plan verification. Distinguish a real UI defect from a readiness race, preserve the original failure, then correct and rerun without weakening assertions.
 - **Phase:** **65/75 development gates** pass on assessed revisions: Plan Improve and My Life Habits / routines Functional pass locally after guarded habit planning / handoff correction; their Browser gates, Today Overview / Agenda / Timeline / activity-details Browser, Track Live / History / manual Browser, and My Life account Functional remain Partial. This is not release readiness; durable storage, phone performance, native Android and user acceptance remain open.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 19:42 UTC hosted relationships failure:** Six hosted synthetic checks passed on `1bcdfa8`: reviewed-day marker, Overview / Agenda, entry safety, activity-save safety, Timeline category and timer recovery. The relationships test passed dark at 393 × 780 and 320 × 480, then failed in light at 393 × 780 before saving because `#activityHierarchyPanel` was not visible immediately after navigating to advanced Settings. The cause is not yet known. The batch stopped; habit-plan hosted verification has not run. The original private log is `/workspace/lifeos-synthetic-hosted-evidence-20261204-47wPXp/verify_synthetic_relationships_hosted.log`. No personal data was used. Track Live Browser remains Partial; no new gates are claimed until assessment.
 
 - **2026-12-04 19:37 UTC initial hosted checks:** On live synthetic candidate `1bcdfa8`, reviewed-day mark / undo / reload and Overview rejected / successful sample-save plus Agenda unverified-commitment / routine-confirmation / reload checks passed in both themes with browser API writes blocked and synthetic server state unchanged. Remaining hosted checks continue; no acceptance gate or native verification is claimed yet.
 

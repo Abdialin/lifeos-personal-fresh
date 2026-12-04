@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 19:42 UTC, six selected hosted checks passed on live synthetic `1bcdfa8`; the activity-relationships check failed in light mode at panel visibility before saving, after both dark sizes passed. Cause is under investigation; habit-plan check did not run. [Checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 19:34 UTC, all five `5133df8` workflows passed and isolated synthetic candidate `1bcdfa8` entered Render build as `dep-dc9hb86i0phs73anj0i0` after a state-only snapshot. Live status and hosted verification remain pending. [Checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 19:33 UTC, all five workflows passed for application `5133df8`. The authorized free synthetic service is still on `7eb5e7b`; candidate `1bcdfa8` awaits a fresh state-only snapshot, deployment and hosted verification. No gate is newly claimed. [Checkpoint](LIVE_PROGRESS.md).
