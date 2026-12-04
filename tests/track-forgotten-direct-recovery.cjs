@@ -16,7 +16,7 @@ async function setup(browser,theme,size,variant='normal'){
   if(kind==='inconsistent-end')timer.endAt=pause;
   if(kind==='inconsistent-start')timer.startAt=start-60000;
   const concurrent={id:'other',name:'Concurrent activity',status:'running',startAt:other,createdAt:other,endAt:null,segments:[{start:other,end:null}],precision:'measured'};
-  const sessions=kind==='duplicate'?[timer,{...timer},concurrent]:[timer,concurrent];
+  const sessions=kind==='duplicate'?[timer,{...timer},concurrent]:kind==='solo'?[timer]:[timer,concurrent];
   localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions,events:[{id:'pause-demo',sessionId:'forgotten',type:'PAUSE',time:pause},{id:'resume-demo',sessionId:'forgotten',type:'RESUME',time:resume}],schedule:[],todos:[]}));localStorage.setItem('forgotten-direct-fixture','1');
  },variant);
  await page.goto(origin+'/');await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.LifeOSPersistenceValidatorV70?.same&&window.lifeosFinishTimerEarlier);
@@ -69,7 +69,7 @@ async function setup(browser,theme,size,variant='normal'){
     assert.deepEqual(errors,[]);
    }finally{await context.close()}
   }
-  for(const variant of ['normal','malformed','duplicate','inconsistent-end','inconsistent-start','prewrite','postwrite','dispatch','first','second','stale-storage']){
+  for(const variant of ['normal','malformed','duplicate','inconsistent-end','inconsistent-start','prewrite','postwrite','dispatch','first','second','stale-storage','solo']){
    const {context,page,errors}=await setup(browser,'dark',{width:393,height:780},variant);
    try{
     const workspace=()=>page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before=await workspace();
@@ -84,13 +84,16 @@ async function setup(browser,theme,size,variant='normal'){
      assert.equal(result.ok,false);assert.deepEqual(await workspace(),before);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1')).sessions.find(s=>s.id==='other').notes),'External synthetic change','The changed saved copy is not overwritten');
     }else if(variant==='first'||variant==='second'){
      const choices=await page.evaluate(()=>window.lifeosActivityEditTimeChoices('2026-10-25T02:30'));const selected=choices[variant==='first'?0:1];assert.equal((await attempt('2026-10-25T02:30',String(selected.at))).ok,true);assert.equal((await workspace()).sessions.find(s=>s.id==='forgotten').endAt,selected.at);
+    }else if(variant==='solo'){
+     await page.evaluate(()=>{window.__recoveryNativeMessages=[];window.LifeOSNative={postMessage:value=>window.__recoveryNativeMessages.push(JSON.parse(value))};window.LifeOSAndroidBridgeV222.publish(true)});
+     assert.equal((await attempt('2026-10-25T03:00','')).ok,true);await page.clock.runFor(250);const messages=await page.evaluate(()=>window.__recoveryNativeMessages);assert(messages.some(message=>message.kind==='timer-status'&&message.status==='stopped'),'The bridge is told when the last timer finishes');
     }else{
      if(variant==='prewrite'||variant==='postwrite')await page.evaluate(({atomic,post})=>{const original=Storage.prototype.setItem;window.restoreRecoveryTest=()=>Storage.prototype.setItem=original;Storage.prototype.setItem=function(k,v){if(k!==atomic)return original.call(this,k,v);if(post)original.call(this,k,v);throw Error('Synthetic checkpoint failure')}},{atomic,post:variant==='postwrite'});
-     if(variant==='dispatch')await page.evaluate(()=>{const original=window.dispatchEvent;window.restoreRecoveryTest=()=>window.dispatchEvent=original;window.dispatchEvent=function(event){if(event.type==='lifeos-v77-tracking-changed')throw Error('Synthetic optional notification failure');return original.call(this,event)}});
+     if(variant==='dispatch')await page.evaluate(()=>{window.__recoveryTimerEvents=[];window.addEventListener('lifeos-track-action-committed',event=>window.__recoveryTimerEvents.push(event.detail));const original=window.dispatchEvent;window.restoreRecoveryTest=()=>window.dispatchEvent=original;window.dispatchEvent=function(event){if(event.type==='lifeos-v77-tracking-changed')throw Error('Synthetic optional notification failure');return original.call(this,event)}});
      const result=await attempt('2026-10-25T03:00','');await page.evaluate(()=>window.restoreRecoveryTest());
      if(variant==='prewrite'){assert.equal(result.ok,false);assert.equal(!!result.uncertain,false);assert.deepEqual(await workspace(),before)}
      if(variant==='postwrite'){assert.equal(result.ok,false);assert.equal(result.uncertain,true);assert.equal(await page.evaluate(()=>window.lifeosTrackingCheckpointUnverified),true);assert(await page.locator('#lifeosTrackingSaveWarning').isVisible());const saved=await workspace();assert.deepEqual(saved.sessions.find(s=>s.id==='other'),before.sessions.find(s=>s.id==='other'));assert.equal((await attempt('2026-10-25T03:00','')).ok,false)}
-     if(variant==='dispatch'){assert.equal(result.ok,true,'An optional notification error cannot misreport a confirmed save');assert.equal((await workspace()).sessions.find(s=>s.id==='forgotten').status,'finished')}
+     if(variant==='dispatch'){assert.equal(result.ok,true,'An optional notification error cannot misreport a confirmed save');assert.equal((await workspace()).sessions.find(s=>s.id==='forgotten').status,'finished');assert.equal((await page.evaluate(()=>window.__recoveryTimerEvents)).at(-1).action,'finish')}
     }
     assert.deepEqual(errors,[]);
    }finally{await context.close()}
