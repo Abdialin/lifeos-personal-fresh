@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 19:10 UTC.
+- **Updated:** 2026-12-04 19:12 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). [Presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) and [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338) passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383) remains in progress.
-- **Current work:** While full `5133df8` browser CI runs, measure the previously reported synthetic-service startup delay without API writes. This independent performance investigation does not change the candidate; return to CI, fresh synthetic snapshot and deployment immediately when the full workflow finishes.
+- **Current work:** The CI-wait startup measurement is complete. Return to the remaining full `5133df8` browser workflow; if it passes, recheck the synthetic-only service / fast-forward ancestry, take a fresh protected synthetic-state snapshot, then deploy and hosted-test only that service.
 - **Phase:** **65/75 development gates** pass on assessed revisions: Plan Improve and My Life Habits / routines Functional pass locally after guarded habit planning / handoff correction; their Browser gates, Today Overview / Agenda / Timeline / activity-details Browser, Track Live / History / manual Browser, and My Life account Functional remain Partial. This is not release readiness; durable storage, phone performance, native Android and user acceptance remain open.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 19:12 UTC synthetic startup baseline:** On earlier live `7eb5e7b`, two warm-service Chromium / managed-proxy observations with seeded synthetic records and API writes blocked reached ready after reload in **3,217 ms** (393 × 780 dark) and **3,099 ms** (320 × 480 light); sign-in-to-ready was 4,876 ms / 3,465 ms. [Measurement and limits](release/v1/SYNTHETIC_STARTUP_MEASURE_20261204.md) · [script](https://github.com/Abdialin/lifeos-personal-fresh/commit/54024c0669f542c7aedf74c2d2102126ea71b772). The earlier 16.8–18.8 second hosted reloads did not reproduce; this does not establish a fix or native performance. Full `5133df8` browser CI was at 259/425 and remains in progress. No deployment or gate changed.
 
 - **2026-12-04 19:10 UTC temporary CI-wait task:** The exact application still has one long full browser workflow running. While it runs, investigate the already-documented slow synthetic startup using fresh synthetic browser contexts and blocked API writes, so a later deployment can be compared against a baseline. This does not postpone Today acceptance or change the application. Return to CI / synthetic deployment when the run concludes; preserve any actual failures and report proxy / browser limitations.
 

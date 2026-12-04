@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 19:12 UTC, two managed-proxy synthetic browser reloads reached ready in 3.1–3.2 seconds; earlier 16.8–18.8 second reloads were not reproduced. [Measurement and limits](release/v1/SYNTHETIC_STARTUP_MEASURE_20261204.md). Native performance remains unverified; exact `5133df8` full browser CI remains in progress. [Checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 19:06 UTC, exact `5133df8` focused Review CI passed; four of five workflows pass and full browser remains in progress. The user received a separate demo-only login file for the earlier synthetic deployment; this is not durable storage and does not contain the later safeguards. The first form-login check used the wrong cookie name and passed after the fixture was corrected. [Checkpoint and next action](LIVE_PROGRESS.md).
 
 At 2026-12-04 19:04 UTC, synthetic snapshot helper / safety tests were preserved on non-deploying [WIP `d36c130`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d36c130484d0391076ba96844e04323544157145). Three local tests passed; a state-only snapshot is not a complete backup. Exact `5133df8` browser CI remains in progress and the synthetic service is unchanged. [Checkpoint and next action](LIVE_PROGRESS.md).
