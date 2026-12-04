@@ -6038,13 +6038,18 @@ function windowBounds(period,now=Date.now()){
  if(period==='week')begin.setDate(begin.getDate()-((begin.getDay()+6)%7));
  return {start:begin.getTime(),end};
 }
+const stamp=value=>{if(typeof value==='number')return Number.isFinite(value)?value:NaN;if(typeof value!=='string'||!value.trim())return NaN;const numeric=Number(value);return Number.isFinite(numeric)?numeric:Date.parse(value)};
+const recordDay=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN;const when=new Date(value+'T12:00:00').getTime();return Number.isFinite(when)&&date(when)===value?when:NaN};
+const recordedNumber=value=>{if(typeof value==='number')return Number.isFinite(value)?value:NaN;if(typeof value!=='string'||!value.trim())return NaN;const n=Number(value);return Number.isFinite(n)?n:NaN};
 function segments(session,start,end){
- let ms=0;
- for(const seg of session.segments||[]){
-  const a=Number(seg.start),b=Number(seg.end==null?(session.status==='running'?end:NaN):seg.end);
-  if(Number.isFinite(a)&&Number.isFinite(b))ms+=Math.max(0,Math.min(b,end)-Math.max(a,start));
- }
- return ms;
+ const engine=win.LifeOSUnifiedAnalytics,hasSegments=Object.prototype.hasOwnProperty.call(session,'segments');
+ if(typeof engine?.sessionIntervals!=='function'||hasSegments&&(!Array.isArray(session.segments)||!session.segments.length))return null;
+ let parts;try{parts=engine.sessionIntervals(session,end)}catch(_){return null}
+ if(!Array.isArray(parts)||!parts.length||hasSegments&&parts.length!==session.segments.length)return null;
+ parts=parts.slice().sort((a,b)=>a.start-b.start);const finish=stamp(session.endAt??session.end??session.endedAt),begun=stamp(session.startAt??session.start??session.startedAt);
+ if(!Number.isFinite(finish))return null;let total=0,last=-Infinity;
+ for(const part of parts){if(!Number.isFinite(part.start)||!Number.isFinite(part.end)||part.end<=part.start||part.start<last||part.end>finish||Number.isFinite(begun)&&part.start<begun)return null;last=part.end;total+=Math.max(0,Math.min(part.end,end)-Math.max(part.start,start))}
+ return total;
 }
 function measure(challenge,w,now=Date.now()){
  if(!w||typeof w!=='object'||(challenge.metric==='quantity'?!Array.isArray(w.personalLogs):!Array.isArray(w.sessions)||!Array.isArray(w.workouts)))return null;
@@ -6052,31 +6057,32 @@ function measure(challenge,w,now=Date.now()){
  const match=challenge.match.toLowerCase(),earliest=Math.max(start,challenge.joinedAt||0);
  if(challenge.metric==='quantity'){
   let total=0;
-  for(const x of w.personalLogs||[]){
-   if(sample(x)||str(x.unit).toLowerCase()!==challenge.unit.toLowerCase())continue;
-   if(!str(x.category+' '+(x.notes||'')).toLowerCase().includes(match))continue;
-   const when=new Date(str(x.date)+'T12:00:00').getTime();
-   if(when>=earliest&&when<=end&&Number.isFinite(Number(x.quantity))&&Number(x.quantity)>0)total+=Number(x.quantity);
+  for(const x of w.personalLogs){
+   if(!x||sample(x)||!str(x.category+' '+(x.notes||'')).toLowerCase().includes(match))continue;
+   if(typeof x.unit!=='string'||!x.unit.trim())return null;if(x.unit.trim().toLowerCase()!==challenge.unit.toLowerCase())continue;
+   const when=recordDay(x.date),quantity=recordedNumber(x.quantity);if(!Number.isFinite(when)||!Number.isFinite(quantity)||quantity<0)return null;
+   if(when>=earliest&&when<=end)total+=quantity;
   }
   return total;
  }
- let count=0,minutes=0;
- for(const s of w.sessions||[]){
+ let count=0,recordedMs=0;const seen=new Set();
+ for(const s of w.sessions){
   if(!s||sample(s)||s.status!=='finished'||!str(s.name).toLowerCase().includes(match))continue;
-  if(!Number.isFinite(s.endAt)||s.endAt<earliest||s.endAt>end)continue;
+  const key=s.id==null?'':String(s.id).trim(),finished=stamp(s.endAt??s.end??s.endedAt);
+  if(!key||seen.has(key)||!Number.isFinite(finished)||finished>end)return null;seen.add(key);if(finished<earliest)continue;
   const duration=segments(s,earliest,end);
-  if(duration<=0)continue;
-  count++;minutes+=duration/60000;
+  if(duration===null)return null;if(duration<=0)continue;
+  count++;recordedMs+=duration;
  }
  // Only independent workout records can contribute when there is no associated timer.
- for(const x of w.workouts||[]){
+ for(const x of w.workouts){
   if(!x||sample(x)||x.sessionId||!str(x.type+' '+(x.details||'')).toLowerCase().includes(match))continue;
-  const when=new Date(str(x.date)+'T12:00:00').getTime();
+  const when=recordDay(x.date);if(!Number.isFinite(when))return null;
   if(when<earliest||when>end)continue;
   if(challenge.metric==='sessions')count++;
-  if(challenge.metric==='minutes'&&Number.isFinite(Number(x.minutes))&&Number(x.minutes)>0)minutes+=Number(x.minutes);
+  if(challenge.metric==='minutes'){const duration=recordedNumber(x.minutes);if(!Number.isFinite(duration)||duration<0)return null;recordedMs+=duration*60000}
  }
- return challenge.metric==='sessions'?count:Math.round(minutes);
+ return challenge.metric==='sessions'?count:Math.round(recordedMs/60000);
 }
 function preview(challenge){return JSON.stringify({type:'lifeos-challenge-definition-v197',title:challenge.title,match:challenge.match,period:challenge.period,metric:challenge.metric,target:challenge.target,unit:challenge.unit});}
 function parseInvite(text){
