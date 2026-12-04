@@ -1,5 +1,7 @@
 # Track Manual entry and distractions: development-gate checklist
 
+**Current assessment, 2026-12-04 20:04 UTC:** Track Manual / distractions Visual, Functional and Browser gates pass on assessed references and application `5133df8` / hosted synthetic `1bcdfa8`. The later Track / Settings placement correction `c26fd25` is in CI and has not yet been hosted. Native Android and user acceptance remain open.
+
 Started 2026-12-02 while History's current focused and full GitHub workflows run. Return to History immediately if either fails; do not mark its Browser gate passed until both succeed. Preserve the existing Today gap workflow, Track Concept A, activity records and recovery mechanisms.
 
 ## Visual implementation — Passed locally
