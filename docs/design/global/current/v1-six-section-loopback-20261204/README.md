@@ -1,0 +1,7 @@
+# Six-section synthetic navigation rehearsal
+
+An authenticated disposable loopback server passed navigation across Today, Track, Plan, Goals, Insights and My Life with empty and populated synthetic records, in dark and light themes at 393 × 780 and 320 × 480. Each of the six navigation targets remained reachable, the selected view was visible without horizontal overflow, imports stayed disabled, non-GET application API requests were blocked and browser / synthetic server records were unchanged.
+
+Populated 393 × 780 captures: [Today dark](six-dark-dashboard.png) · [light](six-light-dashboard.png); [Track dark](six-dark-tracking.png) · [light](six-light-tracking.png); [Plan dark](six-dark-schedule.png) · [light](six-light-schedule.png); [Goals dark](six-dark-goals.png) · [light](six-light-goals.png); [Insights dark](six-dark-analytics.png) · [light](six-light-analytics.png); [My Life dark](six-dark-life.png) · [light](six-light-life.png).
+
+The first attempt timed out on the older `#v4Insights` selector, which the current Insights screen intentionally hides. The corrected verifier checks the active `#ilv1-app` and `#mlv1-app` roots and passed all eight cases. An earlier attempt was interrupted by an environment restart and has no result. These are local browser navigation checks, not a complete visual comparison, hosted verification or native Android evidence. The temporary server was stopped; no personal data was used.
