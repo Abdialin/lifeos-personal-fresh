@@ -967,6 +967,7 @@ jobs:
       - run: TZ=Europe/Stockholm node tests/my-life-sleep-evidence.cjs
       - run: node tests/my-life-sleep-screen.cjs
       - run: node tests/my-life-routine-templates-model.cjs
+      - run: node tests/my-life-routine-checklists-model.cjs
       - run: node tests/my-life-routine-template-sync-model.cjs
       - run: node tests/my-life-routines-overview.cjs
       - run: node tests/my-life-routines-live-review.cjs
@@ -975,6 +976,10 @@ jobs:
       - run: node tests/my-life-routine-template-recovery.cjs
       - run: node tests/my-life-routine-template-cross-tab.cjs
       - run: node tests/my-life-routine-template-server.cjs
+      - run: node tests/my-life-routine-checklists-ui.cjs
+      - run: node tests/my-life-routine-checklists-safety.cjs
+      - run: node tests/my-life-routine-checklists-recovery.cjs
+      - run: node tests/my-life-routine-checklists-server.cjs
       - run: node tests/habit-definition-review-safety.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
       - run: node tests/my-life-habits-navigation.cjs

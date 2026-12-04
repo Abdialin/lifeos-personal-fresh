@@ -3,7 +3,7 @@
    No merges, sync actions, storage mutations or network requests. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root)root.LifeOSCloudParityV210=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const ARRAYS=Object.freeze(['sessions','events','schedule','todos','workouts','meals','goals','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','dailyReviewEventsV1','routineTemplateEventsV1']);
+const ARRAYS=Object.freeze(['sessions','events','schedule','todos','workouts','meals','goals','personalLogs','bodyMetrics','waterIntake','mealTemplates','habitDefinitions','habitChecks','friendShares','dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1']);
 const OBJECTS=Object.freeze(['nutritionSettings']);
 const normalize=x=>{
  if(Array.isArray(x))return x.map(normalize);
@@ -16,7 +16,7 @@ function compare(local,server){
   return {same:false,complete:false,differences:[{section:'workspace',problem:'unavailable'}],sections:[]};
  const sections=[],differences=[];
  for(const name of ARRAYS){
-  const l=['dailyReviewEventsV1','routineTemplateEventsV1'].includes(name)&&local[name]===undefined?[]:local[name],r=['dailyReviewEventsV1','routineTemplateEventsV1'].includes(name)&&server[name]===undefined?[]:server[name];
+  const l=['dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1'].includes(name)&&local[name]===undefined?[]:local[name],r=['dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1'].includes(name)&&server[name]===undefined?[]:server[name];
   if(!Array.isArray(l)||!Array.isArray(r)){
    const entry={name,same:false,missing:true,localCount:Array.isArray(l)?l.length:null,serverCount:Array.isArray(r)?r.length:null,changed:0,localOnly:0,serverOnly:0,invalid:0};
    sections.push(entry);differences.push({section:name,problem:'missing-array'});continue;
