@@ -24,6 +24,45 @@ const cases = [
 ];
 const recorded = 10230500, unique = 8430500, overlap = 1800000;
 const format = ms => { const m = Math.round(ms / 60000); return (m >= 60 ? Math.floor(m / 60) + 'h ' : '') + (m % 60 ? m % 60 + 'm' : m < 60 ? '0m' : '').trim(); };
+async function liveDuringDialog(browser) {
+ for (const theme of ['dark','light']) {
+  const context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'});
+  const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+  try {
+   await page.route('**/*',serve);const fixed=new Date('2026-11-26T16:00:00+01:00');await page.clock.install({time:fixed});await page.clock.setFixedTime(fixed);
+   await page.addInitScript(()=>{const t=value=>Date.parse('2026-11-26T'+value+':00+01:00'),a=t('15:00'),b=t('14:00'),c=t('14:30');
+    localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[{id:'active',name:'Work',status:'running',startAt:a,endAt:null,segments:[{start:a,end:null}]},{id:'study',name:'University study',status:'finished',startAt:b,endAt:c,segments:[{start:b,end:c}]}],events:[],schedule:[],todos:[]}));});
+   await page.goto(origin+'/');await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace);
+   if(theme==='light')await page.evaluate(()=>document.querySelector('.lifeos-theme-toggle').click());
+   await page.locator('#apTab1').click();await page.locator('[data-ap-live-period="2"]').click();
+   const opener=page.locator('svg [data-ap-detail="record"][data-ap-key="study"]').first();await opener.focus();const original=await opener.elementHandle();await page.keyboard.press('Enter');
+   await page.locator('#caTodayCategory').selectOption({label:'Fitness'});await page.locator('[data-ca-category-save]').click();
+   await page.waitForFunction(()=>/saved/i.test(document.querySelector('#caCategoryMessage')?.textContent||''));
+   const clock=page.locator('#apPage0 [data-ap-live-clock="active"]').first(), before=await clock.textContent();
+   await page.clock.setFixedTime(new Date('2026-11-26T16:01:00+01:00'));
+   await page.waitForFunction(previous=>document.querySelector('#apPage0 [data-ap-live-clock="active"]')?.textContent!==previous,before);
+   assert.equal(await original.evaluate(node=>node.isConnected),true,'The focused opener stays connected while the dialog is open');
+   assert(await page.locator('#loCADialog').isVisible());
+   assert(await page.evaluate(()=>document.querySelector('#loCADialog')?.contains(document.activeElement)),'Focus stays inside the dialog');
+   if(theme==='light') {
+    await page.locator('#loCADialog [data-ca-today-record="study"]').click();
+    await page.waitForFunction(()=>document.body.dataset.lifeosView==='tracking' && document.querySelector('#caDialogBody')?.textContent.includes('University study'));
+    assert(await page.locator('#loCADialog').isVisible(),'History details remain accessible after a category save');
+    await page.locator('#loCADialog [data-ca-close]').last().click();
+    await page.locator('#lifeosNavigation [data-view="dashboard"]').click();
+    await page.waitForFunction(()=>document.body.dataset.lifeosView==='dashboard');
+    await page.locator('#apTab1').click();
+   } else {
+    await page.locator('#loCADialog [data-ca-close]').last().click();
+    assert(await page.evaluate(()=>document.activeElement?.getAttribute('data-ap-key')==='study'),'Closing restores focus to the refreshed activity');
+   }
+   assert.match(await page.locator('#apPage1 .ap-v1-legend').innerText(),/Fitness/);
+   const active=await page.evaluate(()=>window.lifeosReadOnlyWorkspace().sessions.find(x=>x.id==='active'));
+   assert.equal(active.status,'running');assert.equal(active.startAt,Date.parse('2026-11-26T15:00:00+01:00'));assert.equal(active.segments[0].end,null);
+   assert.deepEqual(errors,[]);console.log('PASS: reviewed category dialog keeps the live timer updating and preserves focus / History access ('+theme+')');
+  } finally {await context.close()}
+ }
+}
 (async () => {
  const browser = await chromium.launch({ headless: true });
  try { for (const scenario of cases) for (const theme of ['dark','light']) {
@@ -70,10 +109,14 @@ const format = ms => { const m = Math.round(ms / 60000); return (m >= 60 ? Math.
    checkTime(result); assert.equal(result.goal.value,0); assert(result.area.available && result.area.associated); assert.equal(result.area.recordedMs,0);
    assert.equal(result.today.recorded.find(x => x.id === 'study').category,'University');
    await page.locator('#apTab1').click(); await page.locator('[data-ap-live-period="0"]').click();
-   await page.locator('svg [data-ap-detail="record"][data-ap-key="study"]').first().click();
+   const opener=page.locator('svg [data-ap-detail="record"][data-ap-key="study"]').first();
+   await opener.focus(); await page.keyboard.press('Enter');
    await page.locator('#caTodayCategory').selectOption({label:'Fitness'}); await page.locator('[data-ca-category-save]').click();
    await page.waitForFunction(() => /saved/i.test(document.querySelector('#caCategoryMessage')?.textContent || ''));
+   assert(await page.locator('#loCADialog').isVisible(),'Refreshing Today keeps the category dialog open');
+   assert.equal(await page.locator('#caTodayCategory').inputValue(),'Fitness');
    await page.locator('#loCADialog [data-ca-close]').last().click();
+   assert(await page.evaluate(() => document.activeElement?.getAttribute('data-ap-key') === 'study'), 'Closing details restores keyboard focus to the corrected activity');
    await page.waitForFunction(() => window.lifeosTodayAPlusSnapshot().recorded.find(x => x.id === 'study')?.category === 'Fitness');
    const legend=page.locator('#apPage1 .ap-v1-legend');
    assert.match(await legend.innerText(),/Fitness/,'The visible Today legend updates immediately after an explicit correction');
@@ -113,5 +156,5 @@ const format = ms => { const m = Math.round(ms / 60000); return (m >= 60 ? Math.
    assert.equal(reloaded.today.recorded.find(x => x.id === 'study').category,'Fitness'); assert.deepEqual(errors,[]);
    console.log('PASS: '+scenario.label+', '+theme+': six-section evidence, explicit category correction, overnight pause, overlap and reload');
   } finally { await context.close(); }
- }} finally { await browser.close(); }
+ } await liveDuringDialog(browser); } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode=1; });
