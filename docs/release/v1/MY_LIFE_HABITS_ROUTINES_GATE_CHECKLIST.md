@@ -1,0 +1,30 @@
+# My Life — Habits and routines development gate checklist
+
+**Status: work in progress. No Habits / routines development gate has passed.** Native Android verification and user acceptance remain independent gates. Reference: [My Life routines board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) and supporting [Habits board](../../design/release-v1/06_My_Life/Alternative_board.png). The board values are illustrative.
+
+## Visual implementation
+
+- [x] Capture the initial synthetic entry and correct the unrelated analytics panel preceding Habits; retain its established navigation route.
+- [x] Build compact Habits rows, explicit completion controls and progressive detail disclosure; [both-theme comparison and remaining differences](../../design/my-life/current/v1-habits-overview-wip-20261204/README.md).
+- [x] Show a read-only weekly consistency grid with accessible labels and honest unknown / example / review states.
+- [ ] Complete dedicated routine Today, Schedule, Templates and detail presentation; compare populated and empty captures in both themes with the reference.
+- [ ] Review remaining Habits differences: filters and lifecycle support, category icons, editor / details, density, long names, and small / reduced-height viewports.
+
+## Functional completeness
+
+- [x] Preserve create / edit, opt-in automatic matching, manual checks, linked evidence and history. Guard reviewed definition updates and stale delete / completion actions; keep existing completion records on deletion.
+- [x] Exclude marked examples and withhold conflicting records from the 28-day card summary; weekly history uses the current definition for older dates and identifies that limitation.
+- [ ] Complete and verify Today routine checklist, saved schedule definitions, reusable routine templates and their editing; use the existing planned-routine engine and approval flow.
+- [ ] Verify prayer / Quran, sleep and recovery workflows against actual saved evidence, without inventing health data.
+- [ ] Verify Habits frequency, start date, target / units, auto-confirm consent, quantity / avoidance manual checks, history, edit and delete, and Goals linkage across supported records.
+- [ ] Resolve behavior for unsupported / ambiguous definitions, inaccessible template history and long / high-volume lists without altering saved data.
+
+## Integration and browser verification
+
+- [x] Targeted synthetic checks cover stale deletion / completion, failed and uncertain checkpoint outcomes, history retention, examples, conflicting checks, local clock change, both themes, compact navigation and unchanged unrelated records.
+- [ ] Run a consolidated integration suite, authenticated disposable-server / reload checks, cross-section Today / Plan / Goals consistency, backup / recovery and all exact-commit workflows.
+- [ ] Deploy to the separately authorized synthetic Preview only after verification; do not put personal data there. Verify the actual hosted result.
+
+## Explicit limitations
+
+No supplied reference establishes native Samsung safe areas, keyboard behavior or notifications. Templates and sleep / recovery functionality must not be simulated or described as complete. The original Preview remains blocked pending durable storage and verified recovery. The isolated synthetic Preview is disposable.
