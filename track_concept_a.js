@@ -66,6 +66,16 @@ function gapLocalOccurrences(value){
  for(const offset of offsets){const candidate=at+(offset-current)*60000;try{if(localInput(candidate).startsWith(value))matches.push(candidate)}catch(_){}}
  return [...new Set(matches)].sort((a,b)=>a-b);
 }
+function refreshActivityEditOccurrence(id){
+ const input=$(id),wrap=$(id+'OccurrenceWrap'),select=$(id+'Occurrence');if(!input||!wrap||!select)return;
+ let choices=[];try{choices=input.disabled?[]:(window.lifeosActivityEditTimeChoices?.(input.value)||[])}catch(_){}
+ if(!Array.isArray(choices)||choices.length<2){wrap.hidden=true;select.replaceChildren();select.dataset.localValue=input.value;return}
+ if(select.dataset.localValue===input.value&&select.options.length)return;
+ select.replaceChildren(new Option('Choose an occurrence',''));for(const item of choices)select.add(new Option(item.label,String(item.at)));
+ select.dataset.localValue=input.value;select.value='';wrap.hidden=false;
+ const original=Number(input.dataset.editOriginalMs);if(Number.isSafeInteger(original)&&input.value===input.dataset.editOriginalValue){const match=choices.find(item=>new Date(item.at).getTimezoneOffset()===new Date(original).getTimezoneOffset());if(match)select.value=String(match.at)}
+}
+function editOccurrenceChoice(id){const input=$(id),select=$(id+'Occurrence');return input&&select?.dataset.localValue===input.value?select.value:''}
 function gapOccurrenceId(id){return id==='caPastStart'?'caGapStartOccurrence':'caGapEndOccurrence'}
 function refreshGapOccurrence(input){
  if((!selectedGap&&dialog?.dataset.caContext!=='track-past')||!input||!['caPastStart','caPastEnd'].includes(input.id))return;
@@ -456,6 +466,7 @@ function build(){
  });
  dialog.addEventListener('focusin',event=>{if(event.target.id==='caTodayCategory')revealTodayCategorySave()});
  dialog.addEventListener('input',event=>{
+  if(dialog.dataset.caContext==='track-edit-record'&&['caEditStart','caEditEnd'].includes(event.target.id)){refreshActivityEditOccurrence(event.target.id);if($('caEditError'))$('caEditError').textContent='';return}
   if(syncGapTime(event.target))return;
   if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();updateManualPastDuration();return}
   if(event.target.id==='caMoveStart'){event.target.dataset.moveEdited='1';refreshTodayMove(true);return}
@@ -473,6 +484,8 @@ function build(){
   }
  });
  dialog.addEventListener('change',event=>{
+  if(dialog.dataset.caContext==='track-edit-record'&&['caEditStart','caEditEnd'].includes(event.target.id)){refreshActivityEditOccurrence(event.target.id);if($('caEditError'))$('caEditError').textContent='';return}
+  if(dialog.dataset.caContext==='track-edit-record'&&['caEditStartOccurrence','caEditEndOccurrence'].includes(event.target.id)){if($('caEditError'))$('caEditError').textContent='';return}
   if(syncGapTime(event.target))return;
   if(dialog.dataset.caContext==='track-past'&&['caPastStart','caPastEnd'].includes(event.target.id)){event.target.dataset.gapEdited='1';refreshGapOccurrence(event.target);clearOccurrenceError();updateManualPastDuration();return}
   if(dialog.dataset.caContext==='track-past'&&['caGapStartOccurrence','caGapEndOccurrence'].includes(event.target.id)){clearOccurrenceError();updateManualPastDuration();return}
@@ -1882,15 +1895,19 @@ function sheet(type,id,dayKey){
    +'<input id="caEditName" class="ca-input" maxlength="80" value="'+htmlEscape($('editName')?.value||'')+'">'
    +'<label for="caEditStart" class="ca-form-label">Start time</label>'
    +'<input id="caEditStart" type="datetime-local" class="ca-input" value="'+htmlEscape($('editStart')?.value||'')+'">'
+   +'<div id="caEditStartOccurrenceWrap" hidden><label for="caEditStartOccurrence" class="ca-form-label">Start time occurrence</label><select id="caEditStartOccurrence" class="ca-input"></select></div>'
    +'<label for="caEditEnd" class="ca-form-label">End time</label>'
    +'<input id="caEditEnd" type="datetime-local" class="ca-input" value="'+htmlEscape($('editEnd')?.value||'')+'" '+($('editEnd')?.disabled?'disabled':'')+'>'
+   +'<div id="caEditEndOccurrenceWrap" hidden><label for="caEditEndOccurrence" class="ca-form-label">End time occurrence</label><select id="caEditEndOccurrence" class="ca-input"></select></div>'
    +'<label for="caEditNote" class="ca-form-label">Notes</label>'
    +'<textarea id="caEditNote" class="ca-input ca-edit-textarea" rows="4" placeholder="What did you work on?">'+htmlEscape($('editNote')?.value||'')+'</textarea>'
    +'<div class="ca-editor-footnote">Your saved activity times and any pause/resume segments are preserved unless you explicitly save changes.</div>'
    +'<p class="ca-inline-error" id="caEditError" role="alert"></p>'
    +'<div class="ca-record-foot"><button class="ca-sheet-primary" type="button" data-ca-save-edit>Save changes</button>'
    +'<button class="ca-sheet-secondary" type="button" data-ca-close>Cancel</button></div>';
-  openDialog('Edit Activity','Update an existing activity',form);return;
+  openDialog('Edit Activity','Update an existing activity',form);dialog.dataset.caContext='track-edit-record';
+  for(const [id,legacy] of [['caEditStart','editStart'],['caEditEnd','editEnd']]){const input=$(id),source=$(legacy);if(input&&source){input.dataset.editOriginalValue=source.value;input.dataset.editOriginalMs=source.dataset.editOriginalMs||'';refreshActivityEditOccurrence(id)}}
+  return;
  }
  if(type==='break'){
   const activity=live.find(x=>x.id===id)||current;
@@ -2359,7 +2376,7 @@ async function handleDialogClick(event){
   const end=$('caEditEnd')?.value||'';
   const endLocked=$('caEditEnd')?.disabled;
   const alert=$('caEditError');
-  if(!name||name.length>80||!start||(!endLocked&&(!end||new Date(end)<=new Date(start)))){
+  if(!name||name.length>80||!start||(!endLocked&&!end)){
    if(alert)alert.textContent='Enter a name and valid start/end times.';return;
   }
   for(const [source,target] of [['caEditName','editName'],['caEditStart','editStart'],['caEditNote','editNote'],['caEditEnd','editEnd']]){
@@ -2368,7 +2385,7 @@ async function handleDialogClick(event){
   if(typeof window.lifeosSaveEditedActivity!=='function'){if(alert)alert.textContent='The activity editor is unavailable. No changes were saved.';return}
   const button=event.target.closest('[data-ca-save-edit]');if(button.disabled)return;button.disabled=true;
   try{
-   const result=await window.lifeosSaveEditedActivity();
+   const result=await window.lifeosSaveEditedActivity({startOccurrence:editOccurrenceChoice('caEditStart'),endOccurrence:editOccurrenceChoice('caEditEnd')});
    if(result?.ok){if(button.isConnected)closeDialog();setTimeout(()=>{state.lastHistory=0;renderHistory();renderReview()},120)}
    else if(alert?.isConnected)alert.textContent=result?.message||'Changes were not saved. Your original activity is preserved.';
   }catch(error){if(alert?.isConnected)alert.textContent='Unable to confirm the edit: '+String(error?.message||error)}
