@@ -106,6 +106,34 @@ function exerciseSummary(workspace,state,period='week',now=Date.now(),progress=r
  }
  return {available:true,entries,workouts:linked.size,volume:loaded?volume:null,partial:loaded>0&&loaded<entries};
 }
+// Reuse the canonical plan-link and routine-confirmation evidence. Weekly
+// preferences are not scheduled occurrences and never imply attendance.
+function routineModel(workspace,at=Date.now(),analytics=root.LifeOSUnifiedAnalytics,planning=root.LifeOSIdealPlanning){
+ const date=new Date(at),empty={available:false,rows:[],preferences:[],needsReview:true,unplaced:0,rejectedPreferences:0};
+ if(!Number.isFinite(date.getTime())||!workspace||!Array.isArray(workspace.schedule)||!Array.isArray(workspace.sessions)||workspace.idealRoutines!==undefined&&!Array.isArray(workspace.idealRoutines)||typeof analytics?.planLinkIndex!=='function'||typeof analytics?.routineConfirmationState!=='function'||typeof planning?.reviewable!=='function')return empty;
+ let links,preferenceReview;try{links=analytics.planLinkIndex(workspace);preferenceReview=planning.reviewable(workspace.idealRoutines||[])}catch(_){return empty}
+ if(typeof links?.inspect!=='function'||!Array.isArray(preferenceReview?.items)||!Number.isInteger(preferenceReview.rejected))return empty;
+ const dayStart=new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime(),dayEnd=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1).getTime(),counts=new Map();
+ for(const plan of workspace.schedule){if(plan?.id!=null&&String(plan.id).trim()){const id=String(plan.id);counts.set(id,(counts.get(id)||0)+1)}}
+ const stamp=value=>(typeof value==='number'||typeof value==='string'&&value.trim())&&Number.isFinite(Number(value))&&Number.isFinite(new Date(Number(value)).getTime())?Number(value):null;
+ let unplaced=0,unattributed=false;const rows=[];
+ for(const plan of workspace.schedule){
+  if(!plan||typeof plan!=='object'||Array.isArray(plan)){unattributed=true;continue}
+  if(example(plan)||plan.idealProposalId==null||plan.idealProposalId==='')continue;
+  if(typeof plan.idealProposalId!=='string'||!plan.idealProposalId.trim()){unattributed=true;continue}
+  const normalized=String(plan.status||'').trim().toLowerCase();if(['cancelled','skipped','deleted'].includes(normalized))continue;
+  const start=stamp(plan.startAt),end=stamp(plan.endAt);if(start===null||end===null||end<=start){unplaced++;continue}
+  if(start>=dayEnd||end<=dayStart)continue;
+  const key=plan.id,unique=typeof key==='string'&&!!key.trim()&&key===key.trim()&&counts.get(key)===1,numeric=Number.isFinite(plan.startAt)&&Number.isFinite(plan.endAt);
+  let link,confirmation;try{link=links.inspect(plan)?.status;confirmation=analytics.routineConfirmationState(plan,at)}catch(_){link='ambiguous';confirmation='stale'}
+  const review=!unique||!numeric||!['planned','started','completed','finished'].includes(plan.status)||confirmation==='stale'||!['none','linked','activity-only'].includes(link);
+  let state='review';if(!review){if(link!=='none')state='linked';else if(confirmation==='confirmed')state='confirmed';else if(plan.status==='planned')state=start>at?'upcoming':'unconfirmed'}
+  rows.push({id:key,name:String(plan.name||'Unnamed routine'),startAt:start,endAt:end,state,canConfirm:state==='unconfirmed',canUndo:state==='confirmed',revision:JSON.stringify(plan)});
+ }
+ rows.sort((a,b)=>a.startAt-b.startAt);
+ const preferences=preferenceReview.items.filter(item=>!example(item));
+ return {available:true,rows,preferences,dayStart,dayEnd,unplaced,rejectedPreferences:preferenceReview.rejected,needsReview:unattributed||unplaced>0||preferenceReview.rejected>0||rows.some(row=>row.state==='review')};
+}
 const tiles=[['overview','Overview','overview'],['routines','Routines','calendar'],['fitness','Fitness','fitness'],['nutrition','Nutrition','nutrition'],['habits','Habits','habit'],['areas','Life Areas','layers'],['friends','Friends & challenges','friends'],['settings','Settings','settings']];
 function glyph(name){const paths={overview:'<path d="M4 20v-6h3v6M10 20V9h3v11M16 20V4h3v16"/>',calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4 2 2 4-4"/>',fitness:'<path d="M4 9v6M7 7v10m0-5h10m0-5v10m3-8v6"/>',nutrition:'<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 7 0 9v9m0-18v9"/>',water:'<path d="M12 3C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-11Zm-3 11c0 2 1 3 3 3"/>',flame:'<path d="M12 3c1 4-2 5-2 8-1-1-2-2-2-4-3 3-4 5-4 8a8 8 0 0 0 16 0c0-3-2-6-4-8 0 3-1 4-2 5 0-4-1-6-2-9Z"/>',protein:'<path d="M4 16c1-3 3-4 5-4l2 2 3-2 1-3-2-2 2-3 3 1 2 4v5c0 3-3 5-7 5H8c-2 0-4-1-4-3Zm7-2c1 2 3 3 5 3"/>',grain:'<path d="M12 21V4m0 4C9 8 7 6 7 4c3 0 5 1 5 4Zm0 4c3 0 5-2 5-4-3 0-5 1-5 4Zm0 3c-3 0-5-2-5-4 3 0 5 1 5 4Zm0 3c3 0 5-2 5-4-3 0-5 1-5 4"/>',cube:'<path d="m12 3 7 4v9l-7 4-7-4V7l7-4Zm-7 4 7 4 7-4m-7 4v9"/>',salt:'<path d="M9 3h6l1 4-1 2 2 10H7L9 9 8 7l1-4Zm0 4h6m-5 5h.01m3 2h.01m-3 2h.01"/>',habit:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 3h4m5 2 2 2"/>',layers:'<path d="m12 3-9 5 9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>',friends:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M15 14a5 5 0 0 1 6 5v1"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>'};return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.overview)+'</svg>'}
 function muscleGlyph(name){
@@ -508,5 +536,5 @@ function mount(){
  wrapRoute();root.setTimeout(wrapRoute,1000);root.addEventListener('load',wrapRoute,{once:true});show('hub');
 }
 if(root.document){if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',mount,{once:true});else mount()}
-return Object.freeze({mount,duration,overviewModel,bodyModel,bodyExtras,bodyTrendModel,exerciseSummary});
+return Object.freeze({mount,duration,overviewModel,routineModel,bodyModel,bodyExtras,bodyTrendModel,exerciseSummary});
 });
