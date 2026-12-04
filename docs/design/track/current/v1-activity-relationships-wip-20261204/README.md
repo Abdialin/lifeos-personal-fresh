@@ -12,3 +12,5 @@ The focused browser test passed in dark and light themes at 393 × 780 and 320 �
 - [Dark, 320 × 480](dark-320.png) · [Light, 320 × 480](light-320.png)
 
 Related regressions, exact-commit GitHub Actions and hosted synthetic verification are still running or pending. This WIP has not been deployed and does not verify account, durable storage or native Android behavior.
+
+**Follow-up:** Fourteen related Track, Settings, recovery, Today, cross-section and preload regressions passed on the initial WIP. A stronger direct-Settings reload test then failed because the delayed settings initializer moved the panel after the navigation classifier had already hidden it. The initializer now restores the panel only when Settings is already active; the strengthened relationship test passed again in both themes / sizes, as did the Settings, Friends / Settings baseline, responsive Settings and Track Live rechecks. Initial failures remain recorded. Exact-commit CI and hosted synthetic checks are still required.
