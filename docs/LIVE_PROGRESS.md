@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 04:13 UTC.
+- **Updated:** 2026-12-04 04:31 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3). All five GitHub workflows and the authenticated synthetic verification passed.
-- **Current subsection:** My Life Habits and routines, in separate WIP [`a2f7df7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a2f7df7).
+- **Current subsection:** My Life Habits and routines, in separate WIP [`5a77f9a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5a77f9a).
 - **Phase:** My Life Nutrition Visual, Functional and Browser gates pass on application `1fe2811` / synthetic `02668f7`. Continue Habits and routines; their three development gates remain Partial.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **Reusable routines templates WIP:** [`5a77f9a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5a77f9a) implements create / edit / archive / restore with immutable revisions, the existing verified workspace checkpoint and a guarded Plan handoff. Both-theme synthetic browser checks passed at 393 × 780 and 320 × 480 for stale drafts, failure / uncertainty, reload, preserved unrelated records and Plan draft protection. The compatible backup restore, duplicate / conflicting / branched backup rejection, stale-tab / changed-mirror, parity / pending-queue / fresh-device and six-section checks passed locally. The first restore run automatically dismissed a confirmation; accepting that synthetic dialog passed. A first Plan handoff had an out-of-scope status helper; it was corrected and the rerun passed. [Screenshots, limitations and evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routine-templates-wip-20261204/README.md). Template steps currently remain a planning reference, not linked to occurrence-level completion. No new gate or deployment is claimed; exact-commit CI and hosted tests remain pending.
 
 - **Routines review batch:** WIP [`1ad3a58`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1ad3a58) refreshes changed / newly due plans without losing focus and gives linked or uncertain routines a read-only handoff to the current Today Agenda. Focused synthetic tests passed in both themes at 393 × 780 and 320 × 480, including old-date navigation, touch hit testing, unchanged records and future-start refresh. The new test initially failed because the review route did not exist. The routine model, earlier confirm / undo / reload test, Today checklist, My Life hub, private notes and 248 static assets also passed. [Screenshots and outstanding visual differences](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routines-review-wip-20261204/README.md). This WIP is not integrated or deployed; no additional gate is claimed.
 
@@ -77,7 +79,8 @@
 - [x] Synthetic deploy `dep-dc93f9lg1s2s73a8b1d0` is live at `02668f7`.
 - [x] Collect hosted verification; the corrected health rerun passed and the initial failure remains documented.
 - [x] Preserve and locally test the routine refresh / current-day review handoff in WIP `1ad3a58`; no new gate is claimed.
-- [ ] Continue Habits / Routines: design and implement durable reusable templates with compatible backup / recovery, then complete routine detail, schedule, evidence and consolidated verification. Native Android and user acceptance remain separate.
+- [x] Implement and locally test reusable template storage, draft-safe editing, backup / recovery and Plan handoff in WIP `5a77f9a`.
+- [ ] Continue Habits / Routines: complete occurrence-level routine detail / step completion, schedule and evidence requirements, then consolidated CI / hosted verification. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
