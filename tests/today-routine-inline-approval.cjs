@@ -92,13 +92,28 @@ async function setup(browser, clock = '2026-11-26T16:00:00+01:00', clockChange =
       await y.open();await y.approve('Synthetic later routine').click();await y.page.waitForFunction(()=>[...document.querySelectorAll('#caRoutineSuggestions .schedule-entry small[role="status"]')].some(n=>n.textContent.includes('Resolve synchronization recovery')));
       assert.equal(await y.page.getByRole('dialog',{name:'Add routine to plan?'}).count(),0,'Divergent copies cannot open another approval');assert.deepEqual(await y.workspace(),recovered);assert.deepEqual(await y.page.evaluate(()=>['lifeos-v4-stage21-atomic','lifeos-live-v1','lifeos-v4-stage11-outbox','lifeos-v4-sync-meta'].map(key=>localStorage.getItem(key))),savedCopies,'A blocked approval preserves each saved copy byte for byte');assert.deepEqual(y.errors,[]);
     }finally{await y.context.close()}
-    // Test a distinct unverifiable-checkpoint failure from a clean synthetic
-    // context. It must remain covered even though recovery correctly blocks
-    // further actions in the preceding divergent-copy scenario.
+    // A verifier failure at the shared preflight must reject before mutation,
+    // preserve all recovery copies byte-for-byte and block further approvals.
+    const preflight=await setup(browser);
+    try{
+      const before=await preflight.workspace();await preflight.open();await preflight.approve('Synthetic later routine').click();const consent=preflight.page.getByRole('dialog',{name:'Add routine to plan?'});await consent.waitFor({state:'visible'});
+      const copies=await preflight.page.evaluate(()=>['lifeos-v4-stage21-atomic','lifeos-live-v1','lifeos-v4-stage11-outbox','lifeos-v4-sync-meta'].map(key=>localStorage.getItem(key)));
+      await preflight.page.evaluate(()=>{window.__routineVerify=window.LifeOSPersistenceValidatorV70.same;window.LifeOSPersistenceValidatorV70.same=()=>false});
+      try{await consent.getByRole('button',{name:'Add to plan'}).click();await preflight.page.waitForFunction(()=>[...document.querySelectorAll('#caRoutineSuggestions .schedule-entry small[role="status"]')].some(n=>n.textContent.includes('could not be saved')))}finally{await preflight.page.evaluate(()=>{window.LifeOSPersistenceValidatorV70.same=window.__routineVerify;delete window.__routineVerify})}
+      assert.deepEqual(await preflight.workspace(),before,'Failed preflight must not change any record');assert.deepEqual(await preflight.page.evaluate(()=>['lifeos-v4-stage21-atomic','lifeos-live-v1','lifeos-v4-stage11-outbox','lifeos-v4-sync-meta'].map(key=>localStorage.getItem(key))),copies,'Failed preflight preserves recovery copies byte for byte');
+      assert(await preflight.page.evaluate(()=>window.lifeosRecoveryBlocked===true));assert(await preflight.page.locator('#lifeosRecoveryWarning').isVisible());await preflight.approve('Synthetic later routine').click();await preflight.page.waitForFunction(()=>[...document.querySelectorAll('#caRoutineSuggestions .schedule-entry small[role="status"]')].some(n=>n.textContent.includes('Resolve synchronization recovery')));assert.equal(await preflight.page.getByRole('dialog',{name:'Add routine to plan?'}).count(),0);assert.deepEqual(preflight.errors,[]);
+    }finally{await preflight.context.close()}
+    // Independently fail read-back after the intended plan was written. The
+    // pending snapshot must remain recoverable and retries must stay disabled.
     const verify=await setup(browser);
     try{
-      const before=await verify.workspace();await verify.open();await verify.approve('Synthetic later routine').click();const consent=verify.page.getByRole('dialog',{name:'Add routine to plan?'});await consent.waitFor({state:'visible'});await verify.page.evaluate(()=>{window.__routineVerify=window.LifeOSPersistenceValidatorV70.same;window.LifeOSPersistenceValidatorV70.same=()=>false});
-      try{await consent.getByRole('button',{name:'Add to plan'}).click();await verify.page.waitForFunction(()=>[...document.querySelectorAll('#caRoutineSuggestions .schedule-entry small[role="status"]')].some(n=>n.textContent.includes('could not be verified')))}finally{await verify.page.evaluate(()=>{window.LifeOSPersistenceValidatorV70.same=window.__routineVerify;delete window.__routineVerify})}
+      const before=await verify.workspace();await verify.open();await verify.approve('Synthetic later routine').click();const consent=verify.page.getByRole('dialog',{name:'Add routine to plan?'});await consent.waitFor({state:'visible'});
+      await verify.page.evaluate(()=>{
+        window.__routineVerify=window.LifeOSPersistenceValidatorV70.same;window.__routineSetItem=Storage.prototype.setItem;window.__routineWritten=false;
+        Storage.prototype.setItem=function(key,value){const result=window.__routineSetItem.call(this,key,value);if(key==='lifeos-v4-stage21-atomic'){const saved=JSON.parse(value);if(saved.workspace?.schedule?.some(plan=>plan.name==='Synthetic later routine'&&plan.idealProposalId))window.__routineWritten=true}return result};
+        window.LifeOSPersistenceValidatorV70.same=function(...args){return window.__routineWritten?false:window.__routineVerify.apply(this,args)};
+      });
+      try{await consent.getByRole('button',{name:'Add to plan'}).click();await verify.page.waitForFunction(()=>[...document.querySelectorAll('#caRoutineSuggestions .schedule-entry small[role="status"]')].some(n=>n.textContent.includes('could not be verified')));assert(await verify.page.evaluate(()=>window.__routineWritten),'The intended checkpoint was written before verification was failed')}finally{await verify.page.evaluate(()=>{window.LifeOSPersistenceValidatorV70.same=window.__routineVerify;Storage.prototype.setItem=window.__routineSetItem;delete window.__routineVerify;delete window.__routineSetItem;delete window.__routineWritten})}
       assert(await verify.approve('Synthetic later routine').isDisabled());const checkpoint=await verify.page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));assert(checkpoint.journal.some(entry=>entry.snapshot.schedule.some(p=>p.name==='Synthetic later routine')),'The unverifiable write remains recoverable in the pending journal');await verify.page.reload();await verify.page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body.classList.contains('lo-ca-ready'));const verified=await verify.workspace();assert.equal(verified.schedule.filter(p=>p.idealProposalId).length,1);assert(verified.schedule.some(p=>p.name==='Synthetic later routine'));assert.deepEqual(verified.sessions,before.sessions);assert.deepEqual(verified.events,before.events);assert.deepEqual(verify.errors,[]);
     }finally{await verify.context.close()}
     const compact=await setup(browser);
