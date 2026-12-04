@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Gap and manual past saves need changed-copy protection
+
+On 4 December, offline synthetic regression `e8492d1` reproduced a gap save overwriting a separately changed browser workspace mirror. Manual past activity uses the same save handler; its regression case was not reached because the gap assertion failed first. No hosted or personal data was used. The current service and staged synthetic candidate remain affected. Hold deployment while the shared entry path receives the existing recovery-copy preflight and failure handling, and verify normal / stale / uncertain saves. [Live checkpoint](LIVE_PROGRESS.md).
+
 ## Shared activity-details save can overwrite a changed browser copy
 
 **2026-12-04 16:32 UTC:** Guard `c626212` passed focused and affected local synthetic checks. Exact-commit CI, corrected synthetic deployment and hosted verification remain open; live synthetic `7eb5e7b` remains affected. [Failure and limits](release/v1/ACTIVITY_REVIEW_CHECKPOINT_SAFETY_20261204.md).
