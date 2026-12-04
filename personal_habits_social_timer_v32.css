@@ -194,6 +194,7 @@ html[data-lifeos-theme="light"] #lo32HabitLifecycleStatus{color:#075e54}
 /* The habit itself is the disclosure target, leaving a compact first screen. */
 body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo32-habit-details>summary{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;min-height:44px;align-items:center;list-style:none}
 body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo32-habit-details>summary::before{content:none}
+body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo32-habit-details[open]>summary::before{content:none}
 #lo32HabitHub .lo32-habit-details>summary::-webkit-details-marker{display:none}
 #lo32HabitHub .lo32-habit-glyph{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#164a42;color:#78edc6}
 #lo32HabitHub .lo32-habit-glyph svg{width:22px;height:22px}
@@ -211,3 +212,26 @@ html[data-lifeos-theme="light"] #lo32HabitHub .lo32-habit-more{background:#edf7f
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor>summary{color:#075e54}
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor:not([open]){background:#75ebc1;border-color:#75ebc1}
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="habits"] #lo32HabitHub .lo188-habit-editor:not([open])>summary{color:#083c30}
+#lo32HabitHub .lo32-history-chart{margin:9px 0;padding:9px;border:1px solid #365c6d;border-radius:10px;background:#10283a}
+#lo32HabitHub .lo32-history-head{display:flex;gap:6px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+#lo32HabitHub .lo32-history-head h4{font-size:13px;margin:0;color:#e9f7fb}
+#lo32HabitHub .lo32-history-head strong{font-size:11px;margin:0;color:#b8eadb}
+#lo32HabitHub .lo32-history-grid{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;align-items:end;height:26px;margin:8px 0}
+#lo32HabitHub .lo32-history-grid span{display:block;min-width:0;height:14px;border:1px solid #628c9d;border-radius:2px}
+#lo32HabitHub .lo32-history-grid .lo32-history-confirmed{height:24px;background:#75ebc1;border-color:#75ebc1}
+#lo32HabitHub .lo32-history-grid .lo32-history-outside{height:20px;background:#89baf5;border-color:#89baf5}
+#lo32HabitHub .lo32-history-grid .lo32-history-paused,#lo32HabitHub .lo32-history-grid .lo32-history-off{height:7px;background:#476173;border-color:#476173}
+#lo32HabitHub .lo32-history-grid .lo32-history-example{height:20px;background:#d4a45f;border-color:#d4a45f}
+#lo32HabitHub .lo32-history-chart p,#lo32HabitHub .lo32-history-chart small{display:block;font-size:11px;line-height:1.4;color:#afc7d2}
+#lo32HabitHub .lo32-history-chart .lo32-history-legend{display:flex;flex-wrap:wrap;gap:3px 9px;margin:5px 0}
+#lo32HabitHub .lo32-history-legend span{display:inline-flex;gap:3px;align-items:center}
+#lo32HabitHub .lo32-history-legend i{width:8px;height:8px;border:1px solid #628c9d;border-radius:2px}
+#lo32HabitHub .lo32-history-legend .lo32-history-confirmed{background:#75ebc1;border-color:#75ebc1}
+#lo32HabitHub .lo32-history-legend .lo32-history-paused{background:#476173;border-color:#476173}
+#lo32HabitHub .lo32-history-legend .lo32-history-example{background:#d4a45f;border-color:#d4a45f}
+#lo32HabitHub .lo32-history-legend .lo32-history-outside{background:#89baf5;border-color:#89baf5}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-history-chart{background:#e8f7f0;border-color:#a7c8c0}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-history-head h4{color:#183047}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-history-head strong,html[data-lifeos-theme="light"] #lo32HabitHub .lo32-history-chart :is(p,small){color:#355d5a}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-history-grid .lo32-history-confirmed{background:#08715c;border-color:#08715c}
+html[data-lifeos-theme="light"] #lo32HabitHub .lo32-history-legend .lo32-history-confirmed{background:#08715c;border-color:#08715c}
