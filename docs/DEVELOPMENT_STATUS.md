@@ -1,5 +1,7 @@
 # Development status
 
+At 00:38 UTC on 4 December, all five `b27fe74` GitHub workflows passed. Rehearsed Fitness port [`5152e89`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5152e896f8807b345e2ed8d59db06a15b8219ee1) is deploying to the separate synthetic service; hosted checks and Fitness / Hub browser gates remain pending. Nutrition item WIP [`921536c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/921536c724d4743e765bed716a43324294224d38) passed its initial both-theme end-to-end test but is not integrated or accepted. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 00:35 UTC on 4 December, itemized meal drafts are checkpointed in unintegrated WIP [`59add8f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/59add8f4f01fc87aedbfc29a170dc1381cac8a00); the first end-to-end test is running. No Nutrition gate is claimed. Fitness full browser CI remains open. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 00:25 UTC on 4 December, Nutrition WIP [`a192eff`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a192eff1713731c7fa51f6c6b00d8fcf1f74cc56) adds guarded meal-history editing with both-theme synthetic safety checks and [supplemental screenshots](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-nutrition-wip-20261203/docs/design/my-life/current/v1-meal-history-edit-wip-20261204/README.md). Nutrition remains incomplete / unintegrated; Fitness full browser CI continues. [Live checkpoint](LIVE_PROGRESS.md).
