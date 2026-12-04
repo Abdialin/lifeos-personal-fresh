@@ -1,5 +1,7 @@
 # Development status
 
+At 00:44 UTC on 4 December, synthetic `5152e89` is live and hosted Fitness passed in both themes. The following body-value check timed out on its second edit; diagnosis is active and Hub / health checks have not yet run. Fitness and Hub browser gates remain Partial. Nutrition item WIP [`0e31494`](https://github.com/Abdialin/lifeos-personal-fresh/commit/0e31494f088f4ce725a3d8fe8f7584ce12aee7cb) passed focused synthetic checks but is not integrated or accepted. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 00:38 UTC on 4 December, all five `b27fe74` GitHub workflows passed. Rehearsed Fitness port [`5152e89`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5152e896f8807b345e2ed8d59db06a15b8219ee1) is deploying to the separate synthetic service; hosted checks and Fitness / Hub browser gates remain pending. Nutrition item WIP [`921536c`](https://github.com/Abdialin/lifeos-personal-fresh/commit/921536c724d4743e765bed716a43324294224d38) passed its initial both-theme end-to-end test but is not integrated or accepted. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 00:35 UTC on 4 December, itemized meal drafts are checkpointed in unintegrated WIP [`59add8f`](https://github.com/Abdialin/lifeos-personal-fresh/commit/59add8f4f01fc87aedbfc29a170dc1381cac8a00); the first end-to-end test is running. No Nutrition gate is claimed. Fitness full browser CI remains open. [Live checkpoint](LIVE_PROGRESS.md).
