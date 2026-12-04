@@ -72,6 +72,35 @@ function habitCalendarDate(value){
  const d=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]),12);
  return d.getFullYear()===Number(match[1])&&d.getMonth()===Number(match[2])-1&&d.getDate()===Number(match[3])?d:null;
 }
+// A habit can point to one explicitly selected goal; the goal remains the
+// source of its own progress and a habit check never creates goal evidence.
+function habitGoalChoices(previous){
+ const workspace=read(),goals=Array.isArray(workspace.goals)?workspace.goals:[],counts=evidenceIdCounts(goals);
+ const usable=goals.filter(goal=>{const key=evidenceId(goal?.id);return key!==null&&counts.get(key)===1&&!exampleRecord(goal)});
+ const prior=previous?.habitGoalIdV1,key=evidenceId(prior),validPrior=key!==null&&usable.some(goal=>String(goal.id)===key);
+ let out='<option value="">No linked goal</option>';
+ if(prior!==undefined&&!validPrior)out+='<option value="__keep__" selected>Saved link needs review (keep unchanged)</option>';
+ return out+usable.map(goal=>'<option value="'+esc('g:'+String(goal.id))+'" data-goal-revision="'+esc(JSON.stringify(goal))+'" '+(validPrior&&String(goal.id)===key?'selected':'')+'>'+esc(goal.name||'Goal')+'</option>').join('');
+}
+function habitGoalDetails(def){
+ if(!Object.prototype.hasOwnProperty.call(def||{},'habitGoalIdV1'))return '';
+ const key=evidenceId(def.habitGoalIdV1),workspace=read(),goals=Array.isArray(workspace.goals)?workspace.goals:[],matches=key===null?[]:goals.filter(goal=>goal?.id!=null&&String(goal.id)===key);
+ let detail='Linked goal needs review. Its records remain unchanged.';
+ if(matches.length===1&&!exampleRecord(matches[0])){
+  const goal=matches[0];detail='Linked goal: '+String(goal.name||'Goal');
+  try{
+   const api=window.LifeOSGoalEvidenceV175;
+   if(api?.goalIdentityState?.(workspace)?.ok){
+    const rows=api.rows(workspace).filter(row=>row.g?.id!=null&&String(row.g.id)===key),row=rows.length===1?rows[0]:null,pace=row&&api.assessGoal(row);
+    if(row&&['reached','on_pace','below_pace','no_evidence'].includes(pace?.code)&&Number.isFinite(row.cur?.value)&&Number.isFinite(row.t)&&row.t>0){
+     const fmt=value=>new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(value);
+     detail+=' · '+fmt(row.cur.value)+' / '+fmt(row.t)+' '+api.unit(goal)+' this '+api.periodWord(goal);
+    }else detail+=' · Progress needs review in Goals';
+   }else detail+=' · Progress needs review in Goals';
+  }catch(_){detail+=' · Progress unavailable in Goals'}
+ }
+ return '<div class="lo32-linked-goal"><strong>'+esc(detail)+'</strong><small>Habit checks do not automatically count towards goal progress. Goals use their own evidence.</small><button type="button" data-lo32-open-goals>Open Goals ›</button></div>';
+}
 function habitProgress(def,checks,days=28,definitions=[]){
  const key=evidenceId(def?.id),defCounts=evidenceIdCounts(definitions),checkCounts=evidenceIdCounts(checks);
  const start=def?.startDate?habitCalendarDate(def.startDate):Number.isFinite(Number(def?.createdAt))&&Number(def.createdAt)>0?habitCalendarDate(local(Number(def.createdAt))):null;
@@ -231,7 +260,7 @@ function habitUI({resetEditor=false}={}){
    '<details class="lo32-habit-details"><summary>Details & history</summary>'+
    (progress.available?'<p>'+progress.completed+'/'+progress.due+' scheduled days confirmed in the last 28 days · '+progress.streak+' consecutive confirmations · Current schedule'+(progress.examples?' · Examples excluded':'')+'</p><div class="lo33-meter"><i style="width:'+((progress.due?progress.completed/progress.due:0)*100).toFixed(1)+'%"></i></div>':'<p>Habit history needs review; no progress is inferred.</p>')+
    '<details class="lo33-evidence-panel"><summary>Review matching tracked activities'+(def.matchText?' · '+esc(def.matchText):'')+'</summary>'+
-   evidenceMarkup(def,existing,habitSelectedDate)+'</details>'+
+   evidenceMarkup(def,existing,habitSelectedDate)+'</details>'+habitGoalDetails(def)+
    '<div class="lo32-habit-actions"><button type="button" data-lo33-edit="'+esc(def.id)+'">Edit</button><button type="button" data-lo32-remove="'+esc(def.id)+'" data-lo32-definition-revision="'+esc(JSON.stringify(def))+'">Delete</button></div></details></div>'+
    '<div class="lo32-habit-actions lo32-check-action"><button type="button" aria-pressed="'+String(!!existing?.done)+'" data-lo32-state="'+(selectedIssue?'review':existing?.done?'done':due?'pending':'off')+'" data-lo32-check="'+esc(def.id)+'" data-lo32-check-day="'+esc(habitSelectedDate)+'" data-lo32-check-revision="'+esc(JSON.stringify(existing||null))+'" data-lo32-check-definition="'+esc(JSON.stringify(def))+'" '+(selectedIssue||!due&&!existing?'disabled':'')+'>'+action+'</button></div></article>';
  }).join('');
@@ -245,6 +274,7 @@ function habitUI({resetEditor=false}={}){
  '<label>Progress target (optional)<select name="targetMode"><option value="completion">Completion only</option><option value="minutes">Minutes per scheduled day</option><option value="quantity">Quantity per scheduled day</option></select></label>'+
  '<label>Target amount (optional)<input name="targetAmount" type="number" min="0" max="10000" step="0.1" placeholder="e.g. 30"></label>'+
  '<label>Quantity unit (if needed)<input name="targetUnit" maxlength="30" placeholder="pages, repetitions"></label>'+
+ '<label>Linked goal (optional)<select name="habitGoalIdV1">'+habitGoalChoices(habitEditingId===null?null:defs.find(def=>String(def?.id)===String(habitEditingId)))+'</select><small>Goal progress uses its own evidence; a habit confirmation does not add goal progress.</small></label>'+
  '<label class="lo196-auto-setting"><input name="autoComplete" type="checkbox"> Automatically confirm eligible finished activities (optional)<small>Requires a matching phrase and completed session; available for attendance or minutes targets only. No previous activity is backfilled. For pages or quitting a habit, confirm manually.</small></label>'+
  '<button class="btn primary" type="submit">'+(habitEditingId?'Save habit changes':'+ Add habit')+'</button>'+
  (habitEditingId?'<button class="btn outline" type="button" id="lo33CancelHabitEdit">Cancel editing</button>':'')+'</form></details>'+
@@ -313,6 +343,14 @@ function saveHabit(form){
  const item={...(prior||{}),id:prior?prior.id:id(),title,category,everyDays,matchText,
   targetMode,targetAmount,targetUnit,startDate,createdAt:prior?.createdAt||Date.now(),autoComplete,
   autoSince:autoComplete?(prior?.autoComplete&&prior.autoSince||Date.now()):null};
+ const goalSelect=form.elements.namedItem('habitGoalIdV1'),chosen=goalSelect?.value;
+ if(chosen==='')delete item.habitGoalIdV1;
+ else if(chosen==='__keep__'){if(!prior||!Object.prototype.hasOwnProperty.call(prior,'habitGoalIdV1'))return alert('The linked goal needs review. Your draft is retained.')}
+ else if(typeof chosen==='string'&&chosen.startsWith('g:')){
+  const goalId=chosen.slice(2),same=prior&&evidenceId(prior.habitGoalIdV1)===goalId,goals=read().goals,matching=Array.isArray(goals)?goals.filter(goal=>goal?.id!=null&&String(goal.id)===goalId):[];
+  if(!same&&(matching.length!==1||exampleRecord(matching[0])||JSON.stringify(matching[0])!==goalSelect.selectedOptions[0]?.dataset.goalRevision))return alert('The selected goal changed or needs review. Your draft is retained.');
+  item.habitGoalIdV1=same?prior.habitGoalIdV1:goalId;
+ }else return alert('The linked goal needs review. Your draft is retained.');
  const result=bridge()?.saveReviewedHabitDefinition?.({id:item.id,previous:prior?habitEditRevision:'null',next:item});
  if(!result?.ok)return alert(result?.error||'Habit save verification is unavailable. Existing records were retained.');
  habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});
@@ -432,6 +470,7 @@ function setup(){
   panel.addEventListener('change',e=>{if(e.target.id==='lo32HabitDate'){habitSelectedDate=e.target.value;habitUI()}});
   panel.addEventListener('click',e=>{
    const button=e.target.closest('button');if(!button)return;
+   if(button.hasAttribute('data-lo32-open-goals')){document.querySelector('#lifeosNavigation [data-view="goals"]')?.click();return}
    if(button.id==='lo33CancelHabitEdit'){habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});return}
    if(button.dataset.lo33Edit){
     const matches=(bridge()?.read().habitDefinitions||[]).filter(x=>x&&String(x.id)===button.dataset.lo33Edit);
@@ -528,6 +567,7 @@ function setup(){
  });
  document.addEventListener('visibilitychange',()=>{timer();if(!document.hidden){habitUI();friendsUI()}});
  window.addEventListener('lifeos-v77-tracking-changed',()=>{const updated=syncAutomaticHabits();if(updated)habitUI()});
+ window.addEventListener('lifeos-goal-changed',()=>habitUI());
  window.addEventListener('focus',()=>{if(syncAutomaticHabits())habitUI()});
  window.setInterval(timer,1000);
  window.setInterval(()=>{

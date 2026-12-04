@@ -988,3 +988,4 @@ jobs:
       - run: node tests/habit-definition-review-safety.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
       - run: node tests/my-life-habits-navigation.cjs
+      - run: node tests/my-life-habit-goal-link.cjs
