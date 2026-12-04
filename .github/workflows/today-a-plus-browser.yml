@@ -973,6 +973,7 @@ jobs:
       - run: node tests/my-life-routine-checklists-model.cjs
       - run: node tests/my-life-routine-template-sync-model.cjs
       - run: node tests/my-life-routines-overview.cjs
+      - run: node tests/my-life-routine-icons.cjs
       - run: node tests/my-life-routines-live-review.cjs
       - run: node tests/my-life-routine-schedule-edit.cjs
       - run: node tests/my-life-routine-template-storage.cjs
