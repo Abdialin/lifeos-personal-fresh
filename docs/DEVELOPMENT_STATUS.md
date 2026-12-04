@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 18:25 UTC, WIP `2397901` guards habit-plan saves and makes the Plan approval handoff visible; both-theme focused safety / consent / reload / touch / delayed-handoff tests passed locally. [Captures and remaining legacy light-mode discrepancy](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/wip-common-checkpoint-safety-20261204/docs/design/plan/current/v1-habit-handoff-light-fix-wip-20261204/README.md). Related regressions run before integration; **63/75 development gates** remain passed and synthetic deployment is held. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 18:16 UTC, offline user-path test `2654a49` showed Plan’s habit proposal handoff opens a hidden Insights approval form; no save occurred. The preliminary changed-copy guard passes its local safety cases but is not integrated. Plan Improve remains Partial and candidate `7c52cef` is held; **63/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 18:10 UTC, source review confirmed that Plan Improve also exposes the affected habit-plan approval; its Functional and Browser gates return to Partial, alongside My Life Habits / routines. A preliminary shared-transaction fix passes the original changed-copy test, with broader checks open. **63/75 development gates** pass on assessed revisions; deployment is held. [Live checkpoint](LIVE_PROGRESS.md).
