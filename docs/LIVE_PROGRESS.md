@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 07:25 UTC.
+- **Updated:** 2026-12-04 07:35 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; integrated candidate [`87718f6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/87718f6b4d91067fbe4a9c469f4eee74b09516ac). Its corrected runtime, mobile-visual and presentation workflows pass; browser and review workflows remain in progress. The latest fully verified application remains `1fe2811` and synthetic service remains `02668f7`.
 - **Current subsection:** My Life Habits and routines, in WIP [`ad6f9ab`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ad6f9ab), now being integrated on the verification branch.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **Life Areas wait-time storage batch:** WIP [`8053fbe`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8053fbe) adds a pure model for immutable area revisions and explicitly associated categories, with unique / recorded / overlap calculations from shared activity evidence. [`f9e6ae5`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9e6ae5) connects it to the guarded workspace checkpoint, backup validation and sync safety. Local synthetic tests passed stale / duplicate / divergent histories, missing values, overnight pause / 25-hour-day arithmetic, failed / uncertain saves, reload, backup merging, disposable SQLite synchronization / conflicts and existing routine-recovery / six-section checks. The UI has not been built, no Life Areas gate has passed and this work is not integrated or deployed. [Checklist](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-areas-wip-20261204/docs/release/v1/MY_LIFE_AREAS_FRIENDS_SETTINGS_GATE_CHECKLIST.md).
 
 - **Wait-time Life Areas work:** the remaining Habits / Routines GitHub browser and review workflows have hundreds of sequential steps; their dedicated Habits / Routines and Fitness jobs have passed. To avoid idle time, begin a separate Life Areas implementation WIP from [`c748c20`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c748c20), preserving the [both-theme synthetic baseline and comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-areas-wip-20261204/docs/design/my-life/current/v1-life-areas-baseline-20261204/README.md) and [subsection checklist](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-areas-wip-20261204/docs/release/v1/MY_LIFE_AREAS_FRIENDS_SETTINGS_GATE_CHECKLIST.md). This is not an acceptance claim and will not be integrated before returning to the Habits / Routines workflow results and hosted verification. The current Life Areas screen offers category handoffs only; custom areas and targets are not yet available.
 
