@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 20:05 UTC.
+- **Updated:** 2026-12-04 20:07 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`c26fd25`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c26fd25e176e2759df235619e0eba16bd00cfdd3). Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384673), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384506), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384536), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384487) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47413384531) workflows are running.
-- **Current work:** While the full and focused `c26fd25` CI workflows run, check remaining Neon / Supabase free-plan retention uncertainties without provisioning or connecting data. The synthetic correction `82f274e` passed local loopback; return to CI and the protected synthetic deployment sequence when results are available.
+- **Current work:** Provider-policy research is complete for this pass. Continue monitoring exact `c26fd25` full / focused CI; after both pass, recheck the separate free synthetic service, take a fresh state-only snapshot, deploy port `82f274e` and rerun hosted relationships.
 - **Phase:** **71/75 development gates** pass on assessed revisions, including Today 15/15 on application `5133df8` / synthetic `1bcdfa8`. Track Live Functional / Browser and My Life Settings Functional / Browser remain Partial. The newer `c26fd25` correction is not yet hosted; native Android and user acceptance remain separate.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 20:07 UTC Neon free-plan clarification:** Current official [plans](https://neon.com/docs/introduction/plans) and [pricing FAQ](https://neon.com/pricing) specify a six-hour / 1 GB change-history limit, one manual snapshot, no free scheduled backups, 1 GB/project and 20 GB total storage, 100 CU-hours and 5 GB egress per project monthly. Neon says inactivity scales compute to zero without pausing the project or deleting its data; exhausting compute or egress can block connections and `pg_dump` until reset or upgrade. [Updated evaluation](PREVIEW_FREE_POSTGRES_EVALUATION.md). These are provider statements, not a tested account or backup guarantee. No resource was created or data moved. `c26fd25` CI continues; synthetic port `82f274e` is not deployed.
 
 - **2026-12-04 20:05 UTC CI-wait infrastructure task:** Three `c26fd25` workflows pass and two run. Synthetic port `82f274e` passed the delayed-initializer test and relationship / habit-plan loopback scenarios in both themes; it is not deployed. Hosted habit-plan checks passed on the earlier live `1bcdfa8`. While CI runs, investigate outstanding free-provider retention terms only; no account, database, resource or migration will be created. Return to the Track correction when CI completes.
 
