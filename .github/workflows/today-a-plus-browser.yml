@@ -964,6 +964,8 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: TZ=Europe/Stockholm node tests/my-life-routines-model.cjs
+      - run: TZ=Europe/Stockholm node tests/my-life-sleep-evidence.cjs
+      - run: node tests/my-life-sleep-screen.cjs
       - run: node tests/my-life-routine-templates-model.cjs
       - run: node tests/my-life-routine-template-sync-model.cjs
       - run: node tests/my-life-routines-overview.cjs
