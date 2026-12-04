@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 17:46 UTC, local `scheduled-prompt-obstruction.cjs` failed before Start now because its expected fixture plan was missing. A mismatch between the test browser UTC timezone and local Node `Europe/Stockholm` timezone may explain this; a UTC rerun is in progress. Agenda Functional / Browser are Partial, leaving **67/75 development gates** on assessed revisions. Candidate `34a03f7` remains held. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:44 UTC, seven additional selected Today task / date and Track live control tests passed locally. The existing synthetic service health / login returned HTTP 200 with its synthetic-only warning. Fresh full browser / focused CI remain in progress and `34a03f7` is not deployed; **68/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:41 UTC, seven additional Agenda action / routine / habit checks passed locally, and the focused Review workflow for application `86449dc` passed. Fresh `e473bca` runtime and mobile workflows passed; its full browser and focused workflows continue. Synthetic `34a03f7` remains undeployed; **68/75 development gates** pass on assessed revisions. Existing single-user login and separate experimental account API remain unchanged. [Live checkpoint](LIVE_PROGRESS.md).
