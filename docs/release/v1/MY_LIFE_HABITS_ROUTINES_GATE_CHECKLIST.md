@@ -1,6 +1,6 @@
 # My Life — Habits and routines development gate checklist
 
-**Status: Visual and Functional development gates passed locally on this WIP under the illustrative-reference standard; Integration / Browser remains Partial until exact-commit CI and hosted synthetic verification.** Native Android verification and user acceptance remain independent gates. Reference: [My Life routines board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) and supporting [Habits board](../../design/release-v1/06_My_Life/Alternative_board.png). The board values are illustrative.
+**Status: Visual and Functional development gates passed locally under the illustrative-reference standard; Integration / Browser passed after all five exact-commit workflows and authenticated hosted synthetic verification.** Native Android verification and user acceptance remain independent gates. Reference: [My Life routines board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) and supporting [Habits board](../../design/release-v1/06_My_Life/Alternative_board.png). The board values are illustrative.
 
 ## Visual implementation
 
@@ -25,7 +25,7 @@
 
 - [x] Targeted synthetic checks cover stale deletion / completion, failed and uncertain checkpoint outcomes, history retention, examples, conflicting checks, local clock change, both themes, compact navigation and unchanged unrelated records. The routine review / refresh test also covers the correct current Agenda date after historical navigation, future-start updates, 393 × 780 and 320 × 480, focus, touch hit testing and unchanged synthetic records. It initially failed because no review route existed; the implemented route passed locally.
 - [x] Consolidated local template / checklist UI, backup recovery and authenticated disposable-server checks passed; Habits workflow, Goals link, pause-aware Plan, backup recovery / server, Today routine / habit, My Life navigation and six-section checks passed. All five exact-commit GitHub workflows passed on integrated candidate `87718f6`, including the [browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47287824417).
-- [ ] Deploy to the separately authorized synthetic Preview only after verification; do not put personal data there. Verify the actual hosted result.
+- [x] After all five workflows passed on application `87718f6`, deploy the rehearsed port `1c95da8` to the separately authorized free synthetic Preview and verify the actual hosted result. Both themes, populated / empty states, template creation, manual confirmations, recovery, reload and unchanged server state passed with API writes blocked. [Hosted screenshots and remaining differences](../../design/my-life/current/v1-habits-routines-hosted-1c95da8-20261204/README.md). Do not put personal data there.
 
 ## Explicit limitations
 
