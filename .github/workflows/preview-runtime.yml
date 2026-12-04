@@ -81,6 +81,10 @@ jobs:
         run: node tests/legacy-mirror-preservation.cjs
       - name: Verify guarded legacy workspace export
         run: TZ=Europe/Stockholm node tests/track-secondary-tools-safe-equivalent.cjs
+      - name: Preserve calendar tools across initializer order
+        run: TZ=Europe/Stockholm node tests/plan-tools-initializer-order.cjs
+      - name: Verify approved calendar handoff filtering
+        run: node test_stage27.cjs
       - name: Reject stale compact-storage repair
         run: node tests/compact-repair-stale.cjs
       - name: Protect task identities and checkpoint results
