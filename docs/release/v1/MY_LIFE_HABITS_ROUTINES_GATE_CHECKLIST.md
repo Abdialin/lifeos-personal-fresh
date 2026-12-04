@@ -7,7 +7,7 @@
 - [x] Capture the initial synthetic entry and correct the unrelated analytics panel preceding Habits; retain its established navigation route.
 - [x] Build compact Habits rows, explicit completion controls and progressive detail disclosure; [both-theme comparison and remaining differences](../../design/my-life/current/v1-habits-overview-wip-20261204/README.md).
 - [x] Show a read-only weekly consistency grid with accessible labels and honest unknown / example / review states.
-- [ ] Complete dedicated routine Today, Schedule, Templates and detail presentation; compare populated and empty captures in both themes with the reference. The Today / Schedule work-in-progress now refreshes changed evidence without losing focus and offers a read-only handoff for linked / uncertain routines; [both-theme synthetic review captures](../../design/my-life/current/v1-routines-review-wip-20261204/README.md).
+- [ ] Complete dedicated routine Today, Schedule, Templates and detail presentation; compare populated and empty captures in both themes with the reference. The Today / Schedule work-in-progress now refreshes changed evidence without losing focus and offers a read-only handoff for linked / uncertain routines; [both-theme synthetic review captures](../../design/my-life/current/v1-routines-review-wip-20261204/README.md). A [confirmation summary and planning-details sheet](../../design/my-life/current/v1-routines-summary-wip-20261204/README.md) use saved evidence and withhold ambiguous percentages.
 - [ ] Review remaining Habits differences: filters and lifecycle support, category icons, editor / details, density, long names, and small / reduced-height viewports.
 
 ## Functional completeness

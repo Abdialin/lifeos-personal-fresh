@@ -972,6 +972,7 @@ jobs:
       - run: node tests/my-life-routine-templates-ui.cjs
       - run: node tests/my-life-routine-template-recovery.cjs
       - run: node tests/my-life-routine-template-cross-tab.cjs
+      - run: node tests/my-life-routine-template-server.cjs
       - run: node tests/habit-definition-review-safety.cjs
       - run: TZ=Europe/Stockholm node tests/my-life-habit-week.cjs
       - run: node tests/my-life-habits-navigation.cjs
