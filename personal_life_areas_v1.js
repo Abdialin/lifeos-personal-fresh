@@ -5,13 +5,17 @@
 const fail=reason=>({ok:false,reason});
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const keysAre=(value,keys)=>object(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.prototype.hasOwnProperty.call(value,key));
+const has=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
+const keysAllowed=(value,required,optional)=>object(value)&&required.every(key=>has(value,key))&&Object.keys(value).every(key=>required.includes(key)||optional.includes(key));
+const validLinks=value=>Array.isArray(value)&&value.length<=30&&value.every(id)&&new Set(value).size===value.length;
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=128&&value===value.trim();
 const text=(value,max)=>typeof value==='string'&&value.length>0&&value.length<=max&&value===value.trim();
 const icons=Object.freeze(['layers','book','briefcase','heart','users','spark']);
 const colors=Object.freeze(['#65e8bb','#69b7fa','#a38af8','#f28ea4','#f3ab58','#f0d761']);
-const valid=value=>keysAre(value,['name','description','icon','color','categories','weeklyTargetMinutes','archived'])&&text(value.name,100)&&typeof value.description==='string'&&value.description.length<=240&&value.description===value.description.trim()&&icons.includes(value.icon)&&colors.includes(value.color)&&Array.isArray(value.categories)&&value.categories.length<=16&&value.categories.every(category=>text(category,80))&&new Set(value.categories).size===value.categories.length&&(value.weeklyTargetMinutes===null||Number.isSafeInteger(value.weeklyTargetMinutes)&&value.weeklyTargetMinutes>0&&value.weeklyTargetMinutes<=10500)&&typeof value.archived==='boolean';
-const copy=value=>({name:value.name,description:value.description,icon:value.icon,color:value.color,categories:[...value.categories],weeklyTargetMinutes:value.weeklyTargetMinutes,archived:value.archived});
-const sameContent=(a,b)=>a.name===b.name&&a.description===b.description&&a.icon===b.icon&&a.color===b.color&&a.weeklyTargetMinutes===b.weeklyTargetMinutes&&a.categories.length===b.categories.length&&a.categories.every((v,i)=>v===b.categories[i]);
+const valid=value=>keysAllowed(value,['name','description','icon','color','categories','weeklyTargetMinutes','archived'],['goalIds','habitIds'])&&(!has(value,'goalIds')||validLinks(value.goalIds))&&(!has(value,'habitIds')||validLinks(value.habitIds))&&text(value.name,100)&&typeof value.description==='string'&&value.description.length<=240&&value.description===value.description.trim()&&icons.includes(value.icon)&&colors.includes(value.color)&&Array.isArray(value.categories)&&value.categories.length<=16&&value.categories.every(category=>text(category,80))&&new Set(value.categories).size===value.categories.length&&(value.weeklyTargetMinutes===null||Number.isSafeInteger(value.weeklyTargetMinutes)&&value.weeklyTargetMinutes>0&&value.weeklyTargetMinutes<=10500)&&typeof value.archived==='boolean';
+const copy=value=>({name:value.name,description:value.description,icon:value.icon,color:value.color,categories:[...value.categories],weeklyTargetMinutes:value.weeklyTargetMinutes,archived:value.archived,...(has(value,'goalIds')?{goalIds:[...value.goalIds]}:{}),...(has(value,'habitIds')?{habitIds:[...value.habitIds]}:{})});
+const sameLinks=(a,b,key)=>has(a,key)===has(b,key)&&(!has(a,key)||a[key].length===b[key].length&&a[key].every((v,i)=>v===b[key][i]));
+const sameContent=(a,b)=>a.name===b.name&&a.description===b.description&&a.icon===b.icon&&a.color===b.color&&a.weeklyTargetMinutes===b.weeklyTargetMinutes&&a.categories.length===b.categories.length&&a.categories.every((v,i)=>v===b.categories[i])&&sameLinks(a,b,'goalIds')&&sameLinks(a,b,'habitIds');
 function inspect(events){
  if(!Array.isArray(events))return fail('Life Area history is unavailable or needs recovery review.');
  const ids=new Set(),groups=new Map();
@@ -47,8 +51,8 @@ function propose(events,request){
  let after;
  if(action==='create'||action==='update'){
   if(action==='update'&&existing.archived)return fail('Restore this Life Area before editing it.');
-  if(!keysAre(request.values,['name','description','icon','color','categories','weeklyTargetMinutes']))return fail('Life Area details need review.');
-  const v=request.values;after={name:typeof v.name==='string'?v.name.trim():v.name,description:typeof v.description==='string'?v.description.trim():v.description,icon:v.icon,color:v.color,categories:Array.isArray(v.categories)?v.categories.map(category=>typeof category==='string'?category.trim():category):v.categories,weeklyTargetMinutes:v.weeklyTargetMinutes,archived:false};
+  if(!keysAllowed(request.values,['name','description','icon','color','categories','weeklyTargetMinutes'],['goalIds','habitIds']))return fail('Life Area details need review.');
+  const v=request.values;after={name:typeof v.name==='string'?v.name.trim():v.name,description:typeof v.description==='string'?v.description.trim():v.description,icon:v.icon,color:v.color,categories:Array.isArray(v.categories)?v.categories.map(category=>typeof category==='string'?category.trim():category):v.categories,weeklyTargetMinutes:v.weeklyTargetMinutes,archived:false,...(has(v,'goalIds')?{goalIds:Array.isArray(v.goalIds)?[...v.goalIds]:v.goalIds}:{}),...(has(v,'habitIds')?{habitIds:Array.isArray(v.habitIds)?[...v.habitIds]:v.habitIds}:{})};
   if(!valid(after))return fail('Enter a name, supported colour and icon, distinct categories and an optional valid weekly target.');
  }else{
   if(action==='archive'&&existing.archived||action==='restore'&&!existing.archived)return fail('Life Area status changed. No records changed.');
@@ -60,7 +64,7 @@ function propose(events,request){
 // their underlying intervals; overlaps are separately reported, never erased.
 function evidence(area,workspace,{start,end,now=Date.now(),insights=root.LifeOSInsightsLiveV1,engine=root.LifeOSUnifiedAnalytics,classify=root.lifeosActivityClassification}={}){
  const unavailable={available:false,associated:false,uniqueMs:null,recordedMs:null,overlapMs:null,recordCount:null,targetMs:null,records:[]};
- if(!object(area)||!valid({name:area.name,description:area.description,icon:area.icon,color:area.color,categories:area.categories,weeklyTargetMinutes:area.weeklyTargetMinutes,archived:area.archived})||typeof insights?.report!=='function'||typeof engine?.unionDuration!=='function'||typeof classify!=='function')return unavailable;
+ if(!object(area)||!valid({name:area.name,description:area.description,icon:area.icon,color:area.color,categories:area.categories,weeklyTargetMinutes:area.weeklyTargetMinutes,archived:area.archived,...(has(area,'goalIds')?{goalIds:area.goalIds}:{}),...(has(area,'habitIds')?{habitIds:area.habitIds}:{})})||typeof insights?.report!=='function'||typeof engine?.unionDuration!=='function'||typeof classify!=='function')return unavailable;
  const targetMs=area.weeklyTargetMinutes===null?null:area.weeklyTargetMinutes*60000;
  try{
   const report=insights.report(workspace,{start,end,now,engine,classify});if(!report?.available||!Array.isArray(report.records))return unavailable;

@@ -10,6 +10,9 @@ assert(!areas.propose([create.event],{action:'update',areaId:'a1',eventId:'e2',e
 assert(!areas.propose([create.event],{action:'create',areaId:'a1',eventId:'e2',expected:null,at:2,values}).ok,'Area identifiers are unique');
 assert(!areas.propose([],{action:'create',areaId:'a2',eventId:'e2',expected:null,at:2,values:{...values,categories:['Fitness','Fitness']}}).ok,'Duplicate associations require review');
 assert(!areas.propose([],{action:'create',areaId:'a2',eventId:'e2',expected:null,at:2,values:{...values,color:'red;display:none'}}).ok,'Unsupported colours cannot become markup');
+const linked=areas.propose([],{action:'create',areaId:'linked',eventId:'link-event',expected:null,at:2,values:{...values,goalIds:['goal-1'],habitIds:['habit-1']}});assert(linked.ok);assert.deepEqual(areas.inspect([linked.event]).areas[0].goalIds,['goal-1']);assert.deepEqual(areas.inspect([linked.event]).areas[0].habitIds,['habit-1']);
+assert(!areas.propose([],{action:'create',areaId:'linked',eventId:'link-event',expected:null,at:2,values:{...values,goalIds:['goal-1','goal-1'],habitIds:[]}}).ok,'Duplicate linked identifiers need review');
+const linkedArchive=areas.propose([linked.event],{action:'archive',areaId:'linked',eventId:'link-archive',expected:'link-event',at:3});assert(linkedArchive.ok);assert.deepEqual(linkedArchive.event.after.goalIds,['goal-1']);assert.deepEqual(linkedArchive.event.after.habitIds,['habit-1']);
 const update=areas.propose([create.event],{action:'update',areaId:'a1',eventId:'e2',expected:'e1',at:2,values:{...values,name:'Updated'}});assert(update.ok);
 assert(!areas.inspect([create.event,update.event,{...update.event,id:'e3'}]).ok,'Divergent histories are retained for review');
 assert(!areas.inspect([create.event,{...create.event}]).ok,'Duplicate history identifiers are rejected');
