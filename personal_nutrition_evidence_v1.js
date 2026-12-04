@@ -21,6 +21,13 @@ function metric(rows,key,positive=false){
 function target(settings,key){
  const value=number(settings[key]);if(Number.isNaN(value))return {kind:'review'};if(value===null||value===0)return {kind:'none'};return {kind:settings.exampleComparisonPreset?'example':'recorded',value};
 }
+// A malformed meal collection or target must not hide otherwise valid water
+// records. Unknown targets are withheld independently of water-entry evidence.
+function waterOverview(workspace,now=Date.now()){
+ if(!workspace||typeof workspace!=='object'||!Number.isFinite(now))return {available:false};const date=new Date(now);if(!Number.isFinite(date.getTime()))return {available:false};
+ const today=dayKey(date),water=records(workspace.waterIntake,today),settings=workspace.nutritionSettings===undefined?{}:workspace.nutritionSettings;if(!water.available)return {available:false};
+ const validSettings=!!settings&&typeof settings==='object'&&!Array.isArray(settings);return {available:true,date:today,water:water.rows.slice(),hydration:metric(water.rows,'ml',true),targets:{waterMl:validSettings?target(settings,'waterMl'):{kind:'review'}}};
+}
 function overview(workspace,now=Date.now()){
  if(!workspace||typeof workspace!=='object'||!Number.isFinite(now))return {available:false};const date=new Date(now);if(!Number.isFinite(date.getTime()))return {available:false};
  const today=dayKey(date),meals=records(workspace.meals,today),water=records(workspace.waterIntake,today),settings=workspace.nutritionSettings===undefined?{}:workspace.nutritionSettings;
@@ -30,5 +37,5 @@ function overview(workspace,now=Date.now()){
  const targets={};for(const key of ['calories','protein','carbs','fat','meals','waterMl'])targets[key]=target(settings,key);
  return {available:true,date:today,meals:meals.rows.slice(),water:water.rows.slice(),metrics,hydration,targets};
 }
-return Object.freeze({overview});
+return Object.freeze({overview,waterOverview});
 });
