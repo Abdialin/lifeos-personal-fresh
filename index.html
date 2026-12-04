@@ -1644,7 +1644,13 @@ function openActivityDetails(id){
  $('loDetailSummary').textContent=s.name+' · '+time(s.startAt)+' – '+time(s.endAt)+' · '+short(elapsed(s,s.endAt));
  const labels=loDetailDefinition(kind);
  $('loDetailFields').replaceChildren();
- const history=(data.events||[]).filter(e=>String(e.sessionId)===String(s.id)).map(e=>({type:e.type,t:e.time??e.at})).filter(e=>Number.isFinite(e.t)).sort((a,b)=>a.t-b.t);
+ const history=(data.events||[]).filter(e=>String(e.sessionId)===String(s.id)).map(e=>{
+  // Both the current audited correction and the older recovery format store
+  // the reviewed finish separately from the time the correction was made.
+  const recovered=e.type==='RECOVER_FORGOTTEN_TIMER'?(e.chosenEndAt??e.detail?.chosenEndAt):null,recorded=e.time??e.at;
+  const valid=Number.isSafeInteger(recovered)&&Number.isSafeInteger(recorded)&&Number.isSafeInteger(s.startAt)&&recovered>=s.startAt&&recovered<=recorded&&Number.isFinite(new Date(recovered).getTime());
+  return valid?{type:'FINISH',t:recovered}:{type:e.type,t:recorded};
+ }).filter(e=>Number.isFinite(e.t)).sort((a,b)=>a.t-b.t);
  const historyBlock=document.createElement('details');historyBlock.className='lo207-event-history';historyBlock.open=true;
  const title=document.createElement('summary');title.textContent='Activity timeline · pauses, breaks and daily time';historyBlock.append(title);
  const rows=document.createElement('ol');let shortPauses=0;
