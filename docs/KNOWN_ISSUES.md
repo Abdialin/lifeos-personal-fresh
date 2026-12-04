@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Today category legend can lag a saved correction
+
+A synthetic cross-section test on the currently deployed application assets changed a University activity explicitly to Fitness. The saved category, Today snapshot and tested downstream evidence updated, but the visible Timeline legend could still show University immediately afterward. The strengthened test failed on the autumn light case; an earlier dark capture showed the same stale legend. Periodic refresh may later correct it; the real-browser delay is not yet measured. No original record or duration was lost. Timeline Functional and Browser are Partial while a focused correction is prepared. [Live checkpoint](LIVE_PROGRESS.md).
+
 ## Slow hosted synthetic reloads through the managed browser connection
 
 **Current synthetic status, 15:13 UTC:** Advisory preload hints are live on synthetic `7eb5e7b`; hosted recovery / reviewed-day / clock-edit checks passed with 16 managed-browser reloads of 2.987–4.155 seconds. [Evidence](design/performance/v1-preload-hosted-7eb5-20261204/README.md). The original failures remain failures, and direct-phone performance / cold-start availability remain unverified. No cache policy or original Preview was changed.
