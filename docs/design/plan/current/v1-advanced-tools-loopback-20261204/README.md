@@ -1,0 +1,5 @@
+# Advanced Plan tools: synthetic loopback rehearsal
+
+The combined candidate passed the existing calendar handoff / change-approval route in both themes at 393 × 780 and 320 × 480 on a disposable authenticated loopback server. [Normal dark](plan-tools-normal-dark-393.png) · [normal light](plan-tools-normal-light-393.png) · [forced late Track initializer dark](plan-tools-plan-first-dark-393.png) · [forced late initializer light](plan-tools-plan-first-light-393.png). The forced case defers the existing initializer in the test response and then runs it after Plan adopts the panels; it is not a claim that this timing occurred naturally in that run.
+
+The original controls and handlers remained in Plan, the empty handoff action reported no transfer, navigation and reload preserved a synthetic running timer, imports stayed disabled, non-GET application API requests were blocked and server state was unchanged. The same candidate also passed the synthetic legacy-export, relationship and reviewed-day rehearsals. These are loopback results, not hosted or native Android verification. The temporary server was stopped; no personal records were used.
