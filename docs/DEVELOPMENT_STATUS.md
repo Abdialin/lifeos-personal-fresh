@@ -1,5 +1,7 @@
 # Development status
 
+At 00:02 UTC on 4 December, four of five `b27fe74` workflows have passed; full browser CI continues. Nutrition water editing is preserved in unintegrated WIP [`a2543b2`](https://github.com/Abdialin/lifeos-personal-fresh/commit/a2543b2ad419a6c455a7237d7456da96d49f4878); initial both-theme browser tests passed before final presentation refinements, which need rerun. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 23:51 UTC on 3 December, all three authenticated hosted checks passed on safety-only synthetic `f9c3726` in both themes with unchanged server state. Nutrition Overview is preserved as unaccepted WIP [`3588812`](https://github.com/Abdialin/lifeos-personal-fresh/commit/35888122a8d7123f75c89fb064d42091fc8fc10e), with [visual evidence](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-nutrition-wip-20261203/docs/design/my-life/current/v1-nutrition-overview-wip-20261203/README.md) and related local regressions passed. Fitness `b27fe74` CI remains open. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 23:46 UTC on 3 December, safety-only synthetic port [`f9c3726`](https://github.com/Abdialin/lifeos-personal-fresh/commit/f9c3726afdf7b71443c65be4180a6b5c7dbd8d57) is live after all five `bb92754` workflows passed. Hosted body-value verification passed; Hub and health checks continue. Fitness `b27fe74` CI is still running, and its rehearsed synthetic port is not yet deployed. Nutrition Overview work remains isolated and unaccepted. [Live checkpoint and next action](LIVE_PROGRESS.md).
