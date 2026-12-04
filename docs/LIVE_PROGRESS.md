@@ -1,13 +1,16 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 19:34 UTC.
+- **Updated:** 2026-12-04 19:35 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`5133df8`](https://github.com/Abdialin/lifeos-personal-fresh/commit/5133df8793d51558d34dc5d7f76cb23498f406f1). All five exact-commit workflows passed: [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248383), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248338), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248247), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248244) and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47398248263).
-- **Current work:** Separate free synthetic deploy `dep-dc9hb86i0phs73anj0i0` is building exact candidate `1bcdfa8`. Poll to a terminal state; after it is live, verify health / login and run the staged synthetic-only hosted checks, including Overview / Agenda. Do not claim acceptance until results are assessed.
+- **Current work:** Candidate `1bcdfa8` is live on the separate free synthetic service. Health / login and error-log checks passed; authenticated synthetic hosted checks are running. Assess their results before changing any acceptance gates.
 - **Phase:** **65/75 development gates** pass on assessed revisions: Plan Improve and My Life Habits / routines Functional pass locally after guarded habit planning / handoff correction; their Browser gates, Today Overview / Agenda / Timeline / activity-details Browser, Track Live / History / manual Browser, and My Life account Functional remain Partial. This is not release readiness; durable storage, phone performance, native Android and user acceptance remain open.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 19:35 UTC synthetic candidate live:** Render reports deploy `dep-dc9hb86i0phs73anj0i0` live on exact synthetic candidate `1bcdfa8`. System-trust health and login returned HTTP 200 with the synthetic-only warning; no new error-level application logs were returned. The service remains free, unsuspended and auto-deploy off. Authenticated browser checks are running with application API writes blocked. No new acceptance gate or native-device verification is claimed yet.
+
 
 - **2026-12-04 19:34 UTC synthetic deployment started:** After five passing `5133df8` workflows and a fresh owner-only synthetic state snapshot, branch `codex/synthetic-preview-20261202` was fast-forwarded to `1bcdfa8`. Render accepted deploy `dep-dc9hb86i0phs73anj0i0` for the separate free service and reports **build in progress**. The snapshot excludes preferences, calendar audit, authorization and browser-local data and is not a full backup. Original Preview, production, staging, personal records and Android signing were not changed. Next: poll the exact deployment, then run hosted checks; no new gate or deployed success is claimed yet.
 
