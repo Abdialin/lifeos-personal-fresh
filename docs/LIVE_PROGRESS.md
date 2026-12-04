@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 10:39 UTC.
+- **Updated:** 2026-12-04 10:44 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest integrated candidate [`d679747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d679747f20066360ff49690de7d46f2bcd99b935); its workflows are running. The earlier My Life candidate `1cec8b7` also has two workflows running. Previous application `87718f6` passed all five exact-commit workflows. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
 - **Current subsection:** My Life Life Areas, Friends and Settings, in integrated WIP `a7aad78`; Habits / Routines has completed its three development gates.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **10:44 UTC diagnostic safety check:** test-only WIP [`68a63e7`](https://github.com/Abdialin/lifeos-personal-fresh/commit/68a63e7) passed the current Settings tab-token opt-in / rejected and successful synthetic authentication / reload / separate-tab / edit / uncheck checks, without local-storage or server-state writes. It is not integrated or CI-verified. The old import diagnostic expected replacement of a local activity; the current reviewed-merge test instead checks preservation and stale refusal. The original 6 failures / 21 errors remain historical failures, and native storage / full multi-device reconciliation remain open. Return to the two running CI sets and the authorized My Life deployment.
 
 - **10:39 UTC parallel CI:** Calendar integration [`d679747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d679747f20066360ff49690de7d46f2bcd99b935) is pushed. Its [browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801860), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801963), [mobile visual](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801726), [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801742) and [Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47317801657) workflows are running. The earlier `1cec8b7` browser and Review workflows continue independently and still gate the first My Life synthetic deployment. Synthetic Calendar port `d4f756a` passed isolation and loopback focus checks; it remains undeployed.
 
@@ -181,4 +183,4 @@ The following entries are historical snapshots; their earlier in-progress statem
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** monitor both exact-commit workflow sets. Return to the earlier `1cec8b7` results first: after all five pass, snapshot synthetic-only state and deploy rehearsed `7b1ec43`, disclosing the existing Calendar focus issue. After all `d679747` workflows pass, deploy rehearsed `d4f756a` and run its hosted Calendar focus checks. Correct any failed workflow before its deployment. Account profile / password management remains open; do not touch original Preview or personal records. If interrupted, mark this checkpoint paused.
+**Exact next action:** monitor both exact-commit workflow sets. After all five earlier `1cec8b7` runs pass, snapshot synthetic-only state and deploy rehearsed `7b1ec43`, disclosing the existing Calendar focus issue. After all `d679747` runs pass, deploy rehearsed `d4f756a` and run hosted Calendar checks. Preserve test-only sync WIP `68a63e7` for a later coherent integration; it has not run in CI. Correct failures before deployment, keep the original Preview and personal records untouched, and mark this checkpoint paused if interrupted.
