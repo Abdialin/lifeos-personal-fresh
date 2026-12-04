@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 05:07 UTC.
+- **Updated:** 2026-12-04 05:16 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3). All five GitHub workflows and the authenticated synthetic verification passed.
-- **Current subsection:** My Life Habits and routines, in separate WIP [`ce0968e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ce0968e).
+- **Current subsection:** My Life Habits and routines, in separate WIP [`d639d34`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d639d34).
 - **Phase:** My Life Nutrition Visual, Functional and Browser gates pass on application `1fe2811` / synthetic `02668f7`. Continue Habits and routines; their three development gates remain Partial.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **Individual routine step editing WIP:** [`d639d34`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d639d34) adds rename and explicit-confirmation removal to a single occurrence. Renaming preserves its check; removing or replacing retains earlier immutable events. Both-theme local mobile checks passed for create / rename / remove / cancellation, hidden controls, keyboard focus, stale drafts, failed / uncertain writes, backup recovery and disposable SQLite sync / conflicting revisions. [Updated visual comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routine-checklists-wip-20261204/README.md). The first model assertion failed before rename existed and passed after implementation. Full schedule management, prayer / Quran evidence, exact-commit CI and hosted verification remain open; no new acceptance gate or deployment is claimed.
 
 - **Inline routine step addition WIP:** [`ce0968e`](https://github.com/Abdialin/lifeos-personal-fresh/commit/ce0968e) lets a user add a step to one occurrence while retaining prior checks and leaving its source template unchanged. Both-theme synthetic tests passed at 393 × 780 / 320 × 480, including stale and hidden controls, in-session draft preservation, failed / uncertain writes, backup restore and authenticated disposable SQLite sync. [Updated reference comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routine-checklists-wip-20261204/README.md). Renaming / removing occurrence steps, schedule management, prayer / Quran evidence, exact-commit CI and hosted verification remain open. No new acceptance gate or deployment is claimed.
 
@@ -89,7 +91,8 @@
 - [x] Add and locally test routine confirmation summary, planning details and a read-only Sleep / Recovery evidence screen; preserve comparison screenshots in WIP `e1bc717`.
 - [x] Add and locally test per-occurrence template snapshots and guarded manual step completion in WIP `32772af`; retain recovery history and unchanged plans / timers.
 - [x] Add occurrence-specific steps without resetting saved checks; preserve drafts, backup history and source templates in WIP `ce0968e`.
-- [ ] Continue Habits / Routines: complete individual step rename / removal, schedule management and prayer / Quran evidence requirements; then run consolidated CI / hosted verification. Native Android and user acceptance remain separate.
+- [x] Add locally tested individual step rename / removal with confirmation and retained history in WIP `d639d34`.
+- [ ] Continue Habits / Routines: complete schedule management and prayer / Quran evidence requirements, then run consolidated CI / hosted verification. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
