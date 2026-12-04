@@ -134,6 +134,21 @@ const serve = route => {
         assert.deepEqual(errors, []);
       } finally { await context.close(); }
     }
+    {
+      const settings = { calories: 2100, protein: 100, exampleComparisonPreset: 'synthetic-example' };
+      const { context, page, errors } = await setup(settings, true);
+      try {
+        await nutrition(page); await page.locator('#lo25GoalsForm [name="calories"]').fill('2000'); await page.locator('#lo25GoalsForm button[type="submit"]').click();
+        const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings); assert.equal(saved.userEditedTargetsV1.calories, true);
+        await page.locator('#lo28TrendDetails > summary').click(); await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
+        assert.match(await page.locator('#lo28TrendDetails .lo30-evidence').innerText(), /your chosen 2000 kcal target/i, 'Nutrition trends use the explicitly corrected target');
+        await page.locator('#lifeosNavigation [data-view="analytics"]').click(); await page.locator('#ilv1-app [data-ilv-tab="review"]').click(); await page.locator('#ilv1-app [data-ir-legacy]').click(); await page.locator('#lo184-detail-toggle').click();
+        const panel = page.locator('#analyticsPanel'); if (await panel.locator('.lo-advanced-toggle').count() && await panel.locator('.lo-advanced-toggle').getAttribute('aria-expanded') === 'false') await panel.locator('.lo-advanced-toggle').click();
+        const reports = page.locator('#lo257-other-reports'); if (!(await reports.evaluate(node => node.open))) await reports.locator(':scope > summary').click();
+        await page.locator('#lo31Lifestyle').waitFor({ state: 'visible' }); assert.match(await page.locator('#lo31Lifestyle').innerText(), /your 2000 kcal target/i, 'Insights uses the same explicit target provenance');
+        assert.deepEqual(await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings), saved); assert.deepEqual(errors, []);
+      } finally { await context.close(); }
+    }
     console.log('PASS: nutrition targets remain unset until explicitly saved; existing settings survive');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

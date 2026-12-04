@@ -28,10 +28,10 @@ function fmt(v,unit){return v===null?'Unknown':Math.round(v*10)/10+' '+unit}
 function metric(label,value,subtitle=''){return '<div class="lo31-metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong>'+(subtitle?'<span>'+esc(subtitle)+'</span>':'')+'</div>'}
 function source(m){return Boolean(m.seedBatch||m.source==='assumed-demo')?' · Assumed example':''}
 function selectedDetail(d,w){
- const goal=number(w.nutritionSettings?.calories);
+ const settings=Object.prototype.hasOwnProperty.call(w,'nutritionSettings')?w.nutritionSettings:{},targetModel=window.LifeOSNutritionEvidenceV1?.targetModel?.(settings),targetState=targetModel?.available?targetModel.fields.calories:{kind:'review'},goal=targetState.kind==='recorded'||targetState.kind==='example'?targetState.value:null;
  const validCal=d.calorieKnown===d.meals.length&&d.meals.length>0;
- const targetLabel=w.nutritionSettings?.exampleComparisonPreset&&w.nutritionSettings?.userEditedTargetsV1?.calories!==true?'saved '+goal+' kcal comparison target (may include examples)':'your '+goal+' kcal target';
- const comparison=goal!==null&&goal>0&&validCal?' · '+Math.round(d.calorieTotal/goal*100)+'% of '+targetLabel:goal!==null&&goal>0?' · Goal comparison unavailable until all meals have calorie data':'';
+ const targetLabel=targetState?.kind==='example'?'saved '+goal+' kcal comparison target (may include examples)':'your '+goal+' kcal target';
+ const comparison=goal!==null&&goal>0&&validCal?' · '+Math.round(d.calorieTotal/goal*100)+'% of '+targetLabel:goal!==null&&goal>0?' · Goal comparison unavailable until all meals have calorie data':targetState?.kind==='review'?' · Calorie target needs review':'';
  const workoutNames=d.workouts.map(x=>'<li>'+esc(x.type||'Workout')+(number(x.minutes)===null?'':' · '+esc(x.minutes)+' min')+esc(source(x))+'</li>').join('');
  const mealNames=d.meals.map(x=>'<li>'+esc(x.name||'Meal')+(number(x.calories)===null?' · calories unknown':' · '+esc(x.calories)+' kcal')+esc(source(x))+'</li>').join('');
  return '<div class="lo31-detail"><h4>'+esc(dayLabel(d.date))+'</h4><div class="lo31-metrics">'+
@@ -69,6 +69,7 @@ function init(){
  render();
  document.addEventListener('click',e=>{if(e.target.closest('#lifeosNavigation'))setTimeout(render,80)});
  document.addEventListener('submit',e=>{if(e.target.matches('#fitnessForm,#mealForm,#lo25WaterForm'))setTimeout(render,180)});
+ window.addEventListener('lifeos-health-record-changed',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();

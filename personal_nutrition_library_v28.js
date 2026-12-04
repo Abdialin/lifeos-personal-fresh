@@ -65,7 +65,7 @@ function mealInsights(meals,water,entries,goals){
  const kcal=kcalProtein+kcalCarbs+kcalFat;
  const protPct=kcal?Math.round(kcalProtein/kcal*100):0,carbPct=kcal?Math.round(kcalCarbs/kcal*100):0;
  const macro=kcal?'<div class="lo30-macro"><div class="lo30-macro-ring" role="img" aria-label="Approximate macro energy: protein '+protPct+'%, carbs '+(carbPct)+'%, fat '+(100-protPct-carbPct)+'%" style="background:conic-gradient(#69c7b5 0% '+protPct+'%,#6589d9 '+protPct+'% '+(protPct+carbPct)+'%,#e8ad6d '+(protPct+carbPct)+'% 100%)"><span>Macros</span></div><div class="lo30-macro-legend"><span><i style="background:#69c7b5"></i> Protein '+protPct+'%</span><span><i style="background:#6589d9"></i> Carbs '+carbPct+'%</span><span><i style="background:#e8ad6d"></i> Fat '+(100-protPct-carbPct)+'%</span></div></div>':'<p class="lo28-hint">No complete macro records available for a distribution chart.</p>';
- const target=num(goals?.calories);
+ const targetState=window.LifeOSNutritionEvidenceV1?.targetModel?.(goals)?.fields?.calories,target=targetState?.kind==='recorded'||targetState?.kind==='example'?targetState.value:null;
  const completeDays=entries.filter(e=>e.meals>0&&e.coverage===e.meals);
  const targetDays=target>0?completeDays.filter(e=>Math.abs(e.calories-target)<=target*0.1).length:0;
  const hydrationDays=entries.filter(e=>e.water!==null).length;
@@ -76,7 +76,7 @@ function mealInsights(meals,water,entries,goals){
  '<h4>Recorded macro-energy proportions</h4>'+macro+
  '<p class="lo28-hint">Distribution uses '+complete.length+' of '+count+' meals with all three macros recorded, using 4/4/9 kcal per gram. It is an approximation, not a health assessment.</p>'+
  '<div class="lo30-evidence"><strong>Daily comparison evidence</strong><p>'+completeDays.length+' of '+entries.length+' days had meals with complete calorie values. '+hydrationDays+' days have a water log.'+
- (target>0?' '+targetDays+' complete days were within ±10% of '+(goals?.exampleComparisonPreset&&goals?.userEditedTargetsV1?.calories!==true?'the saved '+target+' kcal comparison target (may include examples)':'your chosen '+target+' kcal target')+'.':' Set a calorie target to compare recorded days.')+'</p>'+
+ (target>0?' '+targetDays+' complete days were within ±10% of '+(targetState?.kind==='example'?'the saved '+target+' kcal comparison target (may include examples)':'your chosen '+target+' kcal target')+'.':' Set a calorie target to compare recorded days.')+'</p>'+
  '<p>Incomplete days are excluded from the calorie-target comparison. Not logging a meal or water does not prove zero intake.</p></div></details>';
 }
 function trends(s){
@@ -161,6 +161,7 @@ function init(){
  document.addEventListener('click',e=>{if(e.target.closest('[data-lo25-day]'))setTimeout(render,80)});
  document.addEventListener('change',e=>{if(e.target.id==='lo25Date')setTimeout(render,80)});
  document.addEventListener('submit',e=>{if(e.target.id==='mealForm'||e.target.id==='lo25WaterForm')setTimeout(render,200)});
+ window.addEventListener('lifeos-health-record-changed',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
  window.setInterval(()=>{if(!document.hidden&&$('lo28NutritionExtras')?.offsetParent!==null)render()},60000);
 }

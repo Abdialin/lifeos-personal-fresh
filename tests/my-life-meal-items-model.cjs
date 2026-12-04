@@ -13,3 +13,5 @@ test('partial values stay partial, raw totals are aggregated before presentation
 test('new and edited item drafts reject invalid amounts without mutating originals',()=>{
  const blank={name:'Soup',portion:'1 bowl',calories:'120',proteinGrams:'',carbsGrams:'5.5',fatGrams:'0'},out=api.materialize(blank);assert.equal(out.ok,true);assert.equal(out.item.calories,120);assert.equal(out.item.proteinGrams,null);for(const bad of [{...blank,name:' '},{...blank,calories:'-1'},{...blank,proteinGrams:'Infinity'},{...blank,carbsGrams:'1001'}])assert.equal(api.materialize(bad).ok,false);
 });
+
+test('meal item model loads before history renders stored item details',()=>{const html=require('node:fs').readFileSync('index.html','utf8');assert(html.indexOf('personal_meal_items_v1.js')>=0&&html.indexOf('personal_meal_items_v1.js')<html.indexOf('personal_health_history_v10.js'))});

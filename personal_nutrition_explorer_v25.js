@@ -13,6 +13,8 @@ const failure=fallback=>window.lifeosTrackingCheckpointUnverified?'The save coul
 function draftWarning(root){const status=root?.querySelector('#lo25DraftStatus');if(status){status.hidden=false;status.textContent='Save or cancel the open draft before changing days.'}}
 const settingsDefault={calories:null,protein:null,carbs:null,fat:null,meals:null,waterMl:null,reminder:false,servingMl:300,intervalHours:3,from:'08:00',until:'21:00'};
 const cleanSetting=s=>({...settingsDefault,...(s||{})});
+const goalState=(settings,key)=>window.LifeOSNutritionEvidenceV1?.targetModel?.(settings)?.fields?.[key]||{kind:'review'};
+const goalValue=(settings,key)=>{const state=goalState(settings,key);return state.kind==='recorded'||state.kind==='example'?state.value:null};
 const sum=(rows,key)=>rows.reduce((v,x)=>v+(n(x[key])??0),0);
 const known=(rows,key)=>rows.filter(x=>n(x[key])!==null);
 const val=(rows,key,unit)=>{const k=known(rows,key);return k.length?Math.round(sum(k,key)*10)/10+' '+unit:'Unknown'};
@@ -38,9 +40,9 @@ function progress(name,actual,target,coverage,unit){
 }
 function dayProgress(meals,water,goals){
  const metrics=[['Calories','calories','calories','kcal'],['Protein','protein','proteinGrams','g'],['Carbs','carbs','carbsGrams','g'],['Fat','fat','fatGrams','g']];
- let rows=progress('Meals',meals.length,n(goals.meals),null,'meals');
- for(const [title,goal,key,unit] of metrics){const found=known(meals,key);rows+=progress(title,found.length?sum(found,key):null,n(goals[goal]),meals.length?found.length+'/'+meals.length+' meals with recorded '+title.toLowerCase():'No meals logged',unit)}
- rows+=progress('Water',water.length?sum(water,'ml'):null,n(goals.waterMl),water.length?water.length+' water entries':'Nothing logged','ml');
+ let rows=progress('Meals',meals.length,goalValue(goals,'meals'),null,'meals');
+ for(const [title,goal,key,unit] of metrics){const found=known(meals,key);rows+=progress(title,found.length?sum(found,key):null,goalValue(goals,goal),meals.length?found.length+'/'+meals.length+' meals with recorded '+title.toLowerCase():'No meals logged',unit)}
+ rows+=progress('Water',water.length?sum(water,'ml'):null,goalValue(goals,'waterMl'),water.length?water.length+' water entries':'Nothing logged','ml');
  return '<div class="lo25-goals">'+rows+'</div>'
 }
 function daysOfWeek(){const d=new Date();d.setHours(12,0,0,0);return Array.from({length:7},(_,i)=>{const a=new Date(d);a.setDate(a.getDate()-6+i);return {day:dateKey(a),short:a.toLocaleDateString(undefined,{weekday:'short'})}})}
@@ -54,7 +56,7 @@ function show(){
  const day=state.day||today(),selected=meals.filter(m=>m.date===day),water=waterEntries.filter(w=>w.date===day);
  const daily=daysOfWeek(),max=Math.max(1,...daily.map(d=>meals.filter(x=>x.date===d.day).length));
  const goalWasOpen=$('lo25GoalDetails')?.open ?? false,reminderWasOpen=$('lo25RemindersForm')?.closest('details')?.open ?? false;
- const todayMeals=meals.filter(m=>m.date===today()),todayWater=waterEntries.filter(w=>w.date===today());
+ const todayMeals=meals.filter(m=>m.date===today()),todayWater=waterEntries.filter(w=>w.date===today()),waterTarget=goalState(goals,'waterMl');
  const bars=daily.map(d=>{const amount=meals.filter(m=>m.date===d.day).length;return '<button type="button" class="lo25-day '+(day===d.day?'selected':'')+'" data-lo25-day="'+d.day+'" aria-pressed="'+(day===d.day?'true':'false')+'" aria-label="'+esc(pretty(d.day)+': '+amount+' meals')+'"><b>'+amount+'</b><span class="lo25-bar"><i style="height:'+Math.round(100*amount/max)+'%"></i></span><small>'+esc(d.short)+'</small></button>'}).join('');
  const knownToday=known(todayMeals,'calories').length;
  root.innerHTML='<h3>Nutrition overview</h3><div class="lo25-today-grid">'+block('Meals today',count(todayMeals))+block('Calories today',val(todayMeals,'calories','kcal'))+block('Water today',todayWater.length?Math.round(sum(todayWater,'ml'))+' ml':'Not logged')+block('Calorie coverage',knownToday+' / '+count(todayMeals))+'</div>'+
@@ -64,7 +66,7 @@ function show(){
  '<details class="lo25-panel" id="lo25GoalDetails" '+(goalWasOpen?'open':'')+'><summary>Goals vs. recorded nutrition</summary>'+(goals.exampleComparisonPreset?'<p class="lo25-muted"><strong>Example comparison targets</strong> · Filled only where no goal existed. Illustrative, not personalized recommendations. Edit or clear the values below.</p>':'')+dayProgress(selected,water,goals)+'<p class="lo25-muted">The goals are yours to set. Incomplete meal values remain unknown rather than being treated as zero. Macro rings use approximate energy proportions, not clinical estimates.</p><form id="lo25GoalsForm" class="lo25-grid-fields">'+[
  ['calories','Calories (kcal/day)'],['protein','Protein (g/day)'],['carbs','Carbs (g/day)'],['fat','Fat (g/day)'],['meals','Meals (per day)'],['waterMl','Water (ml/day)']
  ].map(([key,label])=>'<label>'+esc(label)+'<input name="'+key+'" type="number" min="0" max="10000" step="1" placeholder="Not set" value="'+esc(goals[key]??'')+'"></label>').join('')+'<button class="btn primary" type="submit">Save my goals</button><button class="btn outline" type="button" data-lo25-cancel>Cancel changes</button></form></details>'+
- '<section class="lo25-panel"><h4>Water intake · '+esc(pretty(day))+'</h4><div class="lo25-water-summary"><b>'+esc(water.length?Math.round(sum(water,'ml'))+' ml':'Not logged')+'</b><small>'+esc(n(goals.waterMl)?(goals.exampleComparisonPreset&&goals.userEditedTargetsV1?.waterMl!==true?'Saved comparison goal (may include examples): ':'Your goal: ')+goals.waterMl+' ml':'No water goal set')+'</small></div>'+
+ '<section class="lo25-panel"><h4>Water intake · '+esc(pretty(day))+'</h4><div class="lo25-water-summary"><b>'+esc(water.length?Math.round(sum(water,'ml'))+' ml':'Not logged')+'</b><small>'+esc(waterTarget.kind==='recorded'?'Your goal: '+waterTarget.value+' ml':waterTarget.kind==='example'?'Saved comparison goal (may include examples): '+waterTarget.value+' ml':waterTarget.kind==='review'?'Water goal needs review':'No water goal set')+'</small></div>'+
  '<div class="lo25-water-days">'+daily.map(d=>{const dayWater=waterEntries.filter(w=>w.date===d.day);const total=dayWater.length?Math.round(sum(dayWater,'ml')):null;return '<button type="button" data-lo25-day="'+d.day+'" class="'+(day===d.day?'selected':'')+'"><small>'+esc(d.short)+'</small><strong>'+esc(total===null?'—':(total/1000).toFixed(2)+' L')+'</strong></button>'}).join('')+'</div>'+'<div class="lo25-quick"><button type="button" class="btn outline" data-lo25-water="200">+ 200 ml</button><button type="button" class="btn outline" data-lo25-water="300">+ 300 ml</button><button type="button" class="btn outline" data-lo25-water="500">+ 500 ml</button></div>'+
  '<form id="lo25WaterForm" class="lo25-water-form"><label>Custom amount (ml)<input type="number" name="ml" required min="1" max="3000" placeholder="e.g. 250"></label><button class="btn primary" type="submit">Log water</button><button class="btn outline" type="button" data-lo25-cancel>Cancel changes</button></form>'+waterCards(water)+
  '<details class="lo25-reminders" '+(reminderWasOpen?'open':'')+'><summary>Water reminder settings · optional</summary><form id="lo25RemindersForm" class="lo25-grid-fields"><label class="lo25-checkbox"><input type="checkbox" name="reminder" '+(goals.reminder?'checked':'')+'> Enable reminders</label>'+

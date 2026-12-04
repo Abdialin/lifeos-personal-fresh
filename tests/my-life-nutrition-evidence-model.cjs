@@ -26,3 +26,5 @@ test('explicit target corrections take precedence without relabeling other examp
 });
 
 test('unsupported target ranges remain reviewable without invalid proportions',()=>{const api=require('../personal_nutrition_evidence_v1.js'),model=api.targetModel({calories:10001,protein:1e308,meals:1.5});assert.equal(model.fields.calories.kind,'review');assert.equal(model.fields.protein.kind,'review');assert.equal(model.fields.meals.kind,'review')});
+
+test('shared target evidence loads before its Nutrition and Insights consumers',()=>{const html=require('node:fs').readFileSync('index.html','utf8'),index=html.indexOf('personal_nutrition_evidence_v1.js');assert(index>=0);for(const file of ['personal_nutrition_explorer_v25.js','personal_nutrition_library_v28.js','personal_lifestyle_insights_v31.js'])assert(index<html.indexOf(file),file+' must see the target model at startup')});
