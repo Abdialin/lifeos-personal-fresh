@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 18:16 UTC, offline user-path test `2654a49` showed Plan’s habit proposal handoff opens a hidden Insights approval form; no save occurred. The preliminary changed-copy guard passes its local safety cases but is not integrated. Plan Improve remains Partial and candidate `7c52cef` is held; **63/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 18:10 UTC, source review confirmed that Plan Improve also exposes the affected habit-plan approval; its Functional and Browser gates return to Partial, alongside My Life Habits / routines. A preliminary shared-transaction fix passes the original changed-copy test, with broader checks open. **63/75 development gates** pass on assessed revisions; deployment is held. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 18:08 UTC, offline synthetic test `e21eb93` reproduced a habit-to-plan approval overwriting a newer saved workspace mirror. My Life Habits / routines Functional and Browser return to Partial, leaving **65/75 development gates** on assessed revisions. No hosted or personal data was accessed. Correct and test before deploying candidate `7c52cef`. Seed-test follow-up `7cc58d1` fixes only the synthetic auto-preload fixture; it passed on both branches. [Live checkpoint](LIVE_PROGRESS.md).

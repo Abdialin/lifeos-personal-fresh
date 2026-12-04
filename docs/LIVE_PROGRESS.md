@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 18:10 UTC.
+- **Updated:** 2026-12-04 18:16 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`6d34c61`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6d34c61434112245eb72a58f41a1b257bb80e86d), seed-test follow-up [`7cc58d1`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7cc58d1e680edbbc2758437381229901b26c2e73). [Full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47394254325), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47394254190), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47394254303) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47394254153) have started; earlier `6d34c61` presentation passed.
 - **Current work:** Fix the reproduced habit-to-plan stale-copy overwrite, verify rejected / uncertain / normal saves and existing habit / Plan integrations, then integrate and port to the synthetic candidate. Candidate `7c52cef` is held.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 18:16 UTC Plan approval handoff failure:** Offline user-path regression [`2654a49`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2654a498c6983f5b9b2c38088298d305514d36ad) followed Plan → Improve → advanced planning → Review proposal. The app navigated to Insights and constructed the approval form, but left it hidden behind the current Insights / legacy report controls; the test timed out before any save. No hosted or personal data was used. Plan Improve remains Partial. The preliminary habit-save guard has passed both-theme changed-copy, normal, rejected / uncertain, missing-verifier and duplicate-ID checks locally but is still uncommitted alongside its expanded test. Correct the handoff, verify actual consent / cancellation / save and recovery, then commit, integrate and re-run CI. Synthetic candidate `7c52cef` remains held. **63/75 development gates** remain passed on assessed revisions.
 
 - **2026-12-04 18:10 UTC habit-plan scope:** The existing Plan workspace explicitly groups the affected approval UI under Improve; its briefing and predictive habit suggestions also lead to this same action. Plan Improve Functional / Browser therefore return to Partial alongside My Life Habits / routines; **63/75 development gates** remain passed on assessed revisions. A preliminary shared-transaction fix passed the original offline changed-copy reproduction; normal, rejected / uncertain, stale, identity and UI checks remain in progress before integration. Existing CI and synthetic candidate remain held.
 
