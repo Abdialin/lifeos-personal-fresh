@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 17:41 UTC, seven additional Agenda action / routine / habit checks passed locally, and the focused Review workflow for application `86449dc` passed. Fresh `e473bca` runtime and mobile workflows passed; its full browser and focused workflows continue. Synthetic `34a03f7` remains undeployed; **68/75 development gates** pass on assessed revisions. Existing single-user login and separate experimental account API remain unchanged. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:39 UTC, eight related local routine regression files and the strengthened routine test on synthetic WIP `34a03f7` passed. The candidate differs from rehearsed `e83414c` only by the test correction and remains undeployed while fresh CI runs. **68/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:36 UTC, the earlier routine approval CI failure reproduced: the test injected verifier failure before a new preflight, rejecting the save earlier than its old expected post-write path. Test-only `e473bca` separately verifies both preflight refusal and post-write uncertainty; the full test passes locally and related tests / fresh CI run. No application source changed. Agenda Functional passes locally, Browser remains Partial; **68/75 development gates** pass on assessed revisions. Synthetic candidate remains held. [Live checkpoint](LIVE_PROGRESS.md).
