@@ -91,6 +91,8 @@ jobs:
         run: |
           TZ=Europe/Stockholm node tests/insights-existing-weekly-report.cjs
           TZ=Europe/Stockholm node tests/insights-current-diagnostic-routes.cjs
+      - name: Verify current My Life routine-day route
+        run: TZ=Europe/Stockholm node tests/my-life-routine-v4-equivalent.cjs
       - name: Verify historical calendar parser and review fixtures
         run: |
           node test_stage23.cjs
