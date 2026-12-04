@@ -1,6 +1,6 @@
 # My Life — Life Areas, Friends and Settings: acceptance checklist
 
-**Status: discovery only; all three development gates remain Partial.** Native Android verification and user acceptance are separate. The [Life Areas board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png), [release hub board](../../design/release-v1/06_My_Life/Release_hub_board.png) and [functional specification](Prior_remaining_sections_spec.md) are the references; values in their images are illustrative.
+**Status: early isolated WIP; all three development gates remain Partial.** Native Android verification and user acceptance are separate. The [Life Areas board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png), [release hub board](../../design/release-v1/06_My_Life/Release_hub_board.png) and [functional specification](Prior_remaining_sections_spec.md) are the references; values in their images are illustrative.
 
 - [ ] **Visual:** implement compact area overview, detail, activities, targets and management / creation views, with usable empty and high-volume states, both themes and mobile heights; compare directly with the supplied boards. The [current synthetic comparison](../../design/my-life/current/v1-life-areas-baseline-20261204/README.md) shows only recorded categories and an Insights handoff.
 - [ ] **Area functionality:** create and manage explicit user-defined areas, names, colours / icons, activity associations and optional targets; show actual supported progress and navigate to underlying records. Preserve ambiguous, unclassified, missing and unsupported data as reviewable / unknown; never infer a target or a score. Historical targets and activities require safe treatment.
@@ -10,3 +10,5 @@
 - [ ] Native Samsung navigation / keyboard and [ ] user acceptance remain open; browser screenshots do not establish them.
 
 Prior subsection remains the active delivery priority: return to Habits / Routines workflow results and its hosted verification before starting implementation here.
+
+A pure Life Areas model now validates append-only create / edit / archive / restore revisions and calculates explicitly associated category evidence with the shared interval engine. Synthetic tests cover stale / duplicate / divergent revisions, unknown targets and associations, overlapping sessions, examples, overnight pauses and a 25-hour local day. The model is not connected to storage or UI yet, and no data has been changed.
