@@ -26,7 +26,7 @@ const serve = route => {
     await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosSocialHabitBridge?.read && document.querySelector('#lo32HabitHub'));
     if(theme === 'light') await page.locator('#todayAPlus .ap-header button').first().click();
     await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
-    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state:'visible' }); await page.clock.runFor(200);
+    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state:'visible' }); await page.clock.runFor(200); await hub.locator('.lo32-habit-details > summary').first().click();
     await page.evaluate(() => { window.__habitAlerts = []; window.alert = text => window.__habitAlerts.push(String(text)); });
     return { context, page, hub, errors };
   }

@@ -22,6 +22,16 @@ const serve = route => {
       await page.locator('#lo32HabitHub').waitFor({state:'visible'});await page.locator('#lo253-activity-analytics').waitFor({state:'hidden'});
       assert(await page.locator('#loLifeSectionTabs').isHidden(),'Legacy section tabs must not appear before the dedicated Habits view');
       assert(await page.locator('#mlv1-app [data-ml-back]').isVisible(),'The My Life back action remains available');
+      await page.waitForFunction(()=>document.querySelectorAll('#lo32HabitHub .lo190-heading strong,#lo32HabitHub .lo190-heading span,#lo32HabitHub .lo188-habit-editor > summary').length===3);
+      const readability=await page.evaluate(()=>{
+        const lum=value=>{const rgba=(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return rgba.reduce((total,value,index)=>total+value*[.2126,.7152,.0722][index],0)};
+        const surface=node=>{for(let current=node;current;current=current.parentElement){const value=getComputedStyle(current).backgroundColor,parts=value.match(/[\d.]+/g)||[];if(parts.length<4||Number(parts[3])>0)return value}return 'rgb(255,255,255)'};
+        return [...document.querySelectorAll('#lo32HabitHub .lo190-heading strong,#lo32HabitHub .lo190-heading span,#lo32HabitHub .lo188-habit-editor > summary')].map(node=>{const a=lum(getComputedStyle(node).color),b=lum(surface(node));return {text:node.textContent,font:parseFloat(getComputedStyle(node).fontSize),ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}});
+      });
+      assert.equal(readability.length,3);assert(readability.every(row=>row.font>=12&&row.ratio>=4.5),'Habits heading and editor must be readable: '+JSON.stringify({theme,readability}));
+      const heading=await page.locator('#lo32HabitHub .lo190-toolbar').elementHandle();
+      await page.locator('#lo32HabitDate').fill('2026-11-25');
+      assert(await heading.evaluate(node=>node.isConnected),'Changing the reviewed date retains the Habits heading');
       for(const size of [{width:393,height:780},{width:320,height:480}]){
         await page.setViewportSize(size);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal page overflow');
