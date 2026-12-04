@@ -950,5 +950,6 @@ jobs:
               node tests/my-life-meal-library-screen.cjs
               node tests/my-life-meal-library-safety.cjs
               node tests/my-life-meal-library-photo.cjs
+              node tests/my-life-meal-template-create.cjs
               ;;
           esac
