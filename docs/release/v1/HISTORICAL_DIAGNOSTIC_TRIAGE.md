@@ -1,5 +1,8 @@
 # Historical V4 diagnostic triage
 
+**4 December 2026 22:52 UTC — routine-day current-route probe:** Separate WIP [`36e137ca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/36e137caa97683d3dba29940d8234fd5e79f5769) passed a synthetic browser equivalent of the historical routine-day assertions through My Life Overview → detail in both themes and two mobile sizes. It checks seven days, one selected day, selection focus, entries text, overflow, focus after refresh and unchanged records. The [WIP runtime workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47441922512) is in progress. It does not modify or pass the original historical diagnostic, and does not prove the earlier intermittent focus failure can never recur.
+
+
 **4 December 2026 22:46 UTC — exact integrated diagnostic:** [Personal UI workflow on `36470680`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47439507300) reached the original V4 diagnostic and the step again **failed with 6 failures and 24 errors in 31 tests**. The enclosing workflow concluded success because that step is non-gating; this is not a diagnostic pass. The original Stage 52 direct-Node import also remains unpassed. The exact integration runtime passed the separate current-route regressions; full browser CI is still running.
 
 
