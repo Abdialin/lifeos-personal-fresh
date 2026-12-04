@@ -245,6 +245,7 @@ jobs:
       - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
       - run: node tests/track-background-clock.cjs
       - run: node tests/track-forgotten-correction.cjs
+      - run: node tests/track-forgotten-direct-recovery.cjs
       - run: node tests/recovery-reviewed-merge.cjs
       - run: node tests/sync-uncertain-ack.cjs
       - run: node tests/sync-tab-token-safety.cjs
