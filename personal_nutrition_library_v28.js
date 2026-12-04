@@ -5,7 +5,7 @@ const api=()=>window.lifeosNutritionV25;
 const failure=fallback=>window.lifeosTrackingCheckpointUnverified?'The save could not be verified. It may already be saved. Saving and sync are paused; export a recovery backup.':(window.lifeosNutritionLastError||fallback);
 const formSnapshot=form=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(input=>[input.id,input.value,input.checked]));
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-const num=x=>x===null||x===undefined||x===''?null:Number.isFinite(Number(x))?Number(x):null;
+const num=x=>x===null||x===undefined||x===''?null:(typeof x==='number'||typeof x==='string'&&x.trim())&&Number.isFinite(Number(x))&&Number(x)>=0?Number(x):null;
 const sum=(arr,key)=>arr.reduce((a,x)=>a+(num(x[key])??0),0);
 let initialized=false,trendRange=28,trendMetric='calories';
 function selectDate(){return $('lo25Date')?.value||dateKey(new Date())}
@@ -27,15 +27,15 @@ function templates(s){
 function nutritionChart(entries){
  const unit={calories:'kcal',protein:'g',water:'ml'}[trendMetric];
  const label={calories:'Calories',protein:'Protein',water:'Water'}[trendMetric];
- const observed=entries.map(x=>x[trendMetric]).filter(x=>x!==null);
+ const observed=entries.map(x=>x[trendMetric]).filter(x=>x!==null),hasReview=entries.some(x=>x[trendMetric+'Kind']==='review');
  const max=Math.max(1,...observed);
  const columns=entries.map(e=>{
-  const v=e[trendMetric],valid=v!==null;
-  const text=valid?Math.round(v*10)/10+' '+unit:'Not recorded';
+  const v=e[trendMetric],state=e[trendMetric+'Kind'],valid=v!==null;
+  const text=valid?Math.round(v*10)/10+' '+unit+(state==='partial'?' · incomplete entries':''):state==='review'?'Needs review':'Not recorded';
   return '<button type="button" class="lo29-day" data-lo29-day="'+esc(e.day)+'" aria-label="'+esc(e.day+' · '+text+' · open day')+'" title="'+esc(e.day+' · '+text)+'"><span class="lo29-day-track">'+(valid?'<i style="height:'+Math.max(3,Math.round(v/max*100))+'%"></i>':'<em>—</em>')+'</span><small>'+esc(e.day.slice(5))+'</small></button>';
  }).join('');
  return '<div class="lo29-trend-visual"><div class="lo29-trend-head"><strong>'+esc(label)+' by day</strong><small>'+observed.length+'/'+entries.length+' days recorded</small></div>'+
- (observed.length?'<div class="lo29-trend-columns" role="group" aria-label="'+esc(label)+' trend">'+columns+'</div>':'<p class="lo28-hint">No recorded data for this metric.</p>')+
+ (observed.length||hasReview?'<div class="lo29-trend-columns" role="group" aria-label="'+esc(label)+' trend">'+columns+'</div>':'<p class="lo28-hint">No recorded data for this metric.</p>')+
  '<p class="lo28-hint">Tap a column to inspect that date’s meals. Unlogged values remain unknown.</p></div>';
 }
 
@@ -57,16 +57,16 @@ function mealInsights(meals,water,entries,goals){
  const categoryRows=categories.length?categories.slice(0,7).map(([name,amount])=>
   '<div class="lo30-category-row"><span>'+esc(name)+'</span><div class="lo30-category-track"><i style="width:'+(amount/maximum*100).toFixed(1)+'%"></i></div><strong>'+amount+'</strong></div>'
  ).join(''):'<p class="lo28-hint">No meal types recorded in this period.</p>';
- const assumed=meals.filter(m=>Boolean(m.seedBatch||m.source==='assumed-demo')).length;
- const entered=count-assumed;
+ const assumed=0; // Marked examples are excluded from recorded-period evidence.
+ const entered=count;
  // Macronutrient-energy shares are shown only for meals where all three macros were recorded.
  const complete=meals.filter(m=>['proteinGrams','carbsGrams','fatGrams'].every(k=>num(m[k])!==null&&num(m[k])>=0));
  const kcalProtein=sum(complete,'proteinGrams')*4,kcalCarbs=sum(complete,'carbsGrams')*4,kcalFat=sum(complete,'fatGrams')*9;
  const kcal=kcalProtein+kcalCarbs+kcalFat;
- const protPct=kcal?Math.round(kcalProtein/kcal*100):0,carbPct=kcal?Math.round(kcalCarbs/kcal*100):0;
+ const protPct=kcal?Math.round(kcalProtein/kcal*100):0,carbPct=kcal?Math.min(100-protPct,Math.round(kcalCarbs/kcal*100)):0;
  const macro=kcal?'<div class="lo30-macro"><div class="lo30-macro-ring" role="img" aria-label="Approximate macro energy: protein '+protPct+'%, carbs '+(carbPct)+'%, fat '+(100-protPct-carbPct)+'%" style="background:conic-gradient(#69c7b5 0% '+protPct+'%,#6589d9 '+protPct+'% '+(protPct+carbPct)+'%,#e8ad6d '+(protPct+carbPct)+'% 100%)"><span>Macros</span></div><div class="lo30-macro-legend"><span><i style="background:#69c7b5"></i> Protein '+protPct+'%</span><span><i style="background:#6589d9"></i> Carbs '+carbPct+'%</span><span><i style="background:#e8ad6d"></i> Fat '+(100-protPct-carbPct)+'%</span></div></div>':'<p class="lo28-hint">No complete macro records available for a distribution chart.</p>';
- const target=num(goals?.calories);
- const completeDays=entries.filter(e=>e.meals>0&&e.coverage===e.meals);
+ const targetState=window.LifeOSNutritionEvidenceV1?.targetModel?.(goals)?.fields?.calories,target=targetState?.kind==='recorded'||targetState?.kind==='example'?targetState.value:null;
+ const completeDays=entries.filter(e=>e.meals>0&&e.caloriesKind==='recorded'&&e.coverage===e.meals);
  const targetDays=target>0?completeDays.filter(e=>Math.abs(e.calories-target)<=target*0.1).length:0;
  const hydrationDays=entries.filter(e=>e.water!==null).length;
  return '<details class="lo30-pattern-details"><summary>Meal patterns & data quality</summary>'+
@@ -76,16 +76,14 @@ function mealInsights(meals,water,entries,goals){
  '<h4>Recorded macro-energy proportions</h4>'+macro+
  '<p class="lo28-hint">Distribution uses '+complete.length+' of '+count+' meals with all three macros recorded, using 4/4/9 kcal per gram. It is an approximation, not a health assessment.</p>'+
  '<div class="lo30-evidence"><strong>Daily comparison evidence</strong><p>'+completeDays.length+' of '+entries.length+' days had meals with complete calorie values. '+hydrationDays+' days have a water log.'+
- (target>0?' '+targetDays+' complete days were within ±10% of '+(goals?.exampleComparisonPreset?'the saved '+target+' kcal comparison target (may include examples)':'your chosen '+target+' kcal target')+'.':' Set a calorie target to compare recorded days.')+'</p>'+
- '<p>Incomplete days are excluded from the calorie-target comparison. Not logging a meal or water does not prove zero intake.</p></div></details>';
+ (target>0?' '+targetDays+' days with values for all logged meals were within ±10% of '+(targetState?.kind==='example'?'the saved '+target+' kcal comparison target (may include examples)':'your chosen '+target+' kcal target')+'.':' Set a calorie target to compare recorded days.')+'</p>'+
+ '<p>Days with incomplete logged values are excluded from the calorie-target comparison. Other unlogged meals or water remain unknown; marked examples are excluded.</p></div></details>';
 }
 function trends(s){
- const d=new Date();d.setHours(12,0,0,0);const dates=Array.from({length:trendRange},(_,i)=>{const v=new Date(d);v.setDate(v.getDate()-(trendRange-1-i));return dateKey(v)});
- const meals=s.meals||[],water=s.waterIntake||[],goals=s.nutritionSettings||{},periodStart=dates[0],periodMeals=meals.filter(m=>m.date>=periodStart&&m.date<=dates.at(-1)),entries=dates.map(day=>{
-  const ms=meals.filter(m=>m.date===day),w=water.filter(m=>m.date===day),known=ms.filter(m=>num(m.calories)!==null);
-  const pk=ms.filter(m=>num(m.proteinGrams)!==null);
-  return {day,meals:ms.length,calories:known.length?sum(known,'calories'):null,protein:pk.length?sum(pk,'proteinGrams'):null,coverage:known.length,water:w.length?sum(w,'ml'):null};
- });
+ const model=window.LifeOSNutritionEvidenceV1?.trends?.(s,trendRange),goals=s.nutritionSettings||{};
+ if(!model?.available||!model.mealsAvailable||!model.waterAvailable)return '<details class="lo28-card" id="lo28TrendDetails"><summary>Nutrition trends</summary><p class="lo28-hint">Nutrition records need review. Existing records remain unchanged.</p></details>';
+ const firstDay=model.current[0].date,lastDay=model.current.at(-1).date,periodMeals=model.mealRecords.filter(m=>m.date>=firstDay&&m.date<=lastDay),water=model.waterRecords.filter(w=>w.date>=firstDay&&w.date<=lastDay);
+ const entries=model.current.map(row=>{const m=row.metrics,recorded=item=>item.kind==='recorded'||item.kind==='partial'?item.value:null;return {day:row.date,meals:row.meals,calories:recorded(m.calories),protein:recorded(m.protein),water:recorded(m.water),coverage:m.calories.known||0,caloriesKind:m.calories.kind,proteinKind:m.protein.kind,waterKind:m.water.kind}});
  const totalMeals=entries.reduce((n,e)=>n+e.meals,0),covered=entries.reduce((n,e)=>n+e.coverage,0);
  const totalWater=entries.filter(e=>e.water!==null),max=Math.max(1,...entries.map(e=>e.meals));
  const first=entries[0].day,last=entries.at(-1).day;
@@ -93,15 +91,15 @@ function trends(s){
  const grouped=[];for(let start=0;start<entries.length;start+=interval){
   const chunk=entries.slice(start,start+interval),mealCount=chunk.reduce((n,e)=>n+e.meals,0);
   const calorieKnown=chunk.filter(e=>e.calories!==null),waterKnown=chunk.filter(e=>e.water!==null);
-  const days=chunk.length,avg=calorieKnown.length?Math.round(calorieKnown.reduce((n,e)=>n+e.calories,0)/calorieKnown.length):null;
-  const avgWater=waterKnown.length?Math.round(waterKnown.reduce((n,e)=>n+e.water,0)/waterKnown.length):null;
+  const days=chunk.length,avg=calorieKnown.length&&!chunk.some(e=>e.caloriesKind==='review')?Math.round(calorieKnown.reduce((n,e)=>n+e.calories,0)/calorieKnown.length):null;
+  const avgWater=waterKnown.length&&!chunk.some(e=>e.waterKind==='review')?Math.round(waterKnown.reduce((n,e)=>n+e.water,0)/waterKnown.length):null;
   grouped.push({start:chunk[0].day,end:chunk.at(-1).day,meals:mealCount,calories:avg,water:avgWater,days,calorieDays:calorieKnown.length,waterDays:waterKnown.length});
  }
  return '<details class="lo28-card" id="lo28TrendDetails"><summary>Nutrition trends · last '+trendRange+' days</summary>'+
  '<div class="lo28-trend-actions"><button type="button" data-lo28-range="7" aria-pressed="'+(trendRange===7)+'">7 days</button><button type="button" data-lo28-range="28" aria-pressed="'+(trendRange===28)+'">28 days</button></div>'+
  '<div class="lo29-trend-metrics" role="group" aria-label="Trend metric"><button type="button" data-lo29-metric="calories" aria-pressed="'+(trendMetric==='calories')+'">Calories</button><button type="button" data-lo29-metric="protein" aria-pressed="'+(trendMetric==='protein')+'">Protein</button><button type="button" data-lo29-metric="water" aria-pressed="'+(trendMetric==='water')+'">Water</button></div>'+nutritionChart(entries)+
  '<div class="lo28-scores"><span><b>'+totalMeals+'</b><small>Meals logged</small></span><span><b>'+covered+'/'+totalMeals+'</b><small>Calories recorded</small></span><span><b>'+totalWater.length+'/'+trendRange+'</b><small>Days with water logs</small></span></div>'+
- '<p class="lo28-hint">Recorded nutrition from '+esc(first)+' to '+esc(last)+'. Unlogged days and missing values are unknown, not zero.</p>'+
+ '<p class="lo28-hint">Recorded nutrition from '+esc(first)+' to '+esc(last)+'. Unlogged days and missing values are unknown, not zero. Averages use recorded values; partial entries can make them incomplete. Marked examples are excluded.</p>'+
  grouped.map(g=>'<div class="lo28-week"><div><strong>'+esc(g.start)+' – '+esc(g.end)+'</strong><span>'+g.meals+' meals</span></div>'+
  '<div class="lo28-bar"><i style="width:'+Math.min(100,g.meals/(g.days*3)*100).toFixed(0)+'%"></i></div>'+
  '<small>Average recorded calories: '+(g.calories===null?'Unknown':g.calories+' kcal')+' ('+g.calorieDays+'/'+g.days+' days) · Water: '+(g.water===null?'Unknown':(g.water/1000).toFixed(2)+' L')+' ('+g.waterDays+'/'+g.days+' days)</small></div>').join('')+mealInsights(periodMeals,water,entries,goals)+'</details>';
@@ -139,15 +137,16 @@ function init(){
    render();$('lo28SavedDetails').open=true;return
   }
   if(b.dataset.lo28Draft){
-   const matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Draft),form=$('mealForm');if(matches.length!==1||!form){alert('This template needs review. Your draft was kept.');return}const expected=JSON.stringify(matches[0]),meal=api().reviewTemplate(b.dataset.lo28Draft,expected),before=formSnapshot(form),day=selectDate(),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;if(!meal){alert(failure('This template needs review. Your draft was kept.'));return}const meaningful=['mealName','mealDescription','mealCalories','mealProtein','mealCarbs','mealFat','mealFiber','mealTime','mealCategory'].some(id=>!!$(id)?.value)||!!$('lo31SaveMealTemplate')?.checked||!!$('mealDate')?.value&&$('mealDate').value!==dateKey(new Date());if((form.dataset.lo28Dirty==='1'||meaningful)&&!confirm('Replace the unsaved meal draft with this template? Saved records will remain.'))return;if(!form.isConnected||document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section||formSnapshot(form)!==before||selectDate()!==day||!api().reviewTemplate(b.dataset.lo28Draft,expected)){alert(failure('The template or draft changed. Your draft was kept.'));return}
+   const matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Draft),form=$('mealForm');if(matches.length!==1||!form){alert('This template needs review. Your draft was kept.');return}const expected=JSON.stringify(matches[0]),meal=api().reviewTemplate(b.dataset.lo28Draft,expected),day=selectDate(),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;if(!meal){alert(failure('This template needs review. Your draft was kept.'));return}const itemState=window.LifeOSMealItemsV1?.inspect?.(meal),hasItems=Object.prototype.hasOwnProperty.call(meal,'mealItemsV1'),itemNode=form.querySelector('.mlmi-editor'),itemEditor=itemNode?window.LifeOSMealItemsV1?.controller?.(itemNode):hasItems?window.LifeOSMealItemsV1?.ensure?.(form):null;if(hasItems&&(!itemState?.ok||!itemEditor)||itemNode&&!itemEditor){alert('Meal items need review. Your draft was kept.');return}const before=formSnapshot(form);const meaningful=['mealName','mealDescription','mealCalories','mealProtein','mealCarbs','mealFat','mealFiber','mealTime','mealCategory','mealSession'].some(id=>!!$(id)?.value)||!!$('lo31SaveMealTemplate')?.checked||!!$('mealDate')?.value&&$('mealDate').value!==dateKey(new Date());if((form.dataset.lo28Dirty==='1'||meaningful)&&!confirm('Replace the unsaved meal draft with this template? Saved records will remain.'))return;if(!form.isConnected||document.body.dataset.lifeosView!==view||document.body.dataset.loLifeSection!==section||formSnapshot(form)!==before||selectDate()!==day||!api().reviewTemplate(b.dataset.lo28Draft,expected)){alert(failure('The template or draft changed. Your draft was kept.'));return}
+   if(itemEditor&&!itemEditor.load(itemState?.items||[])){alert('Meal items need review. Your draft was kept.');return}
    if(form.hidden){const toggle=document.querySelector('[data-lo-form-toggle="mealForm"]');if(toggle)toggle.click();else form.hidden=false}
    const set=(id,value)=>{const input=$(id);if(input)input.value=value??''};
-   set('mealName',meal.name);set('mealDate',day);
-   set('mealTime',new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));
+   set('mealName',meal.name);set('mealDate',day);set('mealSession','');if($('lo31SaveMealTemplate'))$('lo31SaveMealTemplate').checked=false;
+   set('mealTime',''); // A saved template does not establish when this meal was eaten.
    set('mealCategory',meal.mealCategory);set('mealCalories',meal.calories);set('mealProtein',meal.proteinGrams);
    set('mealCarbs',meal.carbsGrams);set('mealFat',meal.fatGrams);set('mealFiber',meal.fiberGrams);set('mealDescription',meal.description);
    form.dataset.lo28Dirty='1';const extra=form.querySelector('.lo-extra-fields');if(extra)extra.open=true;
-   form.scrollIntoView({behavior:'smooth',block:'start'});$('mealName')?.focus({preventScroll:true});return
+   if(!window.LifeOSMyLifeV190?.openTarget?.('mealForm'))form.scrollIntoView({behavior:'smooth',block:'start'});$('mealName')?.focus({preventScroll:true});return
   }
   if(b.dataset.lo28Log){
    const day=selectDate(),matches=s.mealTemplates.filter(t=>t?.id!=null&&String(t.id)===b.dataset.lo28Log);if(matches.length!==1){alert('This template needs review. No meal was saved.');return}const expected=JSON.stringify(matches[0]),view=document.body.dataset.lifeosView,section=document.body.dataset.loLifeSection;
@@ -160,6 +159,7 @@ function init(){
  document.addEventListener('click',e=>{if(e.target.closest('[data-lo25-day]'))setTimeout(render,80)});
  document.addEventListener('change',e=>{if(e.target.id==='lo25Date')setTimeout(render,80)});
  document.addEventListener('submit',e=>{if(e.target.id==='mealForm'||e.target.id==='lo25WaterForm')setTimeout(render,200)});
+ window.addEventListener('lifeos-health-record-changed',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
  window.setInterval(()=>{if(!document.hidden&&$('lo28NutritionExtras')?.offsetParent!==null)render()},60000);
 }
