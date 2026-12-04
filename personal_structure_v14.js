@@ -17,7 +17,12 @@ function settings(){
   const panel=$(id);if(panel){
    // This descriptive editor lives in Settings; the legacy view classifier
    // otherwise hides it as a Track panel after it has been moved here.
-   if(id==='activityHierarchyPanel')panel.dataset.lifeosArea='settings';
+   if(id==='activityHierarchyPanel'){
+    panel.dataset.lifeosArea='settings';
+    // The view can already be Settings when a deep link or reload initializes
+    // this delayed module; the earlier classifier ran before the move.
+    if(document.body.dataset.lifeosView==='settings'){panel.hidden=false;panel.classList.remove('lifeos-hidden-panel');panel.setAttribute('aria-hidden','false')}
+   }
    hub.append(panel);
   }
  }

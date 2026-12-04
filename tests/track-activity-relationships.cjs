@@ -41,7 +41,8 @@ const fixture={version:1,sessions:[
     if(process.env.RELATIONSHIP_CAPTURE_DIR){fs.mkdirSync(process.env.RELATIONSHIP_CAPTURE_DIR,{recursive:true});await panel.scrollIntoViewIfNeeded();fs.writeFileSync(path.join(process.env.RELATIONSHIP_CAPTURE_DIR,theme+'-'+size.width+'.png'),await page.screenshot(),{flag:'wx'})}
     await page.locator('#hierarchyChild').selectOption('parent');await page.locator('#hierarchyParent').selectOption('child');const cycleBefore=await read(page);await page.locator('#saveHierarchy').click();
     assert.match(await page.locator('#hierarchyStatus').innerText(),/cycle|circular/i);assert.deepEqual(await read(page),cycleBefore,'A cycle must not alter records or audit events');
-    await page.reload();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace);assert.equal((await read(page)).sessions.find(s=>s.id==='child').parentId,'parent');
+    await page.reload();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace&&document.getElementById('lo14SettingsHub'));assert.equal((await read(page)).sessions.find(s=>s.id==='child').parentId,'parent');
+    assert.equal(await page.evaluate(()=>document.body.dataset.lifeosView),'settings');assert(await page.locator('#activityHierarchyPanel').isVisible(),'The editor remains accessible on a direct Settings reload');
     await open(page);await page.locator('#hierarchyChild').selectOption('child');await page.locator('#hierarchyParent').selectOption('');await page.locator('#saveHierarchy').click();
     assert.equal((await read(page)).sessions.find(s=>s.id==='child').parentId,null,'Explicit removal clears only the relationship');assert.deepEqual(errors,[]);
     console.log('PASS: relationship save, cycle rejection, removal, reload and interval preservation ('+theme+', '+size.width+'x'+size.height+')');
