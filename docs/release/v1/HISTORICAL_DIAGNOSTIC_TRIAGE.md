@@ -1,5 +1,7 @@
 # Historical V4 diagnostic triage
 
+**4 December 15:59 UTC Track tool follow-up:** A read-only offline synthetic probe found the old relationship editor hidden in the examined Track and advanced Settings paths; unlike backup and timer recovery, no replacement editor was found in the source search. The existing handler requires stale / duplicate-ID safety review before restoration. Track Live Functional / Browser are Partial; the old diagnostic remains unpassed. [Known issue](../../KNOWN_ISSUES.md).
+
 **4 December 14:47 UTC:** The reviewed two-browser recovery regression and runtime workflow step were integrated as `96cf500` after both-theme local and focused WIP CI passed; fresh integration CI runs. This remains evidence for the stated additive / blocked-journal scenarios, not a pass for all historical diagnostic assertions.
 
 **4 December 14:46 UTC:** The both-theme reviewed additive activity / blocked divergent-queued-timer scenario passed [focused CI on `8858d86`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47356685048). It remains a separate test-only WIP and does not establish general reconciliation or turn the old diagnostic into a pass.

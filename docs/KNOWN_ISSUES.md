@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Legacy activity relationships are inaccessible in examined paths
+
+On 4 December, an offline synthetic probe found the existing descriptive parent / subactivity editor hidden in current Track and advanced Settings paths. The old navigation classifies the panel as Track but its CSS and moved parent require Settings. A source search found no replacement editor. Its legacy save handler uses first-match IDs and lacks a stale-form guard, so exposing it unchanged could modify an unintended record. Preserve existing relationship data; a safe accessible replacement and browser verification remain open. This does not imply that concurrent timers or interval accounting have failed. [Live checkpoint](LIVE_PROGRESS.md).
+
 ## Today category legend can lag a saved correction
 
 **2026-12-04 15:46 UTC:** Focus-safe correction `b1756a9` passes the new cross-section / running-timer / keyboard-focus tests and twelve related local regressions. Timeline Functional passes locally, but Browser remains Partial pending CI and hosted verification; synthetic `7eb5e7b` remains affected. The original failure and the first immediate-redraw focus failure are preserved. [Evidence](design/today/current/v1-cross-section-clock-20261204/README.md).
