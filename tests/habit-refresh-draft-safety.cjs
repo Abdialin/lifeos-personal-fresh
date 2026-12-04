@@ -112,7 +112,7 @@ const serve = route => {
       try {
         await x.hub.locator('[data-lo33-edit="h1"]').click();
         const title = x.hub.locator('#lo32HabitForm input[name="title"]'); await title.fill('Retain failed save');
-        const before = await x.page.evaluate(() => { const bridge = window.lifeosSocialHabitBridge, data = JSON.parse(JSON.stringify(bridge.read())); bridge.mutate = () => false; return data; });
+        const before = await x.page.evaluate(() => { const bridge = window.lifeosSocialHabitBridge, data = JSON.parse(JSON.stringify(bridge.read())); bridge.saveReviewedHabitDefinition = () => ({ok:false,error:'Habit could not be saved.'}); return data; });
         await x.hub.getByRole('button', { name: 'Save habit changes' }).click();
         assert((await x.page.evaluate(() => window.__draftAlerts)).some(text => /could not be saved/i.test(text)));
         assert.equal(await title.inputValue(), 'Retain failed save');

@@ -121,3 +121,7 @@ html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #lo32HabitHub :is(
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #lo32HabitHub input::placeholder{color:#526d80;opacity:1}
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #lo32HabitHub .lo196-auto-setting{background:#e0f5ed;border-color:#83bfb0;color:#183047}
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #lo32HabitHub .lo196-auto-setting small{color:#405f73}
+
+/* The dedicated Habits entry retains the hub back action without placing the
+   unrelated analytics page or legacy section tabs ahead of its content. */
+body[data-lifeos-view="life"][data-lo-life-section="habits"] :is(#lo253-activity-analytics,#loLifeSectionTabs){display:none!important}

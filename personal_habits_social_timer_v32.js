@@ -193,8 +193,8 @@ function habitUI({resetEditor=false}={}){
    '<div class="lo33-meter"><i style="width:'+((progress.due?progress.completed/progress.due:0)*100).toFixed(1)+'%"></i></div>'+
    '<details class="lo33-evidence-panel"><summary>Review matching tracked activities'+(def.matchText?' · '+esc(def.matchText):'')+'</summary>'+
    evidenceMarkup(def,existing,habitSelectedDate)+'</details></div>'+
-   '<div class="lo32-habit-actions"><button type="button" data-lo32-check="'+esc(def.id)+'" '+(!due&&!existing?'disabled':'')+'>'+action+'</button>'+
-   '<button type="button" data-lo33-edit="'+esc(def.id)+'">Edit</button><button type="button" data-lo32-remove="'+esc(def.id)+'">Delete</button></div></article>';
+   '<div class="lo32-habit-actions"><button type="button" data-lo32-check="'+esc(def.id)+'" data-lo32-check-day="'+esc(habitSelectedDate)+'" data-lo32-check-revision="'+esc(JSON.stringify(existing||null))+'" data-lo32-check-definition="'+esc(JSON.stringify(def))+'" '+(!due&&!existing?'disabled':'')+'>'+action+'</button>'+
+   '<button type="button" data-lo33-edit="'+esc(def.id)+'">Edit</button><button type="button" data-lo32-remove="'+esc(def.id)+'" data-lo32-definition-revision="'+esc(JSON.stringify(def))+'">Delete</button></div></article>';
  }).join('');
  const markup='<div class="lo32-heading"><h3>Habits & personal development</h3>'+
  '<p>A tracked session is evidence of time spent, but a habit is a commitment. You review matching activities before linking them to habit completion. No automatic checkmarks or duplicate timer entries.</p></div>'+
@@ -268,7 +268,8 @@ function saveHabit(form){
  const item={...(prior||{}),id:prior?prior.id:id(),title,category,everyDays,matchText,
   targetMode,targetAmount,targetUnit,startDate,createdAt:prior?.createdAt||Date.now(),autoComplete,
   autoSince:autoComplete?(prior?.autoComplete&&prior.autoSince||Date.now()):null};
- if(!bridge()?.mutate('habitDefinitions','upsert',item))return alert('Habit could not be saved.');
+ const result=bridge()?.saveReviewedHabitDefinition?.({id:item.id,previous:prior?habitEditRevision:'null',next:item});
+ if(!result?.ok)return alert(result?.error||'Habit save verification is unavailable. Existing records were retained.');
  habitEditingId=null;habitEditRevision=null;habitUI({resetEditor:true});
 }
 function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
@@ -296,8 +297,10 @@ function updateHabitCheck(idValue,day,evidence,expected,expectedDefinition){
  try{habitUI()}catch(error){console.warn('Habit check saved but its view could not refresh.',error)}
  return {ok:true,done:next.done};
 }
-function toggleHabit(idValue,evidence){
- const result=updateHabitCheck(idValue,habitSelectedDate,evidence);
+function toggleHabit(button){
+ const {lo32Check:idValue,lo32CheckDay:day,lo32CheckRevision:expected,lo32CheckDefinition:definition}=button.dataset;
+ if(day!==habitSelectedDate||typeof expected!=='string'||typeof definition!=='string')return alert('This habit changed. Review its current status and try again.');
+ const result=updateHabitCheck(idValue,day,null,expected,definition);
  if(!result.ok)alert(result.error);
 }
 // Today invokes the same saved-check workflow with an exact stale-state check.
@@ -396,7 +399,7 @@ function setup(){
     const auto=form?.elements.namedItem('autoComplete');if(auto)auto.checked=!!def.autoComplete;
     form?.scrollIntoView({behavior:'smooth',block:'start'});return
    }
-   if(button.dataset.lo32Check)toggleHabit(button.dataset.lo32Check);
+   if(button.dataset.lo32Check)toggleHabit(button);
    if(button.dataset.lo33Confirm){
     if(button.disabled)return;
     const habitId=button.dataset.lo33Confirm,day=button.dataset.lo33Day,expectedDef=button.dataset.lo33DefinitionRevision,expectedCheck=button.dataset.lo33CheckRevision,expectedEvidence=button.dataset.lo33EvidenceRevision;
@@ -425,8 +428,14 @@ function setup(){
     habitUI();friendsUI();
    }
    if(button.dataset.lo32Remove){
-    const def=bridge()?.read().habitDefinitions.find(x=>x.id===button.dataset.lo32Remove);if(!def||!confirm('Delete this habit definition? Existing completion records remain private and stored.'))return;
-    if(bridge()?.mutate('habitDefinitions','remove',def))habitUI();
+    const habitId=button.dataset.lo32Remove,expected=button.dataset.lo32DefinitionRevision;
+    const reviewed=()=>{const definitions=bridge()?.read()?.habitDefinitions;if(!Array.isArray(definitions)||typeof expected!=='string')return null;const matches=definitions.filter(x=>x&&String(x.id)===habitId);return matches.length===1&&evidenceId(matches[0].id)!==null&&JSON.stringify(matches[0])===expected?matches[0]:null};
+    if(!reviewed())return alert('This habit changed or its identifier needs review. Existing records were retained.');
+    if(!confirm('Delete this habit definition? Existing completion records remain private and stored.'))return;
+    if(!button.isConnected||document.body.dataset.loLifeSection!=='habits'||!reviewed())return alert('This habit changed while being reviewed. Existing records were retained.');
+    const result=bridge()?.saveReviewedHabitDefinition?.({id:habitId,previous:expected,next:null});
+    if(!result?.ok)return alert(result?.error||'Habit deletion could not be verified. Existing records were retained.');
+    habitUI();
    }
   });
  }
