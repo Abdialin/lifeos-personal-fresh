@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Calendar day selection loses keyboard focus — reproduced
+
+On application `1cec8b7`, a synthetic browser probe selected a day from the Calendar week view. The day view opened, but rebuilding the calendar removed the focused control; the selected day did not retain keyboard focus. No saved records were changed. The historical diagnostic had required focus after day selection, so this is a current accessibility defect rather than merely an obsolete selector. A correction is being prepared separately in `/dev/shm/lifeos-mylife-areas-wip-20261204`, branch `codex/calendar-date-focus-wip-20261204`. The current synthetic deployment is unaffected and still has the defect. [Live checkpoint](LIVE_PROGRESS.md).
+
 ## Account profile and password management are not established
 
 The active single-user browser authentication uses server-configured credentials and offers confirmation-protected sign-out; no in-app profile or password-change route was found. The separate opt-in account API is isolated from the existing workspace and its source explicitly lacks password reset and a reviewed PostgreSQL adapter. Do not enable it or migrate personal data as a shortcut. My Life Settings now exposes the existing sign-out and connection routes and says profile / password changes are unavailable in this view. A secure account-management design and its storage / migration review remain necessary before claiming those capabilities. [Subsection checklist](release/v1/MY_LIFE_AREAS_FRIENDS_SETTINGS_GATE_CHECKLIST.md).
