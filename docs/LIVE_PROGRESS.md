@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 04:45 UTC.
+- **Updated:** 2026-12-04 05:01 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`1fe2811`](https://github.com/Abdialin/lifeos-personal-fresh/commit/1fe2811befca3aea4b5a206709dd7ab059deccc3). All five GitHub workflows and the authenticated synthetic verification passed.
-- **Current subsection:** My Life Habits and routines, in separate WIP [`e1bc717`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e1bc717).
+- **Current subsection:** My Life Habits and routines, in separate WIP [`32772af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/32772af).
 - **Phase:** My Life Nutrition Visual, Functional and Browser gates pass on application `1fe2811` / synthetic `02668f7`. Continue Habits and routines; their three development gates remain Partial.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **Routine step completion WIP:** [`32772af`](https://github.com/Abdialin/lifeos-personal-fresh/commit/32772af) attaches a reviewed template snapshot to an individual approved routine and saves explicit step checks as immutable events. Checks never mark the routine complete or change timers / activity records. Replacing a checklist requires confirmation and retains earlier events. Local tests passed both themes, 393 × 780 / 320 × 480, stale / hidden controls, future steps, reload, failed / uncertain writes, backup conflict / branch rejection and authenticated disposable SQLite synchronization / conflict preservation. The routine Overview and Sleep regressions also passed. [Reference comparison and limitations](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routine-checklists-wip-20261204/README.md). The new tests are included in the WIP workflow but have not run on GitHub. Inline task editing, schedule management, prayer / Quran evidence and full integration / hosted verification remain open. **69/75 development gates** remain passed on their assessed revisions; no additional gate or deployment is claimed.
 
 - **Routines detail / Sleep WIP:** [`b9f4b94`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b9f4b94) adds a confirmation summary using only saved evidence and opens the existing planning-details sheet. [`e1bc717`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e1bc717) adds a read-only Sleep / Recovery screen using shared classified activity intervals. Both-theme local checks passed at 393 × 780 / 320 × 480, including overlaps, pauses, daylight-saving day length, unknown recovery, Track / routine-history handoffs and unchanged records. The routine, Hub, private-notes and six-section regressions also passed. The first new tests failed before the controls existed, then passed. [Sleep reference comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-sleep-recovery-wip-20261204/README.md); [routine summary comparison](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-habits-wip-20261204/docs/design/my-life/current/v1-routines-summary-wip-20261204/README.md). The template flow also passed authenticated sync / conflicting-revision checks on a disposable local SQLite server. Sleep targets, recorded recovery metrics, occurrence-level step completion and exact-commit CI / hosted testing remain open; no new gate is claimed.
 
@@ -83,7 +85,8 @@
 - [x] Preserve and locally test the routine refresh / current-day review handoff in WIP `1ad3a58`; no new gate is claimed.
 - [x] Implement and locally test reusable template storage, draft-safe editing, backup / recovery and Plan handoff in WIP `5a77f9a`.
 - [x] Add and locally test routine confirmation summary, planning details and a read-only Sleep / Recovery evidence screen; preserve comparison screenshots in WIP `e1bc717`.
-- [ ] Continue Habits / Routines: complete occurrence-level template / step completion, schedule and prayer / Quran evidence requirements, then consolidated CI / hosted verification. Native Android and user acceptance remain separate.
+- [x] Add and locally test per-occurrence template snapshots and guarded manual step completion in WIP `32772af`; retain recovery history and unchanged plans / timers.
+- [ ] Continue Habits / Routines: complete inline step editing, schedule management and prayer / Quran evidence requirements; then run consolidated CI / hosted verification. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
