@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 17:41 UTC.
+- **Updated:** 2026-12-04 17:44 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch and application:** `codex/preview-storage-safety-20261127`, application [`86449dc`](https://github.com/Abdialin/lifeos-personal-fresh/commit/86449dc67129c2a5bb07828e2a35edc5f973080f) with test correction [`e473bca`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e473bca973e0255df2aaa45fd998360abfe3f5a8). Fresh [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47388750530), [focused Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47388750169), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47388750209) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47388750131) workflows have started; prior same-source presentation passed.
 - **Current work:** Collect the related routine regression batch and fresh `e473bca` CI; then recheck synthetic candidate `34a03f7`, take a fresh protected synthetic-only snapshot and deploy only if verification succeeds.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 17:44 UTC remaining-action checks:** Seven more local tests passed for Today task identity, unavailable task / habit validators, Agenda task / plan date handoffs, and Track live pause / resume / finish / switch safety. The Track switch test covered concurrent records and changed recovery copies. These are selected browser cases, not native verification. A system-trust check of the existing synthetic service returned HTTP 200 for `/healthz` and `/login`, with the synthetic-only credential warning present. Fresh full browser and focused CI remain in progress; candidate `34a03f7` is not deployed. **68/75 development gates** remain passed on assessed revisions.
 
 - **2026-12-04 17:41 UTC Agenda regression batch:** Seven previously unreached local checks passed: Agenda habits, routines, Start planned activity, manual commitment confirmation, activation, completion indicators and commitment counts. These cover cancellation / stale or failed saves, concurrent timers and reload within their stated scenarios. The [focused Review workflow for `86449dc`](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47381983143) is now fully passed; `e473bca` changes only the separate routine test. Fresh runtime and mobile workflows also passed on `e473bca`; its focused and [full browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47388750530) continue. Prior same-source presentation passed. Synthetic candidate `34a03f7` remains on hold until full verification and fresh snapshot. **68/75 development gates** pass on assessed revisions. The active login uses server-configured credentials; the separate experimental account API remains off, with no reviewed durable adapter or recovery path, so account management remains Partial.
 

@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 17:44 UTC, seven additional selected Today task / date and Track live control tests passed locally. The existing synthetic service health / login returned HTTP 200 with its synthetic-only warning. Fresh full browser / focused CI remain in progress and `34a03f7` is not deployed; **68/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 17:41 UTC, seven additional Agenda action / routine / habit checks passed locally, and the focused Review workflow for application `86449dc` passed. Fresh `e473bca` runtime and mobile workflows passed; its full browser and focused workflows continue. Synthetic `34a03f7` remains undeployed; **68/75 development gates** pass on assessed revisions. Existing single-user login and separate experimental account API remain unchanged. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 17:39 UTC, eight related local routine regression files and the strengthened routine test on synthetic WIP `34a03f7` passed. The candidate differs from rehearsed `e83414c` only by the test correction and remains undeployed while fresh CI runs. **68/75 development gates** pass on assessed revisions. [Live checkpoint](LIVE_PROGRESS.md).
