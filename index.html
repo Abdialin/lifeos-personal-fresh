@@ -1492,16 +1492,20 @@ window.addEventListener('lifeos-v74-classify-distraction',function(event){
  const category=String(detail.category||''),trigger=String(detail.trigger||'').trim();
  detail.result={ok:false,message:'Classification not saved.'};
  if(!window.LifeOSAccountabilityV74?.CATEGORIES?.includes(category)||trigger.length>100){detail.result.message='Choose a valid category and keep the trigger under 100 characters.';return}
- const session=(data.sessions||[]).find(s=>s.id===id);
+ const identityIssue=lifeosActivityIdentityIssue(detail.id);if(identityIssue){detail.result.message=identityIssue;return}
+ const session=(data.sessions||[]).find(s=>String(s.id)===id);
  if(!session||lifeosActivityGroupV278(session.name,session)!=='Distraction'||session.source==='development-starter'||session.source==='assumed-demo'||session.seedBatch){
   detail.result.message='This is not an eligible recorded distraction.';return;
  }
+ const validator=window.LifeOSPersistenceValidatorV70;
+ if(typeof validator?.same!=='function'||typeof validator?.compareRecords!=='function'||typeof validator?.verify!=='function'){detail.result.message='Recovery verification is unavailable. No classification was changed.';return}
+ try{todayRoutineBaseline(validator.same,validator.compareRecords,true,true)}catch(error){detail.result.message=String(error?.message||'Saved copies need recovery review. No classification was changed.');return}
  if(!trackingCommit(()=>{
-  const target=data.sessions.find(s=>s.id===id);
+  const target=data.sessions.find(s=>String(s.id)===id);
   target.activityType='distraction';target.distractionCategory=category;target.distractionTrigger=trigger;
- })){detail.result.message='Classification could not be saved. Preserve your recovery backup.';return}
- const checkpoint=window.LifeOSPersistenceValidatorV70?.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack);
- if(!checkpoint?.ok){detail.result.message='Saved classification could not be verified. Export a backup before refreshing.';return}
+ })){detail.result.message=window.lifeosTrackingCheckpointUnverified?'The save could not be verified. Saving is paused; export a recovery backup.':'Classification could not be saved. Preserve your recovery backup.';return}
+ let checkpoint;try{checkpoint=validator.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)}catch(_){}
+ if(!checkpoint?.ok){trackingCheckpointNeedsReview();detail.result.message='The save could not be verified. Saving is paused; export a recovery backup.';return}
  detail.result={ok:true,message:'Classification saved and verified locally. Cloud synchronization is not confirmed.'};
  try{render()}catch(_){}
  window.dispatchEvent(new Event('lifeos-v74-records-changed'));
