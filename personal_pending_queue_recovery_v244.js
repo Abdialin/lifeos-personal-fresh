@@ -12,7 +12,7 @@ const summaryRows=(local,remote)=>{
  const collections={};const otherDifferences=[];
  let localOnlyTotal=0,serverOnlyTotal=0,conflictTotal=0;
  for(const key of [...fields].sort()){
-  const a=key==='dailyReviewEventsV1'&&local[key]===undefined?[]:local[key],b=key==='dailyReviewEventsV1'&&remote[key]===undefined?[]:remote[key],label=key==='dailyReviewEventsV1'?'Day review history':key;
+  const a=['dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1'].includes(key)&&local[key]===undefined?[]:local[key],b=['dailyReviewEventsV1','routineTemplateEventsV1','routineChecklistEventsV1'].includes(key)&&remote[key]===undefined?[]:remote[key],label=key==='dailyReviewEventsV1'?'Day review history':key;
   if(Array.isArray(a)||Array.isArray(b)){
    if(!Array.isArray(a)||!Array.isArray(b)){otherDifferences.push(label+' has incompatible collection types');continue;}
    const scan=(rows,label)=>{

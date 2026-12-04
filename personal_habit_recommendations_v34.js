@@ -7,8 +7,10 @@ const ms=s=>new Date(s+'T12:00:00').getTime();
 const score=(x,y)=>y?Math.round(100*x/y):null;
 const w=()=>window.lifeosReadOnlyWorkspace?.()||{},habits=()=>window.lifeosSocialHabitBridge?.read()||{};
 const now=()=>new Date();
+const lifecycle=(def,day)=>{try{return window.LifeOSHabitLifecycleV1?.state?.(def,day)??(def?.habitPauseEventsV1===undefined?{ok:true,paused:false}:{ok:false})}catch(_){return {ok:false}}};
 function days(def,lookback=28){
  const today=new Date();today.setHours(12,0,0,0);
+ if(!lifecycle(def,local(today)).ok)return null;
  const created=String(def.startDate||local(def.createdAt||Date.now()));
  const every=Number(def.everyDays)||1,out=[];
  for(let ago=lookback;ago>=1;ago--){
@@ -16,12 +18,13 @@ function days(def,lookback=28){
   const key=local(date.getTime());
   if(key<created)continue;
   const delta=Math.round((ms(key)-ms(created))/86400000);
-  if(delta>=0&&delta%every===0)out.push(key);
+  if(delta>=0&&delta%every===0&&!lifecycle(def,key).paused)out.push(key);
  }
  return out;
 }
 function evaluate(def,checks,records){
  const scheduled=days(def,28),all=new Map(checks.filter(c=>c.habitId===def.id&&c.done).map(c=>[c.date,c]));
+ if(!scheduled)return {def,unavailable:true,due:0,done:0,rateRecent:null,completedRecent:0,recentDue:0,realLinked:0,suggestions:[{kind:'evidence',title:'Review pause history',text:'This habit’s pause history is unavailable or invalid. No recommendation is inferred.'}]};
  const startRecent=local(Date.now()-14*86400000);
  const older=scheduled.filter(d=>d<startRecent),recent=scheduled.filter(d=>d>=startRecent);
  const completed=arr=>arr.filter(x=>all.has(x)).length;
@@ -60,16 +63,17 @@ function render(){
  const wasOpen=root.querySelector('.lo34-drawer')?.open??false;
  const b=habits(),records=w(),defs=b.habitDefinitions||[],checks=b.habitChecks||[];
  const results=defs.map(d=>evaluate(d,checks,records));
+ const needsReview=results.some(r=>r.unavailable);
  const totalDue=results.reduce((x,r)=>x+r.due,0),totalDone=results.reduce((x,r)=>x+r.done,0);
  root.innerHTML='<details class="lo34-drawer" '+(wasOpen?'open':'')+'><summary>Evidence-based habit recommendations <span>· '+results.length+' habits</span></summary>'+
  '<p class="lo34-note">Suggestions use completed scheduled opportunities from the last 28 complete local days, comparing recent and earlier periods where enough evidence exists. They do not edit routines, increase goals or create calendar events.</p>'+
- '<div class="lo34-evidence-summary"><strong>'+totalDone+' / '+totalDue+'</strong><span>past scheduled opportunities completed across habits</span></div>'+
+ '<div class="lo34-evidence-summary"><strong>'+(needsReview?'Needs review':totalDone+' / '+totalDue)+'</strong><span>past scheduled opportunities completed across habits</span></div>'+
  (results.length?results.map(r=>{
-  const label=esc(r.def.title),status=r.due<6?'Limited evidence':r.rateRecent===null?'No recent opportunities':r.rateRecent+'% recently';
+  const current=lifecycle(r.def,local(Date.now())),label=esc(r.def.title),status=r.unavailable?'Needs review':r.due<6?'Limited evidence':r.rateRecent===null?'No recent opportunities':r.rateRecent+'% recently';
   return '<article class="lo34-habit"><div class="lo34-top"><strong>'+label+'</strong><span>'+status+'</span></div>'+
-   '<div class="lo34-stats"><span>Past 28 days: '+r.done+'/'+r.due+'</span><span>Recent: '+r.completedRecent+'/'+r.recentDue+'</span><span>Activity-backed checks: '+r.realLinked+'</span></div>'+
+   (r.unavailable?'':'<div class="lo34-stats"><span>Past 28 days: '+r.done+'/'+r.due+'</span><span>Recent: '+r.completedRecent+'/'+r.recentDue+'</span><span>Activity-backed checks: '+r.realLinked+'</span></div>')+
    r.suggestions.map(s=>'<div class="lo34-suggestion '+esc(s.kind)+'"><strong>'+esc(s.title)+'</strong><p>'+esc(s.text)+'</p></div>').join('')+
-   '<div class="lo35-actions"><button type="button" class="btn outline" data-lo34-review="'+esc(r.def.id)+'">Review habit →</button><button type="button" class="btn primary" data-lo35-plan="'+esc(r.def.id)+'">Propose time in Plan</button></div></article>'
+   '<div class="lo35-actions"><button type="button" class="btn outline" data-lo34-review="'+esc(r.def.id)+'">Review habit →</button><button type="button" class="btn primary" data-lo35-plan="'+esc(r.def.id)+'" '+(!current.ok||current.paused?'disabled title="Resume this habit before proposing time"':'')+'>Propose time in Plan</button></div></article>'
  }).join(''):'<p class="lo34-note">No habit definitions yet. Create one under My Life → Habits; recommendations will become more useful once you have enough recorded opportunities.</p>')+
  '<p class="lo34-note">Habit checks can be self-reported. Missing records are not proof of inactivity. These suggestions are descriptive and must be reviewed by you before taking action.</p></details>';
 }

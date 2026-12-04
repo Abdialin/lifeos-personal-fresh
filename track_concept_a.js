@@ -209,15 +209,22 @@ function renderTodayRoutinePreferences(){
 function resetTodayRoutineEditor(){
  routineEditing=null;$('caRoutineName').value='';$('caRoutineTime').value='';$('caRoutineMinutes').value='';$('caRoutineForm').querySelector('button[type="submit"]').textContent='Save weekly preference';$('caRoutineCancelEdit').hidden=true;routineDraftBaseline=todayRoutineDraft();
 }
+function beginTodayRoutineEdit(id,expected){
+ const matches=(todayRoutinePreferences()||[]).filter(row=>row&&row.id!=null&&String(row.id)===id);
+ if(matches.length!==1||typeof matches[0].id!=='string'||JSON.stringify(matches[0])!==expected){$('caRoutineStatus').textContent='This routine changed. Review the current preferences before editing.';renderTodayRoutinePreferences();return}
+ const row=matches[0];routineEditing={id,expected};$('caRoutineName').value=row.name;$('caRoutineWeekday').value=String(row.dayOfWeek);$('caRoutineTime').value=row.start;$('caRoutineMinutes').value=String(row.durationMinutes);
+ $('caRoutineForm').querySelector('button[type="submit"]').textContent='Save changes';$('caRoutineCancelEdit').hidden=false;$('caRoutineStatus').textContent='Editing '+row.name+'. Existing plans will not change.';routineDraftBaseline=todayRoutineDraft();$('caRoutineName').focus({preventScroll:true});$('caRoutineName').scrollIntoView({block:'nearest'});
+}
 function disableTodayRoutineActions(){dialogBody.querySelectorAll('[data-ca-routine-edit],[data-ca-routine-remove],[data-ca-routine-repair],[data-ca-routine-show]:not([data-ca-routine-backup]),#caRoutineForm button[type="submit"]').forEach(button=>button.disabled=true)}
 function renderTodayRoutineSuggestions(){
  const list=$('caRoutineSuggestions');if(!list)return;
  try{if(!window.lifeosTodayRenderRoutineSuggestions?.(Number(list.dataset.caRoutineAt),list))list.textContent='Routine suggestions are unavailable. Existing plans were not changed.'}
  catch(_){list.textContent='Routine suggestions are unavailable. Existing plans were not changed.'}
 }
-window.lifeosTrackOpenTodayRoutines=function(at){
+window.lifeosTrackOpenTodayRoutines=function(at,selection){
  if(!dialog||document.body.dataset.lifeosView!=='dashboard')return false;
  requestTodayTransition(()=>{
+  if(selection&&document.body.dataset.lifeosView!=='dashboard')return;
   const supplied=new Date(Number(at)),date=Number.isFinite(supplied.getTime())?supplied:new Date(),weekday=date.getDay(),days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],available=!!todayRoutinePreferences();
   const body='<p class="ca-editor-footnote ca-move-note">A weekly preference does not create a commitment or record tracked time. Existing plans stay unchanged. Past ideal comparisons use current preferences.</p>'
    +'<h3 class="ca-detail-heading">Weekly preferences</h3><p id="caRoutineIdentityStatus" class="ca-editor-footnote ca-move-note" role="status" tabindex="-1"></p><div id="caRoutinePreferences"></div>'
@@ -227,7 +234,8 @@ window.lifeosTrackOpenTodayRoutines=function(at){
    +'<button type="submit" class="ca-sheet-primary" '+(available?'':'disabled')+'>Save weekly preference</button><button type="button" class="ca-sheet-secondary" id="caRoutineCancelEdit" data-ca-routine-cancel hidden>Cancel edit</button><p id="caRoutineStatus" class="ca-editor-footnote ca-move-note" role="status"></p></form>'
    +'<h3 class="ca-detail-heading">Suggestions for '+htmlEscape(date.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</h3><p class="ca-routine-empty">Each occurrence requires your approval. No tracked time is added.</p><div id="caRoutineSuggestions" class="ca-routine-proposals" data-ca-routine-at="'+date.getTime()+'"></div>'
    +'<button type="button" class="ca-sheet-secondary" data-ca-routine-tools>More planning tools</button>';
-  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';routineShowAll=false;renderTodayRoutinePreferences();renderTodayRoutineSuggestions();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
+  openDialog('Manage routines','Create weekly preferences and review individual occurrences.',body);dialog.dataset.caContext='details';routineShowAll=!!selection;renderTodayRoutinePreferences();renderTodayRoutineSuggestions();routineDraftBaseline=todayRoutineDraft();syncTodayModalNavigation();
+  if(selection){const rows=todayRoutinePreferences(),matches=Array.isArray(rows)&&typeof selection.id==='string'?rows.filter(row=>row&&String(row.id)===selection.id):[],row=matches.length===1?matches[0]:null,button=[...dialogBody.querySelectorAll('[data-ca-routine-edit]')].find(item=>item.dataset.caRoutineEdit===selection.id);if(!row||typeof selection.expected!=='string'||JSON.stringify(row)!==selection.expected||!button||button.disabled){$('caRoutineStatus').textContent='This preference changed or needs review. No records were changed.';return}beginTodayRoutineEdit(selection.id,selection.expected)}
  });return true;
 };
 function syncGapTime(input){
@@ -2160,12 +2168,7 @@ async function handleDialogClick(event){
  const routineEdit=event.target.closest('[data-ca-routine-edit]');
  if(routineEdit){
   if(routineEdit.disabled)return;const id=routineEdit.dataset.caRoutineEdit,expected=routineEdit.dataset.caRoutineRevision;
-  requestTodayTransition(()=>{
-   const matches=(todayRoutinePreferences()||[]).filter(row=>row&&row.id!=null&&String(row.id)===id);
-   if(matches.length!==1||typeof matches[0].id!=='string'||JSON.stringify(matches[0])!==expected){$('caRoutineStatus').textContent='This routine changed. Review the current preferences before editing.';renderTodayRoutinePreferences();return}
-   const row=matches[0];routineEditing={id,expected};$('caRoutineName').value=row.name;$('caRoutineWeekday').value=String(row.dayOfWeek);$('caRoutineTime').value=row.start;$('caRoutineMinutes').value=String(row.durationMinutes);
-   $('caRoutineForm').querySelector('button[type="submit"]').textContent='Save changes';$('caRoutineCancelEdit').hidden=false;$('caRoutineStatus').textContent='Editing '+row.name+'. Existing plans will not change.';routineDraftBaseline=todayRoutineDraft();$('caRoutineName').focus({preventScroll:true});$('caRoutineName').scrollIntoView({block:'nearest'});
-  });return;
+  requestTodayTransition(()=>beginTodayRoutineEdit(id,expected));return;
  }
  const routineRemove=event.target.closest('[data-ca-routine-remove]');
  if(routineRemove){

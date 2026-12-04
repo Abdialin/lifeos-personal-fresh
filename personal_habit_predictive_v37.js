@@ -9,6 +9,7 @@ const fmt=t=>new Date(t).toLocaleString(undefined,{weekday:'short',month:'short'
 const mins=t=>Math.round(t/60000);
 const read=()=>window.lifeosReadOnlyWorkspace?.()||{};
 const habits=()=>window.lifeosSocialHabitBridge?.read()||{};
+const lifecycle=(def,day)=>{try{return window.LifeOSHabitLifecycleV1?.state?.(def,day)??(def?.habitPauseEventsV1===undefined?{ok:true,paused:false}:{ok:false})}catch(_){return {ok:false}}};
 let currentHabit='',range=7,initialized=false,expanded=false;
 function sessionMinutes(s){
  if(!Array.isArray(s?.segments))return null;
@@ -44,11 +45,12 @@ function timeRecommendation(def,workspace,now=Date.now()){
 }
 function dueDates(def,startDate,countDays){
  const created=def.startDate||dateKey(new Date(def.createdAt||Date.now())),every=Number(def.everyDays)||1;
+ if(!lifecycle(def,dateKey(new Date(startDate))).ok)return [];
  const out=[];
  for(let i=0;i<countDays;i++){
   const day=new Date(startDate);day.setHours(12,0,0,0);day.setDate(day.getDate()+i);
   const date=dateKey(day),delta=Math.round((dayMs(date)-dayMs(created))/86400000);
-  if(delta>=0&&delta%every===0)out.push(day);
+  if(delta>=0&&delta%every===0&&!lifecycle(def,date).paused)out.push(day);
  }
  return out;
 }
@@ -130,7 +132,7 @@ function render(){
  (x.nearby.length?' · '+x.nearby.length+' plan(s) within 15 minutes':'')+
  '</small><small>'+esc(x.patternSource)+' · '+esc(x.durationSource)+' · External commitments and recovery not verified</small></div>'+
  '<button type="button" class="btn '+(x.conflict.length?'outline':'primary')+'" data-lo37-index="'+i+'" '+(x.conflict.length?'disabled':'')+'>Review proposal</button></article>'
- ).join('')+'</div>':'<p class="lo37-note">No scheduled opportunities in this horizon. Change the date range or habit.</p>')+
+ ).join('')+'</div>':'<p class="lo37-note">'+(!lifecycle(def,dateKey(new Date())).ok?'Habit pause history needs review.':lifecycle(def,dateKey(new Date())).paused?'This habit is paused. Resume it before proposing new times.':'No scheduled opportunities in this horizon. Change the date range or habit.')+'</p>')+
  '<p class="lo37-note">Only approved proposals become LifeOS plans. Conflict checks do not cover Google Calendar or unlogged activities. You can edit the proposed time in the approval form.</p>':
  '<p class="lo37-note">Create a habit under My Life → Habits before using predictive scheduling.</p>')+'</details>';
 }
