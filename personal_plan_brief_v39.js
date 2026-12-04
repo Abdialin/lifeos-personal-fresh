@@ -73,17 +73,30 @@ function review(){
  if(typeof approval?.show!=='function')return alert('Approval interface is unavailable. Nothing was saved.');
  // V35 approval form is in Insights; navigate first so the form is visible.
  document.querySelector('#lifeosNavigation button[data-view="analytics"]')?.click();
- setTimeout(()=>{
-  // The current Insights shell initially hides its retained reports. Open the
-  // existing reports route and its parent details before showing the review.
-  // This only reveals the proposal; saving still requires the existing consent.
-  const reports=el('ilv1-app')?.querySelector('[data-ilv-reports]');if(reports)reports.click();
-  const other=el('lo257-other-reports');if(other?.tagName==='DETAILS')other.open=true;
+ let attempts=0,interrupted=false;
+ const onInput=event=>{if(event.isTrusted)interrupted=true};
+ document.addEventListener('pointerdown',onInput,true);document.addEventListener('keydown',onInput,true);
+ const cleanup=()=>{document.removeEventListener('pointerdown',onInput,true);document.removeEventListener('keydown',onInput,true)};
+ const openReview=()=>{
+  // Navigation may mount Insights reports after the initial view renders.
+  // Stop if the user interacts elsewhere while the handoff is pending.
+  if(interrupted||document.body.dataset.lifeosView!=='analytics'||!['live',undefined].includes(document.body.dataset.ilv1Pane)){cleanup();return}
+  const reports=el('ilv1-app')?.querySelector('[data-ilv-reports]'),toggle=el('lo184-detail-toggle'),other=el('lo257-other-reports');
+  if(!reports||!toggle||!other){
+   if(++attempts<60)return void setTimeout(openReview,100);
+   cleanup();const status=el('ilv1-app')?.querySelector('.ilv-status');if(status){status.hidden=false;status.textContent='The approval screen is unavailable. No plan was added.'}
+   return;
+  }
+  cleanup();
+  // Reveal existing reports and their parent details; the existing explicit
+  // confirmation remains required before any plan is saved.
+  reports.click();if(other.tagName==='DETAILS')other.open=true;
+  const habits=el('lo44InsightsCompact');if(habits?.tagName==='DETAILS')habits.open=true;
   approval.show(def.id,{name:def.title,startAt:p.startAt,duration:p.duration});
-  const form=el('lo35PlanReview'),heading=form?.querySelector('h3');
-  form?.scrollIntoView({behavior:'smooth',block:'start'});
-  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
- },100);
+  const form=el('lo35PlanReview'),heading=form?.querySelector('h3'),active=document.activeElement;
+  if(!active||active===document.body||!active.isConnected||!active.getClientRects().length){form?.scrollIntoView({behavior:'smooth',block:'start'});if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}}
+ };
+ setTimeout(openReview,100);
 }
 function init(){
  const parent=el('scheduleEditorPanel');if(!parent||initialized)return;initialized=true;
