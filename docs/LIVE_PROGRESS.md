@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 02:30 UTC.
+- **Updated:** 2026-12-04 02:38 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`b27fe74`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b27fe748b834100cd72310d120f1e7ca0cfae253). Documentation-only commits can follow it.
 - **Current subsection:** My Life Nutrition, water and meals, in its separate WIP.
@@ -33,6 +33,8 @@
 
 - Nutrition WIP [`550e3fe`](https://github.com/Abdialin/lifeos-personal-fresh/commit/550e3fe) includes the reminder fix: a test first reproduced a sample water entry incorrectly suppressing a reminder, and the corrected reminder passed both themes including partial / duplicate evidence and unsupported settings. The earlier Nutrition / Insights daily, draft, target and water tests also passed. An attempted full integration checkout ran out of workspace space and was automatically removed; both pushed branches remained intact. A separate sparse checkout at `/dev/shm/lifeos-nutrition-integration-wip-20261204`, branch `codex/nutrition-integration-wip-20261204`, now has a conflict-free merge of verification `152c723` and Nutrition `550e3fe`, preserved on the separate WIP branch at [`9a02aed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9a02aed), plus a CI job for the new regressions. Static assets, 18 model tests and all three consolidated browser groups passed. A high-volume test reproduced a 70-row water history; compact expansion, both-theme / reduced-height tests and reference captures were preserved in [`c69ff6b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c69ff6b) and fast-forwarded into the integration WIP. Fitness and six-section follow-up checks are running. The original test copy is preserved at `/dev/shm/lifeos-water-volume-test-original-20261204.cjs`. No new gate, CI pass or deployment is claimed.
 
+- Final Fitness and six-section follow-up checks passed on the combined local tree. Acceptance review found that a reusable meal template could only be created by logging a meal first. An independent template editor with optional food items and no inferred totals is now preserved in integration WIP [`e40bacb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/e40bacb); its first both-theme draft / safety test passed before a compact two-column refinement. The final template, library, draft and item regressions are running. Nutrition gates remain Partial until this gap and integrated CI / hosted checks are assessed.
+
 
 ## Task checklist and next action
 
@@ -48,9 +50,10 @@
 - [x] Preserve the library / linked-photo batch and its both-theme visual comparisons; the related meal-entry, item and Overview checks passed.
 - [x] Collect the daily / Insights regressions and preserve the tested water-reminder fix.
 - [x] Collect the three consolidated browser groups and correct / verify high-volume water history in WIP `c69ff6b`.
-- [ ] Collect Fitness and six-section follow-up checks, merge the latest reporting checkpoint, run CI and verify the isolated synthetic deployment before claiming any Nutrition gate.
+- [x] Collect final Fitness and six-section follow-up checks.
+- [ ] Finish the independent template-creation checks and visual comparison, merge the latest reporting checkpoint, run CI and verify the isolated synthetic deployment before claiming Nutrition gates.
 - [ ] Continue subsection by subsection using the accepted reference standard and reuse valid evidence. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this turn's foreground activity began approximately 23:41 UTC and an end-to-end completion estimate is not yet reliably measurable.
 
-**Exact next action:** collect the Fitness and six-section follow-up tests for integration WIP `c69ff6b` in `/dev/shm/lifeos-nutrition-integration-wip-20261204`. Merge the latest reporting checkpoint before publishing the verified integration to the isolated verification branch, running all relevant CI and the authorized synthetic deployment checks. Nutrition WIP `550e3fe` and the verification branch are already pushed. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
+**Exact next action:** collect the template-creation / library / item regressions for integration WIP `e40bacb` in `/dev/shm/lifeos-nutrition-integration-wip-20261204`; correct failures and preserve both-theme visual evidence. Then merge the latest reporting checkpoint, publish the verified integration to the isolated verification branch, run CI and verify the authorized synthetic deployment. Native Android and user acceptance remain separate. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
