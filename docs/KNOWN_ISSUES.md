@@ -1,5 +1,11 @@
 # Known issues and evidence gaps
 
+## Synthetic hosted body-test timeout — harness weakness found, exact cause unproven
+
+On synthetic `5152e89`, the first programmatic body-value test timed out on a second edit. An instrumented rerun passed and showed that the old harness clicked the editor while hidden in both themes. A [stronger visible-control test](https://github.com/Abdialin/lifeos-personal-fresh/commit/45fc00aa7835db7283bb0968bc2bd9f36044ea72) passed twice in both themes using actual browser clicks, with original precision retained and synthetic server state unchanged. No app defect was reproduced, but the timeout’s exact cause is not proven; preserve the original result and carry the stronger test into the next synthetic source port. This does not establish native Android behavior or personal-data safety.
+
+**4 December, 00:55 UTC update:** The body unsupported-value correction and workout recovery safeguards passed all five `b27fe74` workflows and the relevant hosted checks on disposable synthetic `5152e89`. Older notes below remain as historical evidence.
+
 ## Body measurement edit could erase unsupported values — fixed locally, CI / hosting pending
 
 On the current verification application, a synthetic measurement with an unsupported legacy weight was edited only for waist; the saved record replaced the unseen weight with `null`. [Failing WIP test](https://github.com/Abdialin/lifeos-personal-fresh/commit/82638b1). Application `c0e17ff` preserves unchanged values and refuses divergent or ambiguous body records during reviewed recovery; local and authenticated loopback tests passed. Fresh CI and synthetic-hosted verification are pending. Recovery conflicts require manual review. Preserve existing personal device data and backups; no personal records were accessed.

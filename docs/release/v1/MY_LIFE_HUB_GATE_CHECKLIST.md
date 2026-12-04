@@ -1,6 +1,8 @@
 # My Life hub and overview — acceptance checklist
 
-**Current safety assessment, 3 December 22:31 UTC:** `bb92754` refuses ambiguous / duplicate workout identifiers and differing historical backup fields; numeric / missing / mixed-ID, divergent-record, safe restore and Hub tests passed locally using synthetic data. Visual and Functional pass locally, Browser remains Partial pending this commit's CI and hosted verification. Device and user acceptance remain open. [Live checkpoint](../../LIVE_PROGRESS.md).
+**4 December, 00:55 UTC:** Visual, Functional and Browser development gates pass on `b27fe74` / synthetic `5152e89`. All five workflows and hosted Fitness, Hub, health and repeated visible-control body checks passed. An earlier programmatic body-test timeout and its unproven exact cause remain [documented](../../KNOWN_ISSUES.md). [Hosted screenshots](../../design/my-life/current/v1-hub-hosted-5152e89-20261204/README.md). Native Android and user acceptance remain pending.
+
+**Historical safety assessment, 3 December 22:31 UTC:** `bb92754` refuses ambiguous / duplicate workout identifiers and differing historical backup fields; numeric / missing / mixed-ID, divergent-record, safe restore and Hub tests passed locally using synthetic data. Visual and Functional pass locally, Browser remains Partial pending this commit's CI and hosted verification. Device and user acceptance remain open. [Live checkpoint](../../LIVE_PROGRESS.md).
 
 The first section below records historical discovery; the local Visual and Functional assessments at the end supersede its original gate statuses. The [supplied release hub board](../../design/release-v1/06_My_Life/Release_hub_board.png) and [Overview / Routines / Life Areas board](../../design/release-v1/06_My_Life/Overview_routines_life_areas.png) are the visual targets; the accompanying specification describes My Life's layout as proposed rather than an original historical screen. Example scores and values are illustrative and must not be treated as user data.
 
@@ -22,7 +24,7 @@ The populated fixture contained **one unmarked record and one `source: developme
 | --- | --- | --- |
 | Visual implementation | Passed locally | [Direct comparison](../../design/my-life/current/v1-overview-routine-20261203/overview-comparison.png) and [both-theme captures](../../design/my-life/current/v1-overview-routine-20261203/README.md) preserve the illustrative hierarchy, hub, period controls, factual chart and quick actions. Unsupported wellbeing scores are not invented. |
 | Functional completeness | Passed locally | `c0e17ff` preserves unsupported / precise values and refuses unsafe body recovery copies; local and authenticated loopback tests passed. |
-| Integration and browser verification | Partial | `31273ed` / `cdd3dec` passed earlier checks, but the newly reproduced body-value defect invalidates the gate until the correction passes CI and hosted verification. |
+| Integration and browser verification | Passed | `b27fe74` passed all five workflows; synthetic `5152e89` passed hosted Hub, Fitness, health and repeated visible-control body checks. The earlier test timeout remains documented. |
 | Native Android | Not started | Actual safe areas, keyboard, gestures and notification behavior require a device. |
 | User acceptance | Not started | Focused review follows safe deployment. |
 
@@ -42,7 +44,7 @@ Integrated application `21c2d2f` matches WIP application `b67b2f7` / screenshot 
 
 `my-life-overview-model.cjs`, `my-life-overview-connected.cjs`, `my-life-overview-browser.cjs`, `my-life-hub-example-evidence.cjs`, `my-life-overview-habit-identity.cjs`, `my-life-start-routine.cjs`, `my-life-hub-navigation.cjs`, `my-life-subsections.cjs`, `my-life-navigation-race.cjs`, `six-section-responsive.cjs`, Today planned-start / link safety, Track timer and `authenticated-isolated-v1.cjs` passed in the local WIP / integration checks where relevant; 244 linked assets were served. A 768 px desktop navigation scroll defect and a sticky-tab menu obstruction were reproduced and corrected before the final checks. The 393 × 780 geometry test also verifies all four primary quick actions above the navigation; shorter viewports scroll. A recovery-blocked fixture withholds provisional-empty summaries and keeps the existing export warning visible. No Android or user acceptance follows from these browser results.
 
-Browser remains Partial until the current integration commit's required GitHub workflows and an authenticated isolated synthetic deployment pass. Fitness, Nutrition, Habits / Routines, and custom Life Areas / Friends / Settings retain separate incomplete acceptance rows; this hub pass does not certify them.
+At this 16:05 checkpoint Browser remained Partial until the integration commit's GitHub workflows and an authenticated isolated synthetic deployment passed; see the 00:55 update above. Fitness, Nutrition, Habits / Routines, and custom Life Areas / Friends / Settings retain separate incomplete acceptance rows; this hub pass does not certify them.
 
 ## Safety correction required — 3 December, 16:17 UTC
 

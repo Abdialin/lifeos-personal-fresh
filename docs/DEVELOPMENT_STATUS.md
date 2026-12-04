@@ -1,5 +1,7 @@
 # Development status
 
+At 00:55 UTC on 4 December, My Life Hub / Overview and Fitness / body pass all three development gates on application `b27fe74` and disposable synthetic `5152e89`: **66/75 gates** pass on assessed revisions. All five CI workflows and hosted Fitness, Hub, health and repeated real-click body checks passed. The earlier programmatic body-test timeout and its unproven cause remain [documented](KNOWN_ISSUES.md). Native / user acceptance remain open; Nutrition WIP is not integrated. [Live checkpoint](LIVE_PROGRESS.md).
+
 At 00:52 UTC on 4 December, synthetic `5152e89` passed hosted Fitness, Hub and health checks in both themes. A stronger visible-control body check passed once and is being repeated after an earlier intermittent timeout; its exact cause is not proven. Browser gates remain Partial pending the repeat and assessment. [Live checkpoint](LIVE_PROGRESS.md).
 
 At 00:47 UTC on 4 December, an instrumented body-value rerun passed but showed the old hosted harness clicked a hidden editor in both themes. A stronger real-click test and independent Hub / health checks are running; the original timeout remains unresolved until supported by the new evidence. [Live checkpoint](LIVE_PROGRESS.md).
