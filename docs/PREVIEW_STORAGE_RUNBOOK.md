@@ -33,6 +33,10 @@ Render's [free-resource documentation](https://render.com/docs/free) says an exp
 
 A read-only review of the [Render CLI `psql` implementation at `02c8745`](https://github.com/render-oss/cli/blob/02c8745951e975b14d067cadb2f97f01bc78982b/pkg/tui/views/psql.go) found that its interactive and non-interactive paths use the external connection string and check the IP allowlist. Therefore the CLI is not an established workaround for this instance's empty allowlist. It was not installed, authenticated or run against the database. Authorized private access or a separately approved narrowly scoped network procedure remains necessary to inspect its contents. No database or service configuration was changed.
 
+## Read-only staging connection metrics, 2026-12-04 21:40 UTC
+
+Render's one-hour-resolution `active_connections` metric for `lifeos-personal-staging-disposable` reported value 1 at 08:00, 09:00 and 21:00 UTC on 4 December, and 0 at the other returned hourly points in the requested 3 December 21:00–4 December 21:00 UTC window. These aggregated samples do not identify a client, prove application usage or establish whether any records exist. Do not treat the database as unused, empty or safe to remove. No database connection or query was made by this metrics request; no network settings or data were changed. The 8 December 06:15:44 UTC expiry and access limitation above remain.
+
 ## Proposed dedicated storage
 
 [`infra/preview-postgres.proposal.yaml`](../infra/preview-postgres.proposal.yaml) describes only a new Frankfurt PostgreSQL 17 database and a new isolated project environment. It does not adopt, connect or change any existing service. It disables public database access and storage autoscaling. Review Render's actual plan, workspace capabilities and current prices before approval or provisioning.
