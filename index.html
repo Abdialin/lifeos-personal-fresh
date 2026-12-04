@@ -5991,6 +5991,8 @@ body[data-lifeos-view="life"] #lo197-challenges{color:#e7f8f2;font-family:system
 #lo32FriendHub>.lo197-legacy{margin-top:15px}
 #lo32FriendHub>.lo197-legacy>summary{min-height:36px}
 #lo197-challenges button:focus-visible,#lo197-challenges input:focus-visible{outline:2px solid #86e6c7;outline-offset:2px}
+#lo197-challenges [data-lo197-recovery-file]{display:block;max-width:100%;margin:8px 0;color:inherit}
+#lo197-challenges [data-lo197-recovery-restore]:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:470px){#lo197-challenges form{grid-template-columns:1fr}#lo197-challenges form label{grid-column:1/-1}#lo197-challenges .lo197-head{flex-wrap:wrap}}
 </style><script id="lo197-script">
 (function(win){'use strict';
@@ -6006,9 +6008,9 @@ function valid(raw){
  if(!title||!match||!Number.isFinite(target)||target<=0||target>10000||raw.metric==='quantity'&&!unit)return null;
  return {id:typeof raw.id==='string'&&raw.id.length<110?raw.id:id(),title,match,period:raw.period,metric:raw.metric,target,unit:raw.metric==='quantity'?unit:'',joinedAt:Number.isFinite(raw.joinedAt)?raw.joinedAt:Date.now()};
 }
-function inspectState(){
+function inspectRaw(raw){
  try{
-  const raw=localStorage.getItem(KEY),rows=raw===null?[]:JSON.parse(raw);
+  const rows=raw===null?[]:JSON.parse(raw);
   if(!Array.isArray(rows)||rows.length>MAX)return {ok:false};
   const seen=new Set(),entries=[];
   for(const row of rows){
@@ -6018,6 +6020,7 @@ function inspectState(){
   return {ok:true,raw,rows,entries};
  }catch(_){return {ok:false}}
 }
+function inspectState(){try{return inspectRaw(localStorage.getItem(KEY))}catch(_){return {ok:false}}}
 function state(){const result=inspectState();return result.ok?result.entries:[]}
 function save(rows,expected){
  try{
@@ -6082,7 +6085,7 @@ function parseInvite(text){
 function mount(force=false){
  const host=$('lo32FriendHub');if(!host)return;
  let panel=$('lo197-challenges'),legacy=host.querySelector(':scope > .lo197-legacy');
- if(!force&&panel?.parentElement===host&&panel.dataset.lo197Dirty==='1')return;
+ if(!force&&panel?.parentElement===host&&(panel.dataset.lo197Dirty==='1'||panel.querySelector('details.lo197-editor[open]')))return;
  if(!panel){
   panel=document.createElement('section');panel.id='lo197-challenges';host.prepend(panel);
  }
@@ -6133,6 +6136,30 @@ function mount(force=false){
   links.append(invite,remove);card.append(links);panel.append(card);
  }
  const note=document.createElement('p');note.className='lo197-quiet';note.textContent='Progress uses completed tracked sessions or recorded quantities. Historical records before joining are excluded. Other people’s live progress, friend notifications and cross-device challenge sync require a separate secure account backend.';panel.append(note);
+ const recovery=document.createElement('details');recovery.className='lo197-editor';recovery.innerHTML='<summary>Restore local challenge history</summary><p class="lo197-quiet">Choose a LifeOS recovery bundle. Only challenge history will be read. Restoration is available only when this device has no saved challenge history.</p><label>Recovery bundle <input type="file" accept="application/json,.json" data-lo197-recovery-file></label><p data-lo197-recovery-status role="status"></p><button type="button" data-lo197-recovery-restore disabled>Restore reviewed challenge history</button>';panel.append(recovery);
+ const recoveryFile=recovery.querySelector('[data-lo197-recovery-file]'),recoveryStatus=recovery.querySelector('[data-lo197-recovery-status]'),restore=recovery.querySelector('[data-lo197-recovery-restore]');let recoveryChoice=null,recoveryVersion=0;
+ recoveryFile.addEventListener('change',async()=>{
+  const version=++recoveryVersion,file=recoveryFile.files?.[0];recoveryChoice=null;restore.disabled=true;recoveryStatus.textContent='';if(!file)return;
+  if(file.size>10*1024*1024){recoveryStatus.textContent='The recovery bundle is too large to review here.';return}
+  try{
+   const bundle=JSON.parse(await file.text());if(version!==recoveryVersion||!panel.isConnected)return;
+   const raw=bundle?.format==='lifeos-recovery-v1'?bundle?.localPreferencesRaw?.challengeHistory:null;
+   if(typeof raw!=='string'||raw.length>2*1024*1024){recoveryStatus.textContent='No supported challenge history was found in this recovery bundle.';return}
+   if(snapshot.raw!==null||localStorage.getItem(KEY)!==null){recoveryStatus.textContent='Challenge history already exists on this device. It will not be overwritten.';return}
+   const inspection=inspectRaw(raw);recoveryChoice={raw};restore.disabled=false;
+   recoveryStatus.textContent=inspection.ok?inspection.entries.length+' saved '+(inspection.entries.length===1?'challenge':'challenges')+' ready to restore. No activity records will be imported.':'The saved challenge bytes need review. They can be preserved exactly, but challenge editing will remain paused.';
+  }catch(_){if(version===recoveryVersion)recoveryStatus.textContent='The recovery bundle could not be read. No data was changed.'}
+ });
+ restore.addEventListener('click',()=>{
+  if(!recoveryChoice||restore.disabled)return;
+  if(!confirm('Restore the reviewed challenge history to this empty device? No activities or other backup data will be imported.'))return;
+  try{
+   if(localStorage.getItem(KEY)!==null){recoveryStatus.textContent='Challenge history changed. Existing data was not overwritten.';restore.disabled=true;return}
+   const raw=recoveryChoice.raw;localStorage.setItem(KEY,raw);
+   if(localStorage.getItem(KEY)!==raw)throw Error('readback mismatch');
+   recoveryChoice=null;restore.disabled=true;mount(true);const message=$('lo197-status');if(message)message.textContent=inspectRaw(raw).ok?'Challenge history restored. Other records were unchanged.':'Challenge history restored exactly and needs review. Other records were unchanged.';
+  }catch(_){recoveryChoice=null;restore.disabled=true;recoveryStatus.textContent='The restore could not be verified. Preserve the saved data and review it before retrying.'}
+ });
  panel.onsubmit=function submit(event){
   if(!event.target.matches('#lo197-form,#lo197-import'))return;
   event.preventDefault();
