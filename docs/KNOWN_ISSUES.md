@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Distraction classification needs changed-copy protection
+
+On 4 December, offline synthetic test `bde3f99` reproduced distraction classification overwriting a changed browser workspace mirror. Guard WIP `0e3b1bd` passed focused local safety tests; integration, CI and hosted verification remain open. No personal or hosted data was used. The live synthetic service and staged candidates remain affected. [Live checkpoint](LIVE_PROGRESS.md).
+
 ## Gap and manual past saves need changed-copy protection
 
 On 4 December, offline synthetic regression `e8492d1` reproduced a gap save overwriting a separately changed browser workspace mirror. Manual past activity uses the same save handler; its regression case was not reached because the gap assertion failed first. No hosted or personal data was used. The current service and staged synthetic candidate remain affected. Hold deployment while the shared entry path receives the existing recovery-copy preflight and failure handling, and verify normal / stale / uncertain saves. [Live checkpoint](LIVE_PROGRESS.md).
