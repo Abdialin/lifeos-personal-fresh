@@ -121,6 +121,10 @@ function planningComparison(ws,now){
 }
 function renderCalendar(ws,now){
  const target=$('v4Plan');if(!target)return;
+ // A read-only refresh rebuilds this historical panel. Retain focus only when
+ // it was already on a weekday, without moving focus from other controls.
+ const active=document.activeElement;
+ const focusedWeekday=target.contains(active)?active?.dataset?.v6PlanDay:null;
  const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,last=new Date(y,m+1,0).getDate(),total=Math.ceil((offset+last)/7)*7;
  const cells=[];
  for(let i=0;i<total;i++){const n=i-offset+1;if(n<1||n>last){cells.push('<span class="v4-blank"></span>');continue}
@@ -184,7 +188,10 @@ function renderCalendar(ws,now){
    }catch(e){visual.textContent='The weekly preview is unavailable. Existing tracking and plans are unchanged.'}
   }
  }
-
+ if(focusedWeekday){
+  const restored=[...target.querySelectorAll('[data-v6-plan-day]')].find(button=>button.dataset.v6PlanDay===focusedWeekday);
+  restored?.focus({preventScroll:true});
+ }
 }
 function update(){if(!engine()||typeof window.lifeosReadOnlyWorkspace!=='function')return;try{const ws=workspace(),now=Date.now(),view=document.body.dataset.lifeosView;if(view==='dashboard')renderToday(ws,now);if(view==='analytics')renderInsights(ws,now);if(view==='schedule')renderCalendar(ws,now)}catch(err){for(const id of ['v4Today','v4Insights','v4Plan']){const el=$(id);if(el&&document.body.dataset.lifeosView===el.dataset.v4View)el.textContent='Visual summary unavailable. Existing tracking and planning remain accessible.'}console.warn('LifeOS V4 visual read-only error',err)}}
 function init(){const today=$('todayOverview'),nav=$('lifeosNavigation');if(!today||!nav)return;
@@ -227,8 +234,10 @@ function init(){const today=$('todayOverview'),nav=$('lifeosNavigation');if(!tod
   const field=$('scheduleDay');
   if(field){field.value=picked;field.dispatchEvent(new Event('change',{bubbles:true}));}
   update();
-  const card=$('lifeosSelectedDaySummary')||$('v4Plan')?.querySelector('.v7-plan-selected-day');
-  if(card){card.tabIndex=-1;card.scrollIntoView({behavior:'smooth',block:'start'});card.focus({preventScroll:true});}
+  // The old summary is commonly hidden inside another Plan drawer. Keep the
+  // newly rendered weekday focused so its live comparison remains accessible.
+  const chosen=[...($('v4Plan')?.querySelectorAll('[data-v6-plan-day]')||[])].find(button=>button.dataset.v6PlanDay===picked);
+  chosen?.focus({preventScroll:true});
  }const insight=e.target.closest('[data-v4-insight-day]');if(insight){insightSelected=insight.dataset.v4InsightDay;update();$('v4Insights')?.querySelector('[data-v4-insight-day="'+insightSelected+'"]')?.focus();}const m=e.target.closest('[data-v4-month]');if(m){const step=Number(m.dataset.v4Month);if(step===1||step===-1){month.setDate(1);month.setMonth(month.getMonth()+step);selected=dateKey(new Date(month.getFullYear(),month.getMonth(),1));const picker=$('scheduleDay');if(picker){picker.value=selected;picker.dispatchEvent(new Event('change',{bubbles:true}));}update()}}const todayButton=e.target.closest('[data-v4-today]');if(todayButton){const d=new Date();month=new Date(d.getFullYear(),d.getMonth(),1);selected=dateKey(d);const dateField=$('scheduleDay');if(dateField){dateField.value=selected;dateField.dispatchEvent(new Event('change',{bubbles:true}));}update();$('v4Plan')?.querySelector('[data-v4-today]')?.focus();}const review=e.target.closest('[data-v4-review-ideal]');if(review){const input=$('scheduleDay'),button=$('idealReview');if(input&&button){const panel=button.closest('section.panel');if(panel?.classList.contains('lo-advanced-collapsed'))panel.querySelector('.lo-advanced-toggle')?.click();const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);input.value=dateKey(d);const details=button.closest('details');if(details)details.open=true;button.click();$('idealProposalList')?.scrollIntoView({behavior:'smooth',block:'start'});}else console.warn('Ideal review controls unavailable');}const d=e.target.closest('[data-v4-day]');if(d){
   selected=d.dataset.v4Day;planSelected=selected;
   const dateField=$('scheduleDay');

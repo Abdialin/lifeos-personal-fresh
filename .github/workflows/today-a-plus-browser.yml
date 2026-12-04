@@ -417,6 +417,7 @@ jobs:
       - run: node tests/plan-task-checkpoint.cjs
       - run: node tests/task-checkpoint-uncertain.cjs
       - run: PLAN_COMPARE_CAPTURE=1 node tests/plan-compare-chart.cjs
+      - run: node tests/plan-advanced-comparison-focus.cjs
       - run: node tests/plan-duration-evidence.cjs
       - run: PLAN_IMPROVE_CAPTURE=1 node tests/plan-improve-evidence.cjs
       - run: PLAN_SKIP_CAPTURE=1 node tests/plan-skip-consent.cjs
