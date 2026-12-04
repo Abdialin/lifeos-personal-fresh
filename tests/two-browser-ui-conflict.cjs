@@ -127,8 +127,37 @@ async function freePort() {
     const reloaded = await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));
     assert.deepEqual(reloaded.journal.map(item => item.id), before.journal.map(item => item.id));
     assert(reloaded.workspace.sessions.some(item => item.id === idB && item.status === 'finished'));
+
+    // On the stale device the real review UI may inspect both copies, but must
+    // refuse selective recovery while its unsent journal remains dirty.
+    await settings(b);
+    const recovery = b.locator('#recoveryTools');
+    if (!(await recovery.evaluate(node => node.open))) await recovery.locator('summary').first().click();
+    await b.locator('#compareServer').click();
+    await b.waitForFunction(() => document.querySelector('#conflictDetails')?.textContent.includes('DIFFERENCES DETECTED'));
+    await b.locator('#inspectRecords').click();
+    const serverOnly = b.locator('#recordReview input[data-kind="sessions"][data-record-id="' + idA + '"]');
+    assert.equal(await serverOnly.count(), 1, 'The remote-only synthetic activity is reviewable');
+    await serverOnly.check(); await b.locator('#adoptSelected').click();
+    assert.match(await b.locator('#conflictDetails').innerText(), /Pending changes or unsafe journal/);
+    const blocked = await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));
+    assert.deepEqual(blocked, reloaded, 'Blocked selective copy preserves the complete local checkpoint');
+    assert.deepEqual(await (await contexts[0].request.get(origin + '/api/state', { headers })).json(), remote,
+      'Review and refused copy do not alter the server');
+
+    // The explicit conflict export contains both synthetic versions, without
+    // the private token; it does not imply that the two copies were merged.
+    const pendingDownload = b.waitForEvent('download');
+    await b.locator('#exportConflict').click();
+    const download = await pendingDownload;
+    const exported = JSON.parse(await fs.promises.readFile(await download.path(), 'utf8'));
+    assert(exported.local.sessions.some(item => item.id === idB));
+    assert(exported.server.sessions.some(item => item.id === idA));
+    assert(!JSON.stringify(exported).includes(token), 'Conflict export excludes the synthetic token');
+    assert.deepEqual(await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))), reloaded);
+    assert.deepEqual(await (await contexts[0].request.get(origin + '/api/state', { headers })).json(), remote);
     assert.deepEqual(errors, []);
-    console.log('PASS: two current browser UIs reject a stale sync and preserve both synthetic device records');
+    console.log('PASS: stale sync and blocked selective recovery preserve both synthetic records; conflict export excludes the token');
   } finally {
     for (const context of contexts) await context.close();
     if (browser) await browser.close();

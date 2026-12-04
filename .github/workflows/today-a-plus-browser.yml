@@ -244,6 +244,7 @@ jobs:
       - run: node tests/track-live-control-safety.cjs
       - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
       - run: node tests/track-background-clock.cjs
+      - run: node tests/track-forgotten-correction.cjs
       - run: node tests/recovery-reviewed-merge.cjs
       - run: node tests/sync-uncertain-ack.cjs
       - run: node tests/sync-tab-token-safety.cjs
@@ -262,6 +263,7 @@ jobs:
       - run: node tests/track-focus-alarm.cjs
       - run: TRACK_FOCUS_RESPONSIVE_CAPTURE=1 node tests/track-focus-responsive.cjs
       - run: TRACK_DETAIL_CAPTURE=1 node tests/track-record-details.cjs
+      - run: node tests/activity-edit-clock-change.cjs
       - run: TRACK_TIMER_CAPTURE=1 node tests/track-timer-settings.cjs
       - run: TRACK_DISTRACTION_CAPTURE=1 node tests/track-distraction-review.cjs
       - run: node test_stage74_accountability.cjs
