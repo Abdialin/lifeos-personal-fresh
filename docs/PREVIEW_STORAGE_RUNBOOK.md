@@ -27,6 +27,12 @@ A filtered eight-day startup-log query for the other existing service returned a
 
 An attempted read-only query for table names on `lifeos-personal-staging-disposable` was refused before execution: Render reported an empty external IP allowlist, and its hosted MCP service has no allowlistable IPs. No connection or SQL query was executed and no settings changed. The database still expires **8 December 2026 at 06:15:44 UTC**. Its contents remain unknown; checking them would require an authorized private connection or a separately approved, narrowly scoped network-access procedure. Do not open the database publicly, create resources in the existing workspace, or migrate records as a workaround.
 
+## Staging expiry and CLI access check, 2026-12-04 20:17 UTC
+
+Render's [free-resource documentation](https://render.com/docs/free) says an expired free PostgreSQL instance becomes inaccessible unless upgraded and is deleted after a 14-day grace period. This is a provider policy, not confirmation of the staging instance's contents or actual deletion time. Preserve possible recovery sources and do not change plans or network access without approval.
+
+A read-only review of the [Render CLI `psql` implementation at `02c8745`](https://github.com/render-oss/cli/blob/02c8745951e975b14d067cadb2f97f01bc78982b/pkg/tui/views/psql.go) found that its interactive and non-interactive paths use the external connection string and check the IP allowlist. Therefore the CLI is not an established workaround for this instance's empty allowlist. It was not installed, authenticated or run against the database. Authorized private access or a separately approved narrowly scoped network procedure remains necessary to inspect its contents. No database or service configuration was changed.
+
 ## Proposed dedicated storage
 
 [`infra/preview-postgres.proposal.yaml`](../infra/preview-postgres.proposal.yaml) describes only a new Frankfurt PostgreSQL 17 database and a new isolated project environment. It does not adopt, connect or change any existing service. It disables public database access and storage autoscaling. Review Render's actual plan, workspace capabilities and current prices before approval or provisioning.
