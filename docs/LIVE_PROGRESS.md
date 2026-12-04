@@ -1,13 +1,15 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 09:40 UTC.
+- **Updated:** 2026-12-04 09:55 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; integrated candidate [`87718f6`](https://github.com/Abdialin/lifeos-personal-fresh/commit/87718f6b4d91067fbe4a9c469f4eee74b09516ac). All five exact-commit workflows pass. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
-- **Current subsection:** My Life Life Areas, Friends and Settings, in separate WIP `c2ddb1a`; Habits / Routines has completed its three development gates.
+- **Current subsection:** My Life Life Areas, Friends and Settings, in separate WIP `8503f29`; Habits / Routines has completed its three development gates.
 - **Phase:** Habits / Routines Visual, Functional and Integration / Browser gates pass on application `87718f6` / synthetic `1c95da8`. **72/75 development gates** pass on their assessed revisions. Life Areas, Friends and Settings remain Partial; native Android and user acceptance remain separate.
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **09:55 UTC Friends safety and sharing:** separate WIP [`8503f29`](https://github.com/Abdialin/lifeos-personal-fresh/commit/8503f29355838ea8675f1d4d3ed35936b8515888) includes the malformed activity-evidence safeguards from `4ceee66` and a selectable in-page invitation fallback when the clipboard is unavailable. A synthetic two-card test initially exposed incorrect focus return; the correction passed. Both-theme challenge sharing / drafts / Friends / My Life / Workout / navigation checks and 254 static assets passed locally. A mistaken `pytest` invocation could not run because pytest is not installed; the actual standalone asset script passed. [Synthetic captures and limitations](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-areas-wip-20261204/docs/design/my-life/current/v1-friends-tabs-wip-20261204/README.md). The WIP is not integrated, CI-verified or deployed; no additional gate is claimed.
 
 - **09:40 UTC Friends batch:** separate WIP [`c2ddb1a`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c2ddb1a) adds the reference-shaped Overview / Challenges / Friends tabs, local challenge evidence and readable light / dark presentation without fabricated social data. Focused synthetic tests passed actual evidence updates, unavailable / recovery-blocked evidence, invitation-code privacy, create / join / leave / reload, draft and recovery safety. My Life, Settings, Workout, Friends, six-section and static-asset regressions passed. [Both-theme comparisons](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/mylife-areas-wip-20261204/docs/design/my-life/current/v1-friends-tabs-wip-20261204/README.md). Individual malformed activity evidence remains under review. The WIP is not integrated, exact-commit CI-verified or deployed; no additional gate is claimed.
 
@@ -155,8 +157,10 @@ The following entries are historical snapshots; their earlier in-progress statem
 - [x] Add the factual 30-day habit history and correct the expanded-title visual defect in WIP `90068e4`.
 - [x] Expose read-only template revision history and verify high-volume lists in WIP `0c0e84d`.
 - [x] Assess Habits / Routines Visual and Functional locally and pass consolidated synthetic tests.
-- [ ] Complete the integration merge, run exact-commit CI and hosted synthetic verification; native Android and user acceptance remain separate.
+- [x] Integrate Habits / Routines, pass exact-commit CI and hosted synthetic verification.
+- [x] Preserve and locally test the Life Areas / Friends / Settings WIP through `8503f29`.
+- [ ] Assess the grouped remaining acceptance criteria, integrate and run exact-commit CI and hosted synthetic verification; native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** in `/dev/shm/lifeos-mylife-areas-wip-20261204`, reproduce and correct any false challenge progress caused by malformed individual activity intervals, preserving raw records and unknown states. Then assess the grouped Life Areas / Friends / Settings acceptance criteria, run consolidated checks and integrate only when warranted. Keep all three grouped gates Partial until verified. Keep the original Preview and all personal records untouched. If interrupted, preserve the WIP and mark this checkpoint paused.
+**Exact next action:** assess the grouped Life Areas / Friends / Settings visual and functional requirements against the supplied references and current synthetic evidence in `/dev/shm/lifeos-mylife-areas-wip-20261204`. Correct material gaps, run consolidated tests and integrate only when warranted. Keep the original Preview and personal records untouched. If interrupted, preserve the WIP and mark this checkpoint paused.
