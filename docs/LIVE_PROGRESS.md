@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 14:47 UTC.
+- **Updated:** 2026-12-04 14:55 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; test integration [`96cf500`](https://github.com/Abdialin/lifeos-personal-fresh/commit/96cf500cda7ee9a38debf0e0a5361ea65538ecf5) retains application assets identical to [`d292495`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d292495c0978f10101641c6c0b827f2c4c6e8ee5). Four `d292495` workflows pass and its full browser suite runs; fresh integration CI also runs. Synthetic `69343fb` is live and its hosted recovery, reviewed-day and clock-edit rechecks passed. The matching preload port [`7eb5e7b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7eb5e7bdd26d7e4878d36f838857f16784b07a55) is committed on `codex/wip-synthetic-preload-20261204`, not deployed.
 - **Current work:** Finish the synthetic preload candidate and exact-commit regression checks; while CI runs, a separate data-safety regression verifies one reviewed two-browser activity reconciliation path. Track reviewed timer recovery and the reversible Today reviewed-day marker are hosted and verified in synthetic browser tests.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 14:55 UTC integration and deployment preparation:** Render confirms the authorized `lifeos-synthetic-testing-preview` service is free, on branch `codex/synthetic-preview-20261202`, with auto-deploy off and live deploy `dep-dc9cfj40916s738skms0` at exact `69343fb`. Its HTTP health / login checks returned 200 earlier; Render's service configuration has no HTTP health-check path. The `96cf500` integration runtime and mobile-visual workflows passed; its Review and full browser workflows run. The earlier `d292495` application has four passing workflows and its full browser suite is at approximately step 354 of 422 with no reported failure. No new deployment has occurred. A fresh protected synthetic snapshot, remote-branch check, manual deployment and hosted verification are still required. **74/75 development gates** remain passed on assessed revisions; native, user, account and durable storage requirements remain open.
 
 - **2026-12-04 14:47 UTC regression integrated:** The reviewed two-browser tests and runtime workflow step are integrated and pushed as [`96cf500`](https://github.com/Abdialin/lifeos-personal-fresh/commit/96cf500cda7ee9a38debf0e0a5361ea65538ecf5). The application assets are byte-identical to `d292495`; only documentation, the new test and its workflow differ. WIP `8858d86` passed both-theme local checks and focused CI. New [integration runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47357607462), [browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47357607289), [Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47357607256) and [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47357607426) workflows are running. The earlier `d292495` full browser workflow remains the last required application check before considering the rehearsed synthetic port. No deployment or new application change occurred. **74/75 development gates** remain passed on assessed revisions.
 
@@ -260,7 +262,7 @@ The following entries are historical snapshots; their earlier in-progress statem
 - [x] Preserve the both-theme two-browser reviewed activity-reconciliation regression in WIP `b89e281`; its focused CI passed.
 - [x] Add and verify the divergent queued-timer safeguard in WIP `8858d86`; its focused CI passed.
 - [x] Integrate the test and workflow as `96cf500`; its fresh CI runs without changing application assets.
-- [ ] Collect the remaining `d292495` full browser workflow; diagnose any failure.
+- [ ] Collect the remaining `d292495` full browser workflow and `96cf500` Review / browser workflows; diagnose any failure. `96cf500` runtime and mobile-visual passed.
 - [ ] Only after those checks pass, take a fresh protected synthetic snapshot, fast-forward the isolated synthetic branch and deploy / verify that candidate.
 - [ ] Resolve account profile / password management safely; durable storage, native Android and user acceptance remain separate.
 
