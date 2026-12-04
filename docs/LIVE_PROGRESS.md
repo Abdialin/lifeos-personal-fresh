@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 02:13 UTC.
+- **Updated:** 2026-12-04 02:30 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest application commit [`b27fe74`](https://github.com/Abdialin/lifeos-personal-fresh/commit/b27fe748b834100cd72310d120f1e7ca0cfae253). Documentation-only commits can follow it.
 - **Current subsection:** My Life Nutrition, water and meals, in its separate WIP.
@@ -31,6 +31,8 @@
 
 - The older Nutrition daily panel and the combined Fitness / Nutrition Insights report now use guarded evidence in WIP [`d400537`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d400537), excluding marked examples from aggregates and identifying incomplete / malformed values. Both-theme focused daily and Insights tests passed. An existing contrast assertion was updated to inspect the changed row markup at the original threshold; an obsolete exact cache-version assertion was updated after the required cache bump. Draft, water and older-trend regressions have passed; final daily, Insights and target reruns are being collected. The water reminder also used sample values to suppress prompts: a new uncommitted synthetic regression in the WIP captures this defect, and the source fix is next.
 
+- Nutrition WIP [`550e3fe`](https://github.com/Abdialin/lifeos-personal-fresh/commit/550e3fe) includes the reminder fix: a test first reproduced a sample water entry incorrectly suppressing a reminder, and the corrected reminder passed both themes including partial / duplicate evidence and unsupported settings. The earlier Nutrition / Insights daily, draft, target and water tests also passed. An attempted full integration checkout ran out of workspace space and was automatically removed; both pushed branches remained intact. A separate sparse checkout at `/dev/shm/lifeos-nutrition-integration-wip-20261204`, branch `codex/nutrition-integration-wip-20261204`, now has a conflict-free merge of verification `152c723` and Nutrition `550e3fe`, preserved on the separate WIP branch at [`9a02aed`](https://github.com/Abdialin/lifeos-personal-fresh/commit/9a02aed), plus a CI job for the new regressions. Static assets, 18 model tests and all three consolidated browser groups passed. A high-volume test reproduced a 70-row water history; compact expansion, both-theme / reduced-height tests and reference captures were preserved in [`c69ff6b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/c69ff6b) and fast-forwarded into the integration WIP. Fitness and six-section follow-up checks are running. The original test copy is preserved at `/dev/shm/lifeos-water-volume-test-original-20261204.cjs`. No new gate, CI pass or deployment is claimed.
+
 
 ## Task checklist and next action
 
@@ -44,9 +46,11 @@
 - [x] Audit and correct sample / partial-data consistency in the older Nutrition analysis; focused tests passed in WIP `b9f871b`.
 - [x] Preserve the photo-identity fix and collect its successful Track / Nutrition regressions.
 - [x] Preserve the library / linked-photo batch and its both-theme visual comparisons; the related meal-entry, item and Overview checks passed.
-- [ ] Collect the remaining daily / Insights regressions, correct the water reminder sample-evidence issue and finish the remaining Nutrition integration criteria before claiming any gate.
+- [x] Collect the daily / Insights regressions and preserve the tested water-reminder fix.
+- [x] Collect the three consolidated browser groups and correct / verify high-volume water history in WIP `c69ff6b`.
+- [ ] Collect Fitness and six-section follow-up checks, merge the latest reporting checkpoint, run CI and verify the isolated synthetic deployment before claiming any Nutrition gate.
 - [ ] Continue subsection by subsection using the accepted reference standard and reuse valid evidence. Native Android and user acceptance remain separate.
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this turn's foreground activity began approximately 23:41 UTC and an end-to-end completion estimate is not yet reliably measurable.
 
-**Exact next action:** collect the remaining Nutrition / Insights regressions running in `/dev/shm/lifeos-mylife-nutrition-wip-20261203` on `d400537`; then make the water reminder use guarded recorded evidence and run the prepared synthetic reminder test. Preserve the uncommitted `tests/nutrition-reminder-evidence.cjs` if interrupted. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
+**Exact next action:** collect the Fitness and six-section follow-up tests for integration WIP `c69ff6b` in `/dev/shm/lifeos-nutrition-integration-wip-20261204`. Merge the latest reporting checkpoint before publishing the verified integration to the isolated verification branch, running all relevant CI and the authorized synthetic deployment checks. Nutrition WIP `550e3fe` and the verification branch are already pushed. Preserve the original hosted timeout and stronger test for the next synthetic port. Preserve existing records and use the established guarded save path. Before an interruption, save the WIP, update this document to paused and include the next command or action.
