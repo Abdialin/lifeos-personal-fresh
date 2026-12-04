@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 14:08 UTC.
+- **Updated:** 2026-12-04 14:11 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; current application [`d292495`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d292495c0978f10101641c6c0b827f2c4c6e8ee5) has preload CI running. Earlier `e448888` recovery passed all five workflows; synthetic `69343fb` is live and its hosted recovery check passed, with two follow-up checks running.
 - **Current subsection:** Track reviewed timer recovery is integrated; return to the earlier consolidated candidate and hosted verification while CI runs.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **2026-12-04 14:11 UTC recovery and preload follow-up:** Live synthetic `69343fb` has passed both hosted reviewed-finish / mocked timer-signal and reviewed-day mark / undo checks in both themes with server state unchanged; the shared activity-clock hosted recheck continues. Preload `d292495` passed three consecutive local Today Overview acceptance runs and the My Life navigation-race regression. Its reproducible separate synthetic staging port at `/dev/shm/lifeos-synthetic-preload-staging-20261204` passed manifest / duplicate-request, synthetic-isolation and seven authenticated disposable-loopback rehearsals with unchanged server state. It is not yet committed or deployed; exact `d292495` CI remains active. This reduces concern about timing-sensitive regressions but does not prove the earlier intermittent issue can never recur. **74/75 development gates** remain passed on assessed revisions; loading performance, account management, durable storage, Android and user acceptance remain open.
 
 - **2026-12-04 14:08 UTC recovery hosted:** Render confirms synthetic [`69343fb`](https://github.com/Abdialin/lifeos-personal-fresh/commit/69343fb35be8851cf691dcb6cd2de003f9d4a916) live as deploy `dep-dc9cfj40916s738skms0`. The authenticated hosted reviewed-finish / repeated-time / audit / reload / mocked timer-bridge test passed in both themes and mobile sizes, preserving the earlier pause, concurrent timer and unchanged synthetic server state. [Captures](design/track/current/v1-forgotten-timer-hosted-69343fb-20261204/README.md). Reviewed-day and shared-editor hosted rechecks continue; actual Android remains unverified and slow reloads remain open. A separate synthetic preload staging tree at `/dev/shm/lifeos-synthetic-preload-staging-20261204` is reproducible from committed `69343fb` and `d292495`; 255 hints preserve the exact prior synthetic HTML when removed and include only one extra synthetic-bootstrap hint. Offline preload and synthetic-isolation tests passed; authenticated loopback rehearsals run. It is not yet committed or deployed. **74/75 development gates** remain passed on assessed revisions.
 

@@ -30,3 +30,5 @@ Updated 2026-12-02 07:12 UTC. The [full `da06cda` workflow](https://github.com/A
 
 - [ ] Native Android physical touch, background timing, notifications, insets and keyboard.
 - [ ] User acceptance. The synthetic Preview is not a personal-data or durability environment.
+
+**Hosted recovery follow-up, 2026-12-04 14:11 UTC:** All five `e448888` workflows passed and synthetic `69343fb` passed authenticated hosted reviewed-finish / repeated-time / audit / reload / mocked timer-signal checks in both themes, preserving pause history, a concurrent timer and unchanged server state. [Captures](../../design/track/current/v1-forgotten-timer-hosted-69343fb-20261204/README.md). The old legacy control itself remains hidden in the paths examined; this is a reviewed alternative. Android and user acceptance remain open.
