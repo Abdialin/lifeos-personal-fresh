@@ -19,31 +19,32 @@ function inspect(events){
  if(!Array.isArray(events))return fail('Routine checklist history is unavailable or needs recovery review.');
  const ids=new Set(),groups=new Map();
  for(const event of events){
-  if(!keys(event,['version','id','planId','previousId','action','at','attachment','step'])||event.version!==1||!id(event.id)||!id(event.planId)||!(event.previousId===null||id(event.previousId))||!['attach','replace','check','uncheck'].includes(event.action)||!Number.isSafeInteger(event.at)||event.at<0||ids.has(event.id))return fail('Routine checklist history contains an unsupported or duplicate record. Keep both backups for review.');
-  if(['attach','replace'].includes(event.action)?!validAttachment(event.attachment)||event.attachment.plan.id!==event.planId||event.step!==null:event.attachment!==null||!Number.isInteger(event.step)||event.step<0)return fail('Routine checklist history has an invalid change. Keep both backups for review.');
+  if(!keys(event,['version','id','planId','previousId','action','at','attachment','step'])||event.version!==1||!id(event.id)||!id(event.planId)||!(event.previousId===null||id(event.previousId))||!['attach','replace','check','uncheck','add'].includes(event.action)||!Number.isSafeInteger(event.at)||event.at<0||ids.has(event.id))return fail('Routine checklist history contains an unsupported or duplicate record. Keep both backups for review.');
+  if(['attach','replace'].includes(event.action)?!validAttachment(event.attachment)||event.attachment.plan.id!==event.planId||event.step!==null:event.action==='add'?event.attachment!==null||!text(event.step,100)||event.step!==event.step.trim():event.attachment!==null||!Number.isInteger(event.step)||event.step<0)return fail('Routine checklist history has an invalid change. Keep both backups for review.');
   ids.add(event.id);if(!groups.has(event.planId))groups.set(event.planId,[]);groups.get(event.planId).push(event);
  }
  const items=[];
  for(const [planId,group] of groups){
   const roots=group.filter(event=>event.previousId===null),next=new Map();if(roots.length!==1)return fail('Routine checklist history has an ambiguous starting revision.');
   for(const event of group)if(event.previousId!==null){if(next.has(event.previousId))return fail('Routine checklist history has divergent revisions. Keep both backups for review.');next.set(event.previousId,event)}
-  let current=roots[0],previous=null,visited=0,attachment=null,checked=[];
+  let current=roots[0],previous=null,visited=0,attachment=null,steps=[],checked=[];
   while(current){
    if(++visited>group.length)return fail('Routine checklist history contains a cycle.');
    if(!previous&&current.action!=='attach'||previous&&current.action==='attach')return fail('Routine checklist attachment needs review.');
-   if(current.action==='attach'||current.action==='replace'){attachment=JSON.parse(JSON.stringify(current.attachment));checked=attachment.template.steps.map(()=>false)}
+   if(current.action==='attach'||current.action==='replace'){attachment=JSON.parse(JSON.stringify(current.attachment));steps=[...attachment.template.steps];checked=steps.map(()=>false)}
+   else if(current.action==='add'){if(!attachment||steps.length>=20)return fail('Routine checklist step history needs review.');steps.push(current.step);checked.push(false)}
    else{if(!attachment||current.step>=checked.length||current.at<attachment.plan.startAt||checked[current.step]===(current.action==='check'))return fail('Routine checklist step history needs review.');checked[current.step]=current.action==='check'}
    previous=current;current=next.get(current.id)||null;
   }
   if(visited!==group.length)return fail('Routine checklist history has a missing or disconnected revision.');
-  items.push({planId,revision:previous.id,attachment,checked});
+  items.push({planId,revision:previous.id,attachment,steps,checked});
  }
  items.sort((a,b)=>a.planId.localeCompare(b.planId));return {ok:true,items};
 }
 function propose(events,request){
  const state=inspect(events);if(!state.ok)return state;
  const plan=snapshotPlan(request?.plan),action=request?.action;
- if(!plan||!['planned','started','completed','finished'].includes(request?.plan?.status)||!id(request?.eventId)||!Number.isSafeInteger(request?.at)||request.at<0||!['attach','replace','check','uncheck'].includes(action)||events.some(event=>event.id===request.eventId))return fail('The routine, checklist action or identifier needs review. No records were changed.');
+ if(!plan||!['planned','started','completed','finished'].includes(request?.plan?.status)||!id(request?.eventId)||!Number.isSafeInteger(request?.at)||request.at<0||!['attach','replace','check','uncheck','add'].includes(action)||events.some(event=>event.id===request.eventId))return fail('The routine, checklist action or identifier needs review. No records were changed.');
  const item=state.items.find(row=>row.planId===plan.id);
  if(action==='attach'?(!!item||request.expected!==null):(!item||item.revision!==request.expected))return fail('This checklist changed. Review it again; no records were changed.');
  let attachment=null,step=null;
@@ -51,7 +52,7 @@ function propose(events,request){
   const template=templateSnapshot(request.template);if(!template)return fail('Choose a current template with at least one step.');attachment={plan,template};
  }else{
   if(!matchesPlan(item.attachment,plan))return fail('This routine changed. Review its checklist before recording a step.');
-  step=request.step;if(!Number.isInteger(step)||step<0||step>=item.checked.length||request.at<plan.startAt||item.checked[step]===(action==='check'))return fail('This step changed or is not ready to confirm. No records were changed.');
+  if(action==='add'){step=typeof request.step==='string'?request.step.trim():null;if(!text(step,100)||item.steps.length>=20)return fail('Enter a step of up to 100 characters; a checklist can contain at most 20 steps.')}else{step=request.step;if(!Number.isInteger(step)||step<0||step>=item.checked.length||request.at<plan.startAt||item.checked[step]===(action==='check'))return fail('This step changed or is not ready to confirm. No records were changed.')}
  }
  const event={version:1,id:request.eventId,planId:plan.id,previousId:item?item.revision:null,action,at:request.at,attachment,step},result=inspect([...events,event]);return result.ok?{ok:true,event}:result;
 }
