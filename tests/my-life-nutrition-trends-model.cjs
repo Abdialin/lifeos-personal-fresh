@@ -13,6 +13,6 @@ test('partial, malformed and duplicate records never become confident evidence',
  const badDate=structuredClone(data);badDate.waterIntake[0].date='2026-02-31';assert.equal(trends(badDate,14,now).waterAvailable,false);assert.equal(trends(badDate,14,now).summaries.calories.current.value,100);
 });
 test('30-day period crosses month and DST boundaries by local day, with no implicit zero intake',()=>{
- const data={meals:[],waterIntake:[],nutritionSettings:{}},result=trends(data,30,new Date(2026,10,2,12).getTime());assert.equal(result.current.length,30);assert.equal(result.current[0].date,'2026-10-04');assert.equal(result.current.at(-1).date,'2026-11-02');assert.equal(result.summaries.water.current.kind,'unknown');assert.equal(trends(data,28,now).available,false);assert.equal(trends(null,7,now).available,false);
+ const data={meals:[],waterIntake:[],nutritionSettings:{}},result=trends(data,30,new Date(2026,10,2,12).getTime());assert.equal(result.current.length,30);assert.equal(result.current[0].date,'2026-10-04');assert.equal(result.current.at(-1).date,'2026-11-02');assert.equal(result.summaries.water.current.kind,'unknown');assert.equal(trends(data,29,now).available,false);assert.equal(trends(null,7,now).available,false);
 });
 test('invalid target settings are identified separately from unset targets',()=>{const result=trends({meals:[],waterIntake:[],nutritionSettings:[]},7,now);assert.equal(result.available,true);assert.equal(result.targets,null);assert.equal(result.summaries.calories.current.kind,'unknown')});
