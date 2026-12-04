@@ -14,7 +14,12 @@ function settings(){
  const tech=$('lo13TechnicalTools');
  if(tech){const children=[...tech.children].filter(e=>e.tagName!=='SUMMARY');for(const el of children)hub.append(el);tech.remove()}
  for(const id of ['trackingRecoveryPanel','activityHierarchyPanel','connectedDatabasePanel','cloudSyncPanel','sessionToolsPanel','personalCompletionPanel']){
-  const panel=$(id);if(panel)hub.append(panel);
+  const panel=$(id);if(panel){
+   // This descriptive editor lives in Settings; the legacy view classifier
+   // otherwise hides it as a Track panel after it has been moved here.
+   if(id==='activityHierarchyPanel')panel.dataset.lifeosArea='settings';
+   hub.append(panel);
+  }
  }
  const troubleshooting=document.createElement('details');troubleshooting.className='lo14-tech-details';
  troubleshooting.innerHTML='<summary>Advanced planning diagnostics</summary>';
