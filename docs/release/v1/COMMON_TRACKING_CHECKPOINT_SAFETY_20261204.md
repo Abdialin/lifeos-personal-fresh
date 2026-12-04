@@ -1,0 +1,7 @@
+# Shared tracking transaction: checkpoint safety WIP
+
+Offline synthetic regression `c81523a` reproduced a legacy reviewed-gap action overwriting a separately changed browser workspace mirror. The affected `trackingCommit` helper is also used by activity, plan and other reviewed actions. The earlier category, gap and distraction fixes protect their individual current forms; this WIP additionally checks the existing recovery copies at the shared transaction boundary before its callback can mutate data.
+
+The shared guard reuses the existing tracking-start preflight for the canonical checkpoint, compatibility mirror, journal and sync metadata, including the genuinely new empty-workspace case. A failed preflight refuses the transaction and leaves the competing copy in place. It does not replace the separate form validation, save confirmations, persistence, or audit mechanisms. The failing legacy-gap test remains preserved; the guard passed its changed-copy scenario in both themes and a first synthetic save / reload on an empty workspace.
+
+This is a broad shared-path change. Today, Track, Plan, Goals, Insights, My Life, recovery and authenticated synthetic regressions must pass before integration, followed by exact-commit CI and hosted synthetic verification. It is not yet deployed. The preflight is optimistic and cannot make older or uncooperative writers atomic across the interval between check and write. No personal account, production data, Android identity or signing is touched.

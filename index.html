@@ -1330,6 +1330,9 @@ function trackingCheckpointNeedsReview(){
 /* Activity and plan mutations are rolled back only when the checkpoint is known unchanged. */
 function trackingCommit(change){
  if(window.lifeosTrackingCheckpointUnverified)return false;
+ // Every caller of this shared transaction must preserve a newer device copy,
+ // including older actions that do not have their own form-level preflight.
+ try{trackingStartBaseline()}catch(error){lifeosLastSaveFailure=String(error?.message||'Saved copies need recovery review. No records changed.');syncStatus('⚠ '+lifeosLastSaveFailure);const status=$('status');if(status)status.textContent='⚠ '+lifeosLastSaveFailure;return false}
  let checkpointBefore;try{checkpointBefore=localStorage.getItem(ATOMIC_KEY)}catch(_){lifeosLastSaveFailure='Recovery storage cannot be read. No changes were made.';syncStatus('⚠ '+lifeosLastSaveFailure);return false}
  const previous={
   sessions:JSON.parse(JSON.stringify(data.sessions||[])),
