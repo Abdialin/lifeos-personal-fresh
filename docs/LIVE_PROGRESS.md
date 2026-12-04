@@ -1,6 +1,6 @@
 # LifeOS live development checkpoint
 
-- **Updated:** 2026-12-04 11:00 UTC.
+- **Updated:** 2026-12-04 11:03 UTC.
 - **Session status:** active at this timestamp; work does not continue after an execution turn ends.
 - **Publishing branch:** `codex/preview-storage-safety-20261127`; latest integrated candidate [`d679747`](https://github.com/Abdialin/lifeos-personal-fresh/commit/d679747f20066360ff49690de7d46f2bcd99b935); its workflows are running. The earlier My Life candidate `1cec8b7` also has two workflows running. Previous application `87718f6` passed all five exact-commit workflows. The separately authorized free synthetic service is live and hosted checks passed on `1c95da8`.
 - **Current subsection:** My Life Life Areas, Friends and Settings, in integrated WIP `a7aad78`; Habits / Routines has completed its three development gates.
@@ -8,6 +8,8 @@
 - **Preserved history:** the former long live log is archived unchanged [here](archive/LIVE_PROGRESS_until_2026-12-03_2324_UTC.md). The comprehensive [development status](DEVELOPMENT_STATUS.md) and [acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md) remain authoritative for requirements and gate evidence.
 
 ## Current milestone
+
+- **11:03 UTC final Habits WIP preserved:** [`6325b05`](https://github.com/Abdialin/lifeos-personal-fresh/commit/6325b05) updates optional toolbar actions in place and retains the heading; its strengthened dynamic-action / focus-fallback test and eight repeated original navigation runs passed locally. The wider cross-section suite is running. The synthetic port is staged with the final source; its isolated launcher, authenticated Habits, Calendar and Life Areas / Settings rehearsals are running. No synthetic deployment or new acceptance gate is claimed.
 
 - **11:00 UTC stronger toolbar check:** WIP `458432d` is preserved, with a further uncommitted refinement in `/dev/shm/lifeos-mylife-areas-wip-20261204`: a stronger synthetic test showed that optional destinations appearing / disappearing could still replace the heading. The toolbar now updates actions in place and keeps the heading connected; that test and eight further runs of the original both-theme navigation test passed. Wider Habits / Fitness / Nutrition / navigation checks are running. The synthetic port in `/dev/shm/lifeos-synthetic-habits-wip-20261204` is staged from the earlier WIP and must be updated before final rehearsal; nothing is deployed. **70/75 development gates** remain passed until this batch is assessed.
 
@@ -189,4 +191,4 @@ The following entries are historical snapshots; their earlier in-progress statem
 
 **Current blockers / user intervention:** none for the isolated work above. The original Preview has no established safe durable storage and verified independent recovery; do not redeploy it or migrate personal records. No paid resources, database provisioning, APK builds, signing or application identity changes are authorized here. CI and Render waits are external; this execution segment resumed at approximately 02:56 UTC; elapsed time is not a reliable measure of active CPU time or an end-to-end completion estimate.
 
-**Exact next action:** collect the running cross-section checks for the uncommitted Habits toolbar refinement, review and commit it on the WIP branch, update the staged synthetic port to the final source and rerun isolation / authenticated loopback checks. Integrate the corrected batch and sync-token regression, then run fresh exact-commit CI. Hold synthetic deployment pending correction verification. Preserve both worktrees, original Preview and personal records; if interrupted, mark this checkpoint paused.
+**Exact next action:** collect the running cross-section tests for Habits WIP `6325b05` and the final synthetic port rehearsal. Correct any failures; then preserve the tested port, integrate the application correction with the sync-token regression, and start fresh exact-commit CI. Hold synthetic deployment until the corrected candidate passes CI and hosted checks. Keep the original Preview and personal records untouched; if interrupted, mark this checkpoint paused.
