@@ -1,5 +1,7 @@
 # Development status
 
+At 2026-12-04 20:28 UTC, while `c26fd25` CI ran, a Track legacy-tools audit found the direct old raw-workspace export / replace-restore panel hidden. Current reviewed recovery supports raw legacy-file review and a safer merge; both-theme synthetic checks and related local regressions passed on separate WIP [`2064d01`](https://github.com/Abdialin/lifeos-personal-fresh/commit/2064d0100533b715a4f4aa4c9a1e1add12886811), which also corrects a 40-pixel Settings disclosure. This WIP is not integrated or deployed; the original panel location diagnostic remains failed, and native behavior is unknown. **72/75** development gates remain passed on assessed revisions. [Checkpoint](LIVE_PROGRESS.md).
+
 At 2026-12-04 20:10 UTC, Track Live Functional passes locally on integrated `c26fd25`; its Browser gate remains Partial pending exact CI and hosted verification. **72/75 development gates** pass on assessed revisions. The live synthetic service remains on earlier `1bcdfa8`. [Checkpoint](LIVE_PROGRESS.md).
 
 At 2026-12-04 20:07 UTC, current Neon documentation clarified its Free restore-history, inactivity and quota behavior, including blocked exports when compute / egress is exhausted. [Evaluation](PREVIEW_FREE_POSTGRES_EVALUATION.md). No provider resource was provisioned and no data moved. `c26fd25` CI continues; [checkpoint](LIVE_PROGRESS.md).
