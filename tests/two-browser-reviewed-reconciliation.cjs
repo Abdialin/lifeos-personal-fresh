@@ -222,8 +222,71 @@ async function freePort() {
     assert.deepEqual(reloaded.sessions.find(x => x.id === itemA2.id), itemA2);
     assert.deepEqual(reloaded.sessions.find(x => x.id === itemB.id), itemB);
     assert.equal(reloaded.sessions.filter(x => [itemA.id, itemA2.id, itemB.id].includes(x.id)).length, 3);
+
+    // An older queued snapshot of a timer can differ from its final record.
+    // Publishing the final missing ID must not make that earlier journal safe
+    // to discard: the current UI must fail closed and preserve the queue.
+    await settings(b); await b.locator('#connectSync').click();
+    await b.waitForFunction(() => document.querySelector('#syncStatus')?.textContent.includes('server has saved data'));
+    await b.locator('#pullSync').click();
+    await b.waitForFunction(() => document.querySelector('#syncStatus')?.textContent.includes('Loaded from server'));
+    assert.equal(downloads.length, 9, 'Explicit Load requested a local backup before replacing the synthetic copy');
+    assert(!((await fs.promises.readFile(await downloads[8].path(), 'utf8')).includes(token)));
+    offline = true;
+    await b.locator('#lifeosNavigation [data-view="tracking"]').click();
+    await b.locator('#caLive [data-ca-sheet="start"]').first().click();
+    await b.locator('#caCustomName').fill('Synthetic offline timer');
+    await b.locator('#loCADialog [data-ca-custom-start]').click();
+    await b.waitForFunction(() => window.lifeosReadOnlyWorkspace().sessions.some(x => x.name === 'Synthetic offline timer' && x.status === 'running'));
+    const timer = await b.evaluate(() => window.lifeosReadOnlyWorkspace().sessions.find(x => x.name === 'Synthetic offline timer'));
+    const finish = b.locator('#caLive [data-ca-act="finish"][data-ca-id="' + timer.id + '"]');
+    await finish.click(); await finish.click();
+    await b.waitForFunction(id => window.lifeosReadOnlyWorkspace().sessions.find(x => x.id === id)?.status === 'finished', timer.id);
+    if (await b.locator('#activityDetailsModal').isVisible()) await b.locator('#loDetailSkip').click();
+    await b.waitForFunction(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')).journal.length >= 2);
+    const queuedTimer = await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));
+    assert(queuedTimer.journal.length >= 2 && queuedTimer.meta.dirty);
+    const changedRemote = structuredClone(published.data);
+    const remoteOnly = { id: 'synthetic-later-remote', name: 'Synthetic remote-only activity', status: 'finished',
+      startAt: 1736935200000, endAt: 1736938800000, segments: [{ start: 1736935200000, end: 1736938800000 }] };
+    changedRemote.sessions.push(remoteOnly);
+    const update = await contexts[0].request.put(origin + '/api/state', { headers, data: { revision: published.revision, data: changedRemote } });
+    assert.equal(update.status(), 200);
+    const newerRemote = await (await contexts[0].request.get(origin + '/api/state', { headers })).json();
+    offline = false; await settings(b); await b.locator('#connectSync').click();
+    await b.waitForFunction(() => document.querySelector('#syncStatus')?.textContent.includes('SYNC CONFLICT'));
+    await b.locator('#lo242-review-publish').click();
+    await b.waitForFunction(() => !document.querySelector('#lo242-publish')?.disabled);
+    const beforeTimerDownloads = downloads.length;
+    await b.locator('#lo242-publish').click(); await publish.waitFor({ state: 'visible' });
+    assert.equal(downloads.length, beforeTimerDownloads + 2, 'Timer publication requests both backups');
+    for (const download of downloads.slice(beforeTimerDownloads)) assert(!((await fs.promises.readFile(await download.path(), 'utf8')).includes(token)), 'Timer recovery backups must exclude the synthetic sync token');
+    await publish.locator('#lo242-backup-ack').check();
+    await publish.locator('#lo242-phrase').fill('PUBLISH MISSING');
+    await publish.locator('#lo242-approve').click();
+    await b.waitForFunction(() => document.querySelector('#lo242-status')?.textContent.includes('Published 1 sessions'));
+    const afterTimerPublish = await (await contexts[0].request.get(origin + '/api/state', { headers })).json();
+    assert.equal(afterTimerPublish.revision, newerRemote.revision + 1);
+    const timerExpected = structuredClone(newerRemote.data);
+    for (const kind of ['sessions', 'events']) {
+      const existing = new Set(timerExpected[kind].map(x => x.id));
+      timerExpected[kind].push(...queuedTimer.workspace[kind].filter(x => !existing.has(x.id)));
+    }
+    assert.deepEqual(afterTimerPublish.data, timerExpected, 'Timer publication preserves every unrelated server field');
+    assert.deepEqual(afterTimerPublish.data.sessions.find(x => x.id === remoteOnly.id), remoteOnly);
+    assert.deepEqual(await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))), queuedTimer);
+    await b.locator('#lo244-review').click();
+    await b.waitForFunction(() => /ELIGIBLE|BLOCKED|failed/i.test(document.querySelector('#lo244-status')?.textContent || ''));
+    const blockedReport = await b.locator('#lo244-status').innerText();
+    assert.match(blockedReport, /BLOCKED/);
+    assert.match(blockedReport, /Queued snapshots with unsynchronized differences: [1-9]/);
+    assert(await b.locator('#lo244-update').isDisabled(), 'Divergent pending snapshots cannot be cleared');
+    assert.deepEqual(await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))), queuedTimer);
+    assert.deepEqual(await (await contexts[0].request.get(origin + '/api/state', { headers })).json(), afterTimerPublish);
+    await b.reload(); await b.waitForFunction(() => document.body?.classList.contains('lo-ca-ready') && window.lifeosReadOnlyWorkspace);
+    assert.deepEqual(await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))), queuedTimer, 'Blocked queue survives reload');
     assert.deepEqual(errors, []);
-    console.log('PASS: two isolated browsers reject stale review, preserve cancellations and reconcile separately recorded activities via reviewed additive publish, archived journal and local adoption (' + (process.env.TEST_THEME || 'dark') + ')');
+    console.log('PASS: two isolated browsers reject stale review, preserve cancellations, reconcile reviewed activities and retain divergent queued timer snapshots (' + (process.env.TEST_THEME || 'dark') + ')');
   } finally {
     for (const context of contexts) await context.close();
     if (browser) await browser.close();
