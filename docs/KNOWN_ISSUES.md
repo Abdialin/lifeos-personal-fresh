@@ -1,5 +1,9 @@
 # Known issues and evidence gaps
 
+## Activity edits silently interpret clock-change times — reproduced, correction in progress
+
+On `9278644`, synthetic Track History edits of a finished session silently saved the browser's default occurrence for repeated local `02:30` on the Stockholm autumn clock change, and normalized nonexistent `02:30` on the spring change to a different time. Both tests expected the original workspace to remain unchanged until the time is unambiguous and failed. The existing edit audit retained the previous synthetic segment, but that does not make the silent choice acceptable. The same editor is reached from Today details. Do not use it to change timestamps on clock-change boundaries until corrected and verified; unchanged timestamp fields retain their original precision. Hold the next synthetic deployment while the correction is prepared. No personal records were used.
+
 ## Synthetic service wake delay — observed, cause unconfirmed
 
 On 4 December at 11:36 UTC, health and login requests to the free synthetic service each timed out after 30 seconds without a response. Retries returned HTTP 200; Render reported the service live and returned no error-level application logs for the queried period. A free-service cold start is plausible but not proven. Allow time for the service to wake; do not treat this as a durable or always-available environment. The original Preview was not modified.
