@@ -1,0 +1,5 @@
+# Meal entry with item controls — synthetic work in progress
+
+These 393 × 780 captures use synthetic data: populated [dark](meal-dark-populated.png) · [light](meal-light-populated.png); empty [dark](meal-dark-empty.png) · [light](meal-light-empty.png). They supersede the earlier [meal-entry captures](../v1-meal-log-wip-20261204/README.md), which remain for history. Compare with the supplied [Fitness / Nutrition board](../../../release-v1/06_My_Life/Fitness_nutrition.png).
+
+The original meal form remains canonical and now contains a compact Food items disclosure. The standard empty screen keeps Save above the bottom navigation. The separate [item comparison](../v1-meal-items-wip-20261204/README.md) shows expanded and collapsed item rows, partial-value safeguards and remaining differences. Saved-meal selection still opens the existing library; the reference's food thumbnails and dedicated library presentation remain open. This WIP has not been integrated, deployed, native-verified or accepted.
