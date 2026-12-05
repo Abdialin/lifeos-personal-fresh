@@ -1,4 +1,5 @@
 name: Today presentation verification
+# Structural checks complement, but do not replace, browser visual verification.
 on:
   push:
     paths:
