@@ -21,9 +21,16 @@ function foldForm(id,groupId,label){
  const form=$(id);if(!form||$(groupId))return;
  // Preserve the existing form, its input state and submit handlers.
  const panel=form.closest('section.panel');if(!panel)return;
- const box=document.createElement('details');box.className='lo190-group lo192-editor';box.id=groupId;
+ const box=document.createElement('details');box.className='lo190-group lo192-editor';box.id=groupId;box.open=!form.hidden;
  const heading=document.createElement('summary');heading.textContent=label;box.append(heading);
  form.before(box);box.append(form);
+ // The existing form toggle and this disclosure are two routes to the same
+ // editor. A summary, footer or Escape close must update the original toggle.
+ box.addEventListener('toggle',()=>{
+  if(!box.contains(form))return; // A dedicated My Life screen may temporarily own it.
+  const toggle=panel.querySelector('button[data-lo-form-toggle="'+id+'"]');
+  if(box.open===form.hidden){if(toggle)toggle.click();else form.hidden=!box.open}
+ });
  // Let the original form keep its submission listeners and values.
  const footer=document.createElement('div');footer.className='lo193-editor-footer';
  const close=document.createElement('button');close.type='button';close.className='lo193-editor-close';
@@ -69,7 +76,7 @@ function openTarget(id){
  if(node.matches('button[data-lo-form-toggle]')){node.click();return true}
  const ancestors=[];for(let a=node;a;a=a.parentElement)if(a.tagName==='DETAILS')ancestors.unshift(a);
  for(const disclosure of ancestors)disclosure.open=true;
- if(node.matches('form')&&node.hidden)node.hidden=false;
+ if(node.matches('form')&&node.hidden){const toggle=node.closest('section.panel')?.querySelector('button[data-lo-form-toggle=+id+]');if(toggle)toggle.click();else node.hidden=false}
  if(node.matches('details'))node.open=true;
  if(node.matches('input,textarea,select'))node.focus({preventScroll:true});
  node.scrollIntoView({block:'center',behavior:'smooth'});

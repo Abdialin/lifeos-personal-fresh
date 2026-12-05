@@ -127,6 +127,10 @@ function enhanceViews(){
   toggle.setAttribute('aria-expanded','false');
   function apply(open,focus=false){
    form.hidden=!open;
+   // V190 places these existing forms in a disclosure. Keep the two
+   // controls in sync so an opened form is actually visible.
+   const folded=form.closest('details.lo192-editor');
+   if(folded&&folded.open!==open)folded.open=open;
    toggle.setAttribute('aria-expanded',String(open));
    toggle.textContent=open?'− Close editor':'+ '+action;
    panel.classList.toggle('lo-editor-open',open);

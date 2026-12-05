@@ -176,6 +176,9 @@ jobs:
           node tests/goals-overview-reference.cjs
           node tests/goals-overview-identity.cjs
           node tests/goals-life-v4-equivalent.cjs
+          node tests/my-life-editors-v4-equivalent.cjs
+          node tests/my-life-reparented-editors.cjs
+          node tests/my-life-reparented-saves.cjs
           node tests/plan-calendar-add-edit.cjs
       - name: Preserve synthetic mobile screenshots
         if: always()

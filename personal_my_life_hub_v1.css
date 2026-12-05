@@ -310,3 +310,11 @@ html[data-lifeos-theme="light"] #lo197-challenges .lo197-copy-fallback{backgroun
 #mlv1-settings .mls-account-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}#mlv1-settings .mls-account-actions :is(button,a){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #467587;border-radius:9px;background:#14364a;color:#effaff;text-decoration:none;font:inherit;font-weight:700}#mlv1-settings .mls-account-actions span{font-size:13px;color:#bdd2dd}html[data-lifeos-theme="light"] #mlv1-settings .mls-account-actions :is(button,a){background:#e5f3ef;border-color:#7bad9f;color:#075e4f}html[data-lifeos-theme="light"] #mlv1-settings .mls-account-actions span{color:#365b69}
 
 html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="friends"] #loLifeSectionTabs{background:#eef4f7;border-bottom-color:#b9d3cc}
+
+/* Retained routine, fitness and nutrition editor toggles must remain tappable
+   when reached through the My Life detailed overview. */
+body[data-lifeos-view="life"] button[data-lo-form-toggle="personalLogForm"],
+body[data-lifeos-view="life"] button[data-lo-form-toggle="fitnessForm"],
+body[data-lifeos-view="life"] button[data-lo-form-toggle="mealForm"]{min-height:44px}
+body[data-lifeos-view="life"] .lo192-editor>summary,
+body[data-lifeos-view="life"] .lo193-editor-close{min-height:44px;box-sizing:border-box}
