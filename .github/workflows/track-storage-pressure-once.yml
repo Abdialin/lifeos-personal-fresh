@@ -17,3 +17,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify rejected and uncertain manual saves
         run: node tests/track-manual-storage-pressure.cjs
+
+      - name: Verify original gap and manual recovery scenarios
+        run: node tests/today-past-checkpoint-uncertain.cjs
