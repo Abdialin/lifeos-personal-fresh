@@ -38,8 +38,8 @@ async function openPanel(browser,fixture){
    const headers={...req.headers(),cookie:fixture.cookie,origin,'sec-fetch-site':'same-origin'};
    try{const response=await route.fetch({url:fixture.local+url.pathname+url.search,headers});return route.fulfill({response})}catch{return route.abort()}
   }
-  if(['/personal_account_settings_v1.js','/personal_account_friends_v118.js','/personal_account_workspace_client_v1.js'].includes(url.pathname))return route.fulfill({path:path.resolve('.'+url.pathname)});
-  if(url.pathname==='/')return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="lo14SettingsHub"></div><div id="lo32FriendHub"></div></main><script src="/personal_account_settings_v1.js"></script><script src="/personal_account_friends_v118.js"></script><script src="/personal_account_workspace_client_v1.js"></script>'});
+  if(['/personal_account_settings_v1.js','/personal_account_friends_v118.js','/personal_account_workspace_client_v1.js','/personal_account_vault_v1.js','/personal_account_durable_workspace_v1.js'].includes(url.pathname))return route.fulfill({path:path.resolve('.'+url.pathname)});
+  if(url.pathname==='/')return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="lo14SettingsHub"></div><div id="lo32FriendHub"></div></main><script src="/personal_account_settings_v1.js"></script><script src="/personal_account_friends_v118.js"></script><script src="/personal_account_workspace_client_v1.js"></script><script src="/personal_account_vault_v1.js"></script><script src="/personal_account_durable_workspace_v1.js"></script>'});
   return route.abort();
  });
  await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#lo118-account')&&!document.querySelector('#lo118-account').hidden);
@@ -88,6 +88,33 @@ async function verifyWorkspaceClient(page,alice,alicePassword,bob,bobPassword){
   check(!persisted.includes(aliceToken)&&!persisted.includes(bobToken),'Account tokens must not enter browser storage');
  },{alice,alicePassword,bob,bobPassword});
 }
+async function verifyDurableWorkspace(page,alice,alicePassword,bob,bobPassword){
+ // The journal and vault remain unmounted; this fixture exercises their browser
+ // and account HTTP behavior only, never the existing LifeOS local stores.
+ await page.evaluate(async({alice,alicePassword,bob,bobPassword})=>{
+  const check=(condition,message)=>{if(!condition)throw Error(message)};
+  async function call(token,path,method='GET',body){
+   const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
+   const response=await fetch('/api/account/v117'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+   if(!response.ok){const error=Error('Account request failed');error.status=response.status;throw error}return response.json();
+  }
+  const aliceToken=(await call(null,'/login','POST',{username:alice,password:alicePassword})).token;
+  const bobToken=(await call(null,'/login','POST',{username:bob,password:bobPassword})).token;
+  let lose=true;const request=async(path,method,body)=>{const response=await call(aliceToken,path,method,body);if(method==='PUT'&&lose){lose=false;throw Error('Synthetic lost acknowledgement')}return response};
+  let journal=await LifeOSAccountDurableWorkspaceV1.createNew({owner:alice,password:alicePassword,request});
+  const original=await journal.state();check(original.serverRevision===2&&original.draft.sessions[0].name==='Alice later','Expected synthetic baseline');
+  const draft={version:1,sessions:[{id:'durable',name:'Synthetic durable draft'}],schedule:[],workouts:[],meals:[],habitChecks:[]};
+  await journal.edit((await journal.state()).localRevision,draft);let uncertain=false;try{await journal.sync()}catch(error){uncertain=error.code==='uncertain'}
+  check(uncertain&&(await journal.state()).pending,'Uncertain operation must be encrypted locally');journal.close();
+  journal=await LifeOSAccountDurableWorkspaceV1.openExisting({owner:alice,password:alicePassword,request});
+  const saved=await journal.sync();check(saved.serverRevision===3&&!saved.pending&&!saved.dirty,'Replay must acknowledge the original operation once');journal.close();
+  const a=await call(aliceToken,'/workspace'),b=await call(bobToken,'/workspace');
+  check(a.revision===3&&a.data.sessions[0].name==='Synthetic durable draft','Alice draft must persist in the account workspace');
+  check(b.revision===1&&b.data.sessions[0].name==='Bob private','Bob workspace must remain independent');
+  const stored=JSON.stringify([...Object.values(localStorage),...Object.values(sessionStorage)]);
+  check(!stored.includes(aliceToken)&&!stored.includes(bobToken),'Account tokens must not enter browser key-value storage');
+ },{alice,alicePassword,bob,bobPassword});
+}
 (async()=>{
  let fixture,browser;const contexts=[];
  try{
@@ -120,6 +147,7 @@ async function verifyWorkspaceClient(page,alice,alicePassword,bob,bobPassword){
   await login(b.page,alice,recoveredPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Alice from second browser');
   await b.page.locator('#lo118-logout').click();await login(b.page,bob,bobPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Synthetic Bob');
   await verifyWorkspaceClient(a.page,alice,recoveredPassword,bob,bobPassword);
+  await verifyDurableWorkspace(a.page,alice,recoveredPassword,bob,bobPassword);
   for(const item of [a,b]){
    assert.deepEqual(await item.page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1'))),{version:1,sessions:[{id:'synthetic-legacy-sentinel'}]});
    assert.deepEqual(item.errors,[]);
@@ -135,6 +163,6 @@ async function verifyWorkspaceClient(page,alice,alicePassword,bob,bobPassword){
    if(result.code!==0)throw Error('Synthetic fixture did not shut down cleanly');
   }
  }
- console.log('PASS: account profile, recovery, session revocation and unmounted workspace sync core through browser and '+(process.env.LIFEOS_ACCOUNT_UI_NEON==='1'?'synthetic Neon':'disposable PostgreSQL'));
+ console.log('PASS: account profile, recovery, session revocation and unmounted encrypted workspace journal through browser and '+(process.env.LIFEOS_ACCOUNT_UI_NEON==='1'?'synthetic Neon':'disposable PostgreSQL'));
  console.log('NOTE: the full LifeOS account workspace, offline sync and hosted deployment remain unverified.');
 })().catch(error=>{const frames=String(error?.stack||'').split('\n').slice(1).map(line=>line.match(/account-postgres-ui\.cjs:\d+:\d+/)?.[0]).filter(Boolean);console.error('Disposable account browser integration failed; details withheld.',frames.join(', '));process.exitCode=1});

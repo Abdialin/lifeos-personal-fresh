@@ -113,5 +113,5 @@ function create(request,options={}){
   }
   return {open,edit,save,state,inspectConflict,close};
 }
-return {create,WorkspaceError};
+return {create,WorkspaceError,encodeWorkspace:validData};
 });

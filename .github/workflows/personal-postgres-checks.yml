@@ -99,6 +99,8 @@ jobs:
         run: |
           node tests/account-vault-browser.cjs
           node tests/account-vault-capacity.cjs
+          node tests/account-durable-workspace-browser.cjs
+          node tests/account-durable-workspace-capacity.cjs
       - name: Verify account controls against disposable PostgreSQL
         run: node tests/account-postgres-ui.cjs
       - name: Verify synthetic Neon account UI once
