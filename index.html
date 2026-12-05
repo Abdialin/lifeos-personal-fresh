@@ -2053,6 +2053,14 @@ function openEdit(id){
  $('editDeleteStatus')?.remove();$('editValidationStatus')?.remove();$('lifeosActivityIdentityFeedback')?.remove();
  editId=s.id;editRevision=JSON.stringify(s);$('editTitle').textContent=s.name;$('editStart').value=toInput(s.startAt);$('editName').value=s.name;$('editEnd').value=s.endAt?toInput(s.endAt):'';$('editEnd').disabled=s.status!=='finished';$('editNote').value=s.notes||'';$('saveEdit').disabled=!!window.lifeosTrackingCheckpointUnverified;prepareLegacyActivityOccurrences(s);$('editModal').hidden=false;return true;
 }
+// The approved Track history can open a uniquely identified finished record
+// without building a hidden DOM button for every historical interval.
+window.lifeosOpenHistoryActivity=function(id,action){
+ if(typeof id!=='string'||!id.trim()||!['edit','details'].includes(action)||lifeosActivityIdentityIssue(id))return false;
+ const matches=data.sessions.filter(s=>s&&String(s.id)===id);if(matches.length!==1||matches[0].status!=='finished')return false;
+ if(action==='edit')return openEdit(id)===true;
+ openActivityDetails(id);return window.lifeosReviewedDetailsSessionId?.()===id;
+};
 function editFailure(message){
  let status=$('editValidationStatus');
  if(!status){status=document.createElement('p');status.id='editValidationStatus';status.className='note';status.setAttribute('role','alert');$('saveEdit')?.parentElement?.before(status)}
@@ -2924,18 +2932,27 @@ function hierarchyRecord(id){
  if(matches.length!==1)throw Error('An activity is unavailable or ambiguous. No relationship changed.');
  return matches[0];
 }
+// Equivalent to Date#toLocaleString's default numeric date and time fields,
+// reused so a long activity list does not allocate thousands of formatters.
+const hierarchyDateFormatter=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
 function hierarchyLabel(session){
  const name=typeof session.name==='string'&&session.name.trim()?session.name:'Activity needs review';
- const at=Number.isFinite(session.startAt)?new Date(session.startAt).toLocaleString():'Time needs review';
+ const date=new Date(session.startAt),at=Number.isFinite(session.startAt)?(Number.isFinite(date.getTime())?hierarchyDateFormatter.format(date):date.toLocaleString()):'Time needs review';
  return name+' · '+at;
 }
 function fillHierarchyParents(){
  const child=$('hierarchyChild').value,parent=$('hierarchyParent');parent.replaceChildren();
  const independent=document.createElement('option');independent.value='';independent.textContent='No parent (independent activity)';parent.append(independent);
- for(const session of hierarchySessions()){
+ // Count identities once. Calling lifeosActivityIdentityIssue for every
+ // option scans the complete history repeatedly and can freeze large records.
+ // Count every non-null identifier by the same string comparison it uses,
+ // including numeric/string collisions, and still fail closed on invalid IDs.
+ const sessions=hierarchySessions(),counts=new Map();
+ for(const session of sessions)if(session&&session.id!=null){const key=String(session.id);counts.set(key,(counts.get(key)||0)+1)}
+ for(const session of sessions){
   if(!session||String(session.id)===child)continue;
   const option=document.createElement('option');option.value=typeof session.id==='string'?session.id:'';option.textContent=hierarchyLabel(session);
-  option.disabled=typeof session.id!=='string'||!!lifeosActivityIdentityIssue(session.id);parent.append(option);
+  option.disabled=typeof session.id!=='string'||!session.id.trim()||counts.get(session.id)!==1;parent.append(option);
  }
  let selected;try{selected=hierarchyRecord(child)}catch(_){}
  const current=selected?.parentId;
@@ -2948,7 +2965,10 @@ function refreshHierarchyParent(){
  fillHierarchyParents();hierarchyDraft=true;$('hierarchyStatus').textContent='';
 }
 function renderHierarchy(force=false){
- const child=$('hierarchyChild');if(!child)return;
+ const child=$('hierarchyChild'),panel=$('activityHierarchyPanel');if(!child)return;
+ // A hidden advanced editor does not need thousands of option nodes on every
+ // app render. Populate it when opened, preserving any existing draft.
+ if(!force&&(!panel||panel.classList.contains('lo-advanced-collapsed')||!child.getClientRects().length))return;
  const revision=hierarchyFingerprint();
  if(hierarchyDraft&&!force){if(revision!==hierarchyExpected)$('hierarchyStatus').textContent='Activities changed. Refresh the list and review the relationship again.';return}
  const current=child.value;child.replaceChildren();
@@ -2960,6 +2980,11 @@ function renderHierarchy(force=false){
  const links=hierarchySessions().filter(s=>s&&s.parentId);
  $('hierarchyOverview').textContent=links.length?links.length+' linked subactivities · '+links.slice(-5).map(s=>(typeof s.name==='string'?s.name:'Activity')+' → '+(hierarchySessions().find(p=>p&&p.id===s.parentId)?.name||'missing parent')).join('; '):'No linked subactivities yet.';
 }
+// The editor can move into Settings after the original render. Rebuild only
+// after its disclosure is visible; no activity data is changed by this step.
+document.addEventListener('click',event=>{if(event.target.closest?.('#activityHierarchyPanel .lo-advanced-toggle'))renderHierarchy()});
+window.addEventListener('lifeos-v14-settings-ready',()=>requestAnimationFrame(()=>renderHierarchy()));
+new MutationObserver(()=>{if(document.body.dataset.lifeosView==='settings')requestAnimationFrame(()=>renderHierarchy())}).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view']});
 function saveHierarchy(){
  const status=$('hierarchyStatus'),childId=$('hierarchyChild').value,parentId=$('hierarchyParent').value||null;
  if(hierarchyExpected===null||hierarchyFingerprint()!==hierarchyExpected){status.textContent='Activities changed. Refresh the list and review the relationship again.';return}
@@ -8520,10 +8545,19 @@ function render(force=false){
  // state belonging to the page being redrawn, not a disclosure in another tab.
  const disclosureKey=x=>x.classList.contains('ap-v1-long-gap-more')?'long-gaps:'+x.dataset.apGapDay:x.querySelector('summary')?.textContent.replace(/^Hide /,'Show ');
  const open=new Map([...root.querySelectorAll('.ap-page')].map(page=>[page.id,new Set([...page.querySelectorAll('details[open]')].map(disclosureKey))]));
+ const matchingFocus=(scope,identity)=>{
+  if(!identity||!(identity.id||identity.attrs.length))return null;
+  const matches=[...scope.querySelectorAll(identity.tag)].filter(node=>identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value));
+  if(matches.length===1)return matches[0];
+  // Links in different cards may share the same navigation attribute. Never
+  // move focus to a different action when a refresh replaces those controls.
+  const exact=matches.filter(node=>node.textContent.trim()===identity.text&&node.getAttribute('aria-label')===identity.label);
+  return exact.length===1?exact[0]:null;
+ };
  const set=(i,html)=>{
   if((onlyMapResize||onlyHabitValidationRefresh||onlyReviewEvidenceRefresh)&&!((onlyMapResize&&i===1)||(onlyHabitValidationRefresh&&(i===0||i===2))||(onlyReviewEvidenceRefresh&&i===3)))return;
   const el=document.getElementById('apPage'+i),focused=el.contains(document.activeElement)?document.activeElement:null;
-  const identity=focused?{tag:focused.tagName,id:focused.id,attrs:[...focused.attributes].filter(a=>a.name.startsWith('data-ap-')).map(a=>[a.name,a.value])}:null;
+  const identity=focused?{tag:focused.tagName,id:focused.id,attrs:[...focused.attributes].filter(a=>a.name.startsWith('data-ap-')).map(a=>[a.name,a.value]),text:focused.textContent.trim(),label:focused.getAttribute('aria-label')}:null;
   // A width change affects only the two proportional SVGs. Keep the title,
   // controls and disclosures connected while replacing the map geometry.
   if(onlyMapResize&&i===1){
@@ -8531,7 +8565,7 @@ function render(force=false){
    const oldMap=el.querySelector('svg.ap-v1-timeline-map'),oldMini=el.querySelector('svg[aria-label="24-hour overview"]'),newMap=fragment.content.querySelector('svg.ap-v1-timeline-map'),newMini=fragment.content.querySelector('svg[aria-label="24-hour overview"]');
    if(oldMap&&oldMini&&newMap&&newMini){
     const restoreMapFocus=focused&&oldMap.contains(focused);oldMap.replaceWith(newMap);oldMini.replaceWith(newMini);
-    if(restoreMapFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=[...newMap.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
+    if(restoreMapFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=matchingFocus(newMap,identity);if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
     return;
    }
   }
@@ -8543,13 +8577,13 @@ function render(force=false){
    if(oldCard&&newCard){
     const restoreCardFocus=focused&&oldCard.contains(focused);oldCard.replaceWith(newCard);
     newCard.querySelectorAll('details').forEach(x=>{if(open.get(el.id)?.has(disclosureKey(x))){x.open=true;const summary=x.querySelector('summary');if(summary?.textContent.startsWith('Show '))summary.textContent=summary.textContent.replace(/^Show /,'Hide ')}});
-    if(restoreCardFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=[...newCard.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
+    if(restoreCardFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=matchingFocus(newCard,identity);if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
    }
    return;
   }
   el.innerHTML=html;el.querySelectorAll('details').forEach(x=>{if(open.get(el.id)?.has(disclosureKey(x))){x.open=true;const summary=x.querySelector('summary');if(summary?.textContent.startsWith('Show '))summary.textContent=summary.textContent.replace(/^Show /,'Hide ')}});
   if(identity&&(identity.id||identity.attrs.length)){
-   const replacement=[...el.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));
+   const replacement=matchingFocus(el,identity);
    if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true});
   }
  };

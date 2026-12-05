@@ -71,3 +71,8 @@ body[data-lo122-mode="detailed"][data-lifeos-view="dashboard"] #todayActivityHis
 @media (min-width:390px) and (max-width:750px){
  body.ap-today #todayAPlus.ap-v1-analysis .ap-v1-analysis-bars{height:90px}
 }
+/* Keep the Overview shortcut row above the browser navigation in the
+   isolated demo while preserving the original touch-target dimensions. */
+@media (min-width:390px) and (max-width:480px){
+ body.ap-today #todayAPlus #apPage0.ap-page .ap-v1-quick{padding-top:1px}
+}

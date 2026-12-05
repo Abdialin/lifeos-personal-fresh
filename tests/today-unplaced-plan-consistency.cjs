@@ -1,4 +1,5 @@
 'use strict';
+const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
 // Synthetic, intercepted fixtures only. No hosted account is contacted.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -64,7 +65,7 @@ const serve = route => {
         await page.setViewportSize({ width: 393, height: 780 }); await page.evaluate(() => scrollTo(0, 0));
         if (process.env.UNPLACED_PLAN_CAPTURE) { fs.mkdirSync('docs/design/plan/current', { recursive: true }); await page.screenshot({ path: 'docs/design/plan/current/v1-unplaced-plan-' + theme + '.png' }); }
         await page.locator('#lifeosNavigation [data-view="analytics"]').click();
-        await page.locator('#lo184-detail-toggle').click();
+        await openInsightsReports(page);
         const stat = page.locator('#lo257-insights .lo257-stat').filter({ hasText: 'Verified past plans' });
         await stat.waitFor({ state: 'visible' }); assert.equal(await stat.locator('strong').innerText(), 'Unavailable');
         txt = await page.locator('#lo257-insights').innerText();

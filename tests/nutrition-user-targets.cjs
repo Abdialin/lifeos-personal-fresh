@@ -1,4 +1,5 @@
 'use strict';
+const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
 // Synthetic offline workspaces only. Missing targets must never be persisted as
 // illustrative numbers; already saved settings must never be silently changed.
 const { chromium } = require('playwright');
@@ -27,9 +28,12 @@ const serve = route => {
   }
   async function nutrition(page) {
     await page.locator('#lifeosNavigation [data-view="life"]').click();
-    await page.locator('#loLifeSectionTabs [data-lo-life-section="nutrition"]').click();
-    await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition');
+    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();
+    await page.locator('#mlv1-nutrition nav [data-ml-targets-open]').click();
+    await page.locator('#mlv1-targets [data-ml-nutrition-target="lo25GoalDetails"]').click();
+    await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition' && document.body.dataset.mlv1Pane === 'legacy');
     await page.locator('#lifeosNutritionDashboard').waitFor({ state: 'visible' });
+    await page.locator('#lo25GoalDetails.lo194-highlight').waitFor({ state: 'visible' });
     const details = page.locator('#lo25GoalDetails');
     if (!(await details.evaluate(node => node.open))) await details.locator('summary').click();
   }
@@ -56,7 +60,7 @@ const serve = route => {
           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
           const ratio = (foreground, background) => { const a = lum(foreground), b = lum(background); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
           const bg = getComputedStyle(panel).backgroundColor;
-          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
+          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > div:first-child span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
           const input = panel.querySelector('#lo25GoalsForm input');
           return { labels: labels.map(label => ratio(getComputedStyle(label).color, bg)), input: ratio(getComputedStyle(input).color, getComputedStyle(input).backgroundColor) };
         });
@@ -72,7 +76,9 @@ const serve = route => {
         await page.locator('#lo25GoalsForm button[type="submit"]').click();
         const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings);
         assert.equal(saved.calories, 1900); assert.equal(saved.waterMl, 1750);
-        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(saved[field], null, field + ' remains unset');
+        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(Object.prototype.hasOwnProperty.call(saved, field), false, field + ' remains absent when the user has not set it');
+        const targetStates = await page.evaluate(settings => window.LifeOSNutritionEvidenceV1.targetModel(settings), saved);
+        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(targetStates.fields[field].kind, 'none', field + ' is presented as unset');
         assert.equal(saved.exampleComparisonPreset, undefined);
         const populatedContrast = await page.locator('.lo25-day-panel').evaluate(panel => {
           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
@@ -100,7 +106,7 @@ const serve = route => {
           await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
           assert((await page.locator('#lo28TrendDetails .lo30-evidence').innerText()).includes('may include examples'), 'Nutrition trends must retain example provenance');
           await page.locator('#lifeosNavigation [data-view="analytics"]').click();
-          await page.locator('#lo184-detail-toggle').click();
+          await openInsightsReports(page);
           const panel = page.locator('#analyticsPanel');
           if (await panel.locator('.lo-advanced-toggle').count() && await panel.locator('.lo-advanced-toggle').getAttribute('aria-expanded') === 'false') await panel.locator('.lo-advanced-toggle').click();
           const reports = page.locator('#lo257-other-reports');

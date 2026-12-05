@@ -1,4 +1,5 @@
 'use strict';
+const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
 const { chromium } = require('playwright');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrender.com';
@@ -73,7 +74,13 @@ const serve = route => {
       await page.screenshot({ path: 'docs/design/goals/current/release-target-validity-dark.png' });
     }
     await page.locator('#gv161-app nav [data-v161-tab="improve"]').click();
-    assert.equal(await page.locator('#gv161-improve .gv161-target-unset').count(), 10);
+    assert.equal(await page.locator('#gv161-improve .gv161-target-unset').count(), 5, 'Each unset target is identified once in the current comparison');
+    for (const name of ['Missing', 'Empty', 'Zero', 'Negative', 'Invalid']) {
+      const row = page.locator('#gv-improve-progress .gv-improve-progress-row').filter({ hasText: name + ' goal' });
+      assert.equal(await row.count(), 1, name + ' has one reviewable progress row');
+      assert((await row.innerText()).includes('Target not set'), name + ' must not invent a target');
+      assert.equal(await row.locator('.gv161-bar').count(), 0, name + ' must not show a fabricated progress bar');
+    }
     await page.locator('#gv161-app nav [data-v161-tab="history"]').click();
     await page.locator('#gv161-select').selectOption('goal-0');
     assert((await page.locator('#gv161-history .gv161-chart').innerText()).includes('no target set'));
@@ -104,17 +111,19 @@ const serve = route => {
     assert(accents.flat().every(value => value >= 4.5), 'Goal category accents need readable light-mode contrast: ' + JSON.stringify(accents));
     for (const tab of ['improve', 'history']) {
       await page.locator('#gv161-app nav [data-v161-tab="' + tab + '"]').click();
-      const contrast = await page.locator('#gv161-' + tab).evaluate(el => {
+      if (tab === 'improve') { const compare = page.locator('#gv-improve-two-periods'); if (!(await compare.evaluate(node => node.open))) await compare.locator('summary').click(); }
+      const contrast = await page.locator('#gv161-' + tab).evaluate((el, tab) => {
         const lum = css => css.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
         const ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
-        const background = 'rgb(241, 245, 249)';
-        const heading = [...el.querySelectorAll('.gv165-title h2,.gv165-title p,.gv165-title small')].map(node => ratio(getComputedStyle(node).color, background));
+        const title = el.querySelector(tab === 'improve' ? '.gv-improve-summary' : '.gv-history-summary');
+        const background = getComputedStyle(title).backgroundColor;
+        const heading = [...title.querySelectorAll('h2,p')].map(node => ratio(getComputedStyle(node).color, background));
         const card = el.querySelector('.gv162-reviewcard');
         const backgroundColor = getComputedStyle(card).backgroundColor;
         const cardText = [...card.querySelectorAll('.gv162-reviewhead b,.gv162-reviewhead span,.gv162-compare small,.gv162-compare strong,.gv162-reviewbottom span,.gv162-reviewbottom button')].map(node => ratio(getComputedStyle(node).color, backgroundColor));
         return { heading, backgroundColor, cardText };
-      });
-      assert(contrast.heading.length === 3 && contrast.heading.every(value => value >= 4.5) && contrast.backgroundColor === 'rgb(255, 255, 255)' && contrast.cardText.length >= 7 && contrast.cardText.every(value => value >= 4.5), tab + ' must retain legible light-mode headings and cards: ' + JSON.stringify(contrast));
+      }, tab);
+      assert(contrast.heading.length >= 2 && contrast.heading.every(value => value >= 4.5) && contrast.backgroundColor === 'rgb(255, 255, 255)' && contrast.cardText.length >= 7 && contrast.cardText.every(value => value >= 4.5), tab + ' must retain legible light-mode headings and cards: ' + JSON.stringify(contrast));
       const reviewCards = page.locator('#gv161-' + tab + ' .gv162-reviewcard');
       const rows = await page.locator('#gv161-' + tab).evaluate(el => [...el.querySelectorAll('.gv162-reviewcard')].slice(0, 2).map(node => node.getBoundingClientRect().toJSON()));
       assert(rows[1].y >= rows[0].y + rows[0].height - 1 && Math.abs(rows[0].x - rows[1].x) < 1, tab + ' cards need full-width readable phone rows');
@@ -203,12 +212,13 @@ const serve = route => {
           }
         }
         await p.locator('#gv161-app nav [data-v161-tab="improve"]').click();
+        const compare = p.locator('#gv-improve-two-periods'); if (!(await compare.evaluate(node => node.open))) await compare.locator('summary').click();
         await p.locator('#gv161-improve .gv162-reviewcard').first().locator('button').click();
         assert.equal(await p.locator('#gv161-app nav [data-v161-tab="overview"]').getAttribute('aria-selected'), 'true', 'Explore opens the selected goal');
         assert.equal(await p.locator('#gv161-overview .gv161-expand').count(), 1);
         assert.equal(await p.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), visualBefore, 'Viewing Goals changes no records');
         await p.locator('#lifeosNavigation [data-view="analytics"]').click();
-        await p.locator('#lo184-detail-toggle').click();
+        await openInsightsReports(p);
         const insight = p.locator('#lo257-insights .lo257-mix-row').first();
         await insight.waitFor({ state: 'visible' }); await insight.click();
         await p.waitForFunction(() => document.body.dataset.lifeosView === 'life');

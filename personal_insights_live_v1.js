@@ -55,7 +55,19 @@ function mount(){
  const announce=message=>{status.hidden=!message;status.textContent=message||''};
  let history=null,review=null;const historyView=()=>history||(history=root.LifeOSInsightsHistoryV1?.mount({content,read,announce,icon,duration,exit:()=>setMode('live')})||null);
  const openHistory=()=>{const view=historyView();if(!view){announce('Insights History is unavailable.');return}view.reset();setMode('history')};
- const openLegacy=(expand=false)=>{setMode('legacy');if(!expand)return;const toggle=doc.getElementById('lo184-detail-toggle');if(toggle&&doc.body.dataset.lo184Advanced!=='yes')toggle.click();else if(!toggle)announce('Existing reports are still loading.')};
+ let legacyRequest=0;
+ const openLegacy=(expand=false)=>{
+  const request=++legacyRequest;setMode('legacy');if(!expand)return;
+  let attempts=0;
+  const reveal=()=>{
+   // A delayed mount must never reopen reports after the user leaves Insights.
+   if(request!==legacyRequest||mode!=='legacy'||doc.body.dataset.lifeosView!=='analytics')return;
+   const toggle=doc.getElementById('lo184-detail-toggle');
+   if(toggle){if(doc.body.dataset.lo184Advanced!=='yes')toggle.click();return}
+   if(++attempts<60)root.setTimeout(reveal,100);else announce('Existing reports are unavailable. Try again after they load.');
+  };
+  reveal();
+ };
  const reviewView=()=>review||(review=root.LifeOSInsightsReviewV1?.mount({content,read,announce,duration,exit:()=>{setMode('live');host.querySelector('[data-ilv-tab="live"]')?.focus({preventScroll:true})},openHistory,openLegacy})||null);
  function paint(){
   if(doc.body.dataset.lifeosView!=='analytics')return;doc.body.dataset.ilv1Pane=mode;host.classList.toggle('ilv-detail-mode',mode==='live'&&screen!=='overview');host.querySelectorAll('[data-ilv-tab]').forEach(button=>{const active=button.dataset.ilvTab===mode||(mode==='legacy'&&button.dataset.ilvTab==='review');button.toggleAttribute('aria-current',active);if(active)button.setAttribute('aria-current','page')});

@@ -20,7 +20,7 @@ const serve = route => { const req = route.request(), url = new URL(req.url()), 
     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosSocialHabitBridge?.read && document.querySelector('#lo32HabitHub'));
     if (theme === 'light') await page.locator('#todayAPlus .ap-header button').first().click();
     await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
-    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo33-evidence-panel summary').click();
+    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo32-habit-details > summary').click(); assert.equal(await hub.locator('.lo32-habit-details').evaluate(node => node.open), true, 'Open the habit details before reviewing its activity evidence'); await hub.locator('.lo33-evidence-panel summary').click();
     await page.evaluate(() => { window.__habitAlerts = []; window.__habitConfirmations = []; window.alert = text => window.__habitAlerts.push(String(text)); window.confirm = text => { window.__habitConfirmations.push(String(text)); return true; }; });
     return { context, page, hub, errors };
   }

@@ -51,8 +51,11 @@ function mount(){
  function load(){
   proposal=null;approve.disabled=true;
   const old=list.value;list.replaceChildren(new Option('Choose a decision',''));
-  for(const p of state().schedule||[]){
-   const result=review(state(),p.id);
+  // One read gives a consistent snapshot for the whole synchronous list.
+  // Cloning the complete workspace once per plan freezes long histories.
+  const snapshot=state();
+  for(const p of snapshot.schedule||[]){
+   const result=review(snapshot,p.id);
    if(result.ok)list.add(new Option(String(p.name||'Commitment')+' · '+result.action,String(p.id)));
   }
   if([...list.options].some(x=>x.value===old))list.value=old;

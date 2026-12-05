@@ -11,7 +11,7 @@ const e=(tag,cls,textValue)=>{
  if(textValue!==undefined)node.textContent=textValue;
  return node;
 };
-const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyTag:'',historyOrder:'newest',reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
+const state={tab:'live',historyPeriod:'week',historyMonth:localMonthKey(new Date()),historyAnchor:localKey(new Date()),historyFrom:localKey(new Date()),historyTo:localKey(new Date()),historyDraftFrom:localKey(new Date()),historyDraftTo:localKey(new Date()),historyCategory:'',historyActivity:'',historyTag:'',historyOrder:'newest',historyPage:0,reviewPeriod:'week',reviewGrouping:'category',query:'',history:[],lastHistory:0,lastReview:0};
 let shell,dialog,dialogBody,previousFocus,selectedGap=null,selectedMove=null,selectedPlanRepair=null,navAnchor=null,gapDraftBaseline=null,moveDraftBaseline=null,planRepairDraftBaseline=null,routineDraftBaseline=null,routineEditing=null,routineShowAll=false,dialogVersion=0,transitionPending=false;
 let manualMode='single',manualBatch=[],manualBatchBaseline=null,manualBatchPending=false;
 const finishPending=new Map();
@@ -311,65 +311,41 @@ function finishActivity(id){
 }
 function originalHistory(id,action){
  if(window.lifeosActivityIdentityIssue?.(id))return false;
+ if(typeof window.lifeosOpenHistoryActivity==='function')return window.lifeosOpenHistoryActivity(id,action)===true;
+ // Compatibility for an older host that has no direct reviewed-action bridge.
+ updateHistorySource();
  const control=Array.from(document.querySelectorAll('#history [data-act]')).find(b=>b.dataset.id===id&&b.dataset.act===action);
  if(control){control.click();return true}return false;
 }
-function readHistory(){
- const result=[];
- // LifeOS V11 groups recorded day-portions inside month/week/day details.
- // Older builds use lo-history-day. Support both without modifying stored records.
- for(const group of document.querySelectorAll('#history .lo11-history-day, #history .lo-history-day')){
-  const day=group.querySelector(':scope > summary strong, :scope > summary span')?.textContent.trim()||'Recorded day';
-  const monthText=group.closest('.lo11-history-month')?.querySelector(':scope > summary strong')?.textContent||'';
-  // The V11 day heading contains weekday + day number, while month/year
-  // lives on an ancestor (e.g. "Monday 23" inside "November 2026").
-  // Parsing the day heading alone silently included old records in This Week
-  // while producing no matching daily bars. Reconstruct the true local date.
-  const year=Number(monthText.match(/\b(20\d{2})\b/)?.[1]);
-  const dayNumber=Number(day.match(/\b(\d{1,2})\b/)?.[1]);
-  let parsed=null;
-  if(Number.isInteger(year)&&Number.isInteger(dayNumber)&&dayNumber>=1&&dayNumber<=31){
-   const monthLabel=monthText.replace(/\b20\d{2}\b/,'').trim().toLocaleLowerCase();
-   const names=new Intl.DateTimeFormat(undefined,{month:'long'});
-   let monthIndex=Array.from({length:12},(_,i)=>i).find(i=>names.format(new Date(year,i,1)).toLocaleLowerCase()===monthLabel);
-   if(monthIndex===undefined){
-    const englishNames=new Intl.DateTimeFormat('en',{month:'long'});
-    monthIndex=Array.from({length:12},(_,i)=>i).find(i=>englishNames.format(new Date(year,i,1)).toLocaleLowerCase()===monthLabel);
+function readHistory(source){
+ // The saved workspace is authoritative. Building and re-parsing thousands of
+ // hidden legacy DOM rows on every refresh made long histories unusable.
+ const workspace=source||historyWorkspace();if(!workspace||!Array.isArray(workspace.sessions))return [];
+ const clock=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}),dayFormat=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric'}),days=new Map(),parts=[];
+ for(const session of workspace.sessions){
+  if(!session||session.status!=='finished')continue;
+  const segments=Array.isArray(session.segments)&&session.segments.length?session.segments:[{start:session.startAt,end:session.endAt}];
+  const provenance=session.seedBatch||session.source==='development-starter'?'Development example':session.precision==='retrospective-approximate'?'Estimated':'Recorded';
+  for(const segment of segments){
+   const from=Number(segment?.start),until=Number(segment?.end);if(!Number.isFinite(from)||!Number.isFinite(until)||until<=from)continue;
+   let cursor=from,guard=0;
+   while(cursor<until&&guard++<10000){
+    const date=new Date(cursor),next=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1).getTime(),end=Math.min(until,next);
+    if(!Number.isFinite(next)||end<=cursor)break;
+    const dateKey=localKey(date);let day=days.get(dateKey);if(!day){day=dayFormat.format(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12));days.set(dateKey,day)}
+    parts.push({id:session.id==null?'':String(session.id),day,dateKey,name:String(session.name||'Activity').trim()||'Activity',rawDurationMs:end-cursor,time:clock.format(new Date(cursor))+'–'+clock.format(new Date(end))+' · '+provenance+' · Day portion',start:cursor});
+    cursor=end;
    }
-   if(monthIndex!==undefined){
-    const date=new Date(year,monthIndex,dayNumber,12);
-    if(date.getMonth()===monthIndex&&date.getDate()===dayNumber)parsed=date;
-   }
-  }
-  // The older History format contains its own month and day.
-  if(!parsed&&!monthText){
-   const oldDate=new Date(day+' '+new Date().getFullYear());
-   if(Number.isFinite(oldDate.getTime())){
-    if(oldDate.getTime()>Date.now()+86400000)oldDate.setFullYear(oldDate.getFullYear()-1);
-    parsed=oldDate;
-   }
-  }
-  const dateKey=parsed?localKey(parsed):'';
-  for(const item of group.querySelectorAll('.lo-history-item')){
-   const id=item.querySelector('[data-id]')?.dataset.id||'';
-   result.push({id,day,dateKey,name:item.querySelector('.lo-history-entry strong')?.textContent.trim()||'Activity',
-    rawDurationMs:item.hasAttribute('data-duration-ms')?Number(item.dataset.durationMs):null,
-    duration:item.querySelector('.lo-history-entry span')?.textContent.trim()||'—',
-    time:item.querySelector('.lo-history-foot small')?.textContent.trim()||''});
   }
  }
- // A paused session can contribute several saved segments to the same day.
- // Present one day portion per session, summing the unrounded segment values.
- // Entries without raw durations remain separate rather than inventing totals.
- const combined=[],bySessionDay=new Map();
- for(const record of result){
-  const key=record.id&&record.dateKey&&Number.isFinite(record.rawDurationMs)?record.id+'\u0000'+record.dateKey:'';
-  const existing=key?bySessionDay.get(key):null;
-  if(!existing){record.parts=1;if(Number.isFinite(record.rawDurationMs))record.duration=durationLabel(record.rawDurationMs);combined.push(record);if(key)bySessionDay.set(key,record);continue}
-  existing.rawDurationMs+=record.rawDurationMs;existing.parts++;
-  existing.duration=durationLabel(existing.rawDurationMs);
-  const source=(existing.time.split(' · ').slice(1).join(' · ')||'Recorded');
-  existing.time=existing.parts+' recorded intervals · '+source.replace(/^\d+ recorded intervals · /,'');
+ // Match the existing newest-first local-day grouping while retaining raw
+ // millisecond totals and each original activity's identity.
+ parts.sort((a,b)=>b.start-a.start);const combined=[],bySessionDay=new Map();
+ for(const record of parts){
+  const key=record.id&&record.dateKey?record.id+'\u0000'+record.dateKey:'',existing=key?bySessionDay.get(key):null;
+  if(!existing){delete record.start;record.parts=1;record.duration=durationLabel(record.rawDurationMs);combined.push(record);if(key)bySessionDay.set(key,record);continue}
+  existing.rawDurationMs+=record.rawDurationMs;existing.parts++;existing.duration=durationLabel(existing.rawDurationMs);
+  const original=(existing.time.split(' · ').slice(1).join(' · ')||'Recorded');existing.time=existing.parts+' recorded intervals · '+original.replace(/^\d+ recorded intervals · /,'');
  }
  return combined;
 }
@@ -438,7 +414,7 @@ function build(){
   if(event.target.id==='caHistoryFrom'){state.historyDraftFrom=event.target.value;return}
   if(event.target.id==='caHistoryTo'){state.historyDraftTo=event.target.value;return}
   if(event.target.id==='caHistorySearch'){
-   state.query=event.target.value;const caret=event.target.selectionStart;
+   state.query=event.target.value;state.historyPage=0;const caret=event.target.selectionStart;
    renderHistory();const replacement=$('caHistorySearch');
    if(replacement){replacement.focus();if(caret!==null)replacement.setSelectionRange(caret,caret)}
   }
@@ -450,7 +426,7 @@ function build(){
   else if(key==='tag')state.historyTag=event.target.value;
   else if(key==='order')state.historyOrder=event.target.value;
   else return;
-  renderHistory();
+  state.historyPage=0;renderHistory();
  });
  dialog.addEventListener('click',handleDialogClick);
  dialog.addEventListener('submit',event=>{
@@ -526,7 +502,7 @@ function build(){
   }
   if(event.key==='Tab'){const focusable=Array.from(dialog.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex]')).filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);if(focusable.length){if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus()}else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus()}}}
  });
- updateHistorySource();chooseTab('live');renderLive();renderHistory();renderReview();
+ chooseTab('live');renderLive();renderHistory();renderReview();
  const historyEl=$('history');
  if(historyEl)new MutationObserver(()=>{state.lastHistory=0;if(state.tab==='history')renderHistory();if(state.tab==='review')renderReview()}).observe(historyEl,{childList:true,subtree:true});
  let previousView=document.body.dataset.lifeosView;
@@ -598,7 +574,7 @@ window.lifeosTrackOpenCategoryHistory=function(category){
  if(!shell||typeof category!=='string'||!category.trim())return false;
  const nav=document.querySelector('#lifeosNavigation [data-view="tracking"]');if(!nav)return false;
  nav.click();if(document.body.dataset.lifeosView!=='tracking')return false;
- state.historyPeriod='all';state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory=category;state.historyActivity='';state.historyTag='';state.historyOrder='newest';state.query='';chooseTab('history');return true;
+ state.historyPeriod='all';state.historyPage=0;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory=category;state.historyActivity='';state.historyTag='';state.historyOrder='newest';state.query='';chooseTab('history');return true;
 };
 function liveIcon(name){
  const paths={pause:'<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',finish:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" stroke="none"/>',break:'<path d="M4 7h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Zm12 1h2a3 3 0 0 1 0 6h-2M4 21h13"/>',switch:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',edit:'<path d="m4 20 4-.8L19 8l-3-3L5 16l-1 4Zm10-13 3 3"/>',details:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>'};
@@ -676,6 +652,7 @@ function updateHistorySource(){
  if(select&&select.value!=='all'){select.value='all';select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))}
 }
 function withFullHistorySource(action){
+ if(typeof window.lifeosOpenHistoryActivity==='function')return action();
  // Today selections are independent of a previously filtered legacy list.
  const search=$('loHistorySearch'),prior=search?.value||'';
  try{if(prior){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}))}return action()}
@@ -901,8 +878,7 @@ function renderHistory(){
  const target=$('caHistory');if(!target)return;
  const workspace=historyWorkspace();if(!workspace){renderHistoryUnavailable(target,false);return}
  const recoveryCopy=!!window.lifeosRecoveryBlocked;
- if(state.tab==='history')updateHistorySource();
- state.history=readHistory();
+ state.history=readHistory(workspace);
  const range=historyWindow(state.historyPeriod);
  const originals=new Map((workspace?.sessions||[]).map(s=>[String(s.id),s]));
  const identityCounts=new Map();for(const source of workspace.sessions){if(source?.id==null)continue;const id=String(source.id);identityCounts.set(id,(identityCounts.get(id)||0)+1)}
@@ -921,7 +897,10 @@ function renderHistory(){
   return direction*(day||(first-second));
  });
  const planOverlap=historyPlanOverlap(workspace,range,state.historyPeriod,filtered,periodItems,identityCounts,originals);
- const signature=[recoveryCopy?'recovery-copy':'verified',state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyTag,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category,JSON.stringify(x.tags)].join(':')).join('|')].join('|');
+ const groupedHistory=['month','year','all'].includes(state.historyPeriod)||(state.historyPeriod==='custom'&&historyDaySpan(range.start,range.end)>31);
+ const monthCount=groupedHistory?new Set(filtered.map(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.dateKey||'')?item.dateKey.slice(0,7):'undated')).size:0;
+ const monthPageSize=12,monthPages=Math.max(1,Math.ceil(monthCount/monthPageSize));state.historyPage=Math.max(0,Math.min(state.historyPage,monthPages-1));
+ const signature=[recoveryCopy?'recovery-copy':'verified',state.historyPage,state.historyPeriod,state.historyMonth,state.historyAnchor,state.historyFrom,state.historyTo,state.historyCategory,state.historyActivity,state.historyTag,state.historyOrder,state.query,localKey(range.today),periodItems.map(x=>[x.id,x.dateKey,x.duration,x.rawDurationMs,x.time,x.name,x.category,JSON.stringify(x.tags)].join(':')).join('|')].join('|');
  if(target.dataset.caSignature===signature){
   const value=target.querySelector('[data-ca-history-plan-overlap]'),note=target.querySelector('[data-ca-history-plan-note]');
   if(value)value.textContent=planOverlap.label;if(note)note.textContent=planOverlap.note;
@@ -971,7 +950,6 @@ function renderHistory(){
   dayGroups.get(dayKey).items.push(rec);
  }
  const firstDay=dayGroups.keys().next().value,initialPeriod=!target.dataset.caSignature||target.dataset.caPeriod!==state.historyPeriod;
- const groupedHistory=['month','year','all'].includes(state.historyPeriod)||(state.historyPeriod==='custom'&&historyDaySpan(range.start,range.end)>31);
  const activityCount=items=>new Set(items.map((item,index)=>item.id?'id:'+item.id:'unknown:'+index)).size;
  function dayMarkup(group){
   const items=group.items,count=activityCount(items);
@@ -996,8 +974,12 @@ function renderHistory(){
    const weekGroup=month.weeks.get(week.key);
    weekGroup.days.push(day);weekGroup.items.push(...day.items);
   }
+  // Limit mounted history to twelve months at a time. Totals and charts above
+  // continue to use every matching record; older months remain reachable.
+  const allMonths=[...months.values()],visibleMonths=allMonths.slice(state.historyPage*monthPageSize,(state.historyPage+1)*monthPageSize);
+  if(allMonths.length>monthPageSize){const first=state.historyPage*monthPageSize+1,last=Math.min(allMonths.length,first+monthPageSize-1);page+='<div class="ca-history-pages" role="group" aria-label="History month pages"><span aria-live="polite">Months '+first+'–'+last+' of '+allMonths.length+' · totals include all matches</span><div><button type="button" data-ca-history-page="-1" '+(state.historyPage===0?'disabled':'')+'>Previous months</button><button type="button" data-ca-history-page="1" '+(state.historyPage>=monthPages-1?'disabled':'')+'>Next months</button></div></div>'}
   let monthIndex=0;
-  for(const month of months.values()){
+  for(const month of visibleMonths){
    const monthOpen=queryActive||state.historyPeriod==='month'||openMonths.has(month.key)||(!wasMonthView&&monthIndex===0),monthCount=activityCount(month.items);
    page+='<details class="ca-history-month" data-ca-month="'+htmlEscape(month.key)+'" '+(monthOpen?'open':'')+'>';
    page+='<summary class="ca-history-month-summary"><span class="ca-history-group-main"><strong>'+htmlEscape(monthTitle(month.key))+'</strong><small>'+month.weeks.size+' '+(month.weeks.size===1?'week':'weeks')+' · '+monthCount+' '+(monthCount===1?'activity':'activities')+' · '+' summed '+htmlEscape(durationLabel(total(month.items)))+'</small></span><span class="ca-history-group-toggle"><span class="ca-history-group-show">Show weeks</span><span class="ca-history-group-hide">Hide weeks</span><span class="ca-history-group-arrow" aria-hidden="true">⌄</span></span></summary>';
@@ -1032,7 +1014,7 @@ function renderReview(){
  const recoveryCopy=!!window.lifeosRecoveryBlocked;
  const stats=readOverview();
  const today=window.lifeosTodayAPlusSnapshot?.().metrics;
- const records=readHistory().filter(x=>matchesPeriod(x,state.reviewPeriod));
+ const records=readHistory(workspace).filter(x=>matchesPeriod(x,state.reviewPeriod));
  const originals=new Map(workspace.sessions.map(s=>[String(s.id),s]));
  for(const record of records)record.category=window.lifeosActivityClassification?.(originals.get(String(record.id))||{name:record.name})?.group||'Other / review';
  const at=Date.now(),begin=new Date(at);begin.setHours(0,0,0,0);
@@ -2073,6 +2055,8 @@ function trackTimerFailure(){
 function handleClick(event){
  const tab=event.target.closest('[data-ca-tab]');if(tab){chooseTab(tab.dataset.caTab);return}
  const quick=event.target.closest('[data-ca-quick-start]');if(quick){const source=Array.from(document.querySelectorAll('#quick button[data-name]')).find(b=>b.dataset.name===quick.dataset.caQuickStart),status=$('caLiveStartStatus');if(source){delete source.dataset.lifeosStartResult;source.click();if(source.dataset.lifeosStartResult!=='saved'&&status)status.textContent=trackStartFailure();setTimeout(refresh,60)}else if(status)status.textContent='Starting this activity is unavailable.';return}
+ const monthPage=event.target.closest('button[data-ca-history-page]');
+ if(monthPage&&!monthPage.disabled){const direction=Number(monthPage.dataset.caHistoryPage);if(direction===-1||direction===1){state.historyPage=Math.max(0,state.historyPage+direction);renderHistory();const next=$('caHistory')?.querySelector('button[data-ca-history-page="'+direction+'"]:not(:disabled)')||$('caHistory')?.querySelector('button[data-ca-history-page]:not(:disabled)');next?.focus({preventScroll:true})}return}
  const customToggle=event.target.closest('[data-ca-history-custom-toggle]');
  if(customToggle){const panel=$('caHistoryCustom');if(panel){panel.hidden=!panel.hidden;customToggle.setAttribute('aria-expanded',String(!panel.hidden))}return}
  if(event.target.closest('[data-ca-history-apply]')){
@@ -2080,14 +2064,14 @@ function handleClick(event){
   const error=$('caHistoryRangeError');
   if(!historyDate(from)||!historyDate(to)||from>to||to>today){if(error)error.textContent='Choose valid dates in order, ending no later than today.';return}
   state.historyFrom=state.historyDraftFrom=from;state.historyTo=state.historyDraftTo=to;
-  state.historyAnchor=to;state.historyMonth=to.slice(0,7);state.historyPeriod='custom';state.historyCategory='';state.historyActivity='';state.historyTag='';renderHistory();return;
+  state.historyAnchor=to;state.historyMonth=to.slice(0,7);state.historyPeriod='custom';state.historyPage=0;state.historyCategory='';state.historyActivity='';state.historyTag='';renderHistory();return;
  }
  const period=event.target.closest('button[data-ca-period]');if(period){
   const previous=state.historyPeriod,next=period.dataset.caPeriod;
   if(previous==='month'&&next!=='month')state.historyAnchor=state.historyMonth+'-01';
   if(next==='month'&&previous!=='month')state.historyMonth=state.historyAnchor.slice(0,7);
   const custom=$('caHistoryCustom');if(custom)custom.hidden=true;
-  state.historyPeriod=next;state.historyCategory='';state.historyActivity='';state.historyTag='';renderHistory();return
+  state.historyPeriod=next;state.historyPage=0;state.historyCategory='';state.historyActivity='';state.historyTag='';renderHistory();return
  }
  const move=event.target.closest('[data-ca-history-move]');
  if(move&&!move.disabled){
@@ -2112,7 +2096,7 @@ function handleClick(event){
  if(grouping){state.reviewGrouping=grouping.dataset.caReviewGroup;renderReview();return}
  const drill=event.target.closest('button[data-ca-review-drill]');
  if(drill){
-  state.historyPeriod=state.reviewPeriod;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());
+  state.historyPeriod=state.reviewPeriod;state.historyPage=0;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());
   state.historyCategory=state.reviewGrouping==='category'?drill.dataset.caReviewDrill:'';
   state.historyActivity=state.reviewGrouping==='activity'?drill.dataset.caReviewDrill:'';
   state.historyTag='';state.historyOrder='newest';state.query='';chooseTab('history');return;
@@ -2291,7 +2275,7 @@ async function handleDialogClick(event){
  const todayEdit=event.target.closest('[data-ca-today-edit],[data-ca-today-edit-footer]');
  if(todayEdit){
   const id=todayEdit.dataset.caTodayEdit||todayEdit.dataset.caTodayEditFooter;
-  requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();updateHistorySource();chooseTab('history');renderHistory();
+  requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();chooseTab('history');renderHistory();
    const opened=withFullHistorySource(()=>originalHistory(id,'edit'));
    if(opened){const originalModal=$('editModal');if(originalModal)originalModal.hidden=true;sheet('editRecord',id)}
    else openDialog('Edit unavailable','No saved records were changed.','<p class="ca-editor-footnote">This activity could not be opened for editing. Review it in Track History.</p><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');
@@ -2301,7 +2285,7 @@ async function handleDialogClick(event){
  if(todayRecord){
   const id=todayRecord.dataset.caTodayRecord,status=todayRecord.dataset.caTodayStatus,dayKey=todayRecord.dataset.caTodayDay;
   requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();
-   if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();withFullHistorySource(()=>sheet('record',id,dayKey))}
+   if(status==='finished'){chooseTab('history');renderHistory();withFullHistorySource(()=>sheet('record',id,dayKey))}
    else{chooseTab('live');sheet('activity',id)}});
   return;
  }
@@ -2321,7 +2305,7 @@ async function handleDialogClick(event){
  const sheetBack=event.target.closest('[data-ca-sheet]');
  if(sheetBack){sheet(sheetBack.dataset.caSheet,sheetBack.dataset.caId,sheetBack.dataset.caDayKey);return}
  if(event.target.closest('[data-ca-distraction-history]')){
-  state.historyPeriod=state.reviewPeriod;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory='Distraction';state.historyActivity='';state.historyTag='';state.historyOrder='newest';state.query='';closeDialog();chooseTab('history');return;
+  state.historyPeriod=state.reviewPeriod;state.historyPage=0;state.historyAnchor=localKey(new Date());state.historyMonth=localMonthKey(new Date());state.historyCategory='Distraction';state.historyActivity='';state.historyTag='';state.historyOrder='newest';state.query='';closeDialog();chooseTab('history');return;
  }
  const quick=event.target.closest('[data-ca-quick]');
  if(quick){const original=dialog._choices?.[Number(quick.dataset.caQuick)],status=$('caQuickStartStatus');if(original){delete original.dataset.lifeosStartResult;original.click();if(original.dataset.lifeosStartResult==='saved'){closeDialog();setTimeout(refresh,100)}else{if(status)status.textContent=trackStartFailure();if(window.lifeosTrackingCheckpointUnverified||window.lifeosRecoveryBlocked)dialogBody.querySelectorAll('[data-ca-quick]').forEach(button=>{button.disabled=true})}}else if(status)status.textContent='Starting this activity is unavailable.';return}
@@ -2485,7 +2469,7 @@ async function handleDialogClick(event){
  if(viewPast){
   const dayKey=viewPast.dataset.caViewPast;
   const date=new Date(dayKey+'T12:00:00');
-  state.historyPeriod='month';state.historyMonth=localMonthKey(date);
+  state.historyPeriod='month';state.historyPage=0;state.historyMonth=localMonthKey(date);
   closeDialog();
   if(document.body.dataset.lifeosView!=='tracking')document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();
   const history=$('caHistory');if(history)delete history.dataset.caSignature;

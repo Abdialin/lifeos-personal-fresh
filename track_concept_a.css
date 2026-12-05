@@ -1327,3 +1327,11 @@ html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-recover-timer
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-recover-timer"] .ca-sheet-secondary{background:#e9f4f2;border-color:#b6d0d2;color:#173f4b}
 #loCADialog[data-ca-context="track-recover-timer"] #caRecoveryStatus[data-ca-success="1"]{color:#9fead4}
 html[data-lifeos-theme="light"] #loCADialog[data-ca-context="track-recover-timer"] #caRecoveryStatus[data-ca-success="1"]{color:#086b59}
+
+/* Large histories keep all totals while mounting a manageable month page. */
+#loTrackConceptA .ca-history-pages{display:grid;gap:6px;margin:8px 0;color:inherit}
+#loTrackConceptA .ca-history-pages span{font-size:12px;line-height:1.35}
+#loTrackConceptA .ca-history-pages>div{display:flex;gap:8px}
+#loTrackConceptA .ca-history-pages button{flex:1;min-width:44px;min-height:44px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit;font:inherit}
+#loTrackConceptA .ca-history-pages button:disabled{opacity:.5}
+#loTrackConceptA .ca-history-pages button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
