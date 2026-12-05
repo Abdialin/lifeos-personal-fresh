@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,6 +82,10 @@ jobs:
           node tests/account-settings-component.cjs
           node tests/account-settings-integration.cjs
           node --test test_account_friends_v118.test.cjs test_account_migration_v119.test.cjs
+      - name: Verify synthetic Preview origin and launcher isolation
+        run: |
+          node tests/synthetic-bootstrap-origin.cjs
+          node tests/synthetic-preview-isolation.cjs
       - name: Protect tab-only sync token handling
         run: node tests/sync-tab-token.cjs
       - name: Preserve unreadable local recovery copies

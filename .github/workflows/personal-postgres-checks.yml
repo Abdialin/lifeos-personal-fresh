@@ -1,7 +1,7 @@
 name: LifeOS Personal disposable PostgreSQL reliability
 on:
   push:
-    branches: [main, today-a-plus-rebuild]
+    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205]
   pull_request:
   workflow_dispatch:
     inputs:

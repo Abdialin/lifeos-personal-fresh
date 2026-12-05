@@ -12,6 +12,29 @@ import personal_account_postgres_v1 as account
 NOW = datetime(2026, 12, 5, 0, 0, tzinfo=timezone.utc)
 
 
+def synthetic_long_history(days=5 * 365):
+    # Synthetic sizing fixture; no real records or provider resources.
+    start = 1_577_836_800_000
+    workspace = {'version': 1, 'sessions': [], 'schedule': [], 'workouts': [],
+                 'meals': [], 'habitChecks': [], 'goals': [], 'routines': []}
+    for day in range(days):
+        base = start + day * 86_400_000
+        for number in range(8):
+            at = base + number * 3_600_000
+            workspace['sessions'].append({'id': f'synthetic-{day}-{number}', 'name': 'Synthetic activity',
+                'status': 'finished', 'startAt': at, 'endAt': at + 1_800_000,
+                'segments': [{'start': at, 'end': at + 1_800_000}], 'precision': 'measured'})
+        for number in range(2):
+            workspace['schedule'].append({'id': f'synthetic-plan-{day}-{number}', 'name': 'Synthetic plan',
+                'startAt': base + number * 3_600_000, 'endAt': base + number * 3_600_000 + 1_800_000})
+            workspace['meals'].append({'id': f'synthetic-meal-{day}-{number}', 'name': 'Synthetic meal'})
+        if day % 3 == 0: workspace['workouts'].append({'id': f'synthetic-workout-{day}', 'name': 'Synthetic workout'})
+        workspace['habitChecks'].append({'id': f'synthetic-check-{day}', 'done': True})
+    workspace['goals'] = [{'id': f'synthetic-goal-{i}', 'name': 'Synthetic goal'} for i in range(20)]
+    workspace['routines'] = [{'id': f'synthetic-routine-{i}', 'name': 'Synthetic routine'} for i in range(20)]
+    return workspace
+
+
 class PureAccountValidation(unittest.TestCase):
     def test_workspace_validation_preserves_unknown_fields_and_stable_fingerprint(self):
         left = {'version': 1, 'sessions': [], 'unknown': {'z': 1, 'a': 2}}
@@ -19,6 +42,12 @@ class PureAccountValidation(unittest.TestCase):
         self.assertEqual(account._canonical(left), account._canonical(right))
         with self.assertRaises(ValueError):
             account._canonical({'version': True, 'sessions': []})
+
+    def test_long_history_is_refused_when_the_explicit_capacity_is_exceeded(self):
+        fixture = synthetic_long_history()
+        size = len(json.dumps(fixture, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+        self.assertGreater(size, 2_000_000)
+        with self.assertRaises(ValueError): account._canonical(fixture)
 
     def test_profile_and_token_validation(self):
         self.assertEqual(account._display_name('  Sample User  '), 'Sample User')
@@ -111,6 +140,14 @@ class AccountPostgresIntegration(unittest.TestCase):
         self.assertFalse(self.store.save_workspace(self.alice_token, 0, first, 'synthetic-operation-00002', NOW)['ok'])
         self.assertEqual(self.store.read_workspace(self.bob_token, NOW), {'revision': 0, 'data': None})
         self.assertEqual(self.store.read_workspace(self.alice_token, NOW)['data'], first)
+        self.legacy_unchanged()
+
+    def test_oversized_history_never_overwrites_a_saved_workspace(self):
+        existing = {'version': 1, 'sessions': [{'id': 'protected-synthetic'}]}
+        self.assertTrue(self.store.save_workspace(self.alice_token, 0, existing, 'synthetic-capacity-start', NOW)['ok'])
+        with self.assertRaises(ValueError):
+            self.store.save_workspace(self.alice_token, 1, synthetic_long_history(), 'synthetic-capacity-large', NOW)
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW), {'revision': 1, 'data': existing})
         self.legacy_unchanged()
 
     def test_simultaneous_writers_cannot_overwrite_each_other(self):

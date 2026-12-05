@@ -137,7 +137,7 @@ const serve = route => {
           window.setTimeout = (fn, delay, ...args) => delay === 100 ? (pending.push(() => fn(...args)), 1) : original(fn, delay, ...args);
           try { document.getElementById('lifeosNavigation').dispatchEvent(new MouseEvent('click', { bubbles: true })); } finally { window.setTimeout = original; }
           const panel = document.querySelector('#lo32HabitHub details.lo33-evidence-panel');
-          panel.open = true; panel.querySelector('summary').focus(); window.__openedHabitEvidence = panel;
+          panel.closest('.lo32-habit-details').open = true; panel.open = true; panel.querySelector('summary').focus(); window.__openedHabitEvidence = panel;
           window.__habitDelayedRefreshCount = pending.length; for (const refresh of pending) refresh();
         });
         assert((await page.evaluate(() => window.__habitDelayedRefreshCount)) > 0, 'The fixture must execute the queued navigation refresh');
@@ -159,7 +159,8 @@ const serve = route => {
               const lum = value => value.match(/[\d.]+/g).slice(0,3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((n,x,i) => n + x * [.2126,.7152,.0722][i], 0);
               const surface = el => { while (el) { const colour = getComputedStyle(el).backgroundColor, parts = colour.match(/[\d.]+/g) || []; if (parts.length < 4 || Number(parts[3]) > 0) return colour; el = el.parentElement; } return 'rgb(255,255,255)'; };
               const card = node.closest('.lo32-habit'), panel = node.closest('.lo33-evidence-panel');
-              const elements = [card.querySelector('.lo33-habit-copy > strong'), card.querySelector('.lo33-habit-copy > small'), panel.querySelector('summary'), panel.querySelector('.lo33-evidence strong'), panel.querySelector('.lo33-evidence small'), node, ...card.querySelectorAll('.lo32-habit-actions button')];
+              const elements = [card.querySelector('.lo32-habit-title > strong'), card.querySelector('.lo32-habit-title > small'), panel.querySelector('summary'), panel.querySelector('.lo33-evidence strong'), panel.querySelector('.lo33-evidence small'), node, ...card.querySelectorAll('.lo32-habit-actions button')];
+              if (elements.some(el => !el)) throw new Error('A required habit evidence or action element is missing');
               return { card:lum(getComputedStyle(card).backgroundColor), panel:lum(getComputedStyle(panel).backgroundColor), text:elements.map(el => { const a=lum(getComputedStyle(el).color),b=lum(surface(el));return { name:el.textContent.trim().slice(0,40),font:parseFloat(getComputedStyle(el).fontSize),contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05) }; }) };
             });
             assert(colours.text.every(row => row.font >= 12 && row.contrast >= 4.5), 'Habit evidence and actions remain readable: ' + JSON.stringify({ theme, size, colours }));

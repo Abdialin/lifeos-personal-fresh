@@ -15,6 +15,7 @@ async function ready(origin,server){for(let i=0;i<100;i++){if(server.exitCode!==
  try{
   await ready(origin,server);browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];
   try{
+   await context.addInitScript(()=>{globalThis.__LIFEOS_SYNTHETIC_TEST__=true});
    page.on('pageerror',error=>errors.push(error.message));await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());await page.clock.install({time:new Date('2026-11-26T16:00:00+01:00')});await page.clock.setFixedTime(new Date('2026-11-26T16:00:00+01:00'));
    await page.goto(origin+'/login');assert((await page.locator('body').innerText()).includes('Do not enter your personal LifeOS credentials'));assert.equal(await page.locator('a[href^="/account/"]').count(),0,'Disabled personal-account flows are not offered');await page.locator('#username').fill(username);await page.locator('#password').fill(password);await page.getByRole('button',{name:'Sign in securely'}).click();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace);
    const bootstrap=await context.request.get(origin+'/synthetic_preview_bootstrap.js');assert.equal(bootstrap.status(),200,'The explicitly routed demo bootstrap must be served');assert.match(bootstrap.headers()['content-type'],/javascript/);assert((await bootstrap.text()).includes('synthetic-only-v1'));
@@ -41,6 +42,7 @@ async function ready(origin,server){for(let i=0;i<100;i++){if(server.exitCode!==
   }finally{await context.close()}
   // An existing LifeOS workspace on the same origin is not reseeded or erased.
   const old=await browser.newContext({viewport:{width:393,height:780}}),page2=await old.newPage();try{
+   await old.addInitScript(()=>{globalThis.__LIFEOS_SYNTHETIC_TEST__=true});
    await old.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());await page2.addInitScript(()=>localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[],events:[],schedule:[],todos:[{id:'synthetic-existing',name:'Existing test item',done:false}]})));
    await page2.goto(origin+'/login');await page2.locator('#username').fill(username);await page2.locator('#password').fill(password);await page2.getByRole('button',{name:'Sign in securely'}).click();await page2.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body.classList.contains('lo-ca-ready'));const saved=await page2.evaluate(()=>window.lifeosReadOnlyWorkspace());assert(saved.todos.some(x=>x.id==='synthetic-existing'));assert(!saved.todos.some(x=>x.id==='cloud-demo-task-1'));assert.equal(await page2.evaluate(()=>localStorage.getItem('lifeos-synthetic-render-marker')),null);
   }finally{await old.close()}
