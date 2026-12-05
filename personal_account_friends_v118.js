@@ -54,7 +54,7 @@ function mount(){
   // Browser adds Origin for writes; GET is validated by HTTPS Referer.
   const response=await root.fetch(BASE+path,{method,headers,body:data===null?undefined:JSON.stringify(data),cache:'no-store',credentials:'same-origin',referrerPolicy:'strict-origin-when-cross-origin'});
   let result={};try{result=await response.json()}catch{}
-  if(!response.ok){const error=Error(response.status===429?'Too many attempts. Try later.':String(result.error||'Account request failed')+' (HTTP '+response.status+')');error.status=response.status;throw error}
+  if(!response.ok){const error=Error(response.status===429?'Too many attempts. Try later.':String(result.error||'Account request failed')+' (HTTP '+response.status+')');error.status=response.status;if(withToken&&response.status===403&&['/profile','/workspace'].includes(path))reset('Account session expired or was revoked. Sign in again.');throw error}
   return result;
  }
  function configureRecovery(){

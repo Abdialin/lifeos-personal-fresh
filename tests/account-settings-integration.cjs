@@ -22,7 +22,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
       else if(target.endsWith('/register'))response={created:true};
       else if(target.endsWith('/login')){if(window.fx.delayLogin)await new Promise(resolve=>window.fx.releaseLogin=resolve);response={token:'synthetic-token-never-real',expiresIn:43200}}
       else if(target.endsWith('/profile')&&method==='GET')response={username:'synthetic_user',displayName:'Synthetic',revision:1};
-      else if(target.endsWith('/profile')&&method==='PUT')response={ok:true,revision:2};
+      else if(target.endsWith('/profile')&&method==='PUT'){if(window.fx.rejectProfile)return new Response('{}',{status:403});response={ok:true,revision:2}}
       else if(target.endsWith('/password'))response={changed:true,sessionsRevoked:true,recoveryCodesInvalidated:true};
       else if(target.endsWith('/logout'))response={signedOut:true};
       else return new Response('{}',{status:404});
@@ -61,6 +61,11 @@ const assert=require('node:assert/strict'),path=require('node:path');
      assert.equal(await page.locator('#lo118-auth').isHidden(),false,'Password change requires sign-in');
      assert.equal(await page.locator('#lo118-recovery-disclosure').isHidden(),false,'Recovery is available while signed out');
      await page.locator('#lo118-pass').fill('synthetic-new-password');await page.locator('#lo118-login').click();
+     await page.waitForFunction(()=>document.querySelector('[data-account-display]')?.value==='Synthetic');
+     await page.evaluate(()=>window.fx.rejectProfile=true);await page.locator('[data-account-display]').fill('Revoked edit');await page.locator('[data-account-save]').click();
+     await page.waitForFunction(()=>document.querySelector('#lo118-status')?.textContent.includes('was revoked'));
+     assert.equal(await page.locator('.lo-account-settings').count(),0,'Revoked sessions clear account controls');
+     await page.evaluate(()=>window.fx.rejectProfile=false);await page.locator('#lo118-pass').fill('synthetic-new-password');await page.locator('#lo118-login').click();
      await page.waitForFunction(()=>document.querySelector('[data-account-display]')?.value==='Synthetic');
      await page.evaluate(()=>{window.realNow=Date.now;Date.now=()=>window.realNow()+13*60*60*1000});
      await page.locator('[data-account-display]').fill('Expired edit');await page.locator('[data-account-save]').click();

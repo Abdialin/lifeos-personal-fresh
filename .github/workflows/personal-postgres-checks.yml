@@ -82,6 +82,15 @@ jobs:
           echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
       - name: Verify isolated PostgreSQL account and workspace foundation
         run: python -m unittest -v test_account_postgres_v1 test_account_api_postgres_v1 test_account_http_v117 test_account_api_v117 test_account_workspace_v115 test_account_pg_config_v1 test_account_http_pg_integration
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser for isolated account UI verification
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify account controls against disposable PostgreSQL
+        run: node tests/account-postgres-ui.cjs
       - name: Verify synthetic off-provider data backup with disposable PostgreSQL
         run: python -m unittest -v test_synthetic_neon_external_backup
       - name: Verify PostgreSQL concurrency, migration, backup and restore in disposable databases
