@@ -88,6 +88,9 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertIn('/' + verify.APP_BROWSER_DB + '?', app_browser_uri)
         v1_uri = verify.validated_uri(fake_uri(database=verify.APP_V1_BROWSER_DB), verify.APP_V1_BROWSER_DB, pooled=False)
         self.assertIn('/' + verify.APP_V1_BROWSER_DB + '?', v1_uri)
+        final_uri = verify.validated_uri(fake_uri(database=verify.APP_FINAL_BROWSER_DB), verify.APP_FINAL_BROWSER_DB, pooled=False)
+        self.assertIn('/' + verify.APP_FINAL_BROWSER_DB + '?', final_uri)
+        with self.assertRaises(verify.Refuse): verify.validated_uri(fake_uri(database=verify.APP_V1_BROWSER_DB), verify.APP_FINAL_BROWSER_DB, pooled=False)
         with self.assertRaises(verify.Refuse): verify.validated_uri(fake_uri(database=verify.APP_BROWSER_DB), verify.APP_V1_BROWSER_DB, pooled=False)
         with self.assertRaises(verify.Refuse):
             verify.validated_uri(fake_uri(database=verify.ACCOUNT_WORKSPACE_BROWSER_DB), verify.ACCOUNT_BOUND_BROWSER_DB, pooled=False)
@@ -112,6 +115,7 @@ class SecureNeonGuardTests(unittest.TestCase):
         fixture = importlib.util.module_from_spec(fixture_spec); fixture_spec.loader.exec_module(fixture)
         self.assertEqual(fixture.selected_database({}), verify.APP_BROWSER_DB)
         self.assertEqual(fixture.selected_database({'LIFEOS_FULL_APP_REVISION_NEON': '1'}), verify.APP_V1_BROWSER_DB)
+        self.assertEqual(fixture.selected_database({'LIFEOS_FULL_APP_REVISION_NEON': '2'}), verify.APP_FINAL_BROWSER_DB)
         with self.assertRaises(fixture.guard.Refuse): fixture.selected_database({'LIFEOS_FULL_APP_REVISION_NEON': 'invalid'})
 
     def test_app_launcher_refuses_unapproved_database_before_spawn(self):

@@ -19,9 +19,9 @@ import verify_synthetic_neon_app as guard
 
 def selected_database(env):
     revision = env.get('LIFEOS_FULL_APP_REVISION_NEON', '0')
-    if revision not in ('0', '1'):
+    if revision not in ('0', '1', '2'):
         raise guard.Refuse('invalid full-app database selection')
-    return guard.APP_V1_BROWSER_DB if revision == '1' else guard.APP_BROWSER_DB
+    return {'0': guard.APP_BROWSER_DB, '1': guard.APP_V1_BROWSER_DB, '2': guard.APP_FINAL_BROWSER_DB}[revision]
 
 
 def main():
