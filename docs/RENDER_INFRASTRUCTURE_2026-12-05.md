@@ -1,5 +1,7 @@
 # Render infrastructure and staging preservation — 5 December 2026
 
+> **Superseded 2026-12-05 23:50 UTC:** The user no longer requires preservation or recovery of the expiring staging records and does not approve an upgrade solely for that purpose. Leave staging and its network unchanged; do not pursue staging inspection or a paid upgrade. Retain the following analysis as historical evidence. The personal V1 path still requires secure durable storage and a separately verified independent backup; request specific approval only for genuinely required additional paid resources.
+
 This replaces the earlier Neon-first infrastructure direction. Preserve the existing Neon synthetic resources and evidence; do not create or delete them. No production service, original Preview, staging data, database network settings or Android signing has been changed.
 
 ## Observed state
