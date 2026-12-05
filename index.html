@@ -2214,7 +2214,7 @@ function savePast(e){
  const selectedCategory=gapGuard?gapGuard.category:manualTimes?.category;
  if(typeof selectedCategory==='string'&&selectedCategory.trim())s.activityDetailsV252={category:selectedCategory.trim()};
  if(!trackingCommit(()=>{data.sessions.push(s);event(s,'RETROSPECTIVE_ADD',now(),{start,end})})){
-  const message=window.lifeosTrackingCheckpointUnverified?'The activity save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.':gapGuard?'Past activity was not saved. Original history remains unchanged.':'Past activity was not saved. Original history remains unchanged.';
+  const message=window.lifeosTrackingCheckpointUnverified?'The activity save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.':(gapGuard||manualTimes)?'Past activity was not saved. Original history remains unchanged.':'Past activity was NOT saved. Original history remains unchanged.';
   if(gapGuard)gapGuard.error=message;else if(manualTimes)manualTimes.error=message;else alert(message);return;
  }
  $('pastForm').reset();try{render()}catch(error){console.warn('Past activity saved; optional screen refresh failed',error)}

@@ -25,3 +25,9 @@ jobs:
           path: ${{ runner.temp }}/life-timer
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Verify manual activity and legacy identity recovery
+        run: |
+          node tests/track-manual-storage-pressure.cjs
+          node tests/today-past-checkpoint-uncertain.cjs
+          node tests/activity-identity-safety.cjs
