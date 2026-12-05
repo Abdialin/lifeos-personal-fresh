@@ -1,0 +1,108 @@
+"""Offline safety tests for the opt-in Neon application verifier."""
+import contextlib
+import importlib.util
+import io
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+SPEC = importlib.util.spec_from_file_location('neon_app_verify', Path(__file__).parent / 'scripts' / 'verify_synthetic_neon_app.py')
+verify = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(verify)
+
+
+def fake_uri(database=verify.TEST_DB, host=verify.DIRECT):
+    return 'postgresql://' + verify.ROLE + ':fake-only-password@' + host + '/' + database + '?sslmode=require&channel_binding=require'
+
+
+class FakeCursor:
+    def __init__(self, *, schemas=(), count=0, identity=None):
+        self.schemas, self.count, self.identity = schemas, count, identity
+        self.query = ''
+    def __enter__(self): return self
+    def __exit__(self, *args): return False
+    def execute(self, query): self.query = query
+    def fetchall(self): return [(x,) for x in self.schemas]
+    def fetchone(self): return self.identity if 'current_database' in self.query else (self.count,)
+
+
+class FakeConnection:
+    def __init__(self, *, ssl=True, schemas=(), count=0, identity=None):
+        self.pgconn = type('Pg', (), {'ssl_in_use': ssl})()
+        self._cursor = FakeCursor(schemas=schemas, count=count, identity=identity)
+        self.closed = False
+        self.rolled_back = False
+    def cursor(self): return self._cursor
+    def close(self): self.closed = True
+    def rollback(self): self.rolled_back = True
+
+
+class SecureNeonGuardTests(unittest.TestCase):
+    def test_explicit_project_and_secure_binding_required(self):
+        base = {'LIFEOS_SYNTHETIC_VERIFY_ENABLED': '1', 'NEON_PROJECT_ID': verify.PROJECT, 'NEON_API_KEY': 'fake-key'}
+        self.assertEqual(verify.approved_env(base), 'fake-key')
+        for key, value in [('LIFEOS_SYNTHETIC_VERIFY_ENABLED', '0'), ('NEON_PROJECT_ID', 'other-project'), ('NEON_API_KEY', '')]:
+            env = dict(base, **{key: value})
+            with self.subTest(key=key), self.assertRaises(verify.Refuse): verify.approved_env(env)
+
+    def test_only_exact_synthetic_database_and_verified_tls_are_accepted(self):
+        uri = verify.validated_uri(fake_uri(), verify.TEST_DB, pooled=False)
+        self.assertIn('sslmode=verify-full', uri)
+        self.assertIn('channel_binding=require', uri)
+        self.assertIn('sslrootcert=system', uri)
+        changes = [lambda s: s.replace(verify.DIRECT, 'other.neon.tech'),
+                   lambda s: s.replace(verify.DIRECT, verify.DIRECT + '.evil.example'),
+                   lambda s: s.replace(verify.TEST_DB, 'production'),
+                   lambda s: s.replace(verify.ROLE, 'other_user'),
+                   lambda s: s.replace('sslmode=require', 'sslmode=disable'),
+                   lambda s: s.replace('channel_binding=require', 'channel_binding=disable'),
+                   lambda s: s + '&hostaddr=127.0.0.1',
+                   lambda s: s + '&sslmode=verify-full',
+                   lambda s: s + '#fragment',
+                   lambda s: s + '\n']
+        for change in changes:
+            with self.subTest(change=change), self.assertRaises(verify.Refuse):
+                verify.validated_uri(change(fake_uri()), verify.TEST_DB, pooled=False)
+        with self.assertRaises(verify.Refuse): verify.validated_uri(fake_uri(), 'production', pooled=False)
+
+    def test_connection_requires_client_tls_and_expected_identity(self):
+        for conn in (FakeConnection(ssl=False), FakeConnection(identity=('other', verify.ROLE))):
+            fake = type('Driver', (), {'connect': lambda *args, **kwargs: conn})()
+            with self.assertRaises(verify.Refuse): verify.verified_connection(fake, 'fake', verify.TEST_DB)
+            self.assertTrue(conn.closed)
+        conn = FakeConnection(identity=(verify.TEST_DB, verify.ROLE))
+        fake = type('Driver', (), {'connect': lambda *args, **kwargs: conn})()
+        self.assertIs(verify.verified_connection(fake, 'fake', verify.TEST_DB), conn)
+
+    def test_nonempty_targets_refused_before_any_mutation(self):
+        for conn in (FakeConnection(schemas=('existing',)), FakeConnection(count=1)):
+            with self.assertRaises(verify.Refuse): verify.assert_empty(conn)
+        conn = FakeConnection()
+        verify.assert_empty(conn)
+        self.assertTrue(conn.rolled_back)
+
+    def test_password_file_is_private_and_environment_contains_no_password(self):
+        uri = verify.validated_uri(fake_uri(), verify.TEST_DB, pooled=False)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'pgpass'
+            env = verify.pg_environment(uri, path)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertIn('fake-only-password', path.read_text())
+            self.assertNotIn('PGPASSWORD', env)
+            self.assertNotIn('NEON_API_KEY', env)
+            self.assertEqual(env['PGSSLMODE'], 'verify-full')
+            self.assertEqual(env['PGCHANNELBINDING'], 'require')
+
+    def test_driver_failures_do_not_log_credentials(self):
+        stderr = io.StringIO()
+        with mock.patch.object(verify, 'approved_env', side_effect=RuntimeError('fake-secret-value')), contextlib.redirect_stderr(stderr):
+            self.assertEqual(verify.main(), 1)
+        self.assertNotIn('fake-secret-value', stderr.getvalue())
+
+    def test_cross_origin_redirects_are_not_followed(self):
+        self.assertIsNone(verify.NoRedirect().redirect_request(None, None, None, None, None, 'https://other.invalid'))
+
+
+if __name__ == '__main__': unittest.main()

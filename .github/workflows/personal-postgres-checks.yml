@@ -4,6 +4,13 @@ on:
     branches: [main, today-a-plus-rebuild]
   pull_request:
   workflow_dispatch:
+    inputs:
+      run_live_synthetic:
+        description: Run the one-time synthetic Neon app and backup verification
+        required: true
+        type: choice
+        default: 'no'
+        options: ['no', 'yes']
 permissions:
   contents: read
 jobs:
@@ -37,6 +44,8 @@ jobs:
           python-version: '3.11'
       - name: Verify offline Preview target and TLS guards
         run: python -m unittest -v test_preview_target_security
+      - name: Verify synthetic Neon app test safety without credentials
+        run: python -m unittest -v test_neon_secure_app_guard
       - name: Verify synthetic Neon fail-closed launcher with fake connections
         run: python -m unittest -v test_synthetic_neon_guard
       - name: Verify synthetic Neon TLS without credentials
@@ -66,5 +75,12 @@ jobs:
           LIFEOS_TEST_DISPOSABLE_TLS_POSTGRES: '1'
           LIFEOS_TEST_PG_BINDIR: /usr/lib/postgresql/16/bin
         run: python -m unittest -v test_preview_tls_postgres
+      - name: Verify live Neon synthetic application and recovery
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_synthetic == 'yes' }}
+        env:
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: python scripts/verify_synthetic_neon_app.py
       - name: Verify SQLite recovery and deployment regression checks
         run: python -m unittest -v test_stage32 test_stage34 test_stage36_http test_stage37_recovery test_stage40_deployment
