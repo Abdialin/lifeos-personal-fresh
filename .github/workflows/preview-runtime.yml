@@ -181,6 +181,7 @@ jobs:
           node tests/summary-shortcuts-v4-equivalent.cjs
           node tests/my-life-reparented-editors.cjs
           node tests/my-life-reparented-saves.cjs
+          node tests/my-life-reopen-shortcuts.cjs
           node tests/my-life-editor-failed-save.cjs
           node tests/my-life-editor-retry-save.cjs
           node tests/my-life-editor-new-draft.cjs

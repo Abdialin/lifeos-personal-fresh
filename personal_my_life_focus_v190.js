@@ -76,7 +76,7 @@ function openTarget(id){
  if(node.matches('button[data-lo-form-toggle]')){node.click();return true}
  const ancestors=[];for(let a=node;a;a=a.parentElement)if(a.tagName==='DETAILS')ancestors.unshift(a);
  for(const disclosure of ancestors)disclosure.open=true;
- if(node.matches('form')&&node.hidden){const toggle=node.closest('section.panel')?.querySelector('button[data-lo-form-toggle=+id+]');if(toggle)toggle.click();else node.hidden=false}
+ if(node.matches('form')&&node.hidden){const panel=node.closest('section.panel'),toggle=panel?[...panel.querySelectorAll('button[data-lo-form-toggle]')].find(button=>button.dataset.loFormToggle===id):null;if(toggle)toggle.click();else node.hidden=false}
  if(node.matches('details'))node.open=true;
  if(node.matches('input,textarea,select'))node.focus({preventScroll:true});
  node.scrollIntoView({block:'center',behavior:'smooth'});
