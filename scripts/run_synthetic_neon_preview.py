@@ -50,8 +50,11 @@ def config(env):
                  and unquote(parsed.username, errors='strict') == user
                  and parsed.password is not None and bool(unquote(parsed.password, errors='strict'))
                  and parsed.netloc.count('@') == 1 and len(options) == 3
-                 and len(dict(options)) == 3 and dict(options) == {
-                     'sslmode': 'verify-full', 'channel_binding': 'require', 'sslrootcert': 'system'})
+                 and len(dict(options)) == 3
+                 and dict(options).get('sslmode') == 'verify-full'
+                 and dict(options).get('channel_binding') == 'require'
+                 and dict(options).get('sslrootcert') in (
+                     'system', '/etc/ssl/certs/ca-certificates.crt'))
     except (ValueError, UnicodeError):
         raise Refuse() from None
     if not valid:

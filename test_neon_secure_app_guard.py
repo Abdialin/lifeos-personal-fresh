@@ -51,7 +51,7 @@ class SecureNeonGuardTests(unittest.TestCase):
         uri = verify.validated_uri(fake_uri(), verify.TEST_DB, pooled=False)
         self.assertIn('sslmode=verify-full', uri)
         self.assertIn('channel_binding=require', uri)
-        self.assertIn('sslrootcert=system', uri)
+        self.assertIn('sslrootcert=%2Fetc%2Fssl%2Fcerts%2Fca-certificates.crt', uri)
         changes = [lambda s: s.replace(verify.DIRECT, 'other.neon.tech'),
                    lambda s: s.replace(verify.DIRECT, verify.DIRECT + '.evil.example'),
                    lambda s: s.replace(verify.TEST_DB, 'production'),

@@ -50,6 +50,12 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(cfg['database'], 'lifeos_synthetic_checks')
         self.assertEqual(cfg['project'], 'synthetic-check-123')
 
+    def test_explicit_operating_system_ca_bundle_is_allowed(self):
+        env = fixture()
+        env['LIFEOS_SYNTHETIC_NEON_URL'] = env['LIFEOS_SYNTHETIC_NEON_URL'].replace(
+            'sslrootcert=system', 'sslrootcert=%2Fetc%2Fssl%2Fcerts%2Fca-certificates.crt')
+        self.assertEqual(guard.config(env)['url'], env['LIFEOS_SYNTHETIC_NEON_URL'])
+
     def test_refuses_unsafe_or_ambiguous_connections(self):
         cases = [
             ('LIFEOS_SYNTHETIC_NEON_ENABLED', '0'),

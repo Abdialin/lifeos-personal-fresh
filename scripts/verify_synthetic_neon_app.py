@@ -31,6 +31,7 @@ DIRECT = 'ep-royal-surf-bgxlm5qa.c-9.eu-central-1.aws.neon.tech'
 POOLED = 'ep-royal-surf-bgxlm5qa-pooler.c-9.eu-central-1.aws.neon.tech'
 TEST_DB = 'lifeos_synthetic_preview_app_test_20261205'
 RESTORE_DB = 'lifeos_synthetic_preview_app_restore_20261205'
+CA_BUNDLE = '/etc/ssl/certs/ca-certificates.crt'
 
 
 class Refuse(Exception):
@@ -71,8 +72,9 @@ def validated_uri(raw, database, *, pooled):
         if not valid:
             raise Refuse('connection identity or options did not match')
         netloc = p.netloc.rsplit('@', 1)[0] + '@' + host
-        return urlunsplit((p.scheme, netloc, p.path,
-                           'sslmode=verify-full&channel_binding=require&sslrootcert=system', ''))
+        options = urlencode({'sslmode': 'verify-full', 'channel_binding': 'require',
+                             'sslrootcert': CA_BUNDLE})
+        return urlunsplit((p.scheme, netloc, p.path, options, ''))
     except (ValueError, UnicodeError):
         raise Refuse('invalid connection format') from None
 
