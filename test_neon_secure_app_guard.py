@@ -80,6 +80,10 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertIn('/' + verify.ACCOUNT_BOUND_BROWSER_DB + '?', bound_uri)
         recovery_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_RECOVERY_BROWSER_DB), verify.ACCOUNT_RECOVERY_BROWSER_DB, pooled=False)
         self.assertIn('/' + verify.ACCOUNT_RECOVERY_BROWSER_DB + '?', recovery_uri)
+        codes_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_CODES_BROWSER_DB), verify.ACCOUNT_CODES_BROWSER_DB, pooled=False)
+        self.assertIn('/' + verify.ACCOUNT_CODES_BROWSER_DB + '?', codes_uri)
+        with self.assertRaises(verify.Refuse):
+            verify.validated_uri(fake_uri(database=verify.ACCOUNT_RECOVERY_BROWSER_DB), verify.ACCOUNT_CODES_BROWSER_DB, pooled=False)
         app_browser_uri = verify.validated_uri(fake_uri(database=verify.APP_BROWSER_DB), verify.APP_BROWSER_DB, pooled=False)
         self.assertIn('/' + verify.APP_BROWSER_DB + '?', app_browser_uri)
         with self.assertRaises(verify.Refuse):
@@ -94,6 +98,9 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}), verify.ACCOUNT_WORKSPACE_BROWSER_DB)
         self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1'}), verify.ACCOUNT_BOUND_BROWSER_DB)
         self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'}), verify.ACCOUNT_RECOVERY_BROWSER_DB)
+        self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_CODES_UI_NEON': '1'}), verify.ACCOUNT_CODES_BROWSER_DB)
+        with self.assertRaises(fixture.guard.Refuse): fixture.selected_database({'LIFEOS_ACCOUNT_CODES_UI_NEON': '1', 'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'})
+        with self.assertRaises(fixture.guard.Refuse): fixture.selected_database({'LIFEOS_ACCOUNT_CODES_UI_NEON': 'invalid'})
         for env in ({'LIFEOS_ACCOUNT_BOUND_UI_NEON': 'other'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'}):
             with self.assertRaises(fixture.guard.Refuse): fixture.selected_database(env)
 

@@ -37,6 +37,7 @@ ACCOUNT_BROWSER_DB = 'lifeos_synthetic_accounts_browser_20261205'
 ACCOUNT_WORKSPACE_BROWSER_DB = 'lifeos_synthetic_workspace_browser_20261205'
 ACCOUNT_BOUND_BROWSER_DB = 'lifeos_synthetic_bound_browser_20261205'
 ACCOUNT_RECOVERY_BROWSER_DB = 'lifeos_synthetic_recovery_browser_20261205'
+ACCOUNT_CODES_BROWSER_DB = 'lifeos_synthetic_recovery_codes_20261205'
 APP_BROWSER_DB = 'lifeos_synthetic_full_browser_20261205'
 CA_BUNDLE = '/etc/ssl/certs/ca-certificates.crt'
 
@@ -59,7 +60,7 @@ def approved_env(env):
 
 
 def validated_uri(raw, database, *, pooled):
-    if database not in (TEST_DB, RESTORE_DB, ARTIFACT_DB, ACCOUNT_DB, ACCOUNT_BROWSER_DB, ACCOUNT_WORKSPACE_BROWSER_DB, ACCOUNT_BOUND_BROWSER_DB, ACCOUNT_RECOVERY_BROWSER_DB, APP_BROWSER_DB) or not isinstance(raw, str):
+    if database not in (TEST_DB, RESTORE_DB, ARTIFACT_DB, ACCOUNT_DB, ACCOUNT_BROWSER_DB, ACCOUNT_WORKSPACE_BROWSER_DB, ACCOUNT_BOUND_BROWSER_DB, ACCOUNT_RECOVERY_BROWSER_DB, ACCOUNT_CODES_BROWSER_DB, APP_BROWSER_DB) or not isinstance(raw, str):
         raise Refuse('unexpected synthetic target')
     if any(ord(c) < 33 or ord(c) > 126 for c in raw):
         raise Refuse('invalid connection format')
