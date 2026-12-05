@@ -1,0 +1,27 @@
+name: Android source-only regression checks
+on:
+  push:
+    branches: [codex/v1-android-source-check-20261205]
+permissions:
+  contents: read
+jobs:
+  source-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify native source and signing configuration without building
+        run: |
+          node test_android_signing_v238.cjs
+          node test_android_first_run_v233.cjs
+          node test_android_companion_v230.cjs
+          node test_android_file_picker_v243.cjs
+          node test_android_navigation_safe_v240.cjs
+          node test_android_restore_confirmation_v239.cjs
+          node test_android_lifecycle_v231.cjs
+          node test_android_bridge_v222.cjs
+          node test_android_bridge_v228.cjs
+          node test_android_bridge_v231.cjs
