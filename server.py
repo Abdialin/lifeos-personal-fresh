@@ -33,15 +33,27 @@ lock = threading.RLock()
 # routes have their own switch and preserve their existing default behavior.
 BETA_ACCOUNT_ENABLED = os.environ.get('LIFEOS_BETA_ACCOUNT_ENABLED', '1') == '1'
 ACCOUNT_ENABLED = os.environ.get('LIFEOS_ACCOUNT_API_ENABLED','0') == '1'
+ACCOUNT_BACKEND = os.environ.get('LIFEOS_ACCOUNT_BACKEND', 'sqlite')
+ACCOUNT_PG_ACTIVE = ACCOUNT_ENABLED and ACCOUNT_BACKEND == 'postgres'
+if ACCOUNT_ENABLED and ACCOUNT_BACKEND not in ('sqlite', 'postgres'):
+    raise RuntimeError('Unsupported account backend')
 ACCOUNT_ORIGIN = os.environ.get('LIFEOS_ACCOUNT_API_ORIGIN','')
 ACCOUNT_DB_PATH = os.environ.get('LIFEOS_ACCOUNT_DB_PATH','')
+if ACCOUNT_PG_ACTIVE and os.environ.get('LIFEOS_ACCOUNT_SYNTHETIC_ONLY') != '1':
+    raise RuntimeError('PostgreSQL account mode is limited to explicit synthetic testing')
+if ACCOUNT_PG_ACTIVE and (DATABASE_URL or BETA_ACCOUNT_ENABLED):
+    raise RuntimeError('Isolated account mode requires legacy PostgreSQL and beta routes to be disabled')
 account_boundary = None
 def initialize_account_boundary():
     global account_boundary
     if not ACCOUNT_ENABLED:
         return
+    if ACCOUNT_PG_ACTIVE:
+        from personal_account_pg_config_v1 import build_postgres_boundary
+        account_boundary = build_postgres_boundary(os.environ, DATABASE_URL)
+        return
     if DATABASE_URL:
-        raise RuntimeError('V117 account API requires an independently reviewed PostgreSQL adapter; disabled with legacy PostgreSQL storage')
+        raise RuntimeError('V117 SQLite account API cannot use legacy PostgreSQL storage')
     if not ACCOUNT_ORIGIN or not ACCOUNT_DB_PATH:
         raise RuntimeError('V117 account API requires HTTPS origin and separate absolute persistent SQLite path')
     if Path(ACCOUNT_DB_PATH).resolve() == DB.resolve():
@@ -57,7 +69,7 @@ if DATABASE_URL:
         from psycopg.types.json import Jsonb
     except ImportError as exc:
         raise RuntimeError('PostgreSQL requires psycopg[binary]; install requirements-v3.2.txt') from exc
-else:
+elif not ACCOUNT_PG_ACTIVE:
     DB.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(DB) as db:
         db.execute('CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK (id=1), revision INTEGER NOT NULL, payload TEXT NOT NULL)')
@@ -162,6 +174,12 @@ def read_storage_status():
     }
 
 
+def blocked_shared_route(path):
+    """Account-only mode never exposes the legacy shared workspace APIs."""
+    return ACCOUNT_PG_ACTIVE and (path == '/backup' or
+        (path.startswith('/api/') and not path.startswith(account_http.PREFIX + '/')))
+
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self, status, body):
         blob = json.dumps(body, separators=(',', ':')).encode()
@@ -264,6 +282,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if ACCOUNT_PG_ACTIVE and path in ('/', '/index.html', '/calendar.html'):
+            self.reply(503, {'error': 'Account workspace interface is not enabled; local data was not changed'})
+            return
+        if blocked_shared_route(path):
+            self.reply(403, {'error': 'Shared workspace is unavailable in isolated account mode'})
+            return
         if path.startswith('/account/') and not BETA_ACCOUNT_ENABLED:
             self.reply(404, {'error': 'Not found'})
             return
@@ -420,6 +444,9 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, {'error': 'Not found'})
 
     def do_POST(self):
+        if blocked_shared_route(urlparse(self.path).path):
+            self.reply(403, {'error': 'Shared workspace is unavailable in isolated account mode'})
+            return
         if urlparse(self.path).path.startswith('/account/') and not BETA_ACCOUNT_ENABLED:
             self.reply(404, {'error': 'Not found'})
             return
@@ -488,6 +515,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(503, {'error':'Calendar storage unavailable'})
 
     def do_PUT(self):
+        if blocked_shared_route(urlparse(self.path).path):
+            self.reply(403, {'error': 'Shared workspace is unavailable in isolated account mode'})
+            return
         if not self.private_access():
             return
         path = urlparse(self.path).path
@@ -551,21 +581,21 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     initialize_account_boundary()
-    # Backend mode only: never log database URLs, credentials, or activity content.
-    # flush=True ensures Render captures this diagnostic before normal request logs.
-    print('LifeOS startup | storage_backend=' + ('postgresql' if DATABASE_URL else 'sqlite') + ' | configured_by=' + ('LIFEOS_DATABASE_URL' if DATABASE_URL else 'LIFEOS_DB'), flush=True)
-    # Safe startup migration: CREATE IF NOT EXISTS never overwrites workspace payloads.
-    # Fail the probe visibly if permissions or networking block initialization.
-    if DATABASE_URL:
+    # Never log database URLs, credentials, or activity content.
+    if ACCOUNT_PG_ACTIVE:
+        print('LifeOS startup | storage_backend=isolated-account-postgresql | legacy_workspace=disabled', flush=True)
+    else:
+        print('LifeOS startup | storage_backend=' + ('postgresql' if DATABASE_URL else 'sqlite') + ' | configured_by=' + ('LIFEOS_DATABASE_URL' if DATABASE_URL else 'LIFEOS_DB'), flush=True)
+        # Legacy startup is preserved for existing single-user deployments.
+        if DATABASE_URL:
+            try:
+                initialize_postgres_schema()
+                print('LifeOS startup | schema_check=ok', flush=True)
+            except Exception as exc:
+                print('LifeOS startup | schema_check=failed | error_type=' + type(exc).__name__, flush=True)
         try:
-            initialize_postgres_schema()
-            print('LifeOS startup | schema_check=ok', flush=True)
+            status = read_storage_status()
+            print('LifeOS startup | storage_probe=' + ('ok' if status['read_only'] and status['storage_readable'] else 'unverified'), flush=True)
         except Exception as exc:
-            print('LifeOS startup | schema_check=failed | error_type=' + type(exc).__name__, flush=True)
-    # Read only revision metadata. Never print its value or workspace records.
-    try:
-        status = read_storage_status()
-        print('LifeOS startup | storage_probe=' + ('ok' if status['read_only'] and status['storage_readable'] else 'unverified'), flush=True)
-    except Exception as exc:
-        print('LifeOS startup | storage_probe=failed | error_type=' + type(exc).__name__, flush=True)
+            print('LifeOS startup | storage_probe=failed | error_type=' + type(exc).__name__, flush=True)
     ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()

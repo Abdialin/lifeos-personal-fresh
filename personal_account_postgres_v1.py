@@ -21,6 +21,15 @@ SESSION_TTL = timedelta(hours=12)
 RECOVERY_COUNT = 8
 PASSWORD_SCHEME = 'scrypt-n32768-r8-p3-v1'
 OPERATION_RE = re.compile(r'[A-Za-z0-9_-]{16,100}\Z')
+EXPECTED_COLUMNS = {
+    'schema_meta': ('id', 'version'),
+    'users': ('id', 'username', 'display_name', 'profile_revision', 'salt', 'password_hash', 'password_scheme', 'created_at'),
+    'sessions': ('token_hash', 'user_id', 'expires_at', 'created_at'),
+    'recovery_codes': ('user_id', 'code_hash', 'created_at'),
+    'auth_attempts': ('bucket', 'window_start', 'attempts'),
+    'workspaces': ('user_id', 'revision', 'payload', 'updated_at'),
+    'workspace_operations': ('user_id', 'operation_id', 'expected_revision', 'payload_hash', 'resulting_revision', 'created_at'),
+}
 
 
 class InvalidCredentials(Exception):
@@ -124,6 +133,24 @@ class AccountStore:
                     expected_revision bigint NOT NULL, payload_hash bytea NOT NULL,
                     resulting_revision bigint NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
                     PRIMARY KEY(user_id,operation_id))''')
+
+    def verify_schema(self):
+        """Read-only startup check; never initialize or migrate an existing database."""
+        with self.connect() as db:
+            with db.cursor() as cur:
+                cur.execute('SET TRANSACTION READ ONLY')
+                cur.execute('SELECT version FROM lifeos_accounts_v1.schema_meta WHERE id=1')
+                if cur.fetchone() != (1,):
+                    raise RuntimeError('Unsupported account schema version')
+                cur.execute("SELECT table_name,column_name FROM information_schema.columns "
+                            "WHERE table_schema=%s ORDER BY table_name,ordinal_position", (SCHEMA,))
+                actual = cur.fetchall()
+                expected = [(table, column) for table in sorted(EXPECTED_COLUMNS)
+                            for column in EXPECTED_COLUMNS[table]]
+                if actual != expected:
+                    raise RuntimeError('Account schema requires review')
+            db.rollback()
+        return True
 
     def allow_auth_attempt(self, client, username, pepper, now=None):
         """Apply shared fixed-window limits without storing raw client IDs or names."""

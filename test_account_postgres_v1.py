@@ -57,6 +57,7 @@ class AccountPostgresIntegration(unittest.TestCase):
             db.execute('INSERT INTO lifeos.state(payload) VALUES (%s)', ('synthetic legacy sentinel',))
         cls.store.initialize()
         cls.store.initialize()
+        if not cls.store.verify_schema(): raise RuntimeError('Account schema verification failed')
 
     def setUp(self):
         suffix = secrets.token_hex(4)
@@ -85,6 +86,7 @@ class AccountPostgresIntegration(unittest.TestCase):
             db.execute('CREATE TABLE lifeos_accounts_v1.sentinel (value text)')
             db.execute('INSERT INTO lifeos_accounts_v1.sentinel(value) VALUES (%s)', ('untouched',))
         isolated = account.AccountStore(lambda: self.psycopg.connect(url))
+        with self.assertRaises(self.psycopg.errors.UndefinedTable): isolated.verify_schema()
         with self.assertRaises(RuntimeError): isolated.initialize()
         with self.psycopg.connect(url) as db:
             self.assertEqual(db.execute('SELECT value FROM lifeos_accounts_v1.sentinel').fetchall(), [('untouched',)])

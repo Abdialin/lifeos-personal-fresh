@@ -1,0 +1,211 @@
+"""Real HTTP tests against a dedicated disposable local PostgreSQL account DB."""
+import hashlib
+from http.cookies import SimpleCookie
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit, urlunsplit
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+ROOT = Path(__file__).resolve().parent
+ORIGIN = 'https://synthetic.invalid'
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs): return None
+
+
+def unused_port():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+def request(port, path, *, method='GET', body=None, headers=None):
+    req = Request('http://127.0.0.1:' + str(port) + path, data=body, headers=headers or {}, method=method)
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+    try:
+        with opener.open(req, timeout=8) as response:
+            return response.status, response.read(), response.headers
+    except HTTPError as exc:
+        return exc.code, exc.read(), exc.headers
+
+
+@unittest.skipUnless(os.environ.get('LIFEOS_TEST_DISPOSABLE_POSTGRES') == '1',
+                     'Explicit disposable PostgreSQL opt-in required')
+class AccountHttpPostgresIntegration(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import psycopg
+        from psycopg import sql
+        from personal_account_postgres_v1 import AccountStore
+        admin = os.environ.get('LIFEOS_DATABASE_URL', '')
+        parsed = urlsplit(admin)
+        if (parsed.scheme != 'postgresql' or parsed.hostname not in ('localhost', '127.0.0.1')
+                or parsed.port != 5432 or parsed.path != '/lifeos_test'
+                or parsed.username != 'lifeos_test' or not parsed.password or parsed.query or parsed.fragment):
+            raise RuntimeError('Only the disposable local PostgreSQL test service is allowed')
+        cls.name = 'lifeos_account_test_' + secrets.token_hex(6)
+        with psycopg.connect(admin, autocommit=True) as db:
+            if db.execute('SELECT current_database(),current_user').fetchone() != ('lifeos_test', 'lifeos_test'):
+                raise RuntimeError('Disposable PostgreSQL identity mismatch')
+            db.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(cls.name)))
+        cls.url = urlunsplit((parsed.scheme, parsed.netloc, '/' + cls.name, '', ''))
+        cls.host, cls.user = parsed.hostname, parsed.username
+        cls.store = AccountStore(lambda: psycopg.connect(cls.url, connect_timeout=5))
+        cls.store.initialize()
+        cls.folder = tempfile.TemporaryDirectory(prefix='lifeos-account-http-')
+        cls.legacy_path = Path(cls.folder.name) / 'legacy.sqlite3'
+        with sqlite3.connect(cls.legacy_path) as db:
+            db.execute('CREATE TABLE sentinel (value text)')
+            db.execute('INSERT INTO sentinel(value) VALUES (?)', ('synthetic legacy sentinel',))
+        cls.legacy_hash = hashlib.sha256(cls.legacy_path.read_bytes()).digest()
+        cls.demo_user = 'synthetic-user-' + secrets.token_hex(4)
+        cls.demo_password = secrets.token_urlsafe(32)
+        cls.demo_token = secrets.token_urlsafe(32)
+        cls.rate_secret = secrets.token_urlsafe(32)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def start_server(self):
+        port = unused_port()
+        env = {'PATH': os.defpath, 'LANG': 'C.UTF-8', 'PYTHONDONTWRITEBYTECODE': '1',
+               'PORT': str(port), 'LIFEOS_DB': str(self.legacy_path),
+               'LIFEOS_USERNAME': self.demo_user, 'LIFEOS_PASSWORD': self.demo_password,
+               'LIFEOS_TOKEN': self.demo_token, 'LIFEOS_BETA_ACCOUNT_ENABLED': '0',
+               'LIFEOS_ACCOUNT_API_ENABLED': '1', 'LIFEOS_ACCOUNT_BACKEND': 'postgres', 'LIFEOS_ACCOUNT_SYNTHETIC_ONLY': '1',
+               'LIFEOS_ACCOUNT_API_ORIGIN': ORIGIN, 'LIFEOS_ACCOUNT_DATABASE_URL': self.url,
+               'LIFEOS_ACCOUNT_EXPECTED_HOST': self.host, 'LIFEOS_ACCOUNT_EXPECTED_DATABASE': self.name,
+               'LIFEOS_ACCOUNT_EXPECTED_USER': self.user, 'LIFEOS_ACCOUNT_RATE_SECRET': self.rate_secret,
+               'LIFEOS_TEST_DISPOSABLE_POSTGRES': '1'}
+        process = subprocess.Popen([sys.executable, '-u', str(ROOT / 'server.py')], cwd=ROOT, env=env,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(150):
+            if process.poll() is not None:
+                raise RuntimeError('Isolated account server exited before readiness')
+            try:
+                if request(port, '/healthz')[0] == 200:
+                    return process, port
+            except (OSError, URLError):
+                time.sleep(0.1)
+        process.terminate(); process.wait(timeout=10)
+        raise RuntimeError('Isolated account server did not become ready')
+
+    @staticmethod
+    def stop_server(process):
+        if process and process.poll() is None:
+            process.terminate()
+            try: process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill(); process.wait(timeout=10)
+
+    def private_cookie(self, port):
+        form = urlencode({'username': self.demo_user, 'password': self.demo_password}).encode()
+        status, _, headers = request(port, '/login', method='POST', body=form,
+            headers={'Origin': 'http://127.0.0.1:' + str(port), 'Content-Type': 'application/x-www-form-urlencoded'})
+        self.assertEqual(status, 303)
+        cookie = SimpleCookie(); cookie.load(headers.get('Set-Cookie', ''))
+        self.assertIn('lifeos_browser_v153', cookie)
+        return 'lifeos_browser_v153=' + cookie['lifeos_browser_v153'].value
+
+    def api(self, port, cookie, method, path, body=None, token=None, origin=ORIGIN):
+        headers = {'Cookie': cookie, 'Origin': origin, 'Content-Type': 'application/json'}
+        if token is not None:
+            headers['Authorization'] = 'Bearer ' + token
+        raw = json.dumps(body).encode() if body is not None else None
+        status, data, response_headers = request(port, '/api/account/v117' + path,
+                                                   method=method, body=raw, headers=headers)
+        self.assertIn('no-store', response_headers.get('Cache-Control', ''))
+        return status, json.loads(data)
+
+    def test_account_http_isolation_recovery_restart_and_legacy_preservation(self):
+        process = None
+        try:
+            process, port = self.start_server()
+            cookie = self.private_cookie(port)
+            self.assertEqual(request(port, '/', headers={'Cookie': cookie})[0], 503)
+            for path in ('/api/state', '/api/preferences/v89', '/api/calendar/audit', '/backup'):
+                self.assertEqual(request(port, path, headers={'Cookie': cookie, 'X-LifeOS-Token': self.demo_token})[0], 403)
+            self.assertEqual(request(port, '/account/register')[0], 404)
+            suffix = secrets.token_hex(4)
+            alice, bob = 'alice_' + suffix, 'bob_' + suffix
+            alice_password, bob_password = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
+            for username, password in ((alice, alice_password), (bob, bob_password)):
+                status, _ = self.api(port, cookie, 'POST', '/register',
+                    {'username': username, 'password': password, 'displayName': 'Synthetic user'})
+                self.assertEqual(status, 201)
+            status, a = self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': alice_password})
+            self.assertEqual(status, 200); alice_token = a['token']
+            status, b = self.api(port, cookie, 'POST', '/login', {'username': bob, 'password': bob_password})
+            self.assertEqual(status, 200); bob_token = b['token']
+            status, _ = self.api(port, cookie, 'GET', '/workspace', token=alice_token,
+                                  origin='https://attacker.invalid')
+            self.assertEqual(status, 403)
+            initial = {'version': 1, 'sessions': [{'id': 'synthetic-alice'}], 'events': []}
+            operation = 'synthetic-operation-' + secrets.token_hex(8)
+            payload = {'revision': 0, 'data': initial, 'operationId': operation}
+            self.assertEqual(self.api(port, cookie, 'PUT', '/workspace', payload, alice_token)[0], 200)
+            status, replay = self.api(port, cookie, 'PUT', '/workspace', payload, alice_token)
+            self.assertEqual(status, 200); self.assertTrue(replay['replayed'])
+            changed = {'revision': 0, 'data': {'version': 1, 'sessions': []}, 'operationId': operation}
+            self.assertEqual(self.api(port, cookie, 'PUT', '/workspace', changed, alice_token)[0], 409)
+            self.assertIsNone(self.api(port, cookie, 'GET', '/workspace', token=bob_token)[1]['data'])
+            self.assertEqual(self.api(port, cookie, 'GET', '/workspace?owner=' + bob, token=alice_token)[0], 400)
+            barrier, statuses, errors = threading.Barrier(2), [], []
+            def write(number):
+                try:
+                    update = {'revision': 1, 'data': {'version': 1, 'sessions': [{'id': 'writer-' + str(number)}]},
+                              'operationId': 'synthetic-race-' + str(number) + '-' + secrets.token_hex(6)}
+                    barrier.wait(timeout=10)
+                    statuses.append(self.api(port, cookie, 'PUT', '/workspace', update, alice_token)[0])
+                except Exception as exc:
+                    errors.append(type(exc).__name__)
+            threads = [threading.Thread(target=write, args=(number,)) for number in (1, 2)]
+            for thread in threads: thread.start()
+            for thread in threads: thread.join(30)
+            self.assertFalse(any(thread.is_alive() for thread in threads))
+            self.assertEqual(errors, []); self.assertEqual(sorted(statuses), [200, 409])
+            self.assertEqual(self.api(port, cookie, 'GET', '/workspace', token=alice_token)[1]['revision'], 2)
+            new_password = secrets.token_urlsafe(24)
+            self.assertEqual(self.api(port, cookie, 'POST', '/password',
+                {'currentPassword': alice_password, 'newPassword': new_password}, alice_token)[0], 200)
+            self.assertEqual(self.api(port, cookie, 'GET', '/workspace', token=alice_token)[0], 403)
+            self.assertEqual(self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': alice_password})[0], 403)
+            status, result = self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': new_password})
+            self.assertEqual(status, 200); alice_token = result['token']
+            status, result = self.api(port, cookie, 'POST', '/recovery/codes', {'currentPassword': new_password}, alice_token)
+            self.assertEqual(status, 200); self.assertEqual(len(result['codes']), 8)
+            recovery_code = result['codes'][0]
+            recovered_password = secrets.token_urlsafe(24)
+            self.assertEqual(self.api(port, cookie, 'POST', '/recover',
+                {'username': bob, 'code': recovery_code, 'newPassword': recovered_password})[0], 403)
+            self.assertEqual(self.api(port, cookie, 'POST', '/recover',
+                {'username': alice, 'code': recovery_code, 'newPassword': recovered_password})[0], 200)
+            self.assertEqual(self.api(port, cookie, 'POST', '/recover',
+                {'username': alice, 'code': recovery_code, 'newPassword': recovered_password})[0], 403)
+            self.assertEqual(self.api(port, cookie, 'GET', '/profile', token=alice_token)[0], 403)
+            status, result = self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': recovered_password})
+            self.assertEqual(status, 200); alice_token = result['token']
+            self.stop_server(process); process = None
+            process, port = self.start_server()
+            cookie = self.private_cookie(port)
+            self.assertEqual(self.api(port, cookie, 'GET', '/workspace', token=alice_token)[1]['revision'], 2)
+            self.assertIsNone(self.api(port, cookie, 'GET', '/workspace', token=bob_token)[1]['data'])
+            self.assertEqual(hashlib.sha256(self.legacy_path.read_bytes()).digest(), self.legacy_hash)
+        finally:
+            self.stop_server(process)
+
+
+if __name__ == '__main__': unittest.main()
