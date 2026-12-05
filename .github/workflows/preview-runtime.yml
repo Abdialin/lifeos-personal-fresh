@@ -1,7 +1,7 @@
 name: Preview browser runtime verification
 on:
   push:
-    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201]
+    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201, codex/v1-account-isolation-20261205]
   workflow_dispatch:
 permissions:
   contents: read
@@ -82,6 +82,8 @@ jobs:
           node tests/account-settings-component.cjs
           node tests/account-settings-integration.cjs
           node --test test_account_friends_v118.test.cjs test_account_migration_v119.test.cjs
+      - name: Protect tab-only sync token handling
+        run: node tests/sync-tab-token.cjs
       - name: Preserve unreadable local recovery copies
         run: node tests/legacy-mirror-preservation.cjs
       - name: Verify guarded legacy workspace export

@@ -13,7 +13,7 @@ The approved interface now uses Today Concept A+, Track Concept A, the five-part
 | `test_goals_and_personal_life_visual_dashboards` | `#loGoalsVisual` hidden | Goals and My Life current tests; old fixed three-KPI layout is superseded; verify populated content. |
 | `test_populated_goals_and_life_charts` | Legacy goal bar hidden | Goals evidence and My Life tests; compare old 1/2 progress and Reading/Sleep assertions. |
 | `test_plan_mobile_tabs_and_compact_schedule_editor` | `#v4Plan` hidden | `plan-concept-a.cjs`, `plan-calendar-add-edit.cjs`; verify editor focus and dismissal. |
-| `test_calendar_today_shortcut_and_selected_date` | `#v4Plan` hidden | `plan-calendar-today.cjs`; inspect keyboard focus parity. |
+| `test_calendar_today_shortcut_and_selected_date` | `#v4Plan` hidden | `plan-calendar-today.cjs` verifies focus on the current day plus navigation, unchanged records and DST geometry in both themes. |
 | `test_interactive_insights_day_drilldown` | `#v4Insights` hidden | `insights-history-navigation.cjs`; verify day selection, duration details and focus. |
 | `test_plan_weekday_comparison_interaction` | `#v4Plan` hidden | Compare chart/duration tests; verify accessible selected-day detail and caveats. |
 | `test_today_is_compact_without_tracking_form_duplicates` | `#v4Today` hidden | Current Today/Track have separate views; inspect duplicate-control assertions. |
@@ -24,11 +24,11 @@ The approved interface now uses Today Concept A+, Track Concept A, the five-part
 | `test_all_six_views_at_mobile_tablet_and_desktop_widths` | `#todayOverview` hidden | `six-section-responsive.cjs` covers current six views at 320, 390, 768 and 1280 widths in both themes. |
 | `test_summary_shortcuts_open_existing_forms_without_changing_data` | `#loGoalsVisual` hidden | Current Goals/My Life shortcut tests; verify unchanged data for each. |
 | `test_my_life_routine_rhythm_day_selection` | `#loLifeVisual` hidden | Routine/habit tests; verify current day selection and accessible detail. |
-| `test_insights_history_shortcut_opens_track_without_mutating_records` | `#v4Insights` hidden | `insights-history-navigation.cjs`; inspect explicit no-mutation parity. |
+| `test_insights_history_shortcut_opens_track_without_mutating_records` | `#v4Insights` hidden | `insights-history-navigation.cjs` verifies the current shortcut, retained activity and unchanged workspace/checkpoint in populated and empty states. |
 | `test_local_activity_survives_refresh_with_atomic_recovery_record` | `#loStorageHealth` hidden | Track and recovery tests cover parts; verify atomic ID, journal and storage status together. |
 | `test_sync_timeout_reconciliation_is_atomic_after_refresh` | `#customName` hidden | `sync-uncertain-ack.cjs` checks failed/confirmed acknowledgement, retained queue and reload. |
 | `test_read_only_server_backend_probe_does_not_modify_local_storage` | Track cloud disclosure hidden | `sync-uncertain-ack.cjs` checks current Settings probe and unchanged atomic state. |
-| `test_two_browser_sync_through_isolated_real_sqlite_server` | Legacy control timed out | `two-browser-ui-conflict.cjs` uses two browsers and disposable SQLite for stale-write protection and reload; inspect remaining parity. |
+| `test_two_browser_sync_through_isolated_real_sqlite_server` | Legacy control timed out | `two-browser-ui-conflict.cjs` uses two browsers and disposable SQLite for stale-write protection and reload. `sync-tab-token.cjs` covers tab-only opt-in, failed authentication, reload and explicit clearing; compare remaining original cross-device assertions. |
 | `test_background_timer_wall_clock_resume_and_reload` | `#customName` hidden | `track-background-clock.cjs` checks suspension, reload, paused time, resume, finish and history. |
 | `test_recovery_export_contains_atomic_checkpoint_but_no_private_token` | `#loContinuityReminder` hidden | Current recovery tests cover checkpoint and token exclusion; old dated reminder is not proof of durable backup. |
 | `test_import_json_backup_atomically_and_remain_unsynced_after_reload` | `#customName` hidden | `recovery-reviewed-merge.cjs`; compare atomic dirty/unsynced metadata and reload. |

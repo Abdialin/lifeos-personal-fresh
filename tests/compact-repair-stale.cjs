@@ -10,6 +10,13 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 393, height: 780 } });
   const errors = [];
+  // The dedicated synthetic Preview seeds a blank origin. This test instead
+  // needs a deliberately empty synthetic workspace before its two-tab race.
+  await context.addInitScript(() => {
+    if (localStorage.getItem('synthetic-compact-fixture')) return;
+    localStorage.setItem('lifeos-live-v1', JSON.stringify({version:1,sessions:[],events:[],schedule:[],todos:[]}));
+    localStorage.setItem('synthetic-compact-fixture','1');
+  });
   await context.route('**/*', route => {
     const request = route.request(), url = new URL(request.url());
     const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
