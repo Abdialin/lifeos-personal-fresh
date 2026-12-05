@@ -50,6 +50,11 @@ const serve = route => {
         await page.waitForFunction(() => document.querySelector('#lifeosStarterStatus')?.textContent.includes('Starter imported'));
         const saved = await page.evaluate(() => window.lifeosReadOnlyWorkspace());
         assert(saved.sessions.some(row => row.seedBatch === 'lifeos-development-seed-v1'));
+        for (const [key, minimum] of Object.entries({sessions:120,schedule:30,todos:10,goals:3,workouts:8,meals:10,personalLogs:28})) assert(saved[key].length>=minimum, 'Starter retains its historical '+key+' coverage');
+        assert(saved.todos.some(row=>row.done===true), 'Some sample tasks are complete');
+        const linked=saved.schedule.filter(row=>row.sessionId);assert(linked.length>14, 'Sample plans retain linked activities');
+        assert(linked.every(plan=>saved.sessions.some(session=>session.id===plan.sessionId&&session.plannedId===plan.id)), 'Sample plan links remain reciprocal');
+        assert(saved.sessions.filter(row=>row.seedBatch).every(row=>row.source==='development-starter'&&row.precision==='retrospective-approximate'), 'Sample activities retain explicit provenance');
         assert.deepEqual(saved.sessions.find(row => row.id === 'synthetic-user-session'), before.sessions[0]);
         assert(downloads.length >= 1, 'Adding samples requests a backup');
         await page.reload(); await page.waitForFunction(() => window.lifeosReadOnlyWorkspace && document.body.classList.contains('lo-ca-ready'));
@@ -73,12 +78,16 @@ const serve = route => {
           localStorage.setItem('lifeos-live-v1', JSON.stringify(window.LifeOSDevelopmentStarter.merge(prior, seed)));
         });
         await page.reload(); await page.waitForFunction(() => window.lifeosReadOnlyWorkspace && document.body.classList.contains('lo-ca-ready'));
+        const overlapBefore = await page.evaluate(() => window.LifeOSStarterRepair.analyze(window.lifeosReadOnlyWorkspace()).overlapMinutes);
+        assert(overlapBefore>0, 'Legacy sample overlap needs review');
         await openTools(page); await page.locator('#lifeosStarterRepair').click();
         await page.waitForFunction(() => document.querySelector('#lifeosStarterStatus')?.textContent.includes('Updated safely'));
         const repaired = await page.evaluate(() => window.lifeosReadOnlyWorkspace());
         assert.deepEqual(repaired.sessions.find(row => row.id === 'synthetic-user-session'), before.sessions[0]);
         assert.deepEqual(repaired.events.find(row => row.id === 'synthetic-user-event'), before.events[0]);
         assert(repaired.idealRoutines.filter(row => row.seedBatch === 'lifeos-development-seed-v1').length >= 14);
+        const detail=await page.evaluate(()=>{const w=window.lifeosReadOnlyWorkspace(),day=new Date();day.setHours(0,0,0,0);const next=new Date(day);next.setDate(next.getDate()+1);return {today:w.sessions.filter(row=>row.seedBatch==='lifeos-development-seed-v1'&&row.startAt>=+day&&row.startAt<+next).length,overlap:window.LifeOSStarterRepair.analyze(w).overlapMinutes,journal:JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')).journal.length}});
+        assert(detail.today>=3, 'Repair supplies sample records for today');assert(detail.overlap<overlapBefore, 'Repair reduces sample overlap');assert(detail.journal>0, 'Repair remains in the atomic journal');
         assert(downloads.length >= 1, 'Repair requests a backup');
         assert(dialogs.filter(dialog => dialog.type === 'confirm').length >= 2);
         await page.reload(); await page.waitForFunction(() => window.lifeosReadOnlyWorkspace && document.body.classList.contains('lo-ca-ready'));

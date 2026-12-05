@@ -7,6 +7,7 @@ on:
       - lifeos_unified_analytics.js
       - personal_ongoing_timer_v86.js
       - personal_visual_experience_v5.js
+      - personal_goals_visual_v161.js
       - .github/workflows/today-presentation-check.yml
   workflow_dispatch:
 permissions:
@@ -19,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check Goals presentation script syntax
+        run: node --check personal_goals_visual_v161.js
       - name: Parse inline scripts and check Today structure
         run: |
           node <<'JS'
