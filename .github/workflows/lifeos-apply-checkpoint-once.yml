@@ -1,0 +1,51 @@
+name: Apply reviewed synthetic checkpoint once
+on:
+  push:
+    branches: [codex/v1-unverified-history-checkpoint-20261205]
+    paths: [.github/workflows/lifeos-apply-checkpoint-once.yml]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply exact checkpoint to an isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "d65fa9170e1e8e0e0aede1fa066794a0b1f45bff"
+          task_dir="$RUNNER_TEMP/lifeos-checkpoint"
+          mkdir -p "$task_dir"
+          cp docs/checkpoints/2026-12-05-history-focus-wip.patch "$task_dir/changes.patch"
+          files=(
+            tests/helpers/open-insights-reports.cjs
+            tests/insights-existing-reports-handoff.cjs
+            tests/six-section-long-history.cjs
+            tests/today-overview-focus-refresh.cjs
+            tests/track-history-pagination.cjs
+            tests/relationships-lazy-history.cjs
+            docs/PERFORMANCE_SYNTHETIC_2026-12-05.md
+          )
+          for file in "${files[@]}"; do
+            mkdir -p "$task_dir/$(dirname "$file")"
+            cp "$file" "$task_dir/$file"
+          done
+          git checkout --detach 756d9e734924edccf265d6b2e1a494f304f16d8d
+          git apply --check "$task_dir/changes.patch"
+          git apply "$task_dir/changes.patch"
+          for file in "${files[@]}"; do
+            mkdir -p "$(dirname "$file")"
+            cp "$task_dir/$file" "$file"
+          done
+          git add -u
+          git add -- "${files[@]}"
+          test "$(git write-tree)" = "55de367e248bb095c3c4b4ad7116d07f3c77e409"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Improve synthetic history scale and review handoffs"
+          git push origin HEAD:refs/heads/codex/v1-history-transport-20261205
+          echo "Isolated candidate commit: $(git rev-parse HEAD)"
