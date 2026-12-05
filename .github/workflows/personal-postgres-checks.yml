@@ -41,6 +41,16 @@ jobs:
         run: python -m unittest -v test_synthetic_neon_guard
       - name: Verify synthetic Neon TLS without credentials
         run: sh tests/neon-tls-handshake.sh
+      - name: Check optional synthetic Neon integration binding
+        env:
+          NEON_CHECK_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_CHECK_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          python - <<'PYCODE'
+          import os
+          print('Neon integration key present:', bool(os.environ.get('NEON_CHECK_API_KEY')))
+          print('Integration project matches synthetic:', os.environ.get('NEON_CHECK_PROJECT_ID') == 'dark-cake-00195820')
+          PYCODE
       - name: Install PostgreSQL adapter
         run: python -m pip install 'psycopg[binary]>=3.2,<4' 'cryptography>=43,<47' 'pypdf>=5,<7' 'openpyxl>=3.1,<4'
       - name: Install disposable PostgreSQL server and backup tools
