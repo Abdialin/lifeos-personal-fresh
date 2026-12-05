@@ -160,6 +160,60 @@ class AccountPostgresIntegration(unittest.TestCase):
         self.assertEqual(self.store.read_workspace(self.bob_token, NOW), {'revision': 0, 'data': None})
         self.legacy_unchanged()
 
+    def test_encrypted_full_synthetic_dump_restores_to_a_separate_database(self):
+        import hashlib
+        from pathlib import Path
+        import shutil
+        import subprocess
+        import tempfile
+        from urllib.parse import unquote
+        from psycopg import sql
+        from scripts.encrypted_backup_file import transform
+        dump, restore = shutil.which('pg_dump'), shutil.which('pg_restore')
+        if not dump or not restore: self.fail('Disposable PostgreSQL backup tools are required')
+        fixture = synthetic_long_history()
+        self.assertTrue(self.store.save_workspace(self.alice_token, 0, fixture, 'synthetic-backup-history-01', NOW)['ok'])
+        other = {'version': 1, 'sessions': [{'id': 'synthetic-other-owner'}], 'goals': [{'id': 'synthetic-goal'}]}
+        self.assertTrue(self.store.save_workspace(self.bob_token, 0, other, 'synthetic-backup-other-001', NOW)['ok'])
+        admin = os.environ['LIFEOS_DATABASE_URL']; parsed = urlsplit(admin)
+        target = 'lifeos_account_restore_' + secrets.token_hex(6)
+        with self.psycopg.connect(admin, autocommit=True) as db:
+            self.assertEqual(db.execute('SELECT current_database(),current_user').fetchone(), ('lifeos_test','lifeos_test'))
+            db.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(target)))
+        target_url = urlunsplit((parsed.scheme, parsed.netloc, '/' + target, '', ''))
+        with self.psycopg.connect(target_url) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM pg_catalog.pg_namespace WHERE nspname NOT IN ('pg_catalog','information_schema','public') AND nspname NOT LIKE 'pg_toast%' AND nspname NOT LIKE 'pg_temp%'").fetchone()[0], 0)
+        with tempfile.TemporaryDirectory(prefix='lifeos-account-backup-') as folder:
+            root = Path(folder); passfile = root / 'pgpass'
+            escape = lambda value: str(value).replace('\\','\\\\').replace(':','\\:')
+            line = ':'.join(escape(value) for value in (parsed.hostname, parsed.port, '*', parsed.username, unquote(parsed.password))) + '\n'
+            fd = os.open(passfile, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            with os.fdopen(fd, 'w') as stream: stream.write(line)
+            env = {'PATH': os.environ.get('PATH', os.defpath), 'LANG': 'C.UTF-8', 'PGHOST': parsed.hostname,
+                   'PGPORT': str(parsed.port), 'PGUSER': parsed.username, 'PGPASSFILE': str(passfile), 'PGSSLMODE': 'disable'}
+            archive, encrypted, restored = root / 'synthetic.dump', root / 'synthetic.dump.gpg', root / 'restored.dump'
+            source_name = urlsplit(self.url).path[1:]
+            subprocess.run([dump, '--format=custom', '--no-owner', '--no-acl', '--file='+str(archive), '--dbname='+source_name],
+                           env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120, check=True)
+            os.chmod(archive, 0o600)
+            secret = secrets.token_urlsafe(32).encode()
+            transform(archive, encrypted, secret)
+            transform(encrypted, restored, secret, decrypt=True)
+            self.assertEqual(hashlib.sha256(archive.read_bytes()).digest(), hashlib.sha256(restored.read_bytes()).digest())
+            subprocess.run([restore, '--exit-on-error', '--no-owner', '--no-acl', '--dbname='+target, str(restored)],
+                           env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120, check=True)
+            recovered = account.AccountStore(lambda: self.psycopg.connect(target_url, connect_timeout=5))
+            self.assertTrue(recovered.verify_schema())
+            alice = recovered.login(self.alice, self.alice_pass, NOW)
+            bob = recovered.login(self.bob, self.bob_pass, NOW)
+            restored_alice = recovered.read_workspace(alice, NOW)['data']
+            fingerprint = lambda value: hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).digest()
+            self.assertEqual(fingerprint(restored_alice), fingerprint(fixture))
+            self.assertEqual(recovered.read_workspace(bob, NOW)['data'], other)
+            with self.psycopg.connect(target_url) as db:
+                self.assertEqual(db.execute('SELECT payload FROM lifeos.state').fetchall(), [('synthetic legacy sentinel',)])
+        self.legacy_unchanged()
+
     def test_simultaneous_writers_cannot_overwrite_each_other(self):
         initial = {'version': 1, 'sessions': [{'id': 'start'}]}
         self.assertTrue(self.store.save_workspace(self.alice_token, 0, initial, 'synthetic-initial-00001', NOW)['ok'])
