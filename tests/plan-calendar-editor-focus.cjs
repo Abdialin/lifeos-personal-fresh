@@ -15,7 +15,7 @@ const serve=route=>{const r=route.request(),u=new URL(r.url()),f=path.resolve(ro
    await page.locator('#lifeosNavigation [data-view="schedule"]').click();await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');
    const add=page.locator('#v136Workspace [data-v136-action="new"]'),form=page.locator('#scheduleForm'),name=page.locator('#scheduleName'),summary=page.locator('#v136PlanFormDetails summary');
    await add.click();await form.waitFor({state:'visible'});await page.waitForFunction(()=>document.activeElement===document.querySelector('#scheduleName'));
-   await name.fill('Unsaved synthetic appointment');assert(await page.locator('#v136PeriodTitle').isVisible(),'Current Calendar remains present');
+   await name.fill('Unsaved synthetic appointment');assert(await page.locator('#paCalendar').isVisible(),'Current Calendar remains present');
    if(process.env.LIFEOS_VISUAL_OUTPUT){fs.mkdirSync(process.env.LIFEOS_VISUAL_OUTPUT,{recursive:true});await page.screenshot({path:path.join(process.env.LIFEOS_VISUAL_OUTPUT,'calendar-editor-'+theme+'-'+size.width+'.png')})}
    await summary.click();await form.waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before,'Dismissal does not create or alter records');
    await add.click();await form.waitFor({state:'visible'});await page.waitForFunction(()=>document.activeElement===document.querySelector('#scheduleName'));assert.equal(await name.inputValue(),'Unsaved synthetic appointment','Reopening preserves an unsubmitted draft');
