@@ -248,7 +248,7 @@
 <link rel="preload" as="script" href="personal_insights_history_v1.js?v=wip-1">
 <link rel="preload" as="style" href="personal_insights_review_v1.css?v=wip-1">
 <link rel="preload" as="script" href="personal_insights_review_v1.js?v=wip-1">
-<link rel="preload" as="style" href="personal_my_life_hub_v1.css?v=wip-settings-account-2">
+<link rel="preload" as="style" href="personal_my_life_hub_v1.css?v=v1-life-timer-light-1">
 <link rel="preload" as="script" href="personal_exercise_library_v1.js?v=v1-favorites-recovery-1">
 <link rel="preload" as="script" href="personal_workout_exercises_v1.js?v=wip-workout-sources-1">
 <link rel="preload" as="script" href="routine_templates_v1.js?v=wip-templates-1">
@@ -2214,7 +2214,7 @@ function savePast(e){
  const selectedCategory=gapGuard?gapGuard.category:manualTimes?.category;
  if(typeof selectedCategory==='string'&&selectedCategory.trim())s.activityDetailsV252={category:selectedCategory.trim()};
  if(!trackingCommit(()=>{data.sessions.push(s);event(s,'RETROSPECTIVE_ADD',now(),{start,end})})){
-  const message=window.lifeosTrackingCheckpointUnverified?'The activity save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.':gapGuard?'Past activity was not saved. Original history remains unchanged.':'Past activity was not saved. Original history remains unchanged.';
+  const message=window.lifeosTrackingCheckpointUnverified?'The activity save could not be verified. Saving and sync are paused. Export a recovery bundle before trying again.':(gapGuard||manualTimes)?'Past activity was not saved. Original history remains unchanged.':'Past activity was NOT saved. Original history remains unchanged.';
   if(gapGuard)gapGuard.error=message;else if(manualTimes)manualTimes.error=message;else alert(message);return;
  }
  $('pastForm').reset();try{render()}catch(error){console.warn('Past activity saved; optional screen refresh failed',error)}
@@ -10391,4 +10391,4 @@ body.ap-today #todayAPlus.ap-light #apPage0 .ap-v1-life-area-group .ap-row svg{s
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header h2{font-size:16px;line-height:1.2;white-space:nowrap}
  body.ap-today #todayAPlus:has(#apTab0[aria-selected="true"]) .ap-header-section{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}
 }
-</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=wip-settings-account-2"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="routine_checklists_v1.js?v=wip-checklists-3" defer></script><script src="personal_life_areas_v1.js?v=wip-areas-4" defer></script><script src="personal_life_areas_ui_v1.js?v=wip-areas-ui-6" defer></script><script src="personal_my_life_hub_v1.js?v=wip-settings-account-1" defer></script></body></html>
+</style><link rel="stylesheet" href="personal_insights_live_v1.css?v=v1-insights-live-1"><script src="personal_insights_live_v1.js?v=wip-insights-history-1" defer></script><link rel="stylesheet" href="personal_insights_history_v1.css?v=wip-1"><script src="personal_insights_history_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_insights_review_v1.css?v=wip-1"><script src="personal_insights_review_v1.js?v=wip-1" defer></script><link rel="stylesheet" href="personal_my_life_hub_v1.css?v=v1-life-timer-light-1"><script src="personal_exercise_library_v1.js?v=v1-favorites-recovery-1" defer></script><script src="personal_workout_exercises_v1.js?v=wip-workout-sources-1" defer></script><script src="routine_templates_v1.js?v=wip-templates-1" defer></script><script src="routine_checklists_v1.js?v=wip-checklists-3" defer></script><script src="personal_life_areas_v1.js?v=wip-areas-4" defer></script><script src="personal_life_areas_ui_v1.js?v=wip-areas-ui-6" defer></script><script src="personal_my_life_hub_v1.js?v=wip-settings-account-1" defer></script></body></html>

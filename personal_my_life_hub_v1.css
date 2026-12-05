@@ -30,6 +30,12 @@ body[data-lifeos-view="life"]:is([data-mlv1-pane="hub"],[data-mlv1-pane="setting
 #mlv1-app .mlv1-area span{color:#6ff0c1}#mlv1-app .mlv1-area strong{font-size:13px;overflow-wrap:anywhere}#mlv1-app .mlv1-area small{font-size:12px;color:#bdd2dd}#mlv1-app .mlv1-area b{font-size:20px}
 #mlv1-app :is(.mlv1-area-list p,.mlv1-note,.mlv1-status){font-size:12px;line-height:1.45;color:#bdd2dd}
 @media(max-width:750px){body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-timer{position:sticky!important;top:0;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;margin:0 0 8px;padding:4px 8px!important;border-radius:11px}}
+/* Match the shared timer's light palette in the My Life in-flow slot. */
+@media(max-width:750px){
+ html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-timer{background:#eaf4f1;color:#183047;border-color:#a3c7c0;box-shadow:0 4px 14px #274f4a33}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-timer :is(#lo86-status,#lo86-day-label){color:#405f73}
+}
 /* The in-flow timer must not resize when an editor gains or loses focus:
    otherwise a control can move between pointer-down and pointer-up. */
 @media(max-width:750px){body[data-lifeos-view="life"] #mlv1-timer-slot #lo86-summary{min-height:44px}}
