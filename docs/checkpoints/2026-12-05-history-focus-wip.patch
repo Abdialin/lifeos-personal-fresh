@@ -1,0 +1,546 @@
+diff --git a/index.html b/index.html
+index a073c84..1fbed27 100644
+--- a/index.html
++++ b/index.html
+@@ -2053,6 +2053,14 @@ function openEdit(id){
+  $('editDeleteStatus')?.remove();$('editValidationStatus')?.remove();$('lifeosActivityIdentityFeedback')?.remove();
+  editId=s.id;editRevision=JSON.stringify(s);$('editTitle').textContent=s.name;$('editStart').value=toInput(s.startAt);$('editName').value=s.name;$('editEnd').value=s.endAt?toInput(s.endAt):'';$('editEnd').disabled=s.status!=='finished';$('editNote').value=s.notes||'';$('saveEdit').disabled=!!window.lifeosTrackingCheckpointUnverified;prepareLegacyActivityOccurrences(s);$('editModal').hidden=false;return true;
+ }
++// The approved Track history can open a uniquely identified finished record
++// without building a hidden DOM button for every historical interval.
++window.lifeosOpenHistoryActivity=function(id,action){
++ if(typeof id!=='string'||!id.trim()||!['edit','details'].includes(action)||lifeosActivityIdentityIssue(id))return false;
++ const matches=data.sessions.filter(s=>s&&String(s.id)===id);if(matches.length!==1||matches[0].status!=='finished')return false;
++ if(action==='edit')return openEdit(id)===true;
++ openActivityDetails(id);return window.lifeosReviewedDetailsSessionId?.()===id;
++};
+ function editFailure(message){
+  let status=$('editValidationStatus');
+  if(!status){status=document.createElement('p');status.id='editValidationStatus';status.className='note';status.setAttribute('role','alert');$('saveEdit')?.parentElement?.before(status)}
+@@ -2924,18 +2932,27 @@ function hierarchyRecord(id){
+  if(matches.length!==1)throw Error('An activity is unavailable or ambiguous. No relationship changed.');
+  return matches[0];
+ }
++// Equivalent to Date#toLocaleString's default numeric date and time fields,
++// reused so a long activity list does not allocate thousands of formatters.
++const hierarchyDateFormatter=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
+ function hierarchyLabel(session){
+  const name=typeof session.name==='string'&&session.name.trim()?session.name:'Activity needs review';
+- const at=Number.isFinite(session.startAt)?new Date(session.startAt).toLocaleString():'Time needs review';
++ const date=new Date(session.startAt),at=Number.isFinite(session.startAt)?(Number.isFinite(date.getTime())?hierarchyDateFormatter.format(date):date.toLocaleString()):'Time needs review';
+  return name+' · '+at;
+ }
+ function fillHierarchyParents(){
+  const child=$('hierarchyChild').value,parent=$('hierarchyParent');parent.replaceChildren();
+  const independent=document.createElement('option');independent.value='';independent.textContent='No parent (independent activity)';parent.append(independent);
+- for(const session of hierarchySessions()){
++ // Count identities once. Calling lifeosActivityIdentityIssue for every
++ // option scans the complete history repeatedly and can freeze large records.
++ // Count every non-null identifier by the same string comparison it uses,
++ // including numeric/string collisions, and still fail closed on invalid IDs.
++ const sessions=hierarchySessions(),counts=new Map();
++ for(const session of sessions)if(session&&session.id!=null){const key=String(session.id);counts.set(key,(counts.get(key)||0)+1)}
++ for(const session of sessions){
+   if(!session||String(session.id)===child)continue;
+   const option=document.createElement('option');option.value=typeof session.id==='string'?session.id:'';option.textContent=hierarchyLabel(session);
+-  option.disabled=typeof session.id!=='string'||!!lifeosActivityIdentityIssue(session.id);parent.append(option);
++  option.disabled=typeof session.id!=='string'||!session.id.trim()||counts.get(session.id)!==1;parent.append(option);
+  }
+  let selected;try{selected=hierarchyRecord(child)}catch(_){}
+  const current=selected?.parentId;
+@@ -8520,10 +8537,19 @@ function render(force=false){
+  // state belonging to the page being redrawn, not a disclosure in another tab.
+  const disclosureKey=x=>x.classList.contains('ap-v1-long-gap-more')?'long-gaps:'+x.dataset.apGapDay:x.querySelector('summary')?.textContent.replace(/^Hide /,'Show ');
+  const open=new Map([...root.querySelectorAll('.ap-page')].map(page=>[page.id,new Set([...page.querySelectorAll('details[open]')].map(disclosureKey))]));
++ const matchingFocus=(scope,identity)=>{
++  if(!identity||!(identity.id||identity.attrs.length))return null;
++  const matches=[...scope.querySelectorAll(identity.tag)].filter(node=>identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value));
++  if(matches.length===1)return matches[0];
++  // Links in different cards may share the same navigation attribute. Never
++  // move focus to a different action when a refresh replaces those controls.
++  const exact=matches.filter(node=>node.textContent.trim()===identity.text&&node.getAttribute('aria-label')===identity.label);
++  return exact.length===1?exact[0]:null;
++ };
+  const set=(i,html)=>{
+   if((onlyMapResize||onlyHabitValidationRefresh||onlyReviewEvidenceRefresh)&&!((onlyMapResize&&i===1)||(onlyHabitValidationRefresh&&(i===0||i===2))||(onlyReviewEvidenceRefresh&&i===3)))return;
+   const el=document.getElementById('apPage'+i),focused=el.contains(document.activeElement)?document.activeElement:null;
+-  const identity=focused?{tag:focused.tagName,id:focused.id,attrs:[...focused.attributes].filter(a=>a.name.startsWith('data-ap-')).map(a=>[a.name,a.value])}:null;
++  const identity=focused?{tag:focused.tagName,id:focused.id,attrs:[...focused.attributes].filter(a=>a.name.startsWith('data-ap-')).map(a=>[a.name,a.value]),text:focused.textContent.trim(),label:focused.getAttribute('aria-label')}:null;
+   // A width change affects only the two proportional SVGs. Keep the title,
+   // controls and disclosures connected while replacing the map geometry.
+   if(onlyMapResize&&i===1){
+@@ -8531,7 +8557,7 @@ function render(force=false){
+    const oldMap=el.querySelector('svg.ap-v1-timeline-map'),oldMini=el.querySelector('svg[aria-label="24-hour overview"]'),newMap=fragment.content.querySelector('svg.ap-v1-timeline-map'),newMini=fragment.content.querySelector('svg[aria-label="24-hour overview"]');
+    if(oldMap&&oldMini&&newMap&&newMini){
+     const restoreMapFocus=focused&&oldMap.contains(focused);oldMap.replaceWith(newMap);oldMini.replaceWith(newMini);
+-    if(restoreMapFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=[...newMap.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
++    if(restoreMapFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=matchingFocus(newMap,identity);if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
+     return;
+    }
+   }
+@@ -8543,13 +8569,13 @@ function render(force=false){
+    if(oldCard&&newCard){
+     const restoreCardFocus=focused&&oldCard.contains(focused);oldCard.replaceWith(newCard);
+     newCard.querySelectorAll('details').forEach(x=>{if(open.get(el.id)?.has(disclosureKey(x))){x.open=true;const summary=x.querySelector('summary');if(summary?.textContent.startsWith('Show '))summary.textContent=summary.textContent.replace(/^Show /,'Hide ')}});
+-    if(restoreCardFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=[...newCard.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
++    if(restoreCardFocus&&identity&&(identity.id||identity.attrs.length)){const replacement=matchingFocus(newCard,identity);if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true})}
+    }
+    return;
+   }
+   el.innerHTML=html;el.querySelectorAll('details').forEach(x=>{if(open.get(el.id)?.has(disclosureKey(x))){x.open=true;const summary=x.querySelector('summary');if(summary?.textContent.startsWith('Show '))summary.textContent=summary.textContent.replace(/^Show /,'Hide ')}});
+   if(identity&&(identity.id||identity.attrs.length)){
+-   const replacement=[...el.querySelectorAll(identity.tag)].find(node=>(identity.id?node.id===identity.id:identity.attrs.every(([name,value])=>node.getAttribute(name)===value)));
++   const replacement=matchingFocus(el,identity);
+    if(replacement&&!replacement.disabled&&replacement.getClientRects().length)replacement.focus({preventScroll:true});
+   }
+  };
+diff --git a/personal_debt_cancellation_v102.js b/personal_debt_cancellation_v102.js
+index 8b77069..59e37e3 100644
+--- a/personal_debt_cancellation_v102.js
++++ b/personal_debt_cancellation_v102.js
+@@ -51,8 +51,11 @@ function mount(){
+  function load(){
+   proposal=null;approve.disabled=true;
+   const old=list.value;list.replaceChildren(new Option('Choose a decision',''));
+-  for(const p of state().schedule||[]){
+-   const result=review(state(),p.id);
++  // One read gives a consistent snapshot for the whole synchronous list.
++  // Cloning the complete workspace once per plan freezes long histories.
++  const snapshot=state();
++  for(const p of snapshot.schedule||[]){
++   const result=review(snapshot,p.id);
+    if(result.ok)list.add(new Option(String(p.name||'Commitment')+' · '+result.action,String(p.id)));
+   }
+   if([...list.options].some(x=>x.value===old))list.value=old;
+diff --git a/personal_insights_live_v1.js b/personal_insights_live_v1.js
+index 2098c89..6f6da5c 100644
+--- a/personal_insights_live_v1.js
++++ b/personal_insights_live_v1.js
+@@ -55,7 +55,19 @@ function mount(){
+  const announce=message=>{status.hidden=!message;status.textContent=message||''};
+  let history=null,review=null;const historyView=()=>history||(history=root.LifeOSInsightsHistoryV1?.mount({content,read,announce,icon,duration,exit:()=>setMode('live')})||null);
+  const openHistory=()=>{const view=historyView();if(!view){announce('Insights History is unavailable.');return}view.reset();setMode('history')};
+- const openLegacy=(expand=false)=>{setMode('legacy');if(!expand)return;const toggle=doc.getElementById('lo184-detail-toggle');if(toggle&&doc.body.dataset.lo184Advanced!=='yes')toggle.click();else if(!toggle)announce('Existing reports are still loading.')};
++ let legacyRequest=0;
++ const openLegacy=(expand=false)=>{
++  const request=++legacyRequest;setMode('legacy');if(!expand)return;
++  let attempts=0;
++  const reveal=()=>{
++   // A delayed mount must never reopen reports after the user leaves Insights.
++   if(request!==legacyRequest||mode!=='legacy'||doc.body.dataset.lifeosView!=='analytics')return;
++   const toggle=doc.getElementById('lo184-detail-toggle');
++   if(toggle){if(doc.body.dataset.lo184Advanced!=='yes')toggle.click();return}
++   if(++attempts<60)root.setTimeout(reveal,100);else announce('Existing reports are unavailable. Try again after they load.');
++  };
++  reveal();
++ };
+  const reviewView=()=>review||(review=root.LifeOSInsightsReviewV1?.mount({content,read,announce,duration,exit:()=>{setMode('live');host.querySelector('[data-ilv-tab="live"]')?.focus({preventScroll:true})},openHistory,openLegacy})||null);
+  function paint(){
+   if(doc.body.dataset.lifeosView!=='analytics')return;doc.body.dataset.ilv1Pane=mode;host.classList.toggle('ilv-detail-mode',mode==='live'&&screen!=='overview');host.querySelectorAll('[data-ilv-tab]').forEach(button=>{const active=button.dataset.ilvTab===mode||(mode==='legacy'&&button.dataset.ilvTab==='review');button.toggleAttribute('aria-current',active);if(active)button.setAttribute('aria-current','page')});
+diff --git a/personal_planning_v11.js b/personal_planning_v11.js
+index 19a6ace..0623665 100644
+--- a/personal_planning_v11.js
++++ b/personal_planning_v11.js
+@@ -88,12 +88,16 @@ function history(finished){
+   if(!month.has(weekKey))month.set(weekKey,{year:w.year,week:w.week,days:new Map()});
+   const week=month.get(weekKey);if(!week.days.has(date))week.days.set(date,[]);week.days.get(date).push(item);
+  }
++ // Reuse locale formatters across history rows; constructing one for each
++ // saved interval can exhaust mobile memory with years of activity history.
++ const dayFormatter=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric'});
++ const clockFormatter=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'});
++ const clock=x=>clockFormatter.format(new Date(x));
+  const dayHTML=(day,items)=>{
+   const sum=items.reduce((n,x)=>n+x.end-x.start,0);
+-  return '<details class="lo11-history-day"><summary><strong>'+esc(byDay(day).toLocaleDateString(undefined,{weekday:'long',day:'numeric'}))+'</strong><small>'+items.length+' active periods · '+short(sum)+'</small></summary>'+
++  return '<details class="lo11-history-day"><summary><strong>'+esc(dayFormatter.format(byDay(day)))+'</strong><small>'+items.length+' active periods · '+short(sum)+'</small></summary>'+
+    items.map(({s,start,end})=>{
+     const duration=end-start,provenance=s.seedBatch||s.source==='development-starter'?'Development example':s.precision==='retrospective-approximate'?'Estimated':'Recorded';
+-    const clock=x=>new Date(x).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+     return '<article class="lo-history-item" data-duration-ms="'+duration+'"><div class="lo-history-entry"><strong>'+esc(s.name)+'</strong><span>'+short(duration)+'</span></div><div class="lo-history-foot"><small>'+esc(clock(start))+'–'+esc(clock(end))+' · '+provenance+' · Day portion</small><span class="lo-history-actions"><button class="btn outline tiny" data-act="details" data-id="'+esc(s.id)+'">Details</button><button class="btn outline tiny" data-act="edit" data-id="'+esc(s.id)+'">Edit full session</button></span></div></article>';
+    }).join('')+'</details>';
+  };
+diff --git a/personal_today_design_v122.css b/personal_today_design_v122.css
+index cd9a561..c82b9a1 100644
+--- a/personal_today_design_v122.css
++++ b/personal_today_design_v122.css
+@@ -71,3 +71,8 @@ body[data-lo122-mode="detailed"][data-lifeos-view="dashboard"] #todayActivityHis
+ @media (min-width:390px) and (max-width:750px){
+  body.ap-today #todayAPlus.ap-v1-analysis .ap-v1-analysis-bars{height:90px}
+ }
++/* Keep the Overview shortcut row above the browser navigation in the
++   isolated demo while preserving the original touch-target dimensions. */
++@media (min-width:390px) and (max-width:480px){
++ body.ap-today #todayAPlus #apPage0.ap-page .ap-v1-quick{padding-top:1px}
++}
+diff --git a/tests/goals-target-validity.cjs b/tests/goals-target-validity.cjs
+index 300dfa7..7aa948c 100644
+--- a/tests/goals-target-validity.cjs
++++ b/tests/goals-target-validity.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ const { chromium } = require('playwright');
+ const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrender.com';
+@@ -73,7 +74,13 @@ const serve = route => {
+       await page.screenshot({ path: 'docs/design/goals/current/release-target-validity-dark.png' });
+     }
+     await page.locator('#gv161-app nav [data-v161-tab="improve"]').click();
+-    assert.equal(await page.locator('#gv161-improve .gv161-target-unset').count(), 10);
++    assert.equal(await page.locator('#gv161-improve .gv161-target-unset').count(), 5, 'Each unset target is identified once in the current comparison');
++    for (const name of ['Missing', 'Empty', 'Zero', 'Negative', 'Invalid']) {
++      const row = page.locator('#gv-improve-progress .gv-improve-progress-row').filter({ hasText: name + ' goal' });
++      assert.equal(await row.count(), 1, name + ' has one reviewable progress row');
++      assert((await row.innerText()).includes('Target not set'), name + ' must not invent a target');
++      assert.equal(await row.locator('.gv161-bar').count(), 0, name + ' must not show a fabricated progress bar');
++    }
+     await page.locator('#gv161-app nav [data-v161-tab="history"]').click();
+     await page.locator('#gv161-select').selectOption('goal-0');
+     assert((await page.locator('#gv161-history .gv161-chart').innerText()).includes('no target set'));
+@@ -208,7 +215,7 @@ const serve = route => {
+         assert.equal(await p.locator('#gv161-overview .gv161-expand').count(), 1);
+         assert.equal(await p.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), visualBefore, 'Viewing Goals changes no records');
+         await p.locator('#lifeosNavigation [data-view="analytics"]').click();
+-        await p.locator('#lo184-detail-toggle').click();
++        await openInsightsReports(p);
+         const insight = p.locator('#lo257-insights .lo257-mix-row').first();
+         await insight.waitFor({ state: 'visible' }); await insight.click();
+         await p.waitForFunction(() => document.body.dataset.lifeosView === 'life');
+diff --git a/tests/insights-other-review.cjs b/tests/insights-other-review.cjs
+index 3c7108c..2564327 100644
+--- a/tests/insights-other-review.cjs
++++ b/tests/insights-other-review.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // Browser, storage and activity records are disposable and intercepted.
+ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+@@ -17,7 +18,7 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
+     const report=()=>page.evaluate(()=>window.LifeOSInsightsV257.rangeSummary(window.lifeosReadOnlyWorkspace(),7,Date.now()));
+     let data=await report();assert.equal(data.available,true);assert.equal(data.totalMs,5205000);assert.equal(data.all.find(x=>x.id==='other').ms,60000);assert.equal(data.all.find(x=>x.id==='other').count,3);assert.equal(data.all.find(x=>x.id==='prayer').ms,1200000);assert(!data.all.some(x=>x.id==='fitness'),'Explicit marked examples stay excluded');assert(!data.top.some(x=>x.id==='other'),'The review category is deliberately outside the first five in this fixture');
+     const today=await page.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(today.categories.find(x=>x.name==='Other / review').durationMs,60000);assert.equal(today.categories.find(x=>x.name==='Prayer').durationMs,1200000);
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#lo184-detail-toggle').click();const section=page.locator('#lo257-insights'),other=section.getByRole('button',{name:'Review Other / review in Track History, 1m'}),more=section.locator('[data-lo257-categories]');await more.waitFor({state:'visible'});assert.equal(await more.getAttribute('aria-expanded'),'false');await more.focus();await page.keyboard.press('Enter');assert.equal(await more.getAttribute('aria-expanded'),'true');assert(await more.evaluate(node=>document.activeElement===node),'Expanding categories retains keyboard focus');await other.waitFor({state:'visible'});assert.equal(await section.locator('.lo257-stat').filter({hasText:'Finished category time'}).locator('strong').innerText(),'1h 27m');assert(!(await section.innerText()).includes('No finished tracked sessions'));assert((await section.innerText()).includes('Track History opens all time and may include examples'));
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await openInsightsReports(page);const section=page.locator('#lo257-insights'),other=section.getByRole('button',{name:'Review Other / review in Track History, 1m'}),more=section.locator('[data-lo257-categories]');await more.waitFor({state:'visible'});assert.equal(await more.getAttribute('aria-expanded'),'false');await more.focus();await page.keyboard.press('Enter');assert.equal(await more.getAttribute('aria-expanded'),'true');assert(await more.evaluate(node=>document.activeElement===node),'Expanding categories retains keyboard focus');await other.waitFor({state:'visible'});assert.equal(await section.locator('.lo257-stat').filter({hasText:'Finished category time'}).locator('strong').innerText(),'1h 27m');assert(!(await section.innerText()).includes('No finished tracked sessions'));assert((await section.innerText()).includes('Track History opens all time and may include examples'));
+     for(const size of [{width:320,height:600},{width:393,height:460},{width:393,height:780},{width:412,height:780}]){
+      await page.setViewportSize(size);await page.waitForFunction(height=>{const nav=document.getElementById('lifeosNavigation')?.getBoundingClientRect(),v=window.visualViewport;return innerHeight===height&&nav&&Math.abs(nav.bottom-(v.offsetTop+v.height))<2},size.height);await other.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+      const measured=await section.evaluate(node=>{const lum=value=>value.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)},targets=[node.querySelector('h2'),...node.querySelectorAll('h3,.lo257-stat strong,.lo257-stat span,.lo257-mix-row .lo257-label,.lo257-mix-row .lo257-value,[data-lo257-categories]')].filter(Boolean);return targets.map(el=>{const container=el.closest('.lo257-stat,.lo257-mix-row,.lo257-recommendation')||node,style=getComputedStyle(el),box=el.getBoundingClientRect();return {text:el.textContent,contrast:ratio(style.color,getComputedStyle(container).backgroundColor),clipped:el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1,left:box.left,right:box.right}})});assert(measured.every(x=>x.contrast>=4.5&&!x.clipped&&x.left>=0&&x.right<=size.width+1),'Report labels remain readable in both themes and reduced widths: '+JSON.stringify({theme,size,measured}));
+@@ -30,7 +31,7 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
+     await other.click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='tracking'&&document.querySelector('#loTrackConceptA [data-ca-tab="history"]')?.getAttribute('aria-selected')==='true');assert.equal(await page.locator('#caHistory [data-ca-history-filter="category"]').inputValue(),'Other / review');assert.equal(await page.locator('#caHistory [data-ca-period="all"]').getAttribute('aria-pressed'),'true');
+     const entry=page.locator('#caHistory [data-ca-id="test"]');await entry.waitFor({state:'attached'});await entry.evaluate(node=>{for(let parent=node.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true});await entry.click();await page.locator('#loCADialog .ca-history-category > summary').filter({hasText:'Correct category'}).click();await page.locator('#caHistoryCategory').selectOption({label:'Fitness'});await page.locator('[data-ca-history-category-save="test"]').click();await page.waitForFunction(()=>window.lifeosActivityClassification(window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id==='test')).group==='Fitness');await page.locator('#loCADialog [data-ca-close]').last().click();
+     const after=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.deepEqual(after.sessions.find(s=>s.id==='test').segments,before.sessions.find(s=>s.id==='test').segments);assert.deepEqual(after.sessions.filter(s=>s.id!=='test'),before.sessions.filter(s=>s.id!=='test'));data=await report();assert.equal(data.totalMs,5205000);assert.equal(data.all.find(x=>x.id==='other').ms,50000);assert.equal(data.all.find(x=>x.id==='fitness').ms,10000);
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();if(!await section.isVisible())await page.locator('#lo184-detail-toggle').click();await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-mix-row')].some(x=>x.textContent.includes('Fitness')&&x.textContent.includes('10s')));assert((await section.innerText()).includes('50s'),'Remaining Other / review time is recalculated');
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click();if(!await section.isVisible())await openInsightsReports(page);await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-mix-row')].some(x=>x.textContent.includes('Fitness')&&x.textContent.includes('10s')));assert((await section.innerText()).includes('50s'),'Remaining Other / review time is recalculated');
+     await page.reload();await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.LifeOSInsightsV257?.rangeSummary);assert.equal((await report()).all.find(x=>x.id==='fitness').ms,10000);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+   }
+@@ -40,7 +41,7 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
+     page.on('pageerror',error=>errors.push(error.message));await page.route('**/*',serve);const now=new Date('2026-11-26T16:00:00+01:00');await page.clock.install({time:now});await page.clock.setFixedTime(now);
+     await page.addInitScript(()=>{const start=Date.now()-60000,end=start+200;localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[{id:'tiny',name:'Mystery',status:'finished',createdAt:start,startAt:start,endAt:end,segments:[{start,end}]}],events:[],schedule:[],todos:[]}))});
+     await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.LifeOSInsightsV257?.rangeSummary);if(theme==='light')await page.locator('#todayAPlus .ap-header button').first().click();const before=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#lo184-detail-toggle').click();const section=page.locator('#lo257-insights');await section.getByRole('button',{name:'Review Other / review in Track History, <1s'}).waitFor({state:'visible'});assert.equal(await section.locator('.lo257-stat').filter({hasText:'Finished category time'}).locator('strong').innerText(),'<1s');assert.equal(await page.evaluate(()=>window.LifeOSInsightsV257.rangeSummary(window.lifeosReadOnlyWorkspace(),7,Date.now()).totalMs),200);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before);assert.deepEqual(errors,[]);
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await openInsightsReports(page);const section=page.locator('#lo257-insights');await section.getByRole('button',{name:'Review Other / review in Track History, <1s'}).waitFor({state:'visible'});assert.equal(await section.locator('.lo257-stat').filter({hasText:'Finished category time'}).locator('strong').innerText(),'<1s');assert.equal(await page.evaluate(()=>window.LifeOSInsightsV257.rangeSummary(window.lifeosReadOnlyWorkspace(),7,Date.now()).totalMs),200);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before);assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+   }
+   console.log('PASS: Other / review remains visible, inspectable and consistent after a saved category correction');
+diff --git a/tests/insights-plan-confirmations.cjs b/tests/insights-plan-confirmations.cjs
+index dcbaa23..c8e5e86 100644
+--- a/tests/insights-plan-confirmations.cjs
++++ b/tests/insights-plan-confirmations.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // Disposable intercepted browser fixture; no hosted account is accessed.
+ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+@@ -21,13 +22,13 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
+     const counts=()=>page.evaluate(()=>{const w=window.lifeosReadOnlyWorkspace(),now=Date.now();return {insights:window.LifeOSInsightsV257.planSummary(w,7,now),plan:window.LifeOSPlanOverview.build(w,now,window.LifeOSUnifiedAnalytics).confirmed}});
+     let result=await counts();assert.equal(result.insights.confirmed,0);assert.equal(result.insights.unverified,3);assert.equal(result.plan,0);
+     await page.locator('#apTab0').click();await page.waitForFunction(()=>[...document.querySelectorAll('#apPage0 .ap-v1-progress-row')].some(x=>x.getAttribute('aria-label')?.startsWith('0 of 3 commitments confirmed')));
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#lo184-detail-toggle').click();const stat=page.locator('#lo257-insights .lo257-stat').filter({hasText:'Verified past plans'});await stat.waitFor({state:'visible'});assert.equal(await stat.locator('strong').innerText(),'0 / 3');assert((await page.locator('#lo257-insights').innerText()).includes('not assumed missed'));
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await openInsightsReports(page);const stat=page.locator('#lo257-insights .lo257-stat').filter({hasText:'Verified past plans'});await stat.waitFor({state:'visible'});assert.equal(await stat.locator('strong').innerText(),'0 / 3');assert((await page.locator('#lo257-insights').innerText()).includes('not assumed missed'));
+     if(process.env.INSIGHTS_CONFIRM_CAPTURE){fs.mkdirSync('docs/design/insights/current',{recursive:true});await stat.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));await page.screenshot({path:'docs/design/insights/current/v1-plan-confirmations-'+theme+'.png'})}
+     assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);
+     await page.locator('#lifeosNavigation [data-view="dashboard"]').click();await page.locator('#apTab2').click();const toggle=page.locator('#apPage2 [data-ap-agenda-commitments]');if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();await page.locator('#apAgendaCommitments [data-ap-detail="plan"][data-ap-key="manual"]').click();await page.locator('#loCADialog').waitFor({state:'visible'});await page.locator('[data-ca-today-plan-confirm]').click();const consent=page.getByRole('dialog',{name:'Confirm completion?'});await consent.waitFor({state:'visible'});assert((await consent.innerText()).includes('without adding tracked time'));await consent.getByRole('button',{name:'Confirm completion',exact:true}).click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().schedule.find(p=>p.id==='manual').status==='completed');await page.locator('#loCADialog [data-ca-close]').last().click();
+     result=await counts();assert.equal(result.insights.confirmed,1);assert.equal(result.insights.unverified,2);assert.equal(result.plan,1);await page.locator('#apTab0').click();await page.waitForFunction(()=>[...document.querySelectorAll('#apPage0 .ap-v1-progress-row')].some(x=>x.getAttribute('aria-label')?.startsWith('1 of 3 commitments confirmed')));
+     const after=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.deepEqual(after.sessions,before.sessions);assert.deepEqual(after.schedule.filter(x=>x.id!=='manual'),before.schedule.filter(x=>x.id!=='manual'));
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();if(!await stat.isVisible())await page.locator('#lo184-detail-toggle').click();await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-stat')].some(x=>x.textContent.includes('Verified past plans')&&x.querySelector('strong')?.textContent==='1 / 3'));
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click();if(!await stat.isVisible())await openInsightsReports(page);await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-stat')].some(x=>x.textContent.includes('Verified past plans')&&x.querySelector('strong')?.textContent==='1 / 3'));
+     await page.evaluate(()=>{window.__insightsAnalytics=window.LifeOSUnifiedAnalytics;window.LifeOSUnifiedAnalytics={...window.__insightsAnalytics,planLinkIndex:undefined};window.dispatchEvent(new Event('lifeos-v65-plan-committed'))});await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-stat')].some(x=>x.textContent.includes('Verified past plans')&&x.querySelector('strong')?.textContent==='Unavailable'));assert((await page.locator('#lo257-insights').innerText()).includes('Plan confirmations unavailable'));
+     await page.evaluate(()=>{window.LifeOSUnifiedAnalytics=window.__insightsAnalytics;delete window.__insightsAnalytics;window.dispatchEvent(new Event('lifeos-v65-plan-committed'))});await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-stat')].some(x=>x.textContent.includes('Verified past plans')&&x.querySelector('strong')?.textContent==='1 / 3'));assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);
+     await page.reload();await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.LifeOSInsightsV257?.planSummary);assert.equal((await counts()).insights.confirmed,1);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);assert.deepEqual(errors,[]);
+diff --git a/tests/nutrition-user-targets.cjs b/tests/nutrition-user-targets.cjs
+index 30d8f3e..e58169a 100644
+--- a/tests/nutrition-user-targets.cjs
++++ b/tests/nutrition-user-targets.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // Synthetic offline workspaces only. Missing targets must never be persisted as
+ // illustrative numbers; already saved settings must never be silently changed.
+ const { chromium } = require('playwright');
+@@ -27,8 +28,10 @@ const serve = route => {
+   }
+   async function nutrition(page) {
+     await page.locator('#lifeosNavigation [data-view="life"]').click();
+-    await page.locator('#loLifeSectionTabs [data-lo-life-section="nutrition"]').click();
+-    await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition');
++    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();
++    await page.locator('#mlv1-nutrition [data-ml-targets-open]').click();
++    await page.locator('#mlv1-targets [data-ml-nutrition-target="lo25GoalDetails"]').click();
++    await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition' && document.body.dataset.mlv1Pane === 'legacy');
+     await page.locator('#lifeosNutritionDashboard').waitFor({ state: 'visible' });
+     const details = page.locator('#lo25GoalDetails');
+     if (!(await details.evaluate(node => node.open))) await details.locator('summary').click();
+@@ -100,7 +103,7 @@ const serve = route => {
+           await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
+           assert((await page.locator('#lo28TrendDetails .lo30-evidence').innerText()).includes('may include examples'), 'Nutrition trends must retain example provenance');
+           await page.locator('#lifeosNavigation [data-view="analytics"]').click();
+-          await page.locator('#lo184-detail-toggle').click();
++          await openInsightsReports(page);
+           const panel = page.locator('#analyticsPanel');
+           if (await panel.locator('.lo-advanced-toggle').count() && await panel.locator('.lo-advanced-toggle').getAttribute('aria-expanded') === 'false') await panel.locator('.lo-advanced-toggle').click();
+           const reports = page.locator('#lo257-other-reports');
+diff --git a/tests/today-habit-evidence-identity.cjs b/tests/today-habit-evidence-identity.cjs
+index 20a91a9..91c31ef 100644
+--- a/tests/today-habit-evidence-identity.cjs
++++ b/tests/today-habit-evidence-identity.cjs
+@@ -20,7 +20,7 @@ const serve = route => { const req = route.request(), url = new URL(req.url()),
+     await page.goto(origin + '/'); await page.waitForFunction(() => document.body.classList.contains('lo-ca-ready') && window.lifeosSocialHabitBridge?.read && document.querySelector('#lo32HabitHub'));
+     if (theme === 'light') await page.locator('#todayAPlus .ap-header button').first().click();
+     await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
+-    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo33-evidence-panel summary').click();
++    const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); await hub.locator('.lo32-habit-details > summary').click(); assert.equal(await hub.locator('.lo32-habit-details').evaluate(node => node.open), true, 'Open the habit details before reviewing its activity evidence'); await hub.locator('.lo33-evidence-panel summary').click();
+     await page.evaluate(() => { window.__habitAlerts = []; window.__habitConfirmations = []; window.alert = text => window.__habitAlerts.push(String(text)); window.confirm = text => { window.__habitConfirmations.push(String(text)); return true; }; });
+     return { context, page, hub, errors };
+   }
+diff --git a/tests/today-plan-confirmation-identity.cjs b/tests/today-plan-confirmation-identity.cjs
+index d0fa299..8b17774 100644
+--- a/tests/today-plan-confirmation-identity.cjs
++++ b/tests/today-plan-confirmation-identity.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // Offline synthetic records only; exercise each read-only confirmation summary.
+ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+ const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+@@ -37,7 +38,7 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
+     const cross=await page.evaluate(()=>{const w=window.lifeosReadOnlyWorkspace(),a=window.LifeOSUnifiedAnalytics;return {plan:window.LifeOSPlanOverview.build(w,Date.now(),a),insights:window.LifeOSInsightsV257.planSummary(w,7,Date.now(),a)}});assert.equal(cross.plan.linkValidationUnavailable,unsafe,variant+': Plan must also withhold unsafe identities');assert.equal(cross.insights.confirmationUnavailable,unsafe,variant+': Insights must also withhold unsafe identities');if(unsafe)assert.equal(cross.insights.confirmed,null);else assert.equal(cross.plan.confirmed,2);
+     if(variant==='duplicate'){
+      await page.locator('#lifeosNavigation [data-view="schedule"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='schedule'&&document.querySelector('#lifeosPlanOverview .pov-summary'));assert.equal(await page.locator('#lifeosPlanOverview .pov-summary-grid>div').first().locator('strong').innerText(),'—');assert((await page.locator('#lifeosPlanOverview .pov-summary').innerText()).includes('Plan confirmation unavailable'));
+-     await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#lo184-detail-toggle').click();const insight=page.locator('#lo257-insights .lo257-stat').filter({hasText:'Verified past plans'});await insight.waitFor({state:'visible'});assert.equal(await insight.locator('strong').innerText(),'Unavailable');assert((await page.locator('#lo257-insights').innerText()).includes('Plan confirmations unavailable'));
++     await page.locator('#lifeosNavigation [data-view="analytics"]').click();await openInsightsReports(page);const insight=page.locator('#lo257-insights .lo257-stat').filter({hasText:'Verified past plans'});await insight.waitFor({state:'visible'});assert.equal(await insight.locator('strong').innerText(),'Unavailable');assert((await page.locator('#lo257-insights').innerText()).includes('Plan confirmations unavailable'));
+      await page.locator('#lifeosNavigation [data-view="dashboard"]').click();
+     }
+     assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);assert.deepEqual(errors,[]);
+diff --git a/tests/today-plan-example-confirmations.cjs b/tests/today-plan-example-confirmations.cjs
+index 9cee515..3756b55 100644
+--- a/tests/today-plan-example-confirmations.cjs
++++ b/tests/today-plan-example-confirmations.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // Every request and record in this fixture is local and synthetic.
+ const { chromium } = require('playwright');
+ const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+@@ -43,7 +44,7 @@ const serve = route => { const request = route.request(), url = new URL(request.
+     await page.locator('#lifeosNavigation [data-view="schedule"]').click();
+     await page.waitForFunction(() => document.body.dataset.lifeosView === 'schedule' && document.querySelector('#lifeosPlanOverview .pov-summary-grid'));
+     assert.equal(await page.locator('#lifeosPlanOverview .pov-summary-grid>div').first().locator('strong').innerText(), '3 / 12', 'The visible Plan summary uses the same evidence');
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click(); await page.locator('#lo184-detail-toggle').click();
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click(); await openInsightsReports(page);
+     const insight = page.locator('#lo257-insights .lo257-stat').filter({ hasText: 'Verified past plans' }); await insight.waitFor({ state: 'visible' });
+     assert.equal(await insight.locator('strong').innerText(), '3 / 12', 'The visible Insights summary uses the same evidence');
+     assert.equal(await page.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), before); assert.equal(await page.evaluate(() => localStorage.getItem('lifeos-v4-stage21-atomic')), checkpoint);
+diff --git a/tests/today-unplaced-commitment-consistency.cjs b/tests/today-unplaced-commitment-consistency.cjs
+index f02c505..f455ff9 100644
+--- a/tests/today-unplaced-commitment-consistency.cjs
++++ b/tests/today-unplaced-commitment-consistency.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // All data is synthetic, all network requests are intercepted.
+ const { chromium } = require('playwright');
+ const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+@@ -29,7 +30,7 @@ const serve = route => { const req=route.request(), url=new URL(req.url()), file
+     if(process.env.UNPLACED_COMMITMENT_CAPTURE){await page.setViewportSize({width:393,height:780});await warning.scrollIntoViewIfNeeded();fs.mkdirSync('docs/design/today/current',{recursive:true});await page.screenshot({path:'docs/design/today/current/v1-unplaced-commitment-'+theme+'.png'})}
+     await page.locator('#apTab3').click();const review=page.locator('#apPage3');assert.equal(await review.locator('.ap-v1-review-metric').nth(2).locator('strong').innerText(),'—');assert((await review.innerText()).includes('Plan times need review'));await review.locator('[data-ap-summary-open]').click();const [summary]=await Promise.all([page.waitForEvent('download'),page.locator('[data-ap-summary-export]').click()]);const report=JSON.parse(fs.readFileSync(await summary.path(),'utf8'));assert.equal(report.confirmedPlans,null);assert.equal(report.todayPlans,null);assert.equal(report.unplacedPlanTimes,1);assert.equal(report.unplacedRoutineTimes,0);
+     await page.locator('#lifeosNavigation [data-view="schedule"]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='schedule'&&document.querySelector('#lifeosPlanOverview .pov-workload'));const plan=page.locator('#lifeosPlanOverview');assert((await plan.innerText()).includes('Some saved plan times need review'));assert((await plan.locator('.pov-workload').innerText()).includes('Planned time unavailable'));assert((await plan.innerText()).includes('Known appointment'));
+-    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await page.locator('#lo184-detail-toggle').click();const stat=page.locator('#lo257-insights .lo257-stat').filter({hasText:'Verified past plans'});await stat.waitFor({state:'visible'});assert.equal(await stat.locator('strong').innerText(),'Unavailable');
++    await page.locator('#lifeosNavigation [data-view="analytics"]').click();await openInsightsReports(page);const stat=page.locator('#lo257-insights .lo257-stat').filter({hasText:'Verified past plans'});await stat.waitFor({state:'visible'});assert.equal(await stat.locator('strong').innerText(),'Unavailable');
+     assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);await page.reload();await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready'));assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before);assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+   }
+diff --git a/tests/today-unplaced-plan-consistency.cjs b/tests/today-unplaced-plan-consistency.cjs
+index 95cb804..2bed792 100644
+--- a/tests/today-unplaced-plan-consistency.cjs
++++ b/tests/today-unplaced-plan-consistency.cjs
+@@ -1,4 +1,5 @@
+ 'use strict';
++const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
+ // Synthetic, intercepted fixtures only. No hosted account is contacted.
+ const { chromium } = require('playwright');
+ const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+@@ -64,7 +65,7 @@ const serve = route => {
+         await page.setViewportSize({ width: 393, height: 780 }); await page.evaluate(() => scrollTo(0, 0));
+         if (process.env.UNPLACED_PLAN_CAPTURE) { fs.mkdirSync('docs/design/plan/current', { recursive: true }); await page.screenshot({ path: 'docs/design/plan/current/v1-unplaced-plan-' + theme + '.png' }); }
+         await page.locator('#lifeosNavigation [data-view="analytics"]').click();
+-        await page.locator('#lo184-detail-toggle').click();
++        await openInsightsReports(page);
+         const stat = page.locator('#lo257-insights .lo257-stat').filter({ hasText: 'Verified past plans' });
+         await stat.waitFor({ state: 'visible' }); assert.equal(await stat.locator('strong').innerText(), 'Unavailable');
+         txt = await page.locator('#lo257-insights').innerText();
+diff --git a/track_concept_a.js b/track_concept_a.js
+index 2e6e56b..442a16f 100644
+--- a/track_concept_a.js
++++ b/track_concept_a.js
+@@ -311,65 +311,41 @@ function finishActivity(id){
+ }
+ function originalHistory(id,action){
+  if(window.lifeosActivityIdentityIssue?.(id))return false;
++ if(typeof window.lifeosOpenHistoryActivity==='function')return window.lifeosOpenHistoryActivity(id,action)===true;
++ // Compatibility for an older host that has no direct reviewed-action bridge.
++ updateHistorySource();
+  const control=Array.from(document.querySelectorAll('#history [data-act]')).find(b=>b.dataset.id===id&&b.dataset.act===action);
+  if(control){control.click();return true}return false;
+ }
+-function readHistory(){
+- const result=[];
+- // LifeOS V11 groups recorded day-portions inside month/week/day details.
+- // Older builds use lo-history-day. Support both without modifying stored records.
+- for(const group of document.querySelectorAll('#history .lo11-history-day, #history .lo-history-day')){
+-  const day=group.querySelector(':scope > summary strong, :scope > summary span')?.textContent.trim()||'Recorded day';
+-  const monthText=group.closest('.lo11-history-month')?.querySelector(':scope > summary strong')?.textContent||'';
+-  // The V11 day heading contains weekday + day number, while month/year
+-  // lives on an ancestor (e.g. "Monday 23" inside "November 2026").
+-  // Parsing the day heading alone silently included old records in This Week
+-  // while producing no matching daily bars. Reconstruct the true local date.
+-  const year=Number(monthText.match(/\b(20\d{2})\b/)?.[1]);
+-  const dayNumber=Number(day.match(/\b(\d{1,2})\b/)?.[1]);
+-  let parsed=null;
+-  if(Number.isInteger(year)&&Number.isInteger(dayNumber)&&dayNumber>=1&&dayNumber<=31){
+-   const monthLabel=monthText.replace(/\b20\d{2}\b/,'').trim().toLocaleLowerCase();
+-   const names=new Intl.DateTimeFormat(undefined,{month:'long'});
+-   let monthIndex=Array.from({length:12},(_,i)=>i).find(i=>names.format(new Date(year,i,1)).toLocaleLowerCase()===monthLabel);
+-   if(monthIndex===undefined){
+-    const englishNames=new Intl.DateTimeFormat('en',{month:'long'});
+-    monthIndex=Array.from({length:12},(_,i)=>i).find(i=>englishNames.format(new Date(year,i,1)).toLocaleLowerCase()===monthLabel);
++function readHistory(source){
++ // The saved workspace is authoritative. Building and re-parsing thousands of
++ // hidden legacy DOM rows on every refresh made long histories unusable.
++ const workspace=source||historyWorkspace();if(!workspace||!Array.isArray(workspace.sessions))return [];
++ const clock=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}),dayFormat=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric'}),days=new Map(),parts=[];
++ for(const session of workspace.sessions){
++  if(!session||session.status!=='finished')continue;
++  const segments=Array.isArray(session.segments)&&session.segments.length?session.segments:[{start:session.startAt,end:session.endAt}];
++  const provenance=session.seedBatch||session.source==='development-starter'?'Development example':session.precision==='retrospective-approximate'?'Estimated':'Recorded';
++  for(const segment of segments){
++   const from=Number(segment?.start),until=Number(segment?.end);if(!Number.isFinite(from)||!Number.isFinite(until)||until<=from)continue;
++   let cursor=from,guard=0;
++   while(cursor<until&&guard++<10000){
++    const date=new Date(cursor),next=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1).getTime(),end=Math.min(until,next);
++    if(!Number.isFinite(next)||end<=cursor)break;
++    const dateKey=localKey(date);let day=days.get(dateKey);if(!day){day=dayFormat.format(new Date(date.getFullYear(),date.getMonth(),date.getDate(),12));days.set(dateKey,day)}
++    parts.push({id:session.id==null?'':String(session.id),day,dateKey,name:String(session.name||'Activity').trim()||'Activity',rawDurationMs:end-cursor,time:clock.format(new Date(cursor))+'–'+clock.format(new Date(end))+' · '+provenance+' · Day portion',start:cursor});
++    cursor=end;
+    }
+-   if(monthIndex!==undefined){
+-    const date=new Date(year,monthIndex,dayNumber,12);
+-    if(date.getMonth()===monthIndex&&date.getDate()===dayNumber)parsed=date;
+-   }
+-  }
+-  // The older History format contains its own month and day.
+-  if(!parsed&&!monthText){
+-   const oldDate=new Date(day+' '+new Date().getFullYear());
+-   if(Number.isFinite(oldDate.getTime())){
+-    if(oldDate.getTime()>Date.now()+86400000)oldDate.setFullYear(oldDate.getFullYear()-1);
+-    parsed=oldDate;
+-   }
+-  }
+-  const dateKey=parsed?localKey(parsed):'';
+-  for(const item of group.querySelectorAll('.lo-history-item')){
+-   const id=item.querySelector('[data-id]')?.dataset.id||'';
+-   result.push({id,day,dateKey,name:item.querySelector('.lo-history-entry strong')?.textContent.trim()||'Activity',
+-    rawDurationMs:item.hasAttribute('data-duration-ms')?Number(item.dataset.durationMs):null,
+-    duration:item.querySelector('.lo-history-entry span')?.textContent.trim()||'—',
+-    time:item.querySelector('.lo-history-foot small')?.textContent.trim()||''});
+   }
+  }
+- // A paused session can contribute several saved segments to the same day.
+- // Present one day portion per session, summing the unrounded segment values.
+- // Entries without raw durations remain separate rather than inventing totals.
+- const combined=[],bySessionDay=new Map();
+- for(const record of result){
+-  const key=record.id&&record.dateKey&&Number.isFinite(record.rawDurationMs)?record.id+'\u0000'+record.dateKey:'';
+-  const existing=key?bySessionDay.get(key):null;
+-  if(!existing){record.parts=1;if(Number.isFinite(record.rawDurationMs))record.duration=durationLabel(record.rawDurationMs);combined.push(record);if(key)bySessionDay.set(key,record);continue}
+-  existing.rawDurationMs+=record.rawDurationMs;existing.parts++;
+-  existing.duration=durationLabel(existing.rawDurationMs);
+-  const source=(existing.time.split(' · ').slice(1).join(' · ')||'Recorded');
+-  existing.time=existing.parts+' recorded intervals · '+source.replace(/^\d+ recorded intervals · /,'');
++ // Match the existing newest-first local-day grouping while retaining raw
++ // millisecond totals and each original activity's identity.
++ parts.sort((a,b)=>b.start-a.start);const combined=[],bySessionDay=new Map();
++ for(const record of parts){
++  const key=record.id&&record.dateKey?record.id+'\u0000'+record.dateKey:'',existing=key?bySessionDay.get(key):null;
++  if(!existing){delete record.start;record.parts=1;record.duration=durationLabel(record.rawDurationMs);combined.push(record);if(key)bySessionDay.set(key,record);continue}
++  existing.rawDurationMs+=record.rawDurationMs;existing.parts++;existing.duration=durationLabel(existing.rawDurationMs);
++  const original=(existing.time.split(' · ').slice(1).join(' · ')||'Recorded');existing.time=existing.parts+' recorded intervals · '+original.replace(/^\d+ recorded intervals · /,'');
+  }
+  return combined;
+ }
+@@ -526,7 +502,7 @@ function build(){
+   }
+   if(event.key==='Tab'){const focusable=Array.from(dialog.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex]')).filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);if(focusable.length){if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus()}else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus()}}}
+  });
+- updateHistorySource();chooseTab('live');renderLive();renderHistory();renderReview();
++ chooseTab('live');renderLive();renderHistory();renderReview();
+  const historyEl=$('history');
+  if(historyEl)new MutationObserver(()=>{state.lastHistory=0;if(state.tab==='history')renderHistory();if(state.tab==='review')renderReview()}).observe(historyEl,{childList:true,subtree:true});
+  let previousView=document.body.dataset.lifeosView;
+@@ -676,6 +652,7 @@ function updateHistorySource(){
+  if(select&&select.value!=='all'){select.value='all';select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))}
+ }
+ function withFullHistorySource(action){
++ if(typeof window.lifeosOpenHistoryActivity==='function')return action();
+  // Today selections are independent of a previously filtered legacy list.
+  const search=$('loHistorySearch'),prior=search?.value||'';
+  try{if(prior){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}))}return action()}
+@@ -901,8 +878,7 @@ function renderHistory(){
+  const target=$('caHistory');if(!target)return;
+  const workspace=historyWorkspace();if(!workspace){renderHistoryUnavailable(target,false);return}
+  const recoveryCopy=!!window.lifeosRecoveryBlocked;
+- if(state.tab==='history')updateHistorySource();
+- state.history=readHistory();
++ state.history=readHistory(workspace);
+  const range=historyWindow(state.historyPeriod);
+  const originals=new Map((workspace?.sessions||[]).map(s=>[String(s.id),s]));
+  const identityCounts=new Map();for(const source of workspace.sessions){if(source?.id==null)continue;const id=String(source.id);identityCounts.set(id,(identityCounts.get(id)||0)+1)}
+@@ -1032,7 +1008,7 @@ function renderReview(){
+  const recoveryCopy=!!window.lifeosRecoveryBlocked;
+  const stats=readOverview();
+  const today=window.lifeosTodayAPlusSnapshot?.().metrics;
+- const records=readHistory().filter(x=>matchesPeriod(x,state.reviewPeriod));
++ const records=readHistory(workspace).filter(x=>matchesPeriod(x,state.reviewPeriod));
+  const originals=new Map(workspace.sessions.map(s=>[String(s.id),s]));
+  for(const record of records)record.category=window.lifeosActivityClassification?.(originals.get(String(record.id))||{name:record.name})?.group||'Other / review';
+  const at=Date.now(),begin=new Date(at);begin.setHours(0,0,0,0);
+@@ -2291,7 +2267,7 @@ async function handleDialogClick(event){
+  const todayEdit=event.target.closest('[data-ca-today-edit],[data-ca-today-edit-footer]');
+  if(todayEdit){
+   const id=todayEdit.dataset.caTodayEdit||todayEdit.dataset.caTodayEditFooter;
+-  requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();updateHistorySource();chooseTab('history');renderHistory();
++  requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();chooseTab('history');renderHistory();
+    const opened=withFullHistorySource(()=>originalHistory(id,'edit'));
+    if(opened){const originalModal=$('editModal');if(originalModal)originalModal.hidden=true;sheet('editRecord',id)}
+    else openDialog('Edit unavailable','No saved records were changed.','<p class="ca-editor-footnote">This activity could not be opened for editing. Review it in Track History.</p><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>');
+@@ -2301,7 +2277,7 @@ async function handleDialogClick(event){
+  if(todayRecord){
+   const id=todayRecord.dataset.caTodayRecord,status=todayRecord.dataset.caTodayStatus,dayKey=todayRecord.dataset.caTodayDay;
+   requestTodayTransition(()=>{closeDialog();document.querySelector('#lifeosNavigation [data-view="tracking"]')?.click();
+-   if(status==='finished'){updateHistorySource();chooseTab('history');renderHistory();withFullHistorySource(()=>sheet('record',id,dayKey))}
++   if(status==='finished'){chooseTab('history');renderHistory();withFullHistorySource(()=>sheet('record',id,dayKey))}
+    else{chooseTab('live');sheet('activity',id)}});
+   return;
+  }
