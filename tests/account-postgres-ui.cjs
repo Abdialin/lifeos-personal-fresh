@@ -52,7 +52,7 @@ async function register(page,user,password,display){
 }
 async function login(page,user,password){
  await page.locator('#lo118-name').fill(user);await page.locator('#lo118-pass').fill(password);await page.locator('#lo118-login').click();
- await page.waitForFunction(()=>document.querySelector('[data-account-status]')?.textContent==='Profile loaded.');
+ try{await page.waitForFunction(()=>document.querySelector('[data-account-status]')?.textContent==='Profile loaded.')}catch(error){const value=await page.locator('#lo118-status').innerText();console.error('Synthetic login failure category:',/Too many attempts/i.test(value)?'rate-limited':/Invalid credentials/i.test(value)?'invalid-credentials':'other');throw error}
 }
 async function verifyWorkspaceClient(page,alice,alicePassword,bob,bobPassword){
  // The browser runs the unmounted sync core against the real HTTP account API.
