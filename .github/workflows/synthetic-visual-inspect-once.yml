@@ -26,3 +26,19 @@ jobs:
             for(let i=0;i<data.length;i+=4000)console.log('SYNTHETIC_IMAGE '+name+' '+String(i/4000).padStart(4,'0')+' '+data.slice(i,i+4000));
           }
           JS
+      - name: Download exact candidate six-section captures
+        uses: actions/download-artifact@v4
+        with:
+          name: six-section-synthetic-mobile
+          path: section-captures
+          run-id: 47579002785
+          github-token: ${{ github.token }}
+      - name: Present Plan and Goals synthetic images for review
+        run: |
+          node <<'JS'
+          const fs=require('fs'),path=require('path');
+          for(const name of ['schedule-dark-393x780.png','schedule-light-393x780.png','goals-dark-393x780.png','goals-light-393x780.png']){
+            const data=fs.readFileSync(path.join('section-captures',name)).toString('base64');
+            for(let i=0;i<data.length;i+=4000)console.log('SYNTHETIC_IMAGE '+name+' '+String(i/4000).padStart(4,'0')+' '+data.slice(i,i+4000));
+          }
+          JS
