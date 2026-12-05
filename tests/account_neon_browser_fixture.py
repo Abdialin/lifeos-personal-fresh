@@ -25,9 +25,12 @@ from verify_synthetic_neon_accounts import NeonHttpRehearsal
 def selected_database(env):
     selected = env.get('LIFEOS_ACCOUNT_WORKSPACE_UI_NEON', '0')
     bound = env.get('LIFEOS_ACCOUNT_BOUND_UI_NEON', '0')
-    if selected not in ('0', '1') or bound not in ('0', '1') or (selected == '1' and bound == '1'):
+    recovery = env.get('LIFEOS_ACCOUNT_RECOVERY_UI_NEON', '0')
+    if any(value not in ('0', '1') for value in (selected, bound, recovery)) or (selected, bound, recovery).count('1') > 1:
         raise guard.Refuse('invalid synthetic browser test selection')
-    return guard.ACCOUNT_BOUND_BROWSER_DB if bound == '1' else (guard.ACCOUNT_WORKSPACE_BROWSER_DB if selected == '1' else guard.ACCOUNT_BROWSER_DB)
+    if recovery == '1': return guard.ACCOUNT_RECOVERY_BROWSER_DB
+    if bound == '1': return guard.ACCOUNT_BOUND_BROWSER_DB
+    return guard.ACCOUNT_WORKSPACE_BROWSER_DB if selected == '1' else guard.ACCOUNT_BROWSER_DB
 
 
 def main():

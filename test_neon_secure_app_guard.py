@@ -78,6 +78,8 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertIn('/' + verify.ACCOUNT_WORKSPACE_BROWSER_DB + '?', workspace_uri)
         bound_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_BOUND_BROWSER_DB), verify.ACCOUNT_BOUND_BROWSER_DB, pooled=False)
         self.assertIn('/' + verify.ACCOUNT_BOUND_BROWSER_DB + '?', bound_uri)
+        recovery_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_RECOVERY_BROWSER_DB), verify.ACCOUNT_RECOVERY_BROWSER_DB, pooled=False)
+        self.assertIn('/' + verify.ACCOUNT_RECOVERY_BROWSER_DB + '?', recovery_uri)
         with self.assertRaises(verify.Refuse):
             verify.validated_uri(fake_uri(database=verify.ACCOUNT_WORKSPACE_BROWSER_DB), verify.ACCOUNT_BOUND_BROWSER_DB, pooled=False)
         with self.assertRaises(verify.Refuse):
@@ -89,7 +91,8 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertEqual(fixture.selected_database({}), verify.ACCOUNT_BROWSER_DB)
         self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}), verify.ACCOUNT_WORKSPACE_BROWSER_DB)
         self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1'}), verify.ACCOUNT_BOUND_BROWSER_DB)
-        for env in ({'LIFEOS_ACCOUNT_BOUND_UI_NEON': 'other'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}):
+        self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'}), verify.ACCOUNT_RECOVERY_BROWSER_DB)
+        for env in ({'LIFEOS_ACCOUNT_BOUND_UI_NEON': 'other'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'}):
             with self.assertRaises(fixture.guard.Refuse): fixture.selected_database(env)
 
     def test_connection_requires_client_tls_and_expected_identity(self):
