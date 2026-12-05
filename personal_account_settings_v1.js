@@ -13,7 +13,7 @@ function mount(host, options){
   section.innerHTML='<h3>Profile and security</h3>'+
     '<p data-account-user></p><label>Display name<input data-account-display class="field" maxlength="80" autocomplete="name"></label>'+
     '<button type="button" class="btn primary" data-account-save>Save profile</button> '+
-    '<button type="button" class="btn outline" data-account-reload hidden>Check saved profile</button><p data-account-server hidden></p>'+ 
+    '<button type="button" class="btn outline" data-account-reload hidden>Check saved profile</button><p data-account-server hidden></p>'+
     '<details><summary>Change password</summary><label>Current password<input data-account-current class="field" type="password" autocomplete="current-password" maxlength="128"></label>'+
     '<label>New password<input data-account-new class="field" type="password" autocomplete="new-password" minlength="12" maxlength="128"></label>'+
     '<label>Confirm new password<input data-account-confirm class="field" type="password" autocomplete="new-password" minlength="12" maxlength="128"></label>'+
