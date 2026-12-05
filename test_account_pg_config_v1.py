@@ -36,6 +36,23 @@ class AccountConfigTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_account_url(change(valid), '', host, database, user)
 
+    def test_render_synthetic_config_keeps_strict_tls_and_identity(self):
+        # Parser-only synthetic examples: no Render connection is attempted.
+        # Actual provider support for certificate verification and channel
+        # binding must be established against an isolated Render database.
+        host = 'dpg-synthetic.frankfurt-postgres.render.com'
+        database, user = 'lifeos_synthetic_accounts', 'synthetic_owner'
+        valid = url(host, database)
+        self.assertEqual(validate_account_url(valid, '', host, database, user),
+                         {'host': host, 'database': database, 'user': user, 'local_disposable': False})
+        for query in ('sslmode=require',
+                      'sslmode=verify-full&sslrootcert=system',
+                      'sslmode=verify-full&channel_binding=disable&sslrootcert=system'):
+            with self.subTest(query=query), self.assertRaises(ValueError):
+                validate_account_url(url(host, database, query), '', host, database, user)
+        with self.assertRaises(ValueError):
+            validate_account_url(valid, '', 'other.' + host, database, user)
+
     def test_legacy_database_cannot_be_reused_through_pooler_or_alias(self):
         host, database, user = 'ep-synthetic.eu-central-1.aws.neon.tech', 'lifeos_synthetic_accounts', 'synthetic_owner'
         account_url = url(host, database)
