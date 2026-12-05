@@ -1,4 +1,4 @@
-name: Apply guarded recovery checkpoint once
+name: Apply guarded origin-safety checkpoint once
 on:
   push:
     branches: [codex/v1-unverified-history-checkpoint-20261205]
@@ -17,16 +17,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "ab19006ad7d684bfa7ca3769cc6bbdde6e5837e4"
-          task_patch="$RUNNER_TEMP/lifeos-timer-prompt-delta.patch"
-          cp docs/checkpoints/2026-12-05-timer-prompt-delta.patch "$task_patch"
-          git fetch --no-tags origin codex/v1-guarded-recovery-transport-20261205
-          git checkout --detach 9d764a8f823277cf3545360edecc4e446f97a3ec
+          test "$(git rev-parse HEAD^)" = "9919146fff015bb9ab3ec0254ff7772c3af8ad98"
+          task_patch="$RUNNER_TEMP/lifeos-origin-safety-delta.patch"
+          cp docs/checkpoints/2026-12-05-origin-safety-transport.patch "$task_patch"
+          git fetch --no-tags origin codex/v1-origin-safety-transport-20261205
+          git checkout --detach f838eb239e695c9108d7d4438057e89eb4ccfd46
           git apply --index --check "$task_patch"
           git apply --index "$task_patch"
-          test "$(git write-tree)" = "0612e606352745d7315eecd80e61c64f047c0b5d"
+          test "$(git write-tree)" = "66ab5b1d975a2f84abe17f40e160de1f5a52b1de"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Guard timer recovery and scheduled navigation"
-          git push origin HEAD:refs/heads/codex/v1-guarded-recovery-transport-20261205
+          git commit -m "Restrict synthetic samples and disclose recovery limits"
+          git push origin HEAD:refs/heads/codex/v1-origin-safety-transport-20261205
           echo "Isolated candidate commit: $(git rev-parse HEAD)"
