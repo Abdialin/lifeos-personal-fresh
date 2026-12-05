@@ -159,8 +159,25 @@ async function verifyDurableWorkspace(page,bob,bobPassword){
   await a.page.locator('[data-account-save]').click();await a.page.waitForFunction(()=>document.querySelector('#lo118-status')?.textContent.includes('was revoked'));
   assert.equal(await a.page.locator('.lo-account-settings').count(),0,'Recovery revokes another browser session');
   await login(b.page,alice,recoveredPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Alice from second browser');
-  await b.page.locator('#lo118-logout').click();await login(b.page,bob,bobPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Synthetic Bob');
-  await verifyWorkspaceClient(a.page,alice,recoveredPassword,bob,bobPassword);
+  // Simulate an interrupted sign-out at the browser boundary. The panel must
+  // clear the local session while warning that server revocation is uncertain.
+  const failLogout=route=>route.abort('failed');await b.context.route(origin+'/api/account/v117/logout',failLogout);
+  await b.page.locator('#lo118-logout').click();await b.page.waitForFunction(()=>/Server sign-out was not confirmed/.test(document.querySelector('#lo118-status')?.textContent||''));
+  assert(await b.page.locator('#lo118-auth').isVisible());assert.match(await b.page.locator('#lo118-status').innerText(),/may remain active until it expires/);
+  await b.context.unroute(origin+'/api/account/v117/logout',failLogout);await login(b.page,alice,recoveredPassword);await login(a.page,alice,recoveredPassword);
+  const changedPassword=random();await b.page.locator('.lo-account-settings summary').first().click();
+  await b.page.locator('[data-account-current]').fill(recoveredPassword);await b.page.locator('[data-account-new]').fill(changedPassword);await b.page.locator('[data-account-confirm]').fill(changedPassword);
+  await b.page.locator('[data-account-password]').click();await b.page.waitForFunction(()=>document.querySelector('#lo118-status')?.textContent.includes('Password changed'));
+  assert(await b.page.locator('#lo118-auth').isVisible(),'Password change signs out its own session');
+  await a.page.locator('[data-account-display]').fill('Synthetic revoked draft');await a.page.locator('[data-account-save]').click();
+  await a.page.waitForFunction(()=>document.querySelector('#lo118-status')?.textContent.includes('was revoked'));
+  assert.equal(await a.page.locator('.lo-account-settings').count(),0,'Password change revokes another browser session');
+  await a.page.locator('#lo118-pass').fill(recoveredPassword);await a.page.locator('#lo118-login').click();
+  await a.page.waitForFunction(()=>/Invalid credentials/.test(document.querySelector('#lo118-status')?.textContent||''));assert(await a.page.locator('#lo118-auth').isVisible());
+  await login(b.page,alice,changedPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Alice from second browser');
+  await b.page.locator('#lo118-logout').click();await b.page.waitForFunction(()=>/server session revoked/i.test(document.querySelector('#lo118-status')?.textContent||''));
+  await login(b.page,bob,bobPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Synthetic Bob');
+  await verifyWorkspaceClient(a.page,alice,changedPassword,bob,bobPassword);
   await verifyDurableWorkspace(a.page,bob,bobPassword);
   for(const item of [a,b]){
    assert.deepEqual(await item.page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1'))),{version:1,sessions:[{id:'synthetic-legacy-sentinel'}]});
