@@ -23,13 +23,12 @@ def checked_config(env):
     if env.get('LIFEOS_STAGING_INSPECTION_ENABLED') != 'read-only-metadata':
         raise Refuse()
     url = env.get('LIFEOS_STAGING_INSPECTION_URL', '')
-    expected_host = env.get('LIFEOS_STAGING_INSPECTION_HOST', '')
-    if not url or expected_host != INSTANCE or any(ord(char) < 33 or ord(char) > 126 for char in url):
+    if not url or any(ord(char) < 33 or ord(char) > 126 for char in url):
         raise Refuse()
     try:
         parsed = urlsplit(url)
-        valid = (parsed.scheme in ('postgres', 'postgresql') and parsed.hostname == expected_host
-                 and expected_host.split('.')[0] == INSTANCE and parsed.port in (None, 5432)
+        valid = (parsed.scheme in ('postgres', 'postgresql') and parsed.hostname == INSTANCE
+                 and parsed.port in (None, 5432)
                  and parsed.path == '/' + DATABASE and parsed.username is not None
                  and unquote(parsed.username, errors='strict') == USER and bool(parsed.password)
                  and parsed.netloc.count('@') == 1 and not parsed.query and not parsed.fragment)

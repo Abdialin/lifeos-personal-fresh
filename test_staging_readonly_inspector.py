@@ -15,7 +15,6 @@ probe = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(probe)
 
 def fixture():
     return {'LIFEOS_STAGING_INSPECTION_ENABLED': 'read-only-metadata',
-            'LIFEOS_STAGING_INSPECTION_HOST': probe.INSTANCE,
             'LIFEOS_STAGING_INSPECTION_URL': f'postgresql://{probe.USER}:fake-password@{probe.INSTANCE}/{probe.DATABASE}',
             'PORT': '8124'}
 
@@ -47,7 +46,7 @@ class StagingInspectorTests(unittest.TestCase):
         for change in transformations:
             env = fixture(); env['LIFEOS_STAGING_INSPECTION_URL'] = change(env['LIFEOS_STAGING_INSPECTION_URL'])
             with self.subTest(value=env['LIFEOS_STAGING_INSPECTION_URL']), self.assertRaises(probe.Refuse): probe.checked_config(env)
-        for key, value in [('LIFEOS_STAGING_INSPECTION_ENABLED','0'),('LIFEOS_STAGING_INSPECTION_HOST','localhost'),('PORT','0')]:
+        for key, value in [('LIFEOS_STAGING_INSPECTION_ENABLED','0'),('PORT','0')]:
             env = fixture(); env[key] = value
             with self.assertRaises(probe.Refuse): probe.checked_config(env)
 

@@ -16,7 +16,3 @@ services:
         fromDatabase:
           name: lifeos-personal-staging-disposable
           property: connectionString
-      - key: LIFEOS_STAGING_INSPECTION_HOST
-        fromDatabase:
-          name: lifeos-personal-staging-disposable
-          property: host
