@@ -29,8 +29,9 @@ USERNAME = os.environ.get('LIFEOS_USERNAME', '')
 PASSWORD = os.environ.get('LIFEOS_PASSWORD', '')
 PORT = int(os.environ.get('PORT', '8080'))
 lock = threading.RLock()
-# Account routes are OFF unless explicitly enabled. They never use the legacy
-# shared activity state, Basic Auth sync token, or automatic migration.
+# The V117 account API is off unless explicitly enabled. Legacy beta HTML
+# routes have their own switch and preserve their existing default behavior.
+BETA_ACCOUNT_ENABLED = os.environ.get('LIFEOS_BETA_ACCOUNT_ENABLED', '1') == '1'
 ACCOUNT_ENABLED = os.environ.get('LIFEOS_ACCOUNT_API_ENABLED','0') == '1'
 ACCOUNT_ORIGIN = os.environ.get('LIFEOS_ACCOUNT_API_ORIGIN','')
 ACCOUNT_DB_PATH = os.environ.get('LIFEOS_ACCOUNT_DB_PATH','')
@@ -263,6 +264,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path.startswith('/account/') and not BETA_ACCOUNT_ENABLED:
+            self.reply(404, {'error': 'Not found'})
+            return
         if path == '/account/app':
             beta_dashboard.get(self,DATABASE_URL,TOKEN)
             return
@@ -416,6 +420,9 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, {'error': 'Not found'})
 
     def do_POST(self):
+        if urlparse(self.path).path.startswith('/account/') and not BETA_ACCOUNT_ENABLED:
+            self.reply(404, {'error': 'Not found'})
+            return
         if urlparse(self.path).path == '/account/app/action':
             beta_dashboard.post(self,DATABASE_URL,TOKEN)
             return

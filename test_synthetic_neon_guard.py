@@ -105,6 +105,7 @@ class GuardTests(unittest.TestCase):
                                     'LIFEOS_DB': '/do/not/touch'})
         cfg = guard.config(env); actual = guard.demo_environment(cfg, '/synthetic-dir')
         self.assertEqual(actual['LIFEOS_ACCOUNT_API_ENABLED'], '0')
+        self.assertEqual(actual['LIFEOS_BETA_ACCOUNT_ENABLED'], '0')
         self.assertEqual(actual['LIFEOS_DB'], '/synthetic-dir/unused-synthetic.sqlite3')
         self.assertEqual(actual['LIFEOS_DATABASE_URL'], cfg['url'])
         for key in ('PGHOST', 'PGOPTIONS', 'GOOGLE_CLIENT_SECRET', 'LIFEOS_SYNTHETIC_NEON_MARKER'):

@@ -93,6 +93,7 @@ def demo_environment(cfg, directory):
         'PYTHONDONTWRITEBYTECODE': '1', 'PORT': cfg['port'],
         'LIFEOS_DB': str(Path(directory) / 'unused-synthetic.sqlite3'),
         'LIFEOS_DATABASE_URL': cfg['url'], 'LIFEOS_ACCOUNT_API_ENABLED': '0',
+        'LIFEOS_BETA_ACCOUNT_ENABLED': '0',
         'LIFEOS_USERNAME': cfg['name'], 'LIFEOS_PASSWORD': cfg['password'], 'LIFEOS_TOKEN': cfg['token'],
     }
 
