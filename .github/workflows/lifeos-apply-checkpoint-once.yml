@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "d65fa9170e1e8e0e0aede1fa066794a0b1f45bff"
+          test "$(git rev-parse HEAD^)" = "406b408c25d5d00899f90540847ed0d1d72d3ec5"
           task_dir="$RUNNER_TEMP/lifeos-checkpoint"
           mkdir -p "$task_dir"
           cp docs/checkpoints/2026-12-05-history-focus-wip.patch "$task_dir/changes.patch"
@@ -37,13 +37,15 @@ jobs:
           git checkout --detach 756d9e734924edccf265d6b2e1a494f304f16d8d
           git apply --check "$task_dir/changes.patch"
           git apply "$task_dir/changes.patch"
+          # Apply CI workflow changes separately through the GitHub connector.
+          git checkout 756d9e734924edccf265d6b2e1a494f304f16d8d -- .github/workflows/preview-runtime.yml
           for file in "${files[@]}"; do
             mkdir -p "$(dirname "$file")"
             cp "$task_dir/$file" "$file"
           done
           git add -u
           git add -- "${files[@]}"
-          test "$(git write-tree)" = "55de367e248bb095c3c4b4ad7116d07f3c77e409"
+          test "$(git write-tree)" = "df9777d350f59a3ef8f025bf35464b743c5015ae"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Improve synthetic history scale and review handoffs"
