@@ -98,6 +98,10 @@ jobs:
         run: TZ=Europe/Stockholm node tests/track-secondary-tools-safe-equivalent.cjs
       - name: Preserve calendar tools across initializer order
         run: TZ=Europe/Stockholm node tests/plan-tools-initializer-order.cjs
+      - name: Verify Calendar Today and selected-day focus
+        run: |
+          TZ=Europe/Stockholm node tests/plan-calendar-today.cjs
+          TZ=Europe/Stockholm node tests/plan-calendar-selected-date-focus.cjs
       - name: Verify approved calendar handoff filtering
         run: node test_stage27.cjs
       - name: Reject stale compact-storage repair

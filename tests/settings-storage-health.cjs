@@ -22,6 +22,7 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
     await page.evaluate(()=>{const indicator=document.getElementById('loStorageHealth');document.getElementById('trackActivePanel').after(indicator);window.dispatchEvent(new Event('lifeos-v14-settings-ready'))});
     assert(await status.isVisible(),'Delayed Settings initialization keeps the existing health indicator accessible');
     await status.scrollIntoViewIfNeeded();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(process.env.STORAGE_HEALTH_CAPTURE_DIR){fs.mkdirSync(process.env.STORAGE_HEALTH_CAPTURE_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.STORAGE_HEALTH_CAPTURE_DIR,'settings-storage-health-'+theme+'.png')})}
     const raw=await page.evaluate(key=>{const workspace={version:1,...window.lifeosReadOnlyWorkspace()},entry={id:'synthetic-journal',createdAt:Date.now(),snapshot:workspace},encoded=window.LifeOSCompactRecovery.pack(workspace,[entry],{revision:null,dirty:true});localStorage.setItem(key,JSON.stringify(encoded));return localStorage.getItem(key)},key);
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
     try{await page.waitForFunction(()=>document.querySelector('#loStorageHealth .lo-storage-health-state')?.textContent.includes('1 change not confirmed'),null,{timeout:5000})}

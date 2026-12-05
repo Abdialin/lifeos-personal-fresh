@@ -101,6 +101,19 @@ async function freePort() {
     const seeded = await contexts[0].request.put(origin + '/api/state', { headers, data: { revision: 0, data: fixture } });
     assert.equal(seeded.status(), 200); assert.equal((await seeded.json()).revision, 1);
     await adopt(a); await adopt(b);
+    // A freshly adopted baseline must survive a second-device reload without
+    // manufacturing a dirty journal or losing the server revision.
+    const baseline = await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));
+    assert.equal(baseline.meta.revision, 1);
+    assert.equal(baseline.meta.dirty, false);
+    assert.deepEqual(baseline.journal, []);
+    assert(baseline.workspace.sessions.some(item => item.id === 'synthetic-baseline'));
+    await b.reload(); await b.waitForFunction(() => window.lifeosReadOnlyWorkspace);
+    const baselineReloaded = await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));
+    assert.equal(baselineReloaded.meta.revision, baseline.meta.revision);
+    assert.equal(baselineReloaded.meta.dirty, false);
+    assert.deepEqual(baselineReloaded.journal, []);
+    assert(baselineReloaded.workspace.sessions.some(item => item.id === 'synthetic-baseline'));
 
     // Device B records offline, while A independently updates the real local server.
     let offline = true;
@@ -123,6 +136,14 @@ async function freePort() {
     assert(before.workspace.sessions.some(item => item.id === idB && item.status === 'finished'));
     const after = await (await contexts[0].request.get(origin + '/api/state', { headers })).json();
     assert.equal(after.revision, remote.revision); assert.deepEqual(after.data, remote.data, 'A stale UI must not overwrite the server');
+    const staleData = JSON.parse(JSON.stringify(remote.data));
+    staleData.sessions.find(item => item.id === 'synthetic-baseline').name = 'Stale overwrite attempt';
+    const stale = await contexts[0].request.put(origin + '/api/state', {
+      headers, data: { revision: remote.revision - 1, data: staleData }
+    });
+    assert.equal(stale.status(), 409, 'The HTTP API must reject a stale revision');
+    const afterStale = await (await contexts[0].request.get(origin + '/api/state', { headers })).json();
+    assert.equal(afterStale.revision, remote.revision); assert.deepEqual(afterStale.data, remote.data);
     await b.reload(); await b.waitForFunction(() => window.lifeosReadOnlyWorkspace);
     const reloaded = await b.evaluate(() => JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')));
     assert.deepEqual(reloaded.journal.map(item => item.id), before.journal.map(item => item.id));
