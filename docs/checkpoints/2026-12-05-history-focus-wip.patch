@@ -31,6 +31,18 @@ index b11595b..f331207 100644
 +          node tests/track-history-pagination.cjs
 +          node tests/relationships-lazy-history.cjs
 +          node tests/six-section-long-history.cjs
+diff --git a/docs/V4_DIAGNOSTIC_TRIAGE_2026-12-05.md b/docs/V4_DIAGNOSTIC_TRIAGE_2026-12-05.md
+index 45e1022..050dcc5 100644
+--- a/docs/V4_DIAGNOSTIC_TRIAGE_2026-12-05.md
++++ b/docs/V4_DIAGNOSTIC_TRIAGE_2026-12-05.md
+@@ -60,3 +60,7 @@ The candidate at `aba87f08` did **not** pass all workflows. [Full browser run 47
+ ### Further focused checks
+ 
+ On `90f53ff`, the [focused Review workflow 47507310750](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47507310750) and [full browser workflow 47507310739](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47507310739) failed after reaching additional checks. A six-category Day Analysis chart extended about 3 pixels below the mobile navigation with the synthetic safety notice. Its chart is now 5 pixels shorter at the affected widths; the existing test still requires all six 44-pixel category controls, readable text and the full chart above navigation. The habit-evidence test attempted to open a nested disclosure while its parent habit details were closed; it now opens the real parent first and retains the original example-consent and data-preservation assertions. Both tests passed locally after these changes. The original failed runs remain available. Exact-commit CI is required before claiming a pass.
++
++### Additional exact-commit failures and candidate corrections
++
++On `756d9e7`, [runtime 47508846356](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47508846356) failed because a Today redraw restored focus from “View tasks” to a different “View agenda” link that shared its destination attribute. A targeted test reproduces this on the old source and passes with a candidate that restores focus only to a unique matching action. [Focused Review 47508854112](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47508854112) also found an Overview shortcut extending under navigation and an evidence test attempting to open a collapsed parent. The candidate retains the target dimensions and opens the actual parent in the test. [Full browser 47508854070](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47508854070) reached an obsolete direct Insights report control; the current visible settings route is now used by the affected tests. That investigation exposed a real delayed-mount race in “Existing reports”; the candidate waits for the report control without overriding a later navigation. Focused Today, habit identity, Insights handoff, plan confirmation and category-review tests passed locally after the respective changes. No exact-commit pass or deployment is claimed for this candidate.
 diff --git a/index.html b/index.html
 index a073c84..d2ff5b9 100644
 --- a/index.html
@@ -230,6 +242,19 @@ index cd9a561..c82b9a1 100644
 +@media (min-width:390px) and (max-width:480px){
 + body.ap-today #todayAPlus #apPage0.ap-page .ap-v1-quick{padding-top:1px}
 +}
+diff --git a/tests/activity-edit-clock-change.cjs b/tests/activity-edit-clock-change.cjs
+index b81a725..3f6e805 100644
+--- a/tests/activity-edit-clock-change.cjs
++++ b/tests/activity-edit-clock-change.cjs
+@@ -46,7 +46,7 @@ const fixed=new Date('2026-11-26T16:00:00+01:00');
+   // Today activity details opens the same guarded editor.
+   {const {context,page}=await setup({start:'2026-10-25T00:30:00+02:00',end:'2026-10-25T04:00:00+01:00'});try{await page.locator('#lifeosNavigation [data-view="dashboard"]').click();assert(await page.evaluate(()=>window.lifeosTrackOpenTodayItem('record','dst-record',Date.parse('2026-10-25T00:30:00+02:00'))));await page.locator('[data-ca-today-edit="dst-record"]').click();await page.locator('#caEditEnd').waitFor({state:'visible'});const before=await snapshot(page),dialog=page.locator('#loCADialog');await page.locator('#caEditEnd').fill('2026-10-25T02:30');await dialog.locator('[data-ca-save-edit]').click();assert.match(await page.locator('#caEditError').innerText(),/occurs twice/i);assert.deepEqual(await snapshot(page),before);await page.locator('#caEditEndOccurrence').selectOption({index:2});await dialog.locator('[data-ca-save-edit]').click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id==='dst-record')?.endAt===Date.parse('2026-10-25T02:30:00+01:00'))}finally{await context.close()}}
+   // The retained original editor shares the same guard and offers the choice.
+-  {const {context,page}=await setup({start:'2026-10-25T00:30:00+02:00',end:'2026-10-25T04:00:00+01:00'});try{const opened=await page.evaluate(()=>{const b=[...document.querySelectorAll('#history [data-act="edit"]')].find(n=>n.dataset.id==='dst-record');if(!b)return false;b.click();return !document.getElementById('editModal').hidden});assert(opened);const before=await snapshot(page);await page.locator('#editEnd').fill('2026-10-25T02:30');assert(await page.locator('#editEndOccurrence').isVisible());await page.locator('#saveEdit').click();assert.match(await page.locator('#editValidationStatus').innerText(),/occurs twice/i);assert.deepEqual(await snapshot(page),before);await page.locator('#editEndOccurrence').selectOption({index:1});await page.locator('#saveEdit').click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id==='dst-record')?.endAt===Date.parse('2026-10-25T02:30:00+02:00'))}finally{await context.close()}}
++  {const {context,page}=await setup({start:'2026-10-25T00:30:00+02:00',end:'2026-10-25T04:00:00+01:00'});try{const opened=await page.evaluate(()=>{const period=document.getElementById('loHistoryPeriod');period.value='all';period.dispatchEvent(new Event('input',{bubbles:true}));period.dispatchEvent(new Event('change',{bubbles:true}));const b=[...document.querySelectorAll('#history [data-act="edit"]')].find(n=>n.dataset.id==='dst-record');if(!b)return false;b.click();return !document.getElementById('editModal').hidden});assert(opened,'The retained legacy editor opens after its own history filter includes the record');const before=await snapshot(page);await page.locator('#editEnd').fill('2026-10-25T02:30');assert(await page.locator('#editEndOccurrence').isVisible());await page.locator('#saveEdit').click();assert.match(await page.locator('#editValidationStatus').innerText(),/occurs twice/i);assert.deepEqual(await snapshot(page),before);await page.locator('#editEndOccurrence').selectOption({index:1});await page.locator('#saveEdit').click();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id==='dst-record')?.endAt===Date.parse('2026-10-25T02:30:00+02:00'))}finally{await context.close()}}
+   // The shared resolver covers one-hour and half-hour clock changes.
+   for(const [zone,repeated,skipped] of [['Europe/Stockholm','2026-10-25T02:30','2026-03-29T02:30'],['America/New_York','2026-11-01T01:30','2026-03-08T02:30'],['Australia/Lord_Howe','2026-04-05T01:45','2026-10-04T02:15']]){const context=await browser.newContext({timezoneId:zone}),page=await context.newPage();try{await page.route('**/*',serve);await page.goto(origin+'/');await page.waitForFunction(()=>window.lifeosActivityEditTimeChoices);const result=await page.evaluate(({repeated,skipped})=>({repeated:window.lifeosActivityEditTimeChoices(repeated),skipped:window.lifeosActivityEditTimeChoices(skipped)}),{repeated,skipped});assert.equal(result.repeated.length,2,zone);assert.equal(result.skipped.length,0,zone);assert.notEqual(result.repeated[0].at,result.repeated[1].at,zone)}finally{await context.close()}}
+   assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);console.log('PASS: reviewed activity clock-change choices, skipped-time refusal, exact precision, audit and reload');
 diff --git a/tests/goals-target-validity.cjs b/tests/goals-target-validity.cjs
 index 300dfa7..8f41df2 100644
 --- a/tests/goals-target-validity.cjs
@@ -359,7 +384,7 @@ index dcbaa23..c8e5e86 100644
      await page.evaluate(()=>{window.LifeOSUnifiedAnalytics=window.__insightsAnalytics;delete window.__insightsAnalytics;window.dispatchEvent(new Event('lifeos-v65-plan-committed'))});await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-stat')].some(x=>x.textContent.includes('Verified past plans')&&x.querySelector('strong')?.textContent==='1 / 3'));assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);
      await page.reload();await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.LifeOSInsightsV257?.planSummary);assert.equal((await counts()).insights.confirmed,1);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);assert.deepEqual(errors,[]);
 diff --git a/tests/nutrition-user-targets.cjs b/tests/nutrition-user-targets.cjs
-index 30d8f3e..679957d 100644
+index 30d8f3e..c86cc44 100644
 --- a/tests/nutrition-user-targets.cjs
 +++ b/tests/nutrition-user-targets.cjs
 @@ -1,4 +1,5 @@
@@ -392,7 +417,18 @@ index 30d8f3e..679957d 100644
            const input = panel.querySelector('#lo25GoalsForm input');
            return { labels: labels.map(label => ratio(getComputedStyle(label).color, bg)), input: ratio(getComputedStyle(input).color, getComputedStyle(input).backgroundColor) };
          });
-@@ -100,7 +104,7 @@ const serve = route => {
+@@ -72,7 +76,9 @@ const serve = route => {
+         await page.locator('#lo25GoalsForm button[type="submit"]').click();
+         const saved = await page.evaluate(() => window.lifeosNutritionV25.get().nutritionSettings);
+         assert.equal(saved.calories, 1900); assert.equal(saved.waterMl, 1750);
+-        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(saved[field], null, field + ' remains unset');
++        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(Object.prototype.hasOwnProperty.call(saved, field), false, field + ' remains absent when the user has not set it');
++        const targetStates = await page.evaluate(settings => window.LifeOSNutritionEvidenceV1.targetModel(settings), saved);
++        for (const field of ['protein', 'carbs', 'fat', 'meals']) assert.equal(targetStates.fields[field].kind, 'none', field + ' is presented as unset');
+         assert.equal(saved.exampleComparisonPreset, undefined);
+         const populatedContrast = await page.locator('.lo25-day-panel').evaluate(panel => {
+           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+@@ -100,7 +106,7 @@ const serve = route => {
            await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
            assert((await page.locator('#lo28TrendDetails .lo30-evidence').innerText()).includes('may include examples'), 'Nutrition trends must retain example provenance');
            await page.locator('#lifeosNavigation [data-view="analytics"]').click();
