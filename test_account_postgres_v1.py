@@ -456,8 +456,8 @@ class AccountPostgresIntegration(unittest.TestCase):
             holder.rollback(); holder.close()
             for worker in workers: worker.join(timeout=10)
         self.assertTrue(all(not worker.is_alive() for worker in workers), 'Locked requests should finish')
-        self.assertIsInstance(result.get('read'), PermissionError)
-        self.assertEqual(result.get('write', (None,))[0], 403)
+        self.assertEqual((isinstance(result.get('read'), PermissionError), result.get('write', (None,))[0]),
+                         (True, 403), 'Expired requests must neither read nor write after waiting')
         fresh = self.store.login(self.alice, self.alice_pass)
         self.assertEqual(self.store.read_workspace(fresh, expected_account_id=owner), {'revision': 0, 'data': None})
         self.legacy_unchanged()
