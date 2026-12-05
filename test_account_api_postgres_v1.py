@@ -18,10 +18,13 @@ class FakeStore:
     def register(self, *args): return {'created': True}
     def login(self, *args): return 'synthetic-session-token-only'
     def logout(self, *args): return {'signedOut': True}
-    def profile(self, *args): return {'username': 'synthetic', 'displayName': 'Sample', 'revision': 1}
+    def profile(self, *args): return {'accountId': 'a' * 32, 'username': 'synthetic', 'displayName': 'Sample', 'revision': 1}
     def update_profile(self, token, revision, name, now): return {'ok': revision == 1, 'revision': 2}
-    def read_workspace(self, *args): return {'revision': 0, 'data': None}
-    def save_workspace(self, token, revision, data, operation, now):
+    def read_workspace(self, *args, **kwargs):
+        if 'expected_account_id' in kwargs and kwargs['expected_account_id'] != 'a' * 32: raise PermissionError()
+        return {'revision': 0, 'data': None}
+    def save_workspace(self, token, revision, data, operation, now, **kwargs):
+        if 'expected_account_id' in kwargs and kwargs['expected_account_id'] != 'a' * 32: raise PermissionError()
         if operation == 'conflicting-operation': raise ReplayMismatch()
         return {'ok': revision == 0, 'revision': 1, 'replayed': False}
     def change_password(self, *args): return {'changed': True, 'sessionsRevoked': True}
@@ -60,6 +63,16 @@ class PostgresBoundaryTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(len(result['codes']), 1)
         self.assertEqual(self.call('GET', '/workspace', headers={'Origin': ORIGIN})[0], 403)
+        owner = 'a' * 32
+        self.assertEqual(self.call('POST', '/workspace/read', {'accountId': owner})[0], 200)
+        self.assertEqual(self.call('POST', '/workspace/read', {'accountId': None})[0], 403)
+        self.assertEqual(self.call('POST', '/workspace/read', {'accountId': 'b' * 32})[0], 403)
+        self.assertEqual(self.call('POST', '/workspace/read', {})[0], 400)
+        bound = {'accountId': owner, 'revision': 0, 'data': {'version': 1}, 'operationId': 'synthetic-operation'}
+        self.assertEqual(self.call('PUT', '/workspace/bound', bound)[0], 200)
+        self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, accountId=None))[0], 403)
+        self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, accountId='b' * 32))[0], 403)
+        self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, unexpected=True))[0], 400)
 
     def test_rate_limit_and_error_redaction(self):
         self.store.allow = False

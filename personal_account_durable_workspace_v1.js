@@ -11,7 +11,8 @@ const fail=(code,message)=>{throw new JournalError(code,message)};
 function dependencies(options){
  if(!root.crypto?.subtle||!root.crypto?.randomUUID||!root.TextEncoder||!root.LifeOSAccountVaultV1||!root.LifeOSAccountWorkspaceClientV1?.encodeWorkspace||typeof options?.request!=='function')
   fail('unavailable','Account workspace dependencies are unavailable');
- return {vault:root.LifeOSAccountVaultV1,encode:root.LifeOSAccountWorkspaceClientV1.encodeWorkspace,request:options.request};
+ if(typeof options.accountId!=='string'||!/^[a-f0-9]{32}$/.test(options.accountId))fail('invalid','A verified account identity is required');
+ return {vault:root.LifeOSAccountVaultV1,encode:root.LifeOSAccountWorkspaceClientV1.encodeWorkspace,request:options.request,accountId:options.accountId};
 }
 function snapshot(codec,value){
  if(value===null)return 'null';
@@ -102,7 +103,7 @@ function mount(deps,vault){
   }
   const p=doc.pending,attempt={revision:p.revision,operationId:p.operationId,json:pendingValue(doc)};
   let result;
-  try{result=await deps.request('/workspace','PUT',{revision:attempt.revision,operationId:attempt.operationId,data:parsedSnapshot(deps.encode,attempt.json)})}
+  try{result=await deps.request('/workspace/bound','PUT',{accountId:deps.accountId,revision:attempt.revision,operationId:attempt.operationId,data:parsedSnapshot(deps.encode,attempt.json)})}
   catch(error){if(error?.status===409)fail('conflict','The server workspace changed; the local operation is preserved');fail('uncertain','The account save was not confirmed; the local operation is preserved')}
   if(result?.ok===false)fail('conflict','The server workspace changed; the local operation is preserved');
   if(!result||result.ok!==true||result.revision!==attempt.revision+1)fail('uncertain','The account save was not confirmed; the local operation is preserved');
@@ -112,19 +113,19 @@ function mount(deps,vault){
   if(inflight)return inflight;begin();
   inflight=Promise.resolve().then(performSync).finally(()=>{busy--;inflight=null});return inflight;
  }
- async function inspectConflict(){begin();try{const remote=checkRemote(deps.encode,await deps.request('/workspace','GET'));return {revision:remote.revision,data:parsedSnapshot(deps.encode,remote.json)}}finally{busy--}}
+ async function inspectConflict(){begin();try{const remote=checkRemote(deps.encode,await deps.request('/workspace/read','POST',{accountId:deps.accountId}));return {revision:remote.revision,data:parsedSnapshot(deps.encode,remote.json)}}finally{busy--}}
  function close(){if(busy)fail('busy','Wait for the account operation to finish');vault.close();active=false;return true}
  return {state,edit,sync,inspectConflict,close};
 }
 async function createNew(options){
  const deps=dependencies(options);let remote;
- try{remote=checkRemote(deps.encode,await deps.request('/workspace','GET'))}
+ try{const profile=await deps.request('/profile','GET');if(profile?.accountId!==deps.accountId)throw Error('identity');remote=checkRemote(deps.encode,await deps.request('/workspace/read','POST',{accountId:deps.accountId}))}
  catch(_){fail('unavailable','Account workspace could not be opened; no local draft was created')}
  const doc={format:1,serverRevision:remote.revision,baseHash:await digest(remote.json),draft:remote.json,pending:null};
- const vault=await deps.vault.create(options.owner,options.password,JSON.stringify(doc));return mount(deps,vault);
+ const vault=await deps.vault.create('account_'+deps.accountId,options.password,JSON.stringify(doc));return mount(deps,vault);
 }
 async function openExisting(options){
- const deps=dependencies(options),vault=await deps.vault.unlock(options.owner,options.password);
+ const deps=dependencies(options),vault=await deps.vault.unlock('account_'+deps.accountId,options.password);
  try{const row=await vault.read();checkDocument(deps.encode,row.data)}catch(error){vault.close();throw error}
  return mount(deps,vault);
 }

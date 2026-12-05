@@ -14,6 +14,7 @@ PREFIX = '/api/account/v117'
 MAX_REQUEST = MAX_WORKSPACE_BYTES + 4096
 ROUTES = frozenset((('POST', '/register'), ('POST', '/login'), ('POST', '/logout'),
                     ('GET', '/workspace'), ('PUT', '/workspace'),
+                    ('POST', '/workspace/read'), ('PUT', '/workspace/bound'),
                     ('GET', '/profile'), ('PUT', '/profile'), ('POST', '/password'),
                     ('POST', '/recovery/codes'), ('POST', '/recover')))
 
@@ -80,6 +81,14 @@ class PostgresAccountApi:
                     return 200, self.store.read_workspace(token, timestamp)
                 fields = self._fields(body, ('revision', 'data', 'operationId'))
                 result = self.store.save_workspace(token, fields['revision'], fields['data'], fields['operationId'], timestamp)
+                return (200 if result['ok'] else 409), result
+            if path == '/workspace/read':
+                fields = self._fields(body, ('accountId',))
+                return 200, self.store.read_workspace(token, timestamp, expected_account_id=fields['accountId'])
+            if path == '/workspace/bound':
+                fields = self._fields(body, ('accountId', 'revision', 'data', 'operationId'))
+                result = self.store.save_workspace(token, fields['revision'], fields['data'], fields['operationId'], timestamp,
+                                                   expected_account_id=fields['accountId'])
                 return (200 if result['ok'] else 409), result
             if path == '/password':
                 fields = self._fields(body, ('currentPassword', 'newPassword'))

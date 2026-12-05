@@ -100,13 +100,14 @@ async function verifyDurableWorkspace(page,alice,alicePassword,bob,bobPassword){
   }
   const aliceToken=(await call(null,'/login','POST',{username:alice,password:alicePassword})).token;
   const bobToken=(await call(null,'/login','POST',{username:bob,password:bobPassword})).token;
+  const accountId=(await call(aliceToken,'/profile')).accountId;
   let lose=true;const request=async(path,method,body)=>{const response=await call(aliceToken,path,method,body);if(method==='PUT'&&lose){lose=false;throw Error('Synthetic lost acknowledgement')}return response};
-  let journal=await LifeOSAccountDurableWorkspaceV1.createNew({owner:alice,password:alicePassword,request});
+  let journal=await LifeOSAccountDurableWorkspaceV1.createNew({accountId,password:alicePassword,request});
   const original=await journal.state();check(original.serverRevision===2&&original.draft.sessions[0].name==='Alice later','Expected synthetic baseline');
   const draft={version:1,sessions:[{id:'durable',name:'Synthetic durable draft'}],schedule:[],workouts:[],meals:[],habitChecks:[]};
   await journal.edit((await journal.state()).localRevision,draft);let uncertain=false;try{await journal.sync()}catch(error){uncertain=error.code==='uncertain'}
   check(uncertain&&(await journal.state()).pending,'Uncertain operation must be encrypted locally');journal.close();
-  journal=await LifeOSAccountDurableWorkspaceV1.openExisting({owner:alice,password:alicePassword,request});
+  journal=await LifeOSAccountDurableWorkspaceV1.openExisting({accountId,password:alicePassword,request});
   const saved=await journal.sync();check(saved.serverRevision===3&&!saved.pending&&!saved.dirty,'Replay must acknowledge the original operation once');journal.close();
   const a=await call(aliceToken,'/workspace'),b=await call(bobToken,'/workspace');
   check(a.revision===3&&a.data.sessions[0].name==='Synthetic durable draft','Alice draft must persist in the account workspace');

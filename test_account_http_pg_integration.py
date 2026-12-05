@@ -157,13 +157,22 @@ class AccountHttpPostgresIntegration(unittest.TestCase):
             self.assertEqual(status, 200); alice_token = a['token']
             status, b = self.api(port, cookie, 'POST', '/login', {'username': bob, 'password': bob_password})
             self.assertEqual(status, 200); bob_token = b['token']
+            alice_id = self.api(port, cookie, 'GET', '/profile', token=alice_token)[1]['accountId']
+            bob_id = self.api(port, cookie, 'GET', '/profile', token=bob_token)[1]['accountId']
+            self.assertRegex(alice_id, r'^[a-f0-9]{32}$'); self.assertNotEqual(alice_id, bob_id)
+            self.assertEqual(self.api(port, cookie, 'POST', '/workspace/read', {'accountId': bob_id}, alice_token)[0], 403)
+            self.assertEqual(self.api(port, cookie, 'POST', '/workspace/read', {'accountId': None}, alice_token)[0], 403)
+            self.assertEqual(self.api(port, cookie, 'POST', '/workspace/read', {'accountId': alice_id}, alice_token)[1]['revision'], 0)
+            mismatched = {'accountId': bob_id, 'revision': 0, 'data': {'version': 1}, 'operationId': 'synthetic-owner-reject-01'}
+            self.assertEqual(self.api(port, cookie, 'PUT', '/workspace/bound', mismatched, alice_token)[0], 403)
+            self.assertEqual(self.api(port, cookie, 'GET', '/workspace', token=bob_token)[1]['revision'], 0)
             status, _ = self.api(port, cookie, 'GET', '/workspace', token=alice_token,
                                   origin='https://attacker.invalid')
             self.assertEqual(status, 403)
             initial = {'version': 1, 'sessions': [{'id': 'synthetic-alice'}], 'events': []}
             operation = 'synthetic-operation-' + secrets.token_hex(8)
             payload = {'revision': 0, 'data': initial, 'operationId': operation}
-            self.assertEqual(self.api(port, cookie, 'PUT', '/workspace', payload, alice_token)[0], 200)
+            self.assertEqual(self.api(port, cookie, 'PUT', '/workspace/bound', dict(payload, accountId=alice_id), alice_token)[0], 200)
             status, replay = self.api(port, cookie, 'PUT', '/workspace', payload, alice_token)
             self.assertEqual(status, 200); self.assertTrue(replay['replayed'])
             changed = {'revision': 0, 'data': {'version': 1, 'sessions': []}, 'operationId': operation}
@@ -192,6 +201,7 @@ class AccountHttpPostgresIntegration(unittest.TestCase):
             self.assertEqual(self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': alice_password})[0], 403)
             status, result = self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': new_password})
             self.assertEqual(status, 200); alice_token = result['token']
+            self.assertEqual(self.api(port, cookie, 'GET', '/profile', token=alice_token)[1]['accountId'], alice_id)
             status, result = self.api(port, cookie, 'POST', '/recovery/codes', {'currentPassword': new_password}, alice_token)
             self.assertEqual(status, 200); self.assertEqual(len(result['codes']), 8)
             recovery_code = result['codes'][0]
@@ -205,6 +215,7 @@ class AccountHttpPostgresIntegration(unittest.TestCase):
             self.assertEqual(self.api(port, cookie, 'GET', '/profile', token=alice_token)[0], 403)
             status, result = self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': recovered_password})
             self.assertEqual(status, 200); alice_token = result['token']
+            self.assertEqual(self.api(port, cookie, 'GET', '/profile', token=alice_token)[1]['accountId'], alice_id)
             self.stop_server(process); process = None
             process, port = self.start_server()
             cookie = self.private_cookie(port)

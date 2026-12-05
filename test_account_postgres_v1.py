@@ -125,10 +125,20 @@ class AccountPostgresIntegration(unittest.TestCase):
             self.assertIsNone(db.execute("SELECT to_regclass('lifeos_accounts_v1.users')").fetchone()[0])
 
     def test_profiles_are_scoped_and_reject_stale_edits(self):
-        self.assertEqual(self.store.profile(self.alice_token, NOW)['displayName'], 'Synthetic Alice')
+        alice_profile = self.store.profile(self.alice_token, NOW)
+        bob_profile = self.store.profile(self.bob_token, NOW)
+        self.assertEqual(alice_profile['displayName'], 'Synthetic Alice')
+        self.assertRegex(alice_profile['accountId'], r'^[a-f0-9]{32}$')
+        self.assertNotEqual(alice_profile['accountId'], bob_profile['accountId'])
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW, expected_account_id=alice_profile['accountId'])['revision'], 0)
+        for wrong in (None, '', bob_profile['accountId']):
+            with self.assertRaises(PermissionError): self.store.read_workspace(self.alice_token, NOW, expected_account_id=wrong)
+            with self.assertRaises(PermissionError): self.store.save_workspace(self.alice_token, 0, {'version': 1}, 'synthetic-owner-reject-01', NOW, expected_account_id=wrong)
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW)['revision'], 0)
         self.assertTrue(self.store.update_profile(self.alice_token, 1, 'New Alice', NOW)['ok'])
         self.assertFalse(self.store.update_profile(self.alice_token, 1, 'Stale Alice', NOW)['ok'])
         self.assertEqual(self.store.profile(self.alice_token, NOW)['displayName'], 'New Alice')
+        self.assertEqual(self.store.profile(self.alice_token, NOW)['accountId'], alice_profile['accountId'])
         self.assertEqual(self.store.profile(self.bob_token, NOW)['displayName'], 'Synthetic Bob')
         self.legacy_unchanged()
 

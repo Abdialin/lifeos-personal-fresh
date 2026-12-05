@@ -17,7 +17,7 @@ function services(){
  return {idb:root.indexedDB,crypto:root.crypto,encoder:new root.TextEncoder()};
 }
 function validate(owner,password){
- if(typeof owner!=='string'||!/^[a-z][a-z0-9_]{2,29}$/.test(owner)||typeof password!=='string'||password.length<12||password.length>128)
+ if(typeof owner!=='string'||(!/^[a-z][a-z0-9_]{2,29}$/.test(owner)&&!/^account_[a-f0-9]{32}$/.test(owner))||typeof password!=='string'||password.length<12||password.length>128)
   fail('invalid','Invalid local account credentials');
 }
 function bytes(value){

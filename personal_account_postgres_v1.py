@@ -17,6 +17,7 @@ from personal_account_workspace_v115 import _validate as validate_workspace
 from personal_social_isolated_v114 import _handle as validate_username
 
 SCHEMA = 'lifeos_accounts_v1'
+_UNBOUND = object()
 SESSION_TTL = timedelta(hours=12)
 RECOVERY_COUNT = 8
 MAX_WORKSPACE_BYTES = 8_000_000  # Synthetic PostgreSQL mode only.
@@ -234,7 +235,7 @@ class AccountStore:
         with self.connect() as db:
             with db.cursor() as cur:
                 row = self._actor(cur, token, _now(now))
-                return {'username': row[1], 'displayName': row[2], 'revision': row[3]}
+                return {'accountId': row[0], 'username': row[1], 'displayName': row[2], 'revision': row[3]}
 
     def update_profile(self, token, expected, display_name, now=None):
         if type(expected) is not int or expected < 1:
@@ -250,15 +251,22 @@ class AccountStore:
                     return {'ok': True, 'revision': result[0]}
                 return {'ok': False, 'revision': row[3]}
 
-    def read_workspace(self, token, now=None):
+    @staticmethod
+    def _require_owner(user, expected):
+        if expected is not _UNBOUND and (not isinstance(expected, str) or not re.fullmatch(r'[a-f0-9]{32}', expected)
+                                     or not hmac.compare_digest(user[0], expected)):
+            raise PermissionError('Account identity did not match')
+
+    def read_workspace(self, token, now=None, *, expected_account_id=_UNBOUND):
         with self.connect() as db:
             with db.cursor() as cur:
                 user = self._actor(cur, token, _now(now))
+                self._require_owner(user, expected_account_id)
                 cur.execute('SELECT revision,payload FROM lifeos_accounts_v1.workspaces WHERE user_id=%s', (user[0],))
                 row = cur.fetchone()
                 return {'revision': row[0], 'data': row[1]} if row else {'revision': 0, 'data': None}
 
-    def save_workspace(self, token, expected, data, operation_id, now=None):
+    def save_workspace(self, token, expected, data, operation_id, now=None, *, expected_account_id=_UNBOUND):
         from psycopg.types.json import Jsonb
         if type(expected) is not int or expected < 0:
             raise ValueError('Invalid workspace revision')
@@ -269,6 +277,7 @@ class AccountStore:
         with self.connect() as db:
             with db.cursor() as cur:
                 user = self._actor(cur, token, _now(now), exclusive=True)
+                self._require_owner(user, expected_account_id)
                 cur.execute('''SELECT expected_revision,payload_hash,resulting_revision
                     FROM lifeos_accounts_v1.workspace_operations WHERE user_id=%s AND operation_id=%s''',
                     (user[0], operation_id))
