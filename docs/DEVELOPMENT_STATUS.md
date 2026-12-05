@@ -1,5 +1,10 @@
 # Development status
 
+## Current release checkpoint — 2026-12-05 23:41:46 UTC
+
+Paused pending the consolidated Render paid-resource / staging-preservation decision and a private backup path. Application candidate [3eed885](https://github.com/Abdialin/lifeos-personal-fresh/commit/3eed885d7cd9d0f22bec845536cdaa9f910bdd5f) passed runtime, disposable PostgreSQL, mobile visual, presentation and focused Review workflows; [full browser CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47582654066) is still running. No newer app was deployed; the SQLite synthetic fallback remains `e8ec85b`. The original staging database is still Free, contents unknown, expires 8 December at 07:15 Swedish time, and has no verified independent backup. [Render configuration and estimated costs](RENDER_INFRASTRUCTURE_2026-12-05.md). Full-account isolation, complete backup, native Android and user acceptance remain open; the earlier 74/75 is historical and not a current integrated acceptance count. Resume by collecting the full-browser result and checking the pending paid-resource response; see [live progress](LIVE_PROGRESS.md). No paid resource, personal-data migration, APK or signing change was made.
+
+
 ## Current release checkpoint — 2026-12-05 23:29:03 UTC
 
 The integrated candidate is [3eed885](https://github.com/Abdialin/lifeos-personal-fresh/commit/3eed885d7cd9d0f22bec845536cdaa9f910bdd5f); exact-commit workflows are running. Focused synthetic tests passed manual save rejection / uncertain recovery, legacy identity safety and the My Life timer in both themes. Earlier failed workflow evidence remains recorded in [live progress](LIVE_PROGRESS.md). Today and all five other section landing views have fresh synthetic top-viewport visual comparisons; this is not a complete subsection or Android review. Render is the selected platform; staging is still Free and expires 8 December at 07:15 Swedish time. The [Render preservation and cost decision](RENDER_INFRASTRUCTURE_2026-12-05.md), independent backup, secure full-account integration, native Android and user acceptance remain open. No new integrated acceptance count or deployment is claimed.
