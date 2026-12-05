@@ -142,6 +142,12 @@ function enhanceViews(){
   if(id==='todoForm'){
    const fields=()=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked]));
    form.addEventListener('submit',()=>{const savedFields=fields();window.setTimeout(()=>{if(form.dataset.todoSaveState==='saved'&&fields()===savedFields)apply(false)},180)});
+  }else if(['fitnessForm','mealForm','personalLogForm'].includes(id)){
+   // These synchronous handlers mark success only after persistence and
+   // refresh. Never hide a failed save, a warning, or a newly edited draft.
+   let attempt=0;
+   const fields=()=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked]));
+   form.addEventListener('submit',()=>{const current=++attempt,savedFields=fields();window.setTimeout(()=>{if(current===attempt&&form.dataset.lifeosSaveOutcome==='saved'&&fields()===savedFields)apply(false)},180)});
   }else form.addEventListener('submit',()=>window.setTimeout(()=>apply(false),180));
   apply(false);
  }
