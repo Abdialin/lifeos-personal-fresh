@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const root=process.cwd();
-const origin='https://lifeos-today-aplus-preview.onrender.com';
+const origin='https://lifeos-synthetic-testing-preview.onrender.com';
 const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 (async()=>{
  const browser=await chromium.launch({headless:true});
@@ -134,7 +134,7 @@ const local=ms=>{const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*6
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(dialogs,[]);assert.deepEqual(errors,[]);
   // A separate, empty Preview storage area also exercises a 23-hour local day.
   const empty=await browser.newContext({viewport:{width:360,height:500},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'});
-  const blank=await empty.newPage(),blankErrors=[];blank.on('pageerror',e=>blankErrors.push(e.message));await blank.route('**/*',serve);
+  const blank=await empty.newPage(),blankErrors=[];await blank.addInitScript(()=>localStorage.setItem('lifeos-seed-test-fixture','1'));blank.on('pageerror',e=>blankErrors.push(e.message));await blank.route('**/*',serve);
   await blank.clock.install({time:new Date('2026-03-29T12:00:00.789+02:00')});await blank.clock.setFixedTime(new Date('2026-03-29T12:00:00.789+02:00'));
   await blank.goto(origin+'/');await blank.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosTodayAPlusSnapshot);
   const emptyDay=await blank.evaluate(()=>window.lifeosTodayAPlusSnapshot());assert.equal(emptyDay.metrics.dayLength,23*3600000);assert.equal(emptyDay.metrics.total,0);

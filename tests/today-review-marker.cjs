@@ -2,7 +2,7 @@
 // Synthetic browser workspaces only; all network traffic is intercepted.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const root=process.cwd(),origin='https://lifeos-synthetic-testing-preview.onrender.com';
 const serve=route=>{const r=route.request(),u=new URL(r.url()),file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));return u.origin===origin&&r.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic fixture'})};
 const fixed=new Date('2026-11-26T16:00:00+01:00'),date='2026-11-26';
 const fixture={version:1,events:[],schedule:[],todos:[],sessions:[{id:'synthetic-running',name:'Active synthetic study',status:'running',createdAt:Date.parse('2026-11-26T15:00:00+01:00'),startAt:Date.parse('2026-11-26T15:00:00+01:00'),endAt:null,segments:[{start:Date.parse('2026-11-26T15:00:00+01:00'),end:null}]}]};

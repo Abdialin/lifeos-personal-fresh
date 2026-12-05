@@ -383,7 +383,7 @@ function build(){
  shell=e('section');shell.id='loTrackConceptA';shell.setAttribute('aria-label','Track Concept A');
  shell.innerHTML=[
  '<div class="ca-workspaces">',
- '<div class="ca-brand"><div><span class="ca-logo">◈</span><b>'+(location.hostname===window.location.hostname?'LifeOS Preview':'LifeOS Beta')+'</b></div><span class="ca-brand-end">● Personal</span></div>',
+ '<div class="ca-brand"><div><span class="ca-logo">◈</span><b>'+(window.lifeosIsPreviewEnvironment?.()?'LifeOS Preview':'LifeOS Beta')+'</b></div><span class="ca-brand-end">● Personal</span></div>',
  '<h1 class="ca-heading">Track</h1><p class="ca-subtitle">Track time, focus and activities</p>',
  '<div class="ca-tabs" role="tablist" aria-label="Track workspaces">',
  '<button class="ca-tab" type="button" data-ca-tab="live" role="tab" aria-selected="true">▷ &nbsp;Live</button>',

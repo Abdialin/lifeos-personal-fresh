@@ -1,7 +1,7 @@
 'use strict';
 // Offline, empty synthetic Preview workspace; all network requests are intercepted.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const root=process.cwd(),origin='https://lifeos-synthetic-testing-preview.onrender.com';
 // Suppress only the separate demo branch's automatic sample preload.
 const preventAutoSeed=()=>localStorage.setItem('lifeos-seed-test-fixture','1');
 const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin===origin&&req.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic fixture'})};

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const root=process.cwd(),origin='https://lifeos-synthetic-testing-preview.onrender.com';
 const serve=route=>{
  const req=route.request(),u=new URL(req.url()),file=root+'/'+(u.pathname==='/'?'index.html':u.pathname.slice(1));
  if(u.origin===origin&&req.method()==='GET'&&!u.pathname.includes('..')&&/\.(html|js|css|png|svg|json|webmanifest|ico)$/.test(file)&&fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file});
@@ -79,7 +79,7 @@ const serve=route=>{
   // Newly generated fixture records carry explicitly defined categories.
   const fresh=await browser.newContext({viewport:{width:360,height:700},timezoneId:'Europe/Stockholm'});const p=await fresh.newPage();await p.route('**/*',serve);
   await p.clock.install({time:new Date('2026-11-24T17:00:00+01:00')});await p.clock.setFixedTime(new Date('2026-11-24T17:00:00+01:00'));
-  await p.goto(origin+'/');await p.waitForFunction(()=>window.lifeosSeedTodayPreview&&window.lifeosTodayAPlusSnapshot);assert(await p.evaluate(()=>window.lifeosSeedTodayPreview()));
+  await p.addInitScript(()=>localStorage.setItem('lifeos-seed-test-fixture','1'));await p.goto(origin+'/');await p.waitForFunction(()=>window.lifeosSeedTodayPreview&&window.lifeosTodayAPlusSnapshot);assert(await p.evaluate(()=>window.lifeosSeedTodayPreview()));
   const generated=await p.evaluate(()=>({snapshot:window.lifeosTodayAPlusSnapshot(),sessions:window.lifeosReadOnlyWorkspace().sessions}));
   assert.deepEqual(generated.snapshot.recorded.map(x=>x.category),['Sleep','Prayer','University','Work & business','Nutrition']);assert(generated.sessions.every(s=>s.notes==='Synthetic Preview test record'&&s.activityDetailsV252.category));await fresh.close();
   console.log('PASS: Preview sample colors, explicit categories, unknown safeguards, Track compatibility and unchanged history');

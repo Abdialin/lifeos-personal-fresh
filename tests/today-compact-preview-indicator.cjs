@@ -1,7 +1,7 @@
 'use strict';
 // Synthetic local records only: every request is intercepted.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com',normalOrigin='http://lifeos.local';
+const root=process.cwd(),origin='https://lifeos-synthetic-testing-preview.onrender.com',normalOrigin='http://lifeos.local';
 const serve=route=>{const request=route.request(),url=new URL(request.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return [origin,normalOrigin].includes(url.origin)&&request.method()==='GET'&&file.startsWith(root+path.sep)&&fs.existsSync(file)&&fs.statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline Today fixture'})};
 (async()=>{
  const browser=await chromium.launch({headless:true});
