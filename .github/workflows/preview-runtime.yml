@@ -90,9 +90,10 @@ jobs:
         run: node tests/sync-tab-token.cjs
       - name: Verify Settings storage status and checkpoint inspection
         run: node tests/settings-storage-health.cjs
-      - name: Verify atomic recovery export and interrupted sync
+      - name: Verify reviewed recovery and interrupted sync
         run: |
           node tests/recovery-atomic-export.cjs
+          node tests/recovery-reviewed-merge.cjs
           node tests/sync-uncertain-ack.cjs
       - name: Verify current Insights day details and theme parity
         run: node tests/insights-history-day-v4-equivalent.cjs

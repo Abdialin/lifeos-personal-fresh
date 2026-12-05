@@ -110,7 +110,12 @@ function handle(svc,id,key,salt,initial){
  const begin=()=>{if(!active)fail('closed','Local account vault is closed');busy++};
  async function read(){
   begin();let db;
-  try{db=await openDatabase(svc,false);const row=validRecord(await fetchRecord(db,id),id);if(!same(row.salt,salt))fail('unavailable','Local account draft requires review');const data=await decrypt(svc,key,id,row);proof=row;return {revision:row.revision,data}}
+  try{db=await openDatabase(svc,false);const row=validRecord(await fetchRecord(db,id),id);if(!same(row.salt,salt))fail('unavailable','Local account draft requires review');
+   // A live handle must never accept an older valid ciphertext, or a different
+   // ciphertext at the same revision, after it has already observed newer data.
+   // This cannot detect a rollback made before a new handle is unlocked.
+   if(proof&&(row.revision<proof.revision||(row.revision===proof.revision&&!sameRecord(row,proof))))fail('unavailable','Local account draft changed or was rolled back; review is required');
+   const data=await decrypt(svc,key,id,row);proof=row;return {revision:row.revision,data}}
   finally{if(db)db.close();busy--}
  }
  async function save(expected,value){

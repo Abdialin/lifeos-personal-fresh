@@ -195,7 +195,16 @@ const serve = route => {
     const interrupted = restored.sessions.find(s => s.id === running.id);
     assert.equal(interrupted.status, 'paused'); assert.equal(interrupted.segments[0].end, interrupted.segments[0].start);
     assert.equal(interrupted.needsDurationReview, true, 'Interrupted backup timers do not silently accumulate elapsed time');
+    const restoredCheckpoint = await page.evaluate(() => window.LifeOSCompactRecovery.unpack(JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))));
+    assert.deepEqual(restoredCheckpoint.workspace.sessions, restored.sessions, 'The single recovery checkpoint contains the reviewed merge');
+    assert.deepEqual(restoredCheckpoint.journal, [], 'Old cloud operations are not replayed after recovery');
+    assert.deepEqual(restoredCheckpoint.meta, {revision:null,dirty:true}, 'Recovery remains disconnected and needs review before synchronization');
+    assert((await page.locator('#syncStatus').innerText()).includes('Cloud disconnected'), 'The user is told that recovery is local');
     await page.reload(); await page.waitForFunction(() => window.lifeosReadOnlyWorkspace);
+    const reloadedCheckpoint = await page.evaluate(() => window.LifeOSCompactRecovery.unpack(JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))));
+    assert.deepEqual(reloadedCheckpoint.workspace.sessions, restored.sessions, 'The atomic recovery checkpoint survives reload');
+    assert.deepEqual(reloadedCheckpoint.journal, [], 'Reload does not reintroduce old cloud operations');
+    assert.deepEqual(reloadedCheckpoint.meta, {revision:null,dirty:true}, 'Reload cannot silently mark the recovery as synchronized');
     assert.deepEqual((await read()).sessions, restored.sessions, 'The reviewed merge survives reload');
     assert.deepEqual((await read()).dailyReviewEventsV1, restored.dailyReviewEventsV1, 'Both review histories survive reload');
     assert.deepEqual((await read()).todos.find(t => t.id === reviewedTask.id), reviewedTask, 'Task review history survives reload');

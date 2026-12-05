@@ -13,7 +13,7 @@ const origin='https://account-vault-fixture.invalid',random=()=>crypto.randomByt
   });
   await page.goto(origin+'/');
   await page.evaluate(()=>localStorage.setItem('lifeos-live-v1','synthetic-legacy-sentinel'));
-  const credentials={alice:random(),bob:random(),charlie:random(),wrong:random()};
+  const credentials={alice:random(),bob:random(),charlie:random(),dave:random(),wrong:random()};
   const result=await page.evaluate(async passwords=>{
    let stage='initial';
    const check=(condition,message)=>{if(!condition)throw Error(message)};
@@ -56,6 +56,14 @@ const origin='https://account-vault-fixture.invalid',random=()=>crypto.randomByt
     check(await rejected(()=>charlie.read(),'unavailable'),'Corrupt ciphertext must not decrypt');
     check(await rejected(()=>charlie.save(1,'replacement'),'conflict'),'Corrupt ciphertext must not be overwritten');
     const after=(await all()).find(x=>x.id===owner);check(JSON.stringify(Array.from(after.ciphertext))===JSON.stringify(damaged),'Corrupt original must remain unchanged');
+    stage='rollback';const dave=await api.create('dave',passwords.dave,'synthetic-earlier-draft');
+    const daveId=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lifeos-account-vault-v1\0dave'))),x=>x.toString(16).padStart(2,'0')).join('');
+    const older=(await all()).find(x=>x.id===daveId);await dave.save(1,'synthetic-newer-draft');check((await dave.read()).revision===2,'Newer draft must be observed before rollback');
+    const rollbackDb=await db();try{await new Promise((resolve,reject)=>{const tx=rollbackDb.transaction('vaults','readwrite');tx.objectStore('vaults').put(older);tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(Error('synthetic rollback fixture failed'))})}finally{rollbackDb.close()}
+    check(await rejected(()=>dave.read(),'unavailable'),'A live handle must refuse a rolled-back valid ciphertext');
+    check(await rejected(()=>dave.save(2,'replacement'),'conflict'),'A rolled-back ciphertext must not be overwritten');
+    check((await all()).find(x=>x.id===daveId).revision===1,'The rolled-back record must be left intact for review');
+    check((await bob.read()).data==='synthetic-bob-draft','Rollback must not change another account');dave.close();
     check(localStorage.getItem('lifeos-live-v1')==='synthetic-legacy-sentinel','Existing browser data must survive all vault operations');winner.close();bob.close();charlie.close();return {ok:true};
    }catch(error){return {ok:false,stage,code:typeof error?.code==='string'&&/^[a-z-]+$/.test(error.code)?error.code:'check-failed'}}
   },credentials);
