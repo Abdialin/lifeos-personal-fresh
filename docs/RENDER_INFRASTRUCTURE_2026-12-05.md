@@ -44,6 +44,12 @@ The existing synthetic account guard requires hostname-verified TLS and channel 
 4. Exercise existing PostgreSQL compatibility, transactions, isolated account tests, application synchronization, restart/redeploy persistence and restore. Verify hostname/TLS and Render private-network behavior for the chosen connection. The current account workspace is disabled pending safe local isolation and recovery; PostgreSQL connectivity does not pass its acceptance gate.
 5. Keep the existing SQLite synthetic Preview and original personal Preview unchanged until the replacement passes exact-revision hosted checks and backup safety is established. No personal-data migration or production deployment is authorized.
 
+## Backup coverage and proposed retention
+
+A complete personal backup is not established. The current browser recovery JSON is unencrypted and explicitly excludes device-only notes and IndexedDB meal photos; a PostgreSQL export alone would not include those files. The existing GnuPG file wrapper and separate-database restore tests passed with synthetic fixtures, but temporary CI artifacts are not durable private backups and the fixtures do not prove complete personal-data recovery. Account associations and all device-only data need an explicitly verified export / restore path before personal use.
+
+A proposed policy is a daily encrypted off-provider backup, keeping seven daily, four weekly and three monthly copies, with a monthly restore exercise into a separate synthetic or otherwise explicitly authorized empty database. Keep the encryption recovery key separately from the backups, verify the archive and restore, and monitor failures, database storage, connection pressure and billing. The destination, actual coverage, key custody, automation, retention and restore have not been implemented or approved; cost is unknown. Never upload personal backups to public GitHub artifacts or overwrite an existing database while testing restoration.
+
 ## Development storage distinctions
 
 The Codex Cloud overlay and shared-memory filesystems are full, preventing normal sandbox process creation; the original checkout and uncommitted changes remain untouched. GitHub-hosted CI still runs and is a separate filesystem. Render Free web filesystems are ephemeral; the staging database has its own 1 GB limit. Separately, a five-year synthetic browser checkpoint approached common browser local-storage limits. Render Pro alone resolves none of these distinct constraints.
