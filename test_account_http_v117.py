@@ -36,6 +36,20 @@ class BoundaryTests(unittest.TestCase):
   self.assertEqual(self.api.route('POST','/api/account/v117/login',{**self.headers,'Content-Type':'text/plain'},b'{}','localhost',NOW)[0],415)
   self.assertEqual(self.api.route('POST','/api/account/v117/login',self.headers,b'{invalid','localhost',NOW)[0],400)
   self.assertEqual(self.request('OPTIONS','/login')[0],404)
+ def test_explicit_postgres_limit_does_not_change_default_boundary(self):
+  class FakeApi:
+   def handle(self, *args): return 200, {'ok': True}
+  routes={('POST','/login')}
+  default=AccountBoundary(None,ORIGIN,api=FakeApi(),routes=routes)
+  expanded=AccountBoundary(None,ORIGIN,api=FakeApi(),routes=routes,max_request=8_004_096)
+  raw=json.dumps({'data':'x' * 2_100_000},separators=(',',':')).encode()
+  self.assertEqual(default.route('POST','/api/account/v117/login',self.headers,raw)[0],413)
+  self.assertEqual(expanded.route('POST','/api/account/v117/login',self.headers,raw)[0],200)
+  oversized=b'{' + b'x' * 8_004_096
+  self.assertEqual(expanded.route('POST','/api/account/v117/login',self.headers,oversized)[0],413)
+  for value in (0,-1,8_004_097,True):
+   with self.subTest(value=value), self.assertRaises(ValueError):
+    AccountBoundary(None,ORIGIN,api=FakeApi(),routes=routes,max_request=value)
  def test_http_origin_rejected(self):
   with self.assertRaises(ValueError):AccountBoundary(self.db,'http://localhost')
   with self.assertRaises(ValueError):AccountBoundary('relative.sqlite',ORIGIN)

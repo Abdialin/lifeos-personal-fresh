@@ -214,5 +214,60 @@ class AccountHttpPostgresIntegration(unittest.TestCase):
         finally:
             self.stop_server(process)
 
+    def test_five_year_synthetic_history_through_real_http(self):
+        from test_account_postgres_v1 import synthetic_long_history
+        process = None
+        try:
+            process, port = self.start_server()
+            cookie = self.private_cookie(port)
+            user = 'long_' + secrets.token_hex(4)
+            password = secrets.token_urlsafe(24)
+            self.assertEqual(self.api(port, cookie, 'POST', '/register',
+                {'username': user, 'password': password, 'displayName': 'Synthetic long history'})[0], 201)
+            status, result = self.api(port, cookie, 'POST', '/login', {'username': user, 'password': password})
+            self.assertEqual(status, 200); token = result['token']
+            fixture = synthetic_long_history()
+            payload = {'revision': 0, 'data': fixture, 'operationId': 'synthetic-long-http-' + secrets.token_hex(8)}
+            status, saved = self.api(port, cookie, 'PUT', '/workspace', payload, token)
+            self.assertEqual(status, 200); self.assertEqual(saved['revision'], 1)
+            status, loaded = self.api(port, cookie, 'GET', '/workspace', token=token)
+            self.assertEqual(status, 200); self.assertEqual(loaded['revision'], 1)
+            self.assertEqual(len(loaded['data']['sessions']), 14_600)
+            digest = lambda value: hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).digest()
+            self.assertEqual(digest(loaded['data']), digest(fixture))
+            self.assertEqual(hashlib.sha256(self.legacy_path.read_bytes()).digest(), self.legacy_hash)
+        finally:
+            self.stop_server(process)
+
+    def test_incomplete_uploads_are_bounded_and_slots_recover(self):
+        process, sockets = None, []
+        try:
+            process, port = self.start_server()
+            cookie = self.private_cookie(port)
+            for _ in range(2):
+                conn = socket.create_connection(('127.0.0.1', port), timeout=5)
+                headers = ('POST /api/account/v117/login HTTP/1.1\r\nHost: 127.0.0.1\r\n'
+                           'Origin: ' + ORIGIN + '\r\nCookie: ' + cookie + '\r\n'
+                           'Content-Type: application/json\r\nContent-Length: 100\r\n\r\n{')
+                conn.sendall(headers.encode('ascii')); sockets.append(conn)
+            deadline = time.monotonic() + 5
+            while True:
+                status, _ = self.api(port, cookie, 'GET', '/profile')
+                if status == 503 or time.monotonic() >= deadline: break
+                time.sleep(0.05)
+            self.assertEqual(status, 503, 'Two incomplete requests must bound additional account work')
+            for conn in sockets: conn.close()
+            sockets.clear()
+            deadline = time.monotonic() + 5
+            while True:
+                status, _ = self.api(port, cookie, 'GET', '/profile')
+                if status == 403 or time.monotonic() >= deadline: break
+                time.sleep(0.05)
+            self.assertEqual(status, 403, 'Slots return after interrupted connections')
+            self.assertEqual(hashlib.sha256(self.legacy_path.read_bytes()).digest(), self.legacy_hash)
+        finally:
+            for conn in sockets: conn.close()
+            self.stop_server(process)
+
 
 if __name__ == '__main__': unittest.main()

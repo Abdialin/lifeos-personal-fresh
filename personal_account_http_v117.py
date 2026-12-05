@@ -14,10 +14,13 @@ from personal_account_api_v117 import AccountApi,bootstrap,MAX_REQUEST
 
 PREFIX='/api/account/v117'
 class AccountBoundary:
-    def __init__(self,db_path,origin,*,api=None,routes=None):
+    def __init__(self,db_path,origin,*,api=None,routes=None,max_request=MAX_REQUEST):
         parsed=urlparse(origin)
         if parsed.scheme!='https' or not parsed.hostname or parsed.path not in ('','/') or parsed.query or parsed.fragment or parsed.username or parsed.password:
             raise ValueError('Account origin must be a full HTTPS origin')
+        if type(max_request) is not int or not 1 <= max_request <= 8_004_096:
+            raise ValueError('Invalid account request limit')
+        self.max_request=max_request
         self.origin=origin.rstrip('/')
         if api is None:
             if not Path(db_path).is_absolute():
@@ -54,7 +57,7 @@ class AccountBoundary:
         if method in ('POST','PUT'):
             if headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json':
                 return 415,{'error':'JSON content type required'}
-            if not isinstance(raw,bytes) or not raw or len(raw)>MAX_REQUEST:
+            if not isinstance(raw,bytes) or not raw or len(raw)>self.max_request:
                 return 413,{'error':'Invalid account request size'}
             try:data=json.loads(raw.decode('utf-8'))
             except (ValueError,UnicodeError):

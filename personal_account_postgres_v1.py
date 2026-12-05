@@ -19,6 +19,7 @@ from personal_social_isolated_v114 import _handle as validate_username
 SCHEMA = 'lifeos_accounts_v1'
 SESSION_TTL = timedelta(hours=12)
 RECOVERY_COUNT = 8
+MAX_WORKSPACE_BYTES = 8_000_000  # Synthetic PostgreSQL mode only.
 PASSWORD_SCHEME = 'scrypt-n32768-r8-p3-v1'
 OPERATION_RE = re.compile(r'[A-Za-z0-9_-]{16,100}\Z')
 EXPECTED_COLUMNS = {
@@ -80,7 +81,7 @@ def _canonical(data):
     # Preserve the existing validated workspace format, including unknown fields.
     if not isinstance(data, dict) or type(data.get('version')) is not int or data['version'] != 1:
         raise ValueError('Invalid workspace version')
-    encoded = validate_workspace(data)
+    encoded = validate_workspace(data, max_bytes=MAX_WORKSPACE_BYTES)
     return json.dumps(json.loads(encoded), ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)
 
 

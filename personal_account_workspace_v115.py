@@ -20,13 +20,15 @@ def initialize(path):
             payload TEXT NOT NULL CHECK(length(payload)>0)
         )""")
 
-def _validate(workspace):
+def _validate(workspace, *, max_bytes=MAX_WORKSPACE_BYTES):
     if not isinstance(workspace,dict) or workspace.get('version') != 1:
         raise ValueError('Account workspace must be a version-1 object')
     if not all(isinstance(workspace.get(k,[]),list) for k in ('sessions','schedule','workouts','meals','habitChecks')):
         raise ValueError('Invalid workspace collections')
     encoded=json.dumps(workspace,ensure_ascii=False,separators=(',',':'),allow_nan=False)
-    if len(encoded.encode('utf-8'))>MAX_WORKSPACE_BYTES:
+    if type(max_bytes) is not int or not 1 <= max_bytes <= 8_000_000:
+        raise ValueError('Invalid workspace storage limit')
+    if len(encoded.encode('utf-8'))>max_bytes:
         raise ValueError('Workspace exceeds storage limit')
     return encoded
 

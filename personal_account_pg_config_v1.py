@@ -96,7 +96,7 @@ def build_postgres_boundary(env, legacy_url=''):
             raise ValueError('Account rate-limit key must be separate')
         import psycopg
         from personal_account_postgres_v1 import AccountStore
-        from personal_account_api_postgres_v1 import PostgresAccountApi, ROUTES
+        from personal_account_api_postgres_v1 import PostgresAccountApi, ROUTES, MAX_REQUEST
         from personal_account_http_v117 import AccountBoundary
 
         def connect():
@@ -119,7 +119,7 @@ def build_postgres_boundary(env, legacy_url=''):
         store = AccountStore(connect)
         store.verify_schema()
         api = PostgresAccountApi(store, rate_secret.encode('utf-8'))
-        return AccountBoundary(None, env.get('LIFEOS_ACCOUNT_API_ORIGIN', ''), api=api, routes=ROUTES)
+        return AccountBoundary(None, env.get('LIFEOS_ACCOUNT_API_ORIGIN', ''), api=api, routes=ROUTES, max_request=MAX_REQUEST)
     except Exception:
         # Connection errors may contain credentials, URLs or sensitive records.
         raise RuntimeError('Account backend initialization was refused; inspect configuration securely') from None

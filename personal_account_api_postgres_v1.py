@@ -8,11 +8,10 @@ separate PostgreSQL adapter is verified.
 import json
 from datetime import datetime, timezone
 
-from personal_account_postgres_v1 import InvalidCredentials, ReplayMismatch
-from personal_account_workspace_v115 import MAX_WORKSPACE_BYTES
+from personal_account_postgres_v1 import InvalidCredentials, ReplayMismatch, MAX_WORKSPACE_BYTES
 
 PREFIX = '/api/account/v117'
-MAX_REQUEST = MAX_WORKSPACE_BYTES + 1024
+MAX_REQUEST = MAX_WORKSPACE_BYTES + 4096
 ROUTES = frozenset((('POST', '/register'), ('POST', '/login'), ('POST', '/logout'),
                     ('GET', '/workspace'), ('PUT', '/workspace'),
                     ('GET', '/profile'), ('PUT', '/profile'), ('POST', '/password'),
@@ -47,7 +46,7 @@ class PostgresAccountApi:
         timestamp = datetime.now(timezone.utc) if now is None else now
         try:
             if body is not None:
-                encoded = json.dumps(body, ensure_ascii=False, allow_nan=False).encode('utf-8')
+                encoded = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode('utf-8')
                 if len(encoded) > MAX_REQUEST:
                     return 413, {'error': 'Request exceeds size limit'}
             if path in ('/register', '/login', '/recover'):

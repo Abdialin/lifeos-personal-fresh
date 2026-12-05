@@ -43,11 +43,14 @@ class PureAccountValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             account._canonical({'version': True, 'sessions': []})
 
-    def test_long_history_is_refused_when_the_explicit_capacity_is_exceeded(self):
+    def test_five_year_history_fits_only_the_isolated_postgres_limit(self):
+        from personal_account_workspace_v115 import _validate
         fixture = synthetic_long_history()
         size = len(json.dumps(fixture, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
         self.assertGreater(size, 2_000_000)
-        with self.assertRaises(ValueError): account._canonical(fixture)
+        self.assertLess(size, account.MAX_WORKSPACE_BYTES)
+        self.assertEqual(len(json.loads(account._canonical(fixture))['sessions']), 14_600)
+        with self.assertRaises(ValueError): _validate(fixture)  # Existing SQLite limit is unchanged.
 
     def test_profile_and_token_validation(self):
         self.assertEqual(account._display_name('  Sample User  '), 'Sample User')
@@ -146,8 +149,15 @@ class AccountPostgresIntegration(unittest.TestCase):
         existing = {'version': 1, 'sessions': [{'id': 'protected-synthetic'}]}
         self.assertTrue(self.store.save_workspace(self.alice_token, 0, existing, 'synthetic-capacity-start', NOW)['ok'])
         with self.assertRaises(ValueError):
-            self.store.save_workspace(self.alice_token, 1, synthetic_long_history(), 'synthetic-capacity-large', NOW)
+            self.store.save_workspace(self.alice_token, 1, {'version': 1, 'sessions': [], 'oversizedSynthetic': 'x' * (account.MAX_WORKSPACE_BYTES + 1)}, 'synthetic-capacity-large', NOW)
         self.assertEqual(self.store.read_workspace(self.alice_token, NOW), {'revision': 1, 'data': existing})
+        self.legacy_unchanged()
+
+    def test_five_year_history_persists_without_cross_account_leakage(self):
+        fixture = synthetic_long_history()
+        self.assertTrue(self.store.save_workspace(self.alice_token, 0, fixture, 'synthetic-long-history-001', NOW)['ok'])
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW), {'revision': 1, 'data': fixture})
+        self.assertEqual(self.store.read_workspace(self.bob_token, NOW), {'revision': 0, 'data': None})
         self.legacy_unchanged()
 
     def test_simultaneous_writers_cannot_overwrite_each_other(self):

@@ -29,6 +29,7 @@ USERNAME = os.environ.get('LIFEOS_USERNAME', '')
 PASSWORD = os.environ.get('LIFEOS_PASSWORD', '')
 PORT = int(os.environ.get('PORT', '8080'))
 lock = threading.RLock()
+account_request_slots = threading.BoundedSemaphore(2)
 # The V117 account API is off unless explicitly enabled. Legacy beta HTML
 # routes have their own switch and preserve their existing default behavior.
 BETA_ACCOUNT_ENABLED = os.environ.get('LIFEOS_BETA_ACCOUNT_ENABLED', '1') == '1'
@@ -227,20 +228,56 @@ class Handler(BaseHTTPRequestHandler):
         if account_boundary is None:
             self.reply(404, {'error':'Not found'})
             return True
-        raw=None
-        if method in ('POST','PUT'):
+        limited = ACCOUNT_PG_ACTIVE
+        if limited and not account_request_slots.acquire(blocking=False):
+            self.close_connection = True
             try:
-                n=int(self.headers.get('Content-Length','0'))
-            except ValueError:
-                self.reply(400,{'error':'Invalid content length'});return True
-            if n<1 or n>account_http.MAX_REQUEST:
-                self.reply(413,{'error':'Account request exceeds limit'});return True
-            raw=self.rfile.read(n)
+                self.reply(503, {'error':'Account service is busy; no save confirmed'})
+            except OSError:
+                pass
+            return True
+        previous_timeout = None
         try:
-            status,result=account_boundary.route(method,self.path,self.headers,raw,client=self.client_address[0])
-            self.reply(status,result)
-        except Exception:
-            self.reply(503,{'error':'Account service unavailable; no legacy data changed'})
+            if limited:
+                previous_timeout = self.connection.gettimeout()
+                self.connection.settimeout(15)
+            raw = None
+            if method in ('POST','PUT'):
+                try:
+                    n = int(self.headers.get('Content-Length','0'))
+                except ValueError:
+                    self.close_connection = True
+                    self.reply(400, {'error':'Invalid content length'})
+                    return True
+                if n < 1 or n > account_boundary.max_request:
+                    self.close_connection = True
+                    self.reply(413, {'error':'Account request exceeds limit'})
+                    return True
+                raw = self.rfile.read(n)
+                if len(raw) != n:
+                    self.close_connection = True
+                    self.reply(400, {'error':'Incomplete account request'})
+                    return True
+            try:
+                status, result = account_boundary.route(method, self.path, self.headers, raw, client=self.client_address[0])
+                self.reply(status, result)
+            except Exception:
+                self.reply(503, {'error':'Account service unavailable; no legacy data changed'})
+        except TimeoutError:
+            self.close_connection = True
+            try:
+                self.reply(408, {'error':'Account request timed out; no save confirmed'})
+            except OSError:
+                pass
+        except OSError:
+            self.close_connection = True
+        finally:
+            if limited:
+                try:
+                    self.connection.settimeout(previous_timeout)
+                except OSError:
+                    pass
+                account_request_slots.release()
         return True
 
     def do_HEAD(self):
