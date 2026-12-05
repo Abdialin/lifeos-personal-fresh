@@ -187,15 +187,20 @@ function initStorageHealth(){
  const status=indicator.querySelector('.lo-storage-health-state');
  const detail=indicator.querySelector('small');
  function inspect(){
-  if(document.body.dataset.lifeosView!=='tracking')return;
+  if(!['tracking','settings'].includes(document.body.dataset.lifeosView))return;
   try{
    const raw=localStorage.getItem('lifeos-v4-stage21-atomic');
    const journalRaw=localStorage.getItem('lifeos-v4-stage11-outbox');
    const syncRaw=localStorage.getItem('lifeos-v4-sync-meta');
    const legacy=localStorage.getItem('lifeos-live-v1');
-   const record=raw===null?null:JSON.parse(raw);
-   const valid=record&&record.format===1&&record.workspace?.version===1&&Array.isArray(record.workspace.sessions)&&Array.isArray(record.journal)&&record.meta&&typeof record.meta==='object';
+   const encoded=raw===null?null:JSON.parse(raw);
+   const record=encoded?.format===2?{format:1,...window.LifeOSCompactRecovery.unpack(encoded)}:encoded;
+   const valid=record&&record.format===1&&record.workspace?.version===1&&Array.isArray(record.workspace.sessions)&&Array.isArray(record.journal)&&record.meta&&typeof record.meta==='object'&&!Array.isArray(record.meta);
    if(raw!==null&&!valid)throw new Error('Recovery record needs review');
+   if(raw===null&&legacy!==null){
+    const saved=JSON.parse(legacy);
+    if(!saved||saved.version!==1||!Array.isArray(saved.sessions))throw new Error('Legacy workspace needs review');
+   }
    const queue=valid?record.journal:(journalRaw===null?[]:JSON.parse(journalRaw));
    if(!Array.isArray(queue))throw new Error('Offline journal needs review');
    const meta=valid?record.meta:(syncRaw?JSON.parse(syncRaw):{});
@@ -213,7 +218,19 @@ function initStorageHealth(){
    detail.textContent='The saved record could not be inspected. Do not clear browser data. Review recovery options in Track.';
   }
  }
+ function placeInSettings(){
+  const hub=document.getElementById('lo14SettingsHub');
+  if(hub&&!hub.contains(indicator)){
+   const heading=hub.querySelector('.lo14-hub-heading');
+   if(heading)heading.after(indicator);else hub.prepend(indicator);
+  }
+  inspect();
+ }
+ window.addEventListener('lifeos-v14-settings-ready',placeInSettings);
+ placeInSettings();
  document.getElementById('lifeosNavigation')?.addEventListener('click',()=>setTimeout(inspect,80));
+ window.addEventListener('hashchange',()=>setTimeout(inspect,80));
+ window.addEventListener('lifeos-v77-tracking-changed',inspect);
  window.addEventListener('focus',inspect);
  window.addEventListener('storage',inspect);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)inspect()});

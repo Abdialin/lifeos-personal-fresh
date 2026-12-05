@@ -175,6 +175,7 @@ class AccountPostgresIntegration(unittest.TestCase):
         self.assertTrue(self.store.save_workspace(self.alice_token, 0, fixture, 'synthetic-backup-history-01', NOW)['ok'])
         other = {'version': 1, 'sessions': [{'id': 'synthetic-other-owner'}], 'goals': [{'id': 'synthetic-goal'}]}
         self.assertTrue(self.store.save_workspace(self.bob_token, 0, other, 'synthetic-backup-other-001', NOW)['ok'])
+        prior_codes = self.store.issue_recovery_codes(self.alice_token, self.alice_pass, NOW)
         admin = os.environ['LIFEOS_DATABASE_URL']; parsed = urlsplit(admin)
         target = 'lifeos_account_restore_' + secrets.token_hex(6)
         with self.psycopg.connect(admin, autocommit=True) as db:
@@ -204,6 +205,14 @@ class AccountPostgresIntegration(unittest.TestCase):
                            env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120, check=True)
             recovered = account.AccountStore(lambda: self.psycopg.connect(target_url, connect_timeout=5))
             self.assertTrue(recovered.verify_schema())
+            # This newly created synthetic restore must not reactivate old sessions
+            # or previously issued recovery codes after a historical rollback.
+            with self.psycopg.connect(target_url) as db:
+                db.execute('DELETE FROM lifeos_accounts_v1.sessions')
+                db.execute('DELETE FROM lifeos_accounts_v1.recovery_codes')
+            with self.assertRaises(PermissionError): recovered.profile(self.alice_token, NOW)
+            with self.assertRaises(account.InvalidCredentials):
+                recovered.recover(self.alice, prior_codes[0], secrets.token_urlsafe(24))
             alice = recovered.login(self.alice, self.alice_pass, NOW)
             bob = recovered.login(self.bob, self.bob_pass, NOW)
             restored_alice = recovered.read_workspace(alice, NOW)['data']

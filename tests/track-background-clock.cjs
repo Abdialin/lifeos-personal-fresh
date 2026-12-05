@@ -52,9 +52,18 @@ const serve = route => {
     const saved = await session(initial.id);
     assert.equal(saved.segments.length, 2);
     assert.equal(saved.segments.reduce((sum, item) => sum + item.end - item.start, 0), 190000);
+    const checkpoint = await page.evaluate(id => {
+      const encoded=JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'));
+      const record=encoded.format===2?window.LifeOSCompactRecovery.unpack(encoded):encoded;
+      return {format:encoded.format,journal:record.journal.length,session:record.workspace.sessions.find(item=>item.id===id)};
+    },initial.id);
+    assert([1,2].includes(checkpoint.format));assert(checkpoint.journal>=1,'The atomic checkpoint retains pending operations');
+    assert.deepEqual(checkpoint.session,saved,'The exact finished record is in the atomic checkpoint');
     if (await page.locator('#activityDetailsModal').isVisible()) await page.locator('#loDetailSkip').click();
     await page.reload(); await page.waitForFunction(() => window.lifeosReadOnlyWorkspace);
     assert.deepEqual(await session(initial.id), saved, 'Completed activity and exact segments survive reload');
+    const reloadedCheckpoint = await page.evaluate(id=>{const encoded=JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')),record=encoded.format===2?window.LifeOSCompactRecovery.unpack(encoded):encoded;return record.workspace.sessions.find(item=>item.id===id)},initial.id);
+    assert.deepEqual(reloadedCheckpoint,saved,'The same atomic activity survives reload');
     await page.locator('#lifeosNavigation [data-view="tracking"]').click();
     await page.locator('#loTrackConceptA [data-ca-tab="history"]').click();
     assert((await page.locator('#caHistory').innerText()).includes('Work'), 'The completed activity remains in Track History');

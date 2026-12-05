@@ -88,6 +88,10 @@ jobs:
           node tests/synthetic-preview-isolation.cjs
       - name: Protect tab-only sync token handling
         run: node tests/sync-tab-token.cjs
+      - name: Verify Settings storage status and checkpoint inspection
+        run: node tests/settings-storage-health.cjs
+      - name: Verify Track wall-clock and atomic checkpoint persistence
+        run: node tests/track-background-clock.cjs
       - name: Preserve unreadable local recovery copies
         run: node tests/legacy-mirror-preservation.cjs
       - name: Verify guarded legacy workspace export
