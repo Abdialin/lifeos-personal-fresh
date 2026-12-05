@@ -67,6 +67,10 @@ jobs:
             docs/design/insights/current/v1-unplaced-plan-*.png
   review:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,141 +78,272 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - run: TODAY_WORK_LABEL_CAPTURE=1 TODAY_OVERVIEW_ENTRY_DENSITY_CAPTURE=1 TODAY_TIMELINE_PERIOD_TYPE_CAPTURE=1 TODAY_ACCEPTANCE_CURRENT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_CONTRAST_CAPTURE=1 TODAY_MARKER_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
-      - run: node tests/today-timeline-periods.cjs
-      - run: node tests/activity-averages.cjs
-      - run: node tests/today-review-fitness-pattern-model.cjs
-      - run: TODAY_FITNESS_PATTERN_CAPTURE=1 node tests/today-review-fitness-pattern.cjs
-      - run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
-      - run: TODAY_REVIEW_LABEL_CAPTURE=1 node tests/today-review-shortcuts.cjs
-      - run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
-      - run: TODAY_COMPACT_LIVE_CAPTURE=1 TODAY_COMPACT_WIDE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
-      - run: node tests/today-v250-volume.cjs
-      - run: TODAY_ORDERED_TIMELINE_CAPTURE=1 node tests/today-timeline-accessibility.cjs
-      - run: node tests/today-timeline-wrapping.cjs
-      - run: node tests/today-v250.cjs
-      - run: TODAY_OVERLAP_IDENTITY_CAPTURE=1 node tests/today-overlap-identity.cjs
-      - run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
-      - run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
-      - run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
-      - run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 TODAY_REVIEW_PRIMARY_CAPTURE=1 node tests/today-review-actions-priority.cjs
-      - run: TODAY_SAVED_FOCUS_CAPTURE=1 node tests/today-review-saved-focus.cjs
-      - run: TODAY_REVIEW_TOMORROW_CAPTURE=1 node tests/today-review-tomorrow-tasks.cjs
-      - run: TODAY_REVIEW_MANY_GAPS_CAPTURE=1 node tests/today-review-many-gaps.cjs
-      - run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
-      - run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
-      - run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
-      - run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
-      - run: TODAY_FIRST_VIEW_CAPTURE=1 TODAY_OVERVIEW_REFERENCE_BATCH_CAPTURE=1 node tests/today-overview-first-view.cjs
-      - run: node tests/private-notes-safety.cjs
-      - run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
-      - run: node tests/today-routine-identity-sync.cjs
-      - run: node tests/today-overview-intelligence-actions.cjs
-      - run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
-      - run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
-      - run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
-      - run: TODAY_OVERVIEW_COMPACT_CAPTURE=1 node tests/today-overview-live-compact.cjs
-      - run: TODAY_LIVE_NAME_FONT_CAPTURE=1 node tests/today-overview-live-name.cjs
-      - run: TODAY_PROGRESS_ICON_CAPTURE=1 TODAY_ROUTINE_COUNT_CAPTURE=1 node tests/today-overview-progress.cjs
-      - run: node tests/today-finish-consent.cjs
-      - run: node tests/today-start-plan-consent.cjs
-      - run: TODAY_START_LINK_CAPTURE=1 node tests/today-start-plan-link-safety.cjs
-      - run: TODAY_FUTURE_LINK_CAPTURE=1 node tests/today-future-link-review.cjs
-      - run: node test_unified_analytics.cjs
-      - run: node tests/plan-overview-model.cjs
-      - run: node tests/insights-plan-confirmations-model.cjs
-      - run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
-      - run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
-      - run: node tests/insights-other-review-model.cjs
-      - run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
-      - run: node test_stage76_activation.cjs
-      - run: node tests/today-manual-commitment.cjs
-      - run: TODAY_TASK_VALIDATOR_CAPTURE=1 node tests/today-task-validator-unavailable.cjs
-      - run: TODAY_HABIT_VALIDATOR_CAPTURE=1 node tests/today-habit-validator-unavailable.cjs
-      - run: node tests/activity-identity-safety.cjs
-      - run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
-      - run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
-      - run: node tests/today-daily-review-precision.cjs
-      - run: node tests/today-daily-review-model.cjs
-      - run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
-      - run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
-      - run: TODAY_PLAN_IDENTITY_CAPTURE=1 node tests/today-plan-confirmation-identity.cjs
-      - run: PLAN_IDENTITY_CAPTURE=1 node tests/plan-detail-identity-safety.cjs
-      - run: node tests/today-plan-link-direction.cjs
-      - run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
-      - run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
-      - run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
-      - run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
-      - run: node tests/today-overview-life-areas.cjs
-      - run: TODAY_ROUTINE_LOG_SAFETY_CAPTURE=1 node tests/today-routine-log-safety.cjs
-      - run: LIFE_ANALYTICS_THEME_CAPTURE=1 node tests/my-life-analytics-theme.cjs
-      - run: node tests/today-midnight-coverage.cjs
-      - run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
-      - run: TODAY_REVIEW_DAY_COVERAGE_CAPTURE=1 TODAY_TIMELINE_DAY_COVERAGE_CAPTURE=1 node tests/today-review-day-coverage.cjs
-      - run: node tests/today-render-stability.cjs
-      - run: TODAY_AGENDA_SHORT_CAPTURE=1 node tests/today-agenda-short-time.cjs
-      - run: TODAY_AGENDA_CATEGORY_CAPTURE=1 node tests/today-agenda-category-icons.cjs
-      - run: TODAY_AGENDA_LINK_CAPTURE=1 node tests/today-agenda-active-links.cjs
-      - run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
-      - run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
-      - run: TODAY_AGENDA_REFERENCE_CAPTURE=1 TODAY_AGENDA_ACTIONS_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
-      - run: TODAY_LEGACY_ROUTINE_CAPTURE=1 TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
-      - run: TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
-      - run: TODAY_ROUTINE_LINK_CAPTURE=1 node tests/today-routine-activity-links.cjs
-      - run: TODAY_AGENDA_MANAGE_CAPTURE=1 node tests/today-agenda-manage.cjs
-      - run: TODAY_ROUTINE_ICON_CAPTURE=1 node tests/today-agenda-routine-icons.cjs
-      - run: TODAY_EMPTY_ROUTINES_CAPTURE=1 node tests/today-agenda-empty-routines.cjs
-      - run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
-      - run: TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 node tests/today-timeline-contrast.cjs
-      - run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
-      - run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
-      - run: node tests/today-timeline-lanes.cjs
-      - run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
-      - run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
-      - run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
-      - run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
-      - run: TODAY_NAV_LABEL_CAPTURE=1 node tests/today-navigation-labels.cjs
-      - run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
-      - run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 TODAY_HEADER_TEXT_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
-      - run: node tests/track-live-controls.cjs
-      - run: TRACK_SWITCH_CAPTURE=1 node tests/track-live-switch.cjs
-      - run: TRACK_START_CAPTURE=1 node tests/track-live-start-safety.cjs
-      - run: TRACK_LIVE_ACCEPTANCE_CAPTURE=1 node tests/track-live-acceptance.cjs
-      - run: TRACK_HISTORY_TIMER_CAPTURE=1 node tests/track-history-timer-dock.cjs
-      - run: TRACK_HISTORY_RECOVERY_CAPTURE=1 node tests/track-history-recovery.cjs
-      - run: TRACK_HISTORY_RECOVERY_COPY_CAPTURE=1 node tests/track-history-recovery-copy.cjs
-      - run: TRACK_HISTORY_EMPTY_CAPTURE=1 node tests/track-history-empty.cjs
-      - run: TRACK_HISTORY_LOG_AGAIN_CAPTURE=1 node tests/track-history-log-again.cjs
-      - run: TRACK_HISTORY_CHART_CAPTURE=1 node tests/track-history-chart-readability.cjs
-      - run: TRACK_HISTORY_TAGS_CAPTURE=1 node tests/track-history-tags.cjs
-      - run: TRACK_HISTORY_COVERAGE_CAPTURE=1 node tests/track-history-plan-coverage.cjs
-      - run: TRACK_MANUAL_DST_CAPTURE=1 node tests/track-manual-clock-change.cjs
-      - run: TRACK_MANUAL_DURATION_CAPTURE=1 node tests/track-manual-duration.cjs
-      - run: TRACK_MANUAL_MULTIPLE_CAPTURE=1 node tests/track-manual-multiple.cjs
-      - run: node tests/track-manual-multiple-safety.cjs
-      - run: TRACK_ACTIVE_DETAIL_CAPTURE=1 node tests/track-live-details.cjs
-      - run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
-      - run: node tests/track-live-edit-safety.cjs
-      - run: node tests/track-activity-relationships.cjs
-      - run: TZ=Europe/Stockholm node tests/relationships-initializer-order.cjs
-      - run: node tests/track-live-control-safety.cjs
-      - run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
-      - run: node tests/track-live-sync-inflight.cjs
-      - run: node tests/track-focus-mode.cjs
-      - run: node tests/track-focus-safety.cjs
-      - run: TRACK_FOCUS_SETUP_CAPTURE=1 node tests/track-focus-setup.cjs
-      - run: TRACK_FOCUS_CYCLE_CAPTURE=1 node tests/track-focus-cycles.cjs
-      - run: TRACK_FOCUS_EDIT_CAPTURE=1 node tests/track-focus-edit.cjs
-      - run: node tests/track-focus-alarm.cjs
-      - run: TRACK_FOCUS_RESPONSIVE_CAPTURE=1 node tests/track-focus-responsive.cjs
-      - run: node tests/my-life-navigation-race.cjs
-      - run: node tests/my-life-routine-focus-stability.cjs
-      - run: node tests/today-review-categories.cjs
-      - run: node tests/today-review-color-contrast.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_WORK_LABEL_CAPTURE=1 TODAY_OVERVIEW_ENTRY_DENSITY_CAPTURE=1 TODAY_TIMELINE_PERIOD_TYPE_CAPTURE=1 TODAY_ACCEPTANCE_CURRENT_CAPTURE=1 TODAY_QUICK_ENTRY_RICH_CAPTURE=1 TODAY_OVERVIEW_DAY_RICH_CAPTURE=1 TODAY_TIMELINE_COMPACT_LEGEND_CAPTURE=1 TODAY_AGENDA_CHECKLIST_CAPTURE=1 TODAY_TIMELINE_DENSITY_CAPTURE=1 TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 TODAY_TAB_VISUAL_CAPTURE=1 TODAY_OVERVIEW_BARS_CAPTURE=1 TODAY_REVIEW_METRIC_CAPTURE=1 TODAY_REVIEW_CONTRAST_CAPTURE=1 TODAY_MARKER_CAPTURE=1 TODAY_OVERVIEW_LEGEND_CAPTURE=1 node tests/today-populated-visual.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-timeline-periods.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/activity-averages.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-review-fitness-pattern-model.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_FITNESS_PATTERN_CAPTURE=1 node tests/today-review-fitness-pattern.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_UNREADABLE_AVERAGE_CAPTURE=1 node tests/today-review-unreadable-averages.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_REVIEW_LABEL_CAPTURE=1 node tests/today-review-shortcuts.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_VIEWPORT_LABEL_CAPTURE=1 TODAY_TIME_HEADER_CAPTURE=1 node tests/today-timeline-viewport-labels.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_COMPACT_LIVE_CAPTURE=1 TODAY_COMPACT_WIDE_CAPTURE=1 node tests/today-timeline-compact-live.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-v250-volume.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_ORDERED_TIMELINE_CAPTURE=1 node tests/today-timeline-accessibility.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-timeline-wrapping.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-v250.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_OVERLAP_IDENTITY_CAPTURE=1 node tests/today-overlap-identity.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_MISSING_TIME_CAPTURE=1 node tests/today-missing-time-view.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_DAY_ANALYSIS_CAPTURE=1 node tests/today-day-analysis.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_CATEGORY_JUMP_CAPTURE=1 node tests/today-category-jump.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_REVIEW_ACTION_PRIORITY_CAPTURE=1 TODAY_REVIEW_PRIMARY_CAPTURE=1 node tests/today-review-actions-priority.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_SAVED_FOCUS_CAPTURE=1 node tests/today-review-saved-focus.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_REVIEW_TOMORROW_CAPTURE=1 node tests/today-review-tomorrow-tasks.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_REVIEW_MANY_GAPS_CAPTURE=1 node tests/today-review-many-gaps.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TZ=Europe/Stockholm node tests/today-plan-duration-patterns.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_DURATION_PATTERN_CAPTURE=1 TODAY_REVIEW_IMPROVE_ICONS_CAPTURE=1 node tests/today-review-duration-pattern.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_DAY_INTELLIGENCE_CAPTURE=1 node tests/today-day-intelligence.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_QUICK_ACTIONS_CAPTURE=1 node tests/today-quick-actions-view.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_FIRST_VIEW_CAPTURE=1 TODAY_OVERVIEW_REFERENCE_BATCH_CAPTURE=1 node tests/today-overview-first-view.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/private-notes-safety.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_ROUTINE_ID_CAPTURE=1 node tests/today-routine-identity-repair.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-routine-identity-sync.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/today-overview-intelligence-actions.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_TABS_FOCUS_CAPTURE=1 node tests/today-tab-keyboard.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_DETAIL_VISUAL_AUDIT_CAPTURE=1 node tests/today-linked-detail-evidence.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: TODAY_ACTIVE_PANEL_CAPTURE=1 node tests/today-overview-active-panel.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_OVERVIEW_COMPACT_CAPTURE=1 node tests/today-overview-live-compact.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_LIVE_NAME_FONT_CAPTURE=1 node tests/today-overview-live-name.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_PROGRESS_ICON_CAPTURE=1 TODAY_ROUTINE_COUNT_CAPTURE=1 node tests/today-overview-progress.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-finish-consent.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-start-plan-consent.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_START_LINK_CAPTURE=1 node tests/today-start-plan-link-safety.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_FUTURE_LINK_CAPTURE=1 node tests/today-future-link-review.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node test_unified_analytics.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/plan-overview-model.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/insights-plan-confirmations-model.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: INSIGHTS_CONFIRM_CAPTURE=1 node tests/insights-plan-confirmations.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: UNPLACED_PLAN_CAPTURE=1 node tests/today-unplaced-plan-consistency.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/insights-other-review-model.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: INSIGHTS_OTHER_CAPTURE=1 node tests/insights-other-review.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node test_stage76_activation.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-manual-commitment.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_TASK_VALIDATOR_CAPTURE=1 node tests/today-task-validator-unavailable.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_HABIT_VALIDATOR_CAPTURE=1 node tests/today-habit-validator-unavailable.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/activity-identity-safety.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_REVIEW_RECORDED_CAPTURE=1 TODAY_REVIEW_IDENTITY_CAPTURE=1 node tests/today-review-recorded.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-daily-review-precision.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-daily-review-model.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_RECORDED_COMPARISON_CAPTURE=1 node tests/today-review-recorded-comparison.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_PLAN_LINK_CAPTURE=1 node tests/today-confirmed-plan-identity.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_PLAN_IDENTITY_CAPTURE=1 node tests/today-plan-confirmation-identity.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: PLAN_IDENTITY_CAPTURE=1 node tests/plan-detail-identity-safety.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-plan-link-direction.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_PLAN_EVIDENCE_CAPTURE=1 node tests/today-plan-evidence-integrity.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_NOTIFICATION_EVIDENCE_CAPTURE=1 node tests/today-notification-evidence.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_REVIEW_UNVERIFIED_CAPTURE=1 TODAY_AGENDA_UNVERIFIED_CAPTURE=1 node tests/today-review-linked-unverified.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: TODAY_LIFE_AREA_PRECISION_CAPTURE=1 node tests/today-life-area-precision.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/today-overview-life-areas.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_ROUTINE_LOG_SAFETY_CAPTURE=1 node tests/today-routine-log-safety.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: LIFE_ANALYTICS_THEME_CAPTURE=1 node tests/my-life-analytics-theme.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: node tests/today-midnight-coverage.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_DAY_PROGRESS_CAPTURE=1 node tests/today-day-progress-boundaries.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_REVIEW_DAY_COVERAGE_CAPTURE=1 TODAY_TIMELINE_DAY_COVERAGE_CAPTURE=1 node tests/today-review-day-coverage.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: node tests/today-render-stability.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_AGENDA_SHORT_CAPTURE=1 node tests/today-agenda-short-time.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_AGENDA_CATEGORY_CAPTURE=1 node tests/today-agenda-category-icons.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_AGENDA_LINK_CAPTURE=1 node tests/today-agenda-active-links.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_AGENDA_COMPLETION_CAPTURE=1 node tests/today-agenda-completion-indicators.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_SMALL_AGENDA_CAPTURE=1 node tests/today-agenda-small-day.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_AGENDA_REFERENCE_CAPTURE=1 TODAY_AGENDA_ACTIONS_CAPTURE=1 node tests/today-agenda-reference-fixture.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_LEGACY_ROUTINE_CAPTURE=1 TODAY_ROUTINE_TIME_BACKUP_CAPTURE=1 node tests/today-agenda-routine-legacy-times.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_ROUTINE_MARKER_CAPTURE=1 node tests/today-scheduled-routines.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_ROUTINE_LINK_CAPTURE=1 node tests/today-routine-activity-links.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_AGENDA_MANAGE_CAPTURE=1 node tests/today-agenda-manage.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_ROUTINE_ICON_CAPTURE=1 node tests/today-agenda-routine-icons.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_EMPTY_ROUTINES_CAPTURE=1 node tests/today-agenda-empty-routines.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_STALE_FILTER_CAPTURE=1 node tests/today-timeline-filter-stale.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_TIMELINE_GAP_STYLE_CAPTURE=1 node tests/today-timeline-contrast.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_LEGEND_DISCLOSURE_CAPTURE=1 node tests/today-timeline-legend-disclosure.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_TIMELINE_REFERENCE_CAPTURE=1 TODAY_TIMELINE_BALANCED_CAPTURE=1 TODAY_TIMELINE_WIDE_CAPTURE=1 node tests/today-timeline-reference-state.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: node tests/today-timeline-lanes.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_TIMELINE_ICON_CAPTURE=1 node tests/today-timeline-category-icons.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_DAILY_SUMMARY_COMPACT_CAPTURE=1 TODAY_DAILY_SUMMARY_METRIC_CAPTURE=1 node tests/today-daily-review-browser.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_DAILY_REFRESH_CAPTURE=1 node tests/today-daily-review-refresh.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: NAV_CONTRAST_CAPTURE=1 node tests/navigation-contrast.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_NAV_LABEL_CAPTURE=1 node tests/today-navigation-labels.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_REFERENCE_ICONS_CAPTURE=1 node tests/today-reference-icons.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TODAY_NARROW_HEADER_CAPTURE=1 TODAY_ULTRA_NARROW_HEADER_CAPTURE=1 TODAY_LONG_DATE_CAPTURE=1 TODAY_HEADER_TEXT_CAPTURE=1 node tests/today-compact-preview-indicator.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: node tests/track-live-controls.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TRACK_SWITCH_CAPTURE=1 node tests/track-live-switch.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: TRACK_START_CAPTURE=1 node tests/track-live-start-safety.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_LIVE_ACCEPTANCE_CAPTURE=1 node tests/track-live-acceptance.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_TIMER_CAPTURE=1 node tests/track-history-timer-dock.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_RECOVERY_CAPTURE=1 node tests/track-history-recovery.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_RECOVERY_COPY_CAPTURE=1 node tests/track-history-recovery-copy.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_EMPTY_CAPTURE=1 node tests/track-history-empty.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_LOG_AGAIN_CAPTURE=1 node tests/track-history-log-again.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_CHART_CAPTURE=1 node tests/track-history-chart-readability.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_TAGS_CAPTURE=1 node tests/track-history-tags.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_HISTORY_COVERAGE_CAPTURE=1 node tests/track-history-plan-coverage.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_MANUAL_DST_CAPTURE=1 node tests/track-manual-clock-change.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_MANUAL_DURATION_CAPTURE=1 node tests/track-manual-duration.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_MANUAL_MULTIPLE_CAPTURE=1 node tests/track-manual-multiple.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-manual-multiple-safety.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_ACTIVE_DETAIL_CAPTURE=1 node tests/track-live-details.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_LIVE_PLAN_CAPTURE=1 node tests/track-live-plan.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-live-edit-safety.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-activity-relationships.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TZ=Europe/Stockholm node tests/relationships-initializer-order.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-live-control-safety.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_LIVE_PAUSE_CAPTURE=1 node tests/track-live-pauses.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-live-sync-inflight.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-focus-mode.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-focus-safety.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_FOCUS_SETUP_CAPTURE=1 node tests/track-focus-setup.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_FOCUS_CYCLE_CAPTURE=1 node tests/track-focus-cycles.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_FOCUS_EDIT_CAPTURE=1 node tests/track-focus-edit.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-focus-alarm.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: TRACK_FOCUS_RESPONSIVE_CAPTURE=1 node tests/track-focus-responsive.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/my-life-navigation-race.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/my-life-routine-focus-stability.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/today-review-categories.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/today-review-color-contrast.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: today-review-focused-screenshots
+          name: today-review-focused-screenshots-${{ matrix.shard }}
           path: |
             docs/design/today/current/v1-overview-first-view-*.png
             docs/design/today/current/v1-overview-reference-batch-*.png
