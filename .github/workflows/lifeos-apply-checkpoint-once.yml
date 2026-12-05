@@ -1,4 +1,4 @@
-name: Apply guarded origin-safety checkpoint once
+name: Apply guarded routine-integrity checkpoint once
 on:
   push:
     branches: [codex/v1-unverified-history-checkpoint-20261205]
@@ -17,16 +17,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "9919146fff015bb9ab3ec0254ff7772c3af8ad98"
-          task_patch="$RUNNER_TEMP/lifeos-origin-safety-delta.patch"
-          cp docs/checkpoints/2026-12-05-origin-safety-transport.patch "$task_patch"
-          git fetch --no-tags origin codex/v1-origin-safety-transport-20261205
-          git checkout --detach f838eb239e695c9108d7d4438057e89eb4ccfd46
+          test "$(git rev-parse HEAD^)" = "16a53ada717002e6d696d8fcd93b97f396ebdd1e"
+          task_patch="$RUNNER_TEMP/lifeos-routine-integrity-delta.patch"
+          cp docs/checkpoints/2026-12-05-routine-integrity-transport.patch "$task_patch"
+          git fetch --no-tags origin codex/v1-routine-integrity-transport-20261205
+          git checkout --detach ece7262da047fdd76fc36760f2705248c90dc91c
           git apply --index --check "$task_patch"
           git apply --index "$task_patch"
-          test "$(git write-tree)" = "66ab5b1d975a2f84abe17f40e160de1f5a52b1de"
+          test "$(git write-tree)" = "e1400233ba845ce64ddb431c9b29b93184b4a4ea"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Restrict synthetic samples and disclose recovery limits"
-          git push origin HEAD:refs/heads/codex/v1-origin-safety-transport-20261205
+          git commit -m "Guard routine and health save recovery"
+          git push origin HEAD:refs/heads/codex/v1-routine-integrity-transport-20261205
           echo "Isolated candidate commit: $(git rev-parse HEAD)"
