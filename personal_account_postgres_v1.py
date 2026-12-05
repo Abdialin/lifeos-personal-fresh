@@ -199,7 +199,6 @@ class AccountStore:
             username = validate_username(username)
         except (ValueError, TypeError):
             username = ''
-        timestamp = _now(now)
         with self.connect() as db:
             with db.cursor() as cur:
                 cur.execute('SELECT id,salt,password_hash,password_scheme FROM lifeos_accounts_v1.users WHERE username=%s FOR UPDATE', (username,))
@@ -208,22 +207,37 @@ class AccountStore:
                 candidate, valid = _candidate(password, salt)
                 if not row or row[3] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(row[2])):
                     raise InvalidCredentials('Invalid credentials')
+                # Use one authoritative clock after the credential check and any
+                # lock wait. An explicit clock is reserved for isolated tests.
+                if now is None:
+                    cur.execute('SELECT clock_timestamp()')
+                    timestamp = cur.fetchone()[0]
+                else:
+                    timestamp = _now(now)
                 token = secrets.token_urlsafe(32)
                 cur.execute('INSERT INTO lifeos_accounts_v1.sessions(token_hash,user_id,expires_at) VALUES (%s,%s,%s)',
                             (_digest(token), row[0], timestamp + SESSION_TTL))
         return token
 
     @staticmethod
-    def _actor(cur, token, timestamp, *, exclusive=False):
+    def _actor(cur, token, now=None, *, exclusive=False):
         lock = 'UPDATE' if exclusive else 'SHARE'
-        cur.execute('''SELECT u.id,u.username,u.display_name,u.profile_revision,u.salt,u.password_hash,u.password_scheme
+        cur.execute('''SELECT u.id,u.username,u.display_name,u.profile_revision,u.salt,u.password_hash,u.password_scheme,s.expires_at
             FROM lifeos_accounts_v1.users u JOIN lifeos_accounts_v1.sessions s ON s.user_id=u.id
-            WHERE s.token_hash=%s AND s.expires_at>%s FOR ''' + lock + ' OF u,s',
-            (_digest(token), timestamp))
+            WHERE s.token_hash=%s FOR ''' + lock + ' OF u,s', (_digest(token),))
         row = cur.fetchone()
         if row is None:
             raise PermissionError('Invalid or expired session')
-        return row
+        # Do not freeze authorization time before a database connection or row
+        # lock wait. This check occurs while both account and session are locked.
+        if now is None:
+            cur.execute('SELECT clock_timestamp()')
+            timestamp = cur.fetchone()[0]
+        else:
+            timestamp = _now(now)
+        if row[7] <= timestamp:
+            raise PermissionError('Invalid or expired session')
+        return row[:7]
 
     def logout(self, token):
         digest = _digest(token)
@@ -235,7 +249,7 @@ class AccountStore:
     def profile(self, token, now=None):
         with self.connect() as db:
             with db.cursor() as cur:
-                row = self._actor(cur, token, _now(now))
+                row = self._actor(cur, token, now)
                 return {'accountId': row[0], 'username': row[1], 'displayName': row[2], 'revision': row[3]}
 
     def update_profile(self, token, expected, display_name, now=None):
@@ -244,7 +258,7 @@ class AccountStore:
         display_name = _display_name(display_name)
         with self.connect() as db:
             with db.cursor() as cur:
-                row = self._actor(cur, token, _now(now), exclusive=True)
+                row = self._actor(cur, token, now, exclusive=True)
                 cur.execute('''UPDATE lifeos_accounts_v1.users SET display_name=%s,profile_revision=profile_revision+1
                     WHERE id=%s AND profile_revision=%s RETURNING profile_revision''', (display_name, row[0], expected))
                 result = cur.fetchone()
@@ -261,7 +275,7 @@ class AccountStore:
     def read_workspace(self, token, now=None, *, expected_account_id=_UNBOUND):
         with self.connect() as db:
             with db.cursor() as cur:
-                user = self._actor(cur, token, _now(now))
+                user = self._actor(cur, token, now)
                 self._require_owner(user, expected_account_id)
                 cur.execute('SELECT revision,payload FROM lifeos_accounts_v1.workspaces WHERE user_id=%s', (user[0],))
                 row = cur.fetchone()
@@ -277,7 +291,7 @@ class AccountStore:
         fingerprint = hashlib.sha256(encoded.encode('utf-8')).digest()
         with self.connect() as db:
             with db.cursor() as cur:
-                user = self._actor(cur, token, _now(now), exclusive=True)
+                user = self._actor(cur, token, now, exclusive=True)
                 self._require_owner(user, expected_account_id)
                 cur.execute('''SELECT expected_revision,payload_hash,resulting_revision
                     FROM lifeos_accounts_v1.workspace_operations WHERE user_id=%s AND operation_id=%s''',
@@ -310,7 +324,7 @@ class AccountStore:
         hashed = _password(new_password, salt)
         with self.connect() as db:
             with db.cursor() as cur:
-                user = self._actor(cur, token, _now(now), exclusive=True)
+                user = self._actor(cur, token, now, exclusive=True)
                 candidate, valid = _candidate(current_password, bytes(user[4]))
                 if user[6] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(user[5])):
                     raise InvalidCredentials('Invalid credentials')
@@ -328,7 +342,7 @@ class AccountStore:
     def recovery_code_status(self, token, now=None):
         with self.connect() as db:
             with db.cursor() as cur:
-                user = self._actor(cur, token, _now(now))
+                user = self._actor(cur, token, now)
                 cur.execute('SELECT code_hash FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
                 hashes = [row[0] for row in cur.fetchall()]
                 return {'revision': self._recovery_revision(hashes), 'count': len(hashes)}
@@ -346,7 +360,7 @@ class AccountStore:
         desired = self._recovery_revision(next_hashes)
         with self.connect() as db:
             with db.cursor() as cur:
-                user = self._actor(cur, token, _now(now), exclusive=True)
+                user = self._actor(cur, token, now, exclusive=True)
                 candidate, valid = _candidate(current_password, bytes(user[4]))
                 if user[6] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(user[5])):
                     raise InvalidCredentials('Invalid credentials')
@@ -368,7 +382,7 @@ class AccountStore:
         codes = ['lifeos-' + secrets.token_urlsafe(24) for _ in range(RECOVERY_COUNT)]
         with self.connect() as db:
             with db.cursor() as cur:
-                user = self._actor(cur, token, _now(now), exclusive=True)
+                user = self._actor(cur, token, now, exclusive=True)
                 candidate, valid = _candidate(current_password, bytes(user[4]))
                 if user[6] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(user[5])):
                     raise InvalidCredentials('Invalid credentials')

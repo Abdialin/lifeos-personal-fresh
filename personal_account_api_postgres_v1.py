@@ -59,7 +59,7 @@ class PostgresAccountApi:
                     return 201, self.store.register(fields['username'], fields['password'], fields['displayName'])
                 if path == '/login':
                     fields = self._fields(body, ('username', 'password'))
-                    token = self.store.login(fields['username'], fields['password'], timestamp)
+                    token = self.store.login(fields['username'], fields['password'], now)
                     return 200, {'token': token, 'expiresIn': 43200, 'storage': 'memory-only'}
                 fields = self._fields(body, ('username', 'code', 'newPassword'))
                 return 200, self.store.recover(fields['username'], fields['code'], fields['newPassword'])
@@ -72,32 +72,32 @@ class PostgresAccountApi:
                 return 200, self.store.logout(token)
             if path == '/profile':
                 if method == 'GET':
-                    return 200, self.store.profile(token, timestamp)
+                    return 200, self.store.profile(token, now)
                 fields = self._fields(body, ('revision', 'displayName'))
-                result = self.store.update_profile(token, fields['revision'], fields['displayName'], timestamp)
+                result = self.store.update_profile(token, fields['revision'], fields['displayName'], now)
                 return (200 if result['ok'] else 409), result
             if path == '/workspace':
                 if method == 'GET':
-                    return 200, self.store.read_workspace(token, timestamp)
+                    return 200, self.store.read_workspace(token, now)
                 fields = self._fields(body, ('revision', 'data', 'operationId'))
-                result = self.store.save_workspace(token, fields['revision'], fields['data'], fields['operationId'], timestamp)
+                result = self.store.save_workspace(token, fields['revision'], fields['data'], fields['operationId'], now)
                 return (200 if result['ok'] else 409), result
             if path == '/workspace/read':
                 fields = self._fields(body, ('accountId',))
-                return 200, self.store.read_workspace(token, timestamp, expected_account_id=fields['accountId'])
+                return 200, self.store.read_workspace(token, now, expected_account_id=fields['accountId'])
             if path == '/workspace/bound':
                 fields = self._fields(body, ('accountId', 'revision', 'data', 'operationId'))
-                result = self.store.save_workspace(token, fields['revision'], fields['data'], fields['operationId'], timestamp,
+                result = self.store.save_workspace(token, fields['revision'], fields['data'], fields['operationId'], now,
                                                    expected_account_id=fields['accountId'])
                 return (200 if result['ok'] else 409), result
             if path == '/password':
                 fields = self._fields(body, ('currentPassword', 'newPassword'))
-                return 200, self.store.change_password(token, fields['currentPassword'], fields['newPassword'], timestamp)
+                return 200, self.store.change_password(token, fields['currentPassword'], fields['newPassword'], now)
             if path == '/recovery/codes/status':
-                return 200, self.store.recovery_code_status(token, timestamp)
+                return 200, self.store.recovery_code_status(token, now)
             if path == '/recovery/codes/prepared':
                 fields = self._fields(body, ('currentPassword', 'expectedRevision', 'codes'))
-                result = self.store.install_prepared_recovery_codes(token, fields['currentPassword'], fields['expectedRevision'], fields['codes'], timestamp)
+                result = self.store.install_prepared_recovery_codes(token, fields['currentPassword'], fields['expectedRevision'], fields['codes'], now)
                 return (200 if result['ok'] else 409), result
         except (InvalidCredentials, PermissionError):
             return 403, {'error': 'Invalid credentials or unavailable session'}

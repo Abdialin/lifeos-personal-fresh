@@ -80,6 +80,35 @@ class PostgresBoundaryTests(unittest.TestCase):
         self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, accountId='b' * 32))[0], 403)
         self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, unexpected=True))[0], 400)
 
+    def test_live_session_check_does_not_freeze_time_at_request_start(self):
+        observed = []
+        methods = {'login': 2, 'profile': 1, 'update_profile': 3, 'read_workspace': 1,
+                   'save_workspace': 4, 'change_password': 3, 'recovery_code_status': 1,
+                   'install_prepared_recovery_codes': 4}
+        for name, position in methods.items():
+            original = getattr(self.store, name)
+            def record(*args, _name=name, _position=position, _original=original, **kwargs):
+                observed.append((_name, args[_position]))
+                return _original(*args, **kwargs)
+            setattr(self.store, name, record)
+        account_id = 'a' * 32
+        cases = [('POST', '/login', {'username': 'synthetic', 'password': 'synthetic-password'}),
+                 ('GET', '/profile', None), ('PUT', '/profile', {'revision': 1, 'displayName': 'Sample'}),
+                 ('GET', '/workspace', None),
+                 ('PUT', '/workspace', {'revision': 0, 'data': {'version': 1}, 'operationId': 'synthetic-operation'}),
+                 ('POST', '/workspace/read', {'accountId': account_id}),
+                 ('PUT', '/workspace/bound', {'accountId': account_id, 'revision': 0, 'data': {'version': 1}, 'operationId': 'synthetic-operation'}),
+                 ('POST', '/password', {'currentPassword': 'old-synthetic-password', 'newPassword': 'new-synthetic-password'}),
+                 ('GET', '/recovery/codes/status', None),
+                 ('POST', '/recovery/codes/prepared', {'currentPassword': 'synthetic-password', 'expectedRevision': 'a' * 64, 'codes': ['lifeos-' + str(i) * 32 for i in range(8)]})]
+        for clock in (None, NOW):
+            for method, path, body in cases:
+                before = len(observed)
+                status, _ = self.api.handle(method, path, body, bearer='Bearer synthetic-session-token-only', now=clock)
+                self.assertEqual(status, 200, path)
+                self.assertEqual(len(observed), before + 1, path)
+                self.assertEqual(observed[-1][1], clock, path + ' must not freeze live authorization time before database locks')
+
     def test_rate_limit_and_error_redaction(self):
         self.store.allow = False
         self.assertEqual(self.call('POST', '/login', {'username': 'synthetic', 'password': 'synthetic-password'})[0], 429)

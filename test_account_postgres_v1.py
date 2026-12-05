@@ -4,6 +4,7 @@ import os
 import json
 import secrets
 import threading
+import time
 import unittest
 from urllib.parse import urlsplit, urlunsplit
 
@@ -412,6 +413,53 @@ class AccountPostgresIntegration(unittest.TestCase):
         self.assertEqual(request('GET', '/workspace', token=token, request_origin='https://attacker.invalid')[0], 403)
         self.assertEqual(request('POST', '/password', {'currentPassword': password, 'newPassword': 'new-synthetic-cara-password'}, token)[0], 200)
         self.assertEqual(request('GET', '/workspace', token=token)[0], 403)
+        self.legacy_unchanged()
+
+    def test_session_expiring_while_waiting_for_a_lock_cannot_read_or_write(self):
+        # A session may expire while a transaction is waiting for its owner row.
+        # Use a real lock and database clock; this only runs on a disposable DB.
+        from personal_account_api_postgres_v1 import PostgresAccountApi
+        token = self.store.login(self.alice, self.alice_pass)
+        owner = self.store.profile(token)['accountId']
+        digest = account._digest(token)
+        with self.psycopg.connect(self.url) as db:
+            db.execute("UPDATE lifeos_accounts_v1.sessions SET expires_at=clock_timestamp()+interval '4 seconds' WHERE token_hash=%s", (digest,))
+        app_name = 'expiry_' + secrets.token_hex(4)
+        waiting_store = account.AccountStore(lambda: self.psycopg.connect(self.url, connect_timeout=5, application_name=app_name))
+        api = PostgresAccountApi(waiting_store, secrets.token_bytes(32))
+        result = {}
+        def read():
+            try: result['read'] = waiting_store.profile(token)
+            except Exception as error: result['read'] = error
+        def write():
+            result['write'] = api.handle('PUT', '/workspace/bound', {'accountId': owner, 'revision': 0,
+                'operationId': 'synthetic-expiry-operation', 'data': {'version': 1, 'sessions': [{'id': 'must-not-save'}]}},
+                bearer='Bearer ' + token, client='synthetic')
+        holder = self.psycopg.connect(self.url)
+        workers = [threading.Thread(target=read), threading.Thread(target=write)]
+        try:
+            holder.execute('SELECT id FROM lifeos_accounts_v1.users WHERE id=%s FOR UPDATE', (owner,))
+            for worker in workers: worker.start()
+            with self.psycopg.connect(self.url, autocommit=True) as monitor:
+                deadline = time.monotonic() + 8
+                while time.monotonic() < deadline:
+                    blocked = monitor.execute("SELECT count(*) FROM pg_stat_activity WHERE application_name=%s AND wait_event_type='Lock'", (app_name,)).fetchone()[0]
+                    if blocked == 2: break
+                    time.sleep(.02)
+                self.assertEqual(blocked, 2, 'Both synthetic requests must wait on the owner lock before expiry')
+                while time.monotonic() < deadline:
+                    expired = monitor.execute('SELECT clock_timestamp()>=expires_at FROM lifeos_accounts_v1.sessions WHERE token_hash=%s', (digest,)).fetchone()[0]
+                    if expired: break
+                    time.sleep(.02)
+                self.assertTrue(expired, 'The synthetic session must expire while both requests wait')
+        finally:
+            holder.rollback(); holder.close()
+            for worker in workers: worker.join(timeout=10)
+        self.assertTrue(all(not worker.is_alive() for worker in workers), 'Locked requests should finish')
+        self.assertEqual((isinstance(result.get('read'), PermissionError), result.get('write', (None,))[0]),
+                         (True, 403), 'Expired requests must neither read nor write after waiting')
+        fresh = self.store.login(self.alice, self.alice_pass)
+        self.assertEqual(self.store.read_workspace(fresh, expected_account_id=owner), {'revision': 0, 'data': None})
         self.legacy_unchanged()
 
     def test_expired_and_signed_out_sessions_cannot_read(self):
