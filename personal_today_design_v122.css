@@ -65,3 +65,9 @@ body[data-lo122-mode="detailed"][data-lifeos-view="dashboard"] #todayActivityHis
  body[data-lo122-mode="detailed"][data-lifeos-view="dashboard"] #todayActivityHistoryPanel .lo-today-activity:nth-child(-n+6){display:grid}
  body[data-lo122-mode="detailed"][data-lifeos-view="dashboard"] #todayActivityHistoryPanel .lo-today-activities.lo-today-expanded>.lo-today-activity{display:grid}
 }
+
+/* The six-category day chart must clear fixed navigation when the synthetic
+   safety notice is present. Category touch targets and label sizes stay intact. */
+@media (min-width:390px) and (max-width:750px){
+ body.ap-today #todayAPlus.ap-v1-analysis .ap-v1-analysis-bars{height:90px}
+}

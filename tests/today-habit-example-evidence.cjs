@@ -56,7 +56,7 @@ const serve = route => { const req = route.request(), url = new URL(req.url()), 
       const { context, page, errors } = await setup({ developmentExample: true }, false, theme);
       try {
         await page.locator('#apTab2').click(); await page.locator('#apPage2 [data-ap-live-quick="habits"]').first().click();
-        const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); const before = await page.evaluate(() => window.lifeosReadOnlyWorkspace()); await hub.locator('.lo33-evidence-panel summary').click();
+        const hub = page.locator('#lo32HabitHub'); await hub.waitFor({ state: 'visible' }); const before = await page.evaluate(() => window.lifeosReadOnlyWorkspace()); await hub.locator('.lo32-habit-details > summary').click(); assert.equal(await hub.locator('.lo32-habit-details').evaluate(node => node.open), true, 'Open the habit details before reviewing its activity evidence'); await hub.locator('.lo33-evidence-panel summary').click();
         const rows = hub.locator('.lo33-evidence'); assert.equal(await rows.count(), 3); for (const text of await rows.allInnerTexts()) assert(text.includes('Assumed example'), 'Sample timer, routine and workout evidence must be labelled before linking: ' + text);
         const row = rows.filter({ hasText: 'Tracked timer' });
         for (const size of [{ width: 320, height: 600 }, { width: 393, height: 460 }, { width: 393, height: 780 }]) {
