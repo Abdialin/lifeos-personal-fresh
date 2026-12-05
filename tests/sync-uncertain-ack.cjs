@@ -51,7 +51,8 @@ const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrende
     const beforeProbe = await atomic();
     await page.locator('#loVerifyStorage').click();
     await page.waitForFunction(() => document.querySelector('#loServerStorageResult')?.textContent.includes('PostgreSQL'));
-    assert.equal(probes, 1); assert.deepEqual(await atomic(), beforeProbe, 'A read-only storage probe must not change local data');
+    assert.equal(probes, 1); assert.match(await page.locator('#loServerStorageResult').innerText(),/revision 3/);
+    assert.deepEqual(await atomic(), beforeProbe, 'A read-only storage probe must not change local data');
 
     // The fake server reports the first queued snapshot as already committed.
     // A failed atomic acknowledgement must leave the complete queue intact.
