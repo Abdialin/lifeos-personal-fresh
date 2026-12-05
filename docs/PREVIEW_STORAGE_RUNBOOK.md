@@ -2,6 +2,10 @@
 
 This runbook records the storage investigation and local rehearsals. On 4 December 2026 the user explicitly authorized a separate Neon Free project for synthetic testing only, with no card, paid resources or personal-data migration. This does not authorize changes to existing Preview, production or staging, network settings, or personal migration. Protect the original Beta, production, staging, device storage and existing backups. Never place credentials, database URLs, exports or real activity data in the repository, screenshots, test fixtures or logs.
 
+## Synthetic Neon project, 5 December 2026 00:46 UTC
+
+The connected Neon organization reports Free. A new synthetic-only project `lifeos-synthetic-testing` (`dark-cake-00195820`) was created in AWS Frankfurt with database `lifeos_synthetic_preview`. A read-only query confirmed PostgreSQL 16.16. An initial request with explicit suspend interval was rejected (HTTP 412); after confirming no project had been created, a request using provider defaults succeeded. No card or paid resource was added; card-on-file status was not checked. No credentials were logged and no personal data was copied. Provider-specific authentication, synchronization, restart persistence, concurrency, backups and independent restore are still unverified. The existing Render synthetic Preview remains the fallback. See [live checkpoint](LIVE_PROGRESS.md).
+
 ## Staging private inspection plan, 5 December 2026 00:06 UTC
 
 The first unapplied plan used an unsupported database `host` reference. Corrected WIP `511a801c` removes it; the corrected plan below supersedes the earlier sync and awaits explicit approval. The expected internal host must still be verified, and a mismatch fails closed.
