@@ -172,6 +172,11 @@ jobs:
           node tests/today-track-layout-v4-equivalent.cjs
           node tests/preview-origin-isolation.cjs
           node tests/today-preview-seed-checkpoint-failure.cjs
+          node tests/goals-editor-layout.cjs
+          node tests/goals-overview-reference.cjs
+          node tests/goals-overview-identity.cjs
+          node tests/goals-life-v4-equivalent.cjs
+          node tests/plan-calendar-add-edit.cjs
       - name: Preserve synthetic mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4
