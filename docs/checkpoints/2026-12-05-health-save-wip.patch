@@ -1,0 +1,58 @@
+diff --git a/docs/SYNTHETIC_FULL_APP_NEON_WIP.md b/docs/SYNTHETIC_FULL_APP_NEON_WIP.md
+index a9bc1057..5c382a0b 100644
+--- a/docs/SYNTHETIC_FULL_APP_NEON_WIP.md
++++ b/docs/SYNTHETIC_FULL_APP_NEON_WIP.md
+@@ -5,3 +5,5 @@ The full LifeOS UI was exercised locally in an isolated Chromium browser against
+ The separately guarded [one-time Neon browser workflow 47498828123](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47498828123) passed on `68d23b2`; its explicit full-app Neon step completed successfully. It exercised the same real application, including restart persistence, browser synchronization, stale-device conflict and both themes, using a fresh synthetic-only database. It did not redeploy a hosted service. It requires the synthetic GitHub Actions secret and variable, explicit synthetic opt-ins, an exact allowlisted fresh empty database in the authorized synthetic project, a generated synthetic marker and verified TLS. Synthetic sign-in values pass over a private process pipe; credentials and connection strings must not be logged. The guarded database must be preserved, never reset or reused. Existing Neon databases, the staging database, production and personal records are outside its scope.
+ 
+ This test exercises the legacy single-user full application and its existing synchronization, not the unfinished multi-account mode. Its success cannot establish account isolation, encrypted local workspace integration, independent backup, hosted-deployment persistence or final V1 acceptance. See `ACCOUNT_POSTGRES_WIP.md` for those outstanding requirements.
++
++On [one-time CI 47531669380](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47531669380), commit `ece7262da047fdd76fc36760f2705248c90dc91c` passed the actual LifeOS browser test against a newly created empty database in the approved synthetic Neon Free project. It exercised browser creation, editing and deletion, a second browser, an offline edit, server restart, a sync conflict, reload and six-section navigation in both themes and reduced mobile viewports. The test target and project were allowlisted, TLS identity was verified, and the synthetic database is preserved rather than reset or reused. This used the legacy single-user full application, not the disabled multi-account main interface; it does not demonstrate account-specific application isolation, a hosted deployment, a Render redeployment or independent personal-data backup. The later My Life failed-save fix requires its own regression and exact-commit verification.
+diff --git a/index.html b/index.html
+index 9f1b8e93..d0c7bdda 100644
+--- a/index.html
++++ b/index.html
+@@ -1144,7 +1144,7 @@ function healthFinishedLink(kind,id){
+  let end=-Infinity;for(const segment of linked.segments){if(!segment||!Number.isFinite(segment.start)||!Number.isFinite(segment.end)||segment.start<end||segment.end<segment.start)throw Error('The linked activity times need review. No record was saved.');end=segment.end}if(linked.endAt<end||data[kind].some(row=>row?.sessionId!=null&&String(row.sessionId)===String(id)))throw Error('The linked activity is unavailable or already linked. No record was saved.');return linked;
+ }
+ function addStage3(e,kind){
+- e.preventDefault();if(!['workouts','meals'].includes(kind))return;const form=kind==='workouts'?'fitnessForm':'mealForm',date=kind==='workouts'?$('fitnessDate').value:$('mealDate').value;
++ e.preventDefault();if(!['workouts','meals'].includes(kind))return;const form=kind==='workouts'?'fitnessForm':'mealForm',date=kind==='workouts'?$('fitnessDate').value:$('mealDate').value;$(form).dataset.lifeosSaveOutcome='pending';
+  if(!window.LifeOSPersonalActivities?.validDate?.(date)){healthCreateFeedback(kind,'Choose a valid date. Your draft was kept.');return}
+  let baseline;try{baseline=healthBaseline();if(!Array.isArray(data[kind]))throw Error('Saved records need recovery review. Your draft was kept.')}catch(error){healthCreateFeedback(kind,String(error.message||error));return}
+  const optional=id=>{const input=$(id),raw=input?.value??'';if(raw==='')return null;const n=Number(raw);if(!Number.isFinite(n)||input?.validity&&!input.validity.valid)throw Error('Review the entered values. Your draft was kept.');return n};
+@@ -1166,7 +1166,7 @@ function addStage3(e,kind){
+   }
+  }
+  const result=healthCommit(kind,data[kind].concat(record),baseline,extras);if(!result.ok){healthCreateFeedback(kind,result.message);return}
+- $(form).reset();if(kind==='workouts')window.LifeOSWorkoutExercisesV1?.controller?.($(form).querySelector('.mlwe-editor'))?.clear();if(kind==='meals')window.LifeOSMealItemsV1?.controller?.($(form).querySelector('.mlmi-editor'))?.clear();$(kind==='workouts'?'fitnessDate':'mealDate').value=localDate(now());try{render()}catch(_){healthCreateFeedback(kind,(kind==='workouts'?'Workout':'Meal')+' saved locally, but the display could not refresh. Reload before making another change.');return}healthCreateFeedback(kind,kind==='workouts'?'Workout saved.':'Meal saved.');
++ $(form).reset();if(kind==='workouts')window.LifeOSWorkoutExercisesV1?.controller?.($(form).querySelector('.mlwe-editor'))?.clear();if(kind==='meals')window.LifeOSMealItemsV1?.controller?.($(form).querySelector('.mlmi-editor'))?.clear();$(kind==='workouts'?'fitnessDate':'mealDate').value=localDate(now());try{render()}catch(_){healthCreateFeedback(kind,(kind==='workouts'?'Workout':'Meal')+' saved locally, but the display could not refresh. Reload before making another change.');return}healthCreateFeedback(kind,kind==='workouts'?'Workout saved.':'Meal saved.');$(form).dataset.lifeosSaveOutcome='saved';
+ }
+ function goalFormInlineMilestoneDraft(){const panel=$('goalExistingMilestoneList')?.querySelector('[data-gv-inline-milestone]');if(!panel)return null;const name=panel.querySelector('[data-gv-inline-name]'),threshold=panel.querySelector('[data-gv-inline-threshold]');return {id:panel.dataset.gvInlineMilestone||'',title:name?.value||'',threshold:threshold?.value||'',badThreshold:!!threshold?.validity.badInput,unavailable:!name||!threshold}}
+ function goalFormValues(){return {name:$('goalName').value,category:$('goalCategory').value,match:$('goalMatch').value,unit:$('goalUnit').value,target:$('goalTarget').value,quantityUnit:$('goalQuantityUnit').value,deadline:$('goalDeadline').value,period:$('goalPeriod').value,customDays:$('goalCustomDays').value,customAnchor:$('goalCustomAnchor').value,priority:$('goalPriority').value,notes:$('goalNotes').value,scheduleMode:$('goalScheduleFields')?.dataset.legacy==='1'?'legacy':(document.querySelector('#goalScheduleFields input[name=goalScheduleMode]:checked')?.value??'invalid'),scheduleAnchor:$('goalScheduleAnchor')?.value??'',scheduleDays:$('goalScheduleDays')?.value??'',inlineMilestoneDraft:goalFormInlineMilestoneDraft(),milestones:[...$('goalDraftMilestones').querySelectorAll('.goal-ms-draft')].map(row=>({title:row.querySelector('[data-goal-draft-name]').value,threshold:row.querySelector('[data-goal-draft-threshold]').value,badThreshold:row.querySelector('[data-goal-draft-threshold]').validity.badInput}))}}
+@@ -5168,7 +5168,7 @@ $('scheduleForm').addEventListener('submit',addSchedule);$('scheduleList').addEv
+  const warning=needsReview?'<div class="sub" role="status">Some saved routine logs need review; History may be incomplete. Keep the original data and verify a recovery backup. <span data-personal-recovery-status>'+escape(personalLogBackupMessage)+'</span></div><button type="button" class="btn outline" style="min-height:44px" data-personal-export '+(personalLogBackupPending?'disabled':'')+'>Export recovery bundle</button>':'';
+  history.innerHTML=warning+(rows||(needsReview?'<p class="sub">No readable routine records to show.</p>':'<div class="empty">No personal routine logs yet.</div>'))+paging;
+ }
+-$('personalLogDate').value=localDate(now());$('personalLogForm').addEventListener('submit',e=>{e.preventDefault();try{const val=id=>$(id).value.trim();const record=window.LifeOSPersonalActivities.createLog({id:uid(),category:val('personalLogCategory'),date:val('personalLogDate'),minutes:val('personalLogMinutes')===''?null:Number(val('personalLogMinutes')),quantity:val('personalLogQuantity')===''?null:Number(val('personalLogQuantity')),unit:val('personalLogUnit'),notes:val('personalLogNotes'),precision:val('personalLogPrecision')});data.personalLogs.push(record);if(!persist()){data.personalLogs.pop();return;}$('personalLogForm').reset();$('personalLogDate').value=localDate(now());renderPersonalLogs();}catch(err){alert(err.message)}});$('personalLogList').addEventListener('click',e=>{
++$('personalLogDate').value=localDate(now());$('personalLogForm').addEventListener('submit',e=>{e.preventDefault();$('personalLogForm').dataset.lifeosSaveOutcome='pending';try{const val=id=>$(id).value.trim();const record=window.LifeOSPersonalActivities.createLog({id:uid(),category:val('personalLogCategory'),date:val('personalLogDate'),minutes:val('personalLogMinutes')===''?null:Number(val('personalLogMinutes')),quantity:val('personalLogQuantity')===''?null:Number(val('personalLogQuantity')),unit:val('personalLogUnit'),notes:val('personalLogNotes'),precision:val('personalLogPrecision')});data.personalLogs.push(record);if(!persist()){data.personalLogs.pop();return;}$('personalLogForm').reset();$('personalLogDate').value=localDate(now());renderPersonalLogs();$('personalLogForm').dataset.lifeosSaveOutcome='saved';}catch(err){alert(err.message)}});$('personalLogList').addEventListener('click',e=>{
+  const history=$('personalLogList'),page=e.target.closest('[data-personal-page]');
+  if(page){const more=page.dataset.personalPage==='more';history.dataset.visibleLimit=String(more?Math.max(12,Number(history.dataset.visibleLimit)||12)+12:12);renderPersonalLogs();(history.querySelector('[data-personal-page="more"]')||history.querySelector('[data-personal-page="less"]'))?.focus({preventScroll:true});return}
+  const backup=e.target.closest('[data-personal-export]');if(backup){
+diff --git a/personal_visual_experience_v5.js b/personal_visual_experience_v5.js
+index 8b96f106..879b366e 100644
+--- a/personal_visual_experience_v5.js
++++ b/personal_visual_experience_v5.js
+@@ -142,6 +142,12 @@ function enhanceViews(){
+   if(id==='todoForm'){
+    const fields=()=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked]));
+    form.addEventListener('submit',()=>{const savedFields=fields();window.setTimeout(()=>{if(form.dataset.todoSaveState==='saved'&&fields()===savedFields)apply(false)},180)});
++  }else if(['fitnessForm','mealForm','personalLogForm'].includes(id)){
++   // These synchronous handlers mark success only after persistence and
++   // refresh. Never hide a failed save, a warning, or a newly edited draft.
++   let attempt=0;
++   const fields=()=>JSON.stringify([...form.querySelectorAll('input,select,textarea')].map(input=>[input.value,input.checked]));
++   form.addEventListener('submit',()=>{const current=++attempt,savedFields=fields();window.setTimeout(()=>{if(current===attempt&&form.dataset.lifeosSaveOutcome==='saved'&&fields()===savedFields)apply(false)},180)});
+   }else form.addEventListener('submit',()=>window.setTimeout(()=>apply(false),180));
+   apply(false);
+  }

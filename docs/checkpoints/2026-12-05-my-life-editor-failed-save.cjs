@@ -1,0 +1,27 @@
+'use strict';
+// Simulated failures in intercepted synthetic workspaces; no real records.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com';
+const serve=route=>{const r=route.request(),u=new URL(r.url()),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));return u.origin===origin&&r.method()==='GET'&&f.startsWith(root+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({path:f}):route.fulfill({status:404})};
+(async()=>{const browser=await chromium.launch({headless:true});try{for(const theme of ['dark','light']){
+ const context=await browser.newContext({viewport:{width:320,height:480},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];try{
+  page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.dismiss());await page.route('**/*',serve);await page.clock.install({time:new Date('2026-11-26T16:00:00+01:00')});await page.clock.setFixedTime(new Date('2026-11-26T16:00:00+01:00'));
+  await page.addInitScript(()=>localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[],events:[],schedule:[],todos:[],goals:[],workouts:[],meals:[],personalLogs:[]})));await page.goto(origin+'/');await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'));const before=await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),checkpoint=await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic'));
+  await page.locator('#lifeosNavigation [data-view="life"]').click();if(theme==='light'){await page.locator('#mlv1-hub .mlv1-menu summary').click();await page.locator('#mlv1-hub [data-ml-action="theme"]').click()}await page.locator('#mlv1-hub [data-ml-open="overview"]').click();await page.locator('#mlv1-overview [data-ml-detail]').click();await page.locator('#loLifeVisual').waitFor({state:'visible'});
+  for(const [section,id,field,value] of [['fitness','fitnessForm','fitnessMinutes','30'],['nutrition','mealForm','mealName','Synthetic unsaved meal'],['routines','personalLogForm','personalLogNotes','Synthetic unsaved routine']]){
+   await page.locator('#loLifeSectionTabs [data-lo-life-section="'+section+'"]').click();const toggle=page.locator('[data-lo-form-toggle="'+id+'"]'),form=page.locator('#'+id);await toggle.waitFor({state:'visible'});await toggle.click();await form.waitFor({state:'visible'});await form.locator('#'+field).fill(value);
+   if(section==='routines')await page.evaluate(()=>{window.__routineCreate=window.LifeOSPersonalActivities.createLog;window.LifeOSPersonalActivities.createLog=()=>{throw Error('Synthetic refused routine')}});else await page.evaluate(()=>window.lifeosTrackingCheckpointUnverified=true);
+   await form.locator('button[type="submit"]').click();await page.waitForTimeout(350);assert(await form.isVisible(),section+' failed save must not close the editor or hide feedback');assert.equal(await toggle.getAttribute('aria-expanded'),'true');assert.equal(await form.locator('#'+field).inputValue(),value,section+' failed save retains its draft');
+   if(section!=='routines')assert(await page.locator('#lifeosHealthCreateStatus-'+(section==='fitness'?'workouts':'meals')).isVisible(),section+' failure remains visible');
+   await page.evaluate(section=>{if(section==='routines'){window.LifeOSPersonalActivities.createLog=window.__routineCreate;delete window.__routineCreate}else delete window.lifeosTrackingCheckpointUnverified},section);await toggle.click();await form.waitFor({state:'hidden'});
+  }
+  await page.locator('#mlv1-subbar [data-ml-back]').click();
+  for(const [section,id,field,value] of [['fitness','fitnessForm','fitnessMinutes','35'],['nutrition','mealForm','mealName','Synthetic current-screen draft']]){
+   await page.locator('#mlv1-hub [data-ml-open="'+section+'"]').click();if(section==='fitness')await page.locator('#mlv1-fitness [data-ml-fitness-log]').click();else await page.locator('#mlv1-nutrition header [data-ml-nutrition-target="mealForm"]').click();
+   const form=page.locator('#'+id);await form.waitFor({state:'visible'});await form.locator('#'+field).fill(value);await page.evaluate(()=>window.lifeosTrackingCheckpointUnverified=true);await form.locator('button[type="submit"]').click();await page.waitForTimeout(350);
+   assert(await form.isVisible(),section+' current-screen failed save keeps the form visible');assert.equal(await form.locator('#'+field).inputValue(),value);assert(await page.locator('#lifeosHealthCreateStatus-'+(section==='fitness'?'workouts':'meals')).isVisible());await page.evaluate(()=>delete window.lifeosTrackingCheckpointUnverified);
+   if(section==='fitness')await page.locator('#mlv1-fitness-log [data-ml-fitness-log-back]').click();else await page.locator('#mlv1-meal-log [data-ml-meal-back]').click();await page.locator('#mlv1-subbar [data-ml-back]').click();
+  }
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.lifeosReadOnlyWorkspace())),before);assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint);assert.deepEqual(errors,[]);
+ }finally{await context.close()}
+}console.log('PASS: failed routine, fitness and nutrition saves keep editors, drafts and warnings visible in both themes');}finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1});

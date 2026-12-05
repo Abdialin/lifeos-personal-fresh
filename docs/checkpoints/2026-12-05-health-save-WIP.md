@@ -1,0 +1,3 @@
+# My Life failed-save work in progress
+
+Base: `efcb3e22de057147c9134822a76f5b4899c913af`. The patch and test files are unverified and not deployed. A synthetic browser reproduced a failed health save closing its editor and hiding the warning. The candidate closes routine, workout and meal editors only after a confirmed successful save and an unchanged reset draft. Initial single-theme failure and retry tests passed; the expanded two-theme failure test and full regressions must finish. The actual-app Neon verification is recorded separately on `ece7262`. Apply only in a clean worktree, preserving existing work; this is not native verification or an acceptance pass.
