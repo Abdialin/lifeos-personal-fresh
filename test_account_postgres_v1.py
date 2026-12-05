@@ -282,6 +282,70 @@ class AccountPostgresIntegration(unittest.TestCase):
         self.assertEqual(self.store.read_workspace(self.alice_token, NOW), {'revision': 2, 'data': changed})
         self.legacy_unchanged()
 
+    def test_prepared_recovery_codes_survive_lost_ack_and_conflict(self):
+        previous = self.store.issue_recovery_codes(self.alice_token, self.alice_pass, NOW)
+        status = self.store.recovery_code_status(self.alice_token, NOW)
+        other = self.store.recovery_code_status(self.bob_token, NOW)
+        self.assertEqual(status['count'], account.RECOVERY_COUNT)
+        prepared = ['lifeos-' + secrets.token_urlsafe(24) for _ in range(account.RECOVERY_COUNT)]
+        with self.assertRaises(account.InvalidCredentials):
+            self.store.install_prepared_recovery_codes(self.alice_token, 'wrong-synthetic-password', status['revision'], prepared, NOW)
+        with self.assertRaises(ValueError):
+            self.store.install_prepared_recovery_codes(self.alice_token, self.alice_pass, status['revision'], [prepared[0]] * 8, NOW)
+        self.assertEqual(self.store.recovery_code_status(self.alice_token, NOW), status)
+
+        class CursorProxy:
+            def __init__(self, cursor): self.cursor = cursor
+            def __enter__(self): self.cursor.__enter__(); return self
+            def __exit__(self, *args): return self.cursor.__exit__(*args)
+            def execute(self, query, *args):
+                if 'INSERT INTO lifeos_accounts_v1.recovery_codes' in query:
+                    raise OSError('synthetic interrupted transaction')
+                return self.cursor.execute(query, *args)
+            def __getattr__(self, name): return getattr(self.cursor, name)
+        class ConnectionProxy:
+            def __init__(self, connection): self.connection = connection
+            def __enter__(self): self.connection.__enter__(); return self
+            def __exit__(self, *args): return self.connection.__exit__(*args)
+            def cursor(self): return CursorProxy(self.connection.cursor())
+        interrupted = account.AccountStore(lambda: ConnectionProxy(self.psycopg.connect(self.url)))
+        with self.assertRaises(OSError):
+            interrupted.install_prepared_recovery_codes(self.alice_token, self.alice_pass, status['revision'], prepared, NOW)
+        self.assertEqual(self.store.recovery_code_status(self.alice_token, NOW), status, 'Rollback preserves the original codes')
+        installed = self.store.install_prepared_recovery_codes(self.alice_token, self.alice_pass, status['revision'], prepared, NOW)
+        self.assertTrue(installed['ok']); self.assertFalse(installed['replayed'])
+        replay = self.store.install_prepared_recovery_codes(self.alice_token, self.alice_pass, status['revision'], prepared, NOW)
+        self.assertTrue(replay['ok']); self.assertTrue(replay['replayed']); self.assertEqual(replay['revision'], installed['revision'])
+        changed = ['lifeos-' + secrets.token_urlsafe(24) for _ in range(account.RECOVERY_COUNT)]
+        self.assertFalse(self.store.install_prepared_recovery_codes(self.alice_token, self.alice_pass, status['revision'], changed, NOW)['ok'])
+        self.assertEqual(self.store.recovery_code_status(self.alice_token, NOW)['revision'], installed['revision'])
+        self.assertEqual(self.store.recovery_code_status(self.bob_token, NOW), other)
+        with self.assertRaises(account.InvalidCredentials):
+            self.store.recover(self.alice, previous[0], 'synthetic-recovered-password')
+        self.assertTrue(self.store.recover(self.alice, prepared[0], 'synthetic-recovered-password')['recovered'])
+        self.assertEqual(self.store.recovery_code_status(self.bob_token, NOW), other)
+        self.legacy_unchanged()
+
+    def test_concurrent_prepared_recovery_rotations_refuse_stale_write(self):
+        status = self.store.recovery_code_status(self.alice_token, NOW)
+        other = self.store.recovery_code_status(self.bob_token, NOW)
+        sets = [['lifeos-' + secrets.token_urlsafe(24) for _ in range(account.RECOVERY_COUNT)] for _ in range(2)]
+        barrier = threading.Barrier(2); results, errors = [], []
+        def writer(codes):
+            try:
+                barrier.wait(timeout=10)
+                results.append(self.store.install_prepared_recovery_codes(self.alice_token, self.alice_pass, status['revision'], codes, NOW))
+            except Exception as exc: errors.append(type(exc).__name__)
+        threads = [threading.Thread(target=writer, args=(codes,)) for codes in sets]
+        for thread in threads: thread.start()
+        for thread in threads: thread.join(30)
+        self.assertFalse(any(thread.is_alive() for thread in threads))
+        self.assertEqual(errors, []); self.assertEqual(sorted(row['ok'] for row in results), [False, True])
+        winner = next(row for row in results if row['ok'])
+        self.assertEqual(self.store.recovery_code_status(self.alice_token, NOW)['revision'], winner['revision'])
+        self.assertEqual(self.store.recovery_code_status(self.bob_token, NOW), other)
+        self.legacy_unchanged()
+
     def test_password_change_revokes_sessions_and_preserves_other_account(self):
         other_session = self.store.login(self.alice, self.alice_pass, NOW)
         with self.assertRaises(account.InvalidCredentials):

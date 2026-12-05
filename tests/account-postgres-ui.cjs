@@ -112,7 +112,7 @@ async function verifyDurableWorkspace(page,bob,bobPassword){
   journal=await LifeOSAccountDurableWorkspaceV1.openExisting({accountId,vaultSecret,request});
   const saved=await journal.sync();check(saved.serverRevision===1&&!saved.pending&&!saved.dirty,'Replay must acknowledge the original operation once');
   const revised={...draft,sessions:[{id:'durable',name:'Synthetic draft before recovery'}]};await journal.edit((await journal.state()).localRevision,revised);
-  const codes=(await call(aliceToken,'/recovery/codes','POST',{currentPassword:alicePassword})).codes;
+  const codes=Array.from({length:8},()=>{const bytes=crypto.getRandomValues(new Uint8Array(24));return 'lifeos-'+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')});const recoveryStatus=await call(aliceToken,'/recovery/codes/status');await call(aliceToken,'/recovery/codes/prepared','POST',{currentPassword:alicePassword,expectedRevision:recoveryStatus.revision,codes});
   await call(null,'/recover','POST',{username:alice,code:codes[0],newPassword:nextPassword});
   let expired=false;try{await journal.sync()}catch(error){expired=error.code==='uncertain'}
   check(expired&&(await journal.state()).pending,'Revoked session must preserve the encrypted pending draft');journal.close();
@@ -151,6 +151,7 @@ async function verifyDurableWorkspace(page,bob,bobPassword){
   await b.page.locator('.lo-account-settings summary').nth(1).click();await b.page.locator('[data-account-code-password]').fill(alicePassword);await b.page.locator('[data-account-codes]').click();
   await b.page.locator('[data-account-status]').getByText(/Save these codes privately/).waitFor();
   const codes=(await b.page.locator('[data-account-code-output]').inputValue()).split('\n');assert.equal(codes.length,8);
+  await b.page.locator('[data-account-code-ack]').check();await b.page.locator('[data-account-code-activate]').click();await b.page.locator('[data-account-status]').getByText(/New recovery codes activated/).waitFor();
   await b.page.locator('#lo118-logout').click();await b.page.locator('#lo118-recovery-disclosure summary').click();
   await b.page.locator('[data-recovery-user]').fill(alice);await b.page.locator('[data-recovery-code]').fill(codes[0]);
   await b.page.locator('[data-recovery-new]').fill(recoveredPassword);await b.page.locator('[data-recovery-confirm]').fill(recoveredPassword);await b.page.locator('[data-recovery-submit]').click();

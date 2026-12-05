@@ -202,9 +202,18 @@ class AccountHttpPostgresIntegration(unittest.TestCase):
             status, result = self.api(port, cookie, 'POST', '/login', {'username': alice, 'password': new_password})
             self.assertEqual(status, 200); alice_token = result['token']
             self.assertEqual(self.api(port, cookie, 'GET', '/profile', token=alice_token)[1]['accountId'], alice_id)
-            status, result = self.api(port, cookie, 'POST', '/recovery/codes', {'currentPassword': new_password}, alice_token)
-            self.assertEqual(status, 200); self.assertEqual(len(result['codes']), 8)
-            recovery_code = result['codes'][0]
+            self.assertEqual(self.api(port, cookie, 'POST', '/recovery/codes', {'currentPassword': new_password}, alice_token)[0], 404)
+            status, result = self.api(port, cookie, 'GET', '/recovery/codes/status', token=alice_token)
+            self.assertEqual(status, 200)
+            codes = ['lifeos-' + secrets.token_urlsafe(24) for _ in range(8)]
+            prepared = {'currentPassword': new_password, 'expectedRevision': result['revision'], 'codes': codes}
+            status, result = self.api(port, cookie, 'POST', '/recovery/codes/prepared', prepared, alice_token)
+            self.assertEqual(status, 200); self.assertFalse(result['replayed'])
+            status, repeated = self.api(port, cookie, 'POST', '/recovery/codes/prepared', prepared, alice_token)
+            self.assertEqual(status, 200); self.assertTrue(repeated['replayed']); self.assertEqual(repeated['revision'], result['revision'])
+            stale = dict(prepared, codes=['lifeos-' + secrets.token_urlsafe(24) for _ in range(8)])
+            self.assertEqual(self.api(port, cookie, 'POST', '/recovery/codes/prepared', stale, alice_token)[0], 409)
+            recovery_code = codes[0]
             recovered_password = secrets.token_urlsafe(24)
             self.assertEqual(self.api(port, cookie, 'POST', '/recover',
                 {'username': bob, 'code': recovery_code, 'newPassword': recovered_password})[0], 403)

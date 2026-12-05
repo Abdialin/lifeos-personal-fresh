@@ -94,7 +94,7 @@ function mount(){
     recoverySettings?.destroy();recoverySettings=null;
     accountSettings=root.LifeOSAccountSettingsV1.mount($('lo118-logged'),{
      request:(path,method='GET',data=null)=>request(path,method,data),
-     confirmRecovery:()=>root.confirm('Create new recovery codes? All previous codes will stop working.'),
+     confirmRecovery:()=>root.confirm('Prepare new recovery codes? Save them privately before activation; existing codes remain valid until then.'),
      onSessionInvalidated:message=>reset(message)
     });
    }else root.LifeOSMigrationV119?.mount?.({host:$('lo118-logged'),accountName:name,request:(path,method='GET',data=null)=>request(path,method,data)});

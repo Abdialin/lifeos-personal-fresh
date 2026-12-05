@@ -28,7 +28,8 @@ class FakeStore:
         if operation == 'conflicting-operation': raise ReplayMismatch()
         return {'ok': revision == 0, 'revision': 1, 'replayed': False}
     def change_password(self, *args): return {'changed': True, 'sessionsRevoked': True}
-    def issue_recovery_codes(self, *args): return ['synthetic-recovery-code']
+    def recovery_code_status(self, *args): return {'revision': 'a' * 64, 'count': 8}
+    def install_prepared_recovery_codes(self, token, password, expected, codes, now): return {'ok': expected == 'a' * 64, 'revision': 'b' * 64, 'replayed': False}
     def recover(self, *args): return {'recovered': True, 'sessionsRevoked': True}
 
 
@@ -59,9 +60,14 @@ class PostgresBoundaryTests(unittest.TestCase):
         self.assertEqual(self.call('PUT', '/profile', {'revision': 9, 'displayName': 'Sample'})[0], 409)
         self.assertEqual(self.call('PUT', '/workspace', {'revision': 0, 'data': {'version': 1}, 'operationId': 'synthetic-operation'})[0], 200)
         self.assertEqual(self.call('PUT', '/workspace', {'revision': 0, 'data': {'version': 1}, 'operationId': 'conflicting-operation'})[0], 409)
-        status, result = self.call('POST', '/recovery/codes', {'currentPassword': 'synthetic-password'})
-        self.assertEqual(status, 200)
-        self.assertEqual(len(result['codes']), 1)
+        self.assertEqual(self.call('POST', '/recovery/codes', {'currentPassword': 'synthetic-password'})[0], 404)
+        status, result = self.call('GET', '/recovery/codes/status')
+        self.assertEqual(status, 200); self.assertEqual(result['revision'], 'a' * 64)
+        prepared = {'currentPassword': 'synthetic-password', 'expectedRevision': 'a' * 64,
+                    'codes': ['lifeos-' + str(i) * 32 for i in range(8)]}
+        self.assertEqual(self.call('POST', '/recovery/codes/prepared', prepared)[0], 200)
+        self.assertEqual(self.call('POST', '/recovery/codes/prepared', dict(prepared, expectedRevision='c' * 64))[0], 409)
+        self.assertEqual(self.call('POST', '/recovery/codes/prepared', dict(prepared, unexpected=True))[0], 400)
         self.assertEqual(self.call('GET', '/workspace', headers={'Origin': ORIGIN})[0], 403)
         owner = 'a' * 32
         self.assertEqual(self.call('POST', '/workspace/read', {'accountId': owner})[0], 200)

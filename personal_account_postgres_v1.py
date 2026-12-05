@@ -23,6 +23,7 @@ RECOVERY_COUNT = 8
 MAX_WORKSPACE_BYTES = 8_000_000  # Synthetic PostgreSQL mode only.
 PASSWORD_SCHEME = 'scrypt-n32768-r8-p3-v1'
 OPERATION_RE = re.compile(r'[A-Za-z0-9_-]{16,100}\Z')
+PREPARED_RECOVERY_RE = re.compile(r'lifeos-[A-Za-z0-9_-]{32}\Z')
 EXPECTED_COLUMNS = {
     'schema_meta': ('id', 'version'),
     'users': ('id', 'username', 'display_name', 'profile_revision', 'salt', 'password_hash', 'password_scheme', 'created_at'),
@@ -319,7 +320,51 @@ class AccountStore:
                 cur.execute('DELETE FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
         return {'changed': True, 'sessionsRevoked': True, 'recoveryCodesInvalidated': True}
 
+    @staticmethod
+    def _recovery_revision(hashes):
+        # Hash only already-hashed high-entropy codes, in a stable order.
+        return hashlib.sha256(b''.join(sorted(bytes(value) for value in hashes))).hexdigest()
+
+    def recovery_code_status(self, token, now=None):
+        with self.connect() as db:
+            with db.cursor() as cur:
+                user = self._actor(cur, token, _now(now))
+                cur.execute('SELECT code_hash FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
+                hashes = [row[0] for row in cur.fetchall()]
+                return {'revision': self._recovery_revision(hashes), 'count': len(hashes)}
+
+    def install_prepared_recovery_codes(self, token, current_password, expected_revision, codes, now=None):
+        # The client generates and asks the user to save these *before* this
+        # transaction. A lost response can be replayed with the same codes.
+        if not isinstance(expected_revision, str) or not re.fullmatch(r'[a-f0-9]{64}', expected_revision):
+            raise ValueError('Invalid recovery revision')
+        if (not isinstance(codes, list) or len(codes) != RECOVERY_COUNT or
+                any(not isinstance(code, str) or not PREPARED_RECOVERY_RE.fullmatch(code) for code in codes) or
+                len(set(codes)) != RECOVERY_COUNT):
+            raise ValueError('Invalid prepared recovery codes')
+        next_hashes = [_digest(code) for code in codes]
+        desired = self._recovery_revision(next_hashes)
+        with self.connect() as db:
+            with db.cursor() as cur:
+                user = self._actor(cur, token, _now(now), exclusive=True)
+                candidate, valid = _candidate(current_password, bytes(user[4]))
+                if user[6] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(user[5])):
+                    raise InvalidCredentials('Invalid credentials')
+                cur.execute('SELECT code_hash FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
+                current = self._recovery_revision([row[0] for row in cur.fetchall()])
+                if hmac.compare_digest(current, desired):
+                    return {'ok': True, 'revision': desired, 'replayed': True}
+                if not hmac.compare_digest(current, expected_revision):
+                    return {'ok': False, 'revision': current}
+                cur.execute('DELETE FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
+                for code_hash in next_hashes:
+                    cur.execute('INSERT INTO lifeos_accounts_v1.recovery_codes(user_id,code_hash) VALUES (%s,%s)',
+                                (user[0], code_hash))
+                return {'ok': True, 'revision': desired, 'replayed': False}
+
     def issue_recovery_codes(self, token, current_password, now=None):
+        # Legacy fixture helper only. It is not exposed by the PostgreSQL HTTP
+        # boundary: losing its response could invalidate a user's only codes.
         codes = ['lifeos-' + secrets.token_urlsafe(24) for _ in range(RECOVERY_COUNT)]
         with self.connect() as db:
             with db.cursor() as cur:

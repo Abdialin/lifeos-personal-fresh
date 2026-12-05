@@ -11,7 +11,7 @@ const path = require('node:path');
   await page.goto('https://synthetic.invalid/');
   await page.addScriptTag({path:path.resolve('personal_account_settings_v1.js')});
   await page.evaluate(()=>{
-   window.fixture={profile:{username:'synthetic_user',displayName:'Original',revision:1},mode:'ok',calls:[],confirmed:true,invalidations:[]};
+   window.fixture={profile:{username:'synthetic_user',displayName:'Original',revision:1},mode:'ok',calls:[],confirmed:true,invalidations:[],codeRevision:'a'.repeat(64),codeLost:false};
    window.make=()=>LifeOSAccountSettingsV1.mount(document.querySelector('#host'),{
     confirmRecovery:()=>window.fixture.confirmed,
     onSessionInvalidated:message=>window.fixture.invalidations.push(message),
@@ -23,7 +23,16 @@ const path = require('node:path');
       if(window.fixture.mode==='network')throw Error('do-not-display-test-secret');
       window.fixture.profile={...window.fixture.profile,displayName:body.displayName,revision:body.revision+1};return {ok:true,revision:body.revision+1};
      }
-     if(path==='/recovery/codes')return {codes:Array.from({length:8},(_,i)=>'lifeos-'+String(i).repeat(25))};
+     if(path==='/recovery/codes/status')return {revision:window.fixture.codeRevision,count:8};
+     if(path==='/recovery/codes/prepared'){
+      const enc=new TextEncoder(),hashes=await Promise.all(body.codes.map(async code=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(code)))));
+      hashes.sort((a,b)=>{for(let i=0;i<32;i++)if(a[i]!==b[i])return a[i]-b[i];return 0});const all=new Uint8Array(256);hashes.forEach((value,i)=>all.set(value,i*32));
+      const desired=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',all)),value=>value.toString(16).padStart(2,'0')).join('');
+      if(window.fixture.mode==='recovery-loss'&&!window.fixture.codeLost){window.fixture.codeRevision=desired;window.fixture.codeLost=true;throw Error('synthetic-lost-ack')}
+      if(window.fixture.codeRevision===desired)return {ok:true,revision:desired,replayed:true};
+      if(window.fixture.codeRevision!==body.expectedRevision){const error=Error('stale');error.status=409;throw error}
+      window.fixture.codeRevision=desired;return {ok:true,revision:desired,replayed:false};
+     }
      if(path==='/password'){
       if(window.fixture.mode==='network')throw Error('do-not-display-test-secret');
       return {changed:true,sessionsRevoked:true,recoveryCodesInvalidated:true};
@@ -49,8 +58,20 @@ const path = require('node:path');
   await page.locator('[data-account-codes]').click();assert.equal(await page.evaluate(()=>window.fixture.calls.length),before);
   await page.evaluate(()=>window.fixture.confirmed=true);await page.locator('[data-account-codes]').click();
   await status.getByText(/Save these codes privately/).waitFor();
-  assert.equal((await page.locator('[data-account-code-output]').inputValue()).split('\n').length,8);
+  const savedCodes=await page.locator('[data-account-code-output]').inputValue(),codes=savedCodes.split('\n');
+  assert.equal(codes.length,8);assert.equal(new Set(codes).size,8);assert(codes.every(code=>/^lifeos-[A-Za-z0-9_-]{32}$/.test(code)));
+  assert.equal(await page.evaluate(()=>window.fixture.codeRevision),'a'.repeat(64),'Preparation does not replace existing codes');
+  const beforeActivation=await page.evaluate(()=>window.fixture.calls.length);
+  await page.locator('[data-account-code-activate]').click();assert.equal(await page.evaluate(()=>window.fixture.calls.length),beforeActivation,'Unsaved codes cannot be activated');
+  await page.locator('[data-account-code-ack]').check();await page.evaluate(()=>window.fixture.mode='recovery-loss');await page.locator('[data-account-code-activate]').click();
+  await status.getByText(/Activation was not confirmed/).waitFor();assert.equal(await page.locator('[data-account-code-output]').inputValue(),savedCodes,'An uncertain response retains the prepared codes');
   assert.equal(await page.locator('[data-account-code-password]').inputValue(),'');
+  await page.locator('[data-account-code-password]').fill('synthetic-password-only');await page.locator('[data-account-code-activate]').click();
+  await status.getByText(/New recovery codes activated/).waitFor();assert.equal(await page.locator('[data-account-code-output]').inputValue(),savedCodes,'Retry preserves the same saved codes');
+  await page.evaluate(()=>window.fixture.mode='ok');await page.locator('[data-account-codes]').click();await status.getByText(/Save these codes privately/).waitFor();
+  const staleCodes=await page.locator('[data-account-code-output]').inputValue();await page.evaluate(()=>window.fixture.codeRevision='b'.repeat(64));
+  await page.locator('[data-account-code-ack]').check();await page.locator('[data-account-code-password]').fill('synthetic-password-only');await page.locator('[data-account-code-activate]').click();
+  await status.getByText(/changed elsewhere/).waitFor();assert.equal(await page.locator('[data-account-code-output]').inputValue(),staleCodes,'A stale attempt keeps the user-saved draft');assert.equal(await page.evaluate(()=>window.fixture.codeRevision),'b'.repeat(64),'A stale attempt does not overwrite another device');
   await page.locator('summary').first().click();
   await page.locator('[data-account-current]').fill('synthetic-password-only');
   await page.locator('[data-account-new]').fill('synthetic-new-password');await page.locator('[data-account-confirm]').fill('different-password');

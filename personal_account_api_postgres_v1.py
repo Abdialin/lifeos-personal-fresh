@@ -16,7 +16,7 @@ ROUTES = frozenset((('POST', '/register'), ('POST', '/login'), ('POST', '/logout
                     ('GET', '/workspace'), ('PUT', '/workspace'),
                     ('POST', '/workspace/read'), ('PUT', '/workspace/bound'),
                     ('GET', '/profile'), ('PUT', '/profile'), ('POST', '/password'),
-                    ('POST', '/recovery/codes'), ('POST', '/recover')))
+                    ('GET', '/recovery/codes/status'), ('POST', '/recovery/codes/prepared'), ('POST', '/recover')))
 
 
 class PostgresAccountApi:
@@ -64,7 +64,7 @@ class PostgresAccountApi:
                 fields = self._fields(body, ('username', 'code', 'newPassword'))
                 return 200, self.store.recover(fields['username'], fields['code'], fields['newPassword'])
             token = self._token(bearer)
-            if path in ('/password', '/recovery/codes'):
+            if path in ('/password', '/recovery/codes/prepared'):
                 if not self.store.allow_auth_attempt(client, 'session:' + token, self.rate_key, timestamp):
                     return 429, {'error': 'Too many attempts. Try again later.'}
             if path == '/logout':
@@ -93,9 +93,12 @@ class PostgresAccountApi:
             if path == '/password':
                 fields = self._fields(body, ('currentPassword', 'newPassword'))
                 return 200, self.store.change_password(token, fields['currentPassword'], fields['newPassword'], timestamp)
-            if path == '/recovery/codes':
-                fields = self._fields(body, ('currentPassword',))
-                return 200, {'codes': self.store.issue_recovery_codes(token, fields['currentPassword'], timestamp)}
+            if path == '/recovery/codes/status':
+                return 200, self.store.recovery_code_status(token, timestamp)
+            if path == '/recovery/codes/prepared':
+                fields = self._fields(body, ('currentPassword', 'expectedRevision', 'codes'))
+                result = self.store.install_prepared_recovery_codes(token, fields['currentPassword'], fields['expectedRevision'], fields['codes'], timestamp)
+                return (200 if result['ok'] else 409), result
         except (InvalidCredentials, PermissionError):
             return 403, {'error': 'Invalid credentials or unavailable session'}
         except ReplayMismatch:
