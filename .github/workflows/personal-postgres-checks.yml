@@ -11,6 +11,12 @@ on:
         type: choice
         default: 'no'
         options: ['no', 'yes']
+      run_account_neon:
+        description: Run the one-time isolated Neon account HTTP verification
+        required: true
+        type: choice
+        default: 'no'
+        options: ['no', 'yes']
       run_synthetic_proof:
         description: Export known synthetic app data and restore to a new empty synthetic database
         required: true
@@ -22,7 +28,7 @@ permissions:
 jobs:
   postgres-persistence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
@@ -92,6 +98,13 @@ jobs:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
         run: python scripts/verify_synthetic_neon_app.py
+      - name: Verify synthetic Neon account HTTP isolation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_account_neon == 'yes' }}
+        env:
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: python scripts/verify_synthetic_neon_accounts.py
       - name: Verify SQLite recovery and deployment regression checks
         run: python -m unittest -v test_stage32 test_stage34 test_stage36_http test_stage37_recovery test_stage40_deployment test_synthetic_account_surface
   export:

@@ -1,4 +1,6 @@
 """Fail-closed configuration for a separate PostgreSQL account database."""
+import hashlib
+import hmac
 import re
 from urllib.parse import parse_qsl, unquote, urlsplit
 
@@ -56,6 +58,20 @@ def validate_account_url(url, legacy_url, expected_host, expected_database, expe
         raise ValueError('Account database configuration was refused') from None
 
 
+
+def validate_remote_guard(conn, project, marker):
+    """Refuse a remote database unless its independently seeded identity matches."""
+    if (not isinstance(project, str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{2,62}', project)
+            or not isinstance(marker, str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,128}', marker)):
+        raise ValueError('Synthetic database identity is missing')
+    digest = hashlib.sha256(marker.encode('ascii')).hexdigest()
+    with conn.cursor() as cur:
+        cur.execute('SELECT project_id,marker_sha256 FROM lifeos_synthetic_guard.identity LIMIT 2')
+        rows = cur.fetchall()
+    if (len(rows) != 1 or rows[0][0] != project or not isinstance(rows[0][1], str)
+            or not hmac.compare_digest(rows[0][1], digest)):
+        raise ValueError('Synthetic database identity did not match')
+
 def build_postgres_boundary(env, legacy_url=''):
     """Open an existing isolated account schema; never initialize or migrate it."""
     try:
@@ -69,6 +85,10 @@ def build_postgres_boundary(env, legacy_url=''):
             env.get('LIFEOS_ACCOUNT_EXPECTED_HOST', ''), env.get('LIFEOS_ACCOUNT_EXPECTED_DATABASE', ''),
             env.get('LIFEOS_ACCOUNT_EXPECTED_USER', ''),
             allow_disposable_local=env.get('LIFEOS_TEST_DISPOSABLE_POSTGRES') == '1')
+        project = env.get('LIFEOS_ACCOUNT_EXPECTED_PROJECT', '')
+        marker = env.get('LIFEOS_ACCOUNT_SYNTHETIC_MARKER', '')
+        if not identity['local_disposable'] and (not project or not marker):
+            raise ValueError('Synthetic database identity is required')
         rate_secret = env.get('LIFEOS_ACCOUNT_RATE_SECRET', '')
         if not isinstance(rate_secret, str) or not 32 <= len(rate_secret.encode('utf-8')) <= 512:
             raise ValueError('A secret rate-limit key is required')
@@ -88,6 +108,8 @@ def build_postgres_boundary(env, legacy_url=''):
                     cur.execute('SELECT current_database(),current_user')
                     if cur.fetchone() != (identity['database'], identity['user']):
                         raise RuntimeError('Account database identity did not match')
+                if not identity['local_disposable']:
+                    validate_remote_guard(conn, project, marker)
                 conn.rollback()
                 return conn
             except Exception:

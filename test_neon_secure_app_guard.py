@@ -68,6 +68,10 @@ class SecureNeonGuardTests(unittest.TestCase):
         with self.assertRaises(verify.Refuse): verify.validated_uri(fake_uri(), 'production', pooled=False)
         artifact_uri = verify.validated_uri(fake_uri(database=verify.ARTIFACT_DB), verify.ARTIFACT_DB, pooled=False)
         self.assertIn('/' + verify.ARTIFACT_DB + '?', artifact_uri)
+        account_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_DB), verify.ACCOUNT_DB, pooled=False)
+        self.assertIn('/' + verify.ACCOUNT_DB + '?', account_uri)
+        with self.assertRaises(verify.Refuse):
+            verify.validated_uri(fake_uri(database=verify.TEST_DB), verify.ACCOUNT_DB, pooled=False)
 
     def test_connection_requires_client_tls_and_expected_identity(self):
         for conn in (FakeConnection(ssl=False), FakeConnection(identity=('other', verify.ROLE))):

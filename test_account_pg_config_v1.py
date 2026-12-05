@@ -1,4 +1,5 @@
 """Fail-closed account database identity and TLS configuration tests."""
+import hashlib
 import secrets
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import tempfile
 import unittest
 from urllib.parse import quote
 
-from personal_account_pg_config_v1 import validate_account_url, build_postgres_boundary
+from personal_account_pg_config_v1 import validate_account_url, build_postgres_boundary, validate_remote_guard
 
 
 def url(host='ep-synthetic.eu-central-1.aws.neon.tech', database='lifeos_synthetic_accounts',
@@ -44,6 +45,28 @@ class AccountConfigTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_account_url(account_url, legacy, host, database, user)
         self.assertEqual(validate_account_url(account_url, url(host, 'other_legacy'), host, database, user)['database'], database)
+
+    def test_remote_guard_requires_exactly_one_matching_identity(self):
+        marker = secrets.token_urlsafe(36)
+        project = 'synthetic-project-123'
+        digest = hashlib.sha256(marker.encode()).hexdigest()
+        class Cursor:
+            def __init__(self, rows): self.rows = rows
+            def __enter__(self): return self
+            def __exit__(self, *args): pass
+            def execute(self, query): self.query = query
+            def fetchall(self): return self.rows
+        class Connection:
+            def __init__(self, rows): self.rows = rows
+            def cursor(self): return Cursor(self.rows)
+        validate_remote_guard(Connection([(project, digest)]), project, marker)
+        for rows, candidate_project, candidate_marker in (
+                ([], project, marker), ([(project, digest), (project, digest)], project, marker),
+                ([('another-project', digest)], project, marker),
+                ([(project, '0' * 64)], project, marker),
+                ([(project, digest)], '', marker), ([(project, digest)], project, 'short')):
+            with self.subTest(rows=len(rows), candidate_project=candidate_project), self.assertRaises(ValueError):
+                validate_remote_guard(Connection(rows), candidate_project, candidate_marker)
 
     def test_refused_configuration_does_not_expose_secret(self):
         password = secrets.token_urlsafe(24)
