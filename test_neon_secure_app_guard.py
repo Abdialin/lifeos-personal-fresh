@@ -76,8 +76,21 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertIn('/' + verify.ACCOUNT_BROWSER_DB + '?', browser_uri)
         workspace_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_WORKSPACE_BROWSER_DB), verify.ACCOUNT_WORKSPACE_BROWSER_DB, pooled=False)
         self.assertIn('/' + verify.ACCOUNT_WORKSPACE_BROWSER_DB + '?', workspace_uri)
+        bound_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_BOUND_BROWSER_DB), verify.ACCOUNT_BOUND_BROWSER_DB, pooled=False)
+        self.assertIn('/' + verify.ACCOUNT_BOUND_BROWSER_DB + '?', bound_uri)
+        with self.assertRaises(verify.Refuse):
+            verify.validated_uri(fake_uri(database=verify.ACCOUNT_WORKSPACE_BROWSER_DB), verify.ACCOUNT_BOUND_BROWSER_DB, pooled=False)
         with self.assertRaises(verify.Refuse):
             verify.validated_uri(fake_uri(database=verify.ACCOUNT_BROWSER_DB), verify.ACCOUNT_WORKSPACE_BROWSER_DB, pooled=False)
+
+    def test_browser_database_selection_is_fixed_and_mutually_exclusive(self):
+        fixture_spec = importlib.util.spec_from_file_location('synthetic_browser_fixture', Path(__file__).parent / 'tests' / 'account_neon_browser_fixture.py')
+        fixture = importlib.util.module_from_spec(fixture_spec); fixture_spec.loader.exec_module(fixture)
+        self.assertEqual(fixture.selected_database({}), verify.ACCOUNT_BROWSER_DB)
+        self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}), verify.ACCOUNT_WORKSPACE_BROWSER_DB)
+        self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1'}), verify.ACCOUNT_BOUND_BROWSER_DB)
+        for env in ({'LIFEOS_ACCOUNT_BOUND_UI_NEON': 'other'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}):
+            with self.assertRaises(fixture.guard.Refuse): fixture.selected_database(env)
 
     def test_connection_requires_client_tls_and_expected_identity(self):
         for conn in (FakeConnection(ssl=False), FakeConnection(identity=('other', verify.ROLE))):
