@@ -38,8 +38,8 @@ async function openPanel(browser,fixture){
    const headers={...req.headers(),cookie:fixture.cookie,origin,'sec-fetch-site':'same-origin'};
    try{const response=await route.fetch({url:fixture.local+url.pathname+url.search,headers});return route.fulfill({response})}catch{return route.abort()}
   }
-  if(url.pathname==='/personal_account_settings_v1.js'||url.pathname==='/personal_account_friends_v118.js')return route.fulfill({path:path.resolve('.'+url.pathname)});
-  if(url.pathname==='/')return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="lo14SettingsHub"></div><div id="lo32FriendHub"></div></main><script src="/personal_account_settings_v1.js"></script><script src="/personal_account_friends_v118.js"></script>'});
+  if(['/personal_account_settings_v1.js','/personal_account_friends_v118.js','/personal_account_workspace_client_v1.js'].includes(url.pathname))return route.fulfill({path:path.resolve('.'+url.pathname)});
+  if(url.pathname==='/')return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><main><div id="lo14SettingsHub"></div><div id="lo32FriendHub"></div></main><script src="/personal_account_settings_v1.js"></script><script src="/personal_account_friends_v118.js"></script><script src="/personal_account_workspace_client_v1.js"></script>'});
   return route.abort();
  });
  await page.goto(origin+'/');await page.waitForFunction(()=>document.querySelector('#lo118-account')&&!document.querySelector('#lo118-account').hidden);
@@ -53,6 +53,40 @@ async function register(page,user,password,display){
 async function login(page,user,password){
  await page.locator('#lo118-name').fill(user);await page.locator('#lo118-pass').fill(password);await page.locator('#lo118-login').click();
  await page.waitForFunction(()=>document.querySelector('[data-account-status]')?.textContent==='Profile loaded.');
+}
+async function verifyWorkspaceClient(page,alice,alicePassword,bob,bobPassword){
+ // The browser runs the unmounted sync core against the real HTTP account API.
+ // This does not enable or test the full LifeOS workspace, offline persistence,
+ // or local-storage isolation. Synthetic credentials and tokens stay in memory.
+ await page.evaluate(async({alice,alicePassword,bob,bobPassword})=>{
+  const check=(condition,message)=>{if(!condition)throw Error(message)};
+  async function call(token,path,method='GET',body){
+   const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
+   const response=await fetch('/api/account/v117'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+   if(!response.ok){const error=Error('Account request failed');error.status=response.status;throw error}
+   return response.json();
+  }
+  const aliceToken=(await call(null,'/login','POST',{username:alice,password:alicePassword})).token;
+  const bobToken=(await call(null,'/login','POST',{username:bob,password:bobPassword})).token;
+  const aliceRequest=(path,method,body)=>call(aliceToken,path,method,body);
+  const bobRequest=(path,method,body)=>call(bobToken,path,method,body);
+  let lose=true;const uncertain=async(path,method,body)=>{const response=await aliceRequest(path,method,body);if(method==='PUT'&&lose){lose=false;throw Error('Synthetic lost acknowledgement')}return response};
+  const first=LifeOSAccountWorkspaceClientV1.create(uncertain),stale=LifeOSAccountWorkspaceClientV1.create(aliceRequest),other=LifeOSAccountWorkspaceClientV1.create(bobRequest);
+  await first.open();await stale.open();await other.open();
+  const data=name=>({version:1,sessions:[{id:name,name}],schedule:[],workouts:[],meals:[],habitChecks:[]});
+  first.edit(data('Alice original'));let uncertainSeen=false;try{await first.save()}catch(error){uncertainSeen=error.code==='uncertain'}
+  check(uncertainSeen&&first.state().pending,'A lost acknowledgement must retain its operation');
+  first.edit(data('Alice later'));await first.save();check(first.state().phase==='dirty','Later edits must remain unsaved after retry');
+  stale.edit(data('Alice stale'));let conflict=false;try{await stale.save()}catch(error){conflict=error.code==='conflict'}
+  check(conflict&&stale.state().data.sessions[0].name==='Alice stale','A stale browser must keep its draft');
+  check((await stale.inspectConflict()).data.sessions[0].name==='Alice original','Review must show the saved workspace');
+  await first.save();other.edit(data('Bob private'));await other.save();
+  const a=await aliceRequest('/workspace','GET'),b=await bobRequest('/workspace','GET');
+  check(a.revision===2&&a.data.sessions[0].name==='Alice later','Alice workspace must persist once per operation');
+  check(b.revision===1&&b.data.sessions[0].name==='Bob private','Bob workspace must remain independent');
+  const persisted=JSON.stringify([...Object.values(localStorage),...Object.values(sessionStorage)]);
+  check(!persisted.includes(aliceToken)&&!persisted.includes(bobToken),'Account tokens must not enter browser storage');
+ },{alice,alicePassword,bob,bobPassword});
 }
 (async()=>{
  let fixture,browser;const contexts=[];
@@ -85,6 +119,7 @@ async function login(page,user,password){
   assert.equal(await a.page.locator('.lo-account-settings').count(),0,'Recovery revokes another browser session');
   await login(b.page,alice,recoveredPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Alice from second browser');
   await b.page.locator('#lo118-logout').click();await login(b.page,bob,bobPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Synthetic Bob');
+  await verifyWorkspaceClient(a.page,alice,recoveredPassword,bob,bobPassword);
   for(const item of [a,b]){
    assert.deepEqual(await item.page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1'))),{version:1,sessions:[{id:'synthetic-legacy-sentinel'}]});
    assert.deepEqual(item.errors,[]);
@@ -100,6 +135,6 @@ async function login(page,user,password){
    if(result.code!==0)throw Error('Synthetic fixture did not shut down cleanly');
   }
  }
- console.log('PASS: account profile conflicts, recovery and session revocation through browser UI and '+(process.env.LIFEOS_ACCOUNT_UI_NEON==='1'?'synthetic Neon':'disposable PostgreSQL'));
+ console.log('PASS: account profile, recovery, session revocation and unmounted workspace sync core through browser and '+(process.env.LIFEOS_ACCOUNT_UI_NEON==='1'?'synthetic Neon':'disposable PostgreSQL'));
  console.log('NOTE: the full LifeOS account workspace, offline sync and hosted deployment remain unverified.');
 })().catch(error=>{const frames=String(error?.stack||'').split('\n').slice(1).map(line=>line.match(/account-postgres-ui\.cjs:\d+:\d+/)?.[0]).filter(Boolean);console.error('Disposable account browser integration failed; details withheld.',frames.join(', '));process.exitCode=1});

@@ -87,6 +87,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify experimental account workspace retry and conflict safety
+        run: node --test tests/account-workspace-client.test.cjs
       - name: Install browser for isolated account UI verification
         run: |
           npm install --no-save playwright
