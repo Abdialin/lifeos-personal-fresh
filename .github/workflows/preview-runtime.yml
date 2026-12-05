@@ -197,3 +197,4 @@ jobs:
         run: |
           node tests/activity-edit-clock-change.cjs
           node tests/track-forgotten-direct-recovery.cjs
+          node tests/track-settings-timer-recovery.cjs
