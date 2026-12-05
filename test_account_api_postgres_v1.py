@@ -80,6 +80,17 @@ class PostgresBoundaryTests(unittest.TestCase):
         self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, accountId='b' * 32))[0], 403)
         self.assertEqual(self.call('PUT', '/workspace/bound', dict(bound, unexpected=True))[0], 400)
 
+    def test_live_session_check_does_not_freeze_time_at_request_start(self):
+        observed = []
+        def profile(token, now):
+            observed.append(now)
+            return {'accountId': 'a' * 32, 'username': 'synthetic', 'displayName': 'Sample', 'revision': 1}
+        self.store.profile = profile
+        self.assertEqual(self.api.handle('GET', '/profile', bearer='Bearer synthetic-session-token-only')[0], 200)
+        self.assertIsNone(observed[-1], 'A live request must check expiry after database locks, not at request start')
+        self.assertEqual(self.api.handle('GET', '/profile', bearer='Bearer synthetic-session-token-only', now=NOW)[0], 200)
+        self.assertEqual(observed[-1], NOW, 'Explicit synthetic test clocks remain supported')
+
     def test_rate_limit_and_error_redaction(self):
         self.store.allow = False
         self.assertEqual(self.call('POST', '/login', {'username': 'synthetic', 'password': 'synthetic-password'})[0], 429)
