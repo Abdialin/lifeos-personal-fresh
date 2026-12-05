@@ -7,7 +7,8 @@ async function port(){const s=net.createServer();await new Promise((ok,no)=>s.on
 async function ready(server,origin){for(let i=0;i<120;i++){if(server.exitCode!==null)throw Error('Synthetic server exited');try{if((await fetch(origin+'/healthz')).ok)return}catch(_){}await new Promise(r=>setTimeout(r,100))}throw Error('Synthetic server did not start')}
 async function startNeon(){
  if(process.env.LIFEOS_SYNTHETIC_VERIFY_ENABLED!=='1'||!process.env.NEON_API_KEY||!process.env.NEON_PROJECT_ID)throw Error('Explicit synthetic Neon binding required');
- const env={PATH:process.env.PATH,LANG:'C.UTF-8',PYTHONUNBUFFERED:'1',PYTHONDONTWRITEBYTECODE:'1',LIFEOS_FULL_APP_NEON:'1',LIFEOS_SYNTHETIC_VERIFY_ENABLED:'1',NEON_API_KEY:process.env.NEON_API_KEY,NEON_PROJECT_ID:process.env.NEON_PROJECT_ID};
+ const selection=process.env.LIFEOS_FULL_APP_REVISION_NEON||'0';if(!['0','1'].includes(selection))throw Error('Invalid synthetic full-app selection');
+ const env={PATH:process.env.PATH,LANG:'C.UTF-8',PYTHONUNBUFFERED:'1',PYTHONDONTWRITEBYTECODE:'1',LIFEOS_FULL_APP_NEON:'1',LIFEOS_FULL_APP_REVISION_NEON:selection,LIFEOS_SYNTHETIC_VERIFY_ENABLED:'1',NEON_API_KEY:process.env.NEON_API_KEY,NEON_PROJECT_ID:process.env.NEON_PROJECT_ID};
  const child=spawn('python3',[path.join(root,'tests/synthetic_neon_full_browser_fixture.py')],{cwd:root,env,stdio:['pipe','pipe','ignore']});
  delete env.NEON_API_KEY;delete process.env.NEON_API_KEY;delete process.env.LIFEOS_DATABASE_URL;delete process.env.LIFEOS_TOKEN;delete process.env.LIFEOS_PASSWORD;delete process.env.LIFEOS_USERNAME;
  let buffer='',queued=[],waiters=[],ended=false;

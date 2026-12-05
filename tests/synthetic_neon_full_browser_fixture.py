@@ -17,6 +17,13 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import verify_synthetic_neon_app as guard
 
 
+def selected_database(env):
+    revision = env.get('LIFEOS_FULL_APP_REVISION_NEON', '0')
+    if revision not in ('0', '1'):
+        raise guard.Refuse('invalid full-app database selection')
+    return guard.APP_V1_BROWSER_DB if revision == '1' else guard.APP_BROWSER_DB
+
+
 def main():
     if os.environ.get('LIFEOS_FULL_APP_NEON') != '1':
         raise guard.Refuse('explicit full-app browser opt-in is missing')
@@ -25,14 +32,15 @@ def main():
     credentials = json.loads(sys.stdin.readline(4096))
     if set(credentials) != {'username', 'password', 'token'}:
         raise guard.Refuse('invalid synthetic fixture credentials')
+    database = selected_database(os.environ)
     key = guard.approved_env(os.environ)
-    direct = guard.fetch_uri(key, guard.APP_BROWSER_DB, pooled=False)
-    pooled = guard.fetch_uri(key, guard.APP_BROWSER_DB, pooled=True)
+    direct = guard.fetch_uri(key, database, pooled=False)
+    pooled = guard.fetch_uri(key, database, pooled=True)
     del key
     os.environ.pop('NEON_API_KEY', None)
     import psycopg
     marker = secrets.token_urlsafe(36)
-    with guard.verified_connection(psycopg, direct, guard.APP_BROWSER_DB) as conn:
+    with guard.verified_connection(psycopg, direct, database) as conn:
         guard.assert_empty(conn)
         guard.seed_guard(conn, marker)
     port = guard.available_port()
@@ -41,7 +49,7 @@ def main():
     process = None
     try:
         def launch():
-            child = guard.launch(port, pooled, marker, credentials['username'], credentials['password'], credentials['token'], database=guard.APP_BROWSER_DB)
+            child = guard.launch(port, pooled, marker, credentials['username'], credentials['password'], credentials['token'], database=database)
             try:
                 guard.wait_ready(child, port, credentials['username'], credentials['password'], credentials['token'])
             except BaseException:
