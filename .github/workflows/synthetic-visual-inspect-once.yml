@@ -1,4 +1,4 @@
-name: Inspect synthetic visual evidence
+name: Inspect remaining synthetic section evidence
 on:
   push:
     branches: [codex/v1-visual-evidence-read-20261205]
@@ -10,22 +10,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Download exact candidate synthetic captures
-        uses: actions/download-artifact@v4
-        with:
-          name: today-aplus-mobile-visual-results
-          path: synthetic-captures
-          run-id: 47579008635
-          github-token: ${{ github.token }}
-      - name: Present selected synthetic images for review
-        run: |
-          node <<'JS'
-          const fs=require('fs'),path=require('path');
-          for(const name of ['393-dark-Overview-top.png','393-dark-Timeline-top.png','393-light-Overview-top.png','393-light-Timeline-top.png']){
-            const data=fs.readFileSync(path.join('synthetic-captures',name)).toString('base64');
-            for(let i=0;i<data.length;i+=4000)console.log('SYNTHETIC_IMAGE '+name+' '+String(i/4000).padStart(4,'0')+' '+data.slice(i,i+4000));
-          }
-          JS
       - name: Download exact candidate six-section captures
         uses: actions/download-artifact@v4
         with:
@@ -33,11 +17,11 @@ jobs:
           path: section-captures
           run-id: 47579002785
           github-token: ${{ github.token }}
-      - name: Present Plan and Goals synthetic images for review
+      - name: Present Track, Insights and My Life synthetic images
         run: |
           node <<'JS'
           const fs=require('fs'),path=require('path');
-          for(const name of ['schedule-dark-393x780.png','schedule-light-393x780.png','goals-dark-393x780.png','goals-light-393x780.png']){
+          for(const name of ['tracking-dark-393x780.png','tracking-light-393x780.png','analytics-dark-393x780.png','analytics-light-393x780.png','life-dark-393x780.png','life-light-393x780.png']){
             const data=fs.readFileSync(path.join('section-captures',name)).toString('base64');
             for(let i=0;i<data.length;i+=4000)console.log('SYNTHETIC_IMAGE '+name+' '+String(i/4000).padStart(4,'0')+' '+data.slice(i,i+4000));
           }
