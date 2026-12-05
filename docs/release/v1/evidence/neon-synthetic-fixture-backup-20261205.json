@@ -1,0 +1,26 @@
+{
+  "format": "lifeos-synthetic-fixture-backup-v1",
+  "scope": "Synthetic verification table only; not a full LifeOS database backup",
+  "source": {
+    "project_id": "dark-cake-00195820",
+    "branch_id": "br-damp-frog-bg62aab7",
+    "database": "lifeos_synthetic_preview",
+    "schema": "lifeos_verify_20261205",
+    "table": "workspace"
+  },
+  "row": {
+    "id": 1,
+    "revision": 2,
+    "payload": {
+      "winner": "client_b",
+      "fixture": "synthetic-only",
+      "activities": [
+        {
+          "id": "demo-1",
+          "name": "Study",
+          "minutes": 30
+        }
+      ]
+    }
+  }
+}
