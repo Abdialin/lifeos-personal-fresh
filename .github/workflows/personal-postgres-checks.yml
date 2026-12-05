@@ -11,6 +11,12 @@ on:
         type: choice
         default: 'no'
         options: ['no', 'yes']
+      run_synthetic_proof:
+        description: Export known synthetic app data and restore to a new empty synthetic database
+        required: true
+        type: choice
+        default: 'no'
+        options: ['no', 'yes']
 permissions:
   contents: read
 jobs:
@@ -68,6 +74,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y postgresql-16 postgresql-client-16 openssl
           echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
+      - name: Verify synthetic off-provider data backup with disposable PostgreSQL
+        run: python -m unittest -v test_synthetic_neon_external_backup
       - name: Verify PostgreSQL concurrency, migration, backup and restore in disposable databases
         run: python -m unittest -v test_postgres_persistence_v217 test_preview_migration_postgres
       - name: Verify TLS identity, channel binding and synthetic migration locally
@@ -84,3 +92,56 @@ jobs:
         run: python scripts/verify_synthetic_neon_app.py
       - name: Verify SQLite recovery and deployment regression checks
         run: python -m unittest -v test_stage32 test_stage34 test_stage36_http test_stage37_recovery test_stage40_deployment
+  export:
+    needs: postgres-persistence
+    if: ${{ inputs.run_synthetic_proof == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      digest: ${{ steps.export.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test synthetic-only and secret-safety guards
+        run: python -m unittest -v test_synthetic_neon_external_backup test_neon_secure_app_guard test_synthetic_neon_guard test_preview_target_security
+      - name: Install PostgreSQL adapter
+        run: python -m pip install 'psycopg[binary]>=3.2,<4'
+      - name: Export only explicitly verified synthetic application rows
+        id: export
+        env:
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: python scripts/synthetic_neon_external_backup.py export
+      - name: Store synthetic-only proof outside Neon for seven days
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-lifeos-neon-app-data
+          path: ${{ runner.temp }}/lifeos-synthetic-neon-app-data.json
+          if-no-files-found: error
+          retention-days: 7
+  restore:
+    needs: export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install application and PostgreSQL dependencies
+        run: python -m pip install 'psycopg[binary]>=3.2,<4' 'cryptography>=43,<47' 'pypdf>=5,<7' 'openpyxl>=3.1,<4'
+      - name: Retrieve synthetic-only proof on a separate runner
+        uses: actions/download-artifact@v4
+        with:
+          name: synthetic-lifeos-neon-app-data
+          path: ${{ runner.temp }}
+      - name: Verify digest and restore to a separate empty synthetic database
+        env:
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          EXPECTED_BACKUP_SHA256: ${{ needs.export.outputs.digest }}
+        run: python scripts/synthetic_neon_external_backup.py restore

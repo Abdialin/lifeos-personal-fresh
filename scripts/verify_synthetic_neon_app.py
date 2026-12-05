@@ -31,6 +31,7 @@ DIRECT = 'ep-royal-surf-bgxlm5qa.c-9.eu-central-1.aws.neon.tech'
 POOLED = 'ep-royal-surf-bgxlm5qa-pooler.c-9.eu-central-1.aws.neon.tech'
 TEST_DB = 'lifeos_synthetic_preview_app_test_20261205'
 RESTORE_DB = 'lifeos_synthetic_preview_app_restore_20261205'
+ARTIFACT_DB = 'lifeos_synthetic_artifact_restore_20261205'
 CA_BUNDLE = '/etc/ssl/certs/ca-certificates.crt'
 
 
@@ -52,7 +53,7 @@ def approved_env(env):
 
 
 def validated_uri(raw, database, *, pooled):
-    if database not in (TEST_DB, RESTORE_DB) or not isinstance(raw, str):
+    if database not in (TEST_DB, RESTORE_DB, ARTIFACT_DB) or not isinstance(raw, str):
         raise Refuse('unexpected synthetic target')
     if any(ord(c) < 33 or ord(c) > 126 for c in raw):
         raise Refuse('invalid connection format')
