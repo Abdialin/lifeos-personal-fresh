@@ -37,3 +37,17 @@
  const disableImports=()=>{for(const input of document.querySelectorAll('input[type="file"]')){input.disabled=true;input.title='File imports are disabled in the synthetic-only demo.'}};
  document.addEventListener('DOMContentLoaded',()=>{disableImports();new MutationObserver(disableImports).observe(document.body,{childList:true,subtree:true})},{once:true});
 })();
+
+// Keep the isolated demo warning explicit while leaving room for mobile content.
+// This affects only pages that already contain the synthetic-only banner.
+(function(){
+ 'use strict';
+ const compact=()=>{
+  const banner=document.getElementById('lifeos-synthetic-banner');if(!banner)return;
+  const full='Synthetic test data only. This separate Preview may reset. File imports are disabled.';
+  banner.textContent='Synthetic test data only · May reset · No imports';
+  banner.setAttribute('aria-label',full);banner.title=full;
+  Object.assign(banner.style,{font:'600 11px/1.1 system-ui, sans-serif',padding:'0 4px',whiteSpace:'nowrap',marginBottom:'-7px'});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',compact,{once:true});else compact();
+})();

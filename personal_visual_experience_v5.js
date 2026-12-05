@@ -6,7 +6,7 @@ const KEY='lifeos.personal.theme.v5';
 // Dialogs manage their own scrolling and stacking order.
 function keepFocusedControlVisible(){
  const target=document.activeElement,nav=document.getElementById('lifeosNavigation');
- if(!target||!nav||target===document.body||!target.isConnected||typeof target.scrollIntoView!=='function'||nav.contains(target)||target.closest?.('dialog,[role="dialog"],[aria-modal="true"]'))return;
+ if(!target||!nav||target===document.body||!target.isConnected||typeof target.scrollIntoView!=='function'||nav.contains(target)||target.closest?.('dialog,[role="dialog"],[aria-modal="true"],#v136PlanFormDetails,#gv161-legacy'))return;
  const style=getComputedStyle(nav),bar=nav.getBoundingClientRect(),rect=target.getBoundingClientRect(),viewport=window.visualViewport;
  if(rect.width<=0||rect.height<=0)return;
  const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
@@ -15,7 +15,11 @@ function keepFocusedControlVisible(){
  const limit=Math.min(bottom,overlay?bar.top:bottom);
  if(rect.bottom>limit-8)target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
 }
-function scheduleFocusedControlCheck(){requestAnimationFrame(keepFocusedControlVisible)}
+function scheduleFocusedControlCheck(){
+ const target=document.activeElement,positions=[];for(let node=target?.parentElement;node;node=node.parentElement)positions.push([node,node.scrollTop,node.scrollLeft]);
+ const x=window.scrollX,y=window.scrollY;
+ requestAnimationFrame(()=>{if(document.activeElement!==target||window.scrollX!==x||window.scrollY!==y||positions.some(([node,top,left])=>node.scrollTop!==top||node.scrollLeft!==left))return;keepFocusedControlVisible()});
+}
 document.addEventListener('focusin',scheduleFocusedControlCheck);
 window.visualViewport?.addEventListener('resize',()=>{const target=document.activeElement;if(target?.matches?.('input,textarea,select,[contenteditable="true"]'))scheduleFocusedControlCheck()});
 function storedTheme(){try{return localStorage.getItem(KEY)==='light'?'light':'dark'}catch(_){return 'dark'}}

@@ -21,9 +21,14 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
     if(process.env.SIX_SECTION_CAPTURE_DIR&&populated&&height<844){const dir=process.env.SIX_SECTION_CAPTURE_DIR;fs.mkdirSync(dir,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(dir,view+'-'+theme+'-'+width+'x'+height+'.png')})}
     const actions=page.locator(selector).locator('button:visible:enabled, a[href]:visible');
     if(await actions.count()){
-     // Freeze the selected element before focus. A dynamic :visible last()
-     // locator can otherwise switch to a different button after a redraw.
-     const action=await actions.last().elementHandle(),expected=await action.evaluate(node=>({markup:node.outerHTML,label:node.textContent.trim().slice(0,80)}));await action.scrollIntoViewIfNeeded();await action.focus();
+     // Keep the selected control's exact identity across a render. If its DOM
+     // node detaches, reacquire only the unique identical visible control.
+     const expected=await actions.last().evaluate(node=>({markup:node.outerHTML,label:node.textContent.trim().slice(0,80)}));let focused=false;
+     for(let attempt=0;attempt<3&&!focused;attempt++){
+      const handle=await page.evaluateHandle(({selector,markup})=>{const host=document.querySelector(selector);if(!host)return null;const matches=[...host.querySelectorAll('button,a[href]')].filter(n=>n.outerHTML===markup&&!n.disabled&&n.getClientRects().length&&(typeof n.checkVisibility!=='function'||n.checkVisibility({checkVisibilityCSS:true,contentVisibilityAuto:true})));return matches.length===1?matches[0]:null},{selector,markup:expected.markup}),action=handle.asElement();
+      if(!action){await handle.dispose();throw Error('The selected section action changed or was ambiguous: '+expected.label)}
+      try{await action.scrollIntoViewIfNeeded();await action.focus();focused=true}catch(error){if(!/not attached|detached/i.test(String(error?.message||''))||attempt===2)throw error;console.log('Retried the same synthetic control after a redraw:',expected.label)}finally{await handle.dispose()}
+     }
      try{await page.waitForFunction(({selector,markup})=>{const node=document.activeElement;if(!node||node.outerHTML!==markup||!document.querySelector(selector)?.contains(node))return false;const r=node.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,hit=document.elementFromPoint(x,y);return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&(hit===node||node.contains(hit))},{selector,markup:expected.markup},{timeout:2000})}catch(_){}
      const accessible=await page.evaluate(({selector,markup})=>{const node=document.activeElement,r=node.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2,hit=document.elementFromPoint(x,y),bar=document.getElementById('lifeosNavigation').getBoundingClientRect();return {focused:node.outerHTML===markup&&!!document.querySelector(selector)?.contains(node),inViewport:x>=0&&x<innerWidth&&y>=0&&y<innerHeight,hit:hit===node||node.contains(hit),action:node.textContent.trim().slice(0,80),top:r.top,bottom:r.bottom,navTop:bar.top,hitElement:hit?{tag:hit.tagName,id:hit.id}:null}},{selector,markup:expected.markup});
      assert(accessible.focused&&accessible.inViewport&&accessible.hit,'The focused section action remains reachable: '+JSON.stringify({populated,width,height,theme,view,expected:expected.label,accessible}));

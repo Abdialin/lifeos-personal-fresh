@@ -58,9 +58,9 @@ jobs:
               const errors=[];page.on('pageerror',e=>errors.push(e.message));
               await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'load'});
               await page.waitForTimeout(2500);
-              const model=await page.evaluate(()=>{const d=window.lifeosTodayAPlusSnapshot();const m=d.metrics;return {mode:document.querySelector('#todayAPlus').dataset.apDataMode,warning:!document.querySelector('#todayAPlus .ap-note').hidden,accounting:Math.abs(m.unique+m.unlogged-m.elapsed)<2&&Math.abs(m.total-m.unique-m.overlap)<2,gaps:Math.abs(d.gaps.reduce((n,g)=>n+g.b-g.a,0)-m.unlogged)<2}});
+              const model=await page.evaluate(()=>{const d=window.lifeosTodayAPlusSnapshot();const m=d.metrics;const note=document.querySelector('#todayAPlus .ap-note');return {mode:document.querySelector('#todayAPlus').dataset.apDataMode,previewNotice:!!note&&!note.hidden&&note.textContent.includes('Isolated Preview · test records only'),dataUnavailable:!!note&&!note.hidden&&note.textContent.includes('Live data unavailable'),accounting:Math.abs(m.unique+m.unlogged-m.elapsed)<2&&Math.abs(m.total-m.unique-m.overlap)<2,gaps:Math.abs(d.gaps.reduce((n,g)=>n+g.b-g.a,0)-m.unlogged)<2}});
               for(let i=0;i<4;i++){await page.locator('#apTab'+i).click();await page.screenshot({path:'visual-results/'+width+'-live-'+i+'.png',fullPage:true});}
-              results.push({width,mode:'live',model,errors,pass:errors.length===0&&model.mode==='live'&&!model.warning&&model.accounting&&model.gaps});
+              results.push({width,mode:'live',model,errors,pass:errors.length===0&&model.mode==='live'&&model.previewNotice&&!model.dataUnavailable&&model.accounting&&model.gaps});
               await page.close();
             }
             for(const width of [360,393,412]){
