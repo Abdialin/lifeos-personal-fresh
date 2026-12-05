@@ -77,6 +77,11 @@ jobs:
             } catch(e) { for(const p of browser.contexts().flatMap(c=>c.pages())) { await p.screenshot({path:'runtime-failure.png',fullPage:true}).catch(()=>{}); fs.writeFileSync('runtime-failure.json',JSON.stringify(p._runtimeDiagnostics||[],null,2)); fs.writeFileSync('runtime-failure.txt',await p.locator('body').innerText().catch(()=>'')); } throw e; } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
+      - name: Verify isolated account settings and legacy compatibility
+        run: |
+          node tests/account-settings-component.cjs
+          node tests/account-settings-integration.cjs
+          node --test test_account_friends_v118.test.cjs test_account_migration_v119.test.cjs
       - name: Preserve unreadable local recovery copies
         run: node tests/legacy-mirror-preservation.cjs
       - name: Verify guarded legacy workspace export

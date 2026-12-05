@@ -135,7 +135,14 @@ class AccountHttpPostgresIntegration(unittest.TestCase):
         try:
             process, port = self.start_server()
             cookie = self.private_cookie(port)
+            status, body, _ = request(port, '/api/account/v117/status', headers={'Cookie': cookie})
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(body), {'enabled': True, 'capabilities': ['profile-security-v1']})
+            status, _, headers = request(port, '/personal_account_settings_v1.js', headers={'Cookie': cookie})
+            self.assertEqual(status, 200)
+            self.assertIn('javascript', headers.get('Content-Type', ''))
             self.assertEqual(request(port, '/', headers={'Cookie': cookie})[0], 503)
+            self.assertEqual(request(port, '/', method='HEAD', headers={'Cookie': cookie})[0], 503)
             for path in ('/api/state', '/api/preferences/v89', '/api/calendar/audit', '/backup'):
                 self.assertEqual(request(port, path, headers={'Cookie': cookie, 'X-LifeOS-Token': self.demo_token})[0], 403)
             self.assertEqual(request(port, '/account/register')[0], 404)

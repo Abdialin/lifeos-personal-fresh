@@ -23,9 +23,9 @@ function leaderboardQuery(metric,days,periodEnd){
 function mount(){
  const settings=document.getElementById('lo14SettingsHub'),friends=document.getElementById('lo32FriendHub');
  if(!settings||!friends||document.getElementById('lo118-account'))return;
- let token=null,username='',expiryAt=0,active=false,epoch=0;
+ let token=null,username='',expiryAt=0,active=false,epoch=0,profileEnabled=false,accountSettings=null,recoverySettings=null;
  const pane=document.createElement('details');pane.id='lo118-account';pane.hidden=true;
- pane.innerHTML='<summary>Private account & Friends · staging</summary><p class="sub">Account login is separate from your existing LifeOS data. No old activities are transferred. Personal activity tracking continues in the original workspace until an explicitly reviewed migration exists.</p><div id="lo118-auth"><label>Username<input id="lo118-name" class="field" autocomplete="username" maxlength="30" placeholder="lowercase username"></label><label>Password<input id="lo118-pass" class="field" type="password" autocomplete="current-password" minlength="12" maxlength="128"></label><button type="button" class="btn primary" id="lo118-login">Sign in to isolated account</button><button type="button" class="btn outline" id="lo118-register">Create staging account</button></div><div id="lo118-logged" hidden><p id="lo118-identity"></p><button type="button" class="btn outline" id="lo118-logout">Sign out of isolated account</button></div><p class="sub" id="lo118-status" role="status"></p>';
+ pane.innerHTML='<summary>Private account & Friends · staging</summary><p class="sub">Account login is separate from your existing LifeOS data. No old activities are transferred. Personal activity tracking continues in the original workspace until an explicitly reviewed migration exists.</p><div id="lo118-auth"><label>Username<input id="lo118-name" class="field" autocomplete="username" maxlength="30" placeholder="lowercase username"></label><label>Password<input id="lo118-pass" class="field" type="password" autocomplete="current-password" minlength="12" maxlength="128"></label><label id="lo118-display-label" hidden>Display name<input id="lo118-display" class="field" maxlength="80" autocomplete="name"></label><button type="button" class="btn primary" id="lo118-login">Sign in to isolated account</button><button type="button" class="btn outline" id="lo118-register">Create staging account</button><details id="lo118-recovery-disclosure" hidden><summary>Recover account</summary><div id="lo118-recovery"></div></details></div><div id="lo118-logged" hidden><p id="lo118-identity"></p><button type="button" class="btn outline" id="lo118-logout">Sign out of isolated account</button></div><p class="sub" id="lo118-status" role="status"></p>';
  settings.prepend(pane);
  const social=document.createElement('details');social.id='lo118-social';social.hidden=true;
  social.innerHTML='<summary>Account Friends · invitations & sharing</summary><p class="sub">Only accepted friends can receive metrics you explicitly authorize. Scores are self-reported, not independently verified. This is isolated from your historical LifeOS data.</p><label>Friend username<input id="lo118-friend" class="field" maxlength="30" autocomplete="off" placeholder="friend_username"></label><button type="button" id="lo118-invite" class="btn outline">Send invitation</button><button type="button" id="lo118-remove" class="btn outline">Remove friendship</button><div><button type="button" class="btn outline" id="lo118-inbox">Refresh invitations</button><div id="lo118-invites"></div></div><h4>Sharing permissions</h4><label>Metric<select id="lo118-grant-metric" class="field"><option value="workoutDays">Workout days</option><option value="habitDays">Habit completion days</option></select></label><button type="button" class="btn primary" id="lo118-grant">Allow selected friend to see metric</button><button type="button" class="btn outline" id="lo118-revoke">Revoke selected metric</button><h4>Share my selected score</h4><p class="sub">Enter only a self-reported aggregate. No activities, prayer history, notes, workout logs or personal records are read or sent automatically.</p><label>Metric<select id="lo118-share-metric" class="field"><option value="workoutDays">Workout days</option><option value="habitDays">Habit completion days</option></select></label><label>Period<select id="lo118-share-days" class="field"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label><label>Period ending<input id="lo118-share-date" type="date" class="field"></label><label>Confirmed score<input id="lo118-share-score" type="number" class="field" min="0" max="30" step="1"></label><button type="button" class="btn primary" id="lo118-share">Review and publish self-reported score</button><h4>Shared leaderboard</h4><button type="button" class="btn outline" id="lo118-board">Refresh selected metric leaderboard</button><div id="lo118-rows"></div><p id="lo118-social-status" role="status" class="sub"></p>';
@@ -38,22 +38,34 @@ function mount(){
   // during navigation or page teardown. Detached nodes remain owned by these
   // components; document.getElementById no longer finds them.
   epoch++;token=null;username='';expiryAt=0;active=false;
+  accountSettings?.destroy();accountSettings=null;recoverySettings?.destroy();recoverySettings=null;
   try{root.LifeOSMigrationV119?.clear?.()}catch(_){/* Session is already cleared. */}
   const password=pane.querySelector('#lo118-pass'),logged=pane.querySelector('#lo118-logged'),auth=pane.querySelector('#lo118-auth');
   if(password)password.value='';if(logged)logged.hidden=true;if(auth)auth.hidden=false;social.hidden=true;
   social.querySelector('#lo118-invites')?.replaceChildren();social.querySelector('#lo118-rows')?.replaceChildren();
   if(status)status.textContent=message||'Not signed in. Legacy LifeOS records are unaffected.';
+  configureRecovery();
  }
  async function request(path,method='GET',data=null,withToken=true){
-  if(withToken&&!session())throw Error('Account session expired. Sign in again.');
+  if(withToken&&!session()){reset('Account session expired. Sign in again.');throw Error('Account session expired. Sign in again.')}
   const headers={'Accept':'application/json'};
   if(data!==null)headers['Content-Type']='application/json';
   if(withToken)headers.Authorization='Bearer '+token;
   // Browser adds Origin for writes; GET is validated by HTTPS Referer.
   const response=await root.fetch(BASE+path,{method,headers,body:data===null?undefined:JSON.stringify(data),cache:'no-store',credentials:'same-origin',referrerPolicy:'strict-origin-when-cross-origin'});
   let result={};try{result=await response.json()}catch{}
-  if(!response.ok)throw Error(response.status===429?'Too many attempts. Try later.':String(result.error||'Account request failed')+' (HTTP '+response.status+')');
+  if(!response.ok){const error=Error(response.status===429?'Too many attempts. Try later.':String(result.error||'Account request failed')+' (HTTP '+response.status+')');error.status=response.status;throw error}
   return result;
+ }
+ function configureRecovery(){
+  const disclosure=pane.querySelector('#lo118-recovery-disclosure'),holder=pane.querySelector('#lo118-recovery');
+  if(!profileEnabled||!pane.isConnected||!root.LifeOSAccountSettingsV1||!disclosure||!holder)return;
+  recoverySettings?.destroy();disclosure.hidden=false;
+  recoverySettings=root.LifeOSAccountSettingsV1.mountRecovery(holder,{
+   request:(path,method,data)=>request(path,method,data,false),
+   confirmRecovery:()=>root.confirm('Recover this account? All sessions and remaining recovery codes will be invalidated.'),
+   onRecovered:message=>{status.textContent=message}
+  });
  }
  async function action(task,el=feedback){
   if(!active)return el.textContent='Sign in to your private account first.';
@@ -65,23 +77,35 @@ function mount(){
  function localDay(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
  $('lo118-share-date').value=localDay();
  $('lo118-login').onclick=async()=>{
-  const name=input('lo118-name'),password=$('lo118-pass').value;
+  const name=input('lo118-name'),password=$('lo118-pass').value,attempt=++epoch;
   status.textContent='Signing in to isolated account…';
   try{
    const response=await request('/login','POST',{username:name,password},false);
+   if(attempt!==epoch){
+    if(typeof response?.token==='string'&&response.token.length<=200)try{await root.fetch(BASE+'/logout',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json','Authorization':'Bearer '+response.token},body:'{}',credentials:'same-origin',cache:'no-store'})}catch{}
+    return;
+   }
    if(typeof response.token!=='string'||!Number.isSafeInteger(response.expiresIn)||response.expiresIn<60)throw Error('Invalid session response');
-   token=response.token;username=name;expiryAt=Date.now()+response.expiresIn*1000;active=true;epoch++;
-   $('lo118-pass').value='';$('lo118-auth').hidden=true;$('lo118-logged').hidden=false;social.hidden=false;
+   token=response.token;username=name;expiryAt=Date.now()+response.expiresIn*1000;active=true;
+   $('lo118-pass').value='';$('lo118-auth').hidden=true;$('lo118-logged').hidden=false;social.hidden=profileEnabled;
    $('lo118-identity').textContent='Signed in as '+username+' (isolated staging account)';
    status.textContent='Account session active in this tab only. Existing LifeOS data is not migrated.';
-   root.LifeOSMigrationV119?.mount?.({host:$('lo118-logged'),accountName:name,request:(path,method='GET',data=null)=>request(path,method,data)});
-  }catch(e){reset(String(e.message||e))}
+   if(profileEnabled){
+    recoverySettings?.destroy();recoverySettings=null;
+    accountSettings=root.LifeOSAccountSettingsV1.mount($('lo118-logged'),{
+     request:(path,method='GET',data=null)=>request(path,method,data),
+     confirmRecovery:()=>root.confirm('Create new recovery codes? All previous codes will stop working.'),
+     onSessionInvalidated:message=>reset(message)
+    });
+   }else root.LifeOSMigrationV119?.mount?.({host:$('lo118-logged'),accountName:name,request:(path,method='GET',data=null)=>request(path,method,data)});
+   epoch++;
+  }catch(e){if(attempt===epoch)reset(String(e.message||e))}
  };
  $('lo118-register').onclick=async()=>{
-  const name=input('lo118-name'),password=$('lo118-pass').value;
-  if(!root.confirm('Create a NEW staging social account? This does not move existing LifeOS data.'))return;
-  try{await request('/register','POST',{username:name,password},false);status.textContent='Staging account created. Sign in with your credentials.'}
-  catch(e){status.textContent=String(e.message||e)}
+  const name=input('lo118-name'),password=$('lo118-pass').value,attempt=epoch;
+  if(!root.confirm(profileEnabled?'Create a new isolated account? This does not move existing LifeOS data.':'Create a NEW staging social account? This does not move existing LifeOS data.'))return;
+  try{const fields=profileEnabled?{username:name,password,displayName:input('lo118-display')||name}:{username:name,password};await request('/register','POST',fields,false);if(attempt!==epoch)return;$('lo118-pass').value='';status.textContent='Staging account created. Sign in with your credentials.'}
+  catch(e){if(attempt===epoch)status.textContent=String(e.message||e)}
  };
  $('lo118-logout').onclick=async()=>{
   const old=token;reset('Signed out locally. Existing LifeOS activities are unchanged.');
@@ -139,7 +163,13 @@ function mount(){
  }).then(result=>{
   if(!result||result.enabled!==true||root.location?.protocol!=='https:')return;
   pane.hidden=false;
-  status.textContent='Account staging enabled. Login and Friends are isolated from legacy LifeOS records.';
+  profileEnabled=Array.isArray(result.capabilities)&&result.capabilities.includes('profile-security-v1');
+  if(profileEnabled){
+   $('lo118-display-label').hidden=false;
+   if(!root.LifeOSAccountSettingsV1){$('lo118-login').disabled=true;$('lo118-register').disabled=true;status.textContent='Account settings could not be loaded. Try reloading.';return}
+   configureRecovery();
+  }
+  status.textContent=profileEnabled?'Isolated account security is available. Existing LifeOS records are not migrated.':'Account staging enabled. Login and Friends are isolated from legacy LifeOS records.';
   // Friends interface remains hidden until account login, legacy V90 stays available.
  }).catch(()=>{});
 }
