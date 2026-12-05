@@ -8,13 +8,13 @@ The approved interface now uses Today Concept A+, Track Concept A, the five-part
 | --- | --- | --- |
 | `test_navigation_and_visual_sections` | `#v4Today` hidden | `six-section-responsive.cjs`; map old Plan tabs and day representation to approved Calendar/Compare. |
 | `test_ideal_review_opens_controls` | `#v7-plan-tab-ideal` hidden | Plan Compare/Improve tests; verify equivalent ideal review controls. |
-| `test_theme_switch_preserves_charts_and_navigation` | Legacy theme toggle hidden | `today-theme-sync.cjs`, `six-section-responsive.cjs`; check current Insights chart parity. |
+| `test_theme_switch_preserves_charts_and_navigation` | Legacy theme toggle hidden | `insights-history-day-v4-equivalent.cjs` passed locally with the current Live theme control in both themes and 320 × 480 / 393 × 780 views. The accessible chart retains recorded, unique and overlap totals through both theme switches; all six navigation buttons and synthetic records remain. Exact-commit CI is pending. |
 | `test_all_sections_and_advanced_controls` | `#lifeosViewIntro` hidden | Current navigation and Settings recovery tests; verify forgotten-activity review is reachable. |
 | `test_goals_and_personal_life_visual_dashboards` | `#loGoalsVisual` hidden | Goals and My Life current tests; old fixed three-KPI layout is superseded; verify populated content. |
 | `test_populated_goals_and_life_charts` | Legacy goal bar hidden | Goals evidence and My Life tests; compare old 1/2 progress and Reading/Sleep assertions. |
 | `test_plan_mobile_tabs_and_compact_schedule_editor` | `#v4Plan` hidden | `plan-concept-a.cjs`, `plan-calendar-add-edit.cjs`; verify editor focus and dismissal. |
 | `test_calendar_today_shortcut_and_selected_date` | `#v4Plan` hidden | Current approved Calendar replaces the retired V4 selector. `plan-calendar-today.cjs` verifies Today navigation, focus, unchanged records and DST geometry; `plan-calendar-selected-date-focus.cjs` verifies selected-day focus in week and month views, both themes and reduced viewports. [Runtime CI 47490615929](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47490615929) passed both on `33ba9a2`. |
-| `test_interactive_insights_day_drilldown` | `#v4Insights` hidden | `insights-history-navigation.cjs`; verify day selection, duration details and focus. |
+| `test_interactive_insights_day_drilldown` | `#v4Insights` hidden | `insights-history-day-v4-equivalent.cjs` passed locally on the current History route: keyboard day selection focuses the day heading, two overlapping records show 2 h recorded / 1 h 30 m unique / 30 m overlap, previous / next and Back work without changing records, in both themes and reduced mobile viewports. Exact-commit CI is pending. |
 | `test_plan_weekday_comparison_interaction` | `#v4Plan` hidden | Compare chart/duration tests; verify accessible selected-day detail and caveats. |
 | `test_today_is_compact_without_tracking_form_duplicates` | `#v4Today` hidden | Current Today/Track have separate views; inspect duplicate-control assertions. |
 | `test_track_secondary_tools_collapsed_but_accessible` | Old Track panels hidden | Current Settings disclosures and recovery pass local and runtime CI; old fixed button count is superseded. |
@@ -38,3 +38,6 @@ The approved interface now uses Today Concept A+, Track Concept A, the five-part
 | `test_visual_snapshots_for_review` | `#v4Today` hidden | Current screenshot artifacts cover redesigned screens; verify required widths, states and both themes. |
 
 The 31st historical test, `test_no_runtime_errors_and_mobile_overflow`, did not appear among the 30 failed cases; check the archived log before describing its result. Do not mark the diagnostic resolved until remaining gaps are verified or documented with approved-interface rationale and equivalent tests where needed.
+
+
+The first local Insights equivalent test attempted to press the Live header theme button *after* entering History, where the approved History layout intentionally hides that header. The test was corrected to use the visible Live theme control before opening History; it then returned to Live and verified both theme switches and unchanged chart values. The initial timeout is retained here as a test-sequencing issue, not claimed as an application pass.
