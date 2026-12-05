@@ -1,5 +1,38 @@
+diff --git a/.github/workflows/preview-runtime.yml b/.github/workflows/preview-runtime.yml
+index b11595b..f331207 100644
+--- a/.github/workflows/preview-runtime.yml
++++ b/.github/workflows/preview-runtime.yml
+@@ -167,6 +167,8 @@ jobs:
+           node tests/track-history-timer-dock.cjs
+           node tests/plan-overview-focus-refresh.cjs
+           node tests/goals-overview-focus-refresh.cjs
++          node tests/today-overview-focus-refresh.cjs
++          node tests/insights-existing-reports-handoff.cjs
+       - name: Preserve synthetic mobile screenshots
+         if: always()
+         uses: actions/upload-artifact@v4
+@@ -175,3 +177,19 @@ jobs:
+           path: ${{ runner.temp }}/lifeos-v1-mobile
+           if-no-files-found: ignore
+           retention-days: 30
++
++  long-history:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '22'
++      - run: npm install --no-save playwright
++      - run: npx playwright install --with-deps chromium
++      - name: Verify five-year synthetic browser history and paging
++        run: |
++          node tests/track-history-pagination.cjs
++          node tests/relationships-lazy-history.cjs
++          node tests/six-section-long-history.cjs
 diff --git a/index.html b/index.html
-index a073c84..1fbed27 100644
+index a073c84..d2ff5b9 100644
 --- a/index.html
 +++ b/index.html
 @@ -2053,6 +2053,14 @@ function openEdit(id){
@@ -48,7 +81,31 @@ index a073c84..1fbed27 100644
   }
   let selected;try{selected=hierarchyRecord(child)}catch(_){}
   const current=selected?.parentId;
-@@ -8520,10 +8537,19 @@ function render(force=false){
+@@ -2948,7 +2965,10 @@ function refreshHierarchyParent(){
+  fillHierarchyParents();hierarchyDraft=true;$('hierarchyStatus').textContent='';
+ }
+ function renderHierarchy(force=false){
+- const child=$('hierarchyChild');if(!child)return;
++ const child=$('hierarchyChild'),panel=$('activityHierarchyPanel');if(!child)return;
++ // A hidden advanced editor does not need thousands of option nodes on every
++ // app render. Populate it when opened, preserving any existing draft.
++ if(!force&&(!panel||panel.classList.contains('lo-advanced-collapsed')||!child.getClientRects().length))return;
+  const revision=hierarchyFingerprint();
+  if(hierarchyDraft&&!force){if(revision!==hierarchyExpected)$('hierarchyStatus').textContent='Activities changed. Refresh the list and review the relationship again.';return}
+  const current=child.value;child.replaceChildren();
+@@ -2960,6 +2980,11 @@ function renderHierarchy(force=false){
+  const links=hierarchySessions().filter(s=>s&&s.parentId);
+  $('hierarchyOverview').textContent=links.length?links.length+' linked subactivities · '+links.slice(-5).map(s=>(typeof s.name==='string'?s.name:'Activity')+' → '+(hierarchySessions().find(p=>p&&p.id===s.parentId)?.name||'missing parent')).join('; '):'No linked subactivities yet.';
+ }
++// The editor can move into Settings after the original render. Rebuild only
++// after its disclosure is visible; no activity data is changed by this step.
++document.addEventListener('click',event=>{if(event.target.closest?.('#activityHierarchyPanel .lo-advanced-toggle'))renderHierarchy()});
++window.addEventListener('lifeos-v14-settings-ready',()=>requestAnimationFrame(()=>renderHierarchy()));
++new MutationObserver(()=>{if(document.body.dataset.lifeosView==='settings')requestAnimationFrame(()=>renderHierarchy())}).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view']});
+ function saveHierarchy(){
+  const status=$('hierarchyStatus'),childId=$('hierarchyChild').value,parentId=$('hierarchyParent').value||null;
+  if(hierarchyExpected===null||hierarchyFingerprint()!==hierarchyExpected){status.textContent='Activities changed. Refresh the list and review the relationship again.';return}
+@@ -8520,10 +8545,19 @@ function render(force=false){
   // state belonging to the page being redrawn, not a disclosure in another tab.
   const disclosureKey=x=>x.classList.contains('ap-v1-long-gap-more')?'long-gaps:'+x.dataset.apGapDay:x.querySelector('summary')?.textContent.replace(/^Hide /,'Show ');
   const open=new Map([...root.querySelectorAll('.ap-page')].map(page=>[page.id,new Set([...page.querySelectorAll('details[open]')].map(disclosureKey))]));
@@ -69,7 +126,7 @@ index a073c84..1fbed27 100644
    // A width change affects only the two proportional SVGs. Keep the title,
    // controls and disclosures connected while replacing the map geometry.
    if(onlyMapResize&&i===1){
-@@ -8531,7 +8557,7 @@ function render(force=false){
+@@ -8531,7 +8565,7 @@ function render(force=false){
     const oldMap=el.querySelector('svg.ap-v1-timeline-map'),oldMini=el.querySelector('svg[aria-label="24-hour overview"]'),newMap=fragment.content.querySelector('svg.ap-v1-timeline-map'),newMini=fragment.content.querySelector('svg[aria-label="24-hour overview"]');
     if(oldMap&&oldMini&&newMap&&newMini){
      const restoreMapFocus=focused&&oldMap.contains(focused);oldMap.replaceWith(newMap);oldMini.replaceWith(newMini);
@@ -78,7 +135,7 @@ index a073c84..1fbed27 100644
      return;
     }
    }
-@@ -8543,13 +8569,13 @@ function render(force=false){
+@@ -8543,13 +8577,13 @@ function render(force=false){
     if(oldCard&&newCard){
      const restoreCardFocus=focused&&oldCard.contains(focused);oldCard.replaceWith(newCard);
      newCard.querySelectorAll('details').forEach(x=>{if(open.get(el.id)?.has(disclosureKey(x))){x.open=true;const summary=x.querySelector('summary');if(summary?.textContent.startsWith('Show '))summary.textContent=summary.textContent.replace(/^Show /,'Hide ')}});
@@ -174,7 +231,7 @@ index cd9a561..c82b9a1 100644
 + body.ap-today #todayAPlus #apPage0.ap-page .ap-v1-quick{padding-top:1px}
 +}
 diff --git a/tests/goals-target-validity.cjs b/tests/goals-target-validity.cjs
-index 300dfa7..7aa948c 100644
+index 300dfa7..8f41df2 100644
 --- a/tests/goals-target-validity.cjs
 +++ b/tests/goals-target-validity.cjs
 @@ -1,4 +1,5 @@
@@ -198,7 +255,38 @@ index 300dfa7..7aa948c 100644
      await page.locator('#gv161-app nav [data-v161-tab="history"]').click();
      await page.locator('#gv161-select').selectOption('goal-0');
      assert((await page.locator('#gv161-history .gv161-chart').innerText()).includes('no target set'));
-@@ -208,7 +215,7 @@ const serve = route => {
+@@ -104,17 +111,19 @@ const serve = route => {
+     assert(accents.flat().every(value => value >= 4.5), 'Goal category accents need readable light-mode contrast: ' + JSON.stringify(accents));
+     for (const tab of ['improve', 'history']) {
+       await page.locator('#gv161-app nav [data-v161-tab="' + tab + '"]').click();
+-      const contrast = await page.locator('#gv161-' + tab).evaluate(el => {
++      if (tab === 'improve') { const compare = page.locator('#gv-improve-two-periods'); if (!(await compare.evaluate(node => node.open))) await compare.locator('summary').click(); }
++      const contrast = await page.locator('#gv161-' + tab).evaluate((el, tab) => {
+         const lum = css => css.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+         const ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+-        const background = 'rgb(241, 245, 249)';
+-        const heading = [...el.querySelectorAll('.gv165-title h2,.gv165-title p,.gv165-title small')].map(node => ratio(getComputedStyle(node).color, background));
++        const title = el.querySelector(tab === 'improve' ? '.gv-improve-summary' : '.gv-history-summary');
++        const background = getComputedStyle(title).backgroundColor;
++        const heading = [...title.querySelectorAll('h2,p')].map(node => ratio(getComputedStyle(node).color, background));
+         const card = el.querySelector('.gv162-reviewcard');
+         const backgroundColor = getComputedStyle(card).backgroundColor;
+         const cardText = [...card.querySelectorAll('.gv162-reviewhead b,.gv162-reviewhead span,.gv162-compare small,.gv162-compare strong,.gv162-reviewbottom span,.gv162-reviewbottom button')].map(node => ratio(getComputedStyle(node).color, backgroundColor));
+         return { heading, backgroundColor, cardText };
+-      });
+-      assert(contrast.heading.length === 3 && contrast.heading.every(value => value >= 4.5) && contrast.backgroundColor === 'rgb(255, 255, 255)' && contrast.cardText.length >= 7 && contrast.cardText.every(value => value >= 4.5), tab + ' must retain legible light-mode headings and cards: ' + JSON.stringify(contrast));
++      }, tab);
++      assert(contrast.heading.length >= 2 && contrast.heading.every(value => value >= 4.5) && contrast.backgroundColor === 'rgb(255, 255, 255)' && contrast.cardText.length >= 7 && contrast.cardText.every(value => value >= 4.5), tab + ' must retain legible light-mode headings and cards: ' + JSON.stringify(contrast));
+       const reviewCards = page.locator('#gv161-' + tab + ' .gv162-reviewcard');
+       const rows = await page.locator('#gv161-' + tab).evaluate(el => [...el.querySelectorAll('.gv162-reviewcard')].slice(0, 2).map(node => node.getBoundingClientRect().toJSON()));
+       assert(rows[1].y >= rows[0].y + rows[0].height - 1 && Math.abs(rows[0].x - rows[1].x) < 1, tab + ' cards need full-width readable phone rows');
+@@ -203,12 +212,13 @@ const serve = route => {
+           }
+         }
+         await p.locator('#gv161-app nav [data-v161-tab="improve"]').click();
++        const compare = p.locator('#gv-improve-two-periods'); if (!(await compare.evaluate(node => node.open))) await compare.locator('summary').click();
+         await p.locator('#gv161-improve .gv162-reviewcard').first().locator('button').click();
+         assert.equal(await p.locator('#gv161-app nav [data-v161-tab="overview"]').getAttribute('aria-selected'), 'true', 'Explore opens the selected goal');
          assert.equal(await p.locator('#gv161-overview .gv161-expand').count(), 1);
          assert.equal(await p.evaluate(() => JSON.stringify(window.lifeosReadOnlyWorkspace())), visualBefore, 'Viewing Goals changes no records');
          await p.locator('#lifeosNavigation [data-view="analytics"]').click();
@@ -271,7 +359,7 @@ index dcbaa23..c8e5e86 100644
      await page.evaluate(()=>{window.LifeOSUnifiedAnalytics=window.__insightsAnalytics;delete window.__insightsAnalytics;window.dispatchEvent(new Event('lifeos-v65-plan-committed'))});await page.waitForFunction(()=>[...document.querySelectorAll('#lo257-insights .lo257-stat')].some(x=>x.textContent.includes('Verified past plans')&&x.querySelector('strong')?.textContent==='1 / 3'));assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);
      await page.reload();await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.LifeOSInsightsV257?.planSummary);assert.equal((await counts()).insights.confirmed,1);assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),after);assert.deepEqual(errors,[]);
 diff --git a/tests/nutrition-user-targets.cjs b/tests/nutrition-user-targets.cjs
-index 30d8f3e..e58169a 100644
+index 30d8f3e..679957d 100644
 --- a/tests/nutrition-user-targets.cjs
 +++ b/tests/nutrition-user-targets.cjs
 @@ -1,4 +1,5 @@
@@ -280,20 +368,31 @@ index 30d8f3e..e58169a 100644
  // Synthetic offline workspaces only. Missing targets must never be persisted as
  // illustrative numbers; already saved settings must never be silently changed.
  const { chromium } = require('playwright');
-@@ -27,8 +28,10 @@ const serve = route => {
+@@ -27,9 +28,12 @@ const serve = route => {
    }
    async function nutrition(page) {
      await page.locator('#lifeosNavigation [data-view="life"]').click();
 -    await page.locator('#loLifeSectionTabs [data-lo-life-section="nutrition"]').click();
 -    await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition');
 +    await page.locator('#mlv1-hub [data-ml-open="nutrition"]').click();
-+    await page.locator('#mlv1-nutrition [data-ml-targets-open]').click();
++    await page.locator('#mlv1-nutrition nav [data-ml-targets-open]').click();
 +    await page.locator('#mlv1-targets [data-ml-nutrition-target="lo25GoalDetails"]').click();
 +    await page.waitForFunction(() => document.body.dataset.loLifeSection === 'nutrition' && document.body.dataset.mlv1Pane === 'legacy');
      await page.locator('#lifeosNutritionDashboard').waitFor({ state: 'visible' });
++    await page.locator('#lo25GoalDetails.lo194-highlight').waitFor({ state: 'visible' });
      const details = page.locator('#lo25GoalDetails');
      if (!(await details.evaluate(node => node.open))) await details.locator('summary').click();
-@@ -100,7 +103,7 @@ const serve = route => {
+   }
+@@ -56,7 +60,7 @@ const serve = route => {
+           const lum = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+           const ratio = (foreground, background) => { const a = lum(foreground), b = lum(background); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
+           const bg = getComputedStyle(panel).backgroundColor;
+-          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
++          const labels = [...panel.querySelectorAll('#lo25GoalDetails > summary, .lo25-goal > div:first-child span, .lo25-goal small, #lo25GoalsForm label, #lo25GoalDetails .lo25-muted')];
+           const input = panel.querySelector('#lo25GoalsForm input');
+           return { labels: labels.map(label => ratio(getComputedStyle(label).color, bg)), input: ratio(getComputedStyle(input).color, getComputedStyle(input).backgroundColor) };
+         });
+@@ -100,7 +104,7 @@ const serve = route => {
            await page.locator('#lo28TrendDetails .lo30-pattern-details > summary').click();
            assert((await page.locator('#lo28TrendDetails .lo30-evidence').innerText()).includes('may include examples'), 'Nutrition trends must retain example provenance');
            await page.locator('#lifeosNavigation [data-view="analytics"]').click();
