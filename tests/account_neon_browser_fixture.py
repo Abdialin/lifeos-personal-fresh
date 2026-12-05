@@ -30,19 +30,23 @@ def main():
     credentials = json.loads(sys.stdin.readline(4096))
     if set(credentials) != {'username', 'password'}:
         raise guard.Refuse('invalid synthetic fixture configuration')
+    selected = os.environ.get('LIFEOS_ACCOUNT_WORKSPACE_UI_NEON', '0')
+    if selected not in ('0', '1'):
+        raise guard.Refuse('invalid synthetic browser test selection')
+    database = guard.ACCOUNT_WORKSPACE_BROWSER_DB if selected == '1' else guard.ACCOUNT_BROWSER_DB
     key = guard.approved_env(os.environ)
-    direct = guard.fetch_uri(key, guard.ACCOUNT_BROWSER_DB, pooled=False)
-    pooled = guard.fetch_uri(key, guard.ACCOUNT_BROWSER_DB, pooled=True)
+    direct = guard.fetch_uri(key, database, pooled=False)
+    pooled = guard.fetch_uri(key, database, pooled=True)
     del key
     os.environ.pop('NEON_API_KEY', None)
     import psycopg
     from personal_account_postgres_v1 import AccountStore
     marker = secrets.token_urlsafe(36)
-    with guard.verified_connection(psycopg, direct, guard.ACCOUNT_BROWSER_DB) as conn:
+    with guard.verified_connection(psycopg, direct, database) as conn:
         guard.assert_empty(conn)
         guard.seed_guard(conn, marker)
     def connect():
-        conn = guard.verified_connection(psycopg, direct, guard.ACCOUNT_BROWSER_DB)
+        conn = guard.verified_connection(psycopg, direct, database)
         conn.rollback()
         return conn
     store = AccountStore(connect)
@@ -51,7 +55,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: running.__setitem__(0, False))
     with tempfile.TemporaryDirectory(prefix='lifeos-neon-browser-') as folder:
         case = NeonHttpRehearsal('test_account_http_isolation_recovery_restart_and_legacy_preservation')
-        case.pool_uri, case.marker, case.database = pooled, marker, guard.ACCOUNT_BROWSER_DB
+        case.pool_uri, case.marker, case.database = pooled, marker, database
         case.demo_user, case.demo_password = credentials['username'], credentials['password']
         case.demo_token, case.rate_secret = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         case.legacy_path = Path(folder) / 'legacy.sqlite3'

@@ -1,7 +1,7 @@
 name: LifeOS Personal disposable PostgreSQL reliability
 on:
   push:
-    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205, codex/neon-account-ui-once-20261205]
+    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205, codex/neon-account-ui-once-20261205, codex/neon-account-workspace-once-20261205]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -89,6 +89,8 @@ jobs:
           node-version: '22'
       - name: Verify experimental account workspace retry and conflict safety
         run: node --test tests/account-workspace-client.test.cjs
+      - name: Measure synthetic multi-year account workspace snapshot
+        run: node --expose-gc --max-old-space-size=256 tests/account-workspace-capacity.cjs
       - name: Install browser for isolated account UI verification
         run: |
           npm install --no-save playwright
@@ -99,6 +101,15 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/neon-account-ui-once-20261205' }}
         env:
           LIFEOS_ACCOUNT_UI_NEON: '1'
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: node tests/account-postgres-ui.cjs
+      - name: Verify synthetic Neon account workspace client once
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/neon-account-workspace-once-20261205' }}
+        env:
+          LIFEOS_ACCOUNT_UI_NEON: '1'
+          LIFEOS_ACCOUNT_WORKSPACE_UI_NEON: '1'
           LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}

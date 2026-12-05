@@ -59,6 +59,9 @@ test('expired access and synchronous failures retain the pending operation',asyn
 });
 test('invalid snapshots and unconfirmed responses never erase the local draft',async()=>{
  let put=0;const c=create(async(_p,method)=>method==='GET'?{revision:0,data:null}:(put++,{ok:true,revision:99}),{operationId:()=> 'synthetic-operation-invalid'});
- await c.open();assert.throws(()=>c.edit({version:1,sessions:[NaN]}),e=>e.code==='invalid');assert.throws(()=>c.edit({version:1,date:new Date()}),e=>e.code==='invalid');assert.throws(()=>c.edit({version:1,sessions:Array(1)}),e=>e.code==='invalid');c.edit(workspace('keep'));
+ await c.open();assert.throws(()=>c.edit({version:1,sessions:[NaN]}),e=>e.code==='invalid');assert.throws(()=>c.edit({version:1,date:new Date()}),e=>e.code==='invalid');assert.throws(()=>c.edit({version:1,sessions:Array(1)}),e=>e.code==='invalid');
+ let getterCalls=0;const getter={version:1};Object.defineProperty(getter,'sessions',{enumerable:true,get(){getterCalls++;return []}});
+ assert.throws(()=>c.edit(getter),e=>e.code==='invalid');assert.equal(getterCalls,0,'Validation must not evaluate accessors');
+ const cyclic={version:1};cyclic.extra=cyclic;assert.throws(()=>c.edit(cyclic),e=>e.code==='invalid');c.edit(workspace('keep'));
  await assert.rejects(c.save(),e=>e.code==='uncertain');assert.equal(c.state().data.sessions[0].name,'keep');assert(c.state().pending);assert.equal(put,1);
 });
