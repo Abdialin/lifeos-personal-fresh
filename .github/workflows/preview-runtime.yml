@@ -179,6 +179,12 @@ jobs:
           node tests/my-life-editors-v4-equivalent.cjs
           node tests/my-life-reparented-editors.cjs
           node tests/my-life-reparented-saves.cjs
+          node tests/my-life-editor-failed-save.cjs
+          node tests/my-life-editor-retry-save.cjs
+          node tests/my-life-editor-new-draft.cjs
+          node tests/my-life-routine-uncertain-save.cjs
+          node tests/my-life-routine-duplicate-id.cjs
+          node tests/my-life-routine-stale-save.cjs
           node tests/plan-calendar-add-edit.cjs
       - name: Preserve synthetic mobile screenshots
         if: always()
