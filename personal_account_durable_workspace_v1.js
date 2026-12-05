@@ -12,6 +12,7 @@ function dependencies(options){
  if(!root.crypto?.subtle||!root.crypto?.randomUUID||!root.TextEncoder||!root.LifeOSAccountVaultV1||!root.LifeOSAccountWorkspaceClientV1?.encodeWorkspace||typeof options?.request!=='function')
   fail('unavailable','Account workspace dependencies are unavailable');
  if(typeof options.accountId!=='string'||!/^[a-f0-9]{32}$/.test(options.accountId))fail('invalid','A verified account identity is required');
+ if(typeof options.vaultSecret!=='string'||!/^lifeos-vault-[A-Za-z0-9_-]{43}$/.test(options.vaultSecret))fail('invalid','A separate local recovery secret is required');
  return {vault:root.LifeOSAccountVaultV1,encode:root.LifeOSAccountWorkspaceClientV1.encodeWorkspace,request:options.request,accountId:options.accountId};
 }
 function snapshot(codec,value){
@@ -122,12 +123,17 @@ async function createNew(options){
  try{const profile=await deps.request('/profile','GET');if(profile?.accountId!==deps.accountId)throw Error('identity');remote=checkRemote(deps.encode,await deps.request('/workspace/read','POST',{accountId:deps.accountId}))}
  catch(_){fail('unavailable','Account workspace could not be opened; no local draft was created')}
  const doc={format:1,serverRevision:remote.revision,baseHash:await digest(remote.json),draft:remote.json,pending:null};
- const vault=await deps.vault.create('account_'+deps.accountId,options.password,JSON.stringify(doc));return mount(deps,vault);
+ const vault=await deps.vault.create('account_'+deps.accountId,options.vaultSecret,JSON.stringify(doc));return mount(deps,vault);
 }
 async function openExisting(options){
- const deps=dependencies(options),vault=await deps.vault.unlock('account_'+deps.accountId,options.password);
+ const deps=dependencies(options),vault=await deps.vault.unlock('account_'+deps.accountId,options.vaultSecret);
  try{const row=await vault.read();checkDocument(deps.encode,row.data)}catch(error){vault.close();throw error}
  return mount(deps,vault);
 }
-return {createNew,openExisting,JournalError};
+function generateRecoverySecret(){
+ if(!root.crypto?.getRandomValues||typeof root.btoa!=='function')fail('unavailable','Secure recovery secret generation is unavailable');
+ const bytes=root.crypto.getRandomValues(new Uint8Array(32));let binary='';for(const value of bytes)binary+=String.fromCharCode(value);
+ const result='lifeos-vault-'+root.btoa(binary).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');bytes.fill(0);return result;
+}
+return {createNew,openExisting,generateRecoverySecret,JournalError};
 });

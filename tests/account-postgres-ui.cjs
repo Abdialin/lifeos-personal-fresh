@@ -88,33 +88,45 @@ async function verifyWorkspaceClient(page,alice,alicePassword,bob,bobPassword){
   check(!persisted.includes(aliceToken)&&!persisted.includes(bobToken),'Account tokens must not enter browser storage');
  },{alice,alicePassword,bob,bobPassword});
 }
-async function verifyDurableWorkspace(page,alice,alicePassword,bob,bobPassword){
- // The journal and vault remain unmounted; this fixture exercises their browser
- // and account HTTP behavior only, never the existing LifeOS local stores.
- await page.evaluate(async({alice,alicePassword,bob,bobPassword})=>{
+async function verifyDurableWorkspace(page,bob,bobPassword){
+ // The vault recovery secret is distinct from the server account password.
+ // This unmounted fixture never reads the existing LifeOS local stores.
+ const vaultSecret='lifeos-vault-'+crypto.randomBytes(32).toString('base64url'),nextPassword=random(),alice='durable_'+crypto.randomBytes(5).toString('hex'),alicePassword=random();
+ await page.evaluate(async({alice,alicePassword,bob,bobPassword,vaultSecret,nextPassword})=>{
   const check=(condition,message)=>{if(!condition)throw Error(message)};
   async function call(token,path,method='GET',body){
    const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
    const response=await fetch('/api/account/v117'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
    if(!response.ok){const error=Error('Account request failed');error.status=response.status;throw error}return response.json();
   }
-  const aliceToken=(await call(null,'/login','POST',{username:alice,password:alicePassword})).token;
+  await call(null,'/register','POST',{username:alice,password:alicePassword,displayName:'Synthetic durable user'});
+  let aliceToken=(await call(null,'/login','POST',{username:alice,password:alicePassword})).token;
   const bobToken=(await call(null,'/login','POST',{username:bob,password:bobPassword})).token;
   const accountId=(await call(aliceToken,'/profile')).accountId;
   let lose=true;const request=async(path,method,body)=>{const response=await call(aliceToken,path,method,body);if(method==='PUT'&&lose){lose=false;throw Error('Synthetic lost acknowledgement')}return response};
-  let journal=await LifeOSAccountDurableWorkspaceV1.createNew({accountId,password:alicePassword,request});
-  const original=await journal.state();check(original.serverRevision===2&&original.draft.sessions[0].name==='Alice later','Expected synthetic baseline');
+  let journal=await LifeOSAccountDurableWorkspaceV1.createNew({accountId,vaultSecret,request});
+  const original=await journal.state();check(original.serverRevision===0&&original.draft===null,'Expected an empty synthetic account');
   const draft={version:1,sessions:[{id:'durable',name:'Synthetic durable draft'}],schedule:[],workouts:[],meals:[],habitChecks:[]};
   await journal.edit((await journal.state()).localRevision,draft);let uncertain=false;try{await journal.sync()}catch(error){uncertain=error.code==='uncertain'}
   check(uncertain&&(await journal.state()).pending,'Uncertain operation must be encrypted locally');journal.close();
-  journal=await LifeOSAccountDurableWorkspaceV1.openExisting({accountId,password:alicePassword,request});
-  const saved=await journal.sync();check(saved.serverRevision===3&&!saved.pending&&!saved.dirty,'Replay must acknowledge the original operation once');journal.close();
+  journal=await LifeOSAccountDurableWorkspaceV1.openExisting({accountId,vaultSecret,request});
+  const saved=await journal.sync();check(saved.serverRevision===1&&!saved.pending&&!saved.dirty,'Replay must acknowledge the original operation once');
+  const revised={...draft,sessions:[{id:'durable',name:'Synthetic draft before recovery'}]};await journal.edit((await journal.state()).localRevision,revised);
+  const codes=(await call(aliceToken,'/recovery/codes','POST',{currentPassword:alicePassword})).codes;
+  await call(null,'/recover','POST',{username:alice,code:codes[0],newPassword:nextPassword});
+  let expired=false;try{await journal.sync()}catch(error){expired=error.code==='uncertain'}
+  check(expired&&(await journal.state()).pending,'Revoked session must preserve the encrypted pending draft');journal.close();
+  journal=await LifeOSAccountDurableWorkspaceV1.openExisting({accountId,vaultSecret,request});
+  check((await journal.state()).draft.sessions[0].name==='Synthetic draft before recovery','Separate local recovery secret must reopen the draft');
+  aliceToken=(await call(null,'/login','POST',{username:alice,password:nextPassword})).token;
+  check((await call(aliceToken,'/profile')).accountId===accountId,'Recovery must preserve the account identity');
+  const recovered=await journal.sync();check(recovered.serverRevision===2&&!recovered.pending&&!recovered.dirty,'Recovered session must synchronize the retained draft');journal.close();
   const a=await call(aliceToken,'/workspace'),b=await call(bobToken,'/workspace');
-  check(a.revision===3&&a.data.sessions[0].name==='Synthetic durable draft','Alice draft must persist in the account workspace');
+  check(a.revision===2&&a.data.sessions[0].name==='Synthetic draft before recovery','Alice recovered draft must persist');
   check(b.revision===1&&b.data.sessions[0].name==='Bob private','Bob workspace must remain independent');
   const stored=JSON.stringify([...Object.values(localStorage),...Object.values(sessionStorage)]);
-  check(!stored.includes(aliceToken)&&!stored.includes(bobToken),'Account tokens must not enter browser key-value storage');
- },{alice,alicePassword,bob,bobPassword});
+  check(!stored.includes(aliceToken)&&!stored.includes(bobToken)&&!stored.includes(vaultSecret),'Tokens and local recovery secret must not enter browser key-value storage');
+ },{alice,alicePassword,bob,bobPassword,vaultSecret,nextPassword});
 }
 (async()=>{
  let fixture,browser;const contexts=[];
@@ -148,7 +160,7 @@ async function verifyDurableWorkspace(page,alice,alicePassword,bob,bobPassword){
   await login(b.page,alice,recoveredPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Alice from second browser');
   await b.page.locator('#lo118-logout').click();await login(b.page,bob,bobPassword);assert.equal(await b.page.locator('[data-account-display]').inputValue(),'Synthetic Bob');
   await verifyWorkspaceClient(a.page,alice,recoveredPassword,bob,bobPassword);
-  await verifyDurableWorkspace(a.page,alice,recoveredPassword,bob,bobPassword);
+  await verifyDurableWorkspace(a.page,bob,bobPassword);
   for(const item of [a,b]){
    assert.deepEqual(await item.page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1'))),{version:1,sessions:[{id:'synthetic-legacy-sentinel'}]});
    assert.deepEqual(item.errors,[]);
