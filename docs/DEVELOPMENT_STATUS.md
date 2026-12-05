@@ -1,5 +1,10 @@
 # Development status
 
+## Current release checkpoint — 2026-12-05 22:49:54 UTC
+
+Render is now the primary infrastructure direction. The user reports a Pro workspace, but the connector cannot inspect billing. The existing staging PostgreSQL instance remains Free and expires 8 December 2026 at 07:15 Swedish time; its contents are unknown and its network settings are unchanged. The [Render preservation and cost plan](RENDER_INFRASTRUCTURE_2026-12-05.md) records the paid-resource decision and safe backup constraints. The last application candidate is [25d0837](https://github.com/Abdialin/lifeos-personal-fresh/commit/25d083783745644a6545f4e47e80df40aeae9b9b), with exact-commit workflows running; [f25ffb6](https://github.com/Abdialin/lifeos-personal-fresh/commit/f25ffb68d004544b59a6f956d92614b0e5bed304) passed six workflow types. The separate SQLite synthetic Preview stays at `e8ec85b`. The earlier 74/75 is historical and not a current integrated acceptance count; secure full-account isolation, independent backup, native Android and user acceptance remain open. See [live progress](LIVE_PROGRESS.md) for the next action. No paid resource or deployment has been changed.
+
+
 ## Current release checkpoint — 2026-12-05 09:22:38 UTC
 
 - **Acceptance:** The last recorded 74/75 figure applies to earlier individually assessed revisions. Newly reproduced Plan / Goals timer and focus defects put affected gates under revalidation; a current integrated total is not established. Android and user acceptance remain open. See [the acceptance matrix](release/v1/SUBSECTION_ACCEPTANCE.md).
