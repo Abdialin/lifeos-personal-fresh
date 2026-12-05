@@ -80,6 +80,8 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertIn('/' + verify.ACCOUNT_BOUND_BROWSER_DB + '?', bound_uri)
         recovery_uri = verify.validated_uri(fake_uri(database=verify.ACCOUNT_RECOVERY_BROWSER_DB), verify.ACCOUNT_RECOVERY_BROWSER_DB, pooled=False)
         self.assertIn('/' + verify.ACCOUNT_RECOVERY_BROWSER_DB + '?', recovery_uri)
+        app_browser_uri = verify.validated_uri(fake_uri(database=verify.APP_BROWSER_DB), verify.APP_BROWSER_DB, pooled=False)
+        self.assertIn('/' + verify.APP_BROWSER_DB + '?', app_browser_uri)
         with self.assertRaises(verify.Refuse):
             verify.validated_uri(fake_uri(database=verify.ACCOUNT_WORKSPACE_BROWSER_DB), verify.ACCOUNT_BOUND_BROWSER_DB, pooled=False)
         with self.assertRaises(verify.Refuse):
@@ -94,6 +96,19 @@ class SecureNeonGuardTests(unittest.TestCase):
         self.assertEqual(fixture.selected_database({'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'}), verify.ACCOUNT_RECOVERY_BROWSER_DB)
         for env in ({'LIFEOS_ACCOUNT_BOUND_UI_NEON': 'other'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_WORKSPACE_UI_NEON': '1'}, {'LIFEOS_ACCOUNT_BOUND_UI_NEON': '1', 'LIFEOS_ACCOUNT_RECOVERY_UI_NEON': '1'}):
             with self.assertRaises(fixture.guard.Refuse): fixture.selected_database(env)
+
+    def test_app_launcher_refuses_unapproved_database_before_spawn(self):
+        with mock.patch.object(verify.subprocess, 'Popen') as spawn:
+            with self.assertRaises(verify.Refuse):
+                verify.launch(1234, 'fake', 'fake', 'fake', 'fake', 'fake', database='production')
+            spawn.assert_not_called()
+
+    def test_full_browser_fixture_refuses_without_opt_in_before_reading_secrets(self):
+        fixture_spec = importlib.util.spec_from_file_location('synthetic_full_browser_fixture', Path(__file__).parent / 'tests' / 'synthetic_neon_full_browser_fixture.py')
+        fixture = importlib.util.module_from_spec(fixture_spec); fixture_spec.loader.exec_module(fixture)
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(fixture.guard, 'fetch_uri') as fetch:
+            with self.assertRaises(fixture.guard.Refuse): fixture.main()
+            fetch.assert_not_called()
 
     def test_connection_requires_client_tls_and_expected_identity(self):
         for conn in (FakeConnection(ssl=False), FakeConnection(identity=('other', verify.ROLE))):

@@ -1,7 +1,7 @@
 name: LifeOS Personal disposable PostgreSQL reliability
 on:
   push:
-    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205, codex/neon-account-ui-once-20261205, codex/neon-account-workspace-once-20261205, codex/neon-account-bound-once-20261205, codex/neon-account-recovery-once-20261205]
+    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205, codex/neon-account-ui-once-20261205, codex/neon-account-workspace-once-20261205, codex/neon-account-bound-once-20261205, codex/neon-account-recovery-once-20261205, codex/neon-full-app-browser-once-20261205]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -101,6 +101,16 @@ jobs:
           node tests/account-vault-capacity.cjs
           node tests/account-durable-workspace-browser.cjs
           node tests/account-durable-workspace-capacity.cjs
+      - name: Verify actual LifeOS browser against disposable SQLite
+        run: node tests/synthetic-full-app-db-browser.cjs
+      - name: Verify actual LifeOS browser against synthetic Neon once
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/neon-full-app-browser-once-20261205' }}
+        env:
+          LIFEOS_FULL_APP_NEON: '1'
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: node tests/synthetic-full-app-db-browser.cjs
       - name: Verify account controls against disposable PostgreSQL
         run: node tests/account-postgres-ui.cjs
       - name: Verify synthetic Neon account UI once

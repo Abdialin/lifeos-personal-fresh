@@ -37,6 +37,7 @@ ACCOUNT_BROWSER_DB = 'lifeos_synthetic_accounts_browser_20261205'
 ACCOUNT_WORKSPACE_BROWSER_DB = 'lifeos_synthetic_workspace_browser_20261205'
 ACCOUNT_BOUND_BROWSER_DB = 'lifeos_synthetic_bound_browser_20261205'
 ACCOUNT_RECOVERY_BROWSER_DB = 'lifeos_synthetic_recovery_browser_20261205'
+APP_BROWSER_DB = 'lifeos_synthetic_full_browser_20261205'
 CA_BUNDLE = '/etc/ssl/certs/ca-certificates.crt'
 
 
@@ -58,7 +59,7 @@ def approved_env(env):
 
 
 def validated_uri(raw, database, *, pooled):
-    if database not in (TEST_DB, RESTORE_DB, ARTIFACT_DB, ACCOUNT_DB, ACCOUNT_BROWSER_DB, ACCOUNT_WORKSPACE_BROWSER_DB, ACCOUNT_BOUND_BROWSER_DB, ACCOUNT_RECOVERY_BROWSER_DB) or not isinstance(raw, str):
+    if database not in (TEST_DB, RESTORE_DB, ARTIFACT_DB, ACCOUNT_DB, ACCOUNT_BROWSER_DB, ACCOUNT_WORKSPACE_BROWSER_DB, ACCOUNT_BOUND_BROWSER_DB, ACCOUNT_RECOVERY_BROWSER_DB, APP_BROWSER_DB) or not isinstance(raw, str):
         raise Refuse('unexpected synthetic target')
     if any(ord(c) < 33 or ord(c) > 126 for c in raw):
         raise Refuse('invalid connection format')
@@ -158,12 +159,14 @@ def request(port, method, path, *, username=None, password=None, token=None, bod
     return status, parsed
 
 
-def launch(port, pooled_uri, marker, username, password, token):
+def launch(port, pooled_uri, marker, username, password, token, *, database=TEST_DB):
+    if database not in (TEST_DB, APP_BROWSER_DB):
+        raise Refuse('unapproved synthetic app database')
     env = {'PATH': os.defpath, 'LANG': 'C.UTF-8', 'PYTHONUNBUFFERED': '1',
            'PYTHONDONTWRITEBYTECODE': '1', 'PORT': str(port),
            'LIFEOS_SYNTHETIC_NEON_ENABLED': '1',
            'LIFEOS_SYNTHETIC_NEON_EXPECTED_HOST': POOLED,
-           'LIFEOS_SYNTHETIC_NEON_EXPECTED_DATABASE': TEST_DB,
+           'LIFEOS_SYNTHETIC_NEON_EXPECTED_DATABASE': database,
            'LIFEOS_SYNTHETIC_NEON_EXPECTED_USER': ROLE,
            'LIFEOS_SYNTHETIC_NEON_EXPECTED_PROJECT': PROJECT,
            'LIFEOS_SYNTHETIC_NEON_MARKER': marker,
