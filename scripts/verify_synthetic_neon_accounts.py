@@ -68,7 +68,11 @@ def main():
             guard.assert_empty(conn)
             guard.seed_guard(conn, marker)
         stage = 'account schema initialization'
-        store = AccountStore(lambda: guard.verified_connection(psycopg, direct_uri, guard.ACCOUNT_DB))
+        def connect_account_schema():
+            conn = guard.verified_connection(psycopg, direct_uri, guard.ACCOUNT_DB)
+            conn.rollback()  # End the identity SELECT before read-only schema verification.
+            return conn
+        store = AccountStore(connect_account_schema)
         store.initialize()
         store.verify_schema()
         stage = 'real HTTP account checks'
