@@ -167,6 +167,8 @@ jobs:
           node tests/track-history-timer-dock.cjs
           node tests/plan-overview-focus-refresh.cjs
           node tests/goals-overview-focus-refresh.cjs
+          node tests/today-overview-focus-refresh.cjs
+          node tests/insights-existing-reports-handoff.cjs
       - name: Preserve synthetic mobile screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -175,3 +177,19 @@ jobs:
           path: ${{ runner.temp }}/lifeos-v1-mobile
           if-no-files-found: ignore
           retention-days: 30
+
+  long-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify five-year synthetic browser history and paging
+        run: |
+          node tests/track-history-pagination.cjs
+          node tests/relationships-lazy-history.cjs
+          node tests/six-section-long-history.cjs
