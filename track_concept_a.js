@@ -1758,6 +1758,14 @@ function historyRecordFacts(id){
  concurrent.sort((a,b)=>b.overlap-a.overlap||a.name.localeCompare(b.name));
  return {session,intervals,recorded,start,end,unrecorded,pauses,concurrent};
 }
+// The Settings recovery list opens the same reviewed Track activity sheet.
+// A stale selection or unavailable sheet never changes a timer.
+window.lifeosTrackReviewRunningActivity=function(id,expected){
+ if(!shell||!dialog||!dialog.hidden||typeof id!=='string'||!id.trim()||typeof expected!=='string'||typeof window.lifeosActivityIdentityIssue!=='function'||window.lifeosRecoveryBlocked||window.lifeosTrackingCheckpointUnverified)return false;
+ const current=()=>{try{const rows=window.lifeosReadOnlyWorkspace?.()?.sessions?.filter(s=>s&&String(s.id)===id);return rows?.length===1&&rows[0].status==='running'&&JSON.stringify(rows[0])===expected&&!window.lifeosActivityIdentityIssue?.(id)}catch(_){return false}};
+ if(!current())return false;const nav=document.querySelector('#lifeosNavigation [data-view="tracking"]');if(!nav)return false;nav.click();if(document.body.dataset.lifeosView!=='tracking'||!current())return false;
+ chooseTab('live');sheet('activity',id);return !dialog.hidden&&dialog.dataset.caContext==='track-activity'&&dialog.dataset.caActivityId===id&&dialog._caActivityRevision===expected;
+};
 // A reviewed earlier finish corrects only the open segment of a running timer.
 // The draft and source record are checked again by the persistence layer at save.
 function resetTimerRecoveryReview(){

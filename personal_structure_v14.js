@@ -15,9 +15,9 @@ function settings(){
  if(tech){const children=[...tech.children].filter(e=>e.tagName!=='SUMMARY');for(const el of children)hub.append(el);tech.remove()}
  for(const id of ['trackingRecoveryPanel','activityHierarchyPanel','connectedDatabasePanel','cloudSyncPanel','sessionToolsPanel','personalCompletionPanel']){
   const panel=$(id);if(panel){
-   // This descriptive editor lives in Settings; the legacy view classifier
-   // otherwise hides it as a Track panel after it has been moved here.
-   if(id==='activityHierarchyPanel'){
+   // These recovery and relationship tools live in Settings; the legacy
+   // view classifier must not hide them as Track panels after the move.
+   if(id==='activityHierarchyPanel'||id==='trackingRecoveryPanel'){
     panel.dataset.lifeosArea='settings';
     // The view can already be Settings when a deep link or reload initializes
     // this delayed module; the earlier classifier ran before the move.
