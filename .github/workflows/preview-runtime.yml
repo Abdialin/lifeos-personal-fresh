@@ -177,6 +177,7 @@ jobs:
           node tests/goals-overview-identity.cjs
           node tests/goals-life-v4-equivalent.cjs
           node tests/my-life-editors-v4-equivalent.cjs
+          node tests/summary-shortcuts-v4-equivalent.cjs
           node tests/my-life-reparented-editors.cjs
           node tests/my-life-reparented-saves.cjs
           node tests/my-life-editor-failed-save.cjs
