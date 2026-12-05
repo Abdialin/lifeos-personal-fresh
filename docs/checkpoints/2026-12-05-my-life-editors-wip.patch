@@ -1,0 +1,62 @@
+diff --git a/personal_my_life_focus_v190.js b/personal_my_life_focus_v190.js
+index e91df3e6..3f383675 100644
+--- a/personal_my_life_focus_v190.js
++++ b/personal_my_life_focus_v190.js
+@@ -21,9 +21,16 @@ function foldForm(id,groupId,label){
+  const form=$(id);if(!form||$(groupId))return;
+  // Preserve the existing form, its input state and submit handlers.
+  const panel=form.closest('section.panel');if(!panel)return;
+- const box=document.createElement('details');box.className='lo190-group lo192-editor';box.id=groupId;
++ const box=document.createElement('details');box.className='lo190-group lo192-editor';box.id=groupId;box.open=!form.hidden;
+  const heading=document.createElement('summary');heading.textContent=label;box.append(heading);
+  form.before(box);box.append(form);
++ // The existing form toggle and this disclosure are two routes to the same
++ // editor. A summary, footer or Escape close must update the original toggle.
++ box.addEventListener('toggle',()=>{
++  if(!box.contains(form))return; // A dedicated My Life screen may temporarily own it.
++  const toggle=panel.querySelector('button[data-lo-form-toggle="'+id+'"]');
++  if(box.open===form.hidden){if(toggle)toggle.click();else form.hidden=!box.open}
++ });
+  // Let the original form keep its submission listeners and values.
+  const footer=document.createElement('div');footer.className='lo193-editor-footer';
+  const close=document.createElement('button');close.type='button';close.className='lo193-editor-close';
+@@ -69,7 +76,7 @@ function openTarget(id){
+  if(node.matches('button[data-lo-form-toggle]')){node.click();return true}
+  const ancestors=[];for(let a=node;a;a=a.parentElement)if(a.tagName==='DETAILS')ancestors.unshift(a);
+  for(const disclosure of ancestors)disclosure.open=true;
+- if(node.matches('form')&&node.hidden)node.hidden=false;
++ if(node.matches('form')&&node.hidden){const toggle=node.closest('section.panel')?.querySelector('button[data-lo-form-toggle=+id+]');if(toggle)toggle.click();else node.hidden=false}
+  if(node.matches('details'))node.open=true;
+  if(node.matches('input,textarea,select'))node.focus({preventScroll:true});
+  node.scrollIntoView({block:'center',behavior:'smooth'});
+diff --git a/personal_my_life_hub_v1.css b/personal_my_life_hub_v1.css
+index 1ebf7833..fbf74edf 100644
+--- a/personal_my_life_hub_v1.css
++++ b/personal_my_life_hub_v1.css
+@@ -310,3 +310,11 @@ html[data-lifeos-theme="light"] #lo197-challenges .lo197-copy-fallback{backgroun
+ #mlv1-settings .mls-account-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}#mlv1-settings .mls-account-actions :is(button,a){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #467587;border-radius:9px;background:#14364a;color:#effaff;text-decoration:none;font:inherit;font-weight:700}#mlv1-settings .mls-account-actions span{font-size:13px;color:#bdd2dd}html[data-lifeos-theme="light"] #mlv1-settings .mls-account-actions :is(button,a){background:#e5f3ef;border-color:#7bad9f;color:#075e4f}html[data-lifeos-theme="light"] #mlv1-settings .mls-account-actions span{color:#365b69}
+ 
+ html[data-lifeos-theme="light"] body[data-lifeos-view="life"][data-lo-life-section="friends"] #loLifeSectionTabs{background:#eef4f7;border-bottom-color:#b9d3cc}
++
++/* Retained routine, fitness and nutrition editor toggles must remain tappable
++   when reached through the My Life detailed overview. */
++body[data-lifeos-view="life"] button[data-lo-form-toggle="personalLogForm"],
++body[data-lifeos-view="life"] button[data-lo-form-toggle="fitnessForm"],
++body[data-lifeos-view="life"] button[data-lo-form-toggle="mealForm"]{min-height:44px}
++body[data-lifeos-view="life"] .lo192-editor>summary,
++body[data-lifeos-view="life"] .lo193-editor-close{min-height:44px;box-sizing:border-box}
+diff --git a/personal_visual_experience_v5.js b/personal_visual_experience_v5.js
+index d2050a1c..8b96f106 100644
+--- a/personal_visual_experience_v5.js
++++ b/personal_visual_experience_v5.js
+@@ -127,6 +127,10 @@ function enhanceViews(){
+   toggle.setAttribute('aria-expanded','false');
+   function apply(open,focus=false){
+    form.hidden=!open;
++   // V190 places these existing forms in a disclosure. Keep the two
++   // controls in sync so an opened form is actually visible.
++   const folded=form.closest('details.lo192-editor');
++   if(folded&&folded.open!==open)folded.open=open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent=open?'− Close editor':'+ '+action;
+    panel.classList.toggle('lo-editor-open',open);

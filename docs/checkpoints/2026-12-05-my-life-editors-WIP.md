@@ -1,0 +1,3 @@
+# My Life editor work in progress
+
+Base: `4be5d4826e9ba30c76a96fcce07d0aa4b200b848`. The patch and test files are unverified and not deployed. A synthetic browser reproduced a 40px editor toggle and a form left hidden inside a closed disclosure. The candidate synchronizes the existing editor and disclosure, and enlarges the related controls. Local testing continues; copy the adjacent `.cjs` files into `tests/` only in a clean worktree based on this commit, check the patch before applying, and finish the My Life, Today routine and reparented-editor regressions. This is not a native Android or acceptance pass.
