@@ -1,4 +1,5 @@
 'use strict';
+const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
 const { chromium } = require('playwright');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const root = process.cwd(), origin = 'https://lifeos-today-aplus-preview.onrender.com';
@@ -89,6 +90,7 @@ const serve = route => {
     assert(!result.sampleTypes.includes('Workday evidence'), 'Marked sample shifts do not establish behavioral patterns');
     assert.equal(result.sampleUnique, 3600000); assert.deepEqual(result.sampleActivities, ['Study'], 'Sample sessions do not enter the evidence digest');
     await page.locator('#lifeosNavigation [data-view="analytics"]').click();
+    await openInsightsReports(page);
     const suggestion = page.locator('#lo186-recommendations .l186-card').filter({ hasText: 'Typical activity duration: Study' });
     await suggestion.waitFor({ state: 'visible' });
     assert((await suggestion.innerText()).includes('median of 4 completed sessions'));

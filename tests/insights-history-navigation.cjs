@@ -1,4 +1,5 @@
 'use strict';
+const {openInsightsReports}=require('./helpers/open-insights-reports.cjs');
 // Current visible Insights shortcut and Track History, using offline synthetic data.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
@@ -11,6 +12,7 @@ const serve = route => {
 };
 async function openHistory(page) {
   await page.locator('#lifeosNavigation [data-view="analytics"]').click();
+  await openInsightsReports(page);
   const shortcut = page.locator('#v4Insights [data-v4-track-history]');
   await shortcut.waitFor({ state: 'visible' }); await shortcut.click();
   await page.waitForFunction(() => document.body.dataset.lifeosView === 'tracking' && document.querySelector('#loTrackConceptA [data-ca-tab="history"]')?.getAttribute('aria-selected') === 'true', null, { timeout: 8000 });
