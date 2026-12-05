@@ -49,6 +49,7 @@ jobs:
           python - <<'PYCODE'
           import os
           print('Neon integration key present:', bool(os.environ.get('NEON_CHECK_API_KEY')))
+          print('Neon project variable present:', bool(os.environ.get('NEON_CHECK_PROJECT_ID')))
           print('Integration project matches synthetic:', os.environ.get('NEON_CHECK_PROJECT_ID') == 'dark-cake-00195820')
           PYCODE
       - name: Install PostgreSQL adapter
