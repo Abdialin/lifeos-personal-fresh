@@ -40,9 +40,9 @@ function encode(value){
 function validData(value){
   if(!value||typeof value!=='object'||Array.isArray(value))throw new WorkspaceError('invalid','Invalid workspace');
   const json=encode(value); // Inspect property descriptors before reading fields.
-  if(value.version!==1)throw new WorkspaceError('invalid','Invalid workspace');
+  if(!Object.hasOwn(value,'version')||value.version!==1)throw new WorkspaceError('invalid','Invalid workspace');
   for(const name of ['sessions','schedule','workouts','meals','habitChecks'])
-    if(name in value&&!Array.isArray(value[name]))throw new WorkspaceError('invalid','Invalid workspace collection');
+    if(Object.hasOwn(value,name)&&!Array.isArray(value[name]))throw new WorkspaceError('invalid','Invalid workspace collection');
   return json;
 }
 function validRemote(result){

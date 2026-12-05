@@ -95,6 +95,10 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Verify encrypted synthetic account draft prototype
+        run: |
+          node tests/account-vault-browser.cjs
+          node tests/account-vault-capacity.cjs
       - name: Verify account controls against disposable PostgreSQL
         run: node tests/account-postgres-ui.cjs
       - name: Verify synthetic Neon account UI once
