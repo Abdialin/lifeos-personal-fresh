@@ -1,0 +1,179 @@
+"""Synthetic account safety checks against disposable PostgreSQL only."""
+from datetime import datetime, timedelta, timezone
+import os
+import secrets
+import threading
+import unittest
+from urllib.parse import urlsplit, urlunsplit
+
+import personal_account_postgres_v1 as account
+
+NOW = datetime(2026, 12, 5, 0, 0, tzinfo=timezone.utc)
+
+
+class PureAccountValidation(unittest.TestCase):
+    def test_workspace_validation_preserves_unknown_fields_and_stable_fingerprint(self):
+        left = {'version': 1, 'sessions': [], 'unknown': {'z': 1, 'a': 2}}
+        right = {'unknown': {'a': 2, 'z': 1}, 'sessions': [], 'version': 1}
+        self.assertEqual(account._canonical(left), account._canonical(right))
+        with self.assertRaises(ValueError):
+            account._canonical({'version': True, 'sessions': []})
+
+    def test_profile_and_token_validation(self):
+        self.assertEqual(account._display_name('  Sample User  '), 'Sample User')
+        for name in ('', 'x\nother', 'x' * 81):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                account._display_name(name)
+        for token in ('short', 'x' * 201, 'é' * 20):
+            with self.subTest(length=len(token)), self.assertRaises(PermissionError):
+                account._digest(token)
+
+
+@unittest.skipUnless(os.environ.get('LIFEOS_TEST_DISPOSABLE_POSTGRES') == '1',
+                     'Explicit disposable PostgreSQL opt-in required')
+class AccountPostgresIntegration(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import psycopg
+        from psycopg import sql
+        admin_url = os.environ.get('LIFEOS_DATABASE_URL', '')
+        parsed = urlsplit(admin_url)
+        if (parsed.scheme != 'postgresql' or parsed.hostname not in ('localhost', '127.0.0.1')
+                or parsed.port != 5432 or parsed.path != '/lifeos_test'
+                or parsed.username != 'lifeos_test' or not parsed.password or parsed.query or parsed.fragment):
+            raise RuntimeError('Only the disposable local PostgreSQL test service is allowed')
+        name = 'lifeos_account_test_' + secrets.token_hex(6)
+        with psycopg.connect(admin_url, autocommit=True) as db:
+            if db.execute('SELECT current_database(),current_user').fetchone() != ('lifeos_test', 'lifeos_test'):
+                raise RuntimeError('Disposable PostgreSQL identity mismatch')
+            db.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(name)))
+        cls.url = urlunsplit((parsed.scheme, parsed.netloc, '/' + name, '', ''))
+        cls.psycopg = psycopg
+        cls.store = account.AccountStore(lambda: psycopg.connect(cls.url, connect_timeout=5))
+        with psycopg.connect(cls.url) as db:
+            db.execute('CREATE SCHEMA lifeos')
+            db.execute('CREATE TABLE lifeos.state (payload text NOT NULL)')
+            db.execute('INSERT INTO lifeos.state(payload) VALUES (%s)', ('synthetic legacy sentinel',))
+        cls.store.initialize()
+        cls.store.initialize()
+
+    def setUp(self):
+        suffix = secrets.token_hex(4)
+        self.alice, self.bob = 'alice_' + suffix, 'bob_' + suffix
+        self.alice_pass = 'synthetic-password-alice'
+        self.bob_pass = 'synthetic-password-bob'
+        self.store.register(self.alice, self.alice_pass, 'Synthetic Alice')
+        self.store.register(self.bob, self.bob_pass, 'Synthetic Bob')
+        self.alice_token = self.store.login(self.alice, self.alice_pass, NOW)
+        self.bob_token = self.store.login(self.bob, self.bob_pass, NOW)
+
+    def legacy_unchanged(self):
+        with self.psycopg.connect(self.url) as db:
+            self.assertEqual(db.execute('SELECT payload FROM lifeos.state').fetchall(), [('synthetic legacy sentinel',)])
+
+    def test_profiles_are_scoped_and_reject_stale_edits(self):
+        self.assertEqual(self.store.profile(self.alice_token, NOW)['displayName'], 'Synthetic Alice')
+        self.assertTrue(self.store.update_profile(self.alice_token, 1, 'New Alice', NOW)['ok'])
+        self.assertFalse(self.store.update_profile(self.alice_token, 1, 'Stale Alice', NOW)['ok'])
+        self.assertEqual(self.store.profile(self.alice_token, NOW)['displayName'], 'New Alice')
+        self.assertEqual(self.store.profile(self.bob_token, NOW)['displayName'], 'Synthetic Bob')
+        self.legacy_unchanged()
+
+    def test_isolation_replay_and_stale_writes(self):
+        first = {'version': 1, 'sessions': [{'id': 'synthetic-a'}], 'custom': {'kept': True}}
+        operation = 'synthetic-operation-00001'
+        saved = self.store.save_workspace(self.alice_token, 0, first, operation, NOW)
+        self.assertTrue(saved['ok'])
+        self.assertTrue(self.store.save_workspace(self.alice_token, 0, first, operation, NOW)['replayed'])
+        with self.assertRaises(account.ReplayMismatch):
+            self.store.save_workspace(self.alice_token, 0, {'version': 1, 'sessions': []}, operation, NOW)
+        self.assertFalse(self.store.save_workspace(self.alice_token, 0, first, 'synthetic-operation-00002', NOW)['ok'])
+        self.assertEqual(self.store.read_workspace(self.bob_token, NOW), {'revision': 0, 'data': None})
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW)['data'], first)
+        self.legacy_unchanged()
+
+    def test_simultaneous_writers_cannot_overwrite_each_other(self):
+        initial = {'version': 1, 'sessions': [{'id': 'start'}]}
+        self.assertTrue(self.store.save_workspace(self.alice_token, 0, initial, 'synthetic-initial-00001', NOW)['ok'])
+        barrier = threading.Barrier(2)
+        results, errors = [], []
+        def writer(number):
+            try:
+                payload = {'version': 1, 'sessions': [{'id': 'writer-' + str(number)}]}
+                barrier.wait(timeout=10)
+                results.append(self.store.save_workspace(self.alice_token, 1, payload,
+                                   'synthetic-concurrent-' + str(number), NOW))
+            except Exception as exc:
+                errors.append(type(exc).__name__)
+        threads = [threading.Thread(target=writer, args=(n,)) for n in (1, 2)]
+        for thread in threads: thread.start()
+        for thread in threads: thread.join(30)
+        self.assertFalse(any(thread.is_alive() for thread in threads))
+        self.assertEqual(errors, [])
+        self.assertEqual(sorted(result['ok'] for result in results), [False, True])
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW)['revision'], 2)
+        self.assertEqual(self.store.read_workspace(self.bob_token, NOW)['revision'], 0)
+        self.legacy_unchanged()
+
+    def test_interrupted_transaction_rolls_back_before_retry(self):
+        initial = {'version': 1, 'sessions': [{'id': 'before'}]}
+        changed = {'version': 1, 'sessions': [{'id': 'after'}]}
+        self.assertTrue(self.store.save_workspace(self.alice_token, 0, initial, 'synthetic-initial-00002', NOW)['ok'])
+        class CursorProxy:
+            def __init__(self, cursor): self.cursor = cursor
+            def __enter__(self): self.cursor.__enter__(); return self
+            def __exit__(self, *args): return self.cursor.__exit__(*args)
+            def execute(self, query, *args):
+                if 'INSERT INTO lifeos_accounts_v1.workspace_operations' in query:
+                    raise OSError('synthetic interrupted transaction')
+                return self.cursor.execute(query, *args)
+            def __getattr__(self, name): return getattr(self.cursor, name)
+        class ConnectionProxy:
+            def __init__(self, connection): self.connection = connection
+            def __enter__(self): self.connection.__enter__(); return self
+            def __exit__(self, *args): return self.connection.__exit__(*args)
+            def cursor(self): return CursorProxy(self.connection.cursor())
+        interrupted = account.AccountStore(lambda: ConnectionProxy(self.psycopg.connect(self.url)))
+        with self.assertRaises(OSError):
+            interrupted.save_workspace(self.alice_token, 1, changed, 'synthetic-interrupted-0001', NOW)
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW), {'revision': 1, 'data': initial})
+        self.assertTrue(self.store.save_workspace(self.alice_token, 1, changed, 'synthetic-interrupted-0001', NOW)['ok'])
+        self.assertEqual(self.store.read_workspace(self.alice_token, NOW), {'revision': 2, 'data': changed})
+        self.legacy_unchanged()
+
+    def test_password_change_revokes_sessions_and_preserves_other_account(self):
+        other_session = self.store.login(self.alice, self.alice_pass, NOW)
+        with self.assertRaises(account.InvalidCredentials):
+            self.store.change_password(self.alice_token, 'incorrect-password', 'new-synthetic-password', NOW)
+        self.assertTrue(self.store.change_password(self.alice_token, self.alice_pass, 'new-synthetic-password', NOW)['changed'])
+        for token in (self.alice_token, other_session):
+            with self.assertRaises(PermissionError): self.store.profile(token, NOW)
+        with self.assertRaises(account.InvalidCredentials): self.store.login(self.alice, self.alice_pass, NOW)
+        new_token = self.store.login(self.alice, 'new-synthetic-password', NOW)
+        self.assertEqual(self.store.profile(new_token, NOW)['username'], self.alice)
+        self.assertEqual(self.store.profile(self.bob_token, NOW)['username'], self.bob)
+        self.legacy_unchanged()
+
+    def test_recovery_code_is_one_use_and_revokes_old_sessions(self):
+        codes = self.store.issue_recovery_codes(self.alice_token, self.alice_pass, NOW)
+        self.assertEqual(len(codes), account.RECOVERY_COUNT)
+        with self.assertRaises(account.InvalidCredentials):
+            self.store.recover(self.bob, codes[0], 'synthetic-recovered-password')
+        self.assertTrue(self.store.recover(self.alice, codes[0], 'synthetic-recovered-password')['recovered'])
+        with self.assertRaises(PermissionError): self.store.profile(self.alice_token, NOW)
+        with self.assertRaises(account.InvalidCredentials):
+            self.store.recover(self.alice, codes[0], 'another-synthetic-password')
+        with self.assertRaises(account.InvalidCredentials): self.store.login(self.alice, self.alice_pass, NOW)
+        self.assertEqual(self.store.profile(self.store.login(self.alice, 'synthetic-recovered-password', NOW), NOW)['username'], self.alice)
+        self.assertEqual(self.store.profile(self.bob_token, NOW)['username'], self.bob)
+        self.legacy_unchanged()
+
+    def test_expired_and_signed_out_sessions_cannot_read(self):
+        with self.assertRaises(PermissionError): self.store.read_workspace(self.alice_token, NOW + timedelta(hours=12))
+        self.store.logout(self.alice_token)
+        with self.assertRaises(PermissionError): self.store.profile(self.alice_token, NOW)
+        self.assertEqual(self.store.profile(self.bob_token, NOW)['username'], self.bob)
+        self.legacy_unchanged()
+
+
+if __name__ == '__main__': unittest.main()
