@@ -1,0 +1,27 @@
+name: Synthetic My Life timer theme
+on:
+  push:
+    branches: [codex/v1-life-timer-theme-20261205]
+permissions:
+  contents: read
+jobs:
+  timer-theme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Check both themes and timer interactions
+        run: LIFEOS_VISUAL_OUTPUT="$RUNNER_TEMP/life-timer" node tests/my-life-timer-theme.cjs
+      - name: Preserve synthetic captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-life-timer-theme
+          path: ${{ runner.temp }}/life-timer
+          if-no-files-found: ignore
+          retention-days: 30
