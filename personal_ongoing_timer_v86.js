@@ -60,6 +60,23 @@ function mount(){
   html:has(body[data-lifeos-view="tracking"] #loTrackConceptA .ca-workspaces>#lo86-timer:not([hidden])){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + max(34px,env(safe-area-inset-top,0px)) + 8px)}
   body[data-lifeos-view="tracking"] #loTrackConceptA :is(#caHistory,#caReview) :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + max(34px,env(safe-area-inset-top,0px)) + 8px)}
  }
+ /* Plan and Goals need the same in-flow timer treatment as Today, Track,
+    Insights and My Life: a fixed overlay can cover actions or be hidden. */
+ body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer:not([hidden]),body[data-lifeos-view="goals"] #gv161-app>#lo86-timer:not([hidden]){display:block!important;position:sticky!important;top:0;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0 0 8px;padding:4px 8px!important;opacity:1!important;border-radius:11px;z-index:20!important}
+ body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer #lo86-name,body[data-lifeos-view="goals"] #gv161-app>#lo86-timer #lo86-name{display:block!important;max-width:none;font-size:12px}
+ body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer #lo86-toggle,body[data-lifeos-view="goals"] #gv161-app>#lo86-timer #lo86-toggle{min-width:44px!important;min-height:44px!important}
+ html:has(body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer:not([hidden])),html:has(body[data-lifeos-view="goals"] #gv161-app>#lo86-timer:not([hidden])){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+ body[data-lifeos-view="schedule"] #v136Workspace :is(button,summary,input,select,textarea),body[data-lifeos-view="goals"] #gv161-app :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+ /* Goals has its own sticky tabs; keep the timer below them and avoid the
+    horizontal clipping rule becoming an unintended vertical scroll container. */
+ html body[data-lifeos-view="goals"]:not(.lo200-modal-open):not(.lo-track-dialog-open):not(:has(#gv161-app.gv163-editing)){overflow-x:clip}
+ body[data-lifeos-view="goals"] #gv161-app>#lo86-timer:not([hidden]){top:var(--lo86-goals-tabs-height,54px)}
+ body[data-lifeos-view="goals"] #gv161-app.gv-detail-open>#lo86-timer:not([hidden]){top:0}
+ html:has(body[data-lifeos-view="goals"] #gv161-app>#lo86-timer:not([hidden])){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + var(--lo86-goals-tabs-height,54px) + 8px)}
+ body[data-lifeos-view="goals"] #gv161-app :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + var(--lo86-goals-tabs-height,54px) + 8px)}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer,html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app>#lo86-timer{background:#eaf4f1!important;color:#183047;border-color:#a3c7c0;box-shadow:0 4px 14px #274f4a33!important}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer :is(button,select),html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app>#lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
+ html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer :is(#lo86-status,#lo86-day-label),html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app>#lo86-timer :is(#lo86-status,#lo86-day-label){color:#405f73}
  @media(max-width:520px){#lo86-timer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
  `;document.head.append(style);
  const box=document.createElement('aside');box.id='lo86-timer';box.hidden=true;
@@ -69,13 +86,19 @@ function mount(){
  // measurement so sticky controls are not placed under it when it returns.
  const measureTimerHeight=()=>{const height=Math.ceil(box.getBoundingClientRect().height);if(height>0)document.documentElement.style.setProperty('--lo86-timer-height',height+'px')};
  const header=document.querySelector('main.wrap > header.top');
+ let observedGoalsTabs=null;
+ const measureGoalsTabs=()=>{const height=observedGoalsTabs?.getBoundingClientRect().height||0;if(height>0)document.documentElement.style.setProperty('--lo86-goals-tabs-height',Math.ceil(height)+'px')};
+ const goalsTabsObserver=root.ResizeObserver?new root.ResizeObserver(measureGoalsTabs):null;
  // Today uses a row after the header; Track History and Review use a row
  // inside their visible workspace. Other screens keep the original fallback.
  function placeTimer(){
   const mobile=root.matchMedia('(max-width:750px)').matches,view=document.body.dataset.lifeosView,track=document.getElementById('loTrackConceptA');
   const tabs=mobile&&view==='tracking'&&['history','review'].includes(track?.dataset.caActiveTab)?track.querySelector('.ca-workspaces>.ca-tabs'):null;
   const row=header&&mobile&&view==='dashboard',insights=mobile&&view==='analytics'?document.querySelector('#ilv1-app>.ilv-tabs'):null,myLife=mobile&&view==='life'?document.getElementById('mlv1-timer-slot'):null;
-  if(myLife){box.classList.remove('lo86-inline-visible');if(box.parentElement!==myLife)myLife.append(box)}
+  const plan=view==='schedule'?document.querySelector('#v136Workspace>.v136-nav'):null,goals=view==='goals'?document.querySelector('#gv161-app>.gv161-tabs'):null;
+  if(goals&&observedGoalsTabs!==goals){if(observedGoalsTabs)goalsTabsObserver?.unobserve(observedGoalsTabs);observedGoalsTabs=goals;goalsTabsObserver?.observe(goals);measureGoalsTabs()}
+  if(plan||goals){const anchor=plan||goals;box.classList.remove('lo86-inline-visible');if(box.parentElement!==anchor.parentElement||box.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',box)}
+  else if(myLife){box.classList.remove('lo86-inline-visible');if(box.parentElement!==myLife)myLife.append(box)}
   else if(tabs){
    // The Live tab may have hidden this duplicate clock. History and Review
    // have no inline replacement, so clear that state in the same transition.
@@ -198,6 +221,9 @@ function mount(){
  document.addEventListener('click',e=>{if(e.target.closest('#lifeosNavigation [data-view],#loTrackConceptA [data-ca-tab],#todayAPlus [data-ap-tab]')){placeTimer();queueInlineVisibility()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
  if(root.MutationObserver)new root.MutationObserver(()=>{placeTimer();queueInlineVisibility()}).observe(document.body,{attributes:true,attributeFilter:['data-lifeos-view']});
+ // The Plan workspace can mount after navigation; place the same timer as soon
+ // as either of these section roots appears, without observing their contents.
+ if(root.MutationObserver)new root.MutationObserver(records=>{if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&['v136Workspace','gv161-app'].includes(node.id)))){placeTimer();queueInlineVisibility()}}).observe(document.body,{childList:true,subtree:true});
  if(root.MutationObserver)new root.MutationObserver(records=>{if(records.some(record=>record.target.id==='loTrackConceptA')){placeTimer();queueInlineVisibility()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-ca-active-tab']});
  root.addEventListener('pageshow',render);root.addEventListener('focus',render);
  root.setInterval(()=>{if(!document.hidden)render()},1000);render();

@@ -148,3 +148,30 @@ jobs:
         run: node tests/authenticated-isolated-v1.cjs
       - name: Verify two-browser sync conflict safety
         run: node tests/two-browser-ui-conflict.cjs
+
+  mobile-navigation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify six-section focus, timers and mobile viewports
+        run: |
+          SIX_SECTION_CAPTURE_DIR="$RUNNER_TEMP/lifeos-v1-mobile" node tests/six-section-responsive.cjs
+          node tests/navigation-focus-viewport.cjs
+          node tests/ongoing-timer-cross-section.cjs
+          node tests/track-history-timer-dock.cjs
+          node tests/plan-overview-focus-refresh.cjs
+          node tests/goals-overview-focus-refresh.cjs
+      - name: Preserve synthetic mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: six-section-synthetic-mobile
+          path: ${{ runner.temp }}/lifeos-v1-mobile
+          if-no-files-found: ignore
+          retention-days: 30

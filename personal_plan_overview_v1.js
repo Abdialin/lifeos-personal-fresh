@@ -128,9 +128,13 @@ function render(force=false){
  // Background refreshes should not replace an identical, focused control.
  // Actions can still force a redraw to restore a rejected checkbox change.
  if(!force&&lastMarkup===markup&&host.childElementCount)return;
- const previousDetails=host.querySelector('#povWorkloadDetails'),detailsOpen=!!previousDetails?.open,restoreFocus=previousDetails?.querySelector('summary')===root.document.activeElement;
+ const active=root.document.activeElement,previousDetails=host.querySelector('#povWorkloadDetails'),detailsOpen=!!previousDetails?.open,restoreFocus=previousDetails?.querySelector('summary')===active;
+ // A data refresh can replace an otherwise unchanged focused control. Restore
+ // it only when its exact markup still identifies one enabled visible control.
+ const focusedMarkup=host.contains(active)&&active.matches?.('button,input,select,textarea,summary,a[href]')?active.outerHTML:null;
  host.innerHTML=markup;lastMarkup=markup;
  const details=host.querySelector('#povWorkloadDetails');if(details&&detailsOpen){details.open=true;details.querySelector('summary span').textContent='Hide daily workload values';if(restoreFocus)details.querySelector('summary').focus({preventScroll:true})}
+ if(focusedMarkup&&!restoreFocus){const matches=[...host.querySelectorAll('button,input,select,textarea,summary,a[href]')].filter(node=>node.outerHTML===focusedMarkup&&!node.disabled&&node.getClientRects().length);if(matches.length===1)matches[0].focus({preventScroll:true})}
 }
 function nativeTask(id,action){return [...(root.document?.querySelectorAll('#todoList [data-todo-act="'+action+'"]')||[])].find(x=>String(x.dataset.todoId)===String(id))}
 function init(){

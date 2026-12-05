@@ -1,7 +1,7 @@
 name: Today review focused verification
 on:
   push:
-    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201]
+    branches: [today-a-plus-rebuild, codex/preview-storage-safety-20261127, codex/today-average-review-20261201, codex/v1-mobile-verify-once-20261205]
   workflow_dispatch:
 permissions:
   contents: read

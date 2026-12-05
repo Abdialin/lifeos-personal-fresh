@@ -2,6 +2,22 @@
 (function(){
 'use strict';
 const KEY='lifeos.personal.theme.v5';
+// Fixed navigation or the visual viewport must not obscure a focused control.
+// Dialogs manage their own scrolling and stacking order.
+function keepFocusedControlVisible(){
+ const target=document.activeElement,nav=document.getElementById('lifeosNavigation');
+ if(!target||!nav||target===document.body||!target.isConnected||typeof target.scrollIntoView!=='function'||nav.contains(target)||target.closest?.('dialog,[role="dialog"],[aria-modal="true"]'))return;
+ const style=getComputedStyle(nav),bar=nav.getBoundingClientRect(),rect=target.getBoundingClientRect(),viewport=window.visualViewport;
+ if(rect.width<=0||rect.height<=0)return;
+ const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
+ const navVisible=style.display!=='none'&&style.visibility!=='hidden'&&bar.width>0&&bar.height>0;
+ const overlay=navVisible&&(style.position==='fixed'||style.position==='sticky')&&bar.top>=bottom/2&&bar.top<bottom&&bar.bottom>0&&rect.right>bar.left&&rect.left<bar.right;
+ const limit=Math.min(bottom,overlay?bar.top:bottom);
+ if(rect.bottom>limit-8)target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+function scheduleFocusedControlCheck(){requestAnimationFrame(keepFocusedControlVisible)}
+document.addEventListener('focusin',scheduleFocusedControlCheck);
+window.visualViewport?.addEventListener('resize',()=>{const target=document.activeElement;if(target?.matches?.('input,textarea,select,[contenteditable="true"]'))scheduleFocusedControlCheck()});
 function storedTheme(){try{return localStorage.getItem(KEY)==='light'?'light':'dark'}catch(_){return 'dark'}}
 function saveTheme(value){try{localStorage.setItem(KEY,value)}catch(_){}}
 function init(){

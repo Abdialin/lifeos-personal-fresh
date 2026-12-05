@@ -5,6 +5,8 @@ body[data-lifeos-view="analytics"] .wrap>header.top,body[data-lifeos-view="analy
 body[data-lifeos-view="analytics"][data-ilv1-pane="live"] :is(#lo184-insights-digest,#lo208-weekly-averages,#lo209-activity-insights,#v4Insights),body[data-lifeos-view="analytics"][data-ilv1-pane="live"] main.wrap>.layout{display:none!important}
 #ilv1-app *{box-sizing:border-box}
 #ilv1-app button,#ilv1-app summary,#ilv1-app a{touch-action:manipulation}
+/* Keep programmatically revealed controls above the fixed navigation. */
+#ilv1-app :is(button,summary,a){scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 #ilv1-app button:focus-visible,#ilv1-app summary:focus-visible,#ilv1-app a:focus-visible{outline:3px solid #79f3c9;outline-offset:2px}
 #ilv1-app .ilv-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
 #ilv1-app .ilv-header small{font-size:11px;color:#7ae3be;font-weight:750}
