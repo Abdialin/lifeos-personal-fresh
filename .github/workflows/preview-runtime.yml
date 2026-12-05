@@ -81,6 +81,7 @@ jobs:
         run: |
           node tests/account-settings-component.cjs
           node tests/account-settings-integration.cjs
+          node tests/account-logout-uncertain.cjs
           node --test test_account_friends_v118.test.cjs test_account_migration_v119.test.cjs
       - name: Verify synthetic Preview origin and launcher isolation
         run: |

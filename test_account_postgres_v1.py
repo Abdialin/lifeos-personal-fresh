@@ -462,6 +462,57 @@ class AccountPostgresIntegration(unittest.TestCase):
         self.assertEqual(self.store.read_workspace(fresh, expected_account_id=owner), {'revision': 0, 'data': None})
         self.legacy_unchanged()
 
+    def test_signout_waits_for_inflight_write_then_prevents_new_writes(self):
+        # A sign-out must not return while a previously authorized write is
+        # still uncommitted; later requests with that token must be refused.
+        token = self.store.login(self.alice, self.alice_pass)
+        account_id = self.store.profile(token)['accountId']
+        entered, release = threading.Event(), threading.Event()
+        saving_store = account.AccountStore(lambda: self.psycopg.connect(self.url, connect_timeout=5))
+        def pause_after_authorization(cur, saved_token, now=None, *, exclusive=False):
+            actor = account.AccountStore._actor(cur, saved_token, now, exclusive=exclusive)
+            if exclusive:
+                entered.set()
+                if not release.wait(10): raise RuntimeError('Synthetic write was not released')
+            return actor
+        saving_store._actor = pause_after_authorization
+        app_name = 'logout_' + secrets.token_hex(4)
+        signing_out = account.AccountStore(lambda: self.psycopg.connect(self.url, connect_timeout=5, application_name=app_name))
+        result = {}
+        initial = {'version': 1, 'sessions': [{'id': 'authorized-before-signout'}]}
+        def save():
+            try: result['save'] = saving_store.save_workspace(token, 0, initial, 'synthetic-signout-operation', expected_account_id=account_id)
+            except Exception as error: result['save'] = error
+        def signout():
+            try: result['logout'] = signing_out.logout(token)
+            except Exception as error: result['logout'] = error
+        writer, logout = threading.Thread(target=save), threading.Thread(target=signout)
+        try:
+            writer.start()
+            self.assertTrue(entered.wait(8), 'The synthetic write must acquire the account and session locks')
+            logout.start()
+            with self.psycopg.connect(self.url, autocommit=True) as monitor:
+                deadline = time.monotonic() + 8
+                while time.monotonic() < deadline:
+                    blocked = monitor.execute("SELECT count(*) FROM pg_stat_activity WHERE application_name=%s AND wait_event_type='Lock'", (app_name,)).fetchone()[0]
+                    if blocked: break
+                    time.sleep(.02)
+                self.assertEqual(blocked, 1, 'Sign-out waits for the already-authorized transaction')
+                self.assertNotIn('logout', result, 'Sign-out cannot report success before the transaction completes')
+        finally:
+            release.set(); writer.join(timeout=10)
+            if logout.ident is not None: logout.join(timeout=10)
+        self.assertFalse(writer.is_alive())
+        self.assertFalse(logout.is_alive())
+        self.assertEqual(result.get('save', {}).get('revision'), 1)
+        self.assertEqual(result.get('logout'), {'signedOut': True})
+        with self.assertRaises(PermissionError): self.store.read_workspace(token)
+        with self.assertRaises(PermissionError): self.store.save_workspace(token, 1, {'version': 1}, 'synthetic-after-signout', expected_account_id=account_id)
+        fresh = self.store.login(self.alice, self.alice_pass)
+        self.assertEqual(self.store.read_workspace(fresh, expected_account_id=account_id)['data'], initial)
+        self.assertEqual(self.store.read_workspace(self.bob_token, NOW), {'revision': 0, 'data': None})
+        self.legacy_unchanged()
+
     def test_expired_and_signed_out_sessions_cannot_read(self):
         with self.assertRaises(PermissionError): self.store.read_workspace(self.alice_token, NOW + timedelta(hours=12))
         self.store.logout(self.alice_token)

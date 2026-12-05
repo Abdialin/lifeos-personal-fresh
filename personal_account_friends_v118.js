@@ -108,8 +108,17 @@ function mount(){
   catch(e){if(attempt===epoch)status.textContent=String(e.message||e)}
  };
  $('lo118-logout').onclick=async()=>{
-  const old=token;reset('Signed out locally. Existing LifeOS activities are unchanged.');
-  if(old)try{await root.fetch(BASE+'/logout',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json','Authorization':'Bearer '+old},body:'{}',credentials:'same-origin',cache:'no-store'})}catch{}
+  const old=token;reset('Signed out on this device. Confirming server sign-out…');
+  if(!old){status.textContent='Signed out on this device.';return}
+  const signoutEpoch=epoch,controller=typeof root.AbortController==='function'?new root.AbortController():null;let timeout,confirmed=false;
+  try{
+   const request=(async()=>{const response=await root.fetch(BASE+'/logout',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json','Authorization':'Bearer '+old},body:'{}',credentials:'same-origin',cache:'no-store',...(controller?{signal:controller.signal}:{})});if(!response.ok)return false;const result=await response.json();return profileEnabled?result?.signedOut===true:result?.loggedOut===true})();
+   const deadline=new Promise((_,reject)=>{timeout=root.setTimeout(()=>{controller?.abort();reject(Error('Sign-out timed out'))},10000)});
+   confirmed=await Promise.race([request,deadline]);
+  }catch(_){/* Local session is already cleared; the server result is uncertain. */}
+  finally{if(timeout!==undefined)root.clearTimeout(timeout)}
+  if(signoutEpoch!==epoch||active||!status?.isConnected)return;
+  status.textContent=confirmed?'Signed out on this device and server session revoked.':'Signed out on this device. Server sign-out was not confirmed; the session may remain active until it expires.';
  };
  $('lo118-invite').onclick=()=>action(async()=>{const target=friend();if(!root.confirm('Send an invitation to '+target+'?'))return 'Invitation cancelled.';await request('/friends/invite','POST',{username:target});return 'Invitation sent. The recipient must accept.'});
  $('lo118-remove').onclick=()=>action(async()=>{const target=friend();if(!root.confirm('Remove friendship with '+target+' and revoke shared permissions?'))return 'Removal cancelled.';await request('/friends/remove','POST',{username:target});return 'Friend removed; future access revoked.'});
