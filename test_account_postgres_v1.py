@@ -1,6 +1,7 @@
 """Synthetic account safety checks against disposable PostgreSQL only."""
 from datetime import datetime, timedelta, timezone
 import os
+import json
 import secrets
 import threading
 import unittest
@@ -70,6 +71,24 @@ class AccountPostgresIntegration(unittest.TestCase):
     def legacy_unchanged(self):
         with self.psycopg.connect(self.url) as db:
             self.assertEqual(db.execute('SELECT payload FROM lifeos.state').fetchall(), [('synthetic legacy sentinel',)])
+
+    def test_unknown_existing_schema_is_preserved_and_refused(self):
+        from psycopg import sql
+        admin = os.environ['LIFEOS_DATABASE_URL']
+        parsed = urlsplit(admin)
+        name = 'lifeos_account_unknown_' + secrets.token_hex(6)
+        with self.psycopg.connect(admin, autocommit=True) as db:
+            db.execute(sql.SQL('CREATE DATABASE {}').format(sql.Identifier(name)))
+        url = urlunsplit((parsed.scheme, parsed.netloc, '/' + name, '', ''))
+        with self.psycopg.connect(url) as db:
+            db.execute('CREATE SCHEMA lifeos_accounts_v1')
+            db.execute('CREATE TABLE lifeos_accounts_v1.sentinel (value text)')
+            db.execute('INSERT INTO lifeos_accounts_v1.sentinel(value) VALUES (%s)', ('untouched',))
+        isolated = account.AccountStore(lambda: self.psycopg.connect(url))
+        with self.assertRaises(RuntimeError): isolated.initialize()
+        with self.psycopg.connect(url) as db:
+            self.assertEqual(db.execute('SELECT value FROM lifeos_accounts_v1.sentinel').fetchall(), [('untouched',)])
+            self.assertIsNone(db.execute("SELECT to_regclass('lifeos_accounts_v1.users')").fetchone()[0])
 
     def test_profiles_are_scoped_and_reject_stale_edits(self):
         self.assertEqual(self.store.profile(self.alice_token, NOW)['displayName'], 'Synthetic Alice')
@@ -166,6 +185,47 @@ class AccountPostgresIntegration(unittest.TestCase):
         with self.assertRaises(account.InvalidCredentials): self.store.login(self.alice, self.alice_pass, NOW)
         self.assertEqual(self.store.profile(self.store.login(self.alice, 'synthetic-recovered-password', NOW), NOW)['username'], self.alice)
         self.assertEqual(self.store.profile(self.bob_token, NOW)['username'], self.bob)
+        self.legacy_unchanged()
+
+    def test_rate_limit_is_shared_across_clients_and_resets_after_window(self):
+        pepper = secrets.token_bytes(32)
+        for number in range(8):
+            self.assertTrue(self.store.allow_auth_attempt('synthetic-client-' + str(number), self.alice, pepper, NOW))
+        self.assertFalse(self.store.allow_auth_attempt('synthetic-different-client', self.alice, pepper, NOW))
+        self.assertTrue(self.store.allow_auth_attempt('synthetic-different-client', self.alice, pepper, NOW + timedelta(minutes=16)))
+        with self.assertRaises(ValueError):
+            self.store.allow_auth_attempt('synthetic-client', self.alice, b'short', NOW)
+        with self.psycopg.connect(self.url) as db:
+            row = db.execute('SELECT bucket FROM lifeos_accounts_v1.auth_attempts LIMIT 1').fetchone()
+            self.assertEqual(len(row[0]), 32)
+        self.legacy_unchanged()
+
+    def test_account_boundary_uses_owner_scoped_postgres_records(self):
+        from personal_account_api_postgres_v1 import PostgresAccountApi, ROUTES, PREFIX
+        from personal_account_http_v117 import AccountBoundary
+        origin = 'https://synthetic.invalid'
+        api = PostgresAccountApi(self.store, secrets.token_bytes(32))
+        boundary = AccountBoundary(None, origin, api=api, routes=ROUTES)
+        client = 'synthetic-client-' + secrets.token_hex(4)
+        def request(method, path, body=None, token=None, request_origin=origin):
+            headers = {'Origin': request_origin, 'Content-Type': 'application/json'}
+            if token is not None: headers['Authorization'] = 'Bearer ' + token
+            raw = json.dumps(body).encode() if body is not None else None
+            return boundary.route(method, PREFIX + path, headers, raw, client=client, now=NOW)
+        user = 'cara_' + secrets.token_hex(4)
+        password = 'synthetic-password-cara'
+        self.assertEqual(request('POST', '/register', {'username': user, 'password': password, 'displayName': 'Synthetic Cara'})[0], 201)
+        status, response = request('POST', '/login', {'username': user, 'password': password})
+        self.assertEqual(status, 200)
+        token = response['token']
+        payload = {'revision': 0, 'data': {'version': 1, 'sessions': [{'id': 'cara-only'}]},
+                   'operationId': 'synthetic-boundary-operation'}
+        self.assertEqual(request('PUT', '/workspace', payload, token)[0], 200)
+        self.assertEqual(request('GET', '/workspace', token=token)[1]['revision'], 1)
+        self.assertEqual(request('GET', '/workspace', token=self.bob_token)[1]['revision'], 0)
+        self.assertEqual(request('GET', '/workspace', token=token, request_origin='https://attacker.invalid')[0], 403)
+        self.assertEqual(request('POST', '/password', {'currentPassword': password, 'newPassword': 'new-synthetic-cara-password'}, token)[0], 200)
+        self.assertEqual(request('GET', '/workspace', token=token)[0], 403)
         self.legacy_unchanged()
 
     def test_expired_and_signed_out_sessions_cannot_read(self):

@@ -3,8 +3,9 @@
 Server uses this only behind its existing private-access gate. Requests require
 an exact configured HTTPS Origin and, except for registration/login, Bearer auth.
 The token is intended for JavaScript memory, never a cookie or localStorage.
-No CORS access-control-allow-origin is emitted. Private account DB must be
-separately configured and persistent. PostgreSQL adapter is NOT implemented.
+No CORS access-control-allow-origin is emitted. Private account storage must be
+separately configured and persistent. An injected API remains opt-in and must
+not expose the legacy shared workspace as account-owned data.
 """
 import json
 from urllib.parse import urlparse, parse_qs
@@ -13,15 +14,23 @@ from personal_account_api_v117 import AccountApi,bootstrap,MAX_REQUEST
 
 PREFIX='/api/account/v117'
 class AccountBoundary:
-    def __init__(self,db_path,origin):
+    def __init__(self,db_path,origin,*,api=None,routes=None):
         parsed=urlparse(origin)
         if parsed.scheme!='https' or not parsed.hostname or parsed.path not in ('','/') or parsed.query or parsed.fragment or parsed.username or parsed.password:
             raise ValueError('Account origin must be a full HTTPS origin')
-        if not Path(db_path).is_absolute():
-            raise ValueError('Account database path must be absolute')
         self.origin=origin.rstrip('/')
-        self.api=AccountApi(db_path)
-        bootstrap(db_path)
+        if api is None:
+            if not Path(db_path).is_absolute():
+                raise ValueError('Account database path must be absolute')
+            from personal_account_api_v117 import ROUTES
+            self.api=AccountApi(db_path)
+            self.routes=ROUTES
+            bootstrap(db_path)
+        else:
+            if not callable(getattr(api, 'handle', None)) or not routes:
+                raise ValueError('An account API and explicit routes are required')
+            self.api=api
+            self.routes=frozenset(routes)
 
     def route(self,method,path,headers,raw=None,client='unknown',now=None):
         """Return (status, response body); requires no secrets in logs."""
@@ -29,7 +38,7 @@ class AccountBoundary:
         if not parsed.path.startswith(PREFIX+'/') or parsed.fragment:
             return 404,{'error':'Not found'}
         operation=parsed.path[len(PREFIX):]
-        if not _allowed(method,operation):
+        if (method,operation) not in self.routes:
             return 404,{'error':'Not found'}
         if headers.get('Sec-Fetch-Site') not in (None,'same-origin','none'):
             return 403,{'error':'Cross-site account requests are blocked'}

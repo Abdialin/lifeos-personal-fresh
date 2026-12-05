@@ -75,7 +75,7 @@ jobs:
           sudo apt-get install -y postgresql-16 postgresql-client-16 openssl
           echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
       - name: Verify isolated PostgreSQL account and workspace foundation
-        run: python -m unittest -v test_account_postgres_v1
+        run: python -m unittest -v test_account_postgres_v1 test_account_api_postgres_v1 test_account_http_v117 test_account_api_v117 test_account_workspace_v115
       - name: Verify synthetic off-provider data backup with disposable PostgreSQL
         run: python -m unittest -v test_synthetic_neon_external_backup
       - name: Verify PostgreSQL concurrency, migration, backup and restore in disposable databases

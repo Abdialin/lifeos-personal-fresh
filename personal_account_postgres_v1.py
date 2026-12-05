@@ -19,6 +19,7 @@ from personal_social_isolated_v114 import _handle as validate_username
 SCHEMA = 'lifeos_accounts_v1'
 SESSION_TTL = timedelta(hours=12)
 RECOVERY_COUNT = 8
+PASSWORD_SCHEME = 'scrypt-n32768-r8-p3-v1'
 OPERATION_RE = re.compile(r'[A-Za-z0-9_-]{16,100}\Z')
 
 
@@ -84,11 +85,24 @@ class AccountStore:
         """Add only the isolated account schema; never read or rewrite legacy state."""
         with self.connect() as db:
             with db.cursor() as cur:
-                cur.execute('CREATE SCHEMA IF NOT EXISTS lifeos_accounts_v1')
+                cur.execute('SELECT to_regnamespace(%s)', (SCHEMA,))
+                exists = cur.fetchone()[0] is not None
+                if exists:
+                    cur.execute('SELECT to_regclass(%s)', (SCHEMA + '.schema_meta',))
+                    if cur.fetchone()[0] is None:
+                        raise RuntimeError('Existing account schema requires review before initialization')
+                    cur.execute('SELECT version FROM lifeos_accounts_v1.schema_meta WHERE id=1')
+                    if cur.fetchone() != (1,):
+                        raise RuntimeError('Unsupported account schema version')
+                else:
+                    cur.execute('CREATE SCHEMA lifeos_accounts_v1')
+                    cur.execute('''CREATE TABLE lifeos_accounts_v1.schema_meta (
+                        id integer PRIMARY KEY CHECK(id=1), version integer NOT NULL CHECK(version=1))''')
+                    cur.execute('INSERT INTO lifeos_accounts_v1.schema_meta(id,version) VALUES (1,1)')
                 cur.execute('''CREATE TABLE IF NOT EXISTS lifeos_accounts_v1.users (
                     id text PRIMARY KEY, username text NOT NULL UNIQUE,
                     display_name text NOT NULL, profile_revision bigint NOT NULL CHECK(profile_revision>=1),
-                    salt bytea NOT NULL, password_hash bytea NOT NULL,
+                    salt bytea NOT NULL, password_hash bytea NOT NULL, password_scheme text NOT NULL,
                     created_at timestamptz NOT NULL DEFAULT now())''')
                 cur.execute('''CREATE TABLE IF NOT EXISTS lifeos_accounts_v1.sessions (
                     token_hash bytea PRIMARY KEY, user_id text NOT NULL REFERENCES lifeos_accounts_v1.users(id),
@@ -98,6 +112,9 @@ class AccountStore:
                     user_id text NOT NULL REFERENCES lifeos_accounts_v1.users(id),
                     code_hash bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
                     PRIMARY KEY(user_id,code_hash))''')
+                cur.execute('''CREATE TABLE IF NOT EXISTS lifeos_accounts_v1.auth_attempts (
+                    bucket bytea PRIMARY KEY, window_start timestamptz NOT NULL,
+                    attempts bigint NOT NULL CHECK(attempts>=1))''')
                 cur.execute('''CREATE TABLE IF NOT EXISTS lifeos_accounts_v1.workspaces (
                     user_id text PRIMARY KEY REFERENCES lifeos_accounts_v1.users(id),
                     revision bigint NOT NULL CHECK(revision>=1), payload jsonb NOT NULL,
@@ -108,6 +125,29 @@ class AccountStore:
                     resulting_revision bigint NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
                     PRIMARY KEY(user_id,operation_id))''')
 
+    def allow_auth_attempt(self, client, username, pepper, now=None):
+        """Apply shared fixed-window limits without storing raw client IDs or names."""
+        if not isinstance(pepper, bytes) or len(pepper) < 32:
+            raise ValueError('A secret rate-limit key is required')
+        client = client.strip().lower()[:100] if isinstance(client, str) and client.strip() else 'unknown'
+        username = username.strip().lower()[:100] if isinstance(username, str) and username.strip() else 'invalid'
+        timestamp = _now(now)
+        cutoff = timestamp - timedelta(minutes=15)
+        buckets = (('global', 'all', 1000), ('client', client, 30), ('account', username, 8))
+        with self.connect() as db:
+            with db.cursor() as cur:
+                for kind, value, limit in buckets:
+                    key = hmac.new(pepper, (kind + '\0' + value).encode('utf-8'), hashlib.sha256).digest()
+                    cur.execute('''INSERT INTO lifeos_accounts_v1.auth_attempts AS a
+                        (bucket,window_start,attempts) VALUES (%s,%s,1)
+                        ON CONFLICT(bucket) DO UPDATE SET
+                        window_start=CASE WHEN a.window_start<=%s THEN EXCLUDED.window_start ELSE a.window_start END,
+                        attempts=CASE WHEN a.window_start<=%s THEN 1 ELSE a.attempts+1 END
+                        RETURNING attempts''', (key, timestamp, cutoff, cutoff))
+                    if cur.fetchone()[0] > limit:
+                        return False
+        return True
+
     def register(self, username, password, display_name):
         username = validate_username(username)
         display_name = _display_name(display_name)
@@ -117,9 +157,9 @@ class AccountStore:
         with self.connect() as db:
             with db.cursor() as cur:
                 cur.execute('''INSERT INTO lifeos_accounts_v1.users
-                    (id,username,display_name,profile_revision,salt,password_hash)
-                    VALUES (%s,%s,%s,1,%s,%s) ON CONFLICT(username) DO NOTHING RETURNING id''',
-                    (user_id, username, display_name, salt, hashed))
+                    (id,username,display_name,profile_revision,salt,password_hash,password_scheme)
+                    VALUES (%s,%s,%s,1,%s,%s,%s) ON CONFLICT(username) DO NOTHING RETURNING id''',
+                    (user_id, username, display_name, salt, hashed, PASSWORD_SCHEME))
                 if cur.fetchone() is None:
                     raise ValueError('Account could not be created')
         return {'created': True}
@@ -132,11 +172,11 @@ class AccountStore:
         timestamp = _now(now)
         with self.connect() as db:
             with db.cursor() as cur:
-                cur.execute('SELECT id,salt,password_hash FROM lifeos_accounts_v1.users WHERE username=%s FOR UPDATE', (username,))
+                cur.execute('SELECT id,salt,password_hash,password_scheme FROM lifeos_accounts_v1.users WHERE username=%s FOR UPDATE', (username,))
                 row = cur.fetchone()
                 salt = bytes(row[1]) if row else bytes(16)
                 candidate, valid = _candidate(password, salt)
-                if not row or not valid or not hmac.compare_digest(candidate, bytes(row[2])):
+                if not row or row[3] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(row[2])):
                     raise InvalidCredentials('Invalid credentials')
                 token = secrets.token_urlsafe(32)
                 cur.execute('INSERT INTO lifeos_accounts_v1.sessions(token_hash,user_id,expires_at) VALUES (%s,%s,%s)',
@@ -146,7 +186,7 @@ class AccountStore:
     @staticmethod
     def _actor(cur, token, timestamp, *, exclusive=False):
         lock = 'UPDATE' if exclusive else 'SHARE'
-        cur.execute('''SELECT u.id,u.username,u.display_name,u.profile_revision,u.salt,u.password_hash
+        cur.execute('''SELECT u.id,u.username,u.display_name,u.profile_revision,u.salt,u.password_hash,u.password_scheme
             FROM lifeos_accounts_v1.users u JOIN lifeos_accounts_v1.sessions s ON s.user_id=u.id
             WHERE s.token_hash=%s AND s.expires_at>%s FOR ''' + lock + ' OF u,s',
             (_digest(token), timestamp))
@@ -234,10 +274,10 @@ class AccountStore:
             with db.cursor() as cur:
                 user = self._actor(cur, token, _now(now), exclusive=True)
                 candidate, valid = _candidate(current_password, bytes(user[4]))
-                if not valid or not hmac.compare_digest(candidate, bytes(user[5])):
+                if user[6] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(user[5])):
                     raise InvalidCredentials('Invalid credentials')
-                cur.execute('UPDATE lifeos_accounts_v1.users SET salt=%s,password_hash=%s WHERE id=%s',
-                            (salt, hashed, user[0]))
+                cur.execute('UPDATE lifeos_accounts_v1.users SET salt=%s,password_hash=%s,password_scheme=%s WHERE id=%s',
+                            (salt, hashed, PASSWORD_SCHEME, user[0]))
                 cur.execute('DELETE FROM lifeos_accounts_v1.sessions WHERE user_id=%s', (user[0],))
                 cur.execute('DELETE FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
         return {'changed': True, 'sessionsRevoked': True, 'recoveryCodesInvalidated': True}
@@ -248,7 +288,7 @@ class AccountStore:
             with db.cursor() as cur:
                 user = self._actor(cur, token, _now(now), exclusive=True)
                 candidate, valid = _candidate(current_password, bytes(user[4]))
-                if not valid or not hmac.compare_digest(candidate, bytes(user[5])):
+                if user[6] != PASSWORD_SCHEME or not valid or not hmac.compare_digest(candidate, bytes(user[5])):
                     raise InvalidCredentials('Invalid credentials')
                 cur.execute('DELETE FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
                 for code in codes:
@@ -278,8 +318,8 @@ class AccountStore:
                     WHERE user_id=%s AND code_hash=%s FOR UPDATE''', (user[0], code_hash))
                 if not cur.fetchone():
                     raise InvalidCredentials('Invalid credentials')
-                cur.execute('UPDATE lifeos_accounts_v1.users SET salt=%s,password_hash=%s WHERE id=%s',
-                            (salt, hashed, user[0]))
+                cur.execute('UPDATE lifeos_accounts_v1.users SET salt=%s,password_hash=%s,password_scheme=%s WHERE id=%s',
+                            (salt, hashed, PASSWORD_SCHEME, user[0]))
                 cur.execute('DELETE FROM lifeos_accounts_v1.sessions WHERE user_id=%s', (user[0],))
                 cur.execute('DELETE FROM lifeos_accounts_v1.recovery_codes WHERE user_id=%s', (user[0],))
         return {'recovered': True, 'sessionsRevoked': True, 'recoveryCodesInvalidated': True}
