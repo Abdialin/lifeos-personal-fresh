@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from urllib.error import HTTPError
 from urllib.parse import parse_qsl, quote, unquote, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -347,6 +348,38 @@ def backup_and_restore(psycopg, direct_test, direct_restore):
             raise Refuse('restored synthetic application rows did not match')
 
 
+def print_safe_diagnostic(exc):
+    """Log only fixed labels and this script's function names / line numbers."""
+    kinds = {'Refuse', 'OperationalError', 'ProgrammingError', 'InterfaceError',
+             'AttributeError', 'TypeError', 'ValueError', 'TimeoutError'}
+    kind = type(exc).__name__
+    print('Failure class: ' + (kind if kind in kinds else 'other'), file=sys.stderr)
+    frames = []
+    for frame in traceback.extract_tb(exc.__traceback__):
+        if Path(frame.filename).resolve() == Path(__file__).resolve():
+            if frame.name.replace('_', '').isalnum() and len(frame.name) < 80:
+                frames.append(frame.name + ':' + str(frame.lineno))
+    if frames:
+        print('Verifier frames: ' + ', '.join(frames), file=sys.stderr)
+    reasons = {'client TLS is not active', 'connected identity did not match',
+               'synthetic target has an existing schema',
+               'synthetic target has existing relations'}
+    if isinstance(exc, Refuse) and str(exc) in reasons:
+        print('Guard refusal: ' + str(exc), file=sys.stderr)
+    error_text = str(exc).lower()
+    labels = (('root certificate file', 'trusted root unavailable'),
+              ('certificate verify failed', 'certificate verification failed'),
+              ('channel binding', 'channel binding failed'),
+              ('password authentication failed', 'database authentication failed'),
+              ('connection refused', 'network connection refused'),
+              ('could not translate host name', 'hostname resolution failed'),
+              ('timed out', 'network timeout'))
+    for needle, label in labels:
+        if needle in error_text:
+            print('Failure category: ' + label, file=sys.stderr)
+            break
+
+
 def main():
     stage = 'configuration'
     try:
@@ -369,9 +402,10 @@ def main():
         print('PASS: synthetic app database backup restored to an independent empty database.')
         print('NOTE: multi-account isolation and production recovery remain unverified.')
         return 0
-    except Exception:
+    except Exception as exc:
         # Never print an exception, request header, database URL or credential.
         print('Synthetic Neon verification failed at: ' + stage + '; details withheld.', file=sys.stderr)
+        print_safe_diagnostic(exc)
         return 1
 
 

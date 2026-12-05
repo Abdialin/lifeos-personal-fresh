@@ -101,6 +101,18 @@ class SecureNeonGuardTests(unittest.TestCase):
             self.assertEqual(verify.main(), 1)
         self.assertNotIn('fake-secret-value', stderr.getvalue())
 
+    def test_safe_diagnostic_does_not_log_untrusted_exception_text(self):
+        for exc in (RuntimeError('password authentication failed: fake-secret-value'),
+                    verify.Refuse('fake-secret-value')):
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                verify.print_safe_diagnostic(exc)
+            self.assertNotIn('fake-secret-value', stderr.getvalue())
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            verify.print_safe_diagnostic(verify.Refuse('connected identity did not match'))
+        self.assertIn('connected identity did not match', stderr.getvalue())
+
     def test_cross_origin_redirects_are_not_followed(self):
         self.assertIsNone(verify.NoRedirect().redirect_request(None, None, None, None, None, 'https://other.invalid'))
 
