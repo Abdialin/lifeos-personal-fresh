@@ -5,14 +5,18 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),path=require('node:path'),{spawn}=require('node:child_process');
 const origin='https://synthetic.invalid',random=()=>crypto.randomBytes(24).toString('base64url');
 async function startFixture(){
- if(process.env.LIFEOS_TEST_DISPOSABLE_POSTGRES!=='1')throw Error('Disposable PostgreSQL opt-in required');
+ const neon=process.env.LIFEOS_ACCOUNT_UI_NEON==='1';
+ if(neon?process.env.LIFEOS_SYNTHETIC_VERIFY_ENABLED!=='1':process.env.LIFEOS_TEST_DISPOSABLE_POSTGRES!=='1')throw Error('Explicit synthetic database opt-in required');
  const username='demo-'+crypto.randomBytes(6).toString('hex'),password=random();
- const child=spawn('python3',[path.resolve('tests/account_pg_browser_fixture.py')],{cwd:process.cwd(),env:process.env,stdio:['pipe','pipe','ignore']});
+ const childEnv={...process.env},helper=neon?'tests/account_neon_browser_fixture.py':'tests/account_pg_browser_fixture.py';
+ const child=spawn('python3',[path.resolve(helper)],{cwd:process.cwd(),env:childEnv,stdio:['pipe','pipe','ignore']});
+ delete childEnv.NEON_API_KEY;
+ for(const name of ['NEON_API_KEY','LIFEOS_DATABASE_URL','LIFEOS_TOKEN','LIFEOS_PASSWORD','LIFEOS_USERNAME'])delete process.env[name];
  child.stdin.end(JSON.stringify({username,password})+'\n');
  let port;
  try{
   port=await new Promise((resolve,reject)=>{
-   let output='';const timer=setTimeout(()=>reject(Error('Disposable fixture startup timed out')),30000);
+   let output='';const timer=setTimeout(()=>reject(Error('Disposable fixture startup timed out')),120000);
    child.stdout.on('data',data=>{output+=data.toString('utf8');if(output.length>64){clearTimeout(timer);return reject(Error('Invalid fixture startup response'))}if(output.includes('\n')){clearTimeout(timer);const n=Number(output.trim());Number.isInteger(n)&&n>0&&n<65536?resolve(n):reject(Error('Invalid fixture port'))}});
    child.once('exit',()=>{clearTimeout(timer);reject(Error('Disposable fixture exited before readiness'))});
   });
@@ -85,10 +89,17 @@ async function login(page,user,password){
    assert.deepEqual(await item.page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-live-v1'))),{version:1,sessions:[{id:'synthetic-legacy-sentinel'}]});
    assert.deepEqual(item.errors,[]);
   }
-  console.log('PASS: account profile conflicts, recovery and session revocation through browser UI and disposable PostgreSQL');
-  console.log('NOTE: the full account workspace, offline sync and hosted Neon browser flow remain unverified.');
  }finally{
   for(const context of contexts)await context.close();if(browser)await browser.close();
-  if(fixture?.child&&fixture.child.exitCode===null){fixture.child.kill('SIGTERM');await Promise.race([new Promise(resolve=>fixture.child.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,5000))]);if(fixture.child.exitCode===null)fixture.child.kill('SIGKILL')}
+  if(fixture?.child){
+   const child=fixture.child;
+   const result=child.exitCode!==null||child.signalCode!==null?{code:child.exitCode,signal:child.signalCode}:await new Promise(resolve=>{
+    const timer=setTimeout(()=>{child.kill('SIGKILL');resolve({code:null,signal:'timeout'})},5000);
+    child.once('exit',(code,signal)=>{clearTimeout(timer);resolve({code,signal})});child.kill('SIGTERM');
+   });
+   if(result.code!==0)throw Error('Synthetic fixture did not shut down cleanly');
+  }
  }
+ console.log('PASS: account profile conflicts, recovery and session revocation through browser UI and '+(process.env.LIFEOS_ACCOUNT_UI_NEON==='1'?'synthetic Neon':'disposable PostgreSQL'));
+ console.log('NOTE: the full LifeOS account workspace, offline sync and hosted deployment remain unverified.');
 })().catch(error=>{const frames=String(error?.stack||'').split('\n').slice(1).map(line=>line.match(/account-postgres-ui\.cjs:\d+:\d+/)?.[0]).filter(Boolean);console.error('Disposable account browser integration failed; details withheld.',frames.join(', '));process.exitCode=1});

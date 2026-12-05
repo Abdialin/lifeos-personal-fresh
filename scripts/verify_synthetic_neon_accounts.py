@@ -32,7 +32,7 @@ class NeonHttpRehearsal(AccountHttpPostgresIntegration):
                'LIFEOS_ACCOUNT_SYNTHETIC_ONLY': '1', 'LIFEOS_ACCOUNT_API_ORIGIN': ORIGIN,
                'LIFEOS_ACCOUNT_DATABASE_URL': self.pool_uri,
                'LIFEOS_ACCOUNT_EXPECTED_HOST': guard.POOLED,
-               'LIFEOS_ACCOUNT_EXPECTED_DATABASE': guard.ACCOUNT_DB,
+               'LIFEOS_ACCOUNT_EXPECTED_DATABASE': getattr(self, 'database', guard.ACCOUNT_DB),
                'LIFEOS_ACCOUNT_EXPECTED_USER': guard.ROLE,
                'LIFEOS_ACCOUNT_EXPECTED_PROJECT': guard.PROJECT,
                'LIFEOS_ACCOUNT_SYNTHETIC_MARKER': self.marker,

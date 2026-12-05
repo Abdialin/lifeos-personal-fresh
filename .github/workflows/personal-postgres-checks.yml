@@ -1,7 +1,7 @@
 name: LifeOS Personal disposable PostgreSQL reliability
 on:
   push:
-    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205]
+    branches: [main, today-a-plus-rebuild, codex/v1-account-isolation-20261205, codex/neon-account-ui-once-20261205]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -92,6 +92,14 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Verify account controls against disposable PostgreSQL
+        run: node tests/account-postgres-ui.cjs
+      - name: Verify synthetic Neon account UI once
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/neon-account-ui-once-20261205' }}
+        env:
+          LIFEOS_ACCOUNT_UI_NEON: '1'
+          LIFEOS_SYNTHETIC_VERIFY_ENABLED: '1'
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
         run: node tests/account-postgres-ui.cjs
       - name: Verify synthetic off-provider data backup with disposable PostgreSQL
         run: python -m unittest -v test_synthetic_neon_external_backup
