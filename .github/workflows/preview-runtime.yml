@@ -110,6 +110,7 @@ jobs:
           TZ=Europe/Stockholm node tests/plan-calendar-today.cjs
           TZ=Europe/Stockholm node tests/plan-calendar-selected-date-focus.cjs
           TZ=Europe/Stockholm node tests/plan-advanced-comparison-focus.cjs
+          TZ=Europe/Stockholm node tests/plan-prediction-v4-equivalent.cjs
       - name: Verify approved calendar handoff filtering
         run: node test_stage27.cjs
       - name: Reject stale compact-storage repair
