@@ -22,7 +22,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      LIFEOS_DATABASE_URL: postgresql://lifeos_test:disposable_test_only@127.0.0.1:5432/lifeos_test
+      LIFEOS_DATABASE_URL: postgresql://lifeos_test:disposable_test_only@localhost:5432/lifeos_test
       LIFEOS_TEST_DISPOSABLE_POSTGRES: '1'
     steps:
       - uses: actions/checkout@v4
