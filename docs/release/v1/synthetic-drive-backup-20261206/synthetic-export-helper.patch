@@ -1,0 +1,10 @@
+--- tests/notes-full-five-year-backup.cjs	2026-12-06 08:37:32.748502855 +0000
++++ tests/notes-full-five-year-export.cjs	2026-12-06 09:05:51.058989323 +0000
+@@ -50,6 +50,7 @@
+   await q.locator('#lifeosNavigation [data-view="dashboard"]').click();await q.locator('#apTab0').click();await q.locator('[data-ap-quick-open="glance"]').click();await q.locator('#apPage0 [data-ap-live-quick="note"]').click();await q.locator('#l170-note').waitFor({state:'visible'});await q.locator('.l170-note-restore summary').click();
+   await q.locator('#l170-note-import-file').setInputFiles(source);await q.locator('#l170-note-import-status').getByText(/2 can be added/).waitFor({timeout:120000});assert.equal(await q.evaluate(()=>localStorage.getItem('lifeos.personal.notes.v170')),null,'Notes review must not write');
+   await q.locator('#l170-note-import-confirm').check();await q.locator('#l170-note-import-apply').click();await q.locator('#l170-note-msg').getByText(/Added 2 notes/).waitFor({timeout:120000});assert.deepEqual(JSON.parse(await q.evaluate(()=>localStorage.getItem('lifeos.personal.notes.v170'))),syntheticNotes);assert.deepEqual(errors,[]);
++  fs.copyFileSync(source,'/dev/shm/lifeos-v1-recovery-pURFhT/synthetic-fiveyear-recovery.json',fs.constants.COPYFILE_EXCL);fs.chmodSync('/dev/shm/lifeos-v1-recovery-pURFhT/synthetic-fiveyear-recovery.json',0o600);
+   console.log('PASS: full five-year synthetic backup including OPTED-IN NOTES through a MOCK native bridge, independent Python decode and separate reviewed workspace and notes restoration; '+Buffer.byteLength(native.contents)+' bytes. No native device or APK was tested.');
+  }finally{await src.close();await dst.close();await browser.close();fs.rmSync(dir,{recursive:true,force:true})}
+ })().catch(error=>{console.error(error);process.exitCode=1});
