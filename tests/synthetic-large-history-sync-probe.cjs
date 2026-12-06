@@ -9,7 +9,7 @@ const { spawn } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 
 function buildLargeFixture(){const start=Date.parse('2021-11-27T00:00:00Z'),hour=3600000,days=1825,categories=['Sleep','University','Work','Prayer','Fitness','Nutrition'],sessions=[],events=[];
- for(let i=0;i<days*8;i++){const a=start+i*3*hour,b=a+(i%17===0?4:1)*hour,category=categories[i%categories.length],id='long-s'+i;sessions.push({id,name:'Synthetic '+category,status:'finished',createdAt:a,startAt:a,endAt:b,segments:[{start:a,end:b}],precision:'measured',activityDetailsV252:{category}});events.push({sessionId:id,type:'START',at:a},{sessionId:id,type:'FINISH',at:b})}
+ for(let i=0;i<days*8;i++){const a=start+i*3*hour,b=a+(i%17===0?4:1)*hour,category=categories[i%categories.length],id='long-s'+i;sessions.push({id,name:'Synthetic '+category,status:'finished',createdAt:a,startAt:a,endAt:b,segments:[{start:a,end:b}],precision:'measured',notes:'Synthetic details for continuity, editing, and backup checks.',activityDetailsV252:{category}});events.push({sessionId:id,type:'START',at:a},{sessionId:id,type:'FINISH',at:b})}
  const schedule=Array.from({length:days*2},(_,i)=>{const a=start+i*12*hour;return {id:'long-p'+i,name:'Synthetic commitment',status:'planned',startAt:a,endAt:a+hour}});
  const meals=Array.from({length:days*2},(_,i)=>({id:'long-m'+i,name:'Synthetic meal',createdAt:start+i*12*hour,date:new Date(start+i*12*hour).toISOString().slice(0,10)}));
  const workouts=Array.from({length:Math.floor(days/3)},(_,i)=>({id:'long-w'+i,name:'Synthetic workout',date:new Date(start+i*3*24*hour).toISOString().slice(0,10),minutes:45}));
@@ -26,6 +26,12 @@ async function freePort() {
 }
 
 (async () => {
+  // Check the unchanged five-year and seven-million-byte thresholds before
+  // starting a server, so a failed preflight cannot leave a child process open.
+  const fixture=buildLargeFixture();
+  fixture.sessions.push({id:'synthetic-baseline',name:'Baseline reading',status:'finished',startAt:1795600000000,endAt:1795600060000,segments:[{start:1795600000000,end:1795600060000}],precision:'measured'});
+  assert(Buffer.byteLength(JSON.stringify(fixture))>7000000,'The fixture must exercise the five-year browser capacity limit');
+  console.log('Synthetic fixture: five years, '+fixture.sessions.length+' sessions, '+Buffer.byteLength(JSON.stringify(fixture))+' bytes');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lifeos-two-ui-'));
   const port = await freePort(), origin = 'http://127.0.0.1:' + port;
   const username = 'isolated-' + crypto.randomBytes(8).toString('hex');
@@ -36,9 +42,6 @@ async function freePort() {
   const server = spawn('python3', [path.join(root, 'server.py')], { cwd: root, env, stdio: 'ignore' });
   const contexts = [], errors = [];
   let browser;
-  const fixture=buildLargeFixture();
-  fixture.sessions.push({id:'synthetic-baseline',name:'Baseline reading',status:'finished',startAt:1795600000000,endAt:1795600060000,segments:[{start:1795600000000,end:1795600060000}],precision:'measured'});
-  assert(Buffer.byteLength(JSON.stringify(fixture))>7000000,'The fixture must exercise the five-year browser capacity limit');
   const headers = { 'X-LifeOS-Token': token };
   async function login(context) {
     const page = await context.newPage(); page.setDefaultTimeout(90000); page.on('pageerror', error => errors.push(error.message));
