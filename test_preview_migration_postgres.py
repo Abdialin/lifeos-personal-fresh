@@ -61,6 +61,17 @@ class PreviewMigration(unittest.TestCase):
                           'notes': 'Synthetic, preserve precision', 'classification': 'University'}],
             'events': [{'id': 'synthetic-event', 'type': 'pause', 'at': 1795564800123}],
             'schedule': [{'id': 'synthetic-plan', 'name': 'Study', 'status': 'planned'}],
+            'goals': [{'id': 'synthetic-goal', 'name': 'Study', 'target': 8}],
+            'habitDefinitions': [{'id': 'synthetic-habit', 'name': 'Read'}],
+            'habitChecks': [{'id': 'synthetic-check', 'habitId': 'synthetic-habit', 'done': True}],
+            'workouts': [{'id': 'synthetic-workout', 'minutes': 45}],
+            'meals': [{'id': 'synthetic-meal', 'name': 'Synthetic lunch'}],
+            'bodyMetrics': [{'id': 'synthetic-measurement', 'value': 70}],
+            'personalLogs': [{'id': 'synthetic-log', 'category': 'Routine'}],
+            'routineTemplateEventsV1': [{'id': 'synthetic-routine-template', 'revision': 1}],
+            'routineChecklistEventsV1': [{'id': 'synthetic-routine-check', 'done': True}],
+            'lifeAreaEventsV1': [{'id': 'synthetic-life-area', 'revision': 1}],
+            'nutritionSettings': {'units': 'metric'},
             'unknownFutureField': {'keep': ['unchanged', 42]},
         }
         self.preferences = {'durations': {'study': {'minutes': 45}}}
