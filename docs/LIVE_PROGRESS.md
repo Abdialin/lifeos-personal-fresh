@@ -1,5 +1,17 @@
 # LifeOS live development checkpoint
 
+## Disposable PostgreSQL browser verification — 2026-12-06 06:38 UTC
+
+- **Session:** active. The live [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b` / Render `dep-dcafpk3rjlhs739rd39g`. Its ephemeral SQLite may reset; never enter personal records.
+- **Current application candidate:** `da62b308465b32e1aedb6e871d6229ec86e761dc`. Its [focused classification](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618385240), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618405149), [disposable PostgreSQL](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618399704), and [presentation](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618458180) checks passed; [full browser](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618405115), [Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618405163), and [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618399658) remain in progress. Do not deploy the candidate until all required checks pass.
+- **Independent database evidence in progress:** [workflow 47618799710](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618799710) runs the existing actual-LifeOS browser scenario against a fresh disposable local PostgreSQL container and SQLite, plus session checks. Test-only commit `909cd446d730faa495cae7d2c524574e11fb16c7` differs from `da62b30` only in the workflow branch trigger; application files are identical. This does not access Render or personal data and is not proof of hosted Render PostgreSQL or Android synchronization.
+- **Known blockers:** historical matrix 74/75 is not personal release acceptance. Multi-year browser checkpoint capacity, durable personal Render storage, independent recovery including device-only data, personal authentication/sync, safe signed Android delivery and physical acceptance remain open. No personal data moved or extra paid resources created; approval for the separately priced service and database is pending. The user waived staging-data recovery. [Blockers](release/v1/PERSONAL_V1_BLOCKERS_20261206.md).
+- **Preservation:** original full workspace and unpublished files remain untouched; the private temporary recovery archive is volatile and should be downloaded. Retain the historical 6-failure/24-error diagnostic and unexplained earlier My Life navigation failure. [Synthetic screenshot evidence](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/hosted-six-7b-20261206).
+- **Next action:** collect exact-candidate and disposable database browser results, investigate failures, then deploy only the isolated synthetic service and verify source, categories, authentication and navigation. Continue independent work until blocked or the session ends.
+
+Entries below are historical when they conflict with the current candidate or deployment.
+
+
 ## Mixed-category classification candidate — 2026-12-06 06:33 UTC
 
 - **Session:** active. [Synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on verified `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b` / Render `dep-dcafpk3rjlhs739rd39g`. Its ephemeral SQLite may reset; never enter personal records. Demo credentials are private in [the service Environment](https://dashboard.render.com/web/srv-dcab103rjlhs739cc2vg).

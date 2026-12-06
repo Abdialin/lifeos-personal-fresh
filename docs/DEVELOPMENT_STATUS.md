@@ -1,5 +1,10 @@
 # Development status
 
+## Actual-app PostgreSQL browser test — 2026-12-06 06:38 UTC
+
+The existing full LifeOS browser scenario is running against a fresh disposable PostgreSQL container in [workflow 47618799710](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618799710). Test-only commit `909cd446d730faa495cae7d2c524574e11fb16c7` differs from application candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` only in the workflow trigger. It does not access Render or personal data. Exact-candidate CI is also running; the isolated synthetic deployment remains on `7b8dfee`. See [the live checkpoint](LIVE_PROGRESS.md).
+
+
 ## Mixed-category suggestion correction — 2026-12-06 06:33 UTC
 
 Candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` adds a reproduced mixed-category safeguard to `8c430b4`: the older advisory library now respects the shared classifier's ambiguity result for every proposed category. Focused local tests passed; exact-commit workflows are running. The isolated synthetic deployment remains on `7b8dfee`. See [the live checkpoint](LIVE_PROGRESS.md) for run links and [personal V1 blockers](release/v1/PERSONAL_V1_BLOCKERS_20261206.md).
