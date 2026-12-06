@@ -1,5 +1,9 @@
 # Development status
 
+## Verified synthetic Preview live — 2026-12-06 02:49:27 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is live at [a4585a7](https://github.com/Abdialin/lifeos-personal-fresh/commit/a4585a7c2ee683fef9c684377078e895135d7401). Six exact-commit workflows and hosted HTTPS file/login/logout checks passed. Its SQLite data is temporary and must not contain personal information. [5eee3f8](https://github.com/Abdialin/lifeos-personal-fresh/commit/5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a) adds a separately verified lazy health-history improvement and is undergoing integrated CI. See [live progress](LIVE_PROGRESS.md) for precise evidence and blockers.
+
 ## Verified candidate deploying to synthetic Preview — 2026-12-06 02:45:37 UTC
 
 [a4585a7](https://github.com/Abdialin/lifeos-personal-fresh/commit/a4585a7c2ee683fef9c684377078e895135d7401) passed all six exact-commit workflows and was submitted to the isolated synthetic Render service; deployment remains building and its temporary SQLite data will reset. The lazy health-history performance change is separate and still under regression verification. Personal storage, recovery, cross-device sync and native/device acceptance remain open. See [live progress](LIVE_PROGRESS.md).
