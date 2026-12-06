@@ -50,8 +50,16 @@
 // This affects only pages that already contain the synthetic-only banner.
 (function(){
  'use strict';
+ const allowed=[
+  'https://lifeos-synthetic-testing-preview.onrender.com',
+  'https://lifeos-personal-v1-synthetic-candidate.onrender.com',
+  'https://lifeos-personal-v1-synthetic-verified.onrender.com'
+ ].includes(location.origin)||
+  ((location.hostname==='127.0.0.1'||location.hostname==='localhost')&&globalThis.__LIFEOS_SYNTHETIC_TEST__===true);
+ if(!allowed)return;
  const compact=()=>{
   const banner=document.getElementById('lifeos-synthetic-banner');if(!banner)return;
+  banner.hidden=false;
   const full='Synthetic test data only. This separate Preview may reset. File imports are disabled.';
   banner.textContent='Synthetic test data only · May reset · No imports';
   banner.setAttribute('aria-label',full);banner.title=full;
