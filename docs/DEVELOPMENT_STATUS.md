@@ -1,5 +1,11 @@
 # Development status
 
+## Backup guidance — 2026-12-06 05:21:36 UTC
+
+[Personal backup and recovery guidance](release/v1/PERSONAL_BACKUP_RECOVERY.md) documents the currently separate exports, reviewed restore steps and outstanding device/off-provider limitations. This is a draft for a future verified personal environment, not a completed backup architecture.
+
+### Previous current status
+
 ## Verified synthetic storage warning and reviewed exercise recovery — 2026-12-06 05:17:41 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is verified on `bfb04f8a6ee3a3db938a104d49fe5928022aea7b`, Render revision `dep-dcaet0u8bjmc739sunqg`. It uses ephemeral SQLite and must not hold personal data. [Hosted storage-warning screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-bfb-20261206) show both themes.

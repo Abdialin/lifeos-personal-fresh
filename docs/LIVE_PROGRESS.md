@@ -1,5 +1,11 @@
 # LifeOS live development checkpoint
 
+## Backup guidance added — 2026-12-06 05:21:36 UTC
+
+A [draft personal backup and recovery guide](release/v1/PERSONAL_BACKUP_RECOVERY.md) now records the separate workspace, notes, photo, preference and exercise-detail files, explicit review steps and unverified Android/off-provider limitations. It is not approval to migrate personal data or evidence of release readiness. The current live application, candidate, CI and exact next action remain in the checkpoint immediately below.
+
+### Previous current checkpoint
+
 ## Current checkpoint — 2026-12-06 05:17:41 UTC
 
 - **Session:** active. The original Cloud filesystem remains full and untouched. Separate volatile worktrees under `/dev/shm/lifeos-v1-recovery-pURFhT/` have functioning Git and Chromium. Original tracked changes remain in the repository recovery patch. A private **temporary**, potentially sensitive archive of the original untracked verification files and tracked diff is at `/dev/shm/lifeos-v1-recovery-pURFhT/lifeos-original-unpublished-20261206.tar.gz`; SHA-256 `3b2927ed731417d34915a19485eee1a945df803beff1fa078353b4ac1498dcf0`. Download it before environment loss; it is not a full device backup.
