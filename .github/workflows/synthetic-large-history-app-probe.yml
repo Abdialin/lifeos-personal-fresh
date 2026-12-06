@@ -2,6 +2,11 @@ name: Synthetic large-history app storage probe
 on:
   push:
     branches: [codex/v1-storage-compress-workbench-20261206]
+    paths:
+      - '.github/workflows/synthetic-large-history-app-probe.yml'
+      - 'tests/synthetic-large-history-app-probe.cjs'
+      - 'scripts/prototypes/large_checkpoint_codec_v1.js'
+      - 'scripts/prototypes/synthetic_storage_adapter_v1.js'
 permissions:
   contents: read
 jobs:
