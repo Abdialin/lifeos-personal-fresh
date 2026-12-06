@@ -15,6 +15,30 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/synthetic-host-origin-evidence.cjs
+      - name: Make a synthetic contact sheet
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import base64
+          from pathlib import Path
+          folder=Path("synthetic-mobile-evidence")
+          views=["dashboard","tracking","schedule","goals","analytics","life"]
+          sheet=Image.new("RGB",(6*198,2*414),(232,238,242))
+          draw=ImageDraw.Draw(sheet)
+          for row,theme in enumerate(["dark","light"]):
+              for col,view in enumerate(views):
+                  x,y=col*198,row*414
+                  image=Image.open(folder/(theme+"-"+view+".png")).convert("RGB")
+                  image.thumbnail((196,390))
+                  draw.text((x+4,y+1),theme+" "+view,fill=(10,20,30))
+                  sheet.paste(image,(x+1,y+20))
+          output=folder/"contact-sheet.png"
+          sheet.save(output,optimize=True)
+          data=base64.b64encode(output.read_bytes()).decode()
+          for i in range(0,len(data),8000):
+              print("LIFEOS_CONTACT_CHUNK:"+str(i//8000).zfill(4)+":"+data[i:i+8000])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
