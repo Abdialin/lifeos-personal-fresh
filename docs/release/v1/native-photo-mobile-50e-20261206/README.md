@@ -6,3 +6,5 @@ The export control remained reachable above the bottom navigation with no horizo
 
 - Dark: [320](native-photo-dark-320.png), [360](native-photo-dark-360.png), [393](native-photo-dark-393.png), [412](native-photo-dark-412.png)
 - Light: [320](native-photo-light-320.png), [360](native-photo-light-360.png), [393](native-photo-light-393.png), [412](native-photo-light-412.png)
+
+A separate local synthetic stress check exported 46,943,040 bytes of photos as six individually confirmed mock parts and verified that the first and last originals were unchanged. This is browser/mock evidence; no physical Android memory or file-picker behavior was tested. The candidate still rejects a collection above 48 MB.
