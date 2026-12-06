@@ -6,6 +6,8 @@ Hosted Chromium checked empty and populated fixtures in dark and light themes at
 
 All 48 populated images were compared with the same synthetic captures at `a0a7f64ec7e79da7acf58c6e3afab16e1ca19bf7`: three images differed and the mean absolute channel difference across all images was 0.000006 on a 0–255 scale. This comparison is against the prior build, not the approved references. Captures represent selected browser states, not all subsections, physical Android tests, or proof of native keyboard, picker and system-bar behavior. Imports are disabled in this disposable hosted Preview. Photo collections remain limited to 48 MB, and a complete personal backup remains unverified.
 
+The additional `verify-hosted-plan-goals-hold.cjs` checks the previously held running/paused timer visibility and non-overlap in Plan and Goals, reachable 44-pixel timer controls, focus scrolling on a reduced viewport, and Plan Overview focus during an actual synthetic-model refresh. It passed in both themes at 320 × 480, 393 × 780 and 412 × 780, with exact served-source checks, blocked API mutations and unchanged synthetic local/server records. This resolves those specific hosted rechecks for this revision; it is not complete section, Android or user acceptance.
+
 | Section | Dark 320 | Dark 360 | Dark 393 | Dark 412 | Light 320 | Light 360 | Light 393 | Light 412 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Today | [320](six-dark-dashboard-320.png) | [360](six-dark-dashboard-360.png) | [393](six-dark-dashboard-393.png) | [412](six-dark-dashboard-412.png) | [320](six-light-dashboard-320.png) | [360](six-light-dashboard-360.png) | [393](six-light-dashboard-393.png) | [412](six-light-dashboard-412.png) |
