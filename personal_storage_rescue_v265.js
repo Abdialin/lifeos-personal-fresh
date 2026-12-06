@@ -6,12 +6,17 @@
  const doc=root.document;if(!doc)return;
  const $=id=>doc.getElementById(id);
  function make(tag,text,cls){const n=doc.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
- function mounted(){const track=$('trackActivePanel');if(!track||$('lo265-storage-rescue'))return;
+ function mounted(){
+  const track=$('trackActivePanel'),active=$('caLive'),existing=$('lo265-storage-rescue');
+  // The legacy Track panel is hidden by Concept A. Keep the existing warning
+  // outside caLive itself so that timer redraws cannot discard it.
+  if(existing){if(active&&existing.parentElement!==active.parentElement)active.before(existing);return}
+  if(!active&&!track)return;
   const panel=make('aside',null,'lo265-storage-rescue');panel.id='lo265-storage-rescue';
   panel.style.cssText='border:1px solid #b88463;border-radius:13px;background:#263342;color:#f4e8db;padding:14px;margin:12px 0;display:none';
   panel.setAttribute('role','region');panel.setAttribute('aria-label','Storage recovery');
   const title=make('strong','LifeOS storage needs attention');panel.append(title);
-  const info=make('p','Your saved activities are preserved in the current local recovery checkpoint. Storage has reached its limit, so timer changes cannot be confirmed. Export a recovery file before repairing.','');
+  const info=make('p','','');info.id='lo265-rescue-explanation';info.setAttribute('role','status');
   info.style.cssText='font-size:13px;line-height:1.5;margin:8px 0';panel.append(info);
   const state=make('p','','');state.id='lo265-rescue-status';state.setAttribute('role','status');
   state.style.cssText='font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere';panel.append(state);
@@ -20,10 +25,23 @@
   open.onclick=()=>{
    const sync=$('cloudSyncPanel'),recovery=$('recoveryTools');
    if(!sync||!recovery){state.textContent='Recovery controls unavailable in this app version. Do not clear app storage.';return}
-   // The page navigation has no visible Settings tab, but supports this hash.
-   root.location.hash='settings';recovery.open=true;
-   root.setTimeout?.(()=>{sync.scrollIntoView({behavior:'smooth',block:'start'});$('exportRecovery')?.focus({preventScroll:true})},150);
-   state.textContent='In Settings → Cloud sync → Offline recovery & diagnostics: export the recovery bundle first, verify the downloaded file, then choose Repair full storage.';
+   // Use the existing Settings disclosure, which may initialize after navigation.
+   root.location.hash='settings';let attempts=0;
+   const reveal=()=>{
+    if(doc.body?.dataset.lifeosView==='settings'){
+     const toggle=sync.querySelector('.lo-advanced-toggle');
+     if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
+     for(let parent=recovery;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+     const exportButton=$('exportRecovery');
+     if(exportButton?.getClientRects().length){
+      exportButton.scrollIntoView({behavior:'smooth',block:'center'});exportButton.focus({preventScroll:true});
+      state.textContent='Export the recovery bundle and verify the downloaded file before choosing any repair.';return;
+     }
+    }
+    if(attempts++<40)root.setTimeout?.(reveal,50);
+    else state.textContent='Recovery controls could not be opened. Do not clear app storage; open Settings and review recovery.';
+   };
+   root.setTimeout?.(reveal,0);
   };
   buttons.append(open);
   const check=make('button','Check storage usage','btn outline');check.type='button';check.style.minHeight='46px';
@@ -40,15 +58,23 @@
     state.textContent='Approximate local storage: '+f(total)+'; recovery checkpoint: '+f(atomic)+'; activity mirror: '+f(mirror)+'; journal-related keys: '+f(queue)+'. These are estimates; no records were changed.';
    }catch(e){state.textContent='Storage usage could not be read. Existing data was not changed.'}
   };
-  buttons.append(check);panel.append(buttons);const head=track.querySelector('.head');if(head)head.after(panel);else track.prepend(panel);
-  let usageHigh=false,lastUsage=0;
+  buttons.append(check);panel.append(buttons);
+  if(active)active.before(panel);else{const head=track.querySelector('.head');if(head)head.after(panel);else track.prepend(panel)}
+  let usageHigh=false,lastUsage=0,fullDetected=false;
   const detect=()=>{const source=($('lifeosTimerActionFeedback')?.textContent||'')+' '+($('syncStatus')?.textContent||'')+' '+($('status')?.textContent||'');
-   const full=/Browser storage capacity exceeded|QuotaExceededError|storage (quota|capacity).*exceed/i.test(source);
+   if(/Browser storage capacity exceeded|QuotaExceededError|storage (quota|capacity).*exceed/i.test(source))fullDetected=true;
+   const full=fullDetected;
    if(Date.now()-lastUsage>30000){
     lastUsage=Date.now();
     try{let units=0;for(let i=0;i<root.localStorage.length;i++){const key=root.localStorage.key(i);units+=((key||'').length+(root.localStorage.getItem(key)||'').length)*2}usageHigh=units>=3.5*1048576}catch(_){}
    }
-   if(full||usageHigh)panel.style.display='block';
+   const display=full||usageHigh?'block':'none',condition=full?'full':usageHigh?'high':'normal';
+   const explanation=full
+    ?'The browser reported that local storage is full. A recent save may not have been confirmed. Export and verify a recovery file before repair; do not clear app storage.'
+    :'Device storage use is high. This is an estimate, not proof that storage is full. Export and verify a recovery file before capacity is reached.';
+   if(panel.style.display!==display)panel.style.display=display;
+   if(panel.dataset.storageCondition!==condition)panel.dataset.storageCondition=condition;
+   if(info.textContent!==explanation)info.textContent=explanation;
   };
   root.addEventListener('lifeos-v77-tracking-changed',detect);
   doc.addEventListener('click',e=>{
