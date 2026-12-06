@@ -2,6 +2,8 @@ name: Preserved candidate reconciliation audit
 on:
   push:
     branches: [codex/v1-reconcile-preserved-20261206]
+    paths: ['.github/workflows/reconcile-preserved-candidate.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
