@@ -8,6 +8,11 @@ CREATE TABLE IF NOT EXISTS lifeos.state (
     payload jsonb NOT NULL,
     updated_at timestamptz NOT NULL DEFAULT now()
 );
+-- Non-secret hashes of signed-out browser sessions; no activity payloads.
+CREATE TABLE IF NOT EXISTS lifeos.browser_session_revocations (
+    session_hash text PRIMARY KEY,
+    expires_at bigint NOT NULL
+);
 COMMIT;
 
 -- Stage 32: append-only calendar audit; apply explicitly before using PostgreSQL audit endpoints.

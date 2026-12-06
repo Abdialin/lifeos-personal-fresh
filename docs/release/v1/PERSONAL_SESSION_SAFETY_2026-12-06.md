@@ -1,0 +1,11 @@
+# Personal browser session safety — development candidate
+
+This document describes code under verification, not approval for personal deployment.
+
+A synthetic regression reproduced replay of a previously signed browser cookie after logout. The single-user candidate stores only SHA-256 identifiers of revoked signed cookies and their expiries in the configured SQLite or PostgreSQL database. A valid logout persists revocation before acknowledging success; sensitive app and API requests check the store, and login, logout and sensitive access fail closed when it is unavailable. Other browser sessions remain active. Changing the configured single-user password or token invalidates all existing signed browser cookies. Ordinary static source assets contain no workspace data and do not query the session store.
+
+The legacy beta and experimental multi-account routes are separate and are not covered by this single-user implementation. They must stay disabled until independently verified. Existing API-token and HTTP Basic compatibility remains; possession of a valid password or sync token is still sensitive, and rotation is needed if credentials are exposed. These changes do not encrypt browser-local application data.
+
+The database table is additive and idempotent. Verify backup, role permissions, migration and restoration against a disposable Render PostgreSQL database before personal deployment. The JSON workspace export is not a full database backup and does not include session revocations. Restoring an older database backup can predate later sign-outs: before exposing the restored app, rotate the configured password and sync token through the hosting provider's secret environment, then reconnect authorized devices through the existing review/recovery flow. Never put credentials or cookies in backups, logs, screenshots or GitHub.
+
+Synthetic SQLite and disposable PostgreSQL tests exercise session replay, separate browsers, CSRF, restart, password rotation, database unavailability and workspace preservation. SQLite and the earlier PostgreSQL non-outage checks passed; the expanded PostgreSQL outage run is still pending. Real Render outage behavior, personal recovery, provider backup and physical Android remain unverified.

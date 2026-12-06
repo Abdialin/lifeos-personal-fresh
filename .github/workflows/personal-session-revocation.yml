@@ -1,7 +1,15 @@
 name: Personal session revocation safety
 on:
   push:
-    branches: [codex/v1-personal-session-revocation-20261206]
+    branches: [codex/v1-personal-session-revocation-20261206, codex/v1-account-isolation-20261205]
+    paths:
+      - server.py
+      - lifeos_browser_login_v153.py
+      - personal_browser_revocations_v1.py
+      - postgres_schema.sql
+      - tests/personal-session-revocation.py
+      - tests/synthetic-full-app-db-browser.cjs
+      - .github/workflows/personal-session-revocation.yml
 permissions:
   contents: read
 jobs:

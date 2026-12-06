@@ -145,6 +145,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # Both tests create fresh local SQLite databases and credentials and
       # block external browser requests. They never use the hosted Preview.
+      - name: Verify synthetic personal session revocation
+        run: python3 tests/personal-session-revocation.py
       - name: Verify Unicode and invalid credential handling
         run: python3 tests/browser-login-invalid-unicode.py
       - name: Verify authenticated Today and device-only notes
