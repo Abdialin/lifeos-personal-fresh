@@ -27,7 +27,7 @@ function history(rows,id,kind){
  const root=$(id);if(!root)return;
  let state=historyViews.get(root),openWeeks=null;
  if(state){
-  openWeeks=new Set([...root.querySelectorAll(':scope > details.lo10-week[data-lo10-week-key][open]')].map(node=>node.dataset.lo10WeekKey));
+  if(state.hadWeeks)openWeeks=new Set([...root.querySelectorAll(':scope > details.lo10-week[data-lo10-week-key][open]')].map(node=>node.dataset.lo10WeekKey));
  }else{
   state={days:new Map()};historyViews.set(root,state);
   // A closed week has no entry DOM until the user opens it. Preserve all
@@ -50,6 +50,7 @@ function history(rows,id,kind){
   if(!bucket.days.has(entry.date))bucket.days.set(entry.date,[]);
   bucket.days.get(entry.date).push(entry);
  }
+ state.hadWeeks=buckets.size>0;
  const content=[...buckets].map(([key,week],index)=>{
   const count=[...week.days.values()].reduce((n,x)=>n+x.length,0);
   const days=[...week.days].map(([date,entries],j)=>{
