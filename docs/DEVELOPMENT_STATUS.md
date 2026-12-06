@@ -1,5 +1,10 @@
 # Development status
 
+## Synthetic account containment — 2026-12-06 00:06 UTC
+
+The separately created synthetic service was temporarily suspended after an unauthenticated check found the old beta registration page still reachable. It uses a fresh SQLite database and no personal database URL; the newer account API was already disabled. [Fix c534391](https://github.com/Abdialin/lifeos-personal-fresh/commit/c5343915bac1a35d23653c9610ea3aa8ba3437b0) explicitly disables the legacy beta endpoints in the synthetic launcher and tests their GET/POST rejection. Exact-commit CI must pass before updating that isolated service and checking the routes again. The original synthetic fallback and all existing personal services are untouched. Photo recovery passed its first isolated browser test; expanded mobile verification remains in progress. See [live checkpoint](LIVE_PROGRESS.md).
+
+
 ## Personal V1 synthetic candidate — 2026-12-06 00:01 UTC
 
 A separate Free [synthetic-only Render service](https://lifeos-personal-v1-synthetic-candidate.onrender.com) is live on exact candidate [3eed885](https://github.com/Abdialin/lifeos-personal-fresh/commit/3eed885d7cd9d0f22bec845536cdaa9f910bdd5f), whose six exact-commit workflow types passed. The new service's own synthetic login, secure session cookie and isolated read-only state request succeeded over HTTPS. Its temporary SQLite state is deliberately disposable and it is not suitable for personal data. The older synthetic fallback and all existing personal services remain unchanged. Authenticated hosted browser coverage and durable Render PostgreSQL remain open. Photo backup is being tested on separate [WIP 4fa8f3b](https://github.com/Abdialin/lifeos-personal-fresh/commit/4fa8f3bbe8c974118f726b125d43047dae06bcd0); [focused test](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47585427407) is not yet complete. Photo archive limits, separate notes export, private storage, Android export and full recovery remain open. See [live checkpoint](LIVE_PROGRESS.md) for precise next actions.
