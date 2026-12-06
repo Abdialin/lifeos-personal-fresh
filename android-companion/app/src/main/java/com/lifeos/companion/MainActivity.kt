@@ -140,7 +140,7 @@ class MainActivity : Activity() {
             }
         }
         // WebView does not automatically provide an HTML <input type=file>
-        // picker without a WebChromeClient. Use Android SAF for JSON only.
+        // picker without a WebChromeClient. Use Android SAF for requested JSON or image files.
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 view: WebView, filePathCallback: ValueCallback<Array<Uri>>,
@@ -154,7 +154,7 @@ class MainActivity : Activity() {
                 try {
                     startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/json"
+                        type = LifeOSFilePickerPolicy.mimeType(fileChooserParams.acceptTypes)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }, importPickerRequestCode)
                 } catch (_: Exception) {
