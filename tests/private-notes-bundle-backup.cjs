@@ -27,7 +27,7 @@ async function openNotes(page){
   let {page,errors}=await setup(original);await openRecovery(page);
   assert.equal(await page.locator('#lifeosV150IncludeNotes').isChecked(),false,'Notes must be excluded by default');
   let wait=page.waitForEvent('download');await page.locator('#lifeosV150Backup').click();let saved=await wait,body=fs.readFileSync(await saved.path(),'utf8'),bundle=JSON.parse(body);
-  assert(!Object.prototype.hasOwnProperty.call(bundle,'privateNotesRaw'));assert(!body.includes('SYNTHETIC-SECRET-NOT-FOR-EXPORT'));assert.match(bundle.warning,/notes are not included/i);
+  assert(!Object.prototype.hasOwnProperty.call(bundle,'privateNotesRaw'));assert(!body.includes('SYNTHETIC-SECRET-NOT-FOR-EXPORT'));assert.match(bundle.warning,/notes and meal photos are not included/i);
   await page.locator('#lifeosV150IncludeNotes').check();wait=page.waitForEvent('download');await page.locator('#lifeosV150Backup').click();saved=await wait;body=fs.readFileSync(await saved.path(),'utf8');bundle=JSON.parse(body);
   assert.deepEqual(JSON.parse(bundle.privateNotesRaw),original);assert.match(bundle.warning,/private notes.*included/i);assert(!body.includes('SYNTHETIC-SECRET-NOT-FOR-EXPORT'));assert.deepEqual(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),notesKey)),original);
   // Reuse the established SAF bridge; the mock must acknowledge the exact
