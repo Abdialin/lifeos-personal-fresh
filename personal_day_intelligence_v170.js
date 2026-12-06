@@ -141,6 +141,20 @@ function readNotes(){
  return {raw,entries};
 }
 const noteIdentity=x=>(typeof x?.id==='string'||typeof x?.id==='number')&&String(x.id).trim()?String(x.id):'';
+// A notes backup is additive: never replace an existing identity or guess a
+// missing one. Duplicate identities in either copy are kept for manual review.
+function planNotesImport(existing,incoming){
+ const count=items=>{const m=new Map();for(const item of items){const id=noteIdentity(item);if(id)m.set(id,(m.get(id)||0)+1)}return m};
+ const local=count(existing),remote=count(incoming),byId=new Map(existing.filter(x=>noteIdentity(x)).map(x=>[noteIdentity(x),x]));
+ const plan={add:[],identical:0,conflicts:0,unidentified:0};
+ for(const item of incoming){
+  const id=noteIdentity(item);if(!id){plan.unidentified++;continue}
+  if(remote.get(id)!==1||(local.get(id)||0)>1){plan.conflicts++;continue}
+  if(local.has(id)){if(JSON.stringify(byId.get(id))===JSON.stringify(item))plan.identical++;else plan.conflicts++;continue}
+  plan.add.push(item);
+ }
+ return plan;
+}
 function notes(draft='',notice=''){
  const host=$('lo170-notes');if(!host)return;
  const snapshot=readNotes(),entries=snapshot.entries||[],counts=new Map();
@@ -149,7 +163,7 @@ function notes(draft='',notice=''){
   const id=noteIdentity(entry),unique=!!id&&counts.get(id)===1,date=new Date(entry.at),when=Number.isFinite(date.getTime())?date.toLocaleString():'Date unavailable';
   return '<div class="l170-note"><small>'+esc(when)+'</small><p>'+esc(entry.text)+'</p><button type="button" data-l170-delete-index="'+index+'"'+(!unique?' disabled title="This note identifier needs review"':'')+'>Delete</button>'+(!unique?'<small> Identifier needs review; deletion unavailable.</small>':'')+'</div>';
  }).join('');
- host.innerHTML='<h3>Private notes</h3><p class="l170-hint">Notes stay on this browser/device and are not included in the activity backup. Export them separately.</p><label for="l170-note" class="l170-note-label">New note</label><textarea id="l170-note" rows="3" maxlength="10000" placeholder="Your thoughts, reflections, reminders…"></textarea><button type="button" id="l170-note-add"'+(snapshot.error||notesUncertain?' disabled':'')+'>Save note</button><button type="button" id="l170-note-export"'+(snapshot.raw===undefined?' disabled':'')+'>Export JSON</button><button type="button" id="l170-note-refresh">Refresh notes</button><p id="l170-note-msg" class="l170-hint" role="status" aria-live="polite"></p>'+rows;
+ host.innerHTML='<h3>Private notes</h3><p class="l170-hint">Notes stay on this browser/device and are not included in the activity backup. Export them separately.</p><label for="l170-note" class="l170-note-label">New note</label><textarea id="l170-note" rows="3" maxlength="10000" placeholder="Your thoughts, reflections, reminders…"></textarea><button type="button" id="l170-note-add"'+(snapshot.error||notesUncertain?' disabled':'')+'>Save note</button><button type="button" id="l170-note-export"'+(snapshot.raw===undefined?' disabled':'')+'>Export JSON</button><button type="button" id="l170-note-refresh">Refresh notes</button><details class="l170-note-restore"><summary>Restore notes from backup</summary><p class="l170-hint">Add missing notes from a notes JSON export. Existing notes are never replaced. Export your current notes first.</p><label for="l170-note-import-file">Choose notes backup</label><input type="file" id="l170-note-import-file" accept=".json,application/json"'+(snapshot.error||notesUncertain?' disabled':'')+'><p id="l170-note-import-status" class="l170-hint" role="status" aria-live="polite">Choose a notes backup to review.</p><label><input type="checkbox" id="l170-note-import-confirm" disabled> I saved my current notes export and reviewed this summary.</label><button type="button" id="l170-note-import-apply" disabled>Add missing notes</button></details><p id="l170-note-msg" class="l170-hint" role="status" aria-live="polite"></p>'+rows;
  const editor=$('l170-note'),message=$('l170-note-msg');editor.value=draft;message.textContent=snapshot.error||(notesUncertain?'The last save could not be confirmed. Export and review your notes before reloading.':notice);
  if(notesUncertain)host.querySelectorAll('[data-l170-delete-index]').forEach(b=>b.disabled=true);
  $('l170-note-refresh').onclick=()=>notes(editor.value,notesUncertain?'The last save could not be confirmed. Export and review your notes before reloading.':'Notes refreshed. Your draft was kept.');
@@ -157,7 +171,7 @@ function notes(draft='',notice=''){
   const current=readNotes();if(current.raw===undefined){message.textContent='Notes storage is unavailable; export could not be created.';return}
   let url;try{const content=current.error?current.raw:JSON.stringify({notes:current.entries},null,2);url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=current.error?'lifeos-notes-recovery.json':'lifeos-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message.textContent=current.error?'Original notes data exported for recovery.':'Notes export requested. Check your downloads.'}catch(_){if(url)URL.revokeObjectURL(url);message.textContent='Export was unavailable. Nothing was changed.'}
  };
- async function change(build,clearSavedDraft=false){
+ async function change(build,clearSavedDraft=false,successNotice='Notes saved on this device. Export them separately for backup.'){
   if(notesBusy||notesUncertain||snapshot.error)return;notesBusy=true;
   const beforeDraft=editor.value;let attemptedWrite=false;
   try{
@@ -170,18 +184,44 @@ function notes(draft='',notice=''){
     attemptedWrite=true;try{localStorage.setItem(NOTE,serialized)}catch(_){
      const after=readNotes();
      if(after.raw===snapshot.raw)message.textContent='Could not save notes. Your draft and saved notes were kept.';
-     else{notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,[data-l170-delete-index]').forEach(b=>b.disabled=true)}
+     else{notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,#l170-note-import-file,#l170-note-import-confirm,#l170-note-import-apply,[data-l170-delete-index]').forEach(b=>b.disabled=true)}
      return;
     }
     let verified;try{verified=localStorage.getItem(NOTE)===serialized}catch(_){verified=false}
-    if(!verified){notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,[data-l170-delete-index]').forEach(b=>b.disabled=true);return}
-    const remaining=clearSavedDraft&&editor.value===beforeDraft?'':editor.value;notes(remaining,'Notes saved on this device. Export them separately for backup.');
+    if(!verified){notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,#l170-note-import-file,#l170-note-import-confirm,#l170-note-import-apply,[data-l170-delete-index]').forEach(b=>b.disabled=true);return}
+    const remaining=clearSavedDraft&&editor.value===beforeDraft?'':editor.value;notes(remaining,successNotice);
    };
    // Other up-to-date tabs use the same lock; older versions cannot participate.
    await navigator.locks.request('lifeos-v170-private-notes',apply);
-  }catch(_){if(attemptedWrite){notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,[data-l170-delete-index]').forEach(b=>b.disabled=true)}else message.textContent='Could not access notes safely. Your draft and saved notes were kept.'}
+  }catch(_){if(attemptedWrite){notesUncertain=true;message.textContent='The save result is uncertain. Export and review your notes before reloading; your draft is kept.';host.querySelectorAll('#l170-note-add,#l170-note-import-file,#l170-note-import-confirm,#l170-note-import-apply,[data-l170-delete-index]').forEach(b=>b.disabled=true)}else message.textContent='Could not access notes safely. Your draft and saved notes were kept.'}
   finally{notesBusy=false}
  }
+ // File contents are read only in this browser; nothing is sent to a server.
+ // A later file choice invalidates any earlier asynchronous file read.
+ const fileInput=$('l170-note-import-file'),review=$('l170-note-import-status'),checked=$('l170-note-import-confirm'),applyImport=$('l170-note-import-apply');
+ let importSequence=0,reviewedImport=null;
+ fileInput.addEventListener('change',async()=>{
+  const sequence=++importSequence,file=fileInput.files?.[0];reviewedImport=null;checked.checked=false;checked.disabled=true;applyImport.disabled=true;
+  if(!file){review.textContent='Choose a notes backup to review.';return}
+  if(file.size>10*1024*1024){review.textContent='This notes backup exceeds 10 MB. No notes were changed.';return}
+  try{
+   const parsed=JSON.parse(await file.text());
+   if(sequence!==importSequence||fileInput.files?.[0]!==file)return;
+   const incoming=Array.isArray(parsed)?parsed:parsed?.notes;
+   if(!Array.isArray(incoming)||incoming.some(x=>!x||typeof x!=='object'||Array.isArray(x)||typeof x.text!=='string'))throw Error('Invalid notes');
+   const plan=planNotesImport(entries,incoming);reviewedImport={file,plan};
+   review.textContent=plan.add.length+' can be added · '+plan.identical+' already present · '+plan.conflicts+' conflicting or duplicate · '+plan.unidentified+' without an identifier. Conflicting and unidentified notes will not be added.';
+   checked.disabled=plan.add.length===0;
+  }catch(_){if(sequence===importSequence)review.textContent='This is not a readable notes backup. No notes were changed.'}
+ });
+ checked.addEventListener('change',()=>{applyImport.disabled=!reviewedImport||checked.disabled||!checked.checked||notesUncertain});
+ applyImport.addEventListener('click',()=>{
+  const selected=reviewedImport;if(!selected||!checked.checked||fileInput.files?.[0]!==selected.file||notesUncertain)return;
+  change(current=>{
+   if(!fileInput.isConnected||reviewedImport!==selected||!checked.checked||fileInput.files?.[0]!==selected.file){message.textContent='The reviewed backup or confirmation changed. Review it again; no notes were changed.';return null}
+   return [...current,...selected.plan.add];
+  },false,'Added '+selected.plan.add.length+' '+(selected.plan.add.length===1?'note':'notes')+' from the reviewed backup. Existing notes were kept.');
+ });
  $('l170-note-add').onclick=()=>{const text=editor.value.trim();if(!text){message.textContent='Enter a note first.';return}change(current=>{
   const ids=new Set(current.map(noteIdentity).filter(Boolean));let id='';
   for(let i=0;i<10;i++){const candidate='n'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));if(!ids.has(candidate)){id=candidate;break}}
