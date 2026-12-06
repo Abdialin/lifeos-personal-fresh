@@ -1,5 +1,11 @@
 # Development status
 
+## Authenticated navigation diagnostic — 2026-12-06 05:30:31 UTC
+
+Candidate `38cfe12727c0c0b1ba121fe1ef4f16d7cf6ca132` remains held after the [authenticated runtime failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612268640). Local authenticated runs with and without capture and 120 synthetic pointer tab selections passed, but the root cause remains unproven. The original failure and next focused retry are documented in [CI_RUNTIME_NAVIGATION_20261206.md](release/v1/CI_RUNTIME_NAVIGATION_20261206.md). The synthetic Preview remains verified on `bfb04f8`; personal storage and Android readiness remain unresolved. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
+
+### Earlier status entries (historical)
+
 ## Authenticated navigation failure — 2026-12-06 05:28:12 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains verified on `bfb04f8a6ee3a3db938a104d49fe5928022aea7b`, Render revision `dep-dcaet0u8bjmc739sunqg`. It uses ephemeral SQLite and must not hold personal data.

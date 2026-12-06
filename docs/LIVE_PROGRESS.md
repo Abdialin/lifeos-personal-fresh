@@ -1,5 +1,15 @@
 # LifeOS live development checkpoint
 
+## Current diagnostic update — 2026-12-06 05:30:31 UTC
+
+- **Session:** active. The verified [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on application `bfb04f8a6ee3a3db938a104d49fe5928022aea7b`, Render revision `dep-dcaet0u8bjmc739sunqg`. Its SQLite can reset; do not enter personal records. Demo credentials are private in Render Environment.
+- **Candidate `38cfe12` remains held:** the [authenticated runtime job](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612268640) failed while switching My Life from Fitness to Nutrition. One local disposable authenticated run with screenshot capture and one without both passed; a separate synthetic pointer stress test passed 120 tab selections across both themes. The screenshot-enabled CI shard also passed. The root cause is not established, and the original failure is not dismissed. [Preserved diagnostic](release/v1/CI_RUNTIME_NAVIGATION_20261206.md). The next action is to rerun only the failed authenticated GitHub job and inspect its outcome while retaining the failure evidence.
+- **Five-year synthetic checks:** both full 1,825-day navigation/save/reload and two-browser stale-conflict tests passed locally against `38cfe12` using an **unmounted experimental test-only** compact-journal/compression shim. This is not a deployed fix for the actual browser storage quota or native-device verification.
+- **Other state:** durable personal Render storage and paid-resource approval; safe multi-year checkpoint migration; independent full backup; Android/browser synchronization; native state isolation and physical-device acceptance remain open. No paid resources, personal migration, protected-service changes or APK builds were performed. The user has been asked about the proposed paid resources; no approval should be assumed while the question is pending.
+- **Recovery:** the original full Cloud workspace is untouched. Its potentially sensitive temporary archive remains at `/dev/shm/lifeos-v1-recovery-pURFhT/lifeos-original-unpublished-20261206.tar.gz`, SHA-256 `3b2927ed731417d34915a19485eee1a945df803beff1fa078353b4ac1498dcf0`; download it before environment loss. [Draft backup guide](release/v1/PERSONAL_BACKUP_RECOVERY.md).
+
+### Earlier checkpoints (historical)
+
 ## Current checkpoint — 2026-12-06 05:28:12 UTC
 
 - **Session:** active. The original Cloud filesystem remains full and untouched. Separate volatile worktrees under `/dev/shm/lifeos-v1-recovery-pURFhT/` have functioning Git and Chromium. Original tracked changes remain in the repository recovery patch. A private **temporary**, potentially sensitive archive of the original untracked verification files and tracked diff is at `/dev/shm/lifeos-v1-recovery-pURFhT/lifeos-original-unpublished-20261206.tar.gz`; SHA-256 `3b2927ed731417d34915a19485eee1a945df803beff1fa078353b4ac1498dcf0`. Download it before environment loss; it is not a full device backup.
