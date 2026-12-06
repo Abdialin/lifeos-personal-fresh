@@ -1,6 +1,6 @@
 'use strict';
 // A large synthetic workspace on a new local SQLite server only; never contacts Render.
-const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),net=require('node:net'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),{once}=require('node:events');
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),net=require('node:net'),http=require('node:http'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process'),{once}=require('node:events');
 const root=process.cwd(),secret=()=>crypto.randomBytes(24).toString('base64url');
 async function port(){const s=net.createServer();await new Promise((ok,no)=>s.once('error',no).listen(0,'127.0.0.1',ok));const n=s.address().port;await new Promise(ok=>s.close(ok));return n}
 async function ready(base,child){for(let i=0;i<150;i++){if(child.exitCode!==null)throw Error('Synthetic server exited');try{if((await fetch(base+'/healthz')).ok)return}catch(_){}await new Promise(ok=>setTimeout(ok,100))}throw Error('Synthetic server did not start')}
@@ -19,7 +19,11 @@ function fixture(){const start=Date.parse('2021-11-27T00:00:00Z'),hour=3600000,d
  let response=await put(0,data);assert.equal(response.status,200,'A realistic five-year synthetic workspace must synchronize');assert.equal((await response.json()).revision,1);let state=await get();assert.equal(state.revision,1);assert.deepEqual(state.data,data);
  await stop(server);server=start();await ready(base,server);state=await get();assert.equal(state.revision,1);assert.deepEqual(state.data,data,'All synthetic records persist across a server restart');
  response=await put(0,{version:1,sessions:[],events:[]});assert.equal(response.status,409,'Stale writes are rejected');assert.deepEqual((await get()).data,data,'A stale write cannot replace history');
- response=await fetch(base+'/api/state',{method:'PUT',headers,body:' '.repeat(10000001)});assert.equal(response.status,413,'The server retains an upper request-size limit');assert.deepEqual((await get()).data,data,'Oversize requests cannot replace history');
+ // A server can close a rejected upload before the client finishes sending it.
+ // Verify both the real streamed request's safe rejection and the HTTP status
+ // returned immediately for the same oversized Content-Length.
+ try{response=await fetch(base+'/api/state',{method:'PUT',headers,body:' '.repeat(10000001)});assert.equal(response.status,413,'Oversized uploads must be rejected')}catch(error){assert(['EPIPE','ECONNRESET'].includes(error.cause?.code),'Only a rejected-upload connection close is acceptable: '+error)}
+ const guardStatus=await new Promise((resolve,reject)=>{const req=http.request(base+'/api/state',{method:'PUT',headers:{...headers,'Content-Length':'10000001'}},res=>{res.resume();resolve(res.statusCode)});req.on('error',reject);req.end()});assert.equal(guardStatus,413,'The server retains an upper request-size limit');assert.deepEqual((await get()).data,data,'Oversize requests cannot replace history');
  response=await put(1,{version:1,sessions:Array.from({length:30001},()=>({})),events:[]});assert.equal(response.status,400,'The server retains a session-count limit');
  response=await put(1,{version:1,sessions:[],events:Array.from({length:100001},()=>null)});assert.equal(response.status,400,'The server retains an event-count limit');assert.deepEqual((await get()).data,data,'Invalid counts cannot replace history');
  const [a,b]=await Promise.all([put(1,{...data,todos:[{id:'device-a',name:'Synthetic A',done:false}]}),put(1,{...data,todos:[{id:'device-b',name:'Synthetic B',done:false}]})]);assert.deepEqual([a.status,b.status].sort(),[200,409],'Competing writes use atomic revision checks');state=await get();assert.equal(state.revision,2);assert.equal(state.data.sessions.length,14600);assert.equal(state.data.events.length,29200);assert.equal(state.data.todos.length,1);assert(['device-a','device-b'].includes(state.data.todos[0].id));
