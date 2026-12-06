@@ -1,0 +1,23 @@
+name: Health history volume focused verification
+on:
+  push:
+    branches: [codex/v1-health-history-verify-20261206]
+    paths:
+      - '.github/workflows/health-history-volume-focused.yml'
+      - 'tests/my-life-fitness-volume.cjs'
+permissions:
+  contents: read
+jobs:
+  volume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify old entries in both themes and small viewport
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" TZ=Europe/Stockholm node tests/my-life-fitness-volume.cjs' _ "$PATH"
