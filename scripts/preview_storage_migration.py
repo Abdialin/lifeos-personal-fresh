@@ -19,7 +19,7 @@ import sys
 from urllib.parse import parse_qs, unquote, urlsplit
 
 
-TABLES = ('state', 'personal_preferences', 'calendar_audit', 'calendar_oauth', 'calendar_pending')
+TABLES = ('state', 'personal_preferences', 'calendar_audit', 'calendar_oauth', 'calendar_pending', 'browser_session_revocations')
 
 
 class Refused(Exception):
@@ -106,6 +106,12 @@ def read_backup(filename):
                 snapshot['calendar_pending'] = list(db.execute('SELECT state_hash, verifier, expires FROM calendar_pending ORDER BY state_hash'))
                 if any(not isinstance(key, str) or not isinstance(verifier, str) or type(expires) is not int for key, verifier, expires in snapshot['calendar_pending']):
                     raise Refused('Source pending calendar authorization has invalid fields')
+            if 'browser_session_revocations' in found:
+                snapshot['browser_session_revocations'] = list(db.execute('SELECT session_hash, expires_at FROM browser_session_revocations ORDER BY session_hash'))
+                if any(not isinstance(key, str) or len(key) != 64 or any(c not in '0123456789abcdef' for c in key)
+                       or type(expires) is not int or expires < 0 or expires > 9223372036854775807
+                       for key, expires in snapshot['browser_session_revocations']):
+                    raise Refused('Source browser session revocations have invalid fields')
     except sqlite3.Error as exc:
         raise Refused('Source is not a readable, compatible SQLite backup') from exc
     reject_sidecars(path)
@@ -212,7 +218,8 @@ def migrate(snapshot, source, source_hash, url, expected_host, expected_database
         db.execute('CREATE TABLE lifeos.calendar_audit (sequence bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, id text UNIQUE NOT NULL, entry jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now())')
         db.execute('CREATE TABLE lifeos.calendar_oauth (id integer PRIMARY KEY, secret text NOT NULL)')
         db.execute('CREATE TABLE lifeos.calendar_pending (state_hash text PRIMARY KEY, verifier text NOT NULL, expires bigint NOT NULL)')
-        db.execute('LOCK TABLE lifeos.state, lifeos.personal_preferences, lifeos.calendar_audit, lifeos.calendar_oauth, lifeos.calendar_pending IN ACCESS EXCLUSIVE MODE')
+        db.execute('CREATE TABLE lifeos.browser_session_revocations (session_hash text PRIMARY KEY, expires_at bigint NOT NULL)')
+        db.execute('LOCK TABLE lifeos.state, lifeos.personal_preferences, lifeos.calendar_audit, lifeos.calendar_oauth, lifeos.calendar_pending, lifeos.browser_session_revocations IN ACCESS EXCLUSIVE MODE')
         assert_empty_target(db, database, expected_user, allow_created_schema=True)
         for ident, revision, payload in snapshot['state']:
             db.execute('INSERT INTO lifeos.state(id,revision,payload) VALUES (%s,%s,%s)', (ident, revision, Jsonb(payload)))
@@ -224,12 +231,15 @@ def migrate(snapshot, source, source_hash, url, expected_host, expected_database
             db.execute('INSERT INTO lifeos.calendar_oauth(id,secret) VALUES (%s,%s)', (ident, secret))
         for key, verifier, expires in snapshot['calendar_pending']:
             db.execute('INSERT INTO lifeos.calendar_pending(state_hash,verifier,expires) VALUES (%s,%s,%s)', (key, verifier, expires))
+        for session_hash, expires_at in snapshot['browser_session_revocations']:
+            db.execute('INSERT INTO lifeos.browser_session_revocations(session_hash,expires_at) VALUES (%s,%s)', (session_hash, expires_at))
         queries = {
             'state': 'SELECT id,revision,payload FROM lifeos.state ORDER BY id',
             'personal_preferences': 'SELECT id,revision,payload FROM lifeos.personal_preferences ORDER BY id',
             'calendar_audit': 'SELECT sequence,id,entry FROM lifeos.calendar_audit ORDER BY sequence',
             'calendar_oauth': 'SELECT id,secret FROM lifeos.calendar_oauth ORDER BY id',
             'calendar_pending': 'SELECT state_hash,verifier,expires FROM lifeos.calendar_pending ORDER BY state_hash',
+            'browser_session_revocations': 'SELECT session_hash,expires_at FROM lifeos.browser_session_revocations ORDER BY session_hash',
         }
         for name, query in queries.items():
             if db.execute(query).fetchall() != snapshot[name]:
@@ -252,7 +262,7 @@ def main():
     parser.add_argument('--apply', action='store_true', help='Write to the empty, reviewed target; default is inspection only')
     parser.add_argument('--source-sha256', help='SHA-256 from the earlier dry run; required with --apply')
     parser.add_argument('--verified-separate-backup', action='store_true', help='Confirm a separate recovery backup was independently verified')
-    parser.add_argument('--confirm-state-only', action='store_true', help='Acknowledge the server JSON does not contain preferences, calendar audit or calendar authorization')
+    parser.add_argument('--confirm-state-only', action='store_true', help='Acknowledge the server JSON does not contain preferences, calendar audit, calendar authorization or session revocations')
     args = parser.parse_args()
     try:
         path, source_hash, snapshot = (read_server_json_backup(args.source) if args.source_type == 'server-json' else read_backup(args.source))
@@ -262,13 +272,13 @@ def main():
         if args.apply and (not args.verified_separate_backup or args.source_sha256 != source_hash):
             raise Refused('Apply requires a verified separate backup and the matching dry-run SHA-256')
         if args.apply and args.source_type == 'server-json' and not args.confirm_state_only:
-            raise Refused('Server JSON contains state only; separately review missing preferences, audit and calendar authorization')
+            raise Refused('Server JSON contains state only; separately review missing preferences, audit, calendar authorization and session revocations')
         inspect_target(url, args.target_host, args.target_database, args.target_user)
         if args.apply:
             migrate(snapshot, path, source_hash, url, args.target_host, args.target_database, args.target_user)
         print(('Copied and verified' if args.apply else 'Inspection only') + ': source SHA-256 ' + source_hash)
         if args.source_type == 'server-json':
-            print('State-only export: preferences, calendar audit and calendar authorization are not included.')
+            print('State-only export: preferences, calendar audit and calendar authorization are not included. Session revocations are also excluded; rotate credentials before exposing the restored app.')
         print('Table counts: ' + ', '.join(name + '=' + str(len(snapshot[name])) for name in TABLES))
         print('Target: reviewed empty Preview database' + ('; transaction committed' if args.apply else '; no data written'))
     except (Refused, FileNotFoundError, PermissionError) as exc:

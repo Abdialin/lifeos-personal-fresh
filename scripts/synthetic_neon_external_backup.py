@@ -30,6 +30,13 @@ COLUMNS = [('calendar_audit', 'sequence'), ('calendar_audit', 'id'),
            ('state', 'id'), ('state', 'revision'), ('state', 'payload'), ('state', 'updated_at')]
 
 
+# The older one-time fixture omits session revocations. Accept the new table
+# only when it is empty; never silently omit populated security state.
+RELATIONS_WITH_SESSION = [('browser_session_revocations', 'r')] + RELATIONS
+COLUMNS_WITH_SESSION = [('browser_session_revocations', 'session_hash'),
+                        ('browser_session_revocations', 'expires_at')] + COLUMNS
+
+
 def timestamp(value):
     if not isinstance(value, datetime) or value.tzinfo is None:
         raise guard.Refuse('invalid synthetic timestamp')
@@ -75,11 +82,17 @@ def extract(conn):
     with conn.cursor() as cur:
         cur.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
         cur.execute("SELECT c.relname,c.relkind FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lifeos' AND c.relkind IN ('r','p','v','m','S','f') ORDER BY c.relname")
-        if cur.fetchall() != RELATIONS:
+        relations = cur.fetchall()
+        with_session_table = relations == RELATIONS_WITH_SESSION
+        if relations != RELATIONS and not with_session_table:
             raise guard.Refuse('unexpected synthetic relations')
         cur.execute("SELECT c.relname,a.attname FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class c ON c.oid=a.attrelid JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lifeos' AND c.relkind IN ('r','p') AND a.attnum>0 AND NOT a.attisdropped ORDER BY c.relname,a.attnum")
-        if cur.fetchall() != COLUMNS:
+        if cur.fetchall() != (COLUMNS_WITH_SESSION if with_session_table else COLUMNS):
             raise guard.Refuse('unexpected synthetic columns')
+        if with_session_table:
+            cur.execute('SELECT count(*) FROM lifeos.browser_session_revocations')
+            if cur.fetchone() != (0,):
+                raise guard.Refuse('synthetic fixture backup excludes nonempty session revocations')
         cur.execute('SELECT id,revision,payload,updated_at FROM lifeos.state ORDER BY id')
         states = cur.fetchall()
         cur.execute('SELECT id,revision,payload,updated_at FROM lifeos.personal_preferences ORDER BY id')

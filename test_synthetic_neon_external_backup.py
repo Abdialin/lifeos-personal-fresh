@@ -123,6 +123,15 @@ class DisposablePostgresRoundTrip(unittest.TestCase):
                                 (1, 1, Jsonb(prefs['payload']), datetime.fromisoformat(prefs['updated_at'])))
                     cur.execute('INSERT INTO lifeos.calendar_audit(id,entry,created_at) VALUES (%s,%s,%s)',
                                 (audit['id'], Jsonb(audit['entry']), datetime.fromisoformat(audit['created_at'])))
+            # This narrow fixture export must refuse to omit populated session
+            # revocations. All rows here belong to the disposable test DB.
+            with psycopg.connect(source_uri) as conn:
+                conn.execute('INSERT INTO lifeos.browser_session_revocations(session_hash,expires_at) VALUES (%s,%s)', ('a' * 64, 1900000000))
+            with psycopg.connect(source_uri) as conn:
+                with self.assertRaises(backup.guard.Refuse):
+                    backup.extract(conn)
+            with psycopg.connect(source_uri) as conn:
+                conn.execute('DELETE FROM lifeos.browser_session_revocations WHERE session_hash=%s', ('a' * 64,))
             with psycopg.connect(source_uri) as conn:
                 extracted = backup.extract(conn)
             self.assertEqual(extracted, data)

@@ -34,4 +34,4 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y postgresql-client-16
           echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
-      - run: python -m unittest -v test_preview_migration_postgres
+      - run: python -m unittest -v test_preview_migration_postgres test_synthetic_neon_external_backup

@@ -165,6 +165,7 @@ class PreviewMigration(unittest.TestCase):
         self.assertIn('Inspection only', preview.stdout)
         self.assertIn(self.original_sha, preview.stdout)
         self.assertNotIn('synthetic-encrypted-token', preview.stdout + preview.stderr)
+        self.assertNotIn(self.revocations[0][0], preview.stdout + preview.stderr, 'Session identifiers must not be printed')
         with self.psycopg.connect(self.url) as db:
             self.assertIsNone(db.execute("SELECT to_regnamespace('lifeos')").fetchone()[0], 'Dry run must not create tables')
         refused = self.cli('--apply', '--verified-separate-backup', '--source-sha256', '0' * 64)
