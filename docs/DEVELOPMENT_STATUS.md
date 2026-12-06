@@ -1,5 +1,10 @@
 # Development status
 
+## Mixed-category suggestion correction — 2026-12-06 06:33 UTC
+
+Candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` adds a reproduced mixed-category safeguard to `8c430b4`: the older advisory library now respects the shared classifier's ambiguity result for every proposed category. Focused local tests passed; exact-commit workflows are running. The isolated synthetic deployment remains on `7b8dfee`. See [the live checkpoint](LIVE_PROGRESS.md) for run links and [personal V1 blockers](release/v1/PERSONAL_V1_BLOCKERS_20261206.md).
+
+
 ## Ambiguous activity classification — 2026-12-06 06:27 UTC
 
 Synthetic screenshots revealed that names such as “Running errands” were incorrectly treated as Fitness. Candidate `8c430b4c366618102236f7fe9e08ebec5417f7be` leaves context-dependent movement names for review, keeps explicit categories and preserves saved records; its local cross-section tests passed and exact-commit workflows are running. The isolated synthetic deployment remains on `7b8dfee` until those checks finish. [Implementation and tradeoff](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/v1-classification-ambiguity-20261206/docs/release/v1/CLASSIFICATION_AMBIGUITY_20261206.md) · [six-section synthetic screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/hosted-six-7b-20261206). Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md).
