@@ -1,0 +1,23 @@
+name: Synthetic five-year checkpoint experiment
+on:
+  push:
+    branches: [codex/v1-compressed-checkpoint-experiment-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-five-years:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/synthetic-large-history-app-probe.cjs
+      - run: node tests/synthetic-large-history-sync-probe.cjs
