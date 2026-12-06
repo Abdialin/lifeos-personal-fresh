@@ -1,7 +1,7 @@
 name: Personal session revocation safety
 on:
   push:
-    branches: [codex/v1-personal-session-revocation-20261206, codex/v1-account-isolation-20261205]
+    branches: [codex/v1-personal-session-revocation-20261206, codex/v1-account-isolation-20261205, codex/v1-pg-full-candidate-20261206]
     paths:
       - server.py
       - lifeos_browser_login_v153.py
