@@ -1,0 +1,19 @@
+name: Secondary recovery concurrency safety
+on:
+  push:
+    branches: [codex/v1-secondary-recovery-race-20261206]
+permissions:
+  contents: read
+jobs:
+  recovery-race:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/secondary-recovery-concurrency.cjs
+      - run: node tests/atomic-secondary-recovery.cjs
+      - run: node tests/secondary-recovery-rapid.cjs

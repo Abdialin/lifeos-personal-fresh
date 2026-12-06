@@ -298,6 +298,12 @@ jobs:
       - if: ${{ matrix.shard == 2 }}
         run: node tests/atomic-secondary-recovery.cjs
       - if: ${{ matrix.shard == 2 }}
+        run: node tests/secondary-recovery-concurrency.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: node tests/secondary-recovery-rapid.cjs
+      - if: ${{ matrix.shard == 2 }}
+        run: node tests/synthetic-origin-guard.cjs
+      - if: ${{ matrix.shard == 2 }}
         run: TRACKING_RECOVERY_CAPTURE=1 node tests/tracking-checkpoint-uncertain.cjs
       - if: ${{ matrix.shard == 2 }}
         run: TODAY_ROUTINE_MANAGER_CAPTURE=1 node tests/today-routine-manager.cjs
