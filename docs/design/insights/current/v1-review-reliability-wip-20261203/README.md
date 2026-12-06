@@ -1,0 +1,5 @@
+# Insights reliability — coverage evidence WIP
+
+[Dark](reliability-dark.png) · [light](reliability-light.png) show a synthetic 393 × 780 browser state with four recorded complete days in each seven-day period. Compare the bottom-right screen in the [original reference](../../../release-v1/05_Insights/Original_six_screens.png). The compact confidence card, green evidence indicator and expandable calculation / prediction / privacy rows preserve the reference hierarchy. Instead of declaring the tracking system or backups verified, the card explicitly labels two seven-day coverage bars and the comparison threshold. The separate seven-local-date count includes today and is labeled accordingly.
+
+The coverage regression checks the actual existing confidence engine, excludes marked examples, withholds bars for ambiguous identities, and tests an empty evidence state, reload and unchanged saved records in both themes. It is local WIP; GitHub CI, hosted verification, native Android and user acceptance remain open.

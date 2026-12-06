@@ -1,0 +1,5 @@
+# Reviewed earlier finish — hosted synthetic evidence
+
+[Dark](timer-recovery-dark.png) · [light](timer-recovery-light.png), 393 × 780 browser pixels on the separate synthetic deployment `69343fb`. A 320 × 480 viewport was also exercised. The original Track design remains in place; this compact correction dialog is a functional extension without a separate approved reference mockup.
+
+After all five `e448888` workflows passed, the authenticated hosted test selected the second occurrence of a repeated local time, reviewed and confirmed the synthetic finish, preserved an earlier pause and another running timer, checked the audit and reloaded. A mocked browser bridge received the remaining timer's status. Non-GET API writes were blocked and the synthetic server state was unchanged. This does not verify an actual Android notification or user acceptance. Reloads continued to exceed the former 15-second test limit; [loading performance remains open](../../../../KNOWN_ISSUES.md). The focused tests cover only finishes after the latest resume; inconsistent or stale timelines require review rather than automatic truncation.

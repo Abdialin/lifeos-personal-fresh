@@ -1,0 +1,28 @@
+'use strict';
+// Independent synthetic records: no server, account, or personal data.
+const assert=require('node:assert/strict');
+const hub=require('../personal_my_life_hub_v1.js'),analytics=require('../lifeos_unified_analytics.js'),planning=require('../ideal_planning.js');
+assert.equal(typeof hub.routineModel,'function','The routines view needs a testable shared-evidence model');
+const now=new Date(2026,10,26,16).getTime(),time=(day,h,m=0)=>new Date(2026,10,day,h,m).getTime();
+const p=(id,startAt,endAt,extra={})=>({id,name:id,status:'planned',startAt,endAt,sessionId:null,idealProposalId:'pref-'+id,...extra});
+const real=p('current',time(26,15),time(26,16,30)),future=p('future',time(26,18),time(26,19)),overnight=p('overnight',time(25,23),time(26,0,30));
+const demo=p('demo',time(26,14),time(26,15),{source:'development-seed'}),ordinary={...p('meeting',time(26,12),time(26,13))};delete ordinary.idealProposalId;
+const confirmed=p('confirmed',time(26,9),time(26,10),{status:'completed',planOutcomeAuditV1:[{action:'routine-confirm',at:time(26,10),previousStatus:'planned',originalStartAt:time(26,9),originalEndAt:time(26,10),idealProposalId:'pref-confirmed'}]});
+const session={id:'s1',name:'Linked',status:'finished',startAt:time(26,10),endAt:time(26,11),segments:[{start:time(26,10),end:time(26,11)}],plannedId:'linked'},linked=p('linked',time(26,10),time(26,11),{status:'finished',sessionId:'s1'});
+const data={schedule:[real,future,overnight,demo,ordinary,confirmed,linked],sessions:[session],idealRoutines:[{id:'routine-one',name:'Morning',dayOfWeek:4,start:'07:00',durationMinutes:30}]},before=JSON.stringify(data);
+const model=hub.routineModel(data,now,analytics,planning);assert(model.available);assert.equal(model.rows.length,5,'Only explicit, non-example routine plans touching the selected local day are included');
+const row=id=>model.rows.find(item=>item.id===id);
+assert.equal(row('current').state,'unconfirmed');assert(row('current').canConfirm);
+assert.equal(row('future').state,'upcoming');assert(!row('future').canConfirm);
+assert.equal(row('overnight').state,'unconfirmed');assert(row('overnight').canConfirm);
+assert.equal(row('confirmed').state,'confirmed');assert(row('confirmed').canUndo);
+assert.equal(row('linked').state,'linked');assert(!row('linked').canConfirm&&!row('linked').canUndo);
+assert.equal(model.preferences.length,1);assert.equal(model.needsReview,false);assert.equal(JSON.stringify(data),before,'Reading a routine overview never changes its source records');
+const bad=structuredClone(data);bad.schedule.push({...real,name:'Duplicate identifier'},p('bad-time',null,time(26,12)),p('unknown',time(26,12),time(26,13),{status:'mystery'}));bad.idealRoutines.push({...bad.idealRoutines[0],name:'Duplicate preference'});
+const review=hub.routineModel(bad,now,analytics,planning);assert(review.needsReview);assert.equal(review.rows.find(x=>x.id==='current').state,'review');assert(!review.rows.find(x=>x.id==='current').canConfirm);assert.equal(review.rows.find(x=>x.id==='unknown').state,'review');assert(review.unplaced>0);assert.equal(review.preferences.length,0);assert(review.rejectedPreferences>0);
+const noEngine=hub.routineModel(data,now,null,planning);assert(!noEngine.available,'Unavailable validation is not presented as empty or confirmed routines');
+const stale=structuredClone(data);stale.schedule.find(x=>x.id==='confirmed').endAt=time(26,10,15);stale.schedule.push(p('legacy-string',String(time(26,11)),String(time(26,12))));
+const staleView=hub.routineModel(stale,now,analytics,planning);assert.equal(staleView.rows.find(x=>x.id==='confirmed').state,'review');assert(!staleView.rows.find(x=>x.id==='confirmed').canUndo,'A changed occurrence cannot undo a prior confirmation');assert.equal(staleView.rows.find(x=>x.id==='legacy-string').state,'review','Legacy timestamp strings remain read-only');
+assert(!hub.routineModel({schedule:'unreadable',sessions:[],idealRoutines:[]},now,analytics,planning).available,'Malformed schedule data is not presented as empty');
+const dst=hub.routineModel({schedule:[],sessions:[],idealRoutines:[]},new Date(2026,9,25,12).getTime(),analytics,planning);assert.equal(dst.dayEnd-dst.dayStart,25*3600000,'The local day honors the autumn clock change');
+console.log('PASS: My Life routines use existing plan evidence and local-day bounds without changing records');

@@ -1,0 +1,7 @@
+# Reviewed recovery: legacy export, local browser evidence
+
+Synthetic browser captures at 393 × 780: [dark](legacy-export-dark.png) · [light](legacy-export-light.png). The older-format export is a secondary disclosure in the existing recovery panel. It reuses the original browser download action and does not expose the older replace-style restore. The main recovery bundle remains the recommended backup. When storage is blocked the older action exports a recovery bundle instead; a stale tab is refused. Android is directed to the existing full backup, but native behavior has not been verified.
+
+The first light capture showed unreadable export-button text, with a measured contrast of approximately 1.00:1. The scoped correction passed a >=4.5:1 browser contrast assertion for both export buttons in both themes and at 393 × 780 and 320 × 480. The surrounding legacy recovery panel still uses dark styling in light mode. These are implementation screenshots, not an approved design reference or native-device evidence.
+
+The synthetic regression checked raw workspace and full recovery downloads, exclusion of a synthetic sync token, guarded stale / unavailable-handler behavior, a mocked native handoff, review without a write or timer change, and an explicitly confirmed no-running-timer merge and reload. The damaged-mirror test checked exact unreadable-byte preservation through the fallback. This change is integrated on the verification branch; exact-commit CI and hosted verification remain pending.

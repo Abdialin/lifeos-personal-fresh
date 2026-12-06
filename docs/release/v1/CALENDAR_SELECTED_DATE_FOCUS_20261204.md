@@ -1,0 +1,7 @@
+# Calendar selected-day keyboard focus
+
+On application `1cec8b7`, a synthetic current-interface probe selected a day from the week view. Calendar opened the correct day but replaced the focused button and did not transfer focus to the new day heading. No saved data changed. The historical V4 diagnostic expected focus after selecting a date; the old selector is obsolete, but the accessibility requirement remains relevant.
+
+This isolated WIP transfers focus to the selected day heading after the day view is rebuilt. It does not change calendar dates, records or timeline geometry. `tests/plan-calendar-selected-date-focus.cjs` uses keyboard activation from Week and pointer selection from Month in dark and light themes at 393 × 780 and 320 × 480. It checks the chosen day, focus, viewport hit testing, no browser exceptions and unchanged synthetic records. The initial expanded test failed in light-theme setup because the global theme toggle was hidden on the Plan screen; the corrected setup invokes the existing theme control and verifies the resulting theme. The full test then passed, including the stronger focused-control reachability assertions.
+
+Existing sticky Calendar, Today jump, DST geometry, reviewed Calendar edit, six-section responsive and 254-static-asset checks also passed locally. This WIP has not yet passed exact-commit CI or hosted synthetic verification. Native Android and user acceptance are not established. The separately running `1cec8b7` My Life CI and synthetic rehearsal do not contain this correction.

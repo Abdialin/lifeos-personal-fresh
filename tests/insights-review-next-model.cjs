@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),review=require('../personal_insights_review_v1.js'),analytics=require('../lifeos_unified_analytics.js'),insights=require('../personal_insights_overview_v257.js');
+const now=Date.parse('2026-11-26T15:00:00Z'),hour=3600000,plan=(id,start,end,extra={})=>({id,name:id,status:'planned',startAt:start,endAt:end,...extra});
+const sample={id:'sample-goal',name:'Sample',sample:true},goal={id:'goal',name:'Study',target:4};
+const goalEngine={rows:w=>w.goals.map(g=>({g,t:g.target,cur:{value:g.value??0,records:1}})),goalIdentityState:w=>({ok:new Set(w.goals.map(x=>x.id)).size===w.goals.length}),sample:g=>g.sample,goalState:()=> 'active',assessGoal:()=>({code:'below_pace'}),unit:()=> 'hours',periodWord:()=> 'week'};
+const cross={planSummary:insights.planSummary,goalsSummary:w=>insights.goalsSummary(w,goalEngine)};
+const workspace={sessions:[],schedule:[plan('past',now-hour,now-1),plan('a',now+hour,now+3*hour),plan('b',now+2*hour,now+4*hour),plan('sample',now+hour,now+2*hour,{source:'development-seed'})],goals:[{...goal,value:1},sample]};
+const before=structuredClone(workspace),actions=w=>review.crossSectionActions(w,{now,engine:analytics,cross}),result=actions(workspace);
+assert.deepEqual(result.actions.map(x=>x.kind),['plan','plan','goal']);assert.match(result.actions[0].detail,/2 upcoming plans/);assert.match(result.actions[1].detail,/1 past plan.*unverified/);assert.match(result.actions[1].suggestion,/not assumed missed/);assert.match(result.actions[2].detail,/1 \/ 4 hours/);assert.doesNotMatch(JSON.stringify(result),/Sample/);assert.deepEqual(workspace,before,'Review actions never alter source records');
+const broken=actions({...workspace,schedule:[...workspace.schedule,{...workspace.schedule[1]}]});assert(!broken.actions.some(x=>x.kind==='plan'));assert(broken.unavailable.some(x=>/Plan evidence/.test(x)),'Duplicate plans suppress plan actions');
+const badStatus=actions({...workspace,schedule:[{...workspace.schedule[0],status:'unknown'}]});assert(!badStatus.actions.some(x=>x.kind==='plan'));
+const badTime=actions({...workspace,schedule:[{...workspace.schedule[0],startAt:'unknown'}]});assert(!badTime.actions.some(x=>x.kind==='plan'));
+const small=actions({...workspace,schedule:[],goals:[{...goal,target:0.00002,value:0.00001}]});assert.match(small.actions[0].detail,/≈0\.00001 \/ ≈0\.00002/,'Small nonzero values remain distinct and fractional displays are marked approximate');
+const badGoals=actions({...workspace,goals:[goal,{...goal}]});assert(!badGoals.actions.some(x=>x.kind==='goal'));assert(badGoals.unavailable.some(x=>/Goal evidence/.test(x)));
+const noEngine=review.crossSectionActions(workspace,{now,engine:analytics,cross:null});assert.deepEqual(noEngine.actions,[]);assert.equal(noEngine.unavailable.length,2);
+const noUnverified=actions({...workspace,schedule:[plan('past',now-hour,now-1,{status:'completed'})],goals:[]});assert.deepEqual(noUnverified.actions,[],'Confirmed plans and no goals do not create invented recommendations');
+console.log('PASS: Review next steps use real plan and goal evidence without changes or inferred missed activities');

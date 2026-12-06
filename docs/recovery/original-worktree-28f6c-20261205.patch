@@ -1,0 +1,63 @@
+diff --git a/docs/release/v1/SUBSECTION_ACCEPTANCE.md b/docs/release/v1/SUBSECTION_ACCEPTANCE.md
+index 2872b3c..973f975 100644
+--- a/docs/release/v1/SUBSECTION_ACCEPTANCE.md
++++ b/docs/release/v1/SUBSECTION_ACCEPTANCE.md
+@@ -1,5 +1,7 @@
+ # V1 subsection acceptance matrix
+ 
++On verification commit `28f6c122c41e98a38dd47cf9aa70a0554ea3729d`, the GitHub presentation, Preview runtime and mobile visual workflows passed. The focused suite also passed its populated Overview and Timeline period-label checks; the full focused and browser workflow results must be checked separately before they are recorded as passed. These checks do not pass another complete subsection gate.
++
+ The [Timeline period comparison](../../design/today/current/v1-comparison-timeline-period-type.png) uses 12-pixel labels and retains the five separate period controls and proportional map. The tested browser states do not resolve the dense legend and other reference differences; the visual gate remains Partial.
+ 
+ The populated [Overview comparison](../../design/today/current/v1-comparison-overview-entry-density.png) now keeps its existing Quick Actions entry above browser navigation at tested 390–412 × 780 widths while retaining its full target. “Commitments” stays on one line in tested fallback fonts. The inline shortcuts and other reference details still differ, so the Overview visual gate remains Partial.
+diff --git a/lifeos_unified_analytics.js b/lifeos_unified_analytics.js
+index 8042695..0232c8d 100644
+--- a/lifeos_unified_analytics.js
++++ b/lifeos_unified_analytics.js
+@@ -86,9 +86,17 @@ function activityAverages(workspace,{start,end,now=Date.now()}={}){
+   if(session.seedBatch||session.assumed||session.isExample||session.developmentExample||['assumed-demo','development-starter','development-seed','imported-example'].includes(session.source)||session.notes==='Synthetic Preview test record')continue;
+   const raw=intervals(session,now).slice().sort((a,b)=>a.start-b.start);
+   const touching=raw.some(x=>x.end>start&&x.start<end&&x.start<now);
+-  if(!touching)continue;
++  const malformedSegments=Array.isArray(session.segments)&&raw.length!==session.segments.length;
++  if(!touching){
++   // Unreadable parts may still belong to this period even if none of the
++   // readable portions intersect it. Never infer their duration; disclose the
++   // exclusion unless the saved session bounds rule out an intersection.
++   const begun=ms(session.startAt??session.start??session.startedAt);
++   if(malformedSegments&&end>start&&finished>start&&(!good(begun)||begun<Math.min(end,now)))excluded++;
++   continue;
++  }
+   const id=session.id===null||session.id===undefined?'':String(session.id);
+-  if(!id.trim()||counts.get(id)!==1||(Array.isArray(session.segments)&&raw.length!==session.segments.length)||raw.some((x,i)=>x.end>finished||(i>0&&x.start<raw[i-1].end))){excluded++;continue}
++  if(!id.trim()||counts.get(id)!==1||malformedSegments||raw.some((x,i)=>x.end>finished||(i>0&&x.start<raw[i-1].end))){excluded++;continue}
+   const value=raw.reduce((sum,x)=>sum+Math.max(0,Math.min(x.end,end,now)-Math.max(x.start,start)),0);
+   if(!good(value)||value<=0){if(!good(value))excluded++;continue}
+   const name=String(session.name??session.activity??session.label??'').trim()||'Unnamed activity';
+diff --git a/tests/activity-averages.cjs b/tests/activity-averages.cjs
+index 34e2942..fa5e1bc 100644
+--- a/tests/activity-averages.cjs
++++ b/tests/activity-averages.cjs
+@@ -27,6 +27,22 @@ const clipped=A.activityAverages(source,{start:3*h,end:4*h,now});
+ assert.equal(clipped.activities.length,1);assert.equal(clipped.activities[0].name,'Sleep');assert.equal(clipped.activities[0].averageMs,h);
+ assert.deepEqual(A.activityAverages(source,{start:5*h,end:5*h,now}).activities,[]);
+ assert.throws(()=>A.activityAverages(source,{start:2,end:1,now}),RangeError);
++// An unreadable finished segment must not disappear silently when the saved
++// bounds leave open the possibility that it belongs to the selected period.
++const damaged={sessions:[
++ {id:'broken-in-window',name:'Study',status:'finished',startAt:h,endAt:3*h,segments:[{start:h,end:null}]},
++ {id:'broken-unknown-start',name:'Study',status:'finished',endAt:3*h,segments:[{start:'invalid',end:null}]},
++ {id:'broken-after-valid',name:'Study',status:'finished',startAt:0,endAt:3*h,segments:[{start:0,end:h},{start:2*h,end:null}]},
++ {id:'broken-before',name:'Study',status:'finished',startAt:0,endAt:2*h,segments:[{start:0,end:null}]},
++ {id:'broken-after',name:'Study',status:'finished',startAt:4*h,endAt:5*h,segments:[{start:4*h,end:null}]},
++ {id:'empty-segments',name:'Study',status:'finished',startAt:h,endAt:3*h,segments:[]},
++ session('valid','Study',[{start:2*h,end:3*h}])
++]};
++const damagedBefore=JSON.stringify(damaged),damagedResult=A.activityAverages(damaged,{start:2*h,end:4*h,now});
++assert.equal(damagedResult.excluded,3,'Potentially relevant unreadable segments require review even with no readable segment in the period');
++assert.equal(damagedResult.activities.length,1);assert.equal(damagedResult.activities[0].averageMs,h);
++assert.equal(A.activityAverages(damaged,{start:2*h,end:2*h,now}).excluded,0,'An empty period has no intersecting records');
++assert.equal(JSON.stringify(damaged),damagedBefore,'Incomplete records remain untouched');
+ for(const [year,month,day,hours] of [[2026,3,29,23],[2026,10,25,25]]){
+  const bounds=A.localDayBounds(year,month,day),complete=bounds.end+1;
+  assert.equal(bounds.end-bounds.start,hours*h,'Local calendar-day length follows daylight-saving transitions');

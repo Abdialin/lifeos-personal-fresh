@@ -1,0 +1,11 @@
+# Gap and manual past entry: checkpoint safety
+
+Offline synthetic regression `e8492d1` reproduced a gap save overwriting a separately changed browser workspace mirror and replacing the checkpoint. The first test attempt timed out because its fixture expected an extra intermediate button; the corrected fixture produced the overwrite. The same `savePast` handler also serves manual past entry. No hosted service, personal account or real activity was used.
+
+The candidate calls the existing tracking-start recovery preflight after validating the selected interval and before creating an activity. It compares the canonical checkpoint, workspace mirror, pending journal and sync metadata, and also permits a genuinely fresh empty workspace. A rejected save leaves the typed name and times in place and surfaces the recovery message in either the gap or manual form. It does not infer a category, change original intervals, or replace the existing persistence / save-confirmation flow.
+
+The changed-mirror test passed in both themes for gap and manual entry, preserving the competing copy, checkpoint, workspace and draft. Fresh empty-workspace gap and manual saves also passed and survived reload. A broader gap, stale-boundary, precision, rejected / uncertain checkpoint, Track and cross-section regression batch is running at this checkpoint. The first failure is retained, and these local results do not establish a personal backup, general multi-device atomicity, durable hosting or native Android behavior. An older or uncooperative writer can still race between the optimistic preflight and the write.
+
+The deployed synthetic Preview and previously staged candidates remain affected until the complete correction passes local checks, CI and hosted synthetic verification. No production or original Preview data is used by this work.
+
+**Integrated local verification, 16:59 UTC:** The combined guards are on application `86449dc`. Focused cases and a 23-file cross-section / recovery batch passed; Plan reminder, reviewed-day, identity and gap checks were rerun after the final neutral-message adjustment and passed. Exact CI and hosted synthetic verification remain open. Earlier failing tests remain failures on their original revisions.

@@ -43,3 +43,21 @@ test('user selected group does not overwrite unrelated groups',()=>{
  assert.equal(hub.applySelected(store,proposal,['exercisePlans']).ok,true);
  assert.equal(store.getItem('lifeos.personal.fitness-presets.v83'),old);
 });
+test('unsupported local exercise plans cannot be silently omitted or replaced',()=>{
+ const raw=JSON.stringify([plan,{id:'legacy',name:'Older format',type:'Gym',exercises:[],extra:'keep'}]);
+ const store=memory({[key]:raw,'lifeos.personal.fitness-presets.v83':'[]'});
+ assert.throws(()=>hub.packageExport(store),/exercise plans need review/i);
+ const proposal=hub.parseImport(JSON.stringify({format:hub.FORMAT,version:hub.VERSION,scope:'local-preferences-only',preferences:{exercisePlans:[plan]}}));
+ assert.equal(hub.applySelected(store,proposal,['exercisePlans']).ok,false);assert.equal(store.getItem(key),raw);
+});
+test('unrecognized fields prevent a lossy preferences export or replacement',()=>{
+ const raw=JSON.stringify([{...plan,legacyData:{keep:true}}]),store=memory({[key]:raw});
+ assert.throws(()=>hub.packageExport(store),/cannot preserve/i);
+ const proposal=hub.parseImport(JSON.stringify({format:hub.FORMAT,version:hub.VERSION,scope:'local-preferences-only',preferences:{exercisePlans:[plan]}}));
+ assert.equal(hub.applySelected(store,proposal,['exercisePlans']).ok,false);assert.equal(store.getItem(key),raw);
+});
+test('selected preference import refuses settings changed since review',()=>{
+ const store=memory({[key]:JSON.stringify([plan])}),baseline=hub.rawSnapshot(store),newer=JSON.stringify([{...plan,name:'Newer plan'}]);
+ const proposal=hub.parseImport(JSON.stringify({format:hub.FORMAT,version:hub.VERSION,scope:'local-preferences-only',preferences:{exercisePlans:[plan]}}));
+ store.setItem(key,newer);const result=hub.applySelected(store,proposal,['exercisePlans'],baseline);assert.equal(result.ok,false);assert.match(result.reason,/changed since review/i);assert.equal(store.getItem(key),newer);
+});

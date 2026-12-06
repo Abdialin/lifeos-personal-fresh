@@ -1,0 +1,5 @@
+# Routines review — work in progress, 4 December 2026
+
+The [dark](review-dark.png) and [light](review-light.png) captures use isolated synthetic activity and plan records at 393 × 780. The reminder at the top is the existing planned-activity reminder, shown because a test routine is about to start. Linked and uncertain routine rows now offer a review route into Today's current Agenda; entering review does not change records. The 320 × 480 browser check also verifies 44-pixel controls, hit testing and no horizontal overflow.
+
+The new view refreshes its evidence after a plan or record change and when a future routine starts, preserving focus. The [earlier side-by-side comparison](../v1-routines-overview-wip-20261204/comparison.png) shows the supplied design reference and the base Today view. The reference's Templates tab, ring, task breakdown, category icons and separate details remain incomplete. These screenshots and focused tests do not pass the subsection gates or establish native Android behavior.

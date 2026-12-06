@@ -1,0 +1,11 @@
+# Hosted synthetic Nutrition verification — 4 December 2026
+
+[Overview comparison](overview-comparison.png): the left panel is cropped from the supplied illustrative [Fitness / Nutrition board](../../../release-v1/06_My_Life/Fitness_nutrition.png); the other panels are actual 393 × 780 browser captures from the isolated synthetic Preview in [dark](nutrition-dark-overview.png) and [light](nutrition-light-overview.png). Every number and meal in these images is synthetic. The yellow synthetic-only banner is specific to the test service.
+
+Additional actual hosted captures: Targets [dark](nutrition-dark-targets.png) · [light](nutrition-light-targets.png); Water [dark](nutrition-dark-water.png) · [light](nutrition-light-water.png); Trends [dark](nutrition-dark-trends.png) · [light](nutrition-light-trends.png); Meal library [dark](nutrition-dark-library.png) · [light](nutrition-light-library.png); independent template creation [dark](nutrition-dark-template.png) · [light](nutrition-light-template.png).
+
+The implementation follows the reference's ring, nutrient rows, compact summary cards, meals and navigation. It shows recorded coverage instead of inventing complete intake. The reference's food thumbnails are absent, favourite editing is in meal details, and some touch controls are larger. The lower Log meal button requires scrolling at this viewport; the header action is available. Trends use selectable 7 / 14 / 30-day recorded measures rather than unsupported percentage changes. The authenticated hosted Nutrition test passed in both themes, blocking API writes and confirming unchanged synthetic server state and browser-local persistence after reload.
+
+The synthetic service is disposable and disables file inputs, so its browser test does not verify native Android file selection or the existing device-only meal photos; those photos are not in current backups. Browser screenshots do not verify Android system insets or user acceptance.
+
+The hosted Chromium checks used the managed proxy with certificate errors ignored. Independent Python requests to the health and login endpoints returned HTTP 200 with the system trust store; this does not establish direct-phone TLS behavior.

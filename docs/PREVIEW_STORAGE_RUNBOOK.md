@@ -1,6 +1,22 @@
 # Preview storage and recovery runbook
 
-This is a proposal and a record of local rehearsals, not an authorization to provision, migrate, restore, connect or deploy. Protect the original Beta, production, staging, device storage and existing backups. Never place credentials, database URLs, exports or real activity data in the repository, screenshots, test fixtures or logs.
+This runbook records the storage investigation and local rehearsals. On 4 December 2026 the user explicitly authorized a separate Neon Free project for synthetic testing only, with no card, paid resources or personal-data migration. This does not authorize changes to existing Preview, production or staging, network settings, or personal migration. Protect the original Beta, production, staging, device storage and existing backups. Never place credentials, database URLs, exports or real activity data in the repository, screenshots, test fixtures or logs.
+
+## Synthetic Neon project, 5 December 2026 00:46 UTC
+
+The connected Neon organization reports Free. A new synthetic-only project `lifeos-synthetic-testing` (`dark-cake-00195820`) was created in AWS Frankfurt with database `lifeos_synthetic_preview`. A read-only query confirmed PostgreSQL 16.16. An initial request with explicit suspend interval was rejected (HTTP 412); after confirming no project had been created, a request using provider defaults succeeded. No card or paid resource was added; card-on-file status was not checked. No credentials were logged and no personal data was copied. Provider-specific authentication, synchronization, restart persistence, concurrency, backups and independent restore are still unverified. The existing Render synthetic Preview remains the fallback. See [live checkpoint](LIVE_PROGRESS.md).
+
+## Staging private inspection plan, 5 December 2026 00:06 UTC
+
+The first unapplied plan used an unsupported database `host` reference. Corrected WIP `511a801c` removes it; the corrected plan below supersedes the earlier sync and awaits explicit approval. The expected internal host must still be verified, and a mismatch fails closed.
+
+A [draft inspector](https://github.com/Abdialin/lifeos-personal-fresh/blob/511a801cb2bec0749a1c6f48a6791c0d762057ac/docs/STAGING_READONLY_INSPECTION_DRAFT.md) and an [unapplied Render plan](https://dashboard.render.com/blueprint/exs-dc9l7smk1f9s73f88rug/sync/exe-dc9l9dgu01pc73agtk90) propose one new Free Frankfurt service with auto-deploy off; no existing database, service or network setting would change. The service uses shared workspace free hours and receives the default database credentials, potentially capable of writes, even though its code uses read-only SQL. Its public endpoint returns no data. User approval was requested; do not apply without it. It checks only known table / row presence and is not a backup. Local fake-connection tests and public schema validation passed; provider connection and actual database contents remain unverified. Render documents a 14-day paid-upgrade grace period after free database expiry, followed by deletion; no paid upgrade is authorized. [Render Free Postgres](https://render.com/docs/free#free-postgres).
+
+## Scoped authorization and access, 4 December 2026 23:40 UTC
+
+A separate free Neon project for synthetic records is authorized. The Neon integration is not connected and no Neon account or project has been accessed or created. Confirm free / no-card eligibility and provider identity before provisioning or connecting. Provider compatibility, persistence, synchronization, concurrent writes, backup / independent restore, account isolation and authentication remain unverified. Keep the existing Render synthetic service as a fallback; connectivity alone does not satisfy secure account-management acceptance.
+
+The existing staging database remains available with unknown contents and an expiry of 8 December at 06:15:44 UTC. A read-only connection attempt was refused before SQL because its external allowlist is empty; neither network settings nor data were changed. Obtain authorized private access or a separately approved narrowly scoped method before expiry. Do not place credentials in chat or logs.
 
 ## Observed state, 27 November 2026
 
@@ -10,6 +26,32 @@ This is a proposal and a record of local rehearsals, not an authorization to pro
 - A separately named disposable staging PostgreSQL database expires on **8 December 2026 at 06:15 UTC**. It was not queried, modified or treated as a Preview database.
 
 Sources: [Render free resources](https://render.com/docs/free), [persistent disks](https://render.com/docs/disks).
+
+## Metadata recheck, 2026-12-04 18:52 UTC
+
+Render lists `lifeos-personal-staging-disposable` as available and not suspended, with expiry **8 December 2026 at 06:15:44 UTC**. Its contents and any connection to the original Preview have not been verified. Only resource metadata was read; no database connection, modification, export or migration was made. Do not assume this instance contains or backs up Preview records.
+
+## Original Preview startup log recheck, 2026-12-04 19:16 UTC
+
+Read-only Render logs for `lifeos-today-aplus-preview` include a **4 December 2026 18:59:51 UTC** startup reporting `storage_backend=sqlite`, configured by `LIFEOS_DB`. This identifies the backend reported at that startup, not its path, contents or recoverability. It does not establish whether the separately expiring staging PostgreSQL instance is used by another service or held historical records. No database was connected, queried, exported or modified. Continue to preserve devices and backups and do not infer data loss or successful recovery from this log.
+
+## Other service linkage check, 2026-12-04 19:18 UTC
+
+A filtered eight-day startup-log query for the other existing service returned a Render error. A narrower one-day query succeeded with no matching startup message. Neither result establishes which database that service uses. Do not treat the expiring staging database as unused or safe to remove. A feedback submission for the log-query error was rejected by the Render feedback endpoint because its feedback limit was reached; no retry was made. No service or database configuration was changed.
+
+## Read-only staging metadata query blocked, 2026-12-04 19:19 UTC
+
+An attempted read-only query for table names on `lifeos-personal-staging-disposable` was refused before execution: Render reported an empty external IP allowlist, and its hosted MCP service has no allowlistable IPs. No connection or SQL query was executed and no settings changed. The database still expires **8 December 2026 at 06:15:44 UTC**. Its contents remain unknown; checking them would require an authorized private connection or a separately approved, narrowly scoped network-access procedure. Do not open the database publicly, create resources in the existing workspace, or migrate records as a workaround.
+
+## Staging expiry and CLI access check, 2026-12-04 20:17 UTC
+
+Render's [free-resource documentation](https://render.com/docs/free) says an expired free PostgreSQL instance becomes inaccessible unless upgraded and is deleted after a 14-day grace period. This is a provider policy, not confirmation of the staging instance's contents or actual deletion time. Preserve possible recovery sources and do not change plans or network access without approval.
+
+A read-only review of the [Render CLI `psql` implementation at `02c8745`](https://github.com/render-oss/cli/blob/02c8745951e975b14d067cadb2f97f01bc78982b/pkg/tui/views/psql.go) found that its interactive and non-interactive paths use the external connection string and check the IP allowlist. Therefore the CLI is not an established workaround for this instance's empty allowlist. It was not installed, authenticated or run against the database. Authorized private access or a separately approved narrowly scoped network procedure remains necessary to inspect its contents. No database or service configuration was changed.
+
+## Read-only staging connection metrics, 2026-12-04 21:40 UTC
+
+Render's one-hour-resolution `active_connections` metric for `lifeos-personal-staging-disposable` reported value 1 at 08:00, 09:00 and 21:00 UTC on 4 December, and 0 at the other returned hourly points in the requested 3 December 21:00–4 December 21:00 UTC window. These aggregated samples do not identify a client, prove application usage or establish whether any records exist. Do not treat the database as unused, empty or safe to remove. No database connection or query was made by this metrics request; no network settings or data were changed. The 8 December 06:15:44 UTC expiry and access limitation above remain.
 
 ## Proposed dedicated storage
 

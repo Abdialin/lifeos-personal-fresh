@@ -114,7 +114,7 @@ Primary and supporting visual references: [Live](../../design/release-v1/02_Trac
 | --- | --- |
 | Live start/custom, concurrent, switch, pause/resume/finish | Partial: existing engine and `tests/track-live-controls.cjs` cover major browser actions; full reference and all state/error cases remain open. |
 | Background, locked screen and persistent native notification | Unverified on a real Android device; browser wall-clock simulation is not native proof. |
-| Focus study/gym, controls and alarm settings | Partial: existing countdown, pause/break and preferences work in browser; distinct modes/cycles and automatic breaks are missing, native delivery/permissions unverified. |
+| Focus study/gym, controls and alarm settings | Implemented and locally checked in `e327952`: Study / Deep work / Gym presets, editing, manual / opt-in automatic cycles, pause/break and existing alert preferences. Hosted synthetic checks and focused CI passed; full CI, native cycle-boundary alarms, delivery and permissions remain unverified. [Focus checklist](TRACK_FOCUS_GATE_CHECKLIST.md). |
 | Manual past entry, validation, confirmation and History | Implemented / browser-verified in V250/local replica for selected paths; full duplicate-submit and device forms need final audit. |
 | Month→week→day History, filters, search and details | Partial: hierarchy and several period filters work; reference plan coverage/tag filtering and complete visual/device acceptance remain open. |
 | Overnight/DST, pauses and raw segment preservation | Partial: targeted synthetic History and interval tests exist; all edits and cross-section cases require final acceptance. |

@@ -4,7 +4,7 @@ const vm=require('node:vm');
 const js=fs.readFileSync('calendar.js','utf8');
 const dom={getElementById:()=>({addEventListener(){},value:'',innerHTML:'',textContent:'',onclick:null,disabled:false}),addEventListener(){}};
 const storage={getItem:()=>null,setItem(){},removeItem(){}};
-const ctx={document:dom,localStorage:storage,module:{exports:{}},Date,console,fetch:async()=>({json:async()=>({configured:false})})};
+const ctx={URLSearchParams,location:{search:''},document:dom,localStorage:storage,module:{exports:{}},Date,console,fetch:async()=>({json:async()=>({configured:false})})};
 vm.runInNewContext(js,ctx);const {reconcileCalendar,prepareChangeHandoff,proposalFingerprint}=ctx.module.exports;
 const plan={id:'p1',calendarKey:'google|u1|1000',name:'Meeting',startAt:1000,endAt:2000,status:'planned'};
 const ws={schedule:[plan]};const incoming=[{uid:'u1',source:'google',title:'Meeting moved',start:3000,end:4000}];

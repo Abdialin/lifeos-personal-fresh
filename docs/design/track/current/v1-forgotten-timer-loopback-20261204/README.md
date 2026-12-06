@@ -1,0 +1,5 @@
+# Reviewed timer recovery: authenticated synthetic loopback
+
+Captured 4 December 2026 at 393 × 780 against a disposable local synthetic server and generated temporary credentials. [Dark](timer-recovery-dark.png) · [Light](timer-recovery-light.png). The data are synthetic, API writes were blocked, served asset hashes matched the synthetic candidate, and server state remained unchanged. This is browser evidence, not a screenshot from the live service or an Android device.
+
+Both themes and 320 × 480 / 393 × 780 passed explicit selection of a repeated-time occurrence, read-only review, confirmation, preserved earlier pause and concurrent timer, audit and reload. The separate focused offline suite also covers invalid / stale records and checkpoint failures. The initial automatic patch check failed on the synthetic index's intentionally different surrounding content; the shared implementation was ported explicitly, compared and tested. Exact-commit CI and hosted / Android verification remain pending.

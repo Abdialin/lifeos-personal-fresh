@@ -81,6 +81,8 @@ class CurrentLifeOS(unittest.TestCase):
     def test_insights_weekly_and_activity_drilldown(self):
         p,errors=self.new_page()
         self.view(p,'analytics')
+        p.locator('#ilv1-app summary[aria-label="Insights settings and tools"]').click()
+        p.locator('#ilv1-app [data-ilv-reports]').click()
         p.locator('#lo208-weekly-averages .lo208-day').first.wait_for(state='visible',timeout=7000)
         self.assertEqual(p.locator('#lo208-weekly-averages .lo208-kpi').count(),4)
         self.assertEqual(p.locator('#lo208-weekly-averages .lo208-day').count(),7)
@@ -94,6 +96,8 @@ class CurrentLifeOS(unittest.TestCase):
     def test_my_life_five_sections_function_as_tabs(self):
         p,errors=self.new_page()
         self.view(p,'life')
+        p.locator('#mlv1-hub [data-ml-open="overview"]').click()
+        p.locator('#mlv1-overview [data-ml-detail]').click()
         tabs=p.locator('#loLifeSectionTabs button[data-lo-life-section]:visible')
         self.assertEqual(tabs.count(),5)
         for section in ('overview','routines','fitness','nutrition','friends'):

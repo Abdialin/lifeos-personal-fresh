@@ -1,0 +1,5 @@
+# Reusable meal template creation — synthetic comparison
+
+The supplied [Fitness / Nutrition board](../../../release-v1/06_My_Life/Fitness_nutrition.png) shows a Meal Library with a Create Meal action and a separate Log Meal screen; it does not include a standalone template-editor reference. This supporting editor follows their compact visual language without claiming a match to an unseen design. Synthetic 393 × 780 captures: [dark](template-create-dark.png) · [light](template-create-light.png) · [dark item controls](template-items-dark.png) · [light item controls](template-items-light.png).
+
+A template can be created without creating a meal or Track activity. Optional food items remain separate from manually entered nutrient totals. The editor retains drafts across navigation and requires explicit discard; invalid values, duplicate names and uncertain saves keep the draft for review. Both-theme synthetic tests passed for creation, items, cancellation, navigation, stale / uncertain saves, reload, contrast and 320 × 480 control access. Native Android keyboard / picker behavior and user acceptance remain unverified.
