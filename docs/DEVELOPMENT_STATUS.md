@@ -1,5 +1,9 @@
 # Development status
 
+## Verified performance candidate deploying — 2026-12-06 08:24 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is being updated to `77a156130d2f5beaffaea805d360df717d87af48` (Render `dep-dcahn67lk1mc73aapu4g`); it is building and is not yet hosted-verified. All eight exact-commit application workflows passed, and the same application files passed an additional [disposable PostgreSQL/SQLite browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47627445495). The previous verified `3392edd8` deployment remains available for rollback. Synthetic SQLite may reset and is unsuitable for personal data. Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md). [Current checkpoint and exact next action](LIVE_PROGRESS.md).
+
 ## Hosted synthetic verification — 2026-12-06 08:19 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is live at `3392edd8a55fb6a2907342a75807fec262e06ca9` / Render `dep-dcahg8rrjlhs73a1chsg`. Exact-commit workflows, hosted source and session checks, and empty/populated six-section navigation in both themes at four mobile widths passed. [Synthetic screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/hosted-six-339-20261206) preserve selected browser states, not full design or Android acceptance. SQLite may reset and is unsuitable for personal data. Performance candidate `77a156130d2f5beaffaea805d360df717d87af48` is not deployed; all targeted workflows have passed except its full browser workflow, which is still running. Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md). [Current checkpoint and exact next action](LIVE_PROGRESS.md).
