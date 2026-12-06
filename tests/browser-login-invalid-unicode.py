@@ -15,7 +15,7 @@ with socket.socket() as sock:
     sock.bind(("127.0.0.1", 0))
     port = sock.getsockname()[1]
 origin = "http://127.0.0.1:" + str(port)
-username = "synthetic-user"
+username = "synthetic-Å-user"
 password = "synthetic-påss-🔐"
 token = "synthetic-test-token"
 env = dict(os.environ, PORT=str(port), LIFEOS_DEMO_USERNAME=username,
@@ -53,7 +53,7 @@ try:
     assert login(username, "🔑 wrong")[0] == 401, "Wrong Unicode password must receive a normal rejection"
 
     # Invalid Basic credentials must not disconnect the request.
-    basic = base64.b64encode(("synthetic-user:wrong-🔐").encode()).decode()
+    basic = base64.b64encode((username + ":wrong-🔐").encode()).decode()
     status, page = get_status(urllib.request.Request(origin + "/", headers={"Authorization":"Basic "+basic}))
     assert status == 200 and b"Synthetic test Preview" in page
 
