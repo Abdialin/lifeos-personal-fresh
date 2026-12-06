@@ -31,8 +31,9 @@ async function start(){
  try{await launch()}catch(error){await stop();fs.rmSync(directory,{recursive:true,force:true});throw error}return {origin,async restart(){await stop();await launch()},async close(){await stop();fs.rmSync(directory,{recursive:true,force:true})}};
 }
 async function login(browser,origin){
- const context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,acceptDownloads:true}),page=await context.newPage(),errors=[];
+ const context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,acceptDownloads:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ const fixed=new Date('2026-11-26T00:15:00Z');await page.clock.install({time:fixed});await page.clock.setFixedTime(fixed);
  await page.addInitScript(()=>localStorage.setItem('lifeos-synthetic-fixture-seed-guard','1'));
  await page.goto(origin+'/login');await page.locator('#username').fill(username);await page.locator('#password').fill(password);await page.getByRole('button',{name:'Sign in securely'}).click();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready'));
  return {context,page,errors};
@@ -48,13 +49,19 @@ async function manual(page,name){
 }
 async function record(page,id){
  await page.locator('#lifeosNavigation [data-view="tracking"]').click();await page.locator('[data-ca-tab="history"]').click();await page.locator('#caHistory [data-ca-period="all"]').click();
- const entry=page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="'+id+'"]');
- const evidence=await page.evaluate(value=>({matches:[...document.querySelectorAll('#caHistory [data-ca-sheet="record"]')].filter(n=>n.dataset.caId===value).length,workspaceMatches:window.lifeosReadOnlyWorkspace?.().sessions.filter(s=>s.id===value).length||0,historyExists:!!document.getElementById('caHistory')}),id);
- console.log('Synthetic history preflight:',JSON.stringify(evidence));
- try{await entry.waitFor({state:'attached'})}catch(error){
-  const message=String(error?.message||''),category=/strict mode violation/i.test(message)?'ambiguous selector':/closed|crashed/i.test(message)?'browser closed':/timeout/i.test(message)?'timed out':'other locator error';
-  console.error('Synthetic history lookup:',category);throw error
- }
+ const days=await page.evaluate(value=>{
+  const matches=window.lifeosReadOnlyWorkspace().sessions.filter(s=>s.id===value);
+  if(matches.length!==1||!Number.isFinite(matches[0].startAt)||!Number.isFinite(matches[0].endAt))throw Error('Synthetic activity identity or timing is invalid');
+  const key=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  return {start:key(matches[0].startAt),end:key(matches[0].endAt-1)};
+ },id);
+ const portions=page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="'+id+'"]');
+ await portions.first().waitFor({state:'attached'});
+ const keys=await portions.evaluateAll(nodes=>nodes.map(node=>node.dataset.caDayKey));
+ assert.notEqual(days.start,days.end,'The fixed fixture must cross local midnight');
+ assert.deepEqual([...new Set(keys)].sort(),[days.start,days.end].sort(),'The one activity appears in both of its actual day groups');
+ const entry=page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="'+id+'"][data-ca-day-key="'+days.end+'"]');
+ await entry.waitFor({state:'attached'});
  await entry.evaluate(node=>{for(let p=node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true});await entry.click();
 }
 async function synced(page,previous){await page.waitForFunction(previous=>{try{const x=JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'));return x.meta.revision>previous&&!x.meta.dirty&&x.journal.length===0}catch(_){return false}},previous,{timeout:30000});return page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')).meta.revision)}
