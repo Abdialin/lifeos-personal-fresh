@@ -1,5 +1,12 @@
 # LifeOS live development checkpoint
 
+## Health-suite timeout investigation — 2026-12-06 12:23 UTC
+
+- **Session:** active in the separate RAM-backed checkout; original work remains untouched. The private recovery archive documented below remains volatile and needs to be downloaded privately.
+- **Current synthetic deployment:** [Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is hosted-verified at `3dce6cf86be204705ab63960c2a769da3cd0695a` / `dep-dcal1avlk1mc73aljobg`, with eight exact-commit CI groups and selected hosted checks passed. It is synthetic only; SQLite may reset.
+- **Outstanding health verification:** In the four-shard local synthetic Fitness/Nutrition health-history rerun, `tests/my-life-nutrition-safety.cjs` and `tests/my-life-nutrition-drafts.cjs` each exceeded the runner's 120-second per-test limit. Other cases, including the formerly failing high-volume Fitness test, are passing and the shards continue. The environment has a two-CPU quota and four concurrent browser tests were running; contention is possible but not established as the cause. The timeout failures are retained and Nutrition Functional / Browser remain Partial.
+- **Exact next action:** finish the remaining shards, then run each timed-out test in isolation and investigate any actual assertion or reproducible failure without weakening it. Record elapsed time and both original and rerun outcomes before assessing the Nutrition gates. Personal persistence, recovery, account/sync, native/device acceptance and the historical V4 diagnostic remain open; paid Render approval is pending. No personal data, production service or Android signing was changed.
+
 ## Hosted photo correction verified; health suite running — 2026-12-06 12:20 UTC
 
 - **Session:** active in the separate RAM-backed checkout. Original workspace and unpublished files remain untouched; the original filesystem is full. The private consolidated recovery archive documented below remains volatile and needs to be downloaded privately.
