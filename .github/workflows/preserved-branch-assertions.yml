@@ -1,0 +1,30 @@
+name: Preserved branch assertion verification
+on:
+  push:
+    branches: [codex/v1-reconcile-preserved-20261206]
+    paths:
+      - '.github/workflows/preserved-branch-assertions.yml'
+      - 'scripts/preserved_branch_manifest.json'
+      - 'scripts/run_preserved_branch_assertions.py'
+permissions:
+  contents: read
+jobs:
+  preserved:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run original assertions without external network access
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$2" TZ=Europe/Stockholm python3 scripts/run_preserved_branch_assertions.py "$1"' _ "$SHARD" "$PATH"
