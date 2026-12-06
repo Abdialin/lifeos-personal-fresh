@@ -40,6 +40,7 @@ jobs:
         env:
           LIFEOS_SESSION_SYNTHETIC_ONLY: '1'
           LIFEOS_SYNTHETIC_SESSION_PG_URL: postgresql://synthetic:synthetic-only@127.0.0.1:5432/lifeos_session_synthetic
+          LIFEOS_SYNTHETIC_PG_CONTAINER_ID: ${{ job.services.postgres.id }}
   synthetic-full-app-sqlite:
     runs-on: ubuntu-latest
     steps:
