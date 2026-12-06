@@ -1,0 +1,24 @@
+name: Synthetic compact journal experiment
+on:
+  push:
+    branches: [codex/v1-checkpoint-capacity-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/compact-journal-compatibility.cjs
+      - run: node test_stage70_persistence.cjs
+      - run: node tests/my-life-routine-templates-model.cjs
+      - run: node tests/compact-repair-stale.cjs
+      - run: node tests/tracking-checkpoint-uncertain.cjs
+      - run: node tests/personal-workspace-recovery.cjs
+      - run: node tests/recovery-reviewed-merge.cjs

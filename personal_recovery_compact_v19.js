@@ -10,19 +10,18 @@ function equal(a,b){
 }
 function difference(newer,older){
  if(equal(newer,older))return null;
- const replacement=['r',clone(older)];
  if(Array.isArray(newer)&&Array.isArray(older)){
   const changed={};
   for(let i=0;i<older.length;i++){if(i>=newer.length)changed[i]=['r',clone(older[i])];else{const delta=difference(newer[i],older[i]);if(delta)changed[i]=delta}}
-  const patch=['a',older.length,changed];return JSON.stringify(patch).length<JSON.stringify(replacement).length?patch:replacement;
+  const patch=['a',older.length,changed];return JSON.stringify(patch).length<JSON.stringify(['r',older]).length?patch:['r',clone(older)];
  }
  if(obj(newer)&&obj(older)){
   const changed={},removed=[];
   for(const k of Object.keys(older)){if(!Object.prototype.hasOwnProperty.call(newer,k))changed[k]=['r',clone(older[k])];else{const delta=difference(newer[k],older[k]);if(delta)changed[k]=delta}}
   for(const k of Object.keys(newer))if(!Object.prototype.hasOwnProperty.call(older,k))removed.push(k);
-  const patch=['o',changed,removed];return JSON.stringify(patch).length<JSON.stringify(replacement).length?patch:replacement;
+  const patch=['o',changed,removed];return JSON.stringify(patch).length<JSON.stringify(['r',older]).length?patch:['r',clone(older)];
  }
- return replacement;
+ return ['r',clone(older)];
 }
 function apply(newer,delta){
  if(delta===null)return clone(newer);
