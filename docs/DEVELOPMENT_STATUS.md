@@ -1,5 +1,9 @@
 # Development status
 
+## Reconciled candidate and long-history probe — 2026-12-06 02:30:06 UTC
+
+[a4585a7](https://github.com/Abdialin/lifeos-personal-fresh/commit/a4585a7c2ee683fef9c684377078e895135d7401) restores non-conflicting prior acceptance evidence and tests without changing the previously verified application source. The 189 restored tests passed across the original and targeted corrected runs; four unchanged historical variants still fail at obsolete first steps, while their current equivalents passed. A synthetic-only five-year app storage probe passed but remains unmounted and showed high DOM/memory use. Exact-candidate CI is running; live synthetic Preview remains `4d5c995`. See [live progress](LIVE_PROGRESS.md) for precise evidence and remaining blockers.
+
 ## Preserved-branch reconciliation — 2026-12-06 02:10:06 UTC
 
 A three-way comparison found that the consolidated candidate and reporting branch diverged and that candidate-side acceptance evidence and tests were missing. [Isolated commit 06bc4d6](https://github.com/Abdialin/lifeos-personal-fresh/commit/06bc4d6b8a377e2122094c0e74374c572eca8059) restores 1,543 non-conflicting committed files; [the audit](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47596402028) found 48 paths still requiring conflict review. No deployment was changed. See [live progress](LIVE_PROGRESS.md) for exact workflow results and the next action.
