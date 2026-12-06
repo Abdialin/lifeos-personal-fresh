@@ -1,5 +1,13 @@
 # Development status
 
+## Verified synthetic deployment and storage-warning correction — 2026-12-06 04:41:34 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is verified on `da87a3f4059dd4789ef31ddabcd2c319f9d70818`, Render revision `dep-dcae6pe8bjmc739qirlg`. It uses ephemeral SQLite and must not hold personal data. [Synthetic six-section screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-da87-20261206) cover two themes; hosted navigation also passed at two mobile sizes.
+
+A subsequent focused fix `495570a4ce68a24415bd9c2c4fcb8060dd7a9e72` makes the existing storage warning and recovery export reachable in current Track and distinguishes estimates from confirmed quota failures. Relevant local synthetic tests passed; exact-commit CI is starting and this fix is not yet deployed. The warning does **not** solve the real long-history quota, durable personal database, full recovery, Android/browser sync or device acceptance blockers. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for precise state and next action.
+
+### Earlier status entries (historical)
+
 ## Verified candidate deploying to synthetic Preview — 2026-12-06 04:24:35 UTC
 
 All required exact-commit candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` CI groups passed. The dedicated synthetic branch has advanced and Render deployment `dep-dcae6pe8bjmc739qirlg` is building; hosted verification is pending. The service uses ephemeral SQLite and is not for personal data. The five-year synthetic test passes only with an unmounted experimental shim; actual long-history storage, durable personal database, full recovery, Android/browser sync and device acceptance remain release blockers. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
