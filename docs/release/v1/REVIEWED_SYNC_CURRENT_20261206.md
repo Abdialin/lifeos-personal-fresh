@@ -9,3 +9,5 @@ The SQLite scenario passed locally in dark and light themes. The focused GitHub 
 ## Observed results
 
 [GitHub Actions run 47639619724](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47639619724) passed all four combinations: disposable SQLite and PostgreSQL, each in dark and light mode, at test-only commit `5871594b364d712783ab5d8ab8e40a965004287f`. Its application files are identical to the deployed synthetic application `401d1d11c3eaad08ee96b45afaf9d2c7809b35df`. A local negative test also rejected a non-local PostgreSQL URL before starting the application server. The focused workflow is preserved on this test-only branch; it is not yet incorporated into the main candidate's normal regression workflows. It does not establish Render PostgreSQL, general conflict resolution or Samsung-device behavior.
+
+The integration branch adds the existing reviewed-reconciliation scenario in both themes to the normal Preview runtime workflow and keeps the separate disposable PostgreSQL matrix. Verify the integration-branch workflow results before treating that integration as passed; no application source or deployed service changes in this batch.

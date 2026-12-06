@@ -155,6 +155,10 @@ jobs:
         run: node tests/authenticated-isolated-v1.cjs
       - name: Verify two-browser sync conflict safety
         run: node tests/two-browser-ui-conflict.cjs
+      - name: Verify reviewed two-browser conflict recovery
+        run: |
+          TZ=Europe/Stockholm TEST_THEME=dark node tests/two-browser-reviewed-reconciliation.cjs
+          TZ=Europe/Stockholm TEST_THEME=light node tests/two-browser-reviewed-reconciliation.cjs
 
   mobile-navigation:
     runs-on: ubuntu-latest
