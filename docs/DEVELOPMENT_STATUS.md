@@ -1,5 +1,13 @@
 # Development status
 
+## Verified synthetic storage warning and reviewed exercise recovery — 2026-12-06 05:17:41 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is verified on `bfb04f8a6ee3a3db938a104d49fe5928022aea7b`, Render revision `dep-dcaet0u8bjmc739sunqg`. It uses ephemeral SQLite and must not hold personal data. [Hosted storage-warning screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-bfb-20261206) show both themes.
+
+Candidate `38cfe12727c0c0b1ba121fe1ef4f16d7cf6ca132` enables explicitly reviewed recovery of matching exercise details from an existing recovery file and makes an existing Android recovery safety notice readable in light mode. Focused synthetic CI passed; consolidated exact-commit CI is running and this candidate is not yet deployed. Unsupported or unmatched exercise details remain in the original file. The long-history quota, durable personal database, full recovery, Android/browser sync and device acceptance blockers remain. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
+
+### Earlier status entries (historical)
+
 ## Storage warning and independent recovery verification — 2026-12-06 04:56:03 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains verified on `da87a3f4059dd4789ef31ddabcd2c319f9d70818`, Render revision `dep-dcae6pe8bjmc739qirlg`. It uses ephemeral SQLite and must not hold personal data. [Synthetic screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-da87-20261206) are preserved.
