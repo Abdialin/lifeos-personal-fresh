@@ -1,5 +1,20 @@
 # LifeOS live development checkpoint
 
+## Current execution checkpoint — 2026-12-06 05:56 UTC
+
+- **Session:** active. The original workspace remains untouched and full; development is continuing in a separate RAM-backed checkout. Original unpublished files were archived privately in temporary storage; that archive is volatile and must be downloaded for durable preservation. The committed original tracked patch remains in `docs/recovery/original-worktree-28f6c-20261205.patch`.
+- **Live synthetic Preview:** [isolated Render service](https://lifeos-personal-v1-synthetic-verified.onrender.com) now runs application commit `38cfe12727c0c0b1ba121fe1ef4f16d7cf6ca132`, deployment `dep-dcaf7bm8bjmc739u0ua0`. Its ephemeral SQLite can reset; never enter personal records. Demo credentials are private in the service's Render Environment. Hosted Chromium verified exact source hashes, synthetic navigation, sign-in/sign-out and both themes; synthetic file imports remain disabled.
+- **Latest candidate work:** fixing the running timer covering Settings recovery controls in a separate worktree based on `38cfe12`. The timer is retained as a visible row, and focused synthetic mobile, reduced-height and desktop regressions are running before commit. No personal data or Android build is involved.
+- **CI:** the [38 browser workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612259817), [Review](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612259845), [mobile](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612259879), [runtime](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612268640) and [disposable PostgreSQL](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612268606) checks passed on their latest runs. The runtime initially failed My Life navigation, then passed on retry; three bounded diagnostic jobs also passed, but the original failure's cause remains unknown. See `release/v1/CI_RUNTIME_NAVIGATION_20261206.md`.
+- **Acceptance:** the previous matrix reported 74/75 development gates; this is not personal V1 or release acceptance. Reconfirm after exact-candidate verification. Android, durable personal storage and recovery, synchronization and device acceptance remain open.
+- **Five-year capacity:** the actual unmodified application still exceeds Chromium local-storage quota on the existing synthetic five-year fixture; a separate test-only compression experiment passed, but it is not integrated or migration-safe. This is a material personal-release blocker. Independent backup, private photos/notes coverage and Render PostgreSQL remain unverified for personal use.
+- **Infrastructure:** no additional paid resources have been provisioned and no personal data moved. Approval is pending for a separate capped-cost Starter web service plus PostgreSQL; this approval does not establish release readiness. The user waived historical staging-data preservation; do not spend time recovering that database.
+- **Historical diagnostic:** the preserved V4 diagnostic still reports 6 failures and 24 errors; the workflow's non-gating success is not a diagnostic pass. Do not remove or conceal the original evidence.
+- **Exact next action:** finish focused timer checks, review and commit the isolated Settings correction and evidence, run exact-commit CI, then verify on the synthetic deployment before promoting it. Continue independent personal-release work while CI runs. No background work continues after a session ends.
+
+Earlier entries below are historical and may describe superseded candidates or deployment revisions.
+
+
 ## Current diagnostic update — 2026-12-06 05:30:31 UTC
 
 - **Session:** active. The verified [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on application `bfb04f8a6ee3a3db938a104d49fe5928022aea7b`, Render revision `dep-dcaet0u8bjmc739sunqg`. Its SQLite can reset; do not enter personal records. Demo credentials are private in Render Environment.

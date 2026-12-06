@@ -22,3 +22,7 @@ After a verified personal installation is available, make a workspace export and
 4. Check representative activities, dates, plans, goals, workouts, meals and habits after reload. Review server and device copies before any synchronization or migration. A successful browser test is not evidence that Samsung file pickers, Android background behavior, or every local-only data type has been verified.
 
 The tested synthetic round trip covered representative workspace record groups and unknown fields. It did not establish a complete personal backup, off-provider storage, automatic restoration of every local-only group, or physical-device recovery.
+
+## Synthetic deployment update — 2026-12-06 05:56 UTC
+
+The reviewed exercise-details bundle reader in `38cfe12727c0c0b1ba121fe1ef4f16d7cf6ca132` is deployed to the isolated synthetic Preview. File imports are deliberately disabled there. The real bundle import was exercised only in isolated local/CI synthetic tests. This is not a complete independent personal backup or proof of recovery on Render PostgreSQL or Android.
