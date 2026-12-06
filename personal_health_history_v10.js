@@ -5,6 +5,8 @@
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[ch]));
 let selectedMonth=null;
+// Display cache only: saved workout and meal records remain the source of truth.
+const historyViews=new WeakMap();
 function localDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const date=new Date(s+'T12:00:00Z');return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===s?s:null}
 function human(s,weekday=false){
  if(!localDate(s))return 'Unknown date';
@@ -23,6 +25,23 @@ function workoutTime(item){const value=item?.workoutTimeV1;if(value==null||value
 function isExample(item){return !!(item?.seedBatch||item?.assumed||item?.isExample||item?.developmentExample)||item?.notes==='Synthetic Preview test record'||['development-starter','development-seed','assumed-demo','imported-example'].includes(item?.source)||/development starter|sample data|\(sample\)/i.test((item?.details||'')+' '+(item?.name||''))}
 function history(rows,id,kind){
  const root=$(id);if(!root)return;
+ let state=historyViews.get(root),openWeeks=null;
+ if(state){
+  if(state.hadWeeks)openWeeks=new Set([...root.querySelectorAll(':scope > details.lo10-week[data-lo10-week-key][open]')].map(node=>node.dataset.lo10WeekKey));
+ }else{
+  state={days:new Map()};historyViews.set(root,state);
+  // A closed week has no entry DOM until the user opens it. Preserve all
+  // records and existing edit/delete handlers; only the presentation is lazy.
+  root.addEventListener('toggle',event=>{
+   const week=event.target;
+   if(!week?.matches?.('details.lo10-week[data-lo10-week-key]')||!root.contains(week))return;
+   const current=historyViews.get(root),markup=current?.days.get(week.dataset.lo10WeekKey);
+   if(typeof markup!=='string')return;
+   if(week.open){if(!week.querySelector(':scope > details.lo10-day'))week.insertAdjacentHTML('beforeend',markup)}
+   else week.querySelectorAll(':scope > details.lo10-day').forEach(day=>day.remove());
+  },true);
+ }
+ state.days=new Map();
  const safeRows=Array.isArray(rows)?rows:[],unresolved=safeRows.filter(x=>!x||typeof x!=='object'||Array.isArray(x)||!localDate(x.date)),buckets=new Map(),ordered=safeRows.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&localDate(x.date)).slice().sort((a,b)=>b.date.localeCompare(a.date)||(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
  for(const entry of ordered){
   const d=isoWeek(entry.date),key=d.year+'-'+String(d.number).padStart(2,'0');
@@ -31,6 +50,7 @@ function history(rows,id,kind){
   if(!bucket.days.has(entry.date))bucket.days.set(entry.date,[]);
   bucket.days.get(entry.date).push(entry);
  }
+ state.hadWeeks=buckets.size>0;
  const content=[...buckets].map(([key,week],index)=>{
   const count=[...week.days.values()].reduce((n,x)=>n+x.length,0);
   const days=[...week.days].map(([date,entries],j)=>{
@@ -57,7 +77,9 @@ function history(rows,id,kind){
    }).join('');
    return '<details class="lo10-day" '+(index===0&&j===0?'open':'')+'><summary><span>'+esc(human(date,true))+'</span><small>'+entries.length+' '+(entries.length===1?'entry':'entries')+'</small></summary>'+detail+'</details>';
   }).join('');
-  return '<details class="lo10-week" '+(index===0?'open':'')+'><summary><strong>Week '+week.week.number+' · '+week.week.year+'</strong><small>'+count+' '+(kind==='workout'?'workouts':'meals')+' · '+week.days.size+' days</small></summary>'+days+'</details>';
+  state.days.set(key,days);
+  const opened=openWeeks?openWeeks.has(key):index===0;
+  return '<details class="lo10-week" data-lo10-week-key="'+esc(key)+'" '+(opened?'open':'')+'><summary><strong>Week '+week.week.number+' · '+week.week.year+'</strong><small>'+count+' '+(kind==='workout'?'workouts':'meals')+' · '+week.days.size+' days</small></summary>'+(opened?days:'')+'</details>';
  }).join('');
  const review=unresolved.length?'<details class="lo10-week" open><summary><strong>Date needs review</strong><small>'+unresolved.length+' '+(unresolved.length===1?'record':'records')+'</small></summary>'+unresolved.map(item=>{
   if(!item||typeof item!=='object'||Array.isArray(item))return '<article class="lo10-entry"><div class="lo10-entry-content"><strong>Unreadable record</strong><div class="lo10-entry-meta">Original data is retained for recovery review.</div></div></article>';

@@ -1,0 +1,22 @@
+[
+  "tests/synthetic-health-history-lazy.cjs",
+  "tests/my-life-health-history-invalid.cjs",
+  "tests/my-life-fitness-screen.cjs",
+  "tests/my-life-fitness-volume.cjs",
+  "tests/my-life-fitness-evidence.cjs",
+  "tests/my-life-fitness-identity.cjs",
+  "tests/my-life-nutrition-baseline.cjs",
+  "tests/my-life-nutrition-overview.cjs",
+  "tests/my-life-nutrition-safety.cjs",
+  "tests/my-life-nutrition-drafts.cjs",
+  "tests/my-life-workout-edit.cjs",
+  "tests/my-life-workout-history-screen.cjs",
+  "tests/my-life-workout-log-screen.cjs",
+  "tests/my-life-workout-invalid-date-edit.cjs",
+  "tests/my-life-workout-sources-review.cjs",
+  "tests/my-life-workout-sources-volume.cjs",
+  "tests/my-life-workout-sources.cjs",
+  "tests/nutrition-legacy-daily-evidence.cjs",
+  "tests/workout-recovery-identities.cjs",
+  "tests/today-review-fitness-pattern.cjs"
+]
