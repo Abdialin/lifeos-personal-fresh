@@ -1,5 +1,12 @@
 # LifeOS live development checkpoint
 
+## Reproduced photo replacement race — 2026-12-06 11:41 UTC
+
+- **Session:** active in the separate RAM-backed checkout on `codex/v1-photo-atomic-save-20261206`, based on `e0ceb24d57df74015c8e7b507cf2682554841839`. Original workspace remains untouched; the private recovery archive documented below is volatile.
+- **Reproduced data-integrity defect:** An offline, synthetic-only browser probe on `e0ceb24d` saved a newer photo while an earlier replacement confirmation was open; the earlier operation subsequently overwrote that newer photo. The synthetic Preview remains live for test data only. This defect must be corrected and retested before personal release. No personal data was involved.
+- **Exact next action:** protect the photo read/confirmation/write against concurrent IndexedDB changes, preserve cancellation and stale-activity safeguards, add a meaningful race regression including an actual confirmation, then rerun relevant photo recovery and integration checks. Keep the existing synthetic deployment unchanged until a corrected candidate passes exact-commit CI and hosted tests.
+- **Other blockers:** personal Render persistence and recovery, account/sync, native package/token isolation and physical Samsung acceptance remain unresolved. Historical 74/75 is not a current integrated acceptance score; the V4 diagnostic remains failed 6 / 24 despite some replacement coverage. Paid Render approval is pending; no personal migration, paid provisioning, APK build or staging recovery.
+
 ## Hosted synthetic verification completed — 2026-12-06 11:38 UTC
 
 - **Session:** active in the separate RAM-backed checkout. Original `/workspace/lifeos-personal-fresh` and unpublished files remain untouched; the original filesystem is full. The private consolidated recovery archive `/dev/shm/lifeos-v1-recovery-pURFhT/lifeos-complete-recovery-20261206.tar.gz` is volatile and may contain private information. Download it privately before this environment ends; SHA-256 `8e5de388af8a9dc23c260c1a0045dff94a21ba802531ff5ca3b4e6c9703273b0`. It is not an independent backup until downloaded.
