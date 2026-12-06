@@ -8,6 +8,7 @@ on:
       - personal_browser_revocations_v1.py
       - postgres_schema.sql
       - tests/personal-session-revocation.py
+      - tests/test_browser_login_modes.py
       - tests/synthetic-full-app-db-browser.cjs
       - .github/workflows/personal-session-revocation.yml
 permissions:
@@ -22,6 +23,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-v3.2.txt
       - run: python tests/personal-session-revocation.py
+      - run: python tests/test_browser_login_modes.py -v
   synthetic-postgres:
     runs-on: ubuntu-latest
     services:
