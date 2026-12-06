@@ -2,7 +2,11 @@
  'use strict';
  // This branch must never seed data or disable imports on another origin.
  // The localhost flag is used solely by explicitly configured isolated tests.
- const allowed=location.origin==='https://lifeos-synthetic-testing-preview.onrender.com'||
+ const allowed=[
+  'https://lifeos-synthetic-testing-preview.onrender.com',
+  'https://lifeos-personal-v1-synthetic-candidate.onrender.com',
+  'https://lifeos-personal-v1-synthetic-verified.onrender.com'
+ ].includes(location.origin)||
   ((location.hostname==='127.0.0.1'||location.hostname==='localhost')&&globalThis.__LIFEOS_SYNTHETIC_TEST__===true);
  if(!allowed)return;
  // This script is used only by the dedicated synthetic Preview branch.
@@ -31,7 +35,11 @@
  'use strict';
  // This branch must never seed data or disable imports on another origin.
  // The localhost flag is used solely by explicitly configured isolated tests.
- const allowed=location.origin==='https://lifeos-synthetic-testing-preview.onrender.com'||
+ const allowed=[
+  'https://lifeos-synthetic-testing-preview.onrender.com',
+  'https://lifeos-personal-v1-synthetic-candidate.onrender.com',
+  'https://lifeos-personal-v1-synthetic-verified.onrender.com'
+ ].includes(location.origin)||
   ((location.hostname==='127.0.0.1'||location.hostname==='localhost')&&globalThis.__LIFEOS_SYNTHETIC_TEST__===true);
  if(!allowed)return;
  const disableImports=()=>{for(const input of document.querySelectorAll('input[type="file"]')){input.disabled=true;input.title='File imports are disabled in the synthetic-only demo.'}};
