@@ -5253,12 +5253,12 @@ function atomicCommit(workspace,journal,meta){
  if(atomicBlocked||outboxCorrupt){lifeosLastSaveFailure=atomicBlocked?'Recovery checkpoint is blocked or invalid.':'Offline journal is blocked or invalid.';return false}
  try{
   const record=compactMode?window.LifeOSCompactRecovery.pack(workspace,journal,meta):atomicRecord(workspace,journal,meta);
-  const serialized=JSON.stringify(record);
+  const serialized=JSON.stringify(record),previousCheckpoint=v71ObservedCheckpoint;
   localStorage.setItem(ATOMIC_KEY,serialized); // commit point
   v71ObservedCheckpoint=serialized;
   // V268: maintain a separately verified IndexedDB recovery copy.
   // It is intentionally not authoritative until the asynchronous migration is tested.
-  try{window.LifeOSDurableV268?.scheduleCheckpoint?.(serialized)}
+  try{window.LifeOSDurableV268?.scheduleCheckpoint?.(serialized,previousCheckpoint)}
   catch(error){secondaryRecoveryScheduleFailed=true;try{window.LifeOSDurableV268?.reportFailure?.(error)}catch(_){}console.warn('Secondary recovery copy could not be scheduled.')}
   lifeosLastSaveFailure='';
   return true;

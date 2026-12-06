@@ -34,15 +34,21 @@ const raw=(at,name)=>JSON.stringify({format:1,workspace:{version:1,sessions:[{id
   assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,b,'Stale callback must not replace the newer recovery copy');
   assert.equal(await first.evaluate(r=>window.LifeOSDurableV268.copyCheckpoint(r),b),true);
   assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.inspect())).error,null,'A verified identical copy clears stale error status');
+  const child=raw(200,'same-time-descendant');
+  assert.equal(await first.evaluate(([r,p])=>window.LifeOSDurableV268.copyCheckpoint(r,p),[child,b]),true,'Exact predecessor permits the next same-clock checkpoint');
+  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,child);
+  const oldBranchRejected=await second.evaluate(([r,p])=>window.LifeOSDurableV268.copyCheckpoint(r,p).then(()=>false,()=>true),[b,a]);
+  assert(oldBranchRejected,'A stale competing lineage must not replace the newer recovery copy');
+  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,child);
   await first.reload();await first.addScriptTag({path:source});
-  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,b,'Verified recovery copy must persist across reload');
+  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get() )).raw,child,'Verified recovery copy must persist across reload');
   const failed=await first.evaluate(async r=>{
    const original=IDBObjectStore.prototype.put;
    IDBObjectStore.prototype.put=function(){throw new Error('Synthetic interrupted transaction')};
    try{return await window.LifeOSDurableV268.copyCheckpoint(r).then(()=>false,()=>true)}finally{IDBObjectStore.prototype.put=original}
   },raw(300,'uncommitted'));
   assert(failed,'Interrupted IndexedDB transaction must be reported');
-  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,b,'Failed write must not damage the last recovery copy');
+  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get() )).raw,child,'Failed write must not damage the last recovery copy');
   console.log('PASS: competing secondary snapshots, equal-time ambiguity, restart, and interrupted writes preserve the last verified copy');
  }finally{await context.close();await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
