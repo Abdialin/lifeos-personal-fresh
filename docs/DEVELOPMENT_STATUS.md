@@ -1,5 +1,13 @@
 # Development status
 
+## Storage warning and independent recovery verification — 2026-12-06 04:56:03 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains verified on `da87a3f4059dd4789ef31ddabcd2c319f9d70818`, Render revision `dep-dcae6pe8bjmc739qirlg`. It uses ephemeral SQLite and must not hold personal data. [Synthetic screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-da87-20261206) are preserved.
+
+Candidate `bfb04f8a6ee3a3db938a104d49fe5928022aea7b` makes the existing storage warning and recovery export reachable in current Track, distinguishes estimates from confirmed quota failures and corrects light-mode contrast. Actual synthetic quota failure and independent browser backup/restore tests passed locally; exact-commit CI is starting and this candidate is not yet deployed. Exercise detail bytes are exported but not automatically restored; device-only notes/photos remain separate. The warning does **not** solve the long-history quota, durable personal database, full recovery, Android/browser sync or device acceptance blockers. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
+
+### Earlier status entries (historical)
+
 ## Verified synthetic deployment and storage-warning correction — 2026-12-06 04:41:34 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is verified on `da87a3f4059dd4789ef31ddabcd2c319f9d70818`, Render revision `dep-dcae6pe8bjmc739qirlg`. It uses ephemeral SQLite and must not hold personal data. [Synthetic six-section screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-da87-20261206) cover two themes; hosted navigation also passed at two mobile sizes.
