@@ -12,7 +12,8 @@ const serve=route=>{const req=route.request(),url=new URL(req.url()),file=path.r
   await page.addInitScript(()=>{localStorage.setItem('lifeos-live-v1',JSON.stringify({version:1,sessions:[],events:[],schedule:[],todos:[]}))});
   await page.goto(origin+'/');await page.waitForFunction(()=>document.body.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace&&window.LifeOSDurableV268);
   const result=await page.evaluate(async()=>{
-   const first=start('Synthetic one'),second=start('Synthetic two');
+   const begin=name=>{const input=document.getElementById('customName'),button=document.getElementById('startCustom');input.value=name;button.click();return button.dataset.lifeosStartResult==='saved'};
+   const first=begin('Synthetic one'),second=begin('Synthetic two');
    const raw=localStorage.getItem('lifeos-v4-stage21-atomic');
    const copied=await window.LifeOSDurableV268.scheduleCheckpoint(raw);
    return {first,second,copied,canonical:raw,backup:await window.LifeOSDurableV268.get(),status:window.LifeOSDurableV268.inspect(),names:window.lifeosReadOnlyWorkspace().sessions.map(s=>s.name)};
