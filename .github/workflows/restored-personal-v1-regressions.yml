@@ -1,0 +1,30 @@
+name: Restored personal V1 regression evidence
+on:
+  push:
+    branches: [codex/v1-reconcile-preserved-20261206]
+    paths:
+      - '.github/workflows/restored-personal-v1-regressions.yml'
+      - 'scripts/restored_regression_manifest.json'
+      - 'scripts/run_restored_regressions.py'
+permissions:
+  contents: read
+jobs:
+  restored:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run restored synthetic tests with external network disabled
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          sudo -E unshare --net bash -c 'ip link set lo up; exec runuser -u runner --preserve-environment -- python3 scripts/run_restored_regressions.py "$SHARD"'
