@@ -1,5 +1,10 @@
 # Development status
 
+## Encrypted synthetic database restoration — 2026-12-06 06:45 UTC
+
+A complete synthetic PostgreSQL dump was encrypted with the existing private-file utility, decrypted with integrity verification, restored into a separate empty disposable database and checked through application restarts in [workflow 47619373978](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47619373978). Test-only `ee5815a608c796a64b26e973c1d6f47a15039ba2` differs from application candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` only in test/workflow files. This is not a durable personal backup, a Render restore or Android photo recovery. The candidate's final browser workflow is running; see [the live checkpoint](LIVE_PROGRESS.md).
+
+
 ## Disposable PostgreSQL browser verification passed — 2026-12-06 06:39 UTC
 
 The actual LifeOS browser scenario passed against a fresh disposable PostgreSQL container and SQLite in [workflow 47618799710](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618799710), including synthetic create/edit/delete, restart, fresh-browser synchronization and an offline conflict. Test-only `909cd446d730faa495cae7d2c524574e11fb16c7` differs from application candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` only in the workflow trigger. This is not a hosted Render PostgreSQL or Android test. The candidate's remaining exact-commit workflows are running; see [the live checkpoint](LIVE_PROGRESS.md).
