@@ -16,3 +16,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/large-checkpoint-prototype.cjs
       - run: node tests/checkpoint-migration-prototype.cjs
+      - run: node tests/checkpoint-writer-lock-prototype.cjs
