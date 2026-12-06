@@ -17,6 +17,17 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: PHOTO_RECOVERY_CAPTURE=photo-recovery-results node tests/device-photo-recovery.cjs
+      - name: Expose synthetic screenshots for visual review
+        if: success()
+        run: |
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          for image in sorted(Path('photo-recovery-results').glob('*.png')):
+              print('SYNTHETIC_PHOTO_IMAGE_BEGIN ' + image.name)
+              print(base64.b64encode(image.read_bytes()).decode('ascii'))
+              print('SYNTHETIC_PHOTO_IMAGE_END ' + image.name)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
