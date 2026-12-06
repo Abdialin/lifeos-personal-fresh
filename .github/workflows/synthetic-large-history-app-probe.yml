@@ -1,0 +1,19 @@
+name: Synthetic large-history app storage probe
+on:
+  push:
+    branches: [codex/v1-storage-compress-workbench-20261206]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - name: Probe only synthetic data and intercepted requests
+        run: TZ=Europe/Stockholm node tests/synthetic-large-history-app-probe.cjs
