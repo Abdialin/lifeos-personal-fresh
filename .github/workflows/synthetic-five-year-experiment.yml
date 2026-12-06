@@ -6,7 +6,48 @@ on:
 permissions:
   contents: read
 jobs:
-  synthetic-five-years:
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/compressed-checkpoint-codec.cjs
+      - run: node tests/compressed-checkpoint-app.cjs
+      - run: node tests/compressed-migration-safety.cjs
+      - run: node tests/compressed-workspace-recovery.cjs
+      - run: node tests/compact-repair-stale.cjs
+      - run: node tests/tracking-checkpoint-uncertain.cjs
+      - run: node tests/compressed-tracking-uncertain.cjs
+      - run: node tests/personal-workspace-recovery.cjs
+      - run: node tests/recovery-reviewed-merge.cjs
+      - run: node test_stage70_persistence.cjs
+      - run: node test_stage65.cjs
+      - run: node test_stage66.cjs
+      - run: node test_stage72_background.cjs
+  full-size-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/compressed-five-year-app.cjs
+      - run: node tests/compressed-five-year-sync.cjs
+      - run: node tests/compressed-five-year-recovery.cjs
+  original-shim-comparison:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -9,8 +9,8 @@ function inspect(live,raw,unpack){
  let checkpoint;
  try{
   const encoded=JSON.parse(raw);
-  if(!encoded||![1,2].includes(encoded.format))throw Error('Unsupported checkpoint format');
-  checkpoint=encoded.format===2?unpack?.(encoded):encoded;
+  if(!encoded||![1,2,3].includes(encoded.format))throw Error('Unsupported checkpoint format');
+  checkpoint=encoded.format!==1?unpack?.(encoded):encoded;
   if(!checkpoint?.workspace||!Array.isArray(checkpoint.workspace.sessions)||!Array.isArray(checkpoint.workspace.schedule))throw Error('Incomplete saved workspace');
  }catch(err){return {ok:false,reason:'Cannot read or decode the canonical recovery checkpoint: '+String(err.message||err)}}
  const saved=checkpoint.workspace,active=(live&&typeof live==='object')?live:{};

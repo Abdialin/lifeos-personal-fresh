@@ -5,8 +5,8 @@ function verify(raw,planId,startAt,endAt,unpack){
  let checkpoint;
  try{
   checkpoint=typeof raw==='string'?JSON.parse(raw):raw;
-  if(!checkpoint||![1,2].includes(checkpoint.format))return {ok:false,reason:'Unsupported recovery format'};
-  if(checkpoint.format===2){
+  if(!checkpoint||![1,2,3].includes(checkpoint.format))return {ok:false,reason:'Unsupported recovery format'};
+  if(checkpoint.format!==1){
    if(typeof unpack!=='function')return {ok:false,reason:'Compact recovery decoder unavailable'};
    checkpoint=unpack(checkpoint);
   }

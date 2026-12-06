@@ -57,7 +57,9 @@
  async function copyCheckpoint(raw,previousRaw){
   if(typeof raw!=='string'||!raw.length)throw new Error('Canonical checkpoint missing');
   const record=JSON.parse(raw);
-  if(!record||![1,2].includes(record.format)||!record.workspace||!record.meta)throw new Error('Invalid canonical checkpoint');
+  if(!record||![1,2,3].includes(record.format))throw new Error('Invalid canonical checkpoint');
+  const checked=record.format===3?root.LifeOSCompactRecovery?.unpack?.(record):record;
+  if(!checked?.workspace||!checked.meta)throw new Error('Invalid canonical checkpoint');
   const timestamp=Number(record.committedAt)||0;
   if(previousRaw!==undefined&&previousRaw!==null&&typeof previousRaw!=='string')throw new Error('Invalid recovery predecessor');
   // An exact predecessor proves lineage even when two saves share a clock tick.

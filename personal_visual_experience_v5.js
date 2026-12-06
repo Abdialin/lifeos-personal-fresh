@@ -224,7 +224,7 @@ function initStorageHealth(){
    const syncRaw=localStorage.getItem('lifeos-v4-sync-meta');
    const legacy=localStorage.getItem('lifeos-live-v1');
    const encoded=raw===null?null:JSON.parse(raw);
-   const record=encoded?.format===2?{format:1,...window.LifeOSCompactRecovery.unpack(encoded)}:encoded;
+   const record=[2,3].includes(encoded?.format)?{format:1,...window.LifeOSCompactRecovery.unpack(encoded)}:encoded;
    const valid=record&&record.format===1&&record.workspace?.version===1&&Array.isArray(record.workspace.sessions)&&Array.isArray(record.journal)&&record.meta&&typeof record.meta==='object'&&!Array.isArray(record.meta);
    if(raw!==null&&!valid)throw new Error('Recovery record needs review');
    if(raw===null&&legacy!==null){

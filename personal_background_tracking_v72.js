@@ -23,9 +23,9 @@ function compareCheckpoint(workspace,raw,unpack){
  if(!raw)return {ok:false,reason:'Canonical local checkpoint is unavailable.'};
  try{
   const encoded=JSON.parse(raw);
-  if(!encoded||![1,2].includes(encoded.format))return {ok:false,reason:'Unsupported local checkpoint format.'};
-  if(encoded.format===2&&typeof unpack!=='function')return {ok:false,reason:'Compact checkpoint decoder is unavailable.'};
-  const saved=(encoded.format===2?unpack(encoded):encoded)?.workspace;
+  if(!encoded||![1,2,3].includes(encoded.format))return {ok:false,reason:'Unsupported local checkpoint format.'};
+  if(encoded.format!==1&&typeof unpack!=='function')return {ok:false,reason:'Compact checkpoint decoder is unavailable.'};
+  const saved=(encoded.format!==1?unpack(encoded):encoded)?.workspace;
   const validator=root.LifeOSPersistenceValidatorV70;
   if(!validator||typeof validator.compareRecords!=='function')return {ok:false,reason:'Checkpoint comparison module is unavailable.'};
   const assessment=validator.compareRecords(workspace,saved);

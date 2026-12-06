@@ -44,6 +44,10 @@ function apply(newer,delta){
  throw Error('Unknown compact delta');
 }
 function unpack(record){
+ if(record?.format===3){
+  if(!root.LifeOSCompressedCheckpointV1||!root.pako)throw Error('Compressed checkpoint decoder unavailable');
+  return unpack(root.LifeOSCompressedCheckpointV1.unpack(record,root.pako));
+ }
  if(!record||record.format!==2||!record.workspace||!Array.isArray(record.journalCompact))throw Error('Invalid compact record');
  let newer=record.workspace;const journal=new Array(record.journalCompact.length);
  for(let i=journal.length-1;i>=0;i--){const item=record.journalCompact[i];newer=apply(newer,item.delta);journal[i]={id:item.id,createdAt:item.createdAt,snapshot:newer}}

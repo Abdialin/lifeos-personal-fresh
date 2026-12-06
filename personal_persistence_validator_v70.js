@@ -28,9 +28,9 @@ function verify(raw,active,unpack){
  if(typeof raw!=='string'||!raw.trim())return {ok:false,issues:['Canonical recovery checkpoint is missing.']};
  try{
   const encoded=JSON.parse(raw);
-  if(!encoded||![1,2].includes(encoded.format))return {ok:false,issues:['Unsupported checkpoint format.']};
-  if(encoded.format===2&&typeof unpack!=='function')return {ok:false,issues:['Compact checkpoint decoder is unavailable.']};
-  const record=encoded.format===2?unpack(encoded):encoded;
+  if(!encoded||![1,2,3].includes(encoded.format))return {ok:false,issues:['Unsupported checkpoint format.']};
+  if(encoded.format!==1&&typeof unpack!=='function')return {ok:false,issues:['Compact checkpoint decoder is unavailable.']};
+  const record=encoded.format!==1?unpack(encoded):encoded;
   const report=compareRecords(active,record?.workspace);
   return {...report,format:encoded.format};
  }catch(e){return {ok:false,issues:['Canonical recovery checkpoint could not be decoded.']}}
@@ -42,7 +42,7 @@ function verifyAdditionalArrays(raw,active,keys,unpack){
  const report=verify(raw,active,unpack);if(!report.ok)return report;
  if(!Array.isArray(keys)||!keys.length||keys.some(k=>typeof k!=='string'||!k))return {...report,ok:false,issues:['Invalid additional checkpoint fields.']};
  try{
-  const encoded=JSON.parse(raw),record=encoded.format===2?unpack(encoded):encoded,saved=record?.workspace;
+  const encoded=JSON.parse(raw),record=encoded.format!==1?unpack(encoded):encoded,saved=record?.workspace;
   const missing=keys.filter(k=>!Array.isArray(active?.[k])||!Array.isArray(saved?.[k])||!same(active[k],saved[k]));
   return missing.length?{...report,ok:false,issues:['Additional workspace records do not match the checkpoint: '+missing.join(', ')+'.']}:report;
  }catch(_){return {...report,ok:false,issues:['Additional workspace records could not be checked.']}}

@@ -1,0 +1,22 @@
+'use strict';
+// Synthetic format-3 codec experiment only; not deployed to the current Preview.
+const assert=require('node:assert/strict'),pako=require('pako'),codec=require('../personal_compressed_checkpoint_v1.js');
+const original={format:2,workspace:{version:1,sessions:[{id:'one',name:'Å / 日 / 😀',segments:[{start:1,end:2}],unknown:{x:'keep'}}],events:[],unknownFuture:{nested:[null,false,1,'\ud800']}},journalCompact:[{id:'pending',createdAt:2,delta:['r',{future:'keep'}]}],meta:{revision:3,dirty:true},committedAt:12345};
+const before=JSON.stringify(original),packed=codec.pack(original,pako);
+assert.equal(packed.format,3);assert.deepEqual(codec.unpack(packed,pako),original);assert.equal(JSON.stringify(original),before,'Encoding does not modify the source');
+for(const bad of [{...packed,format:2},{...packed,encoding:'unknown'},{...packed,uncompressedBytes:0},{...packed,uncompressedBytes:codec.MAX_UNCOMPRESSED+1},{...packed,uncompressedBytes:packed.uncompressedBytes-1},{...packed,uncompressedBytes:packed.uncompressedBytes+1},{...packed,committedAt:packed.committedAt+1},{...packed,unknownEnvelopeField:'future'},{...packed,payload:'!!!!'},{...packed,payload:packed.payload.slice(0,-4)},{...packed,payload:packed.payload.slice(0,-8)+'AAAAAAAA'}])assert.throws(()=>codec.unpack(bad,pako),'Damaged, oversized or incompatible envelopes must fail closed');
+assert.throws(()=>codec.unpack(packed,null));assert.throws(()=>codec.pack({...original,workspace:{version:1,sessions:[]}},pako));
+assert.throws(()=>codec.pack({...original,unknownHeader:'future'},pako),'Unknown checkpoint headers must not be silently discarded');assert.throws(()=>codec.pack({...original,meta:{...original.meta,future:'retain'}},pako),'Unknown sync metadata must not be silently discarded');assert.throws(()=>codec.pack({...original,journalCompact:[{...original.journalCompact[0],future:'retain'}]},pako),'Unknown journal headers must not be silently discarded');
+const bytes=new TextEncoder().encode('x'.repeat(1_000_000)),bomb={...packed,uncompressedBytes:10,payload:Buffer.from(pako.gzip(bytes)).toString('base64')};
+assert.throws(()=>codec.unpack(bomb,pako),/exceeds declared size/,'A compressed payload cannot exceed its declared size');
+const start=Date.parse('2021-11-27T00:00:00Z'),hour=3600000,days=1825,categories=['Sleep','University','Work','Prayer','Fitness','Nutrition'];
+const many=Array.from({length:days*8},(_,i)=>{const a=start+i*3*hour,b=a+(i%17===0?4:1)*hour;return {id:'long-s'+i,name:'Synthetic '+categories[i%categories.length],status:'finished',createdAt:a,startAt:a,endAt:b,segments:[{start:a,end:b}],precision:'measured',activityDetailsV252:{category:categories[i%categories.length]}}});
+const events=many.flatMap(s=>[{id:s.id+'-start',sessionId:s.id,type:'START',time:s.startAt},{id:s.id+'-finish',sessionId:s.id,type:'FINISH',time:s.endAt}]);
+const schedule=Array.from({length:days*2},(_,i)=>{const a=start+i*12*hour;return{id:'long-p'+i,name:'Synthetic commitment',status:'planned',startAt:a,endAt:a+hour}});
+const meals=Array.from({length:days*2},(_,i)=>({id:'long-m'+i,name:'Synthetic meal',createdAt:start+i*12*hour,date:new Date(start+i*12*hour).toISOString().slice(0,10)}));
+const workouts=Array.from({length:Math.floor(days/3)},(_,i)=>({id:'long-w'+i,name:'Synthetic workout',date:new Date(start+i*3*24*hour).toISOString().slice(0,10),minutes:45}));
+const habitChecks=Array.from({length:days},(_,i)=>({id:'long-h'+i,habitId:'synthetic-habit',date:new Date(start+i*24*hour).toISOString().slice(0,10),done:i%3!==0}));
+const large={...original,workspace:{version:1,sessions:many,events,schedule,meals,workouts,habitChecks,goals:[],todos:[],habitDefinitions:[{id:'synthetic-habit',name:'Synthetic habit'}]}};
+const largeBefore=JSON.stringify(large),largePacked=codec.pack(large,pako);
+assert(Buffer.byteLength(largeBefore)>7_000_000,'Full five-year fixture exceeds normal Chromium quota');assert(Buffer.byteLength(JSON.stringify(largePacked))<5_000_000,'Synthetic encoded checkpoint fits below observed Chromium quota');assert.deepEqual(codec.unpack(largePacked,pako),large);assert.equal(JSON.stringify(large),largeBefore);
+console.log('PASS: synthetic format-3 codec preserves a five-year checkpoint and rejects malformed, corrupt and oversized input; experimental integration is not deployed');
