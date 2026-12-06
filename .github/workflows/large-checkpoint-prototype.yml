@@ -15,3 +15,4 @@ jobs:
       - run: npm install --no-save playwright pako@2.1.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/large-checkpoint-prototype.cjs
+      - run: node tests/checkpoint-migration-prototype.cjs
