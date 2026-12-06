@@ -1,5 +1,14 @@
 # Development status
 
+## Synthetic deployment and recovered test environment — 2026-12-06 03:15:14 UTC
+
+The verified isolated synthetic deployment is live at [LifeOS synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) on application commit `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`. It uses disposable SQLite; it is not suitable for personal records. Five exact-commit workflow groups and targeted existing meal-history tests passed. Hosted Chromium navigation, dark/light modes, source identity and session-revocation checks passed; [24 synthetic screenshots and their scope](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-20261206) are preserved in evidence commit `3de77b0e3faba6fc477259616a226c31bb886928`.
+
+A separate temporary memory-backed checkout restored Git and browser execution while the original full filesystem and its uncommitted changes remain untouched. That checkout is ephemeral; GitHub is the durable checkpoint. The five-year two-client experimental test passed its repaired 7,637,709-byte preflight but [failed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47601661491) during a Track finish. Long-history sync remains unverified. Durable personal storage, independent recovery, cross-device sync and Android/device acceptance remain open. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for exact next action and current status. Historical acceptance counts have not been revalidated for this deployment.
+
+### Earlier status entries (historical)
+
+
 ## Synthetic Preview and Android isolation — 2026-12-06 02:56:44 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains live and HTTP-verified at `a4585a7`. The [health-history candidate](https://github.com/Abdialin/lifeos-personal-fresh/commit/5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a) is in integrated CI. Android target configuration compiled without an APK, but package-scoped native token/timer/alarm state prevents a safe synthetic-target installation until isolation is established. An additional one-year diagnostic was rejected by automatic approval review as potentially weakening five-year coverage; the original five-year test continues. See [live progress](LIVE_PROGRESS.md).
