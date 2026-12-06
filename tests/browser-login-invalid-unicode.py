@@ -26,7 +26,7 @@ proc = subprocess.Popen([sys.executable, "scripts/run_synthetic_preview.py"],
 
 def get_status(req, opener=None):
     try:
-        with (opener or urllib.request).open(req, timeout=10) as response:
+        with (opener.open if opener else urllib.request.urlopen)(req, timeout=10) as response:
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.read()
