@@ -26,27 +26,39 @@
    tx.onabort=()=>reject(tx.error||new Error('Recovery lookup aborted'));
   });
  };
- const put=async value=>{
+ // Compare and write within one readwrite transaction. IndexedDB serializes
+ // these transactions across tabs, unlike a separate read followed by put.
+ const putIfCurrent=async value=>{
   const db=await ensure();return new Promise((resolve,reject)=>{
-   const tx=db.transaction(STORE,'readwrite');
-   tx.oncomplete=()=>resolve(true);
-   tx.onabort=()=>reject(tx.error||new Error('Recovery write aborted'));
-   tx.onerror=()=>reject(tx.error||new Error('Recovery write failed'));
-   tx.objectStore(STORE).put(value,KEY);
+   const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+   let failure=null,result=null;
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(failure||tx.error||new Error('Recovery write aborted'));
+   tx.onerror=()=>reject(failure||tx.error||new Error('Recovery write failed'));
+   const request=store.get(KEY);
+   request.onerror=()=>{failure=request.error||new Error('Recovery lookup failed')};
+   request.onsuccess=()=>{
+    try{
+     const prior=request.result;
+     if(prior?.raw===value.raw){result=prior;return}
+     if(prior){
+      const priorAt=Number(prior.committedAt);
+      if(typeof prior.raw!=='string'||!Number.isFinite(priorAt))throw new Error('Existing recovery copy needs review');
+      if(priorAt>=value.committedAt)throw new Error('Recovery copy has a newer or ambiguous timestamp; review both copies');
+     }
+     store.put(value,KEY);
+     result=value;
+    }catch(error){failure=error;try{tx.abort()}catch(_){}}
+   };
   });
  };
  async function copyCheckpoint(raw){
   if(typeof raw!=='string'||!raw.length)throw new Error('Canonical checkpoint missing');
   const record=JSON.parse(raw);
   if(!record||![1,2].includes(record.format)||!record.workspace||!record.meta)throw new Error('Invalid canonical checkpoint');
-  const serialized=JSON.stringify(record);
-  // Do not overwrite a newer verified backup with an older save.
-  const prior=await get();
-  if(prior?.raw===raw){status.available=true;status.savedAt=prior.savedAt;status.verified=true;return true}
   const timestamp=Number(record.committedAt)||0;
-  // An earlier async callback must not replace a more recent durable shadow.
-  if(prior&&Number(prior.committedAt)>timestamp){status.available=true;status.savedAt=prior.savedAt;status.verified=true;return true}
-  await put({raw,savedAt:Date.now(),committedAt:timestamp});
+  // Do not infer an order from equal timestamps or overwrite an unreadable copy.
+  await putIfCurrent({raw,savedAt:Date.now(),committedAt:timestamp});
   const saved=await get();
   if(saved?.raw!==raw)throw new Error('IndexedDB read-back differs from checkpoint');
   status.available=true;status.savedAt=saved.savedAt;status.verified=true;status.error=null;

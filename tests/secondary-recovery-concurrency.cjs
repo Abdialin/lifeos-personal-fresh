@@ -24,6 +24,16 @@ const raw=(at,name)=>JSON.stringify({format:1,workspace:{version:1,sessions:[{id
   const conflict=await first.evaluate(r=>window.LifeOSDurableV268.copyCheckpoint(r).then(()=>false,()=>true),sameTime);
   assert(conflict,'Different snapshots with identical timestamps must be reported as ambiguous');
   assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,b,'Ambiguous write must retain prior recovery copy');
+  const stale=await second.evaluate(async r=>{
+   let warnings=0;window.addEventListener('lifeos-secondary-recovery-failed',()=>warnings++);
+   const result=await window.LifeOSDurableV268.scheduleCheckpoint(r);
+   return {result,status:window.LifeOSDurableV268.inspect(),warnings};
+  },old);
+  assert.equal(stale.result,false,'An obsolete recovery snapshot must be reported as unsaved');
+  assert.equal(stale.status.verified,false);assert(stale.status.error);assert.equal(stale.warnings,1);
+  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,b,'Stale callback must not replace the newer recovery copy');
+  assert.equal(await first.evaluate(r=>window.LifeOSDurableV268.copyCheckpoint(r),b),true);
+  assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.inspect())).error,null,'A verified identical copy clears stale error status');
   await first.reload();await first.addScriptTag({path:source});
   assert.equal((await first.evaluate(()=>window.LifeOSDurableV268.get())).raw,b,'Verified recovery copy must persist across reload');
   const failed=await first.evaluate(async r=>{
