@@ -1,0 +1,49 @@
+'use strict';
+// EXPERIMENTAL application checkpoint integration; no Storage prototype patch.
+// Five-year synthetic browser history. All requests are intercepted; no hosted
+// service, account or real LifeOS record is accessed. Timings are observations,
+// not an Android performance claim or an arbitrary release threshold.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{performance}=require('node:perf_hooks'),{execFileSync}=require('node:child_process'),pako=require('pako'),codec=require('../personal_compressed_checkpoint_v1.js');
+const root=process.cwd(),origin='https://lifeos-today-aplus-preview.onrender.com',start=Date.parse('2021-11-27T00:00:00Z'),hour=3600000,day=24*hour;
+const historyDays=Number(process.env.LIFEOS_HISTORY_DAYS||1825);if(!Number.isInteger(historyDays)||historyDays<1||historyDays>1825)throw Error('Synthetic history days must be 1–1825');
+const historySessions=historyDays*8,historyPlans=historyDays*2,historyMeals=historyDays*2,historyWorkouts=Math.floor(historyDays/3),historyChecks=historyDays;
+const categories=['Sleep','University','Work','Prayer','Fitness','Nutrition'];
+const sessions=Array.from({length:historySessions},(_,i)=>{const a=start+i*3*hour,b=a+(i%17===0?4:1)*hour,category=categories[i%categories.length];return {id:'long-s'+i,name:'Synthetic '+category,status:'finished',createdAt:a,startAt:a,endAt:b,segments:[{start:a,end:b}],precision:'measured',activityDetailsV252:{category}}});
+sessions.push({id:'long-running',name:'Synthetic live work',status:'running',createdAt:Date.parse('2026-11-26T14:00:00+01:00'),startAt:Date.parse('2026-11-26T14:00:00+01:00'),endAt:null,segments:[{start:Date.parse('2026-11-26T14:00:00+01:00'),end:null}],precision:'measured'});
+sessions.push({id:'long-paused',name:'Synthetic paused study',status:'paused',createdAt:Date.parse('2026-11-26T12:00:00+01:00'),startAt:Date.parse('2026-11-26T12:00:00+01:00'),endAt:null,segments:[{start:Date.parse('2026-11-26T12:00:00+01:00'),end:Date.parse('2026-11-26T12:45:00+01:00')}],precision:'measured'});
+const schedule=Array.from({length:historyPlans},(_,i)=>{const a=start+i*12*hour;return {id:'long-p'+i,name:'Synthetic commitment',status:'planned',startAt:a,endAt:a+hour}});
+const meals=Array.from({length:historyMeals},(_,i)=>({id:'long-m'+i,name:'Synthetic meal',createdAt:start+i*12*hour,date:new Date(start+i*12*hour).toISOString().slice(0,10)}));
+const workouts=Array.from({length:historyWorkouts},(_,i)=>({id:'long-w'+i,name:'Synthetic workout',date:new Date(start+i*3*day).toISOString().slice(0,10),minutes:45}));
+const habitChecks=Array.from({length:historyChecks},(_,i)=>({id:'long-h'+i,habitId:'long-habit',date:new Date(start+i*day).toISOString().slice(0,10),done:i%3!==0}));
+const goals=Array.from({length:10},(_,i)=>({id:'long-g'+i,name:'Synthetic '+categories[i%categories.length],category:'sessions',match:'Synthetic '+categories[i%categories.length],unit:'hours',target:5}));
+const events=sessions.filter(s=>s.status==='finished').flatMap(s=>[{id:s.id+'-start',sessionId:s.id,type:'START',time:s.startAt},{id:s.id+'-finish',sessionId:s.id,type:'FINISH',time:s.endAt}]);
+const workspace={version:1,sessions,events,schedule,meals,workouts,habitChecks,goals,todos:[{id:'long-task',name:'Synthetic future task',due:'2026-11-27',done:false}],habitDefinitions:[{id:'long-habit',name:'Synthetic habit'}]};
+const checkpoint=JSON.stringify({format:2,workspace,journalCompact:[],meta:{revision:null,dirty:true},committedAt:Date.now()});
+assert(Buffer.byteLength(checkpoint)>7000000,'The realistic five-year checkpoint exceeds the observed Chromium quota');
+const compressed=JSON.stringify(codec.pack(JSON.parse(checkpoint),pako));
+assert(Buffer.byteLength(compressed)<5000000,'The actual compressed synthetic fixture fits the observed quota');
+
+const os=require('node:os');
+const serve=route=>{const req=route.request(),u=new URL(req.url()),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':u.pathname));return u.origin===origin&&req.method()==='GET'&&f.startsWith(root+path.sep)&&fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({path:f}):route.fulfill({status:404,body:'offline synthetic fixture'})};
+async function open(page){page.setDefaultTimeout(120000);page.on('dialog',d=>d.accept());await page.route('**/*',serve);await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:120000});await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'),null,{timeout:120000})}
+async function recovery(page){await page.locator('#lifeosNavigation [data-view="schedule"]').click();await page.waitForSelector('#lifeosPlanOverview[data-ready="true"]');await page.locator('.pov-settings summary').click();await page.locator('[data-pov-settings]').click();await page.waitForFunction(()=>document.body.dataset.lifeosView==='settings');const toggle=page.locator('#cloudSyncPanel .lo-advanced-toggle');if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();if(!await page.locator('#recoveryTools').evaluate(el=>el.open))await page.locator('#recoveryTools > summary').click();await page.locator('#lifeosV150File').waitFor({state:'visible'})}
+(async()=>{
+ const browser=await chromium.launch({headless:true}),src=await browser.newContext({viewport:{width:393,height:780},acceptDownloads:true}),dst=await browser.newContext({viewport:{width:393,height:780},acceptDownloads:true}),errors=[],dir=fs.mkdtempSync(path.join(os.tmpdir(),'lifeos-native-synthetic-'));
+ try{
+  await src.addInitScript(raw=>{if(!localStorage.getItem('five-year-native-fixture')){localStorage.setItem('lifeos-v4-stage21-atomic',raw);localStorage.setItem('five-year-native-fixture','1')}},compressed);
+  const p=await src.newPage(),q=await dst.newPage();for(const page of [p,q])page.on('pageerror',e=>errors.push(e.message));
+  console.log('BEGIN mocked native bridge export');await open(p);await recovery(p);
+  await p.evaluate(()=>{window.LifeOSNativeBackupV234=true;window.LifeOSNative={postMessage(raw){const message=JSON.parse(raw);if(message.kind!=='backup-export')return;window.__syntheticNativeBackup={filename:message.filename,contents:message.contents};setTimeout(()=>window.LifeOSV234BackupBridge.ack(message.requestId,true),0)}}});
+  await p.locator('#lifeosV150Backup').click({timeout:120000});await p.waitForFunction(()=>window.__syntheticNativeBackup&&document.querySelector('#journalDetails')?.textContent.includes('Android confirmed'),null,{timeout:120000});
+  const native=await p.evaluate(()=>window.__syntheticNativeBackup);assert.equal(native.filename,'LifeOS_v234_android_local_before_adoption.json');assert(Buffer.byteLength(native.contents)<10000000,'The whole synthetic backup fits the unchanged bridge byte limit');const envelope=JSON.parse(native.contents);assert.equal(envelope.format,'lifeos-recovery-compressed-v1');
+  const bundle=codec.unpackBundle(envelope,pako);assert.equal(bundle.atomicCheckpointCompressedRaw,compressed);assert.equal(bundle.workspace.sessions.length,historySessions+2);assert.deepEqual(bundle.workspace.events,workspace.events);
+  assert((await p.evaluate(value=>window.LifeOSRecoveryImportV218.inspect(value).ok,envelope)),'The existing recovery validator accepts the verified compact bundle');
+  const source=path.join(dir,'synthetic-native.json'),decoded=path.join(dir,'synthetic-decoded.json');fs.writeFileSync(source,native.contents,{mode:0o600});execFileSync('python3',['scripts/decode_compressed_recovery.py',source,'--output',decoded],{cwd:root,stdio:'pipe'});assert.deepEqual(JSON.parse(fs.readFileSync(decoded,'utf8')),bundle,'Independent Python decoder preserves the entire bundle');
+  console.log('BEGIN fresh browser restore');await open(q);await recovery(q);const oldDownload=q.waitForEvent('download');await q.locator('#lifeosV150Backup').click();assert(JSON.parse(fs.readFileSync(await (await oldDownload).path(),'utf8')).workspace);
+  await q.locator('#lifeosV150File').setInputFiles(source);await q.waitForFunction(()=>/After safe merge|Cannot prepare restoration/.test(document.querySelector('#lifeosV150Preview')?.textContent||''),null,{timeout:120000});assert.match(await q.locator('#lifeosV150Preview').innerText(),/After safe merge/);
+  await q.locator('#lifeosV150ConfirmBackup').check();await q.locator('#lifeosV150Compressed').check();await q.locator('#lifeosV150Commit').click({timeout:120000});await q.waitForFunction(()=>document.querySelector('#lifeosV150Preview')?.textContent.includes('RESTORED AND VERIFIED LOCALLY'),null,{timeout:120000});
+  const restored=await q.evaluate(()=>window.LifeOSCompactRecovery.unpack(JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))).workspace);assert.deepEqual(restored.sessions.filter(s=>s.status==='finished'),workspace.sessions.filter(s=>s.status==='finished'));for(const name of ['events','schedule','meals','workouts','habitChecks','goals'])assert.deepEqual(restored[name],workspace[name]);assert.equal(restored.sessions.find(s=>s.id==='long-running').needsDurationReview,true);
+  await q.reload({waitUntil:'domcontentloaded',timeout:120000});await q.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'),null,{timeout:120000});assert.deepEqual(await q.evaluate(()=>window.LifeOSCompactRecovery.unpack(JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'))).workspace),restored);assert.deepEqual(errors,[]);
+  console.log('PASS: full five-year synthetic backup through a MOCK native bridge, independent Python decode, fresh browser reviewed restore and reload; '+Buffer.byteLength(native.contents)+' bytes. No native device or APK was tested.');
+ }finally{await src.close();await dst.close();await browser.close();fs.rmSync(dir,{recursive:true,force:true})}
+})().catch(error=>{console.error(error);process.exitCode=1});

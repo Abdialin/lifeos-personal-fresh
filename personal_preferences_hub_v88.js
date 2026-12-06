@@ -69,6 +69,7 @@ function parseImport(raw){
 // bundle. Other records and raw preference groups are never imported here.
 function parseRecoveryFavorites(raw){
  if(typeof raw!=='string'||raw.length>32*1024*1024)return {ok:false,reason:'Recovery file exceeds the 32 MiB review limit.'};let doc;try{doc=JSON.parse(raw)}catch(_){return {ok:false,reason:'This is not readable JSON.'}}
+ if(doc?.format==='lifeos-recovery-compressed-v1')try{doc=root.LifeOSCompressedCheckpointV1.unpackBundle(doc,root.pako)}catch(_){return {ok:false,reason:'Compressed recovery JSON could not be verified.'}}
  if(doc?.format!=='lifeos-recovery-v1')return {ok:false,notRecovery:true,reason:'This is not a LifeOS recovery bundle.'};const favorites=doc?.localPreferencesRaw?.exerciseFavorites;if(typeof favorites!=='string'||favorites.length>150000)return {ok:false,reason:'This recovery bundle does not contain readable exercise favourites.'};
  const state=root.LifeOSExerciseLibraryV1?.inspect?.({getItem:()=>favorites});if(!state?.ok)return {ok:false,reason:'Recovery exercise favourites need review. Original data was retained.'};return {ok:true,preferences:{exerciseFavorites:state.ids},createdAt:doc.exportedAt||null,source:'recovery'};
 }

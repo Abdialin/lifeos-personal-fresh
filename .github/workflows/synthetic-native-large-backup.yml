@@ -1,0 +1,79 @@
+name: Synthetic large native backup experiment
+on:
+  push:
+    branches: [codex/v1-large-native-backup-experiment-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  codec-and-decoder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: node tests/compressed-checkpoint-codec.cjs
+      - run: node tests/compressed-backup-codec.cjs
+      - run: python tests/test_decode_compressed_recovery.py
+      - run: node tests/exercise-recovery-model.cjs
+      - run: node tests/my-life-favorites-recovery-model.cjs
+      - run: node test_recovery_import_v218.cjs
+  reviewed-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/exercise-recovery-bundle.cjs
+      - run: node tests/compressed-exercise-recovery-bundle.cjs
+      - run: node tests/my-life-favorites-recovery-browser.cjs
+      - run: node tests/compressed-favorites-recovery-browser.cjs
+      - run: node tests/my-life-challenge-restore.cjs
+      - run: node tests/compressed-challenge-restore.cjs
+      - run: node tests/compressed-workspace-recovery.cjs
+  simulated-native-full-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/compressed-native-backup-boundaries.cjs
+      - run: node tests/compressed-five-year-native-backup.cjs
+  checkpoint-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/compressed-checkpoint-app.cjs
+      - run: node tests/compressed-migration-safety.cjs
+      - run: node tests/compressed-tracking-uncertain.cjs
+      - run: node tests/compressed-five-year-app.cjs
+      - run: node tests/compressed-five-year-sync.cjs
+      - run: node tests/compressed-five-year-recovery.cjs

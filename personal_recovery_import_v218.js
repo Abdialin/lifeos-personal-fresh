@@ -1,8 +1,9 @@
 /* LifeOS V218: read-only recovery backup format inspection.
    Does not save, merge, import journals or send any data to the network. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root)root.LifeOSRecoveryImportV218=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else if(root)root.LifeOSRecoveryImportV218=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
 function inspect(payload){
+ if(payload?.format==='lifeos-recovery-compressed-v1'){try{payload=root.LifeOSCompressedCheckpointV1.unpackBundle(payload,root.pako)}catch(_){return {ok:false,reason:'Compressed recovery bundle could not be verified.'}}}
  if(!payload||typeof payload!=='object'||Array.isArray(payload))return {ok:false,reason:'File must be a JSON object.'};
  const bundle=payload.format==='lifeos-recovery-v1';
  if(payload.format!==undefined&&!bundle&&payload.version!==1)return {ok:false,reason:'Unsupported backup format.'};

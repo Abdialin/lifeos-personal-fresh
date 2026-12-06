@@ -23,6 +23,7 @@ function validateEntry(row,progress=root.LifeOSExerciseProgressV100){
 function inspect(raw,workouts,existing=[],progress=root.LifeOSExerciseProgressV100){
  if(typeof raw!=='string'||raw.length>RECOVERY_FILE_MAX)return {ok:false,reason:'Recovery file is too large.'};
  let doc;try{doc=JSON.parse(raw)}catch{return {ok:false,reason:'Unreadable JSON.'}}
+ if(doc?.format==='lifeos-recovery-compressed-v1')try{doc=root.LifeOSCompressedCheckpointV1.unpackBundle(doc,root.pako)}catch{return {ok:false,reason:'Compressed recovery JSON could not be verified.'}}
  let source='transfer';
  if(doc?.format==='lifeos-recovery-v1'){
   const saved=doc?.localPreferencesRaw?.exerciseProgress;
