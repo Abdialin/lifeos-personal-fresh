@@ -19,6 +19,15 @@ assert(updated.report.addedToday >= 3 && updated.report.addedIdeal >= 14, 'Synth
 assert.deepEqual(updated.workspace.sessions.find(s => s.id === 'user-session'), original.sessions[0]);
 assert.deepEqual(updated.workspace.events.find(e => e.id === 'user-event'), original.events[0]);
 assert.deepEqual(updated.workspace.schedule.find(p => p.id === 'user-plan'), original.schedule[0]);
+// At 00:20 no complete synthetic block fits today. Never invent future
+// finished activities merely to fill the display.
+const early = new Date(2026, 10, 29, 0, 20).getTime();
+const earlyInput = starter.merge(original, starter.generate(new Date(early)));
+const earlyBefore = structuredClone(earlyInput), earlyRepair = repair.change(earlyInput, early);
+assert.deepEqual(earlyInput, earlyBefore, 'The midnight repair must not mutate its input');
+assert.equal(earlyRepair.report.addedToday, 0, 'No future activity is inserted just after midnight');
+assert(earlyRepair.workspace.sessions.filter(s => s.seedBatch === starter.BATCH).every(s => s.endAt < early), 'Synthetic finished records must end before the reference time');
+assert.deepEqual(earlyRepair.workspace.sessions.find(s => s.id === 'user-session'), original.sessions[0]);
 const removed = starter.remove(updated.workspace);
 for (const key of Object.keys(original)) assert.deepEqual(removed[key], original[key], 'Unlinked original data survives sample removal: ' + key);
 assert.equal(starter.hasBatch(removed), false);
