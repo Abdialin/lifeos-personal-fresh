@@ -14,3 +14,29 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-v3.2.txt
       - run: python tests/personal-session-revocation.py
+  synthetic-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: synthetic
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: lifeos_session_synthetic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v3.2.txt
+      - run: python tests/personal-session-revocation.py
+        env:
+          LIFEOS_SESSION_SYNTHETIC_ONLY: '1'
+          LIFEOS_SYNTHETIC_SESSION_PG_URL: postgresql://synthetic:synthetic-only@127.0.0.1:5432/lifeos_session_synthetic
