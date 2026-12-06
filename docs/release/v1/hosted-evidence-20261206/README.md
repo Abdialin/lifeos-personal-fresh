@@ -1,0 +1,7 @@
+# Hosted synthetic Preview: six-section browser smoke evidence
+
+Captured on 2026-12-06 against the separate synthetic Render deployment of application commit `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`. The service is disposable and must not be used for personal records. These screenshots contain only the Preview's automatically generated demonstration data.
+
+Playwright Chromium signed into the hosted application, opened all six primary sections at 393×780 and 320×480 in both themes, and checked the selected section, visible content, horizontal overflow, six navigation hit targets and 44-pixel minimum button dimensions. Browsing did not change the local synthetic workspace, and no browser page errors were observed. Images are named by section, theme and viewport; `dashboard` is Today, `schedule` is Plan and `analytics` is Insights.
+
+This is a navigation smoke check, not a full subsection visual comparison, native Android test, secure personal backend verification or final release acceptance. In the seeded demonstration, Insights, Goals and Plan intentionally exclude records explicitly marked as development examples; consequently their charts can be empty even while Today and Track show those sample activities. This evidence does not establish cross-section statistics for ordinary user-entered records.
