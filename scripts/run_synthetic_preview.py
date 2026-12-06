@@ -26,6 +26,7 @@ demo_env = {
     'PORT': os.environ.get('PORT', '8080'),
     'LIFEOS_DB': str(demo_dir / 'synthetic.sqlite3'),
     'LIFEOS_DATABASE_URL': '',
+    'LIFEOS_SYNTHETIC_PREVIEW': '1',
     'LIFEOS_ACCOUNT_API_ENABLED': '0',
     'LIFEOS_BETA_ACCOUNT_ENABLED': '0',
     'LIFEOS_USERNAME': os.environ['LIFEOS_DEMO_USERNAME'],
