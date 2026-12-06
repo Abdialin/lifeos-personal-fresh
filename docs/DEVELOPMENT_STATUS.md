@@ -1,5 +1,14 @@
 # Development status
 
+## Current diagnostic and private recovery archive — 2026-12-06 04:14:19 UTC
+
+The [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`; consolidated candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` is in exact-commit CI. The historical [V4 diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47606341274) on predecessor `ed563f6` again had 6 failures / 24 errors in 31 tests, with the same failing/error test names and outcomes as the earlier recorded diagnostic. Its enclosing workflow's green conclusion does not make the diagnostic a pass.
+
+The original full workspace remains untouched. A private archive of its untracked verification files and tracked diff exists only in temporary `/dev/shm`; it must be downloaded to survive environment loss and may contain private screenshots. It is not a personal device backup. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for its path, checksum, candidate workflow links and exact next action.
+
+### Earlier status entries (historical)
+
+
 ## Consolidated synthetic candidate — 2026-12-06 04:08:10 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains live on application `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a` with ephemeral SQLite. Candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` combines tested notes recovery, personal-login throttling, timer-verification messaging and a measured long-history analytics optimization; exact candidate workflows are in progress. The previous five-year storage proof uses an unmounted prototype and is not a deployed fix. The historical V4 diagnostic is running separately on its predecessor; inspect the diagnostic step rather than the enclosing workflow status. [LIVE_PROGRESS.md](LIVE_PROGRESS.md) contains exact links and next action.

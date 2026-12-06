@@ -1,5 +1,9 @@
 # Historical V4 diagnostic triage
 
+**6 December 2026 04:11 UTC — current predecessor diagnostic:** [Workflow 47606341274](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47606341274) on `ed563f653e2911aff05c344b049c099e6f8ac5bb` completed its non-gating historical V4 step with **6 failures and 24 errors in 31 tests**. A comparison of the 30 failed/error test names and outcomes against [workflow 47439507300](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47439507300) found no additions or removals. Many first failures still target hidden historical roots; this does not establish that later assertions or all current-route replacements pass. No original assertions were changed, and the diagnostic remains open. The enclosing workflow's success only means the non-gating step was allowed to fail.
+
+
+
 **4 December 2026 23:01 UTC — focused current My Life checks:** The [WIP runtime workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47442451538) passed on `daef47b9`, including the current routine-day and actual editor-visibility regressions. They remain test-only WIP pending integration. The original historical V4 diagnostic still failed 6 / 24 on exact `36470680`; those original assertions and the intermittent-focus risk are not declared resolved.
 
 
