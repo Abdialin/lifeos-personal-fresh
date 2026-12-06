@@ -1,5 +1,9 @@
 # LifeOS live development checkpoint
 
+## Acceptance revalidation hold — 2026-12-06 11:56 UTC
+
+The [subsection matrix](release/v1/SUBSECTION_ACCEPTANCE.md) now records My Life Nutrition Functional and Browser as **Partial** while the reproduced linked-photo overwrite race is corrected and verified. Candidate `3dce6cf86be204705ab63960c2a769da3cd0695a` passes focused local tests, including a real confirmation and queued competing write; exact CI is running. The current [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on `e0ceb24d` and is not for personal data. Other blockers and the exact next action are immediately below. **Session: active.**
+
 ## Photo race correction in CI — 2026-12-06 11:54 UTC
 
 - **Session:** active in the separate RAM-backed checkout; original workspace and unpublished files remain untouched. The private consolidated recovery archive documented below remains volatile and needs to be downloaded privately.
