@@ -23,7 +23,13 @@ const catalog=[
  {id:'distraction',title:'Distractions',aliases:['distraction','distracted','scrolling','doomscrolling','social media','procrastinating','distraktion'],fields:['Cause','Classification','Trigger','What you intended to do','Recovery action']}
 ];
 const norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
-function match(value){const n=norm(value);if(!n)return null;let best=null,score=0;for(const item of catalog)for(const alias of item.aliases){const a=norm(alias);let s=0;if(n===a)s=100+a.length;else if(n.startsWith(a+' ')||n.endsWith(' '+a)||n.includes(' '+a+' '))s=60+a.length;else if(a.length>4&&n.split(' ').includes(a))s=35+a.length;if(s>score){score=s;best=item;}}return score>=35?{id:best.id,title:best.title,fields:best.fields,matched:true}:null;}
+function match(value){const n=norm(value);if(!n)return null;let best=null,score=0;for(const item of catalog)for(const alias of item.aliases){const a=norm(alias);let s=0;if(n===a)s=100+a.length;else if(n.startsWith(a+' ')||n.endsWith(' '+a)||n.includes(' '+a+' '))s=60+a.length;else if(a.length>4&&n.split(' ').includes(a))s=35+a.length;if(s>score){score=s;best=item;}}if(score<35)return null;
+ // Do not suggest Fitness when the shared activity classifier identified
+ // competing or ambiguous evidence. The library remains advisory only.
+ if(best.id==='fitness'&&typeof root.lifeosActivityClassification==='function'){
+  try{if(root.lifeosActivityClassification({name:value})?.reason==='ambiguous')return null}catch(_){return null}
+ }
+ return {id:best.id,title:best.title,fields:best.fields,matched:true};}
 function prayerName(value){const n=norm(value);for(const p of ['fajr','dhuhr','zuhr','asr','maghrib','isha'])if(n.split(' ').includes(p))return p==='zuhr'?'dhuhr':p;return null;}
 function prayerOverview(workspace,days=7,now=Date.now()){
  const sessions=(workspace?.sessions||[]).filter(s=>s&&s.status==='finished'&&!s.seedBatch&&s.notes!=='Synthetic Preview test record'&&!['development-starter','assumed-demo','imported-example'].includes(s.source)&&Number.isFinite(+s.startAt)&&+s.startAt>=now-days*86400000&&+s.startAt<=now&&(typeof root.lifeosActivityClassification==='function'?root.lifeosActivityClassification(s).group==='Prayer':(match(s.name)?.id==='prayer'||s.activityDetailsV252?.category==='prayer')));

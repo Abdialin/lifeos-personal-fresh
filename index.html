@@ -48,7 +48,7 @@
 <link rel="preload" as="script" href="personal_tracking_quality_v247.js?v=20261119-v247">
 <link rel="preload" as="script" href="personal_timer_history_v248.js?v=20261119-v248">
 <link rel="preload" as="script" href="personal_timer_decisions_v249.js?v=20261119-v249">
-<link rel="preload" as="script" href="personal_plan_evidence_v250.js?v=v1-goal-future-period-1">
+<link rel="preload" as="script" href="personal_plan_evidence_v250.js?v=v1-ambiguous-movement-1">
 <link rel="preload" as="style" href="/today_mobile_visual_v272.css?v=272">
 <link rel="preload" as="style" href="track_concept_a.css?v=timer-recovery-wip-1">
 <link rel="preload" as="style" href="personal_life_areas_v1.css?v=wip-areas-5">
@@ -384,7 +384,7 @@ body[data-lifeos-view="dashboard"] #todayLegacyOverviewPanel{display:none!import
 .lo154-logout{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid #40657a;border-radius:12px;background:#132b40;color:#eaf6fc!important;text-decoration:none;font-weight:700;font-size:14px}
 .lo154-logout:focus-visible{outline:3px solid #69d9be;outline-offset:2px}
 @media(max-width:480px){.lo154-access{gap:6px}.lo154-logout{font-size:13px;padding:8px 10px}.lo154-access #status{display:none}}
-</style><link rel="stylesheet" href="personal_goals_product_v160.css?v=20261117-v164"><link rel="stylesheet" href="personal_goals_repair_v168.css?v=20261117-v168"><link rel="stylesheet" href="personal_goals_focus_v169.css?v=v1-goal-tools-1"><link rel="stylesheet" href="personal_day_intelligence_v170.css?v=v1-notes-restore-1"><link rel="stylesheet" href="personal_android_first_run_v233.css?v=20261118-v233"><script src="personal_fresh_device_adoption_v234.js?v=wip-routine-evidence-1"></script><script src="personal_native_backup_v234.js?v=20261118-v234"></script><script src="personal_native_secure_sync_v237.js?v=20261118-v237"></script><link rel="stylesheet" href="personal_android_navigation_safe_v240.css?v=20261118-v240"><script src="personal_browser_activity_recovery_v241.js?v=20261118-v241"></script><script src="personal_activity_delta_sync_v242.js?v=20261118-v242"></script><script src="personal_pending_queue_recovery_v244.js?v=wip-routine-evidence-1"></script><script src="personal_conflict_resolution_v245.js?v=20261119-v245"></script><script src="personal_tracking_quality_v247.js?v=20261119-v247"></script><script src="personal_timer_history_v248.js?v=20261119-v248"></script><script src="personal_timer_decisions_v249.js?v=20261119-v249"></script><script src="personal_plan_evidence_v250.js?v=v1-goal-future-period-1"></script><style id="lifeos-v269-button-safety">
+</style><link rel="stylesheet" href="personal_goals_product_v160.css?v=20261117-v164"><link rel="stylesheet" href="personal_goals_repair_v168.css?v=20261117-v168"><link rel="stylesheet" href="personal_goals_focus_v169.css?v=v1-goal-tools-1"><link rel="stylesheet" href="personal_day_intelligence_v170.css?v=v1-notes-restore-1"><link rel="stylesheet" href="personal_android_first_run_v233.css?v=20261118-v233"><script src="personal_fresh_device_adoption_v234.js?v=wip-routine-evidence-1"></script><script src="personal_native_backup_v234.js?v=20261118-v234"></script><script src="personal_native_secure_sync_v237.js?v=20261118-v237"></script><link rel="stylesheet" href="personal_android_navigation_safe_v240.css?v=20261118-v240"><script src="personal_browser_activity_recovery_v241.js?v=20261118-v241"></script><script src="personal_activity_delta_sync_v242.js?v=20261118-v242"></script><script src="personal_pending_queue_recovery_v244.js?v=wip-routine-evidence-1"></script><script src="personal_conflict_resolution_v245.js?v=20261119-v245"></script><script src="personal_tracking_quality_v247.js?v=20261119-v247"></script><script src="personal_timer_history_v248.js?v=20261119-v248"></script><script src="personal_timer_decisions_v249.js?v=20261119-v249"></script><script src="personal_plan_evidence_v250.js?v=v1-ambiguous-movement-1"></script><style id="lifeos-v269-button-safety">
 /* Leave actionable buttons above the native Android and LifeOS tab bars. */
 #editModal{z-index:22000!important;align-items:center;justify-content:center;padding:12px 12px max(95px,env(safe-area-inset-bottom,0px))!important;overflow-y:auto;box-sizing:border-box}
 #editModal .modal-card{width:min(100%,620px);max-height:min(83dvh,850px);overflow-y:auto;overscroll-behavior:contain;scroll-padding-bottom:80px;padding-bottom:22px}
@@ -2685,10 +2685,17 @@ function lifeosActivityClassification(name,session){
  const sample=lifeosKnownPreviewSampleCategory(session);if(sample)return {group:sample,reason:'preview-sample'};
  if(session&&(session.seedBatch||session.assumed||session.isExample||session.developmentExample||['development-starter','development-seed','assumed-demo','imported-example'].includes(session.source)||/synthetic|example|test record/i.test(String(session.notes||''))))return {group:'Other / review',reason:'synthetic'};
  const n=String(name||'').trim();
+ // Movement verbs also describe errands, software, meetings and training other
+ // people. Only infer Fitness from a clear exercise term or a simple activity
+ // name; otherwise leave the record for review. Explicit categories above win.
+ const fitnessEvidence=/\b(gym|workout|exercise|boxing|fitness|cardio|cycling|swimming|strength|weightlifting|pilates|yoga|jogging)\b|träning|träna|promenad|löpning|styrketräning|boxning/i;
+ const movementVerb=/\b(training|running|run|walking|walk)\b/i;
+ const simpleMovement=/^(?:(?:morning|afternoon|evening)\s+)?(?:training|running|run|walking|walk)(?:\s+(?:for\s+)?\d+(?:[.,]\d+)?\s*(?:km|kilometers?|kilometres?|mi|miles?|minutes?|mins?|hours?|hrs?))?$/i;
+ if(movementVerb.test(n)&&!fitnessEvidence.test(n)&&!simpleMovement.test(n))return {group:'Other / review',reason:'ambiguous'};
  const rules=[
  ['Prayer',/\b(pray|prayed|praying|prayer|prayers|salah|salat|namaz|fajr|dhuhr|zuhr|asr|maghrib|isha|mosque|masjid)\b|bön/i],
  ['University',/\b(university|lecture|seminar|assignment|course|studying|studied|study|exam|research|thesis|mdu|school|homework)\b|kurs|föreläs|förelas|tentamen|bta\d|uppgift/i],
- ['Fitness',/\b(gym|workout|training|exercise|running|run|walking|walk|boxing|fitness|cardio|cycling|swimming|strength|weightlifting|pilates|yoga|jogging)\b|träning|träna|promenad|löpning|styrketräning|boxning/i],
+ ['Fitness',{test:value=>fitnessEvidence.test(value)||simpleMovement.test(value)}],
  ['Nutrition',/\b(meal|breakfast|lunch|dinner|eat|eating|food|snack|nutrition)\b|frukost|middag|måltid/i],
  ['Sleep',/\b(sleep|sleeping|slept|nap|resting)\b|sömn|sova/i],
  ['Quran & Arabic',/\b(quran|qur'an|koran|hifdh|arabic|hadith|dugsi)\b/i],

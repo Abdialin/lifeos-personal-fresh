@@ -1,0 +1,26 @@
+name: Synthetic classification ambiguity
+on:
+  push:
+    branches: [codex/v1-classification-ambiguity-20261206]
+    paths:
+      - 'index.html'
+      - 'personal_activity_intelligence_v251.js'
+      - 'personal_plan_evidence_v250.js'
+      - 'tests/classification-ambiguous-movement.cjs'
+      - '.github/workflows/classification-ambiguity.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify category precedence and cross-section accounting with synthetic records
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" bash -c "node test_plan_evidence_v250.cjs && node tests/classification-ambiguous-movement.cjs && node tests/today-v250-colors.cjs && node tests/insights-live-integration.cjs && node tests/insights-other-review-model.cjs"' _ "$PATH"

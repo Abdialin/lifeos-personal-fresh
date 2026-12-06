@@ -72,6 +72,10 @@ jobs:
       - if: ${{ matrix.shard == 0 }}
         run: node tests/today-v250-colors.cjs
       - if: ${{ matrix.shard == 0 }}
+        run: node tests/classification-ambiguous-movement.cjs
+      - if: ${{ matrix.shard == 0 }}
+        run: node tests/insights-live-integration.cjs
+      - if: ${{ matrix.shard == 0 }}
         run: TODAY_CATEGORY_PRECISION_CAPTURE=1 TODAY_TRACK_PRECISION_CAPTURE=1 node tests/today-category-precision.cjs
       - if: ${{ matrix.shard == 0 }}
         run: node tests/today-category-stale.cjs
