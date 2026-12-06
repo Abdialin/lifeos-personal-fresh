@@ -97,7 +97,10 @@ async function freePort() {
     console.log('Synthetic finish after first tap:',JSON.stringify(first));
     assert.equal(first.status,'running','The first finish tap must retain the running record');
     assert.match(first.label,/Confirm finish/i,'The first finish tap must request confirmation');
+    const beforeSecondTap=Date.now();
     await finish.click();
+    const immediate=await page.evaluate(id=>({status:window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id===id)?.status,label:document.querySelector('#caLive [data-ca-act="finish"][data-ca-id="'+id+'"]')?.getAttribute('aria-label')||'',feedback:document.getElementById('lifeosTimerActionFeedback')?.textContent?.slice(0,240)||'',checkpointUnverified:!!window.lifeosTrackingCheckpointUnverified,recoveryBlocked:!!window.lifeosRecoveryBlocked}),session.id);
+    console.log('Synthetic finish immediately after second tap:',JSON.stringify({...immediate,elapsedMs:Date.now()-beforeSecondTap}));
     try { await page.waitForFunction(id => window.lifeosReadOnlyWorkspace().sessions.find(item => item.id === id)?.status === 'finished', session.id); }
     catch (error) {
       const current = await page.evaluate(id => ({label:document.querySelector('#caLive [data-ca-act="finish"][data-ca-id="'+id+'"]')?.getAttribute('aria-label')||'',status:window.lifeosReadOnlyWorkspace().sessions.find(s=>s.id===id)?.status,feedback:document.querySelector('#caTimerActionStatus')?.textContent?.slice(0,200)||'',checkpointUnverified:!!window.lifeosTrackingCheckpointUnverified,recoveryBlocked:!!window.lifeosRecoveryBlocked}),session.id);
