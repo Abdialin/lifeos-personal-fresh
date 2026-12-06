@@ -1,5 +1,9 @@
 # Development status
 
+## Photo-integrity candidate deployment — 2026-12-06 12:10 UTC
+
+Candidate `3dce6cf86be204705ab63960c2a769da3cd0695a` passed all eight relevant exact-commit workflow groups, including the new real-confirmation photo concurrency regression. It is building as isolated synthetic Render deployment `dep-dcal1avlk1mc73aljobg`; hosted verification remains outstanding. The earlier `e0ceb24d` revision has the reproduced race. The synthetic Preview uses ephemeral SQLite and is not for personal data. Personal persistence, recovery, account/sync, native/device acceptance and the historical diagnostic remain open. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
+
 ## Photo data-integrity correction in verification — 2026-12-06 11:54 UTC
 
 An offline synthetic test reproduced a photo replacement race on the currently hosted `e0ceb24d`. Candidate `3dce6cf86be204705ab63960c2a769da3cd0695a` serializes the reviewed IndexedDB read/write; the real-confirmation concurrent-write, cancellation, failure, stale-selection, interruption and related recovery tests passed locally. The original source fails the new assertion. Exact-commit CI is running; the candidate is not deployed or physically device-verified. [Implementation and limits](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/v1-photo-atomic-save-20261206/docs/release/v1/PHOTO_ATOMIC_SAVE_20261206.md). Synthetic Preview remains ephemeral and must not hold personal data. Other personal-release blockers remain open; see [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
