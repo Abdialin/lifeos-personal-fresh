@@ -1,5 +1,10 @@
 # Development status
 
+## Personal storage and candidate checkpoint — 2026-12-06 00:31 UTC
+
+The current consolidated candidate is [a89971e](https://github.com/Abdialin/lifeos-personal-fresh/commit/a89971edef87e6d59bf4a955917021d2a1bfdbd5); exact-commit workflows are running. The legacy-account containment and a clock-dependent test correction are included. A separate [synthetic-only service](https://lifeos-personal-v1-synthetic-candidate.onrender.com) remains temporarily suspended; the older synthetic fallback and all personal services are untouched. A 6.6 MB five-year synthetic server dataset passed isolated SQLite and PostgreSQL restart/conflict tests, but a 7.37 MB checkpoint with the same activity volume [failed in fresh Chromium](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47587966520) with localStorage quota exceeded. The existing IndexedDB shadow is not authoritative, so long-term browser/Android persistence and complete recovery remain release blockers. Browser-only photo archive work passed focused tests but has a 48 MB limit, is unencrypted, omits notes/workspace, and cannot yet export from Android. No paid resources, personal migration or APK were created. See [live checkpoint](LIVE_PROGRESS.md).
+
+
 ## Synthetic account containment — 2026-12-06 00:06 UTC
 
 The separately created synthetic service was temporarily suspended after an unauthenticated check found the old beta registration page still reachable. It uses a fresh SQLite database and no personal database URL; the newer account API was already disabled. [Fix c534391](https://github.com/Abdialin/lifeos-personal-fresh/commit/c5343915bac1a35d23653c9610ea3aa8ba3437b0) explicitly disables the legacy beta endpoints in the synthetic launcher and tests their GET/POST rejection. Exact-commit CI must pass before updating that isolated service and checking the routes again. The original synthetic fallback and all existing personal services are untouched. Photo recovery passed its first isolated browser test; expanded mobile verification remains in progress. See [live checkpoint](LIVE_PROGRESS.md).
