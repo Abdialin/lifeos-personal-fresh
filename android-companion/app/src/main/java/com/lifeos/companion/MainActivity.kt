@@ -88,7 +88,7 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
                 if (trustedPage(url)) {
-                    view.evaluateJavascript("window.LifeOSNativeBackupV234=true;window.dispatchEvent(new Event(\'lifeos-native-ready\'));(function(){const sync=()=>{const root=document.getElementById('todayAPlus');window.LifeOSNative?.postMessage(JSON.stringify({kind:'preview-theme',light:!!root?.classList.contains('ap-light')}))};const root=document.getElementById('todayAPlus');new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});sync()})()", null)
+                    view.evaluateJavascript("window.LifeOSNativeBackupV234=true;window.LifeOSNativePhotoBackupV1=true;window.dispatchEvent(new Event(\'lifeos-native-ready\'));(function(){const sync=()=>{const root=document.getElementById('todayAPlus');window.LifeOSNative?.postMessage(JSON.stringify({kind:'preview-theme',light:!!root?.classList.contains('ap-light')}))};const root=document.getElementById('todayAPlus');new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});sync()})()", null)
                 }
                 reconcileNativeSnooze()
                 view.postDelayed({ reconcileNativeSnooze() }, 1400L)
@@ -282,8 +282,14 @@ class MainActivity : Activity() {
 
     private fun handleTimerState(raw: String) {
         try {
-            if (raw.length > 10_500_000) return
+            if (raw.length > 12_500_000) return
             val p = JSONObject(raw)
+            val kind = p.optString("kind")
+            // Only a valid photo-part backup may use the larger bounded limit.
+            // Other non-backup operations must remain small.
+            if (raw.length > 10_500_000 &&
+                (kind != "backup-export" || LifeOSBackupPolicy.byteLimit(p.optString("filename")) != 12_000_000)) return
+            if (raw.length > 1500 && kind != "backup-export") return
             if (p.optString("kind") == "preview-theme") {
                 runOnUiThread { applyPreviewBars(p.optBoolean("light")) }
                 return
@@ -293,7 +299,7 @@ class MainActivity : Activity() {
                 return
             }
             if (p.optString("kind") == "native-capabilities") {
-                sendNativeReply("window.LifeOSNativeBackupV234=true;window.dispatchEvent(new Event('lifeos-native-ready'))")
+                sendNativeReply("window.LifeOSNativeBackupV234=true;window.LifeOSNativePhotoBackupV1=true;window.dispatchEvent(new Event('lifeos-native-ready'))")
                 return
             }
             if (p.optString("kind") == "token-restore") {
@@ -378,11 +384,11 @@ class MainActivity : Activity() {
         if (pendingBackup != null || !trustedPage(web.url)) return
         val requestId = p.optString("requestId")
         val filename = p.optString("filename")
-        if (!Regex("^b[a-z0-9]{10,40}$").matches(requestId) ||
-            !Regex("^LifeOS_v234_(android_local_before_adoption|server_revision_[0-9]+)\\.json$").matches(filename)) return
+        if (!Regex("^b[a-z0-9]{10,40}$").matches(requestId)) return
+        val limit = LifeOSBackupPolicy.byteLimit(filename) ?: return
         val contents = p.optString("contents")
         val bytes = contents.toByteArray(Charsets.UTF_8)
-        if (bytes.isEmpty() || bytes.size > 10_000_000) return
+        if (bytes.isEmpty() || bytes.size > limit) return
         pendingBackup = Triple(requestId, filename, bytes)
         try {
             startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {

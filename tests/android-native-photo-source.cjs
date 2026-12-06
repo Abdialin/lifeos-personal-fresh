@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const native=fs.readFileSync('android-companion/app/src/main/java/com/lifeos/companion/MainActivity.kt','utf8'),policy=fs.readFileSync('android-companion/app/src/main/java/com/lifeos/companion/LifeOSBackupPolicy.kt','utf8');
+assert(native.includes('window.LifeOSNativePhotoBackupV1=true'),'New capability must be advertised explicitly');
+assert(native.includes('LifeOSBackupPolicy.byteLimit(filename) ?: return'),'Only named and bounded backups may be saved');
+assert(native.includes('kind != "backup-export" || LifeOSBackupPolicy.byteLimit(p.optString("filename")) != 12_000_000'),'Large messages are restricted to photo parts');
+assert(native.includes('if (raw.length > 1500 && kind != "backup-export") return'),'Other native messages remain small');
+assert(native.includes('if (pendingBackup != null || !trustedPage(web.url)) return'),'Only the trusted page may start one save');
+assert(native.includes('saved.contentEquals(request.third)'),'Native acknowledgement still requires a byte-verified round trip');
+assert(policy.includes('return 10_000_000')&&policy.includes('12_000_000'),'Workspace and photo byte limits remain distinct');
+console.log('PASS: native photo source preserves trust, request, size and byte-verification guards; no device tested');

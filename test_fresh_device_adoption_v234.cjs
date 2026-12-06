@@ -35,7 +35,13 @@ assert.match(html,/if\(!acknowledged\)\{status\.textContent='Cancelled\. No reco
 assert.match(html,/check\.checked&&phrase\.value\.trim\(\)==='RESTORE SERVER'/);
 assert.match(kotlin,/Intent\.ACTION_CREATE_DOCUMENT/);
 assert.match(kotlin,/saved\.contentEquals\(request\.third\)/);
-assert.match(kotlin,/if \(raw\.length > 10_500_000\) return/);
+// The original 10.5 MB message limit still applies to every existing
+// operation. A strictly named photo part alone may use the bounded extension.
+assert.match(kotlin,/if \(raw\.length > 12_500_000\) return/);
+assert.match(kotlin,/if \(raw\.length > 10_500_000 &&\s*\(kind != "backup-export" \|\| LifeOSBackupPolicy\.byteLimit\(p\.optString\("filename"\)\) != 12_000_000\)\) return/);
+const backupPolicy=fs.readFileSync('android-companion/app/src/main/java/com/lifeos/companion/LifeOSBackupPolicy.kt','utf8');
+assert.match(backupPolicy,/if \(workspace\.matches\(filename\)\) return 10_000_000/);
+assert.match(backupPolicy,/total in 1\.\.5000 && part in 1\.\.total\) 12_000_000 else null/);
 assert.doesNotThrow(()=>new Function(src));
 assert.doesNotThrow(()=>new Function(native));
 console.log('V234 fresh device adoption policy, change refusal, backup gating and native Save As source: PASS');

@@ -240,6 +240,10 @@ jobs:
       - if: ${{ matrix.shard == 1 }}
         run: node tests/device-photo-recovery.cjs
       - if: ${{ matrix.shard == 1 }}
+        run: node tests/native-photo-backup-bridge.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/native-device-photo-backup.cjs
+      - if: ${{ matrix.shard == 1 }}
         run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - if: ${{ matrix.shard == 1 }}
         run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs

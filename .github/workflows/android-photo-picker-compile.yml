@@ -1,7 +1,7 @@
-name: Android photo picker compile and unit tests
+name: Android photo picker and backup preparation
 on:
   push:
-    branches: [codex/v1-android-photo-picker-20261206]
+    branches: [codex/v1-android-photo-picker-20261206, codex/v1-native-photo-backup-20261206]
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,10 @@ jobs:
       - name: Confirm existing native bridge guards
         run: |
           node tests/android-photo-picker-policy.cjs
+          node tests/android-native-photo-source.cjs
+          node tests/native-photo-backup-bridge.cjs
+          node test_fresh_device_adoption_v234.cjs
+          node test_recovery_import_v218.cjs
           node test_android_bridge_v228.cjs
           node test_android_bridge_v231.cjs
       - uses: gradle/actions/setup-gradle@v4
@@ -35,3 +39,17 @@ jobs:
             echo 'Unexpected APK produced by compile-only verification' >&2
             exit 1
           fi
+  synthetic-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/native-device-photo-backup.cjs
+      - run: node tests/device-photo-recovery.cjs
+      - run: node tests/compressed-native-backup-boundaries.cjs
+      - run: node tests/private-notes-bundle-backup.cjs
