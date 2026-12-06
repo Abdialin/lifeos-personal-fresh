@@ -1,0 +1,17 @@
+name: Five-year synthetic server sync verification
+on:
+  push:
+    branches: [codex/v1-long-sync-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/long-history-server-sync.cjs
