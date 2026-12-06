@@ -30,7 +30,7 @@ class AndroidTargetTest(unittest.TestCase):
         self.assertIn('setOf(lifeOsOrigin)', activity)
         self.assertIn('!isMainFrame || origin.toString().trimEnd', activity)
         self.assertIn('web.settings.allowFileAccess = false', activity)
-        self.assertNotRegex(activity, r'\\.addJavascriptInterface\\s*\\(')
+        self.assertNotRegex(activity, r'\.addJavascriptInterface\s*\(')
 
 if __name__ == "__main__":
     unittest.main()
