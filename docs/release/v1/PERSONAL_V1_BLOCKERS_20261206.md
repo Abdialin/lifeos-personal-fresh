@@ -1,5 +1,7 @@
 # Personal V1: remaining release blockers
 
+**Current update, 2026-12-06 10:00 UTC:** The hosted synthetic revision is now `a0a7f64ec7e79da7acf58c6e3afab16e1ca19bf7`; its exact-commit workflows and selected hosted checks passed. A later separate photo-read candidate `242410c7f29706aaf56243704bb7f5204bdc1c24` is in CI. It prevents reading an entire oversized photo collection before refusal but does not remove the 48 MB limit or establish physical Android recovery. The unchanged historical V4 diagnostic still fails 6 / 24 on the deployed candidate. The original workspace is preserved; its private temporary recovery archive is volatile. Personal V1 is not ready; all requirements below remain open. [Current checkpoint](../../LIVE_PROGRESS.md).
+
 Updated 2026-12-06 09:01 UTC. This is the current personal-release scope, not a new feature list. The previous subsection matrix reports **74/75 development gates**; native and user acceptance are separate and the count does not establish personal release readiness.
 
 ## Mandatory before relying on personal records
