@@ -1,5 +1,9 @@
 # Development status
 
+## Preserved-branch reconciliation — 2026-12-06 02:10:06 UTC
+
+A three-way comparison found that the consolidated candidate and reporting branch diverged and that candidate-side acceptance evidence and tests were missing. [Isolated commit 06bc4d6](https://github.com/Abdialin/lifeos-personal-fresh/commit/06bc4d6b8a377e2122094c0e74374c572eca8059) restores 1,543 non-conflicting committed files; [the audit](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47596402028) found 48 paths still requiring conflict review. No deployment was changed. See [live progress](LIVE_PROGRESS.md) for exact workflow results and the next action.
+
 ## Preserved candidate and recovery verification — 2026-12-06 01:53:38 UTC
 
 The original workspace is reachable and its uncommitted changes remain present, though disk capacity is exhausted. [1e3dde0](https://github.com/Abdialin/lifeos-personal-fresh/commit/1e3dde073d3cb7d5bf7d7d72827c2fe0499686cf) passes focused synthetic recovery and exact-commit PostgreSQL verification; remaining workflows are in progress. The experimental large-checkpoint lock test failed and remains isolated. The live test service is still on `4d5c995`; it is not durable personal storage. See the [live checkpoint](LIVE_PROGRESS.md) for workflow links, blockers and exact next action.
