@@ -1,5 +1,10 @@
 # Development status
 
+## Ambiguous activity classification — 2026-12-06 06:27 UTC
+
+Synthetic screenshots revealed that names such as “Running errands” were incorrectly treated as Fitness. Candidate `8c430b4c366618102236f7fe9e08ebec5417f7be` leaves context-dependent movement names for review, keeps explicit categories and preserves saved records; its local cross-section tests passed and exact-commit workflows are running. The isolated synthetic deployment remains on `7b8dfee` until those checks finish. [Implementation and tradeoff](https://github.com/Abdialin/lifeos-personal-fresh/blob/codex/v1-classification-ambiguity-20261206/docs/release/v1/CLASSIFICATION_AMBIGUITY_20261206.md) · [six-section synthetic screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/hosted-six-7b-20261206). Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md).
+
+
 ## Verified synthetic timer deployment — 2026-12-06 06:18 UTC
 
 The Settings timer fix is deployed to the isolated synthetic service at `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b` (Render `dep-dcafpk3rjlhs739rd39g`). All required exact-commit workflows passed. Hosted source, session, both-theme Settings checks and empty/populated six-section navigation at 360/412 pixels passed. [Before/after evidence](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/settings-timer-hosted-20261206). Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md); synthetic SQLite is not personal storage.
