@@ -1,5 +1,9 @@
 # Development status
 
+## Verified candidate deploying to synthetic Preview — 2026-12-06 02:45:37 UTC
+
+[a4585a7](https://github.com/Abdialin/lifeos-personal-fresh/commit/a4585a7c2ee683fef9c684377078e895135d7401) passed all six exact-commit workflows and was submitted to the isolated synthetic Render service; deployment remains building and its temporary SQLite data will reset. The lazy health-history performance change is separate and still under regression verification. Personal storage, recovery, cross-device sync and native/device acceptance remain open. See [live progress](LIVE_PROGRESS.md).
+
 ## Reconciled candidate and long-history probe — 2026-12-06 02:30:06 UTC
 
 [a4585a7](https://github.com/Abdialin/lifeos-personal-fresh/commit/a4585a7c2ee683fef9c684377078e895135d7401) restores non-conflicting prior acceptance evidence and tests without changing the previously verified application source. The 189 restored tests passed across the original and targeted corrected runs; four unchanged historical variants still fail at obsolete first steps, while their current equivalents passed. A synthetic-only five-year app storage probe passed but remains unmounted and showed high DOM/memory use. Exact-candidate CI is running; live synthetic Preview remains `4d5c995`. See [live progress](LIVE_PROGRESS.md) for precise evidence and remaining blockers.
