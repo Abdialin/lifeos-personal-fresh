@@ -1,0 +1,3 @@
+# Restored test fixture corrections
+
+The [initial isolated regression run](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47597025600) executed 189 restored tests: 185 passed and four failed. Three daylight-saving assertions expected Stockholm's 25-hour autumn day but the runner used UTC. The corrected harness explicitly sets `TZ=Europe/Stockholm`; the assertions remain unchanged. The fourth test asserted an obsolete stylesheet cache version; the assertion still requires the actual current stylesheet and cache version. The original run and source branch are retained. Run the four cases again before claiming they pass.
