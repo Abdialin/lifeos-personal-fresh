@@ -238,6 +238,12 @@ jobs:
       - if: ${{ matrix.shard == 1 }}
         run: node tests/private-notes-bundle-backup.cjs
       - if: ${{ matrix.shard == 1 }}
+        run: node tests/my-life-meal-photo-identity.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/my-life-meal-library-photo.cjs
+      - if: ${{ matrix.shard == 1 }}
+        run: node tests/my-life-meal-photo-concurrency.cjs
+      - if: ${{ matrix.shard == 1 }}
         run: node tests/device-photo-recovery.cjs
       - if: ${{ matrix.shard == 1 }}
         run: node tests/native-photo-backup-bridge.cjs

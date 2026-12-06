@@ -1,7 +1,7 @@
 name: Synthetic reviewed two-browser reconciliation
 on:
   push:
-    branches: [codex/v1-reviewed-sync-401-20261206, codex/v1-reviewed-sync-integrated-20261206, codex/v1-browser-photo-parts-20261206, codex/v1-photo-parts-focus-20261206]
+    branches: [codex/v1-reviewed-sync-401-20261206, codex/v1-reviewed-sync-integrated-20261206, codex/v1-browser-photo-parts-20261206, codex/v1-photo-parts-focus-20261206, codex/v1-photo-atomic-save-20261206]
   workflow_dispatch:
 permissions:
   contents: read

@@ -7,10 +7,22 @@ let picked=null;
 function database(){return new Promise((ok,fail)=>{if(!window.indexedDB){fail(Error('IndexedDB unavailable'));return}
  const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};
  r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error||Error('Photo storage failed'))})}
-async function write(id,file){
+// Read, review and write under the same IndexedDB write transaction. A second
+// tab cannot commit a newer photo between the reviewed read and this save.
+async function write(id,file,selection){
  if(!file||!file.type.startsWith('image/'))throw Error('Please choose an image file');
  if(file.size>8*1024*1024)throw Error('Photo too large: maximum 8 MB');
- const db=await database();try{await new Promise((ok,fail)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(file,id);tx.oncomplete=ok;tx.onerror=()=>fail(tx.error||Error('Photo save error'));tx.onabort=()=>fail(tx.error||Error('Photo storage aborted'))})}finally{db.close()}
+ const db=await database();try{return await new Promise((ok,fail)=>{
+  const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE),request=store.get(id);let result='pending',failure=null;
+  request.onsuccess=()=>{try{
+   if(!currentSelection(selection)){result='stale';tx.abort();return}
+   if(request.result&&!window.confirm('Replace the photo saved for this activity on this device?')){result='cancelled';tx.abort();return}
+   if(!currentSelection(selection)){result='stale';tx.abort();return}
+   store.put(file,id);result='saved';
+  }catch(e){failure=e;try{tx.abort()}catch(_){}}};
+  tx.oncomplete=()=>{if(result==='saved'||result==='stale'||result==='cancelled')ok(result);else fail(failure||Error('Photo save could not be confirmed'))};
+  tx.onerror=()=>{};tx.onabort=()=>{if(result==='stale'||result==='cancelled')ok(result);else fail(failure||tx.error||Error('Photo storage aborted'))};
+ })}finally{db.close()}
 }
 async function read(id){const db=await database();try{return await new Promise((ok,fail)=>{const req=db.transaction(STORE,'readonly').objectStore(STORE).get(id);req.onsuccess=()=>ok(req.result||null);req.onerror=()=>fail(req.error)})}finally{db.close()}}
 function eligible(s){
@@ -36,7 +48,7 @@ async function preview(id){
 function trigger(id,context){const session=uniqueSession(id),selection=session?{id,snapshot:JSON.stringify(session),context}:null;if(!currentSelection(selection)){message('Activity changed or needs review. No photo was saved.');return}picked=selection;let input=$('loMealCameraInput');if(!input){
  input=document.createElement('input');input.id='loMealCameraInput';input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.hidden=true;document.body.append(input);
  input.addEventListener('change',async()=>{const file=input.files?.[0],target=picked;picked=null;input.value='';if(!target||!file)return;if(!currentSelection(target)){message('Activity changed or needs review. No photo was saved.');return}
-  try{const existing=await read(target.id);if(!currentSelection(target)){message('Activity changed or needs review. No photo was saved.');return}if(existing&&!window.confirm('Replace the photo saved for this activity on this device?')){message('Existing photo kept.');return}if(!currentSelection(target)){message('Activity changed or needs review. No photo was saved.');return}await write(target.id,file);message('Photo saved privately on this device. Add portions and calories manually if you wish.');if(currentSelection(target))await preview(target.id)}
+  try{const result=await write(target.id,file,target);if(result==='cancelled'){message('Existing photo kept.');return}if(result==='stale'){message('Activity changed or needs review. No photo was saved.');return}message('Photo saved privately on this device. Add portions and calories manually if you wish.');if(currentSelection(target))await preview(target.id)}
   catch(e){message('Photo not saved: '+e.message)}
  });
  }input.click()}

@@ -1,7 +1,7 @@
 name: Android photo picker and backup preparation
 on:
   push:
-    branches: [codex/v1-android-photo-picker-20261206, codex/v1-native-photo-backup-20261206, codex/v1-photo-scan-guard-20261206, codex/v1-native-photo-stream-20261206, codex/v1-browser-photo-parts-20261206, codex/v1-photo-parts-focus-20261206]
+    branches: [codex/v1-android-photo-picker-20261206, codex/v1-native-photo-backup-20261206, codex/v1-photo-scan-guard-20261206, codex/v1-native-photo-stream-20261206, codex/v1-browser-photo-parts-20261206, codex/v1-photo-parts-focus-20261206, codex/v1-photo-atomic-save-20261206]
 permissions:
   contents: read
 jobs:
