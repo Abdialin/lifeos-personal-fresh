@@ -13,12 +13,14 @@ const serve = route => {
 (async () => {
   const browser = await chromium.launch({ headless: true });
   async function setup(linked) {
-    const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, acceptDownloads: true });
+    const context = await browser.newContext({ viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true, acceptDownloads: true, timezoneId: 'Europe/Stockholm' });
     const page = await context.newPage(), dialogs = [], downloads = [], errors = [];
     page.setDefaultTimeout(30000); page.on('pageerror', error => errors.push(error.message));
     page.on('dialog', async dialog => { dialogs.push({ type: dialog.type(), message: dialog.message() }); await dialog.accept(); });
     page.on('download', download => downloads.push(download.suggestedFilename()));
     await page.route('**/*', serve);
+    await page.clock.install({ time: new Date('2026-11-26T16:00:00+01:00') });
+    await page.clock.setFixedTime(new Date('2026-11-26T16:00:00+01:00'));
     await page.addInitScript(({ linked }) => {
       if (localStorage.getItem('lifeos-live-v1')) return;
       const start = Date.now() - 4 * 86400000, end = start + 600000, batch = 'lifeos-development-seed-v1';
