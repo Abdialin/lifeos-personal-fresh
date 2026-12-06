@@ -2,6 +2,10 @@
 
 Updated 2026-12-06 05:21:36 UTC. This is a **draft procedure for a future verified personal installation**, not evidence that personal storage or native Android recovery is ready. The isolated synthetic Preview must never be used for personal records. Do not clear application data, reinstall, replace a database or migrate personal records merely to test these instructions.
 
+## Synthetic off-provider round trip — 2026-12-06 09:12 UTC
+
+A five-year **synthetic** workspace and opt-in notes backup was encrypted locally, uploaded to an owner-only connected Drive, downloaded, integrity-checked and restored to a fresh Chromium profile. [Evidence and limitations](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/synthetic-drive-backup-20261206). Its test-only passphrase is temporary. This does not establish a durable personal backup schedule, independently retained personal recovery keys, database restoration, photo recovery or physical Android behavior.
+
 ## Optional notes recovery update — 2026-12-06 09:01 UTC
 
 The synthetic candidate `b6f322e7d947402f96060f0687b13f52385a9162` offers an **unchecked-by-default** choice to include this device's private notes in its unencrypted workspace recovery file. Notes are not restored automatically with the workspace: the separate notes view requires a reviewed, additive import that retains existing notes and conflicts. The full five-year synthetic round trip passed in browser and with a mock Android bridge. Keep originals: this does not verify physical Android export/import, off-provider storage, or photo recovery. Synthetic Preview imports remain disabled and the service is not personal storage. Earlier text below describing notes as always excluded is historical; exclusion remains the default.
