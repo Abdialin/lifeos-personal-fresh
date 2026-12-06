@@ -10,7 +10,18 @@ val signingKeyPassword = providers.environmentVariable("LIFEOS_SIGNING_KEY_PASSW
 val stableSigningReady = listOf(signingFile, signingPassword, signingAlias, signingKeyPassword)
     .all { !it.isNullOrBlank() }
 
+// The default continues to target the established Preview. The alternate is
+// explicitly selected at build time and is limited to the separate synthetic
+// service; it cannot be chosen by a web page or external intent.
+val lifeOsPreviewTarget = providers.gradleProperty("lifeosPreviewTarget").getOrElse("original")
+val lifeOsTrustedOrigin = when (lifeOsPreviewTarget) {
+    "original" -> "https://lifeos-today-aplus-preview.onrender.com"
+    "synthetic" -> "https://lifeos-personal-v1-synthetic-verified.onrender.com"
+    else -> error("Unsupported LifeOS Preview target")
+}
+
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.lifeos.companion"
     compileSdk = 35
 
@@ -18,6 +29,14 @@ android {
         // Distinct from the installed com.lifeos.companion APK:
         // users can install this beta without uninstalling or clearing its data.
         applicationId = "com.lifeos.companion.beta"
+        // A synthetic build is a separate Android app, never an update to an
+        // existing beta or Preview package that may contain personal state.
+        if (lifeOsPreviewTarget == "synthetic") {
+            applicationId = "com.lifeos.companion.beta.synthetic"
+        }
+        resValue("string", "lifeos_app_name",
+            if (lifeOsPreviewTarget == "synthetic") "LifeOS Synthetic Preview" else "LifeOS Beta")
+        buildConfigField("String", "LIFEOS_ORIGIN", "\"$lifeOsTrustedOrigin\"")
         minSdk = 26
         targetSdk = 35
         versionCode = 14

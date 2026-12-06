@@ -31,7 +31,8 @@ import org.json.JSONObject
 
 /** Origin-scoped postMessage bridge; never use addJavascriptInterface. */
 class MainActivity : Activity() {
-    private val lifeOsOrigin = "https://lifeos-today-aplus-preview.onrender.com"
+    private val lifeOsOrigin = BuildConfig.LIFEOS_ORIGIN
+    private val lifeOsHost = requireNotNull(Uri.parse(lifeOsOrigin).host)
     private lateinit var web: WebView
     private var pendingNativeAction: Pair<String,String>? = null
     private var pendingNativeReceivedAt = 0L
@@ -45,7 +46,7 @@ class MainActivity : Activity() {
         return try {
             val parsed = Uri.parse(url)
             parsed.scheme == "https" &&
-                parsed.host == "lifeos-today-aplus-preview.onrender.com" &&
+                parsed.host == lifeOsHost &&
                 parsed.port == -1
         } catch (_: Exception) { false }
     }
@@ -100,7 +101,7 @@ class MainActivity : Activity() {
                 view: WebView, handler: HttpAuthHandler, host: String, realm: String
             ) {
                 // Display the challenge only for the expected HTTPS staging host.
-                if (host != "lifeos-today-aplus-preview.onrender.com" || !trustedPage(view.url)) {
+                if (host != lifeOsHost || !trustedPage(view.url)) {
                     handler.cancel()
                     return
                 }
@@ -121,7 +122,7 @@ class MainActivity : Activity() {
                     addView(pass)
                 }
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Sign in to LifeOS staging")
+                    .setTitle("Sign in to LifeOS")
                     .setMessage("Credentials are sent only to the trusted HTTPS LifeOS server. They are not saved by the Android companion.")
                     .setView(layout)
                     .setPositiveButton("Sign in") { _, _ ->
@@ -134,7 +135,7 @@ class MainActivity : Activity() {
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                if (url.scheme == "https" && url.host == "lifeos-today-aplus-preview.onrender.com") return false
+                if (trustedPage(url.toString())) return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (_: Exception) {}
                 return true
             }
