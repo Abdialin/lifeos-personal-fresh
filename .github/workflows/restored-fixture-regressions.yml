@@ -1,0 +1,33 @@
+name: Restored fixture targeted verification
+on:
+  push:
+    branches: [codex/v1-reconcile-preserved-20261206]
+    paths:
+      - '.github/workflows/restored-fixture-regressions.yml'
+      - 'tests/my-life-workout-log-screen.cjs'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - tests/my-life-areas-history.cjs
+          - tests/my-life-routines-model.cjs
+          - tests/my-life-sleep-evidence.cjs
+          - tests/my-life-workout-log-screen.cjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run original assertion with corrected environment
+        env:
+          TEST_PATH: ${{ matrix.test }}
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$2" TZ=Europe/Stockholm node "$1"' _ "$TEST_PATH" "$PATH"
