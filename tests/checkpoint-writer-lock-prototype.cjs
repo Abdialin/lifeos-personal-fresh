@@ -13,7 +13,15 @@ const prototype=require('../scripts/prototypes/checkpoint_writer_lock_v1');
   assert.equal(await second.evaluate(()=>window.lock.replace(localStorage,'synthetic-checkpoint',null,'unsafe')),false);
   assert(await first.evaluate(()=>window.lock.replace(localStorage,'synthetic-checkpoint',null,'first')));
   await first.close();
-  assert(await second.evaluate(()=>window.lock.claim()),'A closed tab must release its browser lock');
+  // Closing a page and releasing its Web Lock are separate browser events.
+  // Require eventual release within a bounded interval; never write until held.
+  const started=Date.now(); let acquired=false;
+  while(Date.now()-started<3000&&!acquired){
+   acquired=await second.evaluate(()=>window.lock.claim());
+   if(!acquired)await new Promise(resolve=>setTimeout(resolve,25));
+  }
+  assert(acquired,'A closed tab must release its browser lock within 3 seconds');
+  console.log('Closed-tab lock release observed after '+(Date.now()-started)+'ms');
   assert.equal(await second.evaluate(()=>window.lock.replace(localStorage,'synthetic-checkpoint',null,'stale')),false,'A stale expected checkpoint cannot overwrite a newer copy');
   assert(await second.evaluate(()=>window.lock.replace(localStorage,'synthetic-checkpoint','first','second')));
   assert.equal(await second.evaluate(()=>localStorage.getItem('synthetic-checkpoint')),'second');
