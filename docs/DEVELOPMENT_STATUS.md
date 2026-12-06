@@ -1,5 +1,10 @@
 # Development status
 
+## Verified synthetic classification deployment — 2026-12-06 06:53 UTC
+
+Application `da62b308465b32e1aedb6e871d6229ec86e761dc` is deployed to the isolated synthetic service (Render `dep-dcaga9u8bjmc73a1o0qg`). All required exact-commit CI and hosted source/session/classification checks passed; empty/populated six-section navigation passed in both themes at 320, 360, 393 and 412 browser pixels. [Synthetic screenshots and comparison](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/hosted-six-da62-20261206). Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md); synthetic SQLite is not personal storage and browser results do not prove Android behavior.
+
+
 ## Encrypted synthetic database restoration — 2026-12-06 06:45 UTC
 
 A complete synthetic PostgreSQL dump was encrypted with the existing private-file utility, decrypted with integrity verification, restored into a separate empty disposable database and checked through application restarts in [workflow 47619373978](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47619373978). Test-only `ee5815a608c796a64b26e973c1d6f47a15039ba2` differs from application candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` only in test/workflow files. This is not a durable personal backup, a Render restore or Android photo recovery. The candidate's final browser workflow is running; see [the live checkpoint](LIVE_PROGRESS.md).
