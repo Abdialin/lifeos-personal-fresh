@@ -1,5 +1,9 @@
 # Development status
 
+## Recovery and Android preparation — 2026-12-06 08:55 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is live and hosted-verified at `77a156130d2f5beaffaea805d360df717d87af48` / Render `dep-dcahn67lk1mc73aapu4g`. SQLite may reset and is unsuitable for personal data. The opt-in notes-recovery candidate `b6f322e7d947402f96060f0687b13f52385a9162` passed focused, runtime, mobile, Review, presentation and full synthetic backup CI; its full browser workflow is still running and it is not deployed. A separate Android picker correction `f44f8f4ec831f8d4dc629c81013e9dc0ae73c74f` is in compile-only CI; no APK or native-device verification has occurred. Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md). [Current checkpoint and exact next action](LIVE_PROGRESS.md).
+
 ## Notes backup disclosure corrected — 2026-12-06 08:43 UTC
 
 The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains live and hosted-verified at `77a156130d2f5beaffaea805d360df717d87af48` / Render `dep-dcahn67lk1mc73aapu4g`. SQLite may reset and is unsuitable for personal data. The optional notes-recovery candidate is `b6f322e7d947402f96060f0687b13f52385a9162` and is not deployed; corrected exact-commit workflows are running. The original failed [runtime evidence](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47628552945) remains available; its unchanged default-exclusion assertion passed locally after the wording correction. Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md). [Current checkpoint and exact next action](LIVE_PROGRESS.md).
