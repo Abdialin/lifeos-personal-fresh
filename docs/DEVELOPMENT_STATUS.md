@@ -1,5 +1,9 @@
 # Development status
 
+## Integrated candidate and synthetic origin safety — 2026-12-06 00:55 UTC
+
+Candidate [4d5c995](https://github.com/Abdialin/lifeos-personal-fresh/commit/4d5c9951c97aa2838736f585adc9f5d677ee1c38) combines the focused-tested secondary IndexedDB recovery lineage fix with exact-origin synthetic seeding, import protection and a synthetic-only warning. Consolidated exact-commit workflows are running. The new free synthetic service was suspended after its address was found not to activate the old import guard; the older fallback and all personal services are untouched. The [browser capacity failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47587966520) and durable personal backup/authentication/sync/Android remain blockers. See [live checkpoint](LIVE_PROGRESS.md).
+
 ## Secondary recovery safety — 2026-12-06 00:45 UTC
 
 A synthetic [baseline test](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47589022694) reproduced an equal-timestamp secondary recovery overwrite. [WIP 8399f69](https://github.com/Abdialin/lifeos-personal-fresh/commit/8399f69e74be10a9592107c71be949a9b3012ed5) protects the secondary IndexedDB copy using an atomic compare/write and has passed [focused browser testing](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47589236366); it is not integrated or deployed, and rapid-save warning behavior still needs review. This does not resolve the primary browser localStorage capacity blocker. Current candidate `a89971e` passed five exact-commit workflow types, with the full browser suite still running. See [live checkpoint](LIVE_PROGRESS.md).
