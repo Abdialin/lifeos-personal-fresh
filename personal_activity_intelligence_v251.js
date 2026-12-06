@@ -24,9 +24,9 @@ const catalog=[
 ];
 const norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
 function match(value){const n=norm(value);if(!n)return null;let best=null,score=0;for(const item of catalog)for(const alias of item.aliases){const a=norm(alias);let s=0;if(n===a)s=100+a.length;else if(n.startsWith(a+' ')||n.endsWith(' '+a)||n.includes(' '+a+' '))s=60+a.length;else if(a.length>4&&n.split(' ').includes(a))s=35+a.length;if(s>score){score=s;best=item;}}if(score<35)return null;
- // Do not suggest Fitness when the shared activity classifier identified
+ // Do not suggest a single category when the shared classifier identified
  // competing or ambiguous evidence. The library remains advisory only.
- if(best.id==='fitness'&&typeof root.lifeosActivityClassification==='function'){
+ if(typeof root.lifeosActivityClassification==='function'){
   try{if(root.lifeosActivityClassification({name:value})?.reason==='ambiguous')return null}catch(_){return null}
  }
  return {id:best.id,title:best.title,fields:best.fields,matched:true};}
