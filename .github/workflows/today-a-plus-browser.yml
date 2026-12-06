@@ -66,6 +66,8 @@ jobs:
       - if: ${{ matrix.shard == 0 }}
         run: node test_unified_analytics.cjs
       - if: ${{ matrix.shard == 0 }}
+        run: node tests/analytics-long-history.cjs
+      - if: ${{ matrix.shard == 0 }}
         run: node test_main_analytics_integration.cjs
       - if: ${{ matrix.shard == 0 }}
         run: node tests/today-v250-colors.cjs

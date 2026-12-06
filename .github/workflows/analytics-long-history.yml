@@ -1,0 +1,25 @@
+name: Synthetic long-history analytics
+on:
+  push:
+    branches: [codex/v1-analytics-memory-20261206]
+    paths:
+      - 'lifeos_unified_analytics.js'
+      - 'index.html'
+      - 'tests/analytics-long-history.cjs'
+      - '.github/workflows/analytics-long-history.yml'
+permissions:
+  contents: read
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run synthetic calculation and browser regressions without external networking
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" TZ=Europe/Stockholm bash -c "node tests/analytics-long-history.cjs && node test_unified_analytics.cjs && node test_main_analytics_integration.cjs && node tests/activity-averages.cjs && node tests/today-v250.cjs && node tests/today-v250-precision.cjs && node tests/today-category-precision.cjs"' _ "$PATH"

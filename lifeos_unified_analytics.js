@@ -3,16 +3,22 @@
 'use strict';
 const ms=x=>typeof x==='number'&&Number.isFinite(x)?x:(typeof x==='string'&&x.trim()?(Number.isFinite(Number(x))?Number(x):Date.parse(x)):NaN);
 const good=x=>Number.isFinite(x);
-function intervals(session,now){
- if(!session||typeof session!=='object')return [];
+function visitIntervals(session,now,accept,index){
+ if(!session||typeof session!=='object')return;
  const name=String(session.name||session.activity||session.label||'Activity'),id=session.id||null;
- if(Array.isArray(session.segments))return session.segments.flatMap(s=>{
-  if(!s||typeof s!=='object')return [];
-  const a=ms(s.start??s.startAt),b=s.end==null&&s.endAt==null&&session.status==='running'?now:ms(s.end??s.endAt);
-  return good(a)&&good(b)&&b>a?[{start:a,end:b,name,id}]:[];
- });
+ if(Array.isArray(session.segments)){
+  for(const segment of session.segments){
+   if(!segment||typeof segment!=='object')continue;
+   const a=ms(segment.start??segment.startAt),b=segment.end==null&&segment.endAt==null&&session.status==='running'?now:ms(segment.end??segment.endAt);
+   if(good(a)&&good(b)&&b>a)accept(a,b,name,id,index);
+  }
+  return;
+ }
  const a=ms(session.startAt??session.start??session.startedAt),b=session.status==='running'&&session.endAt==null&&session.end==null&&session.endedAt==null?now:ms(session.endAt??session.end??session.endedAt);
- return good(a)&&good(b)&&b>a?[{start:a,end:b,name,id}]:[];
+ if(good(a)&&good(b)&&b>a)accept(a,b,name,id,index);
+}
+function intervals(session,now){
+ const result=[];visitIntervals(session,now,(start,end,name,id)=>result.push({start,end,name,id}));return result;
 }
 function planIntervals(p){
  if(!p||p.status==='skipped')return [];
@@ -51,8 +57,16 @@ function summarize(workspace,{start,end,now=Date.now(),includeSourceIndex=false}
  // with its actual input record, even when legacy identifiers are ambiguous.
  // This position is valid only for this call, is not an identifier and must
  // not be persisted. It is absent from the default public result.
- const recorded=(Array.isArray(workspace?.sessions)?workspace.sessions:[]).flatMap((s,i)=>{const parts=intervals(s,now);return includeSourceIndex?parts.map(x=>({...x,sourceIndex:i})):parts}).map(x=>clip(x,now)).filter(Boolean);
- const planned=(Array.isArray(workspace?.schedule)?workspace.schedule:[]).flatMap(planIntervals).map(x=>clip(x)).filter(Boolean);
+ // Clip each interval as it is read instead of building arrays for the
+ // entire history before discarding records outside the requested window.
+ const recorded=[],sessions=Array.isArray(workspace?.sessions)?workspace.sessions:[];
+ const accept=(a,b,name,id,index)=>{
+  const clippedStart=Math.max(a,start),clippedEnd=Math.min(b,end,now);if(clippedEnd<=clippedStart)return;
+  const part={start:clippedStart,end:clippedEnd,name,id};if(includeSourceIndex)part.sourceIndex=index;recorded.push(part);
+ };
+ for(let i=0;i<sessions.length;i++)visitIntervals(sessions[i],now,accept,i);
+ const planned=[],schedule=Array.isArray(workspace?.schedule)?workspace.schedule:[];
+ for(const plan of schedule)for(const part of planIntervals(plan)){const clipped=clip(part);if(clipped)planned.push(clipped)}
  const summedRecordedMs=recorded.reduce((n,x)=>n+x.end-x.start,0),uniqueRecordedMs=unionDuration(recorded);
  const summedPlannedMs=planned.reduce((n,x)=>n+x.end-x.start,0);
  return {start,end,now,recorded,planned,summedRecordedMs,uniqueRecordedMs,overlapRecordedMs:summedRecordedMs-uniqueRecordedMs,summedPlannedMs,uniquePlannedMs:unionDuration(planned),recordedDuringPlannedMs:intersectionDuration(recorded,planned),plannedOverlapMs:summedPlannedMs-unionDuration(planned)};
