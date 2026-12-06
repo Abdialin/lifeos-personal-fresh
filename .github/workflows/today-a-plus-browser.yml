@@ -408,6 +408,8 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/recovery-reviewed-merge.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/personal-workspace-recovery.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/storage-warning-visibility.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/sync-uncertain-ack.cjs
