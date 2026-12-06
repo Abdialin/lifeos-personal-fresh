@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import html
+import os
 import secrets
 import threading
 import time
@@ -16,6 +17,11 @@ COOKIE_NAME = "lifeos_browser_v153"
 MAX_AGE = 12 * 60 * 60
 _attempts = {}
 _lock = threading.Lock()
+
+
+def _synthetic_preview():
+    # The demo launcher sets this explicitly; request headers cannot select it.
+    return os.environ.get('LIFEOS_SYNTHETIC_PREVIEW') == '1'
 
 
 def credentials_equal(supplied, expected):
@@ -120,6 +126,9 @@ button{border:0;background:#087c65;color:white;font-weight:700}a{border:1px soli
 <p>Do not use this service for personal records or as a backup.</p>
 <form action="/logout" method="post"><button type="submit">Log out</button></form><a href="/">Stay signed in</a>
 </main></body></html>"""
+    if not _synthetic_preview():
+        body = body.replace("<p>This ends this browser's synthetic test session. Test records may reset when the service sleeps or restarts.</p>\n<p>Do not use this service for personal records or as a backup.</p>",
+                            "<p>This ends the current browser session.</p>")
     body = body.replace('<form action="/logout" method="post">', '<form action="/logout" method="post"><input type="hidden" name="csrf" value="' + _csrf_token(token, "logout") + '">')
     _response(handler, 200, body)
 
@@ -182,6 +191,10 @@ button{margin-top:24px;width:100%;border:0;border-radius:13px;background:#087c65
 <button type="submit">Sign in securely</button></form>
 <small>This isolated demo contains synthetic data only and may reset when the service sleeps or restarts. Do not use it as a backup.</small>
 </main></body></html>"""
+    if not _synthetic_preview():
+        page = page.replace("<h1>Synthetic test Preview</h1><p>Use the separate demo credentials provided for this test service. Do not enter your personal LifeOS credentials or personal records.</p>",
+                            "<h1>Sign in to LifeOS</h1><p>Use your LifeOS credentials to continue.</p>")
+        page = page.replace("<small>This isolated demo contains synthetic data only and may reset when the service sleeps or restarts. Do not use it as a backup.</small>", "")
     return page.replace('<form method="post" action="/login" autocomplete="on">',
                         '<form method="post" action="/login" autocomplete="on"><input type="hidden" name="csrf" value="' + _csrf_token(token, "login") + '">')
 
@@ -190,7 +203,10 @@ def show_login(handler, token):
     signed_out = "logged_out=1" in handler.path
     page = _page(token=token)
     if signed_out:
-        page = page.replace("<h1>Synthetic test Preview</h1>", "<h1>You are signed out</h1><p>Synthetic test records may reset when this service restarts.</p>")
+        if _synthetic_preview():
+            page = page.replace("<h1>Synthetic test Preview</h1>", "<h1>You are signed out</h1><p>Synthetic test records may reset when this service restarts.</p>")
+        else:
+            page = page.replace("<h1>Sign in to LifeOS</h1>", "<h1>You are signed out</h1>")
     _response(handler, 200, page)
 
 
