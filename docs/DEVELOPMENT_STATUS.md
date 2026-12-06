@@ -1,5 +1,9 @@
 # Development status
 
+## Synthetic recovery progress — 2026-12-06 07:56 UTC
+
+The currently hosted synthetic application remains `da62b308465b32e1aedb6e871d6229ec86e761dc`; it uses ephemeral SQLite and is not suitable for personal data. Experimental branch `codex/v1-large-native-backup-experiment-20261206` at `3392edd8a55fb6a2907342a75807fec262e06ca9` passed [synthetic five-year checkpoint and backup verification](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47624865040), [disposable PostgreSQL](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47625015913) and [presentation checks](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47624865027). Browser-only tests include a fresh-profile restore of five years of synthetic records and a mock Android bridge; they do not prove actual Android export or independent durable backup. Broader exact-commit browser workflows are in progress. Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md), including approved persistent infrastructure, private backups, synchronization and device acceptance. [Current checkpoint and next action](LIVE_PROGRESS.md).
+
 ## Verified synthetic classification deployment — 2026-12-06 06:53 UTC
 
 Application `da62b308465b32e1aedb6e871d6229ec86e761dc` is deployed to the isolated synthetic service (Render `dep-dcaga9u8bjmc73a1o0qg`). All required exact-commit CI and hosted source/session/classification checks passed; empty/populated six-section navigation passed in both themes at 320, 360, 393 and 412 browser pixels. [Synthetic screenshots and comparison](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/hosted-six-da62-20261206). Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md); synthetic SQLite is not personal storage and browser results do not prove Android behavior.
