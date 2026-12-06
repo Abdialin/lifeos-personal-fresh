@@ -34,6 +34,23 @@ function fixture(){const start=Date.parse('2021-11-27T00:00:00Z'),hour=3600000,d
   await page.reload();await page.addScriptTag({path:pakoPath});await page.addScriptTag({path:modulePath});
   const actual=await page.evaluate(()=>{const before=performance.now(),encoded=JSON.parse(localStorage.getItem('synthetic-checkpoint-prototype')),record=window.LifeOSLargeCheckpointPrototype.unpack(encoded,window.pako);return {json:JSON.stringify(record),unpackMs:Math.round(performance.now()-before)}});
   assert.equal(actual.json,expected,'Browser reload must recover the entire synthetic checkpoint');
+  // Older application code must treat a future envelope as unreadable and
+  // preserve both canonical and legacy bytes rather than initializing blank.
+  const legacy=await browser.newContext(),legacyPage=await legacy.newPage();
+  try{
+   const root=process.cwd();
+   await legacy.route('**/*',route=>{const req=route.request(),url=new URL(req.url()),file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));return url.origin==='https://synthetic.invalid'&&req.method()==='GET'&&file.startsWith(root+path.sep)&&require('node:fs').existsSync(file)&&require('node:fs').statSync(file).isFile()?route.fulfill({path:file}):route.fulfill({status:404,body:'offline synthetic fixture'})});
+   const legacyRaw=JSON.stringify({version:1,sessions:[],events:[],schedule:[],todos:[{id:'synthetic-canary'}]});
+   await legacyPage.addInitScript(({future,mirror})=>{if(localStorage.getItem('prototype-fixture'))return;localStorage.setItem('lifeos-v4-stage21-atomic',future);localStorage.setItem('lifeos-live-v1',mirror);localStorage.setItem('prototype-fixture','1')},{future:JSON.stringify(packed),mirror:legacyRaw});
+   await legacyPage.goto('https://synthetic.invalid/',{waitUntil:'domcontentloaded'});
+   await legacyPage.waitForFunction(()=>window.lifeosRecoveryBlocked===true);
+   assert(await legacyPage.locator('#lifeosRecoveryWarning').isVisible(),'An unsupported format shows a recovery warning');
+   const saved=await legacyPage.evaluate(()=>({atomic:localStorage.getItem('lifeos-v4-stage21-atomic'),mirror:localStorage.getItem('lifeos-live-v1')}));
+   assert.equal(saved.atomic,JSON.stringify(packed));assert.equal(saved.mirror,legacyRaw);
+   await legacyPage.evaluate(()=>{document.getElementById('customName').value='Do not save';document.getElementById('startCustom').click()});
+   const after=await legacyPage.evaluate(()=>({atomic:localStorage.getItem('lifeos-v4-stage21-atomic'),mirror:localStorage.getItem('lifeos-live-v1')}));
+   assert.deepEqual(after,saved,'An old client must not overwrite unsupported data during attempted edits');
+  }finally{await legacy.close()}
   console.log('PASS: prototype only; synthetic bytes='+Buffer.byteLength(expected)+' compressed characters='+result.chars+' browser pack ms='+result.packMs+' unpack ms='+actual.unpackMs);
  }finally{await context.close();await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
