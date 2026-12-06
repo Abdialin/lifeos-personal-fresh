@@ -1,0 +1,16 @@
+# Hosted synthetic six-section evidence, 3392edd8
+
+Application commit `3392edd8a55fb6a2907342a75807fec262e06ca9`; isolated synthetic Render deployment `dep-dcahg8rrjlhs73a1chsg`; captured 6 December 2026. **Ephemeral synthetic data only: never enter personal records.**
+
+Hosted Chromium checks covered empty and populated fixtures in dark and light themes at 320 × 480, 360 × 640, 393 × 780 and 412 × 780. They checked all six navigation targets, active states, 44-pixel navigation targets, horizontal overflow, browser exceptions and unchanged browser/server records; mutating application API requests were blocked. Twelve served application assets were byte-for-byte identical to the stated commit. The tests also checked several ambiguous and explicit activity classifications. The saved images use populated synthetic fixtures, and the script accepts credentials only through standard input.
+
+All 48 images were compared to the same synthetic captures at `da62b308465b32e1aedb6e871d6229ec86e761dc`. The mean absolute channel difference across images rounded to 0.000 on a 0–255 scale; this is a comparison with the previous build, not a visual acceptance comparison with an approved reference. The captures are selected browser states, not all subsections, physical Android tests, or proof of native keyboard and system-bar behavior. Imports are disabled in this disposable hosted Preview.
+
+| Section | Dark 320 | Dark 360 | Dark 393 | Dark 412 | Light 320 | Light 360 | Light 393 | Light 412 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Today | [320](six-dark-dashboard-320.png) | [360](six-dark-dashboard-360.png) | [393](six-dark-dashboard-393.png) | [412](six-dark-dashboard-412.png) | [320](six-light-dashboard-320.png) | [360](six-light-dashboard-360.png) | [393](six-light-dashboard-393.png) | [412](six-light-dashboard-412.png) |
+| Track | [320](six-dark-tracking-320.png) | [360](six-dark-tracking-360.png) | [393](six-dark-tracking-393.png) | [412](six-dark-tracking-412.png) | [320](six-light-tracking-320.png) | [360](six-light-tracking-360.png) | [393](six-light-tracking-393.png) | [412](six-light-tracking-412.png) |
+| Plan | [320](six-dark-schedule-320.png) | [360](six-dark-schedule-360.png) | [393](six-dark-schedule-393.png) | [412](six-dark-schedule-412.png) | [320](six-light-schedule-320.png) | [360](six-light-schedule-360.png) | [393](six-light-schedule-393.png) | [412](six-light-schedule-412.png) |
+| Goals | [320](six-dark-goals-320.png) | [360](six-dark-goals-360.png) | [393](six-dark-goals-393.png) | [412](six-dark-goals-412.png) | [320](six-light-goals-320.png) | [360](six-light-goals-360.png) | [393](six-light-goals-393.png) | [412](six-light-goals-412.png) |
+| Insights | [320](six-dark-analytics-320.png) | [360](six-dark-analytics-360.png) | [393](six-dark-analytics-393.png) | [412](six-dark-analytics-412.png) | [320](six-light-analytics-320.png) | [360](six-light-analytics-360.png) | [393](six-light-analytics-393.png) | [412](six-light-analytics-412.png) |
+| My Life | [320](six-dark-life-320.png) | [360](six-dark-life-360.png) | [393](six-dark-life-393.png) | [412](six-dark-life-412.png) | [320](six-light-life-320.png) | [360](six-light-life-360.png) | [393](six-light-life-393.png) | [412](six-light-life-412.png) |
