@@ -1,5 +1,10 @@
 # Development status
 
+## Settings timer candidate — 2026-12-06 06:04 UTC
+
+Application candidate `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b` keeps the active timer from obscuring Settings recovery controls. Local focused browser tests and the [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47615547404) passed; larger exact-commit workflows are still running. It is not yet deployed; the synthetic Preview remains on `38cfe12`. Native Android and personal-data persistence are not established. See the [live checkpoint](LIVE_PROGRESS.md) for active runs and exact next action.
+
+
 ## Current milestone — 2026-12-06 05:56 UTC
 
 The authorized synthetic Preview is now running `38cfe12727c0c0b1ba121fe1ef4f16d7cf6ca132` (Render `dep-dcaf7bm8bjmc739u0ua0`), not the earlier `bfb04f8` revision. It uses disposable SQLite; it is not suitable for personal records. Focused authenticated browser and visual checks passed. The previously failed authenticated navigation job passed on retry and three additional bounded diagnostic jobs passed, but the first failure remains unexplained. A separate candidate now addresses a reproduced Settings live-timer obstruction, with focused browser checks running. The 74/75 historical development count is not a release-readiness verdict. Personal persistence, independent recovery, storage capacity, Android sync and physical-device verification remain open. No paid resources have been created; see the current [live checkpoint](LIVE_PROGRESS.md).
