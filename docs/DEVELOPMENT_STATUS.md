@@ -1,5 +1,9 @@
 # Development status
 
+## Large-workspace synthetic prototype — 2026-12-06 01:03 UTC
+
+Unmounted [6ee4c03](https://github.com/Abdialin/lifeos-personal-fresh/commit/6ee4c031c2b768639bcf59d04b1ce52b070f37e0) passed [synthetic Chromium verification](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47590800523): a 7,367,304-byte checkpoint compressed to 870,042 characters, survived reload, and older app code blocked without overwriting original synthetic copies. This is not integrated or deployed and does not resolve personal storage until migration, all readers, recovery, sync and Android are verified. See [live checkpoint](LIVE_PROGRESS.md).
+
 ## Integrated candidate and synthetic origin safety — 2026-12-06 00:55 UTC
 
 Candidate [4d5c995](https://github.com/Abdialin/lifeos-personal-fresh/commit/4d5c9951c97aa2838736f585adc9f5d677ee1c38) combines the focused-tested secondary IndexedDB recovery lineage fix with exact-origin synthetic seeding, import protection and a synthetic-only warning. Consolidated exact-commit workflows are running. The new free synthetic service was suspended after its address was found not to activate the old import guard; the older fallback and all personal services are untouched. The [browser capacity failure](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47587966520) and durable personal backup/authentication/sync/Android remain blockers. See [live checkpoint](LIVE_PROGRESS.md).
