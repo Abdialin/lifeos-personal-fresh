@@ -1,5 +1,10 @@
 # Development status
 
+## Verified synthetic timer deployment — 2026-12-06 06:18 UTC
+
+The Settings timer fix is deployed to the isolated synthetic service at `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b` (Render `dep-dcafpk3rjlhs739rd39g`). All required exact-commit workflows passed. Hosted source, session, both-theme Settings checks and empty/populated six-section navigation at 360/412 pixels passed. [Before/after evidence](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-bfb-evidence-20261206/docs/release/v1/settings-timer-hosted-20261206). Personal V1 remains blocked on the [listed requirements](release/v1/PERSONAL_V1_BLOCKERS_20261206.md); synthetic SQLite is not personal storage.
+
+
 ## Settings timer candidate — 2026-12-06 06:04 UTC
 
 Application candidate `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b` keeps the active timer from obscuring Settings recovery controls. Local focused browser tests and the [focused CI](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47615547404) passed; larger exact-commit workflows are still running. It is not yet deployed; the synthetic Preview remains on `38cfe12`. Native Android and personal-data persistence are not established. See the [live checkpoint](LIVE_PROGRESS.md) for active runs and exact next action.
