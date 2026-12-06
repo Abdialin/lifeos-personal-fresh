@@ -2,6 +2,13 @@ name: Health history regression verification
 on:
   push:
     branches: [codex/v1-health-history-verify-20261206]
+    paths:
+      - 'personal_health_history_v10.js'
+      - 'tests/my-life-*.cjs'
+      - 'tests/synthetic-health-history-lazy.cjs'
+      - 'scripts/health_history_manifest.json'
+      - 'scripts/run_health_history_regressions.py'
+      - '.github/workflows/health-history-verification.yml'
 permissions:
   contents: read
 jobs:
