@@ -40,3 +40,50 @@ jobs:
         env:
           LIFEOS_SESSION_SYNTHETIC_ONLY: '1'
           LIFEOS_SYNTHETIC_SESSION_PG_URL: postgresql://synthetic:synthetic-only@127.0.0.1:5432/lifeos_session_synthetic
+  synthetic-full-app-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v3.2.txt
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python tests/browser-login-invalid-unicode.py
+      - run: node tests/synthetic-preview-isolation.cjs
+      - run: node tests/synthetic-full-app-db-browser.cjs
+  synthetic-full-app-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: synthetic
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: lifeos_browser_synthetic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v3.2.txt
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/synthetic-full-app-db-browser.cjs
+        env:
+          LIFEOS_SYNTHETIC_LOCAL_PG_CONFIRMED: '1'
+          LIFEOS_SYNTHETIC_LOCAL_PG_URL: postgresql://synthetic:synthetic-only@127.0.0.1:5432/lifeos_browser_synthetic

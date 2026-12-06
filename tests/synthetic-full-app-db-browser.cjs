@@ -23,8 +23,9 @@ async function startNeon(){
 }
 async function start(){
  if(process.env.LIFEOS_FULL_APP_NEON==='1')return startNeon();
- const directory=fs.mkdtempSync(path.join(os.tmpdir(),'lifeos-full-browser-')),number=await port(),origin='http://127.0.0.1:'+number;
- const env={PATH:process.env.PATH,LANG:'C.UTF-8',PYTHONUNBUFFERED:'1',PYTHONDONTWRITEBYTECODE:'1',PORT:String(number),LIFEOS_DB:path.join(directory,'synthetic.sqlite3'),LIFEOS_DATABASE_URL:'',LIFEOS_ACCOUNT_API_ENABLED:'0',LIFEOS_USERNAME:username,LIFEOS_PASSWORD:password,LIFEOS_TOKEN:token};
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'lifeos-full-browser-')),number=await port(),origin='http://127.0.0.1:'+number,postgres=process.env.LIFEOS_SYNTHETIC_LOCAL_PG_URL||'';
+ if(postgres){const parsed=new URL(postgres);if(process.env.LIFEOS_SYNTHETIC_LOCAL_PG_CONFIRMED!=='1'||!['postgres:','postgresql:'].includes(parsed.protocol)||!['127.0.0.1','localhost'].includes(parsed.hostname)||parsed.pathname!=='/lifeos_browser_synthetic')throw Error('Only the explicitly selected disposable local PostgreSQL database may be used')}
+ const env={PATH:process.env.PATH,LANG:'C.UTF-8',PYTHONUNBUFFERED:'1',PYTHONDONTWRITEBYTECODE:'1',PORT:String(number),LIFEOS_DB:path.join(directory,'synthetic.sqlite3'),LIFEOS_DATABASE_URL:postgres,LIFEOS_ACCOUNT_API_ENABLED:'0',LIFEOS_BETA_ACCOUNT_ENABLED:'0',LIFEOS_USERNAME:username,LIFEOS_PASSWORD:password,LIFEOS_TOKEN:token};
  let server;
  async function launch(){server=spawn('python3',[path.join(root,'server.py')],{cwd:root,env,stdio:'ignore'});await ready(server,origin)}
  async function stop(){if(server&&server.exitCode===null&&server.signalCode===null){server.kill('SIGTERM');await new Promise(resolve=>server.once('exit',resolve))}}
@@ -79,6 +80,9 @@ async function adopt(page){
  let fixture,browser;const contexts=[];let stage='startup';
  try{
   fixture=await start();browser=await chromium.launch({headless:true});const a=await login(browser,fixture.origin),b=await login(browser,fixture.origin);contexts.push(a.context,b.context);
+  const storageResponse=await a.context.request.get(fixture.origin+'/api/storage/status',{headers:{'X-LifeOS-Token':token}});
+  assert.equal(storageResponse.status(),200);const storage=await storageResponse.json();
+  assert.equal(storage.backend,process.env.LIFEOS_SYNTHETIC_LOCAL_PG_URL?'postgresql':'sqlite');assert.equal(storage.read_only,true);
   stage='create';const id=await manual(a.page,'Synthetic full-app activity');await settings(a.page);await a.page.locator('#connectSync').click();let revision=await synced(a.page,0);
   let saved=await remote(a.context,fixture.origin);assert(saved.data.sessions.some(x=>x.id===id&&x.name==='Synthetic full-app activity'));
   stage='second-device';await adopt(b.page);assert((await b.page.evaluate(()=>window.lifeosReadOnlyWorkspace())).sessions.some(x=>x.id===id));await b.page.reload();await b.page.waitForFunction(()=>window.lifeosReadOnlyWorkspace);assert((await b.page.evaluate(()=>window.lifeosReadOnlyWorkspace())).sessions.some(x=>x.id===id));
