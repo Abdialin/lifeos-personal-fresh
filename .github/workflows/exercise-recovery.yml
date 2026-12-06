@@ -1,0 +1,22 @@
+name: Synthetic exercise recovery verification
+on:
+  push:
+    branches: [codex/v1-exercise-recovery-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/recovery-warning-contrast.cjs
+      - run: node tests/exercise-recovery-model.cjs
+      - run: node tests/exercise-recovery-bundle.cjs
+      - run: node tests/my-life-exercise-transfer-browser.cjs
+      - run: node tests/personal-workspace-recovery.cjs

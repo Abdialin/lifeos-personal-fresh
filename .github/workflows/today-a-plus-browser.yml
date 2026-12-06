@@ -410,6 +410,14 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/personal-workspace-recovery.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/recovery-warning-contrast.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/exercise-recovery-model.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/exercise-recovery-bundle.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/my-life-exercise-transfer-browser.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/storage-warning-visibility.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/track-manual-storage-pressure.cjs
