@@ -1,0 +1,250 @@
+{
+  "previous": "e0ceb24d57df74015c8e7b507cf2682554841839",
+  "current": "3dce6cf86be204705ab63960c2a769da3cd0695a",
+  "fixture": "same synthetic goals, activities, plans and tasks; frozen clock",
+  "screenshots": 48,
+  "changed": 4,
+  "max_mean_rgb_difference": 0.0001114,
+  "images": [
+    {
+      "file": "six-dark-analytics-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-analytics-360.png",
+      "changed": true,
+      "mean_rgb_difference": 0.0001114
+    },
+    {
+      "file": "six-dark-analytics-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-analytics-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-dashboard-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-dashboard-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-dashboard-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-dashboard-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-goals-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-goals-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-goals-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-goals-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-life-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-life-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-life-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-life-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-schedule-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-schedule-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-schedule-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-schedule-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-tracking-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-tracking-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-tracking-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-dark-tracking-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-analytics-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-analytics-360.png",
+      "changed": true,
+      "mean_rgb_difference": 9.404e-05
+    },
+    {
+      "file": "six-light-analytics-393.png",
+      "changed": true,
+      "mean_rgb_difference": 7.068e-05
+    },
+    {
+      "file": "six-light-analytics-412.png",
+      "changed": true,
+      "mean_rgb_difference": 6.742e-05
+    },
+    {
+      "file": "six-light-dashboard-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-dashboard-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-dashboard-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-dashboard-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-goals-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-goals-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-goals-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-goals-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-life-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-life-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-life-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-life-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-schedule-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-schedule-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-schedule-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-schedule-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-tracking-320.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-tracking-360.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-tracking-393.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    },
+    {
+      "file": "six-light-tracking-412.png",
+      "changed": false,
+      "mean_rgb_difference": 0.0
+    }
+  ]
+}
