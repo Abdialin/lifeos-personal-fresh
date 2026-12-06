@@ -412,6 +412,8 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/storage-warning-visibility.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-manual-storage-pressure.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/sync-uncertain-ack.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/sync-concurrent-edit.cjs

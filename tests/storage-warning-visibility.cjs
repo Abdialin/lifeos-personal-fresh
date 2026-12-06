@@ -17,6 +17,8 @@ function serve(route){const req=route.request(),url=new URL(req.url()),file=path
    assert.equal(await warning.getAttribute('data-storage-condition'),'high');
    assert.match(await warning.innerText(),/estimate, not proof that storage is full/i);
    assert.doesNotMatch(await warning.innerText(),/storage has reached its limit/i);
+   const contrast=await warning.evaluate(panel=>{const rgb=value=>value.match(/[\d.]+/g).map(Number),luminance=values=>values.slice(0,3).map(v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0),ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)},panelStyle=getComputedStyle(panel),buttonStyle=getComputedStyle(panel.querySelector('.lo265-check')),background=rgb(buttonStyle.backgroundColor),actualBackground=background.length>3&&background[3]===0?rgb(panelStyle.backgroundColor):background;return {text:ratio(rgb(panelStyle.color),rgb(panelStyle.backgroundColor)),button:ratio(rgb(buttonStyle.color),actualBackground)}});
+   assert(contrast.text>=4.5&&contrast.button>=4.5,'Storage warning and action text remain readable: '+JSON.stringify(contrast));
    const before=await page.evaluate(()=>({checkpoint:localStorage.getItem('lifeos-v4-stage21-atomic'),mirror:localStorage.getItem('lifeos-live-v1'),padding:localStorage.getItem('synthetic-padding')}));
    await warning.getByRole('button',{name:'Check storage usage'}).click();assert.match(await warning.innerText(),/Approximate local storage:/);
    await page.locator('[data-ca-tab="history"]').click();await page.locator('[data-ca-tab="live"]').click();
