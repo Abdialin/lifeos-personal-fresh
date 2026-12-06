@@ -1,0 +1,24 @@
+name: Synthetic timer verification feedback
+on:
+  push:
+    branches: [codex/v1-timer-verification-feedback-20261206]
+    paths:
+      - 'index.html'
+      - 'tests/track-timer-unverified-feedback.cjs'
+      - '.github/workflows/timer-unverified-feedback.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run synthetic timer tests without external networking
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" bash -c "node tests/track-timer-unverified-feedback.cjs && node tests/track-live-controls.cjs"' _ "$PATH"

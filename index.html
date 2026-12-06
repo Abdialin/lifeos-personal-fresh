@@ -1670,11 +1670,11 @@ window.addEventListener('lifeos-v77-timer-action',function(evt){
   detail.result.message='Could not save '+String(actual?.name||'timer')+': '+detailMessage+' The session has not been confirmed finished. Do not clear app data.';
   return;
  }
- let check=null;
+ let check=null,verificationError='';
  try{check=window.LifeOSPersistenceValidatorV70?.verify(localStorage.getItem(ATOMIC_KEY),data,window.LifeOSCompactRecovery?.unpack)}
- catch(error){detail.result.message='The timer changed, but verification threw an error: '+String(error?.message||error)+'. Preserve a recovery backup.'}
+ catch(_){verificationError='The timer changed, but verification could not complete. Do not repeat the action until the saved records are checked; preserve a recovery backup.'}
  if(check?.ok){detail.result={ok:true,message:'Timer '+(detail.action==='break'?'on break':detail.action==='pause'?'paused':detail.action==='resume'?'resumed':'finished')+' and verified in local recovery storage.'}}
- else detail.result={ok:false,message:detail.result?.message||'Timer changed, but checkpoint verification failed. Do not repeat the action until the saved records are checked; preserve a recovery backup.'};
+ else detail.result={ok:false,message:verificationError||'Timer changed, but checkpoint verification failed. Do not repeat the action until the saved records are checked; preserve a recovery backup.'};
  window.dispatchEvent(new CustomEvent('lifeos-v77-tracking-changed',{detail:{id}}));
 });
 /* V76: scheduled activation uses the existing transactional plan and timer paths. */

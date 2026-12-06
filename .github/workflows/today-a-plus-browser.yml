@@ -400,6 +400,8 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/track-live-controls.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/track-timer-unverified-feedback.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/track-background-clock.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/recovery-reviewed-merge.cjs
