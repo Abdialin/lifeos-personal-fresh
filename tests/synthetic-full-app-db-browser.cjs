@@ -48,7 +48,14 @@ async function manual(page,name){
 }
 async function record(page,id){
  await page.locator('#lifeosNavigation [data-view="tracking"]').click();await page.locator('[data-ca-tab="history"]').click();await page.locator('#caHistory [data-ca-period="all"]').click();
- const entry=page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="'+id+'"]');await entry.waitFor({state:'attached'});await entry.evaluate(node=>{for(let p=node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true});await entry.click();
+ const entry=page.locator('#caHistory [data-ca-sheet="record"][data-ca-id="'+id+'"]');
+ const evidence=await page.evaluate(value=>({matches:[...document.querySelectorAll('#caHistory [data-ca-sheet="record"]')].filter(n=>n.dataset.caId===value).length,workspaceMatches:window.lifeosReadOnlyWorkspace?.().sessions.filter(s=>s.id===value).length||0,historyExists:!!document.getElementById('caHistory')}),id);
+ console.log('Synthetic history preflight:',JSON.stringify(evidence));
+ try{await entry.waitFor({state:'attached'})}catch(error){
+  const message=String(error?.message||''),category=/strict mode violation/i.test(message)?'ambiguous selector':/closed|crashed/i.test(message)?'browser closed':/timeout/i.test(message)?'timed out':'other locator error';
+  console.error('Synthetic history lookup:',category);throw error
+ }
+ await entry.evaluate(node=>{for(let p=node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true});await entry.click();
 }
 async function synced(page,previous){await page.waitForFunction(previous=>{try{const x=JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic'));return x.meta.revision>previous&&!x.meta.dirty&&x.journal.length===0}catch(_){return false}},previous,{timeout:30000});return page.evaluate(()=>JSON.parse(localStorage.getItem('lifeos-v4-stage21-atomic')).meta.revision)}
 async function remote(context,origin){const r=await context.request.get(origin+'/api/state',{headers:{'X-LifeOS-Token':token}});assert.equal(r.status(),200);return r.json()}
