@@ -593,8 +593,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             n = int(self.headers.get('Content-Length', '0'))
-            if n < 1 or n > 2_000_000:
-                self.reply(413, {'error': 'Payload size must be 1–2MB'})
+            if n < 1 or n > 10_000_000:
+                self.reply(413, {'error': 'Payload size must be 1–10MB'})
                 return
             obj = json.loads(self.rfile.read(n))
             expected, data = obj['revision'], obj['data']
@@ -602,7 +602,7 @@ class Handler(BaseHTTPRequestHandler):
                     or data.get('version') != 1 or not isinstance(data.get('sessions'), list)
                     or not isinstance(data.get('events'), list)):
                 raise ValueError('Invalid data shape')
-            if len(data['sessions']) > 10000 or len(data['events']) > 100000:
+            if len(data['sessions']) > 30000 or len(data['events']) > 100000:
                 raise ValueError('Too many records')
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
             self.reply(400, {'error': str(exc)})
