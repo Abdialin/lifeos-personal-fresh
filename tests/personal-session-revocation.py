@@ -119,6 +119,10 @@ with tempfile.TemporaryDirectory(prefix="lifeos-synthetic-session-") as director
                 _, page, _ = request("/logout")
                 csrf = re.search(r'name="csrf" value="([^"]+)"',page).group(1)
                 assert request("/logout","POST",{"csrf":csrf},cookie=second,origin=base)[0] == 503, "A failed revocation cannot claim successful sign-out"
+                _, login_page, _ = request("/login")
+                login_csrf = re.search(r'name="csrf" value="([^"]+)"',login_page).group(1)
+                status, _, headers = request("/login","POST",{"username":username,"password":password,"csrf":login_csrf},origin=base)
+                assert status == 503 and "Set-Cookie" not in headers, "A failed session store cannot issue a new session"
             finally:
                 os.chmod(db_path, 0o600)
             assert request("/",cookie=second)[0] == 200, "A failed revocation must not falsely revoke the session"

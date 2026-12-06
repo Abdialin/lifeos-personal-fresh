@@ -40,6 +40,17 @@ def revoke(path, database_url, psycopg, session_hash, expires_at):
             (session_hash, expires_at))
         db.commit()
 
+def ensure_available(path, database_url, psycopg):
+    """Fail closed if the durable revocation table cannot be read."""
+    if database_url:
+        with psycopg.connect(database_url, connect_timeout=10) as db:
+            with db.cursor() as cur:
+                cur.execute("SELECT session_hash FROM lifeos.browser_session_revocations LIMIT 1")
+                cur.fetchone()
+        return
+    with sqlite3.connect(path, timeout=10) as db:
+        db.execute("SELECT session_hash FROM browser_session_revocations LIMIT 1").fetchone()
+
 def is_revoked(path, database_url, psycopg, session_hash):
     validate(session_hash)
     now = int(time.time())

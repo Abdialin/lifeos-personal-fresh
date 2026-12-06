@@ -526,7 +526,8 @@ class Handler(BaseHTTPRequestHandler):
             browser_login.logout(self, PASSWORD, TOKEN, revoke)
             return
         if urlparse(self.path).path == '/login':
-            browser_login.login(self, USERNAME, PASSWORD, TOKEN)
+            check_store = None if ACCOUNT_PG_ACTIVE else lambda: browser_revocations.ensure_available(DB, DATABASE_URL, globals().get('psycopg'))
+            browser_login.login(self, USERNAME, PASSWORD, TOKEN, check_store)
             return
         if not self.private_access(): return
         if self.handle_account_request('POST',urlparse(self.path).path):return

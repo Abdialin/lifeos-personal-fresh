@@ -223,7 +223,7 @@ def _read_fields(handler):
         return None
 
 
-def login(handler, username, password, token):
+def login(handler, username, password, token, ensure_session_store=None):
     fields = _read_fields(handler)
     if fields is None:
         _response(handler, 413, "Invalid form")
@@ -248,6 +248,12 @@ def login(handler, username, password, token):
             _attempts[remote] = recent + [now]
         _response(handler, 401, _page(error=True, token=token))
         return
+    if ensure_session_store is not None:
+        try:
+            ensure_session_store()
+        except Exception:
+            _response(handler, 503, "Sign in is temporarily unavailable. Please retry.")
+            return
     with _lock:
         _attempts.pop(remote, None)
     payload = "1:" + str(int(time.time())) + ":" + secrets.token_urlsafe(18)
