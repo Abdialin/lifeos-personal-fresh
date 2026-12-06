@@ -1,7 +1,6 @@
 """LifeOS Personal V3.2: SQLite by default, optional PostgreSQL persistence."""
 import base64
 import hashlib
-import hmac
 import json
 import os
 import sqlite3
@@ -206,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 decoded = base64.b64decode(auth[6:], validate=True).decode('utf-8')
                 username, sep, password = decoded.partition(':')
-                if sep and hmac.compare_digest(username, USERNAME) and hmac.compare_digest(password, PASSWORD):
+                if sep and browser_login.credentials_equal(username, USERNAME) and browser_login.credentials_equal(password, PASSWORD):
                     return True
             except (ValueError, UnicodeError):
                 pass
@@ -217,7 +216,7 @@ class Handler(BaseHTTPRequestHandler):
         if not TOKEN:
             self.reply(503, {'error': 'Set LIFEOS_TOKEN before using the sync API'})
             return False
-        if not hmac.compare_digest(self.headers.get('X-LifeOS-Token', ''), TOKEN):
+        if not browser_login.credentials_equal(self.headers.get('X-LifeOS-Token', ''), TOKEN):
             self.reply(401, {'error': 'Invalid sync token'})
             return False
         return True

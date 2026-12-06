@@ -18,6 +18,14 @@ _attempts = {}
 _lock = threading.Lock()
 
 
+def credentials_equal(supplied, expected):
+    """Compare exact UTF-8 bytes without failing on non-ASCII input."""
+    try:
+        return hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
+    except (AttributeError, TypeError, UnicodeEncodeError):
+        return False
+
+
 def _key(password, token):
     return hashlib.sha256(("LifeOS browser session v153\x00" + password + "\x00" + token).encode()).digest()
 
@@ -211,8 +219,8 @@ def login(handler, username, password, token):
             _attempts[remote] = recent
             _response(handler, 429, "Too many sign-in attempts. Try again later.")
             return
-    valid = (hmac.compare_digest(typed_user, username) and
-             hmac.compare_digest(typed_password, password))
+    valid = (credentials_equal(typed_user, username) and
+             credentials_equal(typed_password, password))
     if not valid:
         with _lock:
             _attempts[remote] = recent + [now]

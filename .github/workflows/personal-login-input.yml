@@ -1,0 +1,16 @@
+name: Personal login input safety
+on:
+  push:
+    branches: [codex/v1-personal-login-input-20261206]
+permissions:
+  contents: read
+jobs:
+  synthetic-login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v3.2.txt
+      - run: python tests/browser-login-invalid-unicode.py
