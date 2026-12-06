@@ -49,6 +49,21 @@ def is_signed_in(headers, password, token):
 
 
 
+def session_identity(headers, password, token):
+    """Return a non-secret identifier for a currently valid signed session."""
+    if not is_signed_in(headers, password, token):
+        return None
+    try:
+        jar = SimpleCookie()
+        jar.load(headers.get("Cookie", ""))
+        value = jar[COOKIE_NAME].value
+        payload = value.rsplit(".", 1)[0]
+        issued = int(payload.split(":", 2)[1])
+        return hashlib.sha256(value.encode("ascii")).hexdigest(), issued + MAX_AGE
+    except (KeyError, ValueError, TypeError, UnicodeEncodeError):
+        return None
+
+
 def is_logged_out(headers, password, token):
     """Signed logout marker prevents cached HTTP Basic credentials from silently reauthenticating."""
     try:
@@ -109,12 +124,19 @@ button{border:0;background:#087c65;color:white;font-weight:700}a{border:1px soli
     _response(handler, 200, body)
 
 
-def logout(handler, password, token):
+def logout(handler, password, token, revoke_session=None):
     # A same-origin form POST is required to prevent cross-site forced sign-out.
     fields = _read_fields(handler)
     if fields is None or not (_same_origin(handler) or _csrf_valid(token, "logout", fields.get("csrf", [""])[0])):
         _response(handler, 403, "Forbidden")
         return
+    identity = session_identity(handler.headers, password, token)
+    if identity and revoke_session is not None:
+        try:
+            revoke_session(*identity)
+        except Exception:
+            _response(handler, 503, "Sign out could not be completed securely. Please retry.")
+            return
     payload = "0:" + str(int(time.time())) + ":" + secrets.token_urlsafe(18)
     marker = payload + "." + _sign(payload, password, token)
     _response(handler, 303, "", cookie=_cookie(handler, marker), redirect="/login?logged_out=1")

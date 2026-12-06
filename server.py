@@ -16,6 +16,7 @@ import calendar_audit_store as audit_store
 import atomic_calendar
 import personal_preferences_store_v89 as preference_store
 import personal_account_http_v117 as account_http
+import personal_browser_revocations_v1 as browser_revocations
 import lifeos_browser_login_v153 as browser_login
 import lifeos_beta_accounts_v155 as beta_accounts
 import lifeos_beta_dashboard_v159 as beta_dashboard
@@ -74,6 +75,7 @@ elif not ACCOUNT_PG_ACTIVE:
     with sqlite3.connect(DB) as db:
         db.execute('CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY CHECK (id=1), revision INTEGER NOT NULL, payload TEXT NOT NULL)')
         preference_store.init_sqlite(DB)
+        browser_revocations.init_sqlite(DB)
         db.commit()
 
 
@@ -151,6 +153,7 @@ def initialize_postgres_schema():
                 entry jsonb NOT NULL,
                 created_at timestamptz NOT NULL DEFAULT now()
             )''')
+            browser_revocations.init_postgres(cur)
 
 
 def read_storage_status():
@@ -199,6 +202,26 @@ class Handler(BaseHTTPRequestHandler):
             browser_login.unauthenticated(self, urlparse(self.path).path, self.command)
             return False
         if browser_login.is_signed_in(self.headers, PASSWORD, TOKEN):
+            path = urlparse(self.path).path
+            sensitive = path in ('/', '/index.html', '/calendar.html', '/backup') or path.startswith('/api/')
+            # Static assets contain no workspace data; check every sensitive
+            # request against the durable revocation store, including on restart.
+            if sensitive and not ACCOUNT_PG_ACTIVE:
+                identity = browser_login.session_identity(self.headers, PASSWORD, TOKEN)
+                if identity is None:
+                    browser_login.unauthenticated(self, path, self.command)
+                    return False
+                try:
+                    revoked = browser_revocations.is_revoked(DB, DATABASE_URL, globals().get('psycopg'), identity[0])
+                except Exception:
+                    if self.command == 'HEAD':
+                        self.reply_head_error(503)
+                    else:
+                        self.reply(503, {'error':'Session verification unavailable; no data changed'})
+                    return False
+                if revoked:
+                    browser_login.unauthenticated(self, path, self.command)
+                    return False
             return True
         auth = self.headers.get('Authorization', '')
         if auth.startswith('Basic '):
@@ -499,7 +522,8 @@ class Handler(BaseHTTPRequestHandler):
             beta_accounts.handle_post(self,urlparse(self.path).path,DATABASE_URL,TOKEN)
             return
         if urlparse(self.path).path == '/logout':
-            browser_login.logout(self, PASSWORD, TOKEN)
+            revoke = None if ACCOUNT_PG_ACTIVE else lambda session_hash, expires: browser_revocations.revoke(DB, DATABASE_URL, globals().get('psycopg'), session_hash, expires)
+            browser_login.logout(self, PASSWORD, TOKEN, revoke)
             return
         if urlparse(self.path).path == '/login':
             browser_login.login(self, USERNAME, PASSWORD, TOKEN)
