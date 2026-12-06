@@ -1,5 +1,10 @@
 # LifeOS live development checkpoint
 
+## Personal V1 blocker list — 2026-12-06 06:12 UTC
+
+The concise, current [personal-release blocker list](release/v1/PERSONAL_V1_BLOCKERS_20261206.md) distinguishes mandatory data integrity, recovery, authentication, synchronization, Android and final verification from optional future work. The exact-candidate full browser workflow is still running; the previously reported focused, Review, runtime, mobile, presentation and disposable PostgreSQL checks passed. An additional existing synthetic integration test passed locally across Today, Track and Insights for overlap, pause, overnight and classification. No paid resources have been created.
+
+
 ## Current candidate — 2026-12-06 06:04 UTC
 
 - **Session:** active. The Settings timer accessibility fix, test-only diagnostics and synthetic screenshots are committed and pushed on [`7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b`](https://github.com/Abdialin/lifeos-personal-fresh/commit/7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b). It keeps the existing running timer visible in an in-flow Settings row so recovery controls are no longer covered. The original workspace remains untouched.
