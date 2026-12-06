@@ -1,0 +1,18 @@
+name: Current Plan prediction diagnostic
+on:
+  push:
+    branches: [codex/v1-current-plan-prediction-20261206]
+permissions:
+  contents: read
+jobs:
+  synthetic-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.65.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/plan-prediction-current.cjs
