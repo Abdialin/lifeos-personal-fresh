@@ -1,7 +1,7 @@
 name: Synthetic personal sign-in throttling
 on:
   push:
-    branches: [codex/v1-personal-auth-throttle-20261206]
+    branches: [codex/v1-personal-auth-throttle-20261206, codex/v1-auth-window-20261206]
     paths:
       - 'server.py'
       - 'lifeos_browser_login_v153.py'

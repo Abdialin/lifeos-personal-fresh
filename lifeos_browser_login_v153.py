@@ -43,7 +43,12 @@ def credential_attempt(remote, supplied_user, supplied_password, expected_user, 
         user_matches = credentials_equal(supplied_user, expected_user)
         password_matches = credentials_equal(supplied_password, expected_password)
         if user_matches and password_matches:
-            _attempts.pop(remote, None)
+            # Keep recent failures until they expire. Otherwise a valid Basic
+            # request from a shared proxy could repeatedly reset the limit.
+            if recent:
+                _attempts[remote] = recent
+            else:
+                _attempts.pop(remote, None)
             return "valid"
         _attempts[remote] = recent + [now]
         return "invalid"

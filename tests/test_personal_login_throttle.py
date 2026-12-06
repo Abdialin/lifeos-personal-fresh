@@ -55,6 +55,17 @@ class PersonalLoginThrottle(unittest.TestCase):
         with patch.object(login.time, 'monotonic', return_value=1301):
             self.assertEqual(login.credential_attempt('synthetic-peer', USER, PASSWORD, USER, PASSWORD), 'valid')
 
+    def test_successful_requests_do_not_erase_recent_failures(self):
+        with patch.object(login.time, 'monotonic', return_value=1000):
+            for _ in range(10):
+                self.assertEqual(login.credential_attempt('shared-peer', USER, 'wrong', USER, PASSWORD), 'invalid')
+            self.assertEqual(login.credential_attempt('shared-peer', USER, PASSWORD, USER, PASSWORD), 'valid')
+            for _ in range(2):
+                self.assertEqual(login.credential_attempt('shared-peer', USER, 'wrong', USER, PASSWORD), 'invalid')
+            self.assertEqual(login.credential_attempt('shared-peer', USER, PASSWORD, USER, PASSWORD), 'limited')
+        with patch.object(login.time, 'monotonic', return_value=1301):
+            self.assertEqual(login.credential_attempt('shared-peer', USER, PASSWORD, USER, PASSWORD), 'valid')
+
     def test_http_basic_and_form_share_limit_without_revoking_existing_sessions(self):
         with tempfile.TemporaryDirectory(prefix='lifeos-auth-test-') as directory:
             with socket.socket() as sock:
