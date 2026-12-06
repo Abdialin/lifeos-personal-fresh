@@ -216,6 +216,7 @@ jobs:
           node tests/track-history-pagination.cjs
           node tests/relationships-lazy-history.cjs
           node tests/six-section-long-history.cjs
+          node tests/long-history-server-sync.cjs
       - name: Verify historical editor and forgotten-timer recovery
         run: |
           node tests/activity-edit-clock-change.cjs

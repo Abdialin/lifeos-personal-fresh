@@ -191,6 +191,36 @@ jobs:
         run: python scripts/verify_synthetic_neon_accounts.py
       - name: Verify SQLite recovery and deployment regression checks
         run: python -m unittest -v test_stage32 test_stage34 test_stage36_http test_stage37_recovery test_stage40_deployment test_synthetic_account_surface
+  postgres-long-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lifeos_test
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: lifeos_long_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lifeos_test -d lifeos_long_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      LIFEOS_LONG_SYNC_PG: '1'
+      LIFEOS_LONG_SYNC_PG_URL: postgresql://lifeos_test:disposable_test_only@127.0.0.1:5432/lifeos_long_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'psycopg[binary]>=3.2,<4'
+      - run: node tests/long-history-server-sync.cjs
   export:
     needs: postgres-persistence
     if: ${{ inputs.run_synthetic_proof == 'yes' }}
