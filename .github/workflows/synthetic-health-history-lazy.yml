@@ -1,0 +1,23 @@
+name: Synthetic health-history lazy rendering
+on:
+  push:
+    branches: [codex/v1-storage-compress-workbench-20261206]
+    paths:
+      - '.github/workflows/synthetic-health-history-lazy.yml'
+      - 'personal_health_history_v10.js'
+      - 'tests/synthetic-health-history-lazy.cjs'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify all synthetic history stays accessible
+        run: TZ=Europe/Stockholm node tests/synthetic-health-history-lazy.cjs

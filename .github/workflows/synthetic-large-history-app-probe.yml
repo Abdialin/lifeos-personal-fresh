@@ -7,6 +7,7 @@ on:
       - 'tests/synthetic-large-history-app-probe.cjs'
       - 'scripts/prototypes/large_checkpoint_codec_v1.js'
       - 'scripts/prototypes/synthetic_storage_adapter_v1.js'
+      - 'personal_health_history_v10.js'
 permissions:
   contents: read
 jobs:
