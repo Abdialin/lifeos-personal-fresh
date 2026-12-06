@@ -1,5 +1,9 @@
 # Development status
 
+## Verified synthetic deployment — 2026-12-06 01:14 UTC
+
+The separate free [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) is live at [4d5c995](https://github.com/Abdialin/lifeos-personal-fresh/commit/4d5c9951c97aa2838736f585adc9f5d677ee1c38), whose six exact-commit workflow types passed. Hosted HTTPS sign-in, account-route containment and exact tested synthetic guard bytes were checked. [Synthetic mobile screenshots](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47591830130/artifacts/15962443676) cover six sections in two browser themes using intercepted requests; physical Android and full visual acceptance remain open. The server is disposable SQLite and must not hold personal records. The newer [2b9eafe](https://github.com/Abdialin/lifeos-personal-fresh/commit/2b9eafe08ebba97b37cc742dc09578a535a4b77b) credential-input correction is in exact-commit CI and is not deployed. Multi-year primary storage, personal database/backups, authentication, synchronization and Android remain release blockers. See [live checkpoint](LIVE_PROGRESS.md).
+
 ## Large-workspace synthetic prototype — 2026-12-06 01:03 UTC
 
 Unmounted [6ee4c03](https://github.com/Abdialin/lifeos-personal-fresh/commit/6ee4c031c2b768639bcf59d04b1ce52b070f37e0) passed [synthetic Chromium verification](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47590800523): a 7,367,304-byte checkpoint compressed to 870,042 characters, survived reload, and older app code blocked without overwriting original synthetic copies. This is not integrated or deployed and does not resolve personal storage until migration, all readers, recovery, sync and Android are verified. See [live checkpoint](LIVE_PROGRESS.md).
