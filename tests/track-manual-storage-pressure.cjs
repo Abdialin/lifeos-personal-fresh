@@ -23,6 +23,9 @@ const serve=route=>{const r=route.request(),u=new URL(r.url()),f=path.resolve(ro
    assert.deepEqual(dialogs,[],'A failed Track manual save uses inline feedback instead of a browser alert');
    assert.equal(await dialog.getByText('Activity saved',{exact:true}).count(),0,'No unverified success message is shown');
    if(mode==='rejected'){
+    await page.clock.runFor(2000);
+    const warning=page.locator('#loTrackConceptA #lo265-storage-rescue');await warning.waitFor({state:'visible',timeout:5000});
+    assert.equal(await warning.getAttribute('data-storage-condition'),'full','Actual quota rejection displays a full-storage warning');
     assert.equal(await page.evaluate(()=>localStorage.getItem('lifeos-v4-stage21-atomic')),checkpoint,'A rejected write leaves the prior checkpoint unchanged');assert.deepEqual(await page.evaluate(()=>window.lifeosReadOnlyWorkspace()),before,'A rejected write preserves all existing records');
     await save.click();await dialog.getByText('Activity saved',{exact:true}).waitFor({state:'visible'});const saved=await page.evaluate(()=>window.lifeosReadOnlyWorkspace());assert.deepEqual(saved.sessions.find(x=>x.id==='existing'),before.sessions[0]);assert.equal(saved.sessions.filter(x=>x.name==='Synthetic pressure entry').length,1,'Retry saves the draft exactly once');
     await page.reload();await page.waitForFunction(()=>window.lifeosReadOnlyWorkspace&&document.body?.classList.contains('lo-ca-ready'));assert.equal((await page.evaluate(()=>window.lifeosReadOnlyWorkspace())).sessions.filter(x=>x.name==='Synthetic pressure entry').length,1,'The confirmed retry persists across reload');

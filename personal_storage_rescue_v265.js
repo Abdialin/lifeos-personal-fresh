@@ -13,7 +13,13 @@
   if(existing){if(active&&existing.parentElement!==active.parentElement)active.before(existing);return}
   if(!active&&!track)return;
   const panel=make('aside',null,'lo265-storage-rescue');panel.id='lo265-storage-rescue';
-  panel.style.cssText='border:1px solid #b88463;border-radius:13px;background:#263342;color:#f4e8db;padding:14px;margin:12px 0;display:none';
+  panel.style.cssText='border:1px solid #b88463;border-radius:13px;padding:14px;margin:12px 0;display:none';
+  const style=doc.createElement('style');style.textContent=`
+   #lo265-storage-rescue{background:#263342;color:#f4e8db}
+   #lo265-storage-rescue .lo265-check{color:#f4e8db!important;border-color:#94a9bb!important}
+   html[data-lifeos-theme="light"] #lo265-storage-rescue{background:#fff8ef;color:#403225;border-color:#bb895f!important}
+   html[data-lifeos-theme="light"] #lo265-storage-rescue .lo265-check{background:#fff!important;color:#213b4d!important;border-color:#708b98!important}
+  `;doc.head.append(style);
   panel.setAttribute('role','region');panel.setAttribute('aria-label','Storage recovery');
   const title=make('strong','LifeOS storage needs attention');panel.append(title);
   const info=make('p','','');info.id='lo265-rescue-explanation';info.setAttribute('role','status');
@@ -44,7 +50,7 @@
    root.setTimeout?.(reveal,0);
   };
   buttons.append(open);
-  const check=make('button','Check storage usage','btn outline');check.type='button';check.style.minHeight='46px';
+  const check=make('button','Check storage usage','btn outline lo265-check');check.type='button';check.style.minHeight='46px';
   check.onclick=()=>{
    let total=0,atomic=0,queue=0,mirror=0;
    try{for(let i=0;i<root.localStorage.length;i++){
