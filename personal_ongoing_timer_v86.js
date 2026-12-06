@@ -77,6 +77,16 @@ function mount(){
  html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer,html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app>#lo86-timer{background:#eaf4f1!important;color:#183047;border-color:#a3c7c0;box-shadow:0 4px 14px #274f4a33!important}
  html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer :is(button,select),html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app>#lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
  html[data-lifeos-theme="light"] body[data-lifeos-view="schedule"] #v136Workspace>#lo86-timer :is(#lo86-status,#lo86-day-label),html[data-lifeos-theme="light"] body[data-lifeos-view="goals"] #gv161-app>#lo86-timer :is(#lo86-status,#lo86-day-label){color:#405f73}
+ /* Settings has recovery controls throughout a long page. Keep the live
+     timer in a sticky row rather than floating over those controls. */
+  html body[data-lifeos-view="settings"]:not(.lo-ca-modal-open):not(.lo200-modal-open):not(.lo-track-dialog-open){overflow-x:clip}
+  body[data-lifeos-view="settings"] #lo14SettingsHub>#lo86-timer:not([hidden]){display:block!important;position:sticky!important;top:env(safe-area-inset-top,0px);right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;margin:0 0 8px;padding:4px 8px!important;border-radius:11px;z-index:20!important}
+  body[data-lifeos-view="settings"] #lo14SettingsHub>#lo86-timer #lo86-name{display:block!important;max-width:none;font-size:12px}
+  html:has(body[data-lifeos-view="settings"] #lo14SettingsHub>#lo86-timer:not([hidden])){scroll-padding-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+  body[data-lifeos-view="settings"]:has(#lo14SettingsHub>#lo86-timer:not([hidden])) #lo14SettingsHub :is(button,summary,input,select,textarea){scroll-margin-top:calc(max(var(--lo86-timer-height,54px),54px) + 8px)}
+  html[data-lifeos-theme="light"] body[data-lifeos-view="settings"] #lo14SettingsHub>#lo86-timer{background:#eaf4f1!important;color:#183047;border-color:#a3c7c0;box-shadow:0 4px 14px #274f4a33!important}
+  html[data-lifeos-theme="light"] body[data-lifeos-view="settings"] #lo14SettingsHub>#lo86-timer :is(button,select){background:#fff;color:#183047;border-color:#a3c7c0}
+  html[data-lifeos-theme="light"] body[data-lifeos-view="settings"] #lo14SettingsHub>#lo86-timer :is(#lo86-status,#lo86-day-label){color:#405f73}
  @media(max-width:520px){#lo86-timer{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
  `;document.head.append(style);
  const box=document.createElement('aside');box.id='lo86-timer';box.hidden=true;
@@ -96,8 +106,10 @@ function mount(){
   const tabs=mobile&&view==='tracking'&&['history','review'].includes(track?.dataset.caActiveTab)?track.querySelector('.ca-workspaces>.ca-tabs'):null;
   const row=header&&mobile&&view==='dashboard',insights=mobile&&view==='analytics'?document.querySelector('#ilv1-app>.ilv-tabs'):null,myLife=mobile&&view==='life'?document.getElementById('mlv1-timer-slot'):null;
   const plan=view==='schedule'?document.querySelector('#v136Workspace>.v136-nav'):null,goals=view==='goals'?document.querySelector('#gv161-app>.gv161-tabs'):null;
+  const settings=view==='settings'?document.getElementById('lo14SettingsHub'):null;
   if(goals&&observedGoalsTabs!==goals){if(observedGoalsTabs)goalsTabsObserver?.unobserve(observedGoalsTabs);observedGoalsTabs=goals;goalsTabsObserver?.observe(goals);measureGoalsTabs()}
-  if(plan||goals){const anchor=plan||goals;box.classList.remove('lo86-inline-visible');if(box.parentElement!==anchor.parentElement||box.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',box)}
+  if(settings){box.classList.remove('lo86-inline-visible');if(box.parentElement!==settings||box!==settings.firstElementChild)settings.prepend(box)}
+  else if(plan||goals){const anchor=plan||goals;box.classList.remove('lo86-inline-visible');if(box.parentElement!==anchor.parentElement||box.previousElementSibling!==anchor)anchor.insertAdjacentElement('afterend',box)}
   else if(myLife){box.classList.remove('lo86-inline-visible');if(box.parentElement!==myLife)myLife.append(box)}
   else if(tabs){
    // The Live tab may have hidden this duplicate clock. History and Review
@@ -216,6 +228,7 @@ function mount(){
  root.addEventListener('lifeos-v77-tracking-changed',render);
  root.addEventListener('scroll',queueInlineVisibility,{passive:true});
  root.addEventListener('resize',()=>{placeTimer();queueInlineVisibility()},{passive:true});
+ root.addEventListener('lifeos-v14-settings-ready',()=>{placeTimer();queueInlineVisibility()});
  root.visualViewport?.addEventListener('resize',queueInlineVisibility,{passive:true});
  root.visualViewport?.addEventListener('scroll',queueInlineVisibility,{passive:true});
  document.addEventListener('click',e=>{if(e.target.closest('#lifeosNavigation [data-view],#loTrackConceptA [data-ca-tab],#todayAPlus [data-ap-tab]')){placeTimer();queueInlineVisibility()}});

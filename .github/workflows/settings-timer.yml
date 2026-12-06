@@ -1,0 +1,26 @@
+name: Synthetic Settings timer clearance
+on:
+  push:
+    branches: [codex/v1-settings-timer-20261206]
+    paths:
+      - 'index.html'
+      - 'personal_ongoing_timer_v86.js'
+      - 'tests/settings-timer-clearance.cjs'
+      - 'tests/exercise-recovery-obstruction.cjs'
+      - '.github/workflows/settings-timer.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the timer and recovery controls with synthetic data
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" bash -c "node tests/settings-timer-clearance.cjs && node tests/exercise-recovery-obstruction.cjs && node tests/ongoing-timer-cross-section.cjs && node tests/track-settings-timer-recovery.cjs && node tests/track-inline-timer.cjs && node tests/today-timer-inline-redraw.cjs && node tests/my-life-timer-theme.cjs"' _ "$PATH"

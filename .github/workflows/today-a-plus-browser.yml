@@ -416,6 +416,10 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/exercise-recovery-bundle.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/exercise-recovery-obstruction.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/settings-timer-clearance.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/my-life-exercise-transfer-browser.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/storage-warning-visibility.cjs
@@ -477,6 +481,8 @@ jobs:
         run: MY_LIFE_CAPTURE=1 node tests/my-life-subsections.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/my-life-navigation-race.cjs
+      - if: ${{ matrix.shard == 3 }}
+        run: node tests/my-life-pointer-race.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/my-life-routine-focus-stability.cjs
       - if: ${{ matrix.shard == 3 }}

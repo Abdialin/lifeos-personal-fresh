@@ -370,7 +370,7 @@ async function main() {
         await page.locator('#loLifeSectionTabs [data-lo-life-section="' + name + '"]').click();
         try { await page.waitForFunction(value => document.body.dataset.loLifeSection === value, name); }
         catch (error) {
-          const state = await page.evaluate(() => ({ view: document.body.dataset.lifeosView, section: document.body.dataset.loLifeSection,
+          const state = await page.evaluate(() => ({ view: document.body.dataset.lifeosView, section: document.body.dataset.loLifeSection, trace: window.__lifeNavigationTrace,
             tabs: [...document.querySelectorAll('#loLifeSectionTabs [data-lo-life-section]')].map(tab => ({ name: tab.dataset.loLifeSection,
               pressed: tab.getAttribute('aria-pressed'), selected: tab.getAttribute('aria-selected'), hidden: tab.hidden })) }));
           console.error('My Life navigation did not settle:', JSON.stringify({ theme, requested: name, state, pageErrors: errors }));
