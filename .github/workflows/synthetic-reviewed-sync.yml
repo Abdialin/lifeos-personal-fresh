@@ -1,0 +1,47 @@
+name: Synthetic reviewed two-browser reconciliation
+on:
+  push:
+    branches: [codex/v1-reviewed-sync-401-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [sqlite, postgres]
+        theme: [dark, light]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: synthetic
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: lifeos_review_synthetic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v3.2.txt
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/two-browser-reviewed-reconciliation.cjs
+        env:
+          TZ: Europe/Stockholm
+          TEST_THEME: ${{ matrix.theme }}
+          LIFEOS_SYNTHETIC_LOCAL_PG_CONFIRMED: '1'
+          LIFEOS_SYNTHETIC_LOCAL_PG_URL: ${{ matrix.backend == 'postgres' && 'postgresql://synthetic:synthetic-only@127.0.0.1:5432/lifeos_review_synthetic' || '' }}

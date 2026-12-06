@@ -1,6 +1,6 @@
 'use strict';
-// Reviewed recovery UI + HTTP sync against a new temporary SQLite server and two isolated
-// browser contexts. Never connects to Render or any existing account.
+// Reviewed recovery UI + HTTP sync against a fresh SQLite database or an explicitly
+// guarded disposable local PostgreSQL fixture. Never connects to Render or personal accounts.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict'), crypto = require('node:crypto');
 const fs = require('node:fs'), net = require('node:net'), os = require('node:os'), path = require('node:path');
@@ -20,9 +20,18 @@ async function freePort() {
   const port = await freePort(), origin = 'http://127.0.0.1:' + port;
   const username = 'isolated-' + crypto.randomBytes(8).toString('hex');
   const password = crypto.randomBytes(24).toString('base64url'), token = crypto.randomBytes(32).toString('base64url');
+  const postgres = process.env.LIFEOS_SYNTHETIC_LOCAL_PG_URL || '';
+  if (postgres) {
+    const parsed = new URL(postgres);
+    if (process.env.LIFEOS_SYNTHETIC_LOCAL_PG_CONFIRMED !== '1' ||
+        !['postgres:', 'postgresql:'].includes(parsed.protocol) || parsed.hostname !== '127.0.0.1' ||
+        parsed.port !== '5432' || parsed.pathname !== '/lifeos_review_synthetic' ||
+        parsed.username !== 'synthetic' || parsed.password !== 'synthetic-only' || parsed.search || parsed.hash)
+      throw Error('Only the explicitly confirmed disposable local synthetic PostgreSQL fixture may be used');
+  }
   const env = { PATH: process.env.PATH, LANG: process.env.LANG || 'C.UTF-8', PYTHONUNBUFFERED: '1', PYTHONDONTWRITEBYTECODE: '1',
-    PORT: String(port), LIFEOS_DB: path.join(dir, 'disposable.sqlite3'), LIFEOS_DATABASE_URL: '',
-    LIFEOS_ACCOUNT_API_ENABLED: '0', LIFEOS_USERNAME: username, LIFEOS_PASSWORD: password, LIFEOS_TOKEN: token };
+    PORT: String(port), LIFEOS_DB: path.join(dir, 'disposable.sqlite3'), LIFEOS_DATABASE_URL: postgres,
+    LIFEOS_ACCOUNT_API_ENABLED: '0', LIFEOS_BETA_ACCOUNT_ENABLED: '0', LIFEOS_USERNAME: username, LIFEOS_PASSWORD: password, LIFEOS_TOKEN: token };
   const server = spawn('python3', [path.join(root, 'server.py')], { cwd: root, env, stdio: 'ignore' });
   const contexts = [], errors = [];
   let browser;

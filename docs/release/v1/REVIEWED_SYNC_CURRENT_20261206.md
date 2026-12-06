@@ -1,0 +1,7 @@
+# Reviewed two-browser synchronization — current synthetic candidate
+
+The existing `two-browser-reviewed-reconciliation.cjs` exercises the current LifeOS UI with two isolated browser profiles and synthetic records. It verifies read-only comparison, refusal of a stale review, cancellation with unchanged records, two requested token-free backups, explicit publication of missing activity IDs without overwriting server records, backup-first reviewed adoption, persistence after reload and refusal to discard divergent queued timer snapshots.
+
+This test-only branch keeps those assertions and adds an optional PostgreSQL fixture restricted to an explicitly confirmed `127.0.0.1:5432/lifeos_review_synthetic` disposable service with known synthetic credentials. A non-local connection is rejected before the server starts. Legacy beta and experimental account routes are disabled for the fixture. The application files are identical to parent `401d1d11c3eaad08ee96b45afaf9d2c7809b35df`; no Render database, personal account or record is accessed.
+
+The SQLite scenario passed locally in dark and light themes. The focused GitHub workflow runs both themes against separately created disposable SQLite and PostgreSQL instances; its result must be checked before claiming PostgreSQL coverage. This is a reviewed activity-only recovery scenario, not general automatic reconciliation, personal Render storage, physical Android synchronization, a complete backup or resolution of the original V4 diagnostic. Divergent queued snapshots remain blocked and preserved for review.
