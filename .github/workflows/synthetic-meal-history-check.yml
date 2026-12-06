@@ -1,0 +1,20 @@
+name: Synthetic meal history regression
+on:
+  push:
+    branches: [codex/v1-meal-history-check-20261206]
+permissions:
+  contents: read
+jobs:
+  meal-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run existing synthetic meal regressions without external networking
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" TZ=Europe/Stockholm bash -c "node tests/my-life-meal-edit-safety.cjs && node tests/my-life-meal-log-screen.cjs && node tests/my-life-health-history-invalid.cjs"' _ "$PATH"
