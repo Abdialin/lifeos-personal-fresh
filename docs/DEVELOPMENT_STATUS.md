@@ -1,5 +1,14 @@
 # Development status
 
+## Notes recovery and five-year workbench — 2026-12-06 03:40:28 UTC
+
+The separate [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains live on verified application `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a` with ephemeral SQLite. Hosted empty/populated six-section browser checks in both themes and two mobile sizes passed, as did a synthetic one-hour manual entry across Today, Track, Plan, Goals and Insights. [Screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-20261206) are on evidence commit `590c6218357e768b6078838ff42482504e96881f`.
+
+The [five-year two-browser test](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47603566051) passed with valid events and an experimental, unmounted compact-journal/compression shim. This is not a fix deployed to users; long-history capacity and safe migration are unresolved. A separate volatile worktree currently has a focused additive notes-import batch under test. Commit it before the temporary environment ends; consult [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for precise state and next action.
+
+### Earlier status entries (historical)
+
+
 ## Synthetic deployment and recovered test environment — 2026-12-06 03:15:14 UTC
 
 The verified isolated synthetic deployment is live at [LifeOS synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) on application commit `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`. It uses disposable SQLite; it is not suitable for personal records. Five exact-commit workflow groups and targeted existing meal-history tests passed. Hosted Chromium navigation, dark/light modes, source identity and session-revocation checks passed; [24 synthetic screenshots and their scope](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-20261206) are preserved in evidence commit `3de77b0e3faba6fc477259616a226c31bb886928`.
