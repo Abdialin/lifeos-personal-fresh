@@ -1,5 +1,9 @@
 # Development status
 
+## Personal session safety and storage experiments — 2026-12-06 01:34 UTC
+
+A [synthetic test](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47593161721) reproduced replay of a signed-out single-user browser session. The unmerged [revocation implementation](https://github.com/Abdialin/lifeos-personal-fresh/commit/1edd1acb088343d2b9770e0bec03e54102c82bbb) passed focused SQLite/PostgreSQL, restart, CSRF and SQLite outage checks; full-app checks are running. The unmounted [large-checkpoint migration experiment](https://github.com/Abdialin/lifeos-personal-fresh/commit/4b4f3352830d366bac1d55e139cb24423302d674) passed synthetic tests but has no cross-tab atomicity and cannot be enabled for personal data. [7990a59](https://github.com/Abdialin/lifeos-personal-fresh/commit/7990a597b7ac7d1ee151253bee7686d4d80b9413) passed all completed exact-commit checks with full browser CI still running; the live synthetic deployment stays at `4d5c995`. See [live checkpoint](LIVE_PROGRESS.md).
+
 ## Overnight History test investigation — 2026-12-06 01:21 UTC
 
 The synthetic full-app [reliability workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47591911136) failed on `2b9eafe`; three [diagnostic runs](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47592462582) showed one overnight activity in two correctly grouped day rows, making the test's ID-only selector ambiguous. [WIP 7990a59](https://github.com/Abdialin/lifeos-personal-fresh/commit/7990a597b7ac7d1ee151253bee7686d4d80b9413) tests both actual day portions and selects the intended day; focused verification is pending. The [live synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on fully verified `4d5c995`. The current sample-data screenshots show some example-excluding charts empty; see [live checkpoint](LIVE_PROGRESS.md).
