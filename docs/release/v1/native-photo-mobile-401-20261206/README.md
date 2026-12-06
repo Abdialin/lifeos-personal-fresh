@@ -1,0 +1,3 @@
+# Synthetic photo recovery controls — candidate 401d1d11
+
+Local Chromium captured the current photo-recovery controls using synthetic browser-only photos at 393 × 780 in [dark](device-photo-backup-dark.png) and [light](device-photo-backup-light.png) themes. The existing browser test also checked action reachability at 320 × 480, integrity rejection and additive restoration. The separate large-photo test used a mock native bridge, not an Android device. These screenshots do not prove native keyboard, picker, system-bar or file-saving behavior and are not an approved-design comparison. Application candidate `401d1d11c3eaad08ee96b45afaf9d2c7809b35df` was not deployed when captured.
