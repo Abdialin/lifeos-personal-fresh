@@ -1,5 +1,10 @@
 # Development status
 
+## Disposable PostgreSQL browser verification passed — 2026-12-06 06:39 UTC
+
+The actual LifeOS browser scenario passed against a fresh disposable PostgreSQL container and SQLite in [workflow 47618799710](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618799710), including synthetic create/edit/delete, restart, fresh-browser synchronization and an offline conflict. Test-only `909cd446d730faa495cae7d2c524574e11fb16c7` differs from application candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` only in the workflow trigger. This is not a hosted Render PostgreSQL or Android test. The candidate's remaining exact-commit workflows are running; see [the live checkpoint](LIVE_PROGRESS.md).
+
+
 ## Actual-app PostgreSQL browser test — 2026-12-06 06:38 UTC
 
 The existing full LifeOS browser scenario is running against a fresh disposable PostgreSQL container in [workflow 47618799710](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47618799710). Test-only commit `909cd446d730faa495cae7d2c524574e11fb16c7` differs from application candidate `da62b308465b32e1aedb6e871d6229ec86e761dc` only in the workflow trigger. It does not access Render or personal data. Exact-candidate CI is also running; the isolated synthetic deployment remains on `7b8dfee`. See [the live checkpoint](LIVE_PROGRESS.md).
