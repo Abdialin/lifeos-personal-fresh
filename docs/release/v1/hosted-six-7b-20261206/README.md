@@ -1,0 +1,5 @@
+# Hosted synthetic six-section browser evidence
+
+Application `7b8dfee8e069c2a4539c4c0e01a2af8d35e48b8b`, synthetic Render deployment `dep-dcafpk3rjlhs739rd39g`, 6 December 2026. Captures contain browser-local synthetic fixtures only. They are populated initial views of Today (`dashboard`), Track (`tracking`), Plan (`schedule`), Goals, Insights (`analytics`) and My Life (`life`) at 360 × 640 and 412 × 780 in dark and light themes. The synthetic Preview uses ephemeral storage and must not be used for personal records.
+
+The hosted browser check exercised all six navigation targets in populated and empty fixtures at both sizes and themes, verified 44-pixel targets and active state, checked for horizontal overflow and browser exceptions, compared candidate source hashes and confirmed that navigation did not alter browser records or the synthetic server state. Non-GET application API requests were blocked. The retained script accepts demo credentials via standard input; it contains no credentials. These captures demonstrate selected initial states, not every subsection, a full visual comparison or native Android verification.
