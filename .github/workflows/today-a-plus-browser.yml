@@ -416,6 +416,8 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/exercise-recovery-bundle.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/exercise-recovery-obstruction.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/my-life-exercise-transfer-browser.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/storage-warning-visibility.cjs
