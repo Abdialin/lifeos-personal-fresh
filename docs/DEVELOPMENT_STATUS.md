@@ -1,5 +1,13 @@
 # Development status
 
+## Authenticated navigation failure — 2026-12-06 05:28:12 UTC
+
+The isolated [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains verified on `bfb04f8a6ee3a3db938a104d49fe5928022aea7b`, Render revision `dep-dcaet0u8bjmc739sunqg`. It uses ephemeral SQLite and must not hold personal data.
+
+Candidate `38cfe12727c0c0b1ba121fe1ef4f16d7cf6ca132` passed its focused recovery workflow but is held because the [authenticated runtime test](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47612268640) failed to switch My Life from Fitness to Nutrition. The equivalent screenshot-enabled browser shard passed. Local synthetic diagnostic runs with and without capture are under way; do not infer a pass or classify the failure as obsolete. [LIVE_PROGRESS.md](LIVE_PROGRESS.md) records the exact next action and remaining release blockers.
+
+### Earlier status entries (historical)
+
 ## Backup guidance — 2026-12-06 05:21:36 UTC
 
 [Personal backup and recovery guidance](release/v1/PERSONAL_BACKUP_RECOVERY.md) documents the currently separate exports, reviewed restore steps and outstanding device/off-provider limitations. This is a draft for a future verified personal environment, not a completed backup architecture.
