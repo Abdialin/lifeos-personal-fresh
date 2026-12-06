@@ -1,5 +1,12 @@
 # LifeOS live development checkpoint
 
+## Photo correction live; hosted checks running — 2026-12-06 12:11 UTC
+
+- **Session:** active in the separate RAM-backed checkout; original work remains untouched. The private recovery archive documented below remains volatile and needs to be downloaded privately.
+- **Deployment:** [Synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) reports live at application `3dce6cf86be204705ab63960c2a769da3cd0695a`, Render deployment `dep-dcal1avlk1mc73aljobg`. All eight relevant exact-commit CI groups passed as linked below, including the new photo concurrency regression. Hosted source, session, mock notes/photo and six-section checks are running; **do not yet treat the new deployment as hosted-verified**. The earlier `e0ceb24d` source remains a rollback option but has the reproduced race. This service is synthetic only; ephemeral SQLite may reset. [Private demo credentials](https://dashboard.render.com/web/srv-dcab103rjlhs739cc2vg).
+- **Acceptance and blockers:** Nutrition Functional / Browser remain Partial until revalidated. Historical 74/75 is not a current integrated acceptance score. Durable personal Render storage, private recovery/key retention, personal authentication/synchronization, Android package/token isolation, actual device recovery, Samsung acceptance and the original V4 diagnostic remain open. Paid Render approval is pending; no paid resources created, no personal data moved and no APK built.
+- **Exact next action:** finish the active hosted checks, then run timer/focus and 63 MB mock-native and browser multipart/keyboard verification against the exact hosted source. The hosted synthetic service disables file imports; do not bypass that safeguard. Preserve screenshots and report actual outcomes.
+
 ## Photo correction synthetic deployment — 2026-12-06 12:10 UTC
 
 - **Session:** active in the separate RAM-backed checkout. Original workspace and unpublished files remain untouched; the private consolidated recovery archive documented below remains volatile and needs to be downloaded privately.
