@@ -16,8 +16,14 @@
  Storage.prototype.setItem=function(name,value){
   if(!own(this,name))return set.call(this,name,value);
   const original=String(value),record=JSON.parse(original);
-  const packed=JSON.stringify(window.LifeOSLargeCheckpointPrototype.pack(record,window.pako));
-  set.call(this,name,packed);physical=packed;logical=original;
+  try{
+   const packed=JSON.stringify(window.LifeOSLargeCheckpointPrototype.pack(record,window.pako));
+   set.call(this,name,packed);physical=packed;logical=original;
+  }catch(error){
+   // Test-only metadata: never log a checkpoint, record, credential or token.
+   window.__lifeosSyntheticCheckpointFailure={name:String(error?.name||'Error'),message:String(error?.message||'').slice(0,120),logicalBytes:new TextEncoder().encode(original).length,format:record.format,journalEntries:Array.isArray(record.journal)?record.journal.length:null};
+   throw error;
+  }
  };
  window.__lifeosSyntheticPhysicalCheckpoint=()=>get.call(window.localStorage,key);
 })();
