@@ -50,6 +50,7 @@ jobs:
       - run: npm install --no-save playwright@1.65.2 pako@2.1.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/native-device-photo-backup.cjs
+      - run: node tests/native-photo-late-capability.cjs
       - run: node tests/device-photo-recovery.cjs
       - run: node tests/compressed-native-backup-boundaries.cjs
       - run: node tests/private-notes-bundle-backup.cjs
