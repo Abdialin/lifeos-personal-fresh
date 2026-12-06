@@ -1,5 +1,12 @@
 # Development status
 
+## Personal notes, sign-in and timer corrections — 2026-12-06 03:53:28 UTC
+
+The [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains live on verified application `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`; it uses ephemeral SQLite and is not for personal data. Later changes are committed but not deployed: additive private-notes recovery `936ed0260e693433e77bb458c5a27d331a02a139` ([focused CI passed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47604549206)), personal sign-in throttling `28c9a28db28f1b6248776e0a70afb7119e19c938` ([focused CI passed](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47605132743)), and timer-verification wording `c5aa57e987c733d1dc135af0637c34fbe1aa59b6` ([focused CI running](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47605415988)). See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for exact workflow state and next action. Durable personal storage, safe long-history migration, complete recovery, Android/browser sync and device acceptance remain open; historical development counts are not current integrated acceptance.
+
+### Earlier status entries (historical)
+
+
 ## Notes recovery and five-year workbench — 2026-12-06 03:40:28 UTC
 
 The separate [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains live on verified application `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a` with ephemeral SQLite. Hosted empty/populated six-section browser checks in both themes and two mobile sizes passed, as did a synthetic one-hour manual entry across Today, Track, Plan, Goals and Insights. [Screenshots](https://github.com/Abdialin/lifeos-personal-fresh/tree/codex/v1-hosted-synthetic-screens-20261206/docs/release/v1/hosted-evidence-20261206) are on evidence commit `590c6218357e768b6078838ff42482504e96881f`.
