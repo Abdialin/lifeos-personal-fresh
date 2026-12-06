@@ -6,8 +6,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-pattern = re.compile(r'^<<<<<<< [^\\n]*\\n(.*?)^\\|\\|\\|\\|\\|\\|\\| [^\\n]*\\n(.*?)^=======\\n(.*?)^>>>>>>> [^\\n]*(?:\\n|$)', re.M | re.S)
-tokens = re.compile(r'\\r\\n|\\n|[^\\S\\r\\n]+|[A-Za-z_$][\\w$]*|\\d+(?:\\.\\d+)?|.', re.S)
+pattern = re.compile(r'^<<<<<<< [^\n]*\n(.*?)^\|\|\|\|\|\|\| [^\n]*\n(.*?)^=======\n(.*?)^>>>>>>> [^\n]*(?:\n|$)', re.M | re.S)
+tokens = re.compile(r'\r\n|\n|[^\S\r\n]+|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|.', re.S)
 paths = subprocess.check_output(['git', 'diff', '--name-only', '--diff-filter=U'], text=True).splitlines()
 show = {'index.html', 'server.py', 'track_concept_a.js', 'track_concept_a.css',
         'personal_goals_visual_v161.js', 'personal_plan_overview_v1.js',
@@ -17,7 +17,7 @@ show = {'index.html', 'server.py', 'track_concept_a.js', 'track_concept_a.css',
 resolved = 0
 
 def encoded(value):
-    return ''.join(base64.b64encode(t.encode()).decode() + '\\n' for t in tokens.findall(value))
+    return ''.join(base64.b64encode(t.encode()).decode() + '\n' for t in tokens.findall(value))
 
 def merge_block(match):
     global resolved
