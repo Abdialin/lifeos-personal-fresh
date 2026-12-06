@@ -1,0 +1,23 @@
+name: Synthetic branch merge probe
+on:
+  push:
+    branches: [codex/v1-reconcile-preserved-20261206]
+    paths:
+      - '.github/workflows/synthetic-merge-probe.yml'
+      - 'scripts/synthetic_merge_probe.py'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Probe merge without committing
+        run: |
+          git config user.name "LifeOS verification"
+          git config user.email "verification@example.invalid"
+          git fetch --no-tags origin 44afcb62af82b9084694d5103b0addd5aeff19f5
+          git -c merge.conflictStyle=diff3 merge --no-commit --no-ff FETCH_HEAD || true
+          python3 scripts/synthetic_merge_probe.py
