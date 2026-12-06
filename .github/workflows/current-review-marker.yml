@@ -1,0 +1,23 @@
+name: Current Review marker regression
+on:
+  push:
+    branches: [codex/v1-reconcile-preserved-20261206]
+    paths:
+      - '.github/workflows/current-review-marker.yml'
+      - 'tests/today-review-marker.cjs'
+permissions:
+  contents: read
+jobs:
+  marker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the current synthetic-origin assertions
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" TZ=Europe/Stockholm node tests/today-review-marker.cjs' _ "$PATH"
