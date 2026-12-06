@@ -1,0 +1,45 @@
+name: Synthetic encrypted PostgreSQL restore
+on:
+  push:
+    branches: [codex/v1-encrypted-pg-restore-20261206]
+    paths:
+      - 'test_preview_migration_postgres.py'
+      - 'scripts/encrypted_backup_file.py'
+      - 'test_encrypted_backup_file.py'
+      - '.github/workflows/encrypted-pg-restore.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lifeos_test
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: lifeos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lifeos_test -d lifeos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      LIFEOS_TEST_DISPOSABLE_POSTGRES: '1'
+      LIFEOS_DATABASE_URL: postgresql://lifeos_test:disposable_test_only@localhost:5432/lifeos_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-v3.2.txt
+      - name: Install PostgreSQL backup tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16 gnupg
+          echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
+      - name: Verify private encryption, tampering and full synthetic database restoration
+        run: python -m unittest -v test_encrypted_backup_file test_preview_migration_postgres.PreviewMigration.test_migration_dump_restore_and_restart

@@ -204,6 +204,24 @@ class PreviewMigration(unittest.TestCase):
         self.assertEqual(restored.returncode, 0, 'Restoring synthetic data failed: ' + restored.stderr)
         self.assert_snapshot(restore_url)
         self.assert_server_restart(restore_url)
+
+        # Keep the original raw-dump restore above and additionally verify the
+        # same complete synthetic dump through the private encrypted-file path.
+        from scripts.encrypted_backup_file import transform
+        encrypted = self.directory / 'synthetic-postgres.dump.gpg'
+        decrypted = self.directory / 'synthetic-postgres-recovered.dump'
+        passphrase = secrets.token_urlsafe(32).encode('utf-8')
+        transform(archive, encrypted, passphrase)
+        self.assertEqual(encrypted.stat().st_mode & 0o777, 0o600)
+        transform(encrypted, decrypted, passphrase, decrypt=True)
+        self.assertEqual(decrypted.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(hashlib.sha256(decrypted.read_bytes()).digest(), hashlib.sha256(archive.read_bytes()).digest(),
+                         'The verified encrypted round trip must preserve the complete dump')
+        _, encrypted_restore_url = self.create_database()
+        protected = subprocess.run([restore, '--exit-on-error', '--no-owner', '--no-privileges', '--dbname', encrypted_restore_url, str(decrypted)], capture_output=True, text=True, timeout=30)
+        self.assertEqual(protected.returncode, 0, 'Restoring the synthetic encrypted backup failed: ' + protected.stderr)
+        self.assert_snapshot(encrypted_restore_url)
+        self.assert_server_restart(encrypted_restore_url)
         with self.psycopg.connect(restore_url) as db:
             next_sequence = db.execute('INSERT INTO lifeos.calendar_audit(id,entry) VALUES (%s,%s) RETURNING sequence',
                                        ('synthetic-audit-3', self.psycopg.types.json.Jsonb({'id': 'synthetic-audit-3'}))).fetchone()[0]
