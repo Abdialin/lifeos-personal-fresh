@@ -41,7 +41,7 @@ class LoginModeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="lifeos-login-mode-") as tmp:
             port = free_port()
             env = {"PATH": os.defpath, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
-                   "PYTHONUNBUFFERED": "1", "PORT": str(port), "LIFEOS_ACCOUNT_API_ENABLED": "0",
+                   "PYTHONUNBUFFERED": "1", "PORT": str(port), "TMPDIR": tmp, "LIFEOS_ACCOUNT_API_ENABLED": "0",
                    "LIFEOS_BETA_ACCOUNT_ENABLED": "0", "LIFEOS_DB": str(Path(tmp) / "db.sqlite3")}
             if synthetic:
                 env.update({"LIFEOS_DEMO_USERNAME": USER, "LIFEOS_DEMO_PASSWORD": PASSWORD,

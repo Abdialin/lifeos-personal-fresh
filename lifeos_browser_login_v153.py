@@ -32,6 +32,23 @@ def credentials_equal(supplied, expected):
         return False
 
 
+def credential_attempt(remote, supplied_user, supplied_password, expected_user, expected_password):
+    """Atomically apply the same failed-attempt limit to both sign-in paths."""
+    now = time.monotonic()
+    with _lock:
+        recent = [t for t in _attempts.get(remote, []) if now - t < 300]
+        if len(recent) >= 12:
+            _attempts[remote] = recent
+            return "limited"
+        user_matches = credentials_equal(supplied_user, expected_user)
+        password_matches = credentials_equal(supplied_password, expected_password)
+        if user_matches and password_matches:
+            _attempts.pop(remote, None)
+            return "valid"
+        _attempts[remote] = recent + [now]
+        return "invalid"
+
+
 def _key(password, token):
     return hashlib.sha256(("LifeOS browser session v153\x00" + password + "\x00" + token).encode()).digest()
 
@@ -249,19 +266,11 @@ def login(handler, username, password, token, ensure_session_store=None):
         return
     typed_user = fields.get("username", [""])[0]
     typed_password = fields.get("password", [""])[0]
-    remote = handler.client_address[0]
-    now = time.monotonic()
-    with _lock:
-        recent = [t for t in _attempts.get(remote, []) if now - t < 300]
-        if len(recent) >= 12:
-            _attempts[remote] = recent
-            _response(handler, 429, "Too many sign-in attempts. Try again later.")
-            return
-    valid = (credentials_equal(typed_user, username) and
-             credentials_equal(typed_password, password))
-    if not valid:
-        with _lock:
-            _attempts[remote] = recent + [now]
+    outcome = credential_attempt(handler.client_address[0], typed_user, typed_password, username, password)
+    if outcome == "limited":
+        _response(handler, 429, "Too many sign-in attempts. Try again later.")
+        return
+    if outcome != "valid":
         _response(handler, 401, _page(error=True, token=token))
         return
     if ensure_session_store is not None:
@@ -270,8 +279,6 @@ def login(handler, username, password, token, ensure_session_store=None):
         except Exception:
             _response(handler, 503, "Sign in is temporarily unavailable. Please retry.")
             return
-    with _lock:
-        _attempts.pop(remote, None)
     payload = "1:" + str(int(time.time())) + ":" + secrets.token_urlsafe(18)
     value = payload + "." + _sign(payload, password, token)
     secure = handler.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"

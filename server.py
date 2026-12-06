@@ -225,13 +225,23 @@ class Handler(BaseHTTPRequestHandler):
             return True
         auth = self.headers.get('Authorization', '')
         if auth.startswith('Basic '):
+            username, password = '', ''
             try:
                 decoded = base64.b64decode(auth[6:], validate=True).decode('utf-8')
-                username, sep, password = decoded.partition(':')
-                if sep and browser_login.credentials_equal(username, USERNAME) and browser_login.credentials_equal(password, PASSWORD):
-                    return True
+                parsed_user, sep, parsed_password = decoded.partition(':')
+                if sep:
+                    username, password = parsed_user, parsed_password
             except (ValueError, UnicodeError):
                 pass
+            outcome = browser_login.credential_attempt(self.client_address[0], username, password, USERNAME, PASSWORD)
+            if outcome == 'limited':
+                if self.command == 'HEAD':
+                    self.reply_head_error(429)
+                else:
+                    self.reply(429, {'error': 'Too many sign-in attempts. Try again later.'})
+                return False
+            if outcome == 'valid':
+                return True
         browser_login.unauthenticated(self, urlparse(self.path).path, self.command)
         return False
 

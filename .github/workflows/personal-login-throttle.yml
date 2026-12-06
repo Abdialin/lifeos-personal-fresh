@@ -1,0 +1,25 @@
+name: Synthetic personal sign-in throttling
+on:
+  push:
+    branches: [codex/v1-personal-auth-throttle-20261206]
+    paths:
+      - 'server.py'
+      - 'lifeos_browser_login_v153.py'
+      - 'tests/test_personal_login_throttle.py'
+      - 'tests/test_browser_login_modes.py'
+      - '.github/workflows/personal-login-throttle.yml'
+permissions:
+  contents: read
+jobs:
+  authentication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v3.2.txt
+      - name: Run disposable synthetic sign-in tests without external networking
+        run: |
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" bash -c "python3 tests/test_personal_login_throttle.py -v && python3 tests/browser-login-invalid-unicode.py && python3 tests/test_browser_login_modes.py -v && python3 tests/personal-session-revocation.py"' _ "$PATH"

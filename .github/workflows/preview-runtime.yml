@@ -147,6 +147,8 @@ jobs:
       # block external browser requests. They never use the hosted Preview.
       - name: Verify synthetic personal session revocation
         run: python3 tests/personal-session-revocation.py
+      - name: Verify personal sign-in throttling
+        run: python3 tests/test_personal_login_throttle.py -v
       - name: Verify Unicode and invalid credential handling
         run: python3 tests/browser-login-invalid-unicode.py
       - name: Verify authenticated Today and device-only notes
