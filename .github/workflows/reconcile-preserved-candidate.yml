@@ -1,0 +1,52 @@
+name: Preserved candidate reconciliation audit
+on:
+  push:
+    branches: [codex/v1-reconcile-preserved-20261206]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Review merge without committing or deploying
+        shell: bash
+        run: |
+          git config user.name "LifeOS verification"
+          git config user.email "verification@example.invalid"
+          git fetch --no-tags origin 44afcb62af82b9084694d5103b0addd5aeff19f5
+          git -c merge.conflictStyle=diff3 merge --no-commit --no-ff FETCH_HEAD || true
+          python3 - <<'PY'
+          import pathlib, subprocess
+          paths = subprocess.check_output(['git', 'diff', '--name-only', '--diff-filter=U'], text=True).splitlines()
+          print('RECONCILIATION_CONFLICT_COUNT:', len(paths))
+          for path in paths:
+              p = pathlib.Path(path)
+              data = p.read_text(errors='replace') if p.is_file() else ''
+              print('RECONCILIATION_FILE:', path, 'blocks=', data.count('<<<<<<< '))
+              lines = data.splitlines()
+              inside = False
+              for line in lines:
+                  if line.startswith('<<<<<<< '):
+                      inside = True
+                  if inside:
+                      print('CONFLICT|' + line)
+                  if line.startswith('>>>>>>> '):
+                      inside = False
+              print('RECONCILIATION_END:', path)
+          print('AUTO_MERGED_PATHS:', len(subprocess.check_output(['git','diff','--cached','--name-only'], text=True).splitlines()))
+          PY
+      - name: Preserve unresolved comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preserved-branch-merge-review
+          path: |
+            index.html
+            personal_goals_visual_v161.js
+            personal_plan_overview_v1.js
+            personal_ongoing_timer_v86.js
+            server.py
+          retention-days: 7
