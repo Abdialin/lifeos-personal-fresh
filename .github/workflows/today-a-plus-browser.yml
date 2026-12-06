@@ -236,6 +236,8 @@ jobs:
       - if: ${{ matrix.shard == 1 }}
         run: node tests/private-notes-import.cjs
       - if: ${{ matrix.shard == 1 }}
+        run: node tests/private-notes-bundle-backup.cjs
+      - if: ${{ matrix.shard == 1 }}
         run: node tests/device-photo-recovery.cjs
       - if: ${{ matrix.shard == 1 }}
         run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs

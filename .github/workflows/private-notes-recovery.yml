@@ -1,11 +1,12 @@
 name: Synthetic private notes recovery
 on:
   push:
-    branches: [codex/v1-notes-recovery-20261206]
+    branches: [codex/v1-notes-recovery-20261206, codex/v1-optional-notes-backup-20261206]
     paths:
       - 'personal_day_intelligence_v170.js'
       - 'personal_day_intelligence_v170.css'
       - 'index.html'
+      - 'tests/private-notes-bundle-backup.cjs'
       - 'tests/private-notes-import.cjs'
       - 'tests/private-notes-safety.cjs'
       - '.github/workflows/private-notes-recovery.yml'
@@ -24,4 +25,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Run existing and new notes tests without external networking
         run: |
-          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" bash -c "node tests/private-notes-import.cjs && node tests/private-notes-safety.cjs"' _ "$PATH"
+          sudo unshare --net bash -c 'ip link set lo up; exec runuser -u runner -- env HOME=/home/runner PATH="$1" bash -c "node tests/private-notes-bundle-backup.cjs && node tests/private-notes-import.cjs && node tests/private-notes-safety.cjs"' _ "$PATH"

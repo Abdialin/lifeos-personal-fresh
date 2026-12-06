@@ -228,7 +228,7 @@
 <link rel="preload" as="style" href="personal_goals_three_v165.css?v=20261117-v165">
 <link rel="preload" as="style" href="personal_goals_detail_v167.css?v=20261117-v168">
 <link rel="preload" as="script" href="personal_goals_visual_v161.js?v=v1-quantity-ready-1">
-<link rel="preload" as="script" href="personal_day_intelligence_v170.js?v=v1-notes-restore-1">
+<link rel="preload" as="script" href="personal_day_intelligence_v170.js?v=optional-notes-backup-1">
 <link rel="preload" as="style" href="personal_my_life_focus_v190.css?v=v1-life-nutrition-light-1">
 <link rel="preload" as="script" href="personal_my_life_focus_v190.js?v=wip-habits-heading-1">
 <link rel="preload" as="script" href="personal_cross_section_integrity_v206.js?v=20261118-v226">
@@ -3801,9 +3801,10 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
   const recovery=$('recoveryTools');if(!recovery)return;if($('lifeosV150Restore'))return;
   const ui=document.createElement('div');ui.id='lifeosV150Restore';
   ui.innerHTML='<h3>Restore a saved workspace</h3><p>Use your original LifeOS recovery JSON file. Nothing is changed while selecting or reviewing it. Existing local records are kept.</p>'+
-   '<p>The workspace recovery file is not encrypted. Device-only notes and meal photos are not included. Export notes separately and keep the original device data and photos. Store the file privately.</p>'+
+   '<p>The workspace recovery file is not encrypted. Meal photos are not included. You may include private notes from this device below; restore them separately. Keep the original device and store backups privately.</p>'+
    '<label for="lifeosV150File">Choose recovery file</label><input id="lifeosV150File" type="file" accept=".json,application/json">'+
    '<div id="lifeosV150Preview" role="status" aria-live="polite">Select a recovery file to begin.</div>'+
+   '<label class="lifeos-v150-check lifeos-v150-notes-choice"><input type="checkbox" id="lifeosV150IncludeNotes"> Include private notes from this device in this unencrypted backup.</label>'+
    '<button type="button" id="lifeosV150Backup" class="btn outline">1. Export workspace recovery backup</button>'+
    '<details id="lifeosV150LegacyExport"><summary>Older workspace JSON</summary><p>In a browser, export the older workspace format if another tool needs it. The workspace recovery backup above includes additional recovery information. On Android use the workspace recovery backup. If recovery is blocked, a recovery bundle is exported instead.</p><button type="button" id="lifeosV150LegacyExportButton" class="btn outline">Export workspace JSON</button><div id="lifeosV150LegacyExportStatus" role="status"></div></details>'+
    '<label class="lifeos-v150-check"><input type="checkbox" id="lifeosV150ConfirmBackup"> I checked that the workspace recovery file was downloaded and stored safely.</label>'+
@@ -3811,7 +3812,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
    '<button type="button" id="lifeosV150Commit" class="btn primary" disabled>2. Restore reviewed records on this device</button>'+
    '<p class="lifeos-v150-warning">Local-only restore. Cloud upload stays disabled until you explicitly review the server copy. Reload after successful restore.</p>';
   const mount=$('lifeosV150Mount');if(mount)mount.replaceWith(ui);else recovery.insertBefore(ui,recovery.children[1]||null);
-  const style=document.createElement('style');style.textContent='#lifeosV150Restore{border:1px solid #397a7b;border-radius:16px;padding:16px;margin:20px 0;background:#0b2631;color:#e9f7f6}#lifeosV150Restore h3{font-size:19px;margin:0 0 8px}#lifeosV150Restore p,#lifeosV150Restore label{display:block;font-size:13px;line-height:1.55;color:#c2d5df;margin:8px 0}#lifeosV150File{display:block;width:100%;padding:12px;border:1px solid #466a77;border-radius:10px;background:#192f43;color:white;max-width:100%}#lifeosV150Preview{white-space:pre-wrap;font-size:13px;line-height:1.6;padding:12px;border-radius:12px;background:#071d2a;border:1px solid #365a69;margin:14px 0;overflow-wrap:anywhere}#lifeosV150Restore button{display:block;margin:10px 0;min-height:48px;width:100%;white-space:normal}#lifeosV150Restore button:disabled{opacity:.45}#lifeosV150Restore .lifeos-v150-check{display:flex;gap:9px;align-items:flex-start;margin:13px 0}#lifeosV150Restore .lifeos-v150-check input{flex:none;width:20px;height:20px;margin-top:3px}#lifeosV150Restore .lifeos-v150-warning{color:#f1d4a0}';document.head.append(style);
+  const style=document.createElement('style');style.textContent='#lifeosV150Restore{border:1px solid #397a7b;border-radius:16px;padding:16px;margin:20px 0;background:#0b2631;color:#e9f7f6}#lifeosV150Restore h3{font-size:19px;margin:0 0 8px}#lifeosV150Restore p,#lifeosV150Restore label{display:block;font-size:13px;line-height:1.55;color:#c2d5df;margin:8px 0}#lifeosV150File{display:block;width:100%;padding:12px;border:1px solid #466a77;border-radius:10px;background:#192f43;color:white;max-width:100%}#lifeosV150Preview{white-space:pre-wrap;font-size:13px;line-height:1.6;padding:12px;border-radius:12px;background:#071d2a;border:1px solid #365a69;margin:14px 0;overflow-wrap:anywhere}#lifeosV150Restore button{display:block;margin:10px 0;min-height:48px;width:100%;white-space:normal}#lifeosV150Restore button:disabled{opacity:.45}#lifeosV150Restore .lifeos-v150-check{display:flex;gap:9px;align-items:flex-start;margin:13px 0}#lifeosV150Restore .lifeos-v150-check input{flex:none;width:20px;height:20px;margin-top:3px}#lifeosV150Restore .lifeos-v150-notes-choice{min-height:44px;align-items:center}#lifeosV150Restore .lifeos-v150-warning{color:#f1d4a0}';document.head.append(style);
   const file=$('lifeosV150File'),output=$('lifeosV150Preview'),check=$('lifeosV150ConfirmBackup'),compressedChoice=$('lifeosV150Compressed'),commit=$('lifeosV150Commit');
   const reset=()=>{reviewed=null;check.checked=false;compressedChoice.checked=false;commit.disabled=true};
   file.addEventListener('change',async()=>{
@@ -3851,7 +3852,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
     commit.disabled=false;
    }catch(e){output.textContent='Cannot prepare restoration: '+String(e.message||e)}
   });
-  $('lifeosV150Backup').addEventListener('click',()=>exportRecovery());
+  $('lifeosV150Backup').addEventListener('click',()=>exportRecovery({includePrivateNotes:$('lifeosV150IncludeNotes').checked}));
   $('lifeosV150LegacyExportButton').addEventListener('click',()=>{
    const status=$('lifeosV150LegacyExportStatus'),existing=$('backup');
    if(window.LifeOSNative){status.textContent='Older workspace export is available in a browser. Use the full recovery backup above on Android.';return}
@@ -3912,7 +3913,7 @@ function inspectJournal(){const result=journalDiagnostic();let integrity=null;tr
  window.addEventListener('load',runRecoveryUI,{once:true});
 })();
 
-function recoveryBundle(){
+function recoveryBundle(includePrivateNotes=false){
  // Include the canonical atomic checkpoint. Compatibility journal and metadata
  // keys can lag after storage failures, so they cannot be the only recovery copy.
  // Credentials are intentionally excluded: never export syncToken or TAB_TOKEN_KEY.
@@ -3929,7 +3930,7 @@ function recoveryBundle(){
  }
  if(canonicalRecoveryBlocked)problem='Canonical recovery record could not be read; keep original browser data.';
  const mirrorIssue=legacyMirrorBlocked?(legacyMirrorDiverged?'Saved device copies differ; the original mirror is retained below.':'Saved device workspace could not be read; the original mirror is retained below.'):null;
- return {format:'lifeos-recovery-v1',exportedAt:new Date().toISOString(),
+ const bundle={format:'lifeos-recovery-v1',exportedAt:new Date().toISOString(),
   workspace:JSON.parse(JSON.stringify(data)),
   atomicCheckpoint:canonical,atomicCheckpointIssue:problem||mirrorIssue,
   atomicCheckpointCompressedRaw:compressedRaw,atomicCheckpointRaw:problem?raw:null,workspaceMirrorRaw:(problem||mirrorIssue)?localStorage.getItem(KEY):null,workspaceMirrorIssue:mirrorIssue,
@@ -3937,15 +3938,18 @@ function recoveryBundle(){
   syncMetadataRaw:localStorage.getItem(SYNC_META_KEY),
   localPreferencesRaw:{exercisePlans:localStorage.getItem('lifeos.personal.exercise-plans.v95'),exerciseProgress:localStorage.getItem('lifeos.personal.exercise-progress.v100'),exerciseFavorites:localStorage.getItem('lifeos.personal.exercise-favorites.v1'),challengeHistory:localStorage.getItem('lifeos.personal.challenges.local.v197')},
   diagnostic:journalDiagnostic(),
-  warning:'This file is not encrypted and contains private activity and exercise data. Store it privately. Device-only notes and meal photos are not included; export notes separately and keep the original device data and photos. The bundle does not contain your server token. Raw exercise plans, exercise details, exercise favorites and local challenge history are included for review; automatic restoration of these bytes is not supported. Exercise favourites can be restored separately after review in personal preferences. Matching exercise details can be reviewed and restored from this file after the linked workouts are restored; unsupported details remain in the original file.'};
+  warning:'This file is not encrypted and contains private activity and exercise data. Store it privately. Meal photos are not included. '+(includePrivateNotes?'Private notes from this device are included for separate reviewed restoration.':'Device-only notes are not included; export them separately.')+' Keep the original device data and photos. The bundle does not contain your server token. Raw exercise plans, exercise details, exercise favorites and local challenge history are included for review; automatic restoration of these bytes is not supported. Exercise favourites can be restored separately after review in personal preferences. Matching exercise details can be reviewed and restored from this file after the linked workouts are restored; unsupported details remain in the original file.'};
+ if(includePrivateNotes)bundle.privateNotesRaw=localStorage.getItem('lifeos.personal.notes.v170');
+ return bundle;
 }
-async function exportRecovery(){
+async function exportRecovery(options={}){
  const output=$('journalDetails'),button=$('exportRecovery');
  if(button?.disabled)return;
  if(button)button.disabled=true;
  const report=message=>{if(output)output.textContent=message};
  try{
-  const bundle=recoveryBundle();let contents=JSON.stringify(bundle,null,bundle.atomicCheckpointCompressedRaw?0:2),compressedExport=false;
+  const includePrivateNotes=options?.includePrivateNotes===true;
+  const bundle=recoveryBundle(includePrivateNotes);let contents=JSON.stringify(bundle,null,bundle.atomicCheckpointCompressedRaw?0:2),compressedExport=false;
   if(bundle.atomicCheckpointIssue){
    report(legacyMirrorDiverged?'WARNING: Saved device copies differ. Preserve the original app data and review both copies before restoring.':'WARNING: Saved device data could not be decoded. Do not attempt storage repair; first preserve the original app data.');
   }
@@ -3964,7 +3968,7 @@ async function exportRecovery(){
    // The existing Android bridge restricts filenames. This is the supported
    // local-before-adoption filename, and its ACK is required for success.
    await bridge.save('LifeOS_v234_android_local_before_adoption.json',contents);
-   report('Android confirmed that the '+(compressedExport?'compressed ':'')+'recovery JSON was saved. Verify it in the chosen folder before repairing storage. Compression is not encryption. Device-only notes and meal photos are not included. If you cannot find it, do not repair.');
+   report('Android confirmed that the '+(compressedExport?'compressed ':'')+'recovery JSON was saved. Verify it in the chosen folder before repairing storage. Compression is not encryption. '+(includePrivateNotes?'Private notes are included for separate reviewed restoration.':'Private notes are not included.')+' Meal photos are not included. If you cannot find it, do not repair.');
   }else{
    const blob=new Blob([contents],{type:'application/json'});
    // A browser anchor click cannot prove that a download was completed.
@@ -3973,7 +3977,7 @@ async function exportRecovery(){
    link.href=url;link.download='lifeos-recovery-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
    document.body.appendChild(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   report('Browser download requested but not verified. Check the downloaded JSON before recovery changes. Device-only notes and meal photos are not included.');
+   report('Browser download requested but not verified. Check the downloaded JSON before recovery changes. '+(includePrivateNotes?'Private notes are included for separate reviewed restoration.':'Private notes are not included.')+' Meal photos are not included.');
   }
  }catch(error){
   report('BACKUP NOT CONFIRMED: '+String(error?.message||error)+'. Do not repair, clear app data or reinstall LifeOS.');
@@ -6378,7 +6382,7 @@ async function check(){
  }catch(e){}finally{busy=false}
 }
 window.addEventListener('focus',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setInterval(check,90000);
-})();</script><script src="personal_day_intelligence_v170.js?v=v1-notes-restore-1" defer></script><style id="lo187-my-life-polish">
+})();</script><script src="personal_day_intelligence_v170.js?v=optional-notes-backup-1" defer></script><style id="lo187-my-life-polish">
 /* My Life V187: compact navigation and progressive disclosure, no data mutations */
 body[data-lifeos-view="life"] #loLifeSectionTabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:7px 3px 10px;max-width:100%}
 body[data-lifeos-view="life"] #loLifeSectionTabs button{flex:0 0 auto;scroll-snap-align:start;padding:10px 13px;min-height:43px;border-radius:12px;font-size:13px}
