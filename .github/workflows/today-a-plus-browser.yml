@@ -478,6 +478,8 @@ jobs:
       - if: ${{ matrix.shard == 3 }}
         run: node tests/my-life-navigation-race.cjs
       - if: ${{ matrix.shard == 3 }}
+        run: node tests/my-life-pointer-race.cjs
+      - if: ${{ matrix.shard == 3 }}
         run: node tests/my-life-routine-focus-stability.cjs
       - if: ${{ matrix.shard == 3 }}
         run: node tests/plan-overview-model.cjs
