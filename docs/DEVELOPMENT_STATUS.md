@@ -1,5 +1,9 @@
 # Development status
 
+## Preserved candidate and recovery verification — 2026-12-06 01:53:38 UTC
+
+The original workspace is reachable and its uncommitted changes remain present, though disk capacity is exhausted. [1e3dde0](https://github.com/Abdialin/lifeos-personal-fresh/commit/1e3dde073d3cb7d5bf7d7d72827c2fe0499686cf) passes focused synthetic recovery and exact-commit PostgreSQL verification; remaining workflows are in progress. The experimental large-checkpoint lock test failed and remains isolated. The live test service is still on `4d5c995`; it is not durable personal storage. See the [live checkpoint](LIVE_PROGRESS.md) for workflow links, blockers and exact next action.
+
 ## Session-aware recovery compatibility — 2026-12-06 01:46 UTC
 
 The integrated [36d35cb](https://github.com/Abdialin/lifeos-personal-fresh/commit/36d35cb4b281bb26553e246cbfdb0454b2e114a7) session fix passed focused SQLite/PostgreSQL and full-app checks but its [PostgreSQL workflow](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47594247992) failed because an existing strict synthetic backup guard rejected the new table. [WIP 9a42f17](https://github.com/Abdialin/lifeos-personal-fresh/commit/9a42f175db48e981616732f19024a1ba1b57a64e) preserves revocations through the guarded SQLite→PostgreSQL migration and refuses a narrow synthetic export if it would omit nonempty revocations. Six migration cases passed; the combined test rerun is pending after a synthetic host-name mismatch. The original Cloud workspace reports offline and untracked evidence is not independently archived. The live synthetic service remains `4d5c995`. See [live checkpoint](LIVE_PROGRESS.md).
