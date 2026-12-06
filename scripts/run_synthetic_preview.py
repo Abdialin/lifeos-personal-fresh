@@ -27,6 +27,7 @@ demo_env = {
     'LIFEOS_DB': str(demo_dir / 'synthetic.sqlite3'),
     'LIFEOS_DATABASE_URL': '',
     'LIFEOS_ACCOUNT_API_ENABLED': '0',
+    'LIFEOS_BETA_ACCOUNT_ENABLED': '0',
     'LIFEOS_USERNAME': os.environ['LIFEOS_DEMO_USERNAME'],
     'LIFEOS_PASSWORD': os.environ['LIFEOS_DEMO_PASSWORD'],
     'LIFEOS_TOKEN': os.environ['LIFEOS_DEMO_TOKEN'],

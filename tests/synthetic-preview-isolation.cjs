@@ -10,13 +10,15 @@ async function ready(origin,server){for(let i=0;i<100;i++){if(server.exitCode!==
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lifeos-demo-test-')),sentinel=path.join(dir,'do-not-touch.sqlite3'),contents='synthetic existing database sentinel';fs.writeFileSync(sentinel,contents);
  const username='demo-'+secret().slice(0,8),password=secret(),token=secret(),servicePort=await port(),origin='http://127.0.0.1:'+servicePort;
  const env={PATH:process.env.PATH,PORT:String(servicePort),LIFEOS_DEMO_USERNAME:username,LIFEOS_DEMO_PASSWORD:password,LIFEOS_DEMO_TOKEN:token,
-  LIFEOS_DB:sentinel,LIFEOS_DATABASE_URL:'postgresql://invalid.invalid/no-connection',LIFEOS_ACCOUNT_API_ENABLED:'1',LIFEOS_ACCOUNT_DB_PATH:sentinel,GOOGLE_CLIENT_ID:'synthetic-decoy',GOOGLE_CLIENT_SECRET:'synthetic-decoy'};
+  LIFEOS_DB:sentinel,LIFEOS_DATABASE_URL:'postgresql://invalid.invalid/no-connection',LIFEOS_ACCOUNT_API_ENABLED:'1',LIFEOS_BETA_ACCOUNT_ENABLED:'1',LIFEOS_ACCOUNT_DB_PATH:sentinel,GOOGLE_CLIENT_ID:'synthetic-decoy',GOOGLE_CLIENT_SECRET:'synthetic-decoy'};
  const server=spawn('python3',[path.join(root,'scripts/run_synthetic_preview.py')],{cwd:root,env,stdio:'ignore'});let browser;
  try{
   await ready(origin,server);browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:393,height:780},isMobile:true,hasTouch:true,timezoneId:'Europe/Stockholm'}),page=await context.newPage(),errors=[];
   try{
    await context.addInitScript(()=>{globalThis.__LIFEOS_SYNTHETIC_TEST__=true});
    page.on('pageerror',error=>errors.push(error.message));await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());await page.clock.install({time:new Date('2026-11-26T16:00:00+01:00')});await page.clock.setFixedTime(new Date('2026-11-26T16:00:00+01:00'));
+   for(const route of ['/account/register','/account/login','/account/app','/account/workspace']){const result=await context.request.get(origin+route,{maxRedirects:0});assert.equal(result.status(),404,'Legacy account GET must be disabled in the demo: '+route)}
+   for(const route of ['/account/register','/account/login','/account/logout','/account/workspace/add','/account/app/action']){const result=await context.request.post(origin+route,{data:{},maxRedirects:0});assert.equal(result.status(),404,'Legacy account POST must be disabled in the demo: '+route)}
    await page.goto(origin+'/login');assert((await page.locator('body').innerText()).includes('Do not enter your personal LifeOS credentials'));assert.equal(await page.locator('a[href^="/account/"]').count(),0,'Disabled personal-account flows are not offered');await page.locator('#username').fill(username);await page.locator('#password').fill(password);await page.getByRole('button',{name:'Sign in securely'}).click();await page.waitForFunction(()=>document.body?.classList.contains('lo-ca-ready')&&window.lifeosReadOnlyWorkspace);
    const bootstrap=await context.request.get(origin+'/synthetic_preview_bootstrap.js');assert.equal(bootstrap.status(),200,'The explicitly routed demo bootstrap must be served');assert.match(bootstrap.headers()['content-type'],/javascript/);assert((await bootstrap.text()).includes('synthetic-only-v1'));
    assert((await page.locator('#lifeos-synthetic-banner').innerText()).includes('Synthetic test data only'));
