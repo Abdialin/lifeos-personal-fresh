@@ -1,5 +1,11 @@
 # Development status
 
+## Current synthetic five-year verification — 2026-12-06 04:23:07 UTC
+
+The [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`; consolidated candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` is in exact-commit CI. Five-year navigation, save, reload and two-browser conflict scenarios passed locally only with an **unmounted experimental test-only shim**. The production browser checkpoint's long-history quota limitation, real migration and device validation remain unresolved. The original full workspace remains preserved, with a private temporary recovery archive that must be downloaded to survive environment loss. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for workflow results, limitations, archive checksum and exact next action.
+
+### Earlier status entries (historical)
+
 ## Current diagnostic and private recovery archive — 2026-12-06 04:14:19 UTC
 
 The [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`; consolidated candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` is in exact-commit CI. The historical [V4 diagnostic](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47606341274) on predecessor `ed563f6` again had 6 failures / 24 errors in 31 tests, with the same failing/error test names and outcomes as the earlier recorded diagnostic. Its enclosing workflow's green conclusion does not make the diagnostic a pass.
