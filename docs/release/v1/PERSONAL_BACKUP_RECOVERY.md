@@ -2,6 +2,10 @@
 
 Updated 2026-12-06 05:21:36 UTC. This is a **draft procedure for a future verified personal installation**, not evidence that personal storage or native Android recovery is ready. The isolated synthetic Preview must never be used for personal records. Do not clear application data, reinstall, replace a database or migrate personal records merely to test these instructions.
 
+## Optional notes recovery update — 2026-12-06 09:01 UTC
+
+The synthetic candidate `b6f322e7d947402f96060f0687b13f52385a9162` offers an **unchecked-by-default** choice to include this device's private notes in its unencrypted workspace recovery file. Notes are not restored automatically with the workspace: the separate notes view requires a reviewed, additive import that retains existing notes and conflicts. The full five-year synthetic round trip passed in browser and with a mock Android bridge. Keep originals: this does not verify physical Android export/import, off-provider storage, or photo recovery. Synthetic Preview imports remain disabled and the service is not personal storage. Earlier text below describing notes as always excluded is historical; exclusion remains the default.
+
 ## Synthetic candidate update — 2026-12-06 08:24 UTC
 
 The isolated synthetic Preview now runs `3392edd8a55fb6a2907342a75807fec262e06ca9`. Its optional compressed checkpoint and compressed recovery envelope passed a five-year synthetic browser round trip; a mock native bridge produced a roughly 3.1 MB recovery file that an independent local Python decoder and fresh browser could read. The existing native bridge enforces a **10,000,000-byte UTF-8 limit**, not a 10,000,000-character limit. The envelope is not encrypted, and a backup too large after compression is refused. This remains browser/mock evidence: no personal migration, physical Android export, durable external copy, or complete native photo backup has been verified. Keep original devices and files. Earlier references below to deployment state or the former bridge limit are historical.
