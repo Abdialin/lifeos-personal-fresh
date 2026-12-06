@@ -1,0 +1,37 @@
+name: Synthetic migration session preservation
+on:
+  push:
+    branches: [codex/v1-migration-session-preserve-20261206]
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lifeos_test
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: lifeos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lifeos_test -d lifeos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      LIFEOS_DATABASE_URL: postgresql://lifeos_test:disposable_test_only@127.0.0.1:5432/lifeos_test
+      LIFEOS_TEST_DISPOSABLE_POSTGRES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'psycopg[binary]>=3.2,<4' 'cryptography>=43,<47' 'pypdf>=5,<7' 'openpyxl>=3.1,<4'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16
+          echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
+      - run: python -m unittest -v test_preview_migration_postgres

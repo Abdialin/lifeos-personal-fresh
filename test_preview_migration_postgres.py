@@ -68,6 +68,7 @@ class PreviewMigration(unittest.TestCase):
             (3, 'synthetic-audit-1', {'id': 'synthetic-audit-1', 'action': 'approve'}),
             (7, 'synthetic-audit-2', {'id': 'synthetic-audit-2', 'action': 'skip'}),
         ]
+        self.revocations = [('a' * 64, 1900000000), ('b' * 64, 1900000001)]
         live = self.directory / 'synthetic-live.sqlite3'
         with sqlite3.connect(live) as db:
             db.execute('CREATE TABLE state (id INTEGER PRIMARY KEY,revision INTEGER NOT NULL,payload TEXT NOT NULL)')
@@ -75,11 +76,13 @@ class PreviewMigration(unittest.TestCase):
             db.execute('CREATE TABLE calendar_audit (sequence INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE NOT NULL,payload TEXT NOT NULL)')
             db.execute('CREATE TABLE calendar_oauth (id INTEGER PRIMARY KEY,secret TEXT NOT NULL)')
             db.execute('CREATE TABLE calendar_pending (state_hash TEXT PRIMARY KEY,verifier TEXT NOT NULL,expires INTEGER NOT NULL)')
+            db.execute('CREATE TABLE browser_session_revocations (session_hash TEXT PRIMARY KEY,expires_at INTEGER NOT NULL)')
             db.execute('INSERT INTO state VALUES (1,4,?)', (json.dumps(self.fixture),))
             db.execute('INSERT INTO personal_preferences VALUES (1,9,?)', (json.dumps(self.preferences),))
             db.executemany('INSERT INTO calendar_audit VALUES (?,?,?)', [(a, b, json.dumps(c)) for a, b, c in self.audit])
             db.execute('INSERT INTO calendar_oauth VALUES (1,?)', ('synthetic-encrypted-token',))
             db.execute('INSERT INTO calendar_pending VALUES (?,?,?)', ('synthetic-hash', 'synthetic-verifier', 1799999999))
+            db.executemany('INSERT INTO browser_session_revocations VALUES (?,?)', self.revocations)
             db.commit()
             with sqlite3.connect(self.source) as backup:
                 db.backup(backup)
@@ -116,6 +119,7 @@ class PreviewMigration(unittest.TestCase):
             self.assertEqual(db.execute('SELECT sequence,id,entry FROM lifeos.calendar_audit ORDER BY sequence').fetchall(), self.audit)
             self.assertEqual(db.execute('SELECT id,secret FROM lifeos.calendar_oauth').fetchall(), [(1, 'synthetic-encrypted-token')])
             self.assertEqual(db.execute('SELECT state_hash,verifier,expires FROM lifeos.calendar_pending').fetchall(), [('synthetic-hash', 'synthetic-verifier', 1799999999)])
+            self.assertEqual(db.execute('SELECT session_hash,expires_at FROM lifeos.browser_session_revocations ORDER BY session_hash').fetchall(), self.revocations)
 
     def assert_server_restart(self, url):
         with socket.socket() as sock:
@@ -193,6 +197,12 @@ class PreviewMigration(unittest.TestCase):
                                        ('synthetic-audit-3', self.psycopg.types.json.Jsonb({'id': 'synthetic-audit-3'}))).fetchone()[0]
         self.assertEqual(next_sequence, 8, 'Restored audit sequence must continue after the imported records')
 
+    def test_rejects_invalid_session_revocations(self):
+        with sqlite3.connect(self.source) as db:
+            db.execute("INSERT INTO browser_session_revocations VALUES (?,?)", ('invalid-hash', 1900000000))
+        with self.assertRaises(migration.Refused):
+            migration.read_backup(self.source)
+
     def test_rejects_unknown_tables_and_changed_backup(self):
         with sqlite3.connect(self.source) as db:
             db.execute('CREATE TABLE unsupported_private_records (value TEXT)')
@@ -267,7 +277,7 @@ class PreviewMigration(unittest.TestCase):
         self.assertEqual(accepted.returncode, 0, accepted.stderr)
         with self.psycopg.connect(self.url) as db:
             self.assertEqual(db.execute('SELECT revision,payload FROM lifeos.state').fetchone(), (4, self.fixture))
-            for table in ('personal_preferences', 'calendar_audit', 'calendar_oauth', 'calendar_pending'):
+            for table in ('personal_preferences', 'calendar_audit', 'calendar_oauth', 'calendar_pending', 'browser_session_revocations'):
                 from psycopg import sql
                 self.assertEqual(db.execute(sql.SQL('SELECT count(*) FROM lifeos.{}').format(sql.Identifier(table))).fetchone()[0], 0)
         backup['data']['sessions'][0]['name'] = 'Tampered synthetic data'
