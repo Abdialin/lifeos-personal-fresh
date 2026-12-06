@@ -1,7 +1,7 @@
 name: Android photo picker and backup preparation
 on:
   push:
-    branches: [codex/v1-android-photo-picker-20261206, codex/v1-native-photo-backup-20261206]
+    branches: [codex/v1-android-photo-picker-20261206, codex/v1-native-photo-backup-20261206, codex/v1-photo-scan-guard-20261206]
 permissions:
   contents: read
 jobs:
@@ -51,6 +51,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/native-device-photo-backup.cjs
       - run: node tests/native-photo-late-capability.cjs
+      - run: node tests/photo-backup-bounded-read.cjs
       - run: node tests/device-photo-recovery.cjs
       - run: node tests/compressed-native-backup-boundaries.cjs
       - run: node tests/private-notes-bundle-backup.cjs

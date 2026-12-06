@@ -81,7 +81,18 @@ async function hashManifest(rows){const data={format:'lifeos-device-meal-photos-
 
 function encode(bytes){let text='';for(let i=0;i<bytes.length;i+=32768)text+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(text)}
 function decode(value){if(typeof value!=='string'||value.length>Math.ceil(MAX_PHOTO/3)*4||value.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))throw Error('A photo has invalid encoded data.');let raw;try{raw=atob(value)}catch(_){throw Error('A photo has invalid encoded data.')}if(btoa(raw)!==value)throw Error('A photo has invalid encoded data.');const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes}
-async function readAll(){const db=await dbOpen();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),os=tx.objectStore(STORE),keys=os.getAllKeys(),values=os.getAll();tx.oncomplete=()=>resolve(keys.result.map((key,i)=>({key,value:values.result[i]})));tx.onerror=()=>reject(tx.error||Error('Photos could not be read.'));tx.onabort=()=>reject(tx.error||Error('Photo read was cancelled.'))})}finally{db.close()}}
+// Read one cursor item at a time in a single readonly transaction. Stop before
+// retaining an oversized collection; no backup file is requested on failure.
+async function readAll(nativeMode=false){const db=await dbOpen();try{return await new Promise((resolve,reject)=>{
+ const tx=db.transaction(STORE,'readonly'),request=tx.objectStore(STORE).openCursor(),photos=[];let total=0,issue=null;
+ request.onsuccess=()=>{const cursor=request.result;if(!cursor||issue)return;const key=cursor.key,value=cursor.value;
+  if(photos.length>=MAX_ROWS){issue=Error('There are too many photos for one backup. Keep the originals on this device.');return}
+  if(!validKey(key)||!(value instanceof Blob)||!validType(value.type)||value.size>MAX_PHOTO){issue=Error('A stored photo needs review. No photos were changed.');return}
+  total+=value.size;if(total>MAX_TOTAL){issue=Error(nativeMode?'Photos exceed the 48 MB backup limit. Keep the originals on this device.':'Photos exceed the 48 MB browser archive limit. Keep the originals on this device.');return}
+  photos.push({key,value});cursor.continue();
+ };
+ tx.oncomplete=()=>issue?reject(issue):resolve(photos);tx.onerror=()=>reject(tx.error||Error('Photos could not be read.'));tx.onabort=()=>reject(tx.error||Error('Photo read was cancelled.'));
+ })}finally{db.close()}}
 async function makeArchive(selected){const photos=selected??await readAll();if(photos.length>MAX_ROWS)throw Error('There are too many photos for one browser archive. The originals remain on this device.');let total=0;for(const p of photos){if(!validKey(p.key)||!(p.value instanceof Blob)||!validType(p.value.type)||p.value.size>MAX_PHOTO)throw Error('A stored photo needs review. No photos were changed.');total+=p.value.size}if(total>MAX_TOTAL)throw Error('Photos exceed the 48 MB browser archive limit. Keep the originals on this device.');const rows=[];for(const p of photos){const bytes=new Uint8Array(await p.value.arrayBuffer());rows.push({key:p.key,type:p.value.type,sha256:await hashRecord(p.key,p.value.type,bytes),base64:encode(bytes)})}return {format:'lifeos-device-meal-photos-v1',version:1,photos:rows,manifestSha256:await hashManifest(rows)}}
 // Native exports stay within the existing 48 MB archive scope, but save each
 // part separately. Every part is itself a complete, independently reviewable
@@ -103,7 +114,7 @@ download.addEventListener('click',async()=>{
  busy=true;download.disabled=true;out.textContent='Preparing device photo archive…';let savedParts=0,totalParts=0,savedPhotos=0,totalPhotos=0;
  try{
   if(window.LifeOSNative){
-   const photos=await readAll(),batches=nativeBatches(photos),date=new Date().toISOString().slice(0,10).replace(/-/g,'');totalParts=batches.length;totalPhotos=photos.length;
+   const photos=await readAll(true),batches=nativeBatches(photos),date=new Date().toISOString().slice(0,10).replace(/-/g,'');totalParts=batches.length;totalPhotos=photos.length;
    for(let i=0;i<batches.length;i++){
     const archive=await makeArchive(batches[i]),contents=JSON.stringify(archive),name='LifeOS_meal_photos_'+date+'_part_'+(i+1)+'_of_'+totalParts+'.json';
     out.textContent='Save part '+(i+1)+' of '+totalParts+' as a new private file. The backup is not complete until every part is confirmed.';
