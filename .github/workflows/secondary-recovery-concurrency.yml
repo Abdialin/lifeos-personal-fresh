@@ -16,3 +16,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/secondary-recovery-concurrency.cjs
       - run: node tests/atomic-secondary-recovery.cjs
+      - run: node tests/secondary-recovery-rapid.cjs
