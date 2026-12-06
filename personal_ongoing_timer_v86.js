@@ -125,7 +125,7 @@ function mount(){
  placeTimer();
  if(root.ResizeObserver)new root.ResizeObserver(measureTimerHeight).observe(box);
  const get=id=>box.querySelector('#'+id),pick=get('lo86-select'),details=get('lo86-details'),toggle=get('lo86-toggle'),status=get('lo86-status');
- const sessions=()=>{try{return root.lifeosReadOnlyWorkspace?.()?.sessions||[]}catch{return []}};
+ const sessions=()=>{try{if(typeof root.lifeosReadOnlyActiveSessions==='function'){const active=root.lifeosReadOnlyActiveSessions();if(Array.isArray(active))return active}return root.lifeosReadOnlyWorkspace?.()?.sessions||[]}catch{return []}};
  let current=null,currentSession=null,previous='';
  let visibilityFrame=0;
  function updateInlineVisibility(){

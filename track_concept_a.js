@@ -504,7 +504,7 @@ function build(){
  });
  chooseTab('live');renderLive();renderHistory();renderReview();
  const historyEl=$('history');
- if(historyEl)new MutationObserver(()=>{state.lastHistory=0;if(state.tab==='history')renderHistory();if(state.tab==='review')renderReview()}).observe(historyEl,{childList:true,subtree:true});
+ if(historyEl)new MutationObserver(()=>{state.lastHistory=0;state.lastReview=0;if(document.body.dataset.lifeosView==='tracking'){if(state.tab==='history')renderHistory();if(state.tab==='review')renderReview()}}).observe(historyEl,{childList:true,subtree:true});
  let previousView=document.body.dataset.lifeosView;
  const viewObserver=new MutationObserver(()=>{
   const nextView=document.body.dataset.lifeosView;
@@ -549,6 +549,14 @@ function build(){
  });
  window.setInterval(()=>{if(document.body.dataset.lifeosView==='tracking')refresh()},1000);
  window.addEventListener('focus',()=>{if(document.body.dataset.lifeosView==='tracking')refresh()});
+}
+// Invalidate both views after a save, but render only the currently visible
+// Track tab. Entering either tab always renders it from the latest records.
+function invalidateHistoryReview(){
+ state.lastHistory=0;state.lastReview=0;const history=$('caHistory');if(history)delete history.dataset.caSignature;
+ if(document.body.dataset.lifeosView==='tracking'){
+  if(state.tab==='history')renderHistory();else if(state.tab==='review')renderReview();
+ }
 }
 function chooseTab(name){
  if(!['live','history','review'].includes(name))return;
@@ -2521,7 +2529,7 @@ async function handleDialogClick(event){
   if(dialogVersion!==version||dialog.hidden)return;
   manualBatchPending=false;
   if(!result?.ok){error.textContent=result?.message||'The save could not be confirmed. Review your records before trying again.';renderManualBatch();if(result?.uncertain||window.lifeosTrackingCheckpointUnverified){manualReview.disabled=true;manualBatchRecovery(manualReview)}return}
-  manualBatch=[];manualBatchBaseline=null;state.lastHistory=0;const history=$('caHistory');if(history)delete history.dataset.caSignature;try{renderHistory();renderReview()}catch(ex){console.warn('Activities saved; optional History refresh failed',ex)}
+  manualBatch=[];manualBatchBaseline=null;try{invalidateHistoryReview()}catch(ex){console.warn('Activities saved; optional History refresh failed',ex)}
   dialogBody.innerHTML='<div class="ca-past-success"><span aria-hidden="true">✓</span><strong>'+result.count+' activities saved</strong><p>Your reviewed activities were saved together.</p></div>'
    +'<button type="button" class="ca-sheet-primary" data-ca-view-past="'+htmlEscape(localKey(new Date(result.firstStart)))+'">View in History</button>'
    +'<button type="button" class="ca-sheet-secondary" data-ca-past-again>Log another activity</button><button type="button" class="ca-sheet-secondary" data-ca-close>Close</button>';
@@ -2590,9 +2598,7 @@ async function handleDialogClick(event){
     if(error)error.textContent=gapGuard?.error||manualGuard?.error||'The activity could not be confirmed as saved. Your entries remain here for correction or retry.';
     return;
    }
-   state.lastHistory=0;
-   const hist=$('caHistory');if(hist)delete hist.dataset.caSignature;
-   renderHistory();renderReview();
+   invalidateHistoryReview();
    const dateKey=localKey(new Date(start));
    const remainingDay=selectedGap?window.lifeosTodayAPlusSnapshot(Date.now(),selectedGap.a):null;
    const remaining=remainingDay?remainingDay.gaps.map(g=>({a:Math.max(g.a,selectedGap.a),b:Math.min(g.b,selectedGap.b)})).filter(g=>g.b>g.a):[];

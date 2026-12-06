@@ -1,0 +1,48 @@
+name: Synthetic long-history refresh experiment
+on:
+  push:
+    branches: [codex/v1-history-refresh-performance-20261206]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/active-session-snapshot.cjs
+      - run: node tests/track-lazy-history-refresh.cjs
+      - run: node tests/today-v250.cjs
+      - run: node tests/track-manual-multiple.cjs
+      - run: node tests/track-manual-multiple-safety.cjs
+      - run: node tests/track-history-pagination.cjs
+      - run: node tests/today-history-date.cjs
+      - run: node tests/settings-timer-clearance.cjs
+      - run: node tests/track-history-timer-dock.cjs
+      - run: node tests/track-inline-timer.cjs
+      - run: node test_focus_alarm_v207.cjs
+      - run: node test_android_bridge_v228.cjs
+      - run: node test_android_bridge_v231.cjs
+  full-five-year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright@1.65.2 pako@2.1.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/compressed-five-year-app.cjs
+      - run: node tests/compressed-five-year-sync.cjs
