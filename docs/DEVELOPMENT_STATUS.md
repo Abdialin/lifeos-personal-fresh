@@ -1,5 +1,11 @@
 # Development status
 
+## Verified candidate deploying to synthetic Preview — 2026-12-06 04:24:35 UTC
+
+All required exact-commit candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` CI groups passed. The dedicated synthetic branch has advanced and Render deployment `dep-dcae6pe8bjmc739qirlg` is building; hosted verification is pending. The service uses ephemeral SQLite and is not for personal data. The five-year synthetic test passes only with an unmounted experimental shim; actual long-history storage, durable personal database, full recovery, Android/browser sync and device acceptance remain release blockers. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md).
+
+### Earlier status entries (historical)
+
 ## Current synthetic five-year verification — 2026-12-06 04:23:07 UTC
 
 The [synthetic Preview](https://lifeos-personal-v1-synthetic-verified.onrender.com) remains on `5eee3f88b5a038c4a5e54eebd91a2745b7f30e0a`; consolidated candidate `da87a3f4059dd4789ef31ddabcd2c319f9d70818` is in exact-commit CI. Five-year navigation, save, reload and two-browser conflict scenarios passed locally only with an **unmounted experimental test-only shim**. The production browser checkpoint's long-history quota limitation, real migration and device validation remain unresolved. The original full workspace remains preserved, with a private temporary recovery archive that must be downloaded to survive environment loss. See [LIVE_PROGRESS.md](LIVE_PROGRESS.md) for workflow results, limitations, archive checksum and exact next action.
