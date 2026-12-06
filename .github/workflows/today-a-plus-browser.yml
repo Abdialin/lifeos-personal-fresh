@@ -248,6 +248,8 @@ jobs:
       - if: ${{ matrix.shard == 1 }}
         run: node tests/photo-backup-bounded-read.cjs
       - if: ${{ matrix.shard == 1 }}
+        run: node tests/native-photo-large-stream.cjs
+      - if: ${{ matrix.shard == 1 }}
         run: TODAY_OVERVIEW_FOCUS_CAPTURE=1 node tests/today-overview-accessibility.cjs
       - if: ${{ matrix.shard == 1 }}
         run: TODAY_INTEL_ACTION_CAPTURE=1 node tests/today-overview-intelligence-actions.cjs
