@@ -1,5 +1,11 @@
 # Development status
 
+## Synthetic Android download reissued — 2026-12-17
+
+The existing synthetic-only signed Android workflow passed again on unchanged source `b1dcddf507a2a55dff1be4df15ed7429ebcd4561`. Its new [GitHub download](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47668539229/artifacts/17067084463) expires 24 December 2026 at 01:17 UTC. The app remains a test-only package using ephemeral synthetic data. Device installation is not yet verified.
+
+The previous temporary recovery archive and original checkout are absent from their former paths in the current Cloud runtime. Other recovery copies have not yet been ruled out. Committed work remains on GitHub; the status of unpublished material requires investigation. See the [live checkpoint](LIVE_PROGRESS.md) for the exact continuation point and earlier transfer restriction.
+
 ## Signed synthetic Preview and personal infrastructure — 2026-12-06 15:50 UTC
 
 A separately identified synthetic-only Android APK was signed and verified by GitHub at `b1dcddf507a2a55dff1be4df15ed7429ebcd4561`; the [artifact](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47668539229/artifacts/15995268915) expires 13 December 2026. Its source branch preserves existing package IDs and signing configuration. This is a test-only package for the ephemeral synthetic web service, not a personal-data release; actual download, Samsung behavior and signing-certificate continuity are unverified. Render's documented minimal always-on web and database resources total $13.30/month at published rates before workspace plan, taxes and variable usage. The connector cannot confirm actual billing; no additional paid resources were created. The recovery archive remains volatile because both attempted destination-specific transfers were rejected by automatic review and need explicit authorization. Execution is paused; see [live progress](LIVE_PROGRESS.md) for precise evidence and the next action.
