@@ -1,5 +1,12 @@
 # LifeOS live development checkpoint
 
+## Synthetic Android download reissued — 2026-12-17 01:20 UTC
+
+- **Session status:** paused after this update. The user requested the signed synthetic Preview for a new device. The prior 7-day artifact expired; the existing signed workflow was rerun on unchanged commit `b1dcddf507a2a55dff1be4df15ed7429ebcd4561`. Its package, synthetic target and signature checks passed. [Download the new authenticated ZIP artifact](https://github.com/Abdialin/lifeos-personal-fresh/actions/runs/47668539229/artifacts/17067084463) before 2026-12-24 01:17 UTC. The artifact contains `android-companion/app/build/outputs/apk/release/app-release.apk` and public verification metadata; its ZIP digest is `b16e30fafe9cc429bc5f99c757369dac85fd97b43e66bd812718b2117664c5bc`. The user’s download and the new device’s behavior are unverified. It is for synthetic records only.
+- **Synthetic backend:** Render reports the same synthetic deployment `dep-dcal1avlk1mc73aljobg` live and the service not suspended. It uses ephemeral storage. No personal data, existing services, signing identity or production resources were changed.
+- **Recovery concern:** in the current Cloud runtime, neither the prior RAM-backed archive nor the original checkout is present at the previous paths. Their absence at those paths does not prove that no recovery copy exists elsewhere. The previous checkpoint records that private transfer was blocked by automatic review; no external copy was established in that attempt. Previously committed application code and evidence remain on GitHub, but recovery of any unpublished material has not been established.
+- **Next action:** help the user install and test the synthetic APK; separately locate any surviving private recovery copy before making assumptions about unpublished material. Preserve all remaining data and follow the existing approval boundaries for private transfers, paid resources and personal data.
+
 ## Synthetic Android signed build and personal Render checkpoint — 2026-12-06 15:50 UTC
 
 - **Session status: paused after this checkpoint.** The assistant does not execute in the background after its response. Original `/workspace/lifeos-personal-fresh` and unpublished work remain untouched; the root filesystem is full. The preserved RAM checkout and archive are volatile.
